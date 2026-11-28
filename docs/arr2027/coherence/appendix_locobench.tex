@@ -264,7 +264,7 @@ are in Table~\ref{tab:dominance}.}
 \end{figure}
 
 \paragraph{Simplifications and signed baselines over the same graphs.} Table~\ref{tab:signed}
-compares $\LCS$ with its three simplifications, $\Lambda^{\perp}$, $\Llin$ and $\Ssum$, and with the
+compares $\LCS$ with the family's three simpler members, $\Lambda^{\perp}$, $\Llin$ and $\Ssum$, and with the
 signed count, on every arm. All five satisfy every gold pair: they are monotone under elementary
 improvements, and the gate admits only ordered gold graphs. At the asserted world the signed scores
 fail the same \sThreeGoldWsumASign{} \cp{sign} pairs of the gold graphs, so the need for the verdicts
@@ -298,7 +298,7 @@ pair, gpt-oss & \sThreePairOssLamIncPct & \sThreePairOssIndepIncPct & \sThreePai
 pair, Llama & \sThreePairLlamaLamIncPct & \sThreePairLlamaIndepIncPct & \sThreePairLlamaLinIncPct & \sThreePairLlamaWsumIncPct & \sThreePairLlamaCountIncPct & \sThreePairLlamaLamInvPct & \sThreePairLlamaIndepInvPct & \sThreePairLlamaLinInvPct & \sThreePairLlamaWsumInvPct & \sThreePairLlamaCountInvPct & \sThreePairLlamaDomIncomparableOk\,/\,\sThreePairLlamaDomWIncomparableOk \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{$\LCS$ beside its three simplifications and the signed count, over the same graphs}
+\caption{\textbf{$\LCS$ beside the family's simpler members and the signed count, over the same graphs}
 (\%; verdict world). $\Lambda^{\perp}$: the independent evidence $\sum_r\lambda_r$, which drops the
 interaction; $\Llin$: the linear evidence, which also drops the curvature; $\Ssum$: the signed
 weight sum $\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$, which also drops the asymmetry (\S\ref{sec:decomp});
@@ -344,7 +344,7 @@ the halves partition the whole, and fails repetition (\zsRepLin\%) and contested
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_decomp.pdf}
-\caption{\textbf{$\LCS$'s simplifications, illustrated} (Prop.~\ref{prop:decomp}).
+\caption{\textbf{The family of scores, illustrated} (Prop.~\ref{prop:decomp}).
 (a)~One relation's evidence $\lambda_r$ at flat priors, for the one-cell couplings ($v_r=\frac14$)
 and the two-cell ones ($v_r=\frac12$). A satisfied relation (solid) adds little and grows faster
 than linearly in $p_r$; a violated one (dashed) costs several times as much, without bound as
@@ -559,13 +559,19 @@ UNSURE 0.5, FALSE 0.15). Table~\ref{tab:priors} gives the results.
   verifier's verdicts or simulated calibrated errors, posterior priors are no better than flat ones,
   and slightly worse.
 \item \textbf{Posteriors as soft verdicts.} A second use keeps flat priors and treats the
-  posteriors as uncertainty about $\xs$, scoring the expectation over $\xs$ drawn from them. For the
-  linear evidence this is exact and closed-form, $\sum_rp_r\bigl(v_r-P(\xs_{e_r}\in V(\kappa_r))\bigr)$.
-  Under the simulated calibrated errors it improves on the hard linear evidence (Table~\ref{tab:priors}),
-  while the soft signed sum does worse.
+  posteriors $q$ as uncertainty about $\xs$, scoring a member's expectation over $\xs\sim q$, which is
+  exact and closed-form. For $\Llin$ it is $\sum_rp_r\bigl(v_r-q(x_{e_r}\in V(\kappa_r))\bigr)$, so a
+  support between claims at $q=\frac12$ contributes nothing, since then $q(x_{e_r}\in V(\kappa_r))=v_r$.
+  For $\Lambda$ it is $\sum_rq(x_{e_r}\in V(\kappa_r))\log(1-p_r)-\log Z_\R$, since $Z_\R$ does not depend
+  on $\xs$. The soft expectation improves the linear evidence by one to two points, with the verifier's
+  answers and under the simulated calibrated errors (Table~\ref{tab:priors}; untested for
+  significance). It hurts $\LCS$: the expected log-cost of a possible violation makes a support between
+  uncertain claims negative ($\prSoftLamHalf$ nats at $q=\frac12$, $\prSoftLamEight$ at $0.8$,
+  $\prSoftLamNinetyFive$ at $0.95$, against $\prSoftLinHalf$, $\prSoftLinEight$ and
+  $\prSoftLinNinetyFive$ for the linear evidence), so soft $\LCS$ is not monotone. The soft signed sum
+  is mixed.
 \end{itemize}
-We therefore keep flat priors for the score, and suggest using a pipeline's posteriors as soft
-verdicts rather than as priors; a test with real posteriors is future work.
+The main text therefore keeps flat priors and reads every member at the committed world. Where verdicts are uncertain, the linear member's soft expectation is the better-behaved option; a test with real posteriors is future work.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -582,15 +588,15 @@ Verifier, flat & \prGoldVerFlatLcsHalf & \prGoldVerFlatLinHalf & \prGoldVerFlatW
 Verifier, posteriors & \prGoldVerLcsHalf & \prGoldVerLinHalf & \prGoldVerWsumHalf & \prGptVerLcsHalf & \prGptVerLinHalf & \prGptVerWsumHalf \\
 Calibrated, flat & \prGoldCalFlatLcsHalf & \prGoldCalFlatLinHalf & \prGoldCalFlatWsumHalf & \prGptCalFlatLcsHalf & \prGptCalFlatLinHalf & \prGptCalFlatWsumHalf \\
 Calibrated, posteriors & \prGoldCalLcsHalf & \prGoldCalLinHalf & \prGoldCalWsumHalf & \prGptCalLcsHalf & \prGptCalLinHalf & \prGptCalWsumHalf \\
-Calibrated, soft & -- & \prGoldCalSoftLinHalf & \prGoldCalSoftWsumHalf & -- & \prGptCalSoftLinHalf & \prGptCalSoftWsumHalf \\
+Calibrated, soft & \prGoldCalSoftLcsHalf & \prGoldCalSoftLinHalf & \prGoldCalSoftWsumHalf & \prGptCalSoftLcsHalf & \prGptCalSoftLinHalf & \prGptCalSoftWsumHalf \\
+Verifier, soft & \prGoldVerSoftLcsHalf & \prGoldVerSoftLinHalf & \prGoldVerSoftWsumHalf & \prGptVerSoftLcsHalf & \prGptVerSoftLinHalf & \prGptVerSoftWsumHalf \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{Claim priors and soft verdicts.} Increase pairs satisfied (\%, a tie counting as
 half) on LoCoBench's test ladders. ``Agreeing'': 0.9 for true and 0.1 for false claims; ``verifier'':
 the GPT-6 closed-book verifier's answers as verdicts and, in the next row, as posteriors;
 ``calibrated'': simulated calibrated verdict errors (20 draws per ladder). Soft verdicts keep flat
-priors and take the expectation over verdicts drawn from the posteriors (exact for $\Llin$ and
-$\Ssum$; not computed for $\LCS$).}
+priors and take the exact expectation over verdicts drawn from the posteriors.}
 \label{tab:priors}
 \end{table}
 

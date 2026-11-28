@@ -20,7 +20,7 @@ stance the asserted world. Each ladder gives three rung pairs (App.~\ref{sec-ful
 \emph{Invariance} comparisons. A score must rise on an Increase pair and stay equal on an Invariance pair, up to a
 relative tie tolerance of $\sThreeRelTie$ (App.~\ref{app:setup-details}). An \emph{arm} fixes the graph
 source: the \cp{gold} relations or one of four mining configurations, read at the verdict world. On
-every arm we also score $\LCS$'s three simplifications (\S\ref{sec:decomp}). Text baselines are length,
+every arm we also score the family's three simpler members (\S\ref{sec:decomp}). Text baselines are length,
 DiscoScore \citep{discoscore}, and judges using G-Eval \citep{geval} and a direct 1--5 rating, five runs
 with GPT-6 and gpt-oss-120b, seeing the response only. Error bars are 95\% bootstrap intervals over
 families.
@@ -31,8 +31,8 @@ families.
 \caption{\textbf{Every score on LoCoBench's \sThreeNIncPairs{} declared increases and
 \sThreeNInvPairs{} declared invariances.} Share of Increase pairs on which the score rises (left) and falls (middle; the rest tie), and of
 Invariance pairs it keeps (right); a random score gets about 50\% in both left panels. \emph{Blue:}
-$\LCS$ at the verdict world, hollow markers rising by more than $\tau$. \emph{Gray:} $\LCS$'s
-simplifications on GPT-6 graphs (\S\ref{sec:decomp}; all arms in Table~\ref{tab:signed}) and the
+$\LCS$ at the verdict world, hollow markers rising by more than $\tau$. \emph{Gray:} the family's
+simpler members on GPT-6 graphs (\S\ref{sec:decomp}; all arms in Table~\ref{tab:signed}) and the
 baselines. Judges average five runs (the verdict-aware absolute judge three).}
 \label{fig:ladders}
 \end{figure*}
@@ -83,7 +83,7 @@ GPT-6 graphs & \dcAttrWsum{} (\dcAttrWsumHalf) & \dcAttrLin{} (\dcAttrLinHalf) &
 GPT-6, verifier's verdicts & \vfGptMinedWsumInc{} (\vfGptMinedWsumhalfInc) & \vfGptMinedLinInc{} (\vfGptMinedLinhalfInc) & \vfGptMinedIndepInc{} (\vfGptMinedIndephalfInc) & \vfGptMinedLcsInc{} (\vfGptMinedLcshalfInc) \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{$\LCS$ beside its three simplifications} (Prop.~\ref{prop:decomp}). Left to
+\caption{\textbf{$\LCS$ beside the family's simpler members} (Prop.~\ref{prop:decomp}). Left to
 right, each column adds one ingredient: the support/violation asymmetry ($\Llin$), the curvature of
 the per-relation evidence $\lambda_r$ ($\Lambda^{\perp}=\sum_r\lambda_r$), and the interaction
 $I_\R$ ($\LCS$). All four satisfy A1 and A3. The constructed edits hold or fail by definition; they
@@ -95,9 +95,8 @@ half; the GPT-6 row has one decimal to separate close values.}
 \end{table}
 
 \paragraph{Where the four scores differ.} With correct verdicts all four satisfy every gold
-increase (Table~\ref{tab:three}). Rung pairs differ by one or two relations, so any cost/support ratio between the linear and the
-exact one (3 and $\dcRatioOne$ for \ent, \con, \cnc) signs the edits alike: the ladders exercise the
-asymmetry but hardly the curvature or the interaction, which is small on these graphs (median
+increase (Table~\ref{tab:three}): rung pairs differ by one or two relations, so any cost/support ratio
+between 3 and $\dcRatioOne$ signs the edits alike, and the interaction is small (median
 $|I_\R|=\dcIGoldAbsMedian$ nats against $\dcLamGoldAbsMedian$ for $|\Lambda|$). \emph{With injected verdict errors the asymmetry mostly breaks ties:} at 20\% flipped, $\Llin$,
 $\Lambda^{\perp}$ and $\LCS$ keep the same increases, and $\Llin$ keeps more than $\Ssum$ (by
 \vnDiffLWLoIncTwenty{} to \vnDiffLWHiIncTwenty{} points), largely because $\Ssum$ ties exactly where a flipped verdict swaps a removed conflict for a removed

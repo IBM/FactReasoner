@@ -32,9 +32,7 @@ supported claims, as both Voyager responses do ($\xs=(1,1,1,0,0)$).
 
 We further assume that every claim $a_i$ has a prior probability $\pi_i\in(0,1)$, with
 $\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$. Label-only factuality pipelines give flat or uniform priors,
-$\pi_i=\frac12$, which we use throughout. A probabilistic factuality pipeline's posteriors can serve as priors,
-provided they are computed without the response's own relations. Every result below holds for any
-priors (App.~\ref{app:twostage}).
+$\pi_i=\frac12$, which we use throughout. Every result below holds for any priors (App.~\ref{app:twostage}); App.~\ref{app:priors} examines a pipeline's posteriors as priors and as uncertain verdicts.
 
 \subsection{Relations and Their Sign}
 \label{sec:taxonomy}
@@ -212,48 +210,66 @@ by elementary improvements; $\LCS=\vyALCS$ against $\vyBLCS$), and the shared re
 adds $\vyADFour$ nats to $\Lambda$ in A but only $\vyBDFour$ in B, where $a_2\con a_3$ has made $a_3$
 less probable.
 
-\subsection{Per-Relation Evidence and Interaction}
+\subsection{A Family of Coherence Scores}
 \label{sec:decomp}
 
-$\Lambda$ separates into what each relation contributes alone and what the relations contribute
-together. Let $v_r=\pi(x_{e_r}\in V(\kappa_r))$ be the prior mass of the assignments $r$ forbids
-($\frac14$ for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{} under flat priors).
+The framework fixes what a score must respect: the committed world, the coherence order and the
+axioms. $\LCS$ is the member that satisfies all three, and a decomposition locates three simpler
+ones. Let $v_r=\pi(x_{e_r}\in V(\kappa_r))$, the prior mass of the assignments $r$ forbids ($\frac14$
+for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{} under flat priors).
 
 \begin{proposition}[Decomposition]
 \label{prop:decomp}
 For any $\R$ and priors, $\Lambda(\R)=\sum_{r\in\R}\lambda_r-I_\R$, where $\lambda_r=\Lambda(\{r\})$
 equals $-\log(1-p_rv_r)$ for a support and $\log\frac{1-p_r}{1-p_rv_r}$ for a conflict, and
-$I_\R=\log Z_\R-\sum_r\log(1-p_rv_r)$. $I_\R$ is a sum over the connected components of the
-relation graph, so it vanishes when no two relations share a claim.
+$I_\R=\log Z_\R-\sum_r\log(1-p_rv_r)$, a sum over the connected components of the relation graph.
 \end{proposition}
 
-$\lambda_r$ is Lemma~\ref{lem:edit} with no other relation present. $I_\R$ depends only on the priors
-and the graph, not on $\xs$; for two relations its sign is that of $\pi(V_1\cap V_2)-v_1v_2$
-(App.~\ref{app:proof-score}). When the forbidden assignments go together (a repeated relation;
-$a\Rightarrow b$ beside $a\con w$) $I_\R>0$, so supports earn less, a repeated support saturating, and
-conflicts cost more, a repeated violation compounding; when they exclude each other (a chain; the two
-halves of an equivalence) the reverse holds. Since the verdicts do not enter it, refuting a
-falsehood by citing $a$ also discounts the inferences drawn from $a$ (\S\ref{sec:limitations}).
+$I_\R$ depends only on the priors and the graph; for two relations its sign is that of
+$\pi(V_1\cap V_2)-v_1v_2$ (App.~\ref{app:proof-score}). Relations whose forbidden assignments go
+together ($I_\R>0$) earn less as supports and cost more as conflicts, so repeated support saturates and
+a repeated violation compounds; it also discounts inferences from a claim used to refute a falsehood
+(\S\ref{sec:limitations}).
 
-\paragraph{A hierarchy of simpler scores.} For small weights the interaction vanishes and
-$\lambda_r$ is $p_rv_r$ for a support and $-p_r(1-v_r)$ for a conflict, so $\Lambda=\Llin+O(p^2)$ with
-\begin{equation}
-\Llin=\sum_{r\in\Rsup}p_rv_r-\sum_{r\in\Rcon}p_r(1-v_r).
-\label{eq:llin}
-\end{equation}
-Three $O(|\R|)$ scores satisfying A1 and A3 add the ingredients of $\Lambda$ one at a time: the
-\emph{signed weight sum} $\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$ ($2\Llin$ with every $v_r=\frac12$) has
-none; the \emph{linear evidence} $\Llin$ adds the asymmetry (a violated \ent{} costs three times what a
-satisfied one earns); and the \emph{independent evidence} $\Lambda^{\perp}=\sum_r\lambda_r$ adds the
-curvature (the ratio is $\dcRatioOne$ at $p_r=\dcP$, the strong band), treating relations as separate
-evidence as naive Bayes does. $\Llin$ scores a constraint split into halves of equal weight as the
-whole; the curvature breaks this and the interaction restores it, and only $\Lambda$ satisfies A2. On our benchmarks the data do not separate $\Ssum$, $\Llin$ and $\LCS$ once ties are counted as half
-(\S\ref{sec:experiments}). We recommend $\Llin$ on theoretical grounds: it is the first-order part of
-the model, it weighs each relation by the prior mass it rules out and so scores a split constraint as
-the whole, and, unlike $\LCS$, it does not move when claims that no relation touches are added, since
-$\LCS$ depends on $\pi(\xs)$. $\Lambda$ is the full model, in which A2 holds and repeated and contested
-evidence are treated exactly; $\Llin$ linearizes it, coarsely at the operating weights (Table~\ref{tab:three};
-Figure~\ref{fig:decomp}, App.~\ref{app:decomp}).
+\paragraph{The family.} Proposition~\ref{prop:decomp} shows three ingredients in $\Lambda$, and
+dropping them one at a time gives three simpler scores. A relation's contribution depends on its weight
+$p_r$ and on the prior mass $v_r$ it forbids.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Interaction.} Dropping $I_\R$ gives the \emph{independent evidence}
+  $\Lambda^{\perp}=\sum_r\lambda_r$, which scores each relation as if it were the only one.
+\item \emph{Curvature.} $\lambda_r$ is a convex function of $p_r$. For $p_r$ well below 1,
+  $\log(1-u)\approx-u$ gives $\lambda_r\approx p_rv_r$ for a support and $\lambda_r\approx-p_r(1-v_r)$
+  for a conflict. The error is of order $p_r^2$, and so is $I_\R$, which involves products of the
+  weights of two or more relations (App.~\ref{app:proof-score}). Keeping only the first-order terms
+  gives the \emph{linear evidence}
+  \begin{equation}
+  \Llin=\sum_{r\in\Rsup}p_rv_r-\sum_{r\in\Rcon}p_r(1-v_r).
+  \label{eq:llin}
+  \end{equation}
+\item \emph{Asymmetry.} In $\Llin$ a satisfied relation earns $p_rv_r$ and a violated one costs
+  $p_r(1-v_r)$, so a relation that forbids little earns little when kept and costs much when broken.
+  Under flat priors an \ent{} forbids one of the four assignments of its claims ($v_r=\frac14$):
+  violating it costs $\frac34p_r$, three times the $\frac14p_r$ that satisfying it earns. An \eqv{} or
+  \exc{} forbids two ($v_r=\frac12$), so its cost and gain are equal. Setting every $v_r=\frac12$
+  removes the asymmetry and gives, up to a factor of 2, the \emph{signed weight sum}
+  $\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$.
+\end{itemize}
+The curvature widens the asymmetry at high weights. At $p_r=\dcP$, the strong band of the graph-level
+miner, a satisfied \ent{} earns $\dcGainOne$ nats under $\Lambda$ and a violated one costs
+$\dcCostOne$, a ratio of $\dcRatioOne$ rather than 3; for an \eqv{} it is $\dcGainTwo$ against
+$\dcCostTwo$, $\dcRatioTwo$ rather than 1.
+
+All four scores are strictly monotone in the coherence order (A1) and neutral (A3). The three simpler
+ones take time linear in $|\R|$, while $\Lambda$ needs $Z_\R$, a sum over the assignments of each
+connected component. Only $\Lambda$ satisfies A2 in general, and the difference shows when one
+constraint is stated as two relations. An \eqv{} of weight $p$ and the pair of \ent{}s $a\Rightarrow b$ and
+$b\Rightarrow a$ define the same model, and $\Lambda$ scores them equally. $\Llin$ does too, since the
+two halves split the forbidden assignments of the whole ($\frac p4+\frac p4=\frac p2$). $\Lambda^{\perp}$
+does not, because the curvature does not add across halves, and $\Ssum$ counts the constraint twice
+($2p$ against $p$). $\LCS$ is our main score: it is the member with all three axioms, the guarantees
+of App.~\ref{app:why} and an odds reading. $\Llin$ is the closed-form member for graphs too large to
+compute $Z_\R$. Our data do not separate the members once ties count as half
+(\S\ref{sec:experiments}; Table~\ref{tab:three}; Figure~\ref{fig:decomp}).
 
 % App.~\ref{app:props} shows that the result rests on two choices that cannot be changed,
 % sign-definite tables and the committed world as the readout, and collects further properties of

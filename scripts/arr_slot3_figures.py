@@ -59,7 +59,7 @@ ROWS = [
     ("arm:graph_gptoss:lambda", "graph-level miner, gpt-oss-120b", "ours"),
     ("arm:pair_gptoss:lambda", "pairwise miner, gpt-oss-120b", "ours"),
     ("arm:pair_llama:lambda", "pairwise miner, Llama-3.3-70B", "ours"),
-    ("header", "LCS's three simplifications, GPT-6 graphs (Sec. 2.6)", None),
+    ("header", "Simpler members of the family, GPT-6 graphs (Sec. 2.6)", None),
     ("arm:graph_gpt6:indep", r"$\Lambda^{\perp}$ (no interaction)", "other"),
     ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{lin}}$ (first order)", "other"),
     ("arm:graph_gpt6:wsum", r"$\Sigma_{\pm}$ (signed sum)", "other"),

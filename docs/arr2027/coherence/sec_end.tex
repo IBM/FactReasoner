@@ -5,20 +5,15 @@
 
 We required a score of logical coherence to rise under every coherence-improving edit of an
 argument's relations, for fixed claims and verdicts. $\LCS$, the weight of evidence that the coherence
-MRF lends to the committed world, meets this for any priors and relation graph (Theorem~\ref{thm:mono}),
-and within product MRFs read at one world it forces sign-definite tables and the committed world as
-the readout (App.~\ref{app:why}).
-
-$\LCS$ splits into per-relation evidence and an interaction term (Prop.~\ref{prop:decomp}), and its
-first-order expansion, the linear evidence, is the score we recommend, on theoretical grounds: on our
-data, once ties count as half, it is not separable from $\LCS$ or from a plain signed sum. The full model treats repeated and contested evidence exactly, but its interaction ignores the
-verdicts and needs human judgments to justify it.
-A judge comparing two responses with their verdicts trails $\LCS$ slightly on increases and is more stable
-on invariances. On natural text, read with every claim asserted, scores of mined relations fall under detected
-contradictions, track essay quality beyond length about as well as a relation count, and relate to
-rated discourse coherence only through which relations are mined. What limits the score is relation extraction, the verdicts it is read against, and two design
-choices: restating a claim earns credit, and relevance is not modeled. Logical coherence is meant
-to be reported beside factuality and discourse coherence, not instead of them.
+MRF lends to the committed world, meets this for any priors and relation graph (Theorem~\ref{thm:mono}).
+It heads a family whose simpler members, down to a signed sum, drop its interaction, curvature and
+asymmetry in turn (Prop.~\ref{prop:decomp}); our data do not separate them once ties count as half,
+so what sets $\LCS$ apart is design: it alone satisfies A2 and treats repeated and contested evidence
+exactly, a choice that needs human judgments to justify.  On natural text, scores of mined relations fall under detected
+contradictions and track essay quality beyond length about as well as a relation count. What limits the
+score is relation extraction, the verdicts it is read against, and two design choices: restating a
+claim earns credit, and relevance is not modeled. Logical coherence is meant to be reported beside
+factuality and discourse coherence, not instead of them.
 
 \section*{Limitations}\label{sec:limitations}
 
@@ -55,8 +50,7 @@ levels, and were mined with one model.
 
 \paragraph{Scope of the guarantee.} Monotonicity holds with respect to the relation graph, for a
 fixed committed world. When an extractor changes relations in both directions, the score nets them
-and no ordering is guaranteed. Every result uses flat claim priors; a pipeline's posteriors used as priors change what the score
-measures and did not help on LoCoBench, and are better used as soft verdicts (App.~\ref{app:priors}).
+and no ordering is guaranteed. Every result uses flat claim priors and takes the verdicts as given; App.~\ref{app:priors} examines non-flat priors and uncertain verdicts.
 The guarantee does not cover responses with different claim sets: there, as in \S\ref{sec:exp-external},
 $\LCS$ is a reading on a common scale rather than a guaranteed order. The necessity results
 (App.~\ref{app:why}) fix the relation tables and the world at which the model is read, but not the
@@ -85,13 +79,13 @@ claims, stated explicitly, is extracted in \nsExtracted\% of LoCoBench responses
 \nsLcsRise\%, about as often as a valid inference does (\nvLcsRise\%). The interaction term ignores the
 verdicts, so a relation that refutes a falsehood by citing a claim discounts the other inferences
 drawn from that claim, as one that contests the claim would (\S\ref{sec:decomp}); this happens on
-LoCoBench (App.~\ref{app:decomp}), and we have no argument that it is desirable. $\LCS$ saturates redundant support but the recommended $\Llin$ does not: it counts a repeated
+LoCoBench (App.~\ref{app:decomp}), and we have no argument that it is desirable. $\LCS$ saturates redundant support but its linear member $\Llin$ does not: it counts a repeated
 support in full, so a response padded with restated supports scores higher; neither can stop a miner
 from hallucinating new support, so the score inherits the extractor's precision.
 
 \paragraph{Computation and reproducibility.} The score needs the partition function $Z_\R$, which
 is \#P-hard in general; it is exact here because the graphs are small, and approximate inference
-preserves the guarantees only up to the approximation (App.~\ref{app:further}). The recommended linear evidence $\Llin$ needs no $Z_\R$ and costs $O(|\R|)$; it keeps the asymmetry,
+preserves the guarantees only up to the approximation (App.~\ref{app:further}). The linear evidence $\Llin$, the family's closed-form member, needs no $Z_\R$ and costs $O(|\R|)$; it keeps the asymmetry,
 whose measured benefit on our data is mostly tie-breaking, and loses the interaction and with it part
 of A2
 (\S\ref{sec:decomp}). The strongest miner

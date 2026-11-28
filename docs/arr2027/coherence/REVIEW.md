@@ -1174,3 +1174,94 @@ value is unchanged (checked by diff for the noise, verifier and ext macro files)
 - **Recommendation and paper text.** Keep flat priors, and use posteriors as soft verdicts. The
   appendix paragraph and table are added, with one Limitations sentence. A test with real
   FactReasoner posteriors (e.g. on ExpertQA) is future work.
+
+## 23. Changelog (2026-11-28): framework with a family of scores
+
+Framing: the contribution is a framework for logical coherence (committed world, coherence order,
+axioms A1–A3) with a family of scores. LCS is the main member (all three axioms, App. B guarantees,
+odds reading), and Λ⊥, Λ^lin and Σ± are simpler members. Uncertainty about verdicts is modeled as
+soft verdicts with flat priors, not as non-flat priors, since posteriors used as priors change the
+construct (App. H).
+
+- **Scripts:** `scripts/arr_priors.py` gained exact soft LCS (E_q[Λ] = Σ q(V) log(1−p) − log Z_R)
+  and verifier soft verdicts; numbers are in `numbers_priors.tex`.
+- **Finding — soft LCS is not monotone:**
+  - A support between uncertain claims has expected Λ < 0 (−0.38 nats at q = ½).
+  - Soft LCS does worse than hard: verifier answers on GPT-6 graphs give 67.4 vs 89.0 half-credit.
+  - Soft Λ^lin gains 1–2 points.
+  - The paper therefore reads LCS at hard verdicts and uses E_q[Λ^lin] under uncertainty.
+- **§2.6** is renamed "A Family of Coherence Scores" and rewritten more compactly. It contains:
+  - Prop. 1 and the I_R reading;
+  - "The family" paragraph, with LCS as the main member;
+  - the "Uncertain verdicts" paragraph.
+- **Front and back matter:** the abstract, the first contribution bullet and the conclusion are
+  rewritten for the family framing and trimmed. Limitations is qualified.
+- **Wording:** "simplifications" became "the family's simpler members" in §3.1, Fig. 2 (caption and
+  panel header), Tables 1, 2 and 6 and App. H.
+- **"Where the four scores differ":** the opening is condensed.
+- **App. H:** the soft-verdict gain is stated as 1–2 points, untested for significance.
+- **Layout:** the main text ends about 29 lines into page 9's left column.
+
+## 24. Changelog (2026-11-28): soft verdicts moved to the appendix
+
+The main text now covers only the committed world (verdict and asserted) and the family of
+monotone scores.
+
+- **§2.6:** the "Uncertain verdicts" paragraph is removed. The family paragraph now states that all
+  four members satisfy A1 (strictly) and A3.
+- **§2.1 priors:** one sentence now points to App. H for posteriors as priors and as uncertain
+  verdicts. It replaces "posteriors can serve as priors".
+- **Conclusion:** the soft-verdict sentence is dropped.
+- **Limitations:** a one-line pointer to App. H.
+- **App. H:** the soft-verdict bullet now carries the closed forms (moved from §2.6). The closing
+  sentence says the main text reads every member at the committed world.
+- **Layout:** the main text ends about 7 lines into page 9.
+
+## 25. Changelog (2026-11-28): compact abstract
+
+The abstract went from about 290 words to about 195, within the ACL/ARR 200-word limit. It keeps
+the framework, LCS and its exact decomposition into a family of monotone scores, the LoCoBench
+headline with the weaker-miner caveat, the judge finding and the natural-text results.
+
+Removed:
+- the tolerance figure;
+- the discourse-coherence clause;
+- the "differ in design rather than accuracy" sentence;
+- the judge's invariance number.
+
+## 26. Changelog (2026-11-28): abstract rewritten around the framework and its family
+
+The abstract is now 192 words.
+
+Order:
+1. Problem.
+2. The logical coherence framework (verdicts, edit order, three axioms).
+3. LCS as the main score, with the proof that it satisfies all three axioms and its exact
+   decomposition.
+4. The family of simpler monotone scores, from dropping the interaction, curvature and asymmetry in
+   turn.
+5. LoCoBench headline with the weaker-miner caveat; the members are not separated.
+6. Judges.
+7. Natural text.
+
+The axioms do not define the family: the simpler members fail A2.
+
+## 27. Changelog (2026-11-28): "The family" paragraph rewritten (§2.6)
+
+- **Structure:** three bullets, one per ingredient dropped:
+  - Interaction gives Λ⊥.
+  - Curvature gives Λ^lin. The bullet explains the first-order step log(1−u) ≈ −u: λ_r ≈ p v for a
+    support and −p(1−v) for a conflict. It says what O(p²) means: the error, and I_R, are of order
+    p_r², because I_R involves products of two or more weights.
+  - Asymmetry gives Σ±. The bullet explains why v_r = 1/4 for ENT gives cost 3p/4 against gain p/4
+    (ratio 3), why EQV/EXC (v = 1/2) are symmetric, and that Σ± is 2Λ^lin with every v_r = 1/2.
+- **Numbers at high weights** (from macros):
+  - At p = 0.925, the graph-level miner's strong band, ENT earns 0.26 and costs 2.33, a ratio of
+    8.8 against 3.
+  - EQV earns 0.62 and costs 1.97, a ratio of 3.2 against 1.
+- **Properties:**
+  - All four satisfy A1 and A3.
+  - Cost: linear in |R| against Z_R.
+  - A2 illustrated with EQV vs. the two ENTs: Λ and Λ^lin equal (p/4 + p/4 = p/2); Λ⊥ not; Σ±
+    counts the constraint twice (2p against p).
+- **Layout:** the main text ends about 29 lines into page 9's left column.

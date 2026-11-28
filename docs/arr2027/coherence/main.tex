@@ -130,26 +130,20 @@
 \maketitle
 
 \begin{abstract}
-  Long-form factuality metrics verify claims in isolation and therefore
-  cannot assess whether a response's claims collectively form a logically coherent argument.
-  We define \emph{logical coherence} as the extent to which the relations an argument
-  draws among its claims are supported by the claims' truth values. To quantify this property,
-  we encode these relations in a Markov random field over claim truth values and define the
-  \emph{Logical Coherence Score} (LCS), the weight of evidence that the relations lend to the truth
-  values a factuality pipeline assigns.
-  We prove that LCS is strictly monotone under every coherence-improving edit, for any priors and
-  relation graph, and that it splits exactly into per-relation evidence and an interaction term. Its first-order expansion, the \emph{linear evidence}, weighs each relation by the prior mass it
-  rules out. On LoCoBench, a benchmark that holds claims fixed while varying only their
-  relational structure, LCS on GPT-6-mined graphs rises on \sThreeGraphGptLamIncPct\% of the
-  declared increases (\sThreeGraphGptLamIncTolPct\% by more than a tolerance; with a weaker miner
-  outside the benchmark's vendors, \subLlamaLcsInc\% on ladders where GPT-6 reaches \subGptLcsInc\%).
-  With ties counted as half, the data separate neither LCS, the linear evidence nor a plain signed sum
-  of relation weights; we recommend the linear evidence on theoretical grounds. LLM judges rating one response at a time miss added valid inferences, while a judge comparing two
-  responses with their verdicts trails LCS slightly on increases and keeps far more invariances
-  (\fjPairVInvTie\% against \sThreeGraphGptLamInvTolPct\% within the tolerance). On human-labeled data, read with every claim taken as asserted, scores of
-  mined relations fall when a detected contradiction is added, track essay quality beyond length
-  about as well as a relation count, and relate to rated discourse coherence only through which
-  relations are mined, negatively through restatements and positively through inferences.
+  Factuality metrics verify claims in isolation, ignoring whether they form a coherent argument. We
+  introduce a framework for \emph{logical coherence}, the extent to which the relations an argument
+  draws among its claims agree with the claims' truth values. It reads relations at a factuality
+  pipeline's verdicts, orders edits by whether they improve coherence, and states three axioms for a
+  score. Its main score, the \emph{Logical Coherence Score} (LCS), is the weight of evidence that a
+  Markov random field over the claims lends to the verdicts. We prove that LCS satisfies all three
+  axioms, rising under every coherence-improving edit, and splits exactly into per-relation evidence
+  and an interaction term. Dropping the interaction, curvature and support/violation asymmetry in
+  turn yields a family of simpler monotone scores, down to a signed sum of relation weights. On
+  LoCoBench, which varies relations over fixed claims, LCS on GPT-6-mined graphs rises on
+  \sThreeGraphGptLamIncPct\% of the declared increases (\subLlamaLcsInc\% with a weaker miner where
+  GPT-6 reaches \subGptLcsInc\%), and the data do not separate the family's members. LLM judges
+  rating single responses miss added inferences. On human-labeled text, the scores fall under added
+  contradictions and track essay quality beyond length.
 \end{abstract}
 
 
