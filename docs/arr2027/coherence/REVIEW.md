@@ -1640,3 +1640,20 @@ builder skips the family.
   Figure 2 header and App. I use the new word.
 - LoCoBench "families" keep their name.
 - The main text still ends about 10 lines into p. 9.
+
+## 31. Changelog (2026-11-28): which variant to use
+
+The recommendation is reversed, pending the human study (H1 repetition, H2 premise doubt).
+- **Default.** The clause evidence Λ^cl is the default for scoring and ranking.
+- **LCS** is for comparing versions of one argument when Z_R is tractable and a bounded,
+  saturating reading is wanted.
+- **Where it is stated.** A new "Which to use" paragraph ends §2.6, and the Conclusion is updated.
+- **New App. B.3** (`app:which`, Table `tab:which`):
+  - The four scores side by side: properties by construction, LoCoBench results on GPT-6 and
+    gpt-oss graphs, under verdict noise, and with hard or soft verifier verdicts. Every value comes
+    from a macro.
+  - Seven recommendations: default Λ^cl; LCS for versions of one argument; Λ or Λ^cl in nats
+    across claim sets; soft Λ^cl for uncertain verdicts; Λ^cl for large graphs; nats for
+    near-certain weights; Σ± and Λ⊥ as baselines only.
+  - What the human study would change.
+- **Layout.** The main text ends about 16 lines into p. 9.

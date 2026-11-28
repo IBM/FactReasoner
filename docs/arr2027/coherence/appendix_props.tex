@@ -139,3 +139,115 @@ guaranteed sign: positive for a support and negative for a conflict, whenever $p
 additive and need not sum to $\Lambda$, since each is computed against the rest of the model.
 Weighted mini-bucket elimination \citep{wmb}, for graphs beyond exact inference, preserves the
 guarantees only up to the approximation.
+
+\subsection{Which Variant to Use, and When}
+\label{app:which}
+
+Table~\ref{tab:which} puts the four scores side by side: what each has by construction, and what
+our data show. The guidance below follows from it. It rests on LoCoBench and on natural text read
+with every claim true, and the human study's repetition and premise items will revise it.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{7.6cm}cccc@{}}
+\toprule
+& $\LCS$ ($\Lambda$) & $\Llin$ & $\Lambda^{\perp}$ & $\Ssum$ \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{By construction}}\\
+Monotone (A1) and neutral (A3) & \checkmark & \checkmark & \checkmark & \checkmark \\
+Same score when one constraint is split in two (A2) & \checkmark & \checkmark & -- & -- \\
+Bounded support; repeats and contested premises count less & \checkmark & -- & -- & -- \\
+Closed form, $O(|\R|)$, exact per-relation attribution & -- & \checkmark & \checkmark & \checkmark \\
+Unaffected by claims no relation touches & $\Lambda$ only & \checkmark & \checkmark & \checkmark \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{LoCoBench increases satisfied} (\%; ties as half)}\\
+GPT-6 graphs & \dcAttrLcsHalf & \dcAttrLinHalf & \dcAttrIndepHalf & \dcAttrWsumHalf \\
+gpt-oss graphs (ties as failures) & \sThreeGraphOssLamIncPct & \sThreeGraphOssLinIncPct & \sThreeGraphOssIndepIncPct & \sThreeGraphOssWsumIncPct \\
+Gold, 20\% of verdicts flipped: \cp{conflict}\,/\,\cp{chain} & \vnLcsHalfConflictTwenty\,/\,\vnLcsHalfChainTwenty & \vnLinHalfConflictTwenty\,/\,\vnLinHalfChainTwenty & \vnIndepHalfConflictTwenty\,/\,\vnIndepHalfChainTwenty & \vnWsumHalfConflictTwenty\,/\,\vnWsumHalfChainTwenty \\
+GPT-6 graphs, verifier's verdicts: hard\,$\to$\,soft & \prGptVerFlatLcsHalf\,$\to$\,\prGptVerSoftLcsHalf & \prGptVerFlatLinHalf\,$\to$\,\prGptVerSoftLinHalf & -- & \prGptVerFlatWsumHalf\,$\to$\,\prGptVerSoftWsumHalf \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The four scores side by side.} Upper rows hold by construction
+(\S\ref{sec:decomp}, App.~\ref{app:why}; checked on every gold graph, App.~\ref{app:results}). Lower
+rows: LoCoBench at the verdict world (Table~\ref{tab:three}, Table~\ref{tab:signed},
+Table~\ref{tab:noise}, Table~\ref{tab:priors}). The soft column reads the expectation over verdicts
+drawn from the verifier's answers (App.~\ref{app:priors}); for $\LCS$ it is $\sigma$ of the expected
+$\Lambda$.}
+\label{tab:which}
+\end{table*}
+
+\paragraph{What the table shows.} The upper rows separate the scores, and the lower rows barely do.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Only $\LCS$ bounds support.} Through the KL term of Prop.~\ref{prop:decomp}(ii), a
+  repeated or redundant support earns less each time and an inference from a contested premise
+  earns less. No other score has these properties, and nothing in our data rewards them: the
+  ladders rarely repeat a relation (App.~\ref{app:decomp}).
+\item \emph{$\Llin$ is never measurably worse.} On GPT-6 graphs every score is within a
+  $\pm\rvEqMargin$-point equivalence margin of $\LCS$, with $\LCS$ slightly behind
+  ($\LCS-\Llin=\rvEqGptLin$, 90\% interval [$\rvEqGptLinLo$, $\rvEqGptLinHi$]). On gpt-oss graphs
+  $\Llin$ is equivalent to $\LCS$ ($\rvEqOssLin$) and the signed sum is ahead ($\rvEqOssWsum$;
+  App.~\ref{app:equiv}).
+\item \emph{The asymmetry trades ladder types.} Under verdict errors, the three asymmetric scores
+  decide identically. They keep more \cp{conflict} increases than $\Ssum$ and fewer \cp{chain}
+  ones, so the net depends on the mix of edits.
+\item \emph{Uncertain verdicts separate $\LCS$ from $\Llin$.} Taking the expectation over uncertain
+  verdicts helps $\Llin$ and hurts $\LCS$: a likely support can lower the expected $\Lambda$
+  (App.~\ref{app:priors}).
+\end{itemize}
+
+\paragraph{Recommendations.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \textbf{Default: the clause evidence $\Llin$,} for scoring and ranking responses or systems.
+  \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
+  \item It satisfies A1--A3 in closed form, and its terms $w_r(v_r-\ind{\xs_{e_r}\in V(\kappa_r)})$
+    attribute the score exactly to relations.
+  \item It is unaffected by claims no relation touches. $\LCS$ depends on $\pi(\xs)$: on
+    ChatProtect, adding a sentence lowers $\LCS$ alone on \extCpMcAllOnlyLcsGpt{} pairs, against
+    \extCpMcAllOnlySumGpt{} for the sum (App.~\ref{app:ext-contra}).
+  \item Report it beside factual precision, which charges asserted falsehoods, and the number of
+    mined relations. On natural text read with every claim true, any of these scores mostly tracks
+    how much support was mined: $\LCS$ correlates with the count at \rvAsapRhoLcsRel{} on the
+    essays.
+  \end{itemize}
+\item \textbf{Versions of one argument: $\LCS$.} Use it when edits are compared over fixed claims
+  and verdicts, as on LoCoBench, and $Z_\R$ is tractable. There Theorem~\ref{thm:mono} applies
+  directly, the $[0,1]$ odds reading is easy to interpret, and saturation stops repeated support
+  from accumulating. Every ordered edit is ranked alike by $\Llin$, so the two disagree only on
+  unranked edits, and there by design.
+\item \textbf{Different claim sets: $\Lambda$ or $\Llin$, in nats.} Both are additive over
+  independent parts and ignore unrelated claims. $\LCS$ is a monotone transform of $\Lambda$ only
+  for a fixed claim set; with \lclNMin{} or more claims it differs from $\sigma(\Lambda)$ by at most
+  $\lclMaxDevSigma$ on LoCoBench (App.~\ref{app:lcs-lambda}), so the dependence matters only for
+  short responses or at very fine tie tolerances.
+\item \textbf{Uncertain verdicts: soft $\Llin$.} For a probabilistic pipeline's posteriors $q$, use
+  $\E_q[\Llin]=\sum_rw_r\bigl(v_r-q(x_{e_r}\in V(\kappa_r))\bigr)$, which is closed-form. It gains one
+  to two points over thresholded verdicts. Do not use soft $\LCS$.
+\item \textbf{Large graphs: $\Llin$.} Exact $\Lambda$ needs variable elimination on each connected
+  component, whose cost grows exponentially with the component's induced width. It is cheap for our
+  graphs, but approximate inference keeps the guarantees only up to the approximation
+  (App.~\ref{app:further}).
+\item \textbf{Near-certain weights: compare in nats.} The pairwise miners' weights drive $\LCS$ below
+  $0.01$ on \sThreePairOssSat{} and \sThreePairLlamaSat{} of their responses, and deciding ties then
+  needs a relative tolerance of $\sThreeRelTie$. Compare $\Lambda$ or $\Llin$ instead.
+\item \textbf{$\Ssum$ and $\Lambda^{\perp}$ are baselines, not reported scores.}
+  \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
+  \item $\Ssum$ counts a satisfied constraint stated as two relations twice, and it weighs a broken
+    inference no more than a kept one. It is a useful robustness check, and it is less sensitive to
+    restatements: on SummEval with a relation it correlates with rated coherence at
+    $\extSeWsumNonEmptyRhoCohGpt$, against $\extSeLinNonEmptyRhoCohGpt$ for $\Llin$.
+  \item $\Lambda^{\perp}$ satisfies neither A2 nor bounded support. Use it only to measure the
+    interaction, $I_\R=\Lambda^{\perp}-\Lambda$.
+  \end{itemize}
+\end{enumerate}
+
+\paragraph{What would change this.} The human study tests the two properties only $\LCS$ has.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Repetition:} a restated inference against a new, distinct one.
+\item \emph{Premise doubt:} the same conflict, aimed at the premise of an inference or at an idle
+  claim.
+\end{itemize}
+If people side with $\LCS$ on these, it should be the default wherever $Z_\R$ is tractable, with
+$\Llin$ as its closed form. If they are indifferent, $\Llin$ remains the default and $\LCS$ is its
+bounded reading. If people penalize the padded response more than any score does, every variant
+over-credits restatement, and capping repeated support becomes the next step.
