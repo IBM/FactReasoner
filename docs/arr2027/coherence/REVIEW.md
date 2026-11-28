@@ -1148,3 +1148,29 @@ The theory is clean, and the caveats are stated in the main text.
 
 **Length.** The main text again ends about 60% down page 9's first column. Every existing macro
 value is unchanged (checked by diff for the noise, verifier and ext macro files).
+
+## 22. Changelog (2026-11-28): claim priors (App. H, `app:priors`)
+
+- **Question.** Every result uses flat priors. What changes with posteriors from a factuality
+  pipeline such as FactReasoner? No FactReasoner run exists for LoCoBench's claims, so three
+  stand-ins are compared with flat priors: confident priors that agree with the labels (0.9/0.1),
+  simulated calibrated posteriors, and the GPT-6 verifier's answers (TRUE 0.85, UNSURE 0.5,
+  FALSE 0.15). The script is `scripts/arr_priors.py`, with macros in `numbers_priors.tex`, the
+  table in `tab:priors` and the results in `results/arr2027_slot3_test/priors.json`.
+- **What priors change.**
+  - A relation weighs what it adds to the prior's belief. At p = 0.925 an agreeing support earns
+    0.09 nats instead of 0.26.
+  - A confident truth entailing a confident falsehood costs 1.21 instead of 2.33. Relations
+    against the prior weigh more (1.38, 2.50).
+  - The median |Λ| halves (0.64 vs 1.32).
+  - As priors, posteriors change the construct (what the argument adds to the pipeline's beliefs)
+    and risk counting the relations twice.
+- **On LoCoBench they do not help.** Correct verdicts are unchanged. With the verifier's verdicts or
+  calibrated errors, posterior priors are equal or slightly worse (gold, calibrated: LCS 68.4 vs
+  69.1, Λ^lin 67.5 vs 69.3).
+- **Soft verdicts.** Keeping flat priors and taking the expectation over x\* drawn from the
+  posteriors (closed form for Λ^lin) improves on hard Λ^lin under calibrated errors: 71.2 vs 69.3
+  on gold graphs, 70.3 vs 68.5 on GPT-6. The soft signed sum is worse.
+- **Recommendation and paper text.** Keep flat priors, and use posteriors as soft verdicts. The
+  appendix paragraph and table are added, with one Limitations sentence. A test with real
+  FactReasoner posteriors (e.g. on ExpertQA) is future work.

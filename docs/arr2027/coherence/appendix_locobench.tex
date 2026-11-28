@@ -531,6 +531,69 @@ effects net to a small overall difference. $\Lambda^{\perp}$ gives $\LCS$'s rate
 on gold graphs and \vfGptMinedIndepInc\% on mined ones), and $\Llin$ gives \vfGptGoldLinInc\% and
 \vfGptMinedLinInc\%, the best of the four on mined graphs.
 
+\paragraph{Claim priors.}
+\label{app:priors}
+Every result uses flat priors, $\pi_i=\frac12$. The theory holds for any priors, and a factuality
+pipeline such as FactReasoner supplies a posterior for each claim, the natural candidate for the
+MRF's prior. No FactReasoner run exists for LoCoBench's claims, so three stand-ins are compared with
+flat priors (\texttt{scripts/arr\_priors.py}): confident priors that agree with the labels (0.9 for a
+true claim, 0.1 for a false one); simulated calibrated posteriors (each claim's confidence
+$c\sim U(0.5,0.99)$, its verdict right with probability $c$, its prior the posterior probability that
+it is true, and $\xs$ the verdict; 20 draws per ladder); and the GPT-6 verifier's answers (TRUE 0.85,
+UNSURE 0.5, FALSE 0.15). Table~\ref{tab:priors} gives the results.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \textbf{What priors change.} They set $v_r$, so a relation weighs what it adds to the prior's
+  belief. At $p=\dcP$, a satisfied \ent{} between two claims at 0.9 earns $\prAgreeGain$ nats
+  ($\prFlatGain$ under flat priors). An entailment from a confident truth to a confident falsehood
+  costs $\prAgreeCost$ ($\prFlatCost$), because the prior already expects the world it violates.
+  Relations against the prior weigh more ($\prAgainstGain$ and $\prAgainstCost$). Confident priors
+  halve the median $|\Lambda|$ on gold graphs ($\prGoldAgreeMedLam$ against $\prGoldFlatMedLam$
+  nats).
+\item \textbf{What priors measure.} With posteriors as priors, the score measures what the argument's
+  relations add to the pipeline's beliefs, which is a different construct from accordance with the
+  verdicts, and it softens the penalty for deriving a known falsehood from a known truth. If the
+  posteriors already reflect the response's claim-to-claim relations, using them as priors counts
+  those relations twice.
+\item \textbf{On LoCoBench they do not help.} With correct verdicts every prior satisfies every gold
+  increase (Theorem~\ref{thm:mono}), and on GPT-6 graphs the priors change little. With the
+  verifier's verdicts or simulated calibrated errors, posterior priors are no better than flat ones,
+  and slightly worse.
+\item \textbf{Posteriors as soft verdicts.} A second use keeps flat priors and treats the
+  posteriors as uncertainty about $\xs$, scoring the expectation over $\xs$ drawn from them. For the
+  linear evidence this is exact and closed-form, $\sum_rp_r\bigl(v_r-P(\xs_{e_r}\in V(\kappa_r))\bigr)$.
+  Under the simulated calibrated errors it improves on the hard linear evidence (Table~\ref{tab:priors}),
+  while the soft signed sum does worse.
+\end{itemize}
+We therefore keep flat priors for the score, and suggest using a pipeline's posteriors as soft
+verdicts rather than as priors; a test with real posteriors is future work.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{Gold graphs} & \multicolumn{3}{c}{GPT-6 graphs} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Verdicts, priors & $\LCS$ & $\Llin$ & $\Ssum$ & $\LCS$ & $\Llin$ & $\Ssum$ \\
+\midrule
+Correct, flat & \prGoldFlatLcsHalf & \prGoldFlatLinHalf & \prGoldFlatWsumHalf & \prGptFlatLcsHalf & \prGptFlatLinHalf & \prGptFlatWsumHalf \\
+Correct, agreeing & \prGoldAgreeLcsHalf & \prGoldAgreeLinHalf & \prGoldAgreeWsumHalf & \prGptAgreeLcsHalf & \prGptAgreeLinHalf & \prGptAgreeWsumHalf \\
+Verifier, flat & \prGoldVerFlatLcsHalf & \prGoldVerFlatLinHalf & \prGoldVerFlatWsumHalf & \prGptVerFlatLcsHalf & \prGptVerFlatLinHalf & \prGptVerFlatWsumHalf \\
+Verifier, posteriors & \prGoldVerLcsHalf & \prGoldVerLinHalf & \prGoldVerWsumHalf & \prGptVerLcsHalf & \prGptVerLinHalf & \prGptVerWsumHalf \\
+Calibrated, flat & \prGoldCalFlatLcsHalf & \prGoldCalFlatLinHalf & \prGoldCalFlatWsumHalf & \prGptCalFlatLcsHalf & \prGptCalFlatLinHalf & \prGptCalFlatWsumHalf \\
+Calibrated, posteriors & \prGoldCalLcsHalf & \prGoldCalLinHalf & \prGoldCalWsumHalf & \prGptCalLcsHalf & \prGptCalLinHalf & \prGptCalWsumHalf \\
+Calibrated, soft & -- & \prGoldCalSoftLinHalf & \prGoldCalSoftWsumHalf & -- & \prGptCalSoftLinHalf & \prGptCalSoftWsumHalf \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Claim priors and soft verdicts.} Increase pairs satisfied (\%, a tie counting as
+half) on LoCoBench's test ladders. ``Agreeing'': 0.9 for true and 0.1 for false claims; ``verifier'':
+the GPT-6 closed-book verifier's answers as verdicts and, in the next row, as posteriors;
+``calibrated'': simulated calibrated verdict errors (20 draws per ladder). Soft verdicts keep flat
+priors and take the expectation over verdicts drawn from the posteriors (exact for $\Llin$ and
+$\Ssum$; not computed for $\LCS$).}
+\label{tab:priors}
+\end{table}
+
 \paragraph{A non-sequitur control.} For the rung-0 response of each increasing family, a sentence
 naming two true claims that no gold relation joins, from different paragraphs and sharing almost no
 words, is inserted directly after the second (``That $\langle$conclusion$\rangle$ follows from the
