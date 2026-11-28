@@ -4,16 +4,17 @@
 %% ============================================================================
 
 We required a score of logical coherence to rise under every coherence-improving edit of an
-argument's relations, for fixed claims and verdicts. $\LCS$, the weight of evidence that the coherence
-MRF lends to the committed world, meets this for any priors and relation graph (Theorem~\ref{thm:mono}).
-It heads a family whose simpler members, down to a signed sum, drop its interaction, curvature and
-asymmetry in turn (Prop.~\ref{prop:decomp}); our data do not separate them once ties count as half,
-so what sets $\LCS$ apart is design: it alone satisfies A2 and treats repeated and contested evidence
-exactly, a choice that needs human judgments to justify.  On natural text, scores of mined relations fall under detected
-contradictions and track essay quality beyond length about as well as a relation count. What limits the
-score is relation extraction, the verdicts it is read against, and two design choices: restating a
-claim earns credit, and relevance is not modeled. Logical coherence is meant to be reported beside
-factuality and discourse coherence, not instead of them.
+argument's relations, for fixed claims and verdicts. $\LCS$, the logistic of the weight of evidence
+that the coherence MRF lends to the committed world, meets this for any priors and relation graph
+(Theorem~\ref{thm:mono}). It equals a closed-form clause evidence, which satisfies the same axioms,
+minus a KL term that bounds redundant support (Prop.~\ref{prop:decomp}). On our data the variants agree
+to within a few points, so the case for $\LCS$ rests on what the KL term encodes, saturation and the
+discount of contested premises, which human judgments must confirm. We recommend $\LCS$ when $Z_\R$ is
+tractable and the clause evidence otherwise, reported beside factual precision, since asserting a
+falsehood is that score's to penalize. On natural text, read with every claim true, the scores fall under detected
+contradictions and track essay quality about as well as a relation count; the verdict world has not
+yet shown a benefit there. Relation extraction, the verdicts, restatement credit and unmodeled
+relevance limit the score.
 
 \section*{Limitations}\label{sec:limitations}
 
@@ -22,8 +23,8 @@ admitted by a single committee, so results may reflect one model's writing style
 are the committee's reading of each response, not human annotations. The ladders are diagnostic, not
 a sample of how real responses argue: rungs differ in one or two spliced sentences with explicit
 markers, and claims are given rather than extracted. The admission gate is defined in $\Lambda$, so gold-graph results hold by construction and favor any
-score monotone in the coherence order. The committee and the miners share vendors (GPT-6.1 sits on the
-committee and GPT-6 mines), and
+score monotone in the coherence order. The committee shares vendors with the miner
+(GPT-6.1 sits on it and GPT-6 mines) and with the generator (Claude Opus~5.5), and
 explicit markers favor any extractor that reads connectives, so mined-graph results on LoCoBench
 are optimistic, an upper bound on extraction from natural text. A graph-level miner from outside
 those vendors (Llama-3.3-70B, on \subLadders{} ladders) reaches a pair-level F1 of \subLlamaPairF{}
@@ -33,20 +34,14 @@ increases.
 \paragraph{External evaluation.} The natural-text datasets carry human labels (rated coherence,
 contradictions, discourse and argument relations, essay scores), but none rates the logical
 coherence of a response, so agreement with human judgments of logical coherence remains to be
-established, and no human study checks that people rank LoCoBench's rungs as declared. Most
-natural-text tests read the asserted world. Where the verdict world was tested on natural text, it did not help: ContraDoc's preregistered
-verdict-world test failed (App.~\ref{app:external}); on ChatProtect the score rises on all
-\extCpVwFoundNGpt{} found contradictions, close to true by Lemma~\ref{lem:edit}, but on \extCpVwAllIncGpt{} against \extCpVwAllDecGpt{} of all
-\extCpVwAllNGpt{} pairs ($p=\extCpVwAllPGpt$); and on essays the strict world lowers the partial
-correlation (App.~\ref{app:asap}). With the gpt-oss-120b miner the ChatProtect test is null
-(\extCpAssertDecOss{} falls, \extCpAssertIncOss{} rises) and ContraDoc recall is \extCdRecallInsertOss\%. The ExpertQA analysis uses one expert's labels per answer, counts unsure and unlabelled claims as
-false, and uses answers selected to contain an incorrect claim, which all raise the number of
-violations.
-At first order a restatement, an equivalence, earns twice the credit of an inference, so the score
-rewards restating a claim, which raters penalize. The score is
-order-free, but its extraction is only nearly so: on LoCoBench, permuting paragraphs moves the mined
-score slightly beyond the miner's re-mining noise. The essays come from one prompt, sampled uniformly over score
-levels, and were mined with one model.
+established, and no human study yet checks that people rank LoCoBench's rungs as declared. Most
+natural-text tests read the all-true world; where verdicts exist the verdict world did not help
+(\S\ref{sec:exp-external}), and it credits a text that sets a falsehood against a truth as if it
+refuted the falsehood. With the gpt-oss-120b miner the ChatProtect test is null (App.~\ref{app:external}).
+The ExpertQA analysis uses one expert's labels per answer, counts unsure and unlabelled claims as
+false, and uses answers selected to contain an incorrect claim. Restating a claim earns credit, which
+raters penalize. The score is order-free, but its extraction is only nearly so. The essays come from
+one prompt and were mined with one model.
 
 \paragraph{Scope of the guarantee.} Monotonicity holds with respect to the relation graph, for a
 fixed committed world. When an extractor changes relations in both directions, the score nets them
@@ -59,42 +54,36 @@ score as uninformative rather than as incoherent.
 
 \paragraph{Verdicts.} At the verdict world the score inherits the factuality pipeline's errors: a
 wrong verdict can flip the sign of the relations at that claim. On LoCoBench's gold graphs, flipping
-one verdict of a claim with a relation moves $\LCS$ by a median of \flipMedian{} (more than $0.1$
-for \flipOverTenth\% of the \flipTouched{} such flips), and the change grows with the claim's
-degree. Flipping each verdict with probability $0.2$, $\LCS$ still satisfies \vnLcsIncTwenty\% of
-LoCoBench's increases on gold graphs, against \vnWsumIncTwenty\% for the signed sum, and with a
-closed-book GPT-6 verifier (\vfGptAcc\% accurate) it satisfies \vfGptGoldLcsInc\% against
-\vfGptGoldWsumInc\%; on mined graphs the difference is \asapCI{\vfGptMinedDiffloInc}{\vfGptMinedDiffhiInc} points, and $\LCS$
-falls more often (\vfGptMinedLcsfallInc\% against \vfGptMinedWsumfallInc\%). Verdicts are binary, so a claim the
-evidence neither supports nor refutes is treated as false. On LoCoBench the verdicts are the
-generator's factuality labels, an error-free pipeline; App.~\ref{app:results} measures injected and
-verifier errors.
+one verdict of a claim with a relation moves $\LCS$ by a median of \flipMedian{}, and the change grows
+with the claim's degree (App.~\ref{app:results} measures injected and verifier errors). Verdicts are
+binary, so a claim the evidence neither supports nor refutes is treated as false. On LoCoBench the
+verdicts are the generator's factuality labels. Its release labelled both members of each exhaustive
+alternative (a claim and its negation) true; we relabelled the false member by a three-vendor vote
+with manual checks before every analysis here (App.~\ref{sec-full-locobench}).
 
 \paragraph{Modeling.} Relations join two claims, so a contradiction within a single claim cannot
 be represented; on ContraDoc this is where recall is lowest. No relation weight is calibrated, and
 the pairwise miner's weights saturate the score. Only \sense{Refutation} compiles to \con{}, so an
-incompatibility conveyed without being asserted produces no factor. Couplings are material
+incompatibility conveyed without being asserted should produce no factor, though the miner flags
+such incompatibilities on natural text (App.~\ref{app:ext-further}). Couplings are material
 constraints, so relevance of premise to conclusion is not modeled: a non-sequitur between two true
-claims, stated explicitly, is extracted in \nsExtracted\% of LoCoBench responses and raises $\LCS$ in
-\nsLcsRise\%, about as often as a valid inference does (\nvLcsRise\%). The interaction term ignores the
-verdicts, so a relation that refutes a falsehood by citing a claim discounts the other inferences
-drawn from that claim, as one that contests the claim would (\S\ref{sec:decomp}); this happens on
-LoCoBench (App.~\ref{app:decomp}), and we have no argument that it is desirable. $\LCS$ saturates redundant support but its linear member $\Llin$ does not: it counts a repeated
-support in full, so a response padded with restated supports scores higher; neither can stop a miner
-from hallucinating new support, so the score inherits the extractor's precision.
+claims, stated explicitly, raises $\LCS$ about as often as a valid inference does
+(App.~\ref{app:results}). The interaction term ignores the verdicts, so a relation that refutes a
+falsehood by citing a claim discounts the other inferences drawn from that claim, as one that
+contests the claim would (App.~\ref{app:decomp}); we have no argument that this is desirable. Only
+$\LCS$ saturates redundant support; the clause evidence counts a repeated support in full, and no
+member can stop a miner from hallucinating new support.
 
 \paragraph{Computation and reproducibility.} The score needs the partition function $Z_\R$, which
 is \#P-hard in general; it is exact here because the graphs are small, and approximate inference
-preserves the guarantees only up to the approximation (App.~\ref{app:further}). The linear evidence $\Llin$, the family's closed-form member, needs no $Z_\R$ and costs $O(|\R|)$; it keeps the asymmetry,
-whose measured benefit on our data is mostly tie-breaking, and loses the interaction and with it part
-of A2
-(\S\ref{sec:decomp}). The strongest miner
+preserves the guarantees only up to the approximation (App.~\ref{app:further}). The clause evidence
+needs no $Z_\R$, costs $O(|\R|)$ and keeps A1--A3, but not the bound on support. The strongest miner
 and judge, GPT-6, are proprietary models served through an API, so their outputs may not be
 reproducible over time.
 
 \section*{Ethics Statement}
 
-The score is intended for evaluating and diagnosing generated text. A high coherence score is not
+The score is intended for evaluating and diagnosing generated text, not for grading student writing. A high coherence score is not
 evidence of truth, and it should not be used on its own to certify content. LoCoBench is synthetic
 and contains no personal data. By design it contains plausible false claims written as expert prose,
 and every item carries per-claim factuality labels, which released copies should keep attached.

@@ -168,3 +168,13 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
   test-split item, intended answer, committee verdict or assignment was read, and no annotator saw
   the key. The exclusion is now computed from the build's own seeded selection, so the key is not
   needed for it.
+- **D3 (2026-11-28, before any annotation): corrected factuality labels on Task 2 screens.**
+  - **Why.** The release had labelled both members of each exhaustive alternative (a claim and its
+    negation, joined by an *Alternative* relation) true. The false member is now labelled false;
+    a three-vendor committee vote with manual checks decided which member (`alt_relabel.json` in
+    the data directory).
+  - **What changed.** Only the "Take as given: the following claims are false" list. On 252 Task 2
+    screens from 14 families it now also names the false alternative. The pair is the same on both
+    rungs of every screen.
+  - **What did not change.** The sample, the assignment, every other task field, the Label Studio
+    configs and the gold key. A rebuild with seed 20261120 reproduces the key hash above.

@@ -362,8 +362,12 @@ could assert, each a single declarative sentence with no connective, each tagged
 correct, 4 plausible but false, and three typed pairs that later relations need (two exhaustive
 alternatives, two disjunctive claims, two equivalent claims) plus two holding claims in which an
 authority settles a dispute. Nothing in a false claim's wording gives it away. The tags are the
-factuality labels of the verdict world: only the 4 incorrect claims are false, and the labels are
-set here, before any other stage.
+factuality labels of the verdict world: the 4 incorrect claims are false, and so is one member of
+each pair of exhaustive alternatives, a claim and its negation. The generator leaves open which
+member is true, so once the responses exist a three-vendor committee names it from the
+question, the correct claims and the response; \lbAltUnanimous{} of the \lbAltPairs{} pairs in the
+release were unanimous, \lbAltAgreed{} agreed without dissent, and \lbAltManual{} were decided by
+hand (App.~\ref{app:alt}).
 
 \paragraph{S3: plan.} From the pool, the plan selects 10--14 claims in assertion order (12--14 in
 the release), at least two of them false; 6--8 fixed relations among them, each joining claims at
@@ -609,9 +613,11 @@ the setup and the results, which also serve as a check of the benchmark.
 \paragraph{The score.} The logical coherence score (LCS) reads a Markov random field over the
 claims' truth values, with one soft constraint per relation weighted by its strength, at a
 committed world $\xs$: $\LCS=\sigma(\operatorname{logit}\PR(\xs)-\operatorname{logit}\pi(\xs))$,
-where $\pi$ is the prior and $\PR$ the posterior given the relations. It is the weight of evidence
-the relations lend to $\xs$, read on a $[0,1]$ scale, and it is strictly monotone in every
-elementary improvement at $\xs$ for any priors and any relation graph. Read at the verdict world,
+where $\pi$ is the prior and $\PR$ the posterior given the relations. It is the logistic of the
+weight of evidence the relations lend to $\xs$, and it is strictly monotone in every elementary
+improvement at $\xs$ for any priors and any relation graph. Simpler variants (a closed-form clause
+evidence, the per-relation evidence and a signed weight sum) are monotone too and score the ladders
+within a few points of it. Read at the verdict world,
 refuting a falsehood counts as support and deriving one as conflict.
 
 \paragraph{Arms and baselines.} An \emph{arm} fixes where the relation graph comes from: the gold
@@ -629,9 +635,9 @@ five independent runs \citep{geval}.
 score: the share of the \sThreeNIncPairs{} declared increases on which it rises (left) and falls
 (middle), and of the \sThreeNInvPairs{} declared invariances it keeps within $0.01$ on its own
 scale (right), with 95\% family-bootstrap intervals. Blue: LCS at the verdict world, on gold and
-on mined graphs. A score that ignores the edits sits at $0\%$, $0\%$ and $100\%$; a random one at
-about $50\%$, $50\%$ and below $100\%$. Hollow markers: invariance kept for a reason other than the
-score (saturation, or a score that never changes within a family).}
+on mined graphs; hollow markers: the share rising by more than $0.01$. Gray: the companion paper's
+simpler variants of LCS and the baselines. A score that ignores the edits sits at $0\%$, $0\%$ and
+$100\%$; a random one at about $50\%$, $50\%$ and below $100\%$.}
 \label{fig:reference}
 \end{figure*}
 
@@ -642,24 +648,29 @@ score (saturation, or a score that never changes within a family).}
   plan gate predict. This checks the data and the scorer, not new evidence.
 \item \textbf{\cp{sign} separates the worlds.} At the asserted world the same score satisfies
   only \sThreeGoldLamASign{} gold \cp{sign} pairs: the ladder detects whether a metric uses the
-  facts.
+  facts. Half of \cp{sign} needs no relations: factual precision, the share of
+  asserted claims that are true, rises on every step from no link to refuting the falsehood, which
+  the top rung denies, and ties on every step from deriving it to no link; there only the relations
+  decide.
 \item \textbf{The ladders locate errors in extraction.} With graphs mined by GPT-6, LCS rises on
   \sThreeGraphGptLamIncPct\% of the increases; on every pair whose two mined graphs are ordered as
   declared (\sThreeGraphGptDomForward{} of \sThreeNIncPairs) it rises, so every miss is on a pair
   whose mined graphs the coherence order cannot rank. With pairwise miners it rises on
   \sThreePairOssLamIncPct\% and \sThreePairLlamaLamIncPct\% of the increases, but their
   near-certain weights saturate the score near $0$.
-\item \textbf{Surface baselines and judges do not track the edits.} Length passes
-  \sThreeBCtlLengthChain{} \cp{chain} pairs because each added link adds words, and fails
-  \cp{conflict}. LLM judges rise on \sThreeBGevalGptIncPct\% (G-Eval) and
+\item \textbf{Surface cues solve two types, judges none.} Length passes
+  \sThreeBCtlLengthChain{} \cp{chain} pairs because each added link adds words, and a count of
+  discourse markers passes \sThreeBCtlMarkersFullConflict{} \cp{conflict} and
+  \sThreeBCtlMarkersFullChain{} \cp{chain} pairs, since the fillers state their links explicitly. LLM judges rise on \sThreeBGevalGptIncPct\% (G-Eval) and
   \sThreeBDirectGptIncPct\% (rating) of the increases with GPT-6: they read an explicit
   contradiction (\sThreeBGevalGptConflict{} \cp{conflict} pairs for G-Eval) but are close to
   chance on an added inference (\sThreeBGevalGptChain{} rise, \sThreeBGevalGptChainFalls{} fall),
   and keep only \sThreeBGevalGptInvTolUPct\% of the invariances.
 \end{itemize}
-The benchmark thus discriminates between metrics that respond to the relation an edit changes,
-metrics that respond to its surface, and metrics that do not respond at all, and it separates
-relation extraction from scoring. Full per-type tables are in App.~\ref{app:reference}.
+The benchmark thus separates relation extraction from scoring and detects whether a metric uses
+the facts, but its explicit markers let surface cues solve \cp{conflict} and \cp{chain}, so only
+\cp{sign} and the invariance ladders discriminate metrics that read relations from metrics that read
+connectives. Full per-type tables are in App.~\ref{app:reference}.
 
 %% ============================================================================
 \section{A Human Validation Study (Planned)}

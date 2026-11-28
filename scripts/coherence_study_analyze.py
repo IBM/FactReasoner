@@ -1,23 +1,32 @@
-"""Analysis of the coherence paper's human study, fixed before annotation.
+"""Analysis of the coherence paper's human study (design v2), fixed before annotation.
 
-Design: ``docs/arr2027/coherence/HUMAN_STUDY.md`` (section 5). Reads the answer key
-(``artifacts/coherence_study/key.json``, checked against ``docs/arr2027/coherence/study/key.sha256``) and
-the Label Studio JSON exports ``<exports>/annotator_<k>/{blockA,blockB1,blockB2}.json``.
+Design: ``docs/arr2027/coherence/HUMAN_STUDY.md``, section 9.6. Reads the answer key
+(``artifacts/coherence_study/key.json``, checked against ``docs/arr2027/coherence/study/key.sha256``,
+a digest of the key without ``annotator_status``) and the Label Studio JSON exports
+``<exports>/annotator_<k>/{blockA0,blockA,blockB1,blockB2}.json``.
 
-``judge``     The comparison judges: the pairwise GPT-6 judge with verdicts on every Block A pair
-              (both orders), and the absolute verdict-aware judge (3 runs) on the Block B answers.
-              G-Eval on ExpertQA is run by ``scripts/run_expertqa_geval.sh``.
+``judge``     The comparison judges: the pairwise GPT-6 judge with verdicts on every Block A0 and
+              Block A pair (both orders), and the absolute verdict-aware judge (3 runs) on the
+              Block B answers. G-Eval on ExpertQA is run by ``scripts/run_expertqa_geval.sh``.
 ``simulate``  Synthetic exports (annotators who follow LCS on the gold graph with noise), to test
               this script end to end before the real data exist. Never used for results.
-``analyze``   Block A: per type, the item-level majority, a one-sided sign test of the predicted
-              preference, pooled judgments with an item-cluster bootstrap, Krippendorff's alpha,
-              and how often each automatic method agrees with the human majority. Block B: Spearman
-              and partial (after word count) correlations of the mean rating with LCS at the
-              verdict and asserted worlds, the signed sum, G-Eval, the verdict-aware judge and
-              word count, with bootstrap intervals over answers; alpha; relation precision, type
-              accuracy, distractor rate and sign agreement.
+``analyze``   Blocks A0 and A, per type: preference shares, the item-level majority, sign tests
+              (H1-H5, Holm across the five confirmatory types), pooled judgments with an
+              item-cluster bootstrap, Krippendorff's alpha (nominal), and the agreement of each
+              method with the human majority (ties count as half): LCS, the clause evidence
+              (S_KL), the signed sum on gold and GPT-6 graphs, stance-aware factual precision, the
+              pairwise verdict judge, G-Eval if run. A0 vs A on the shared types. Results per
+              annotator status group, and the primary analysis on non-authors only when there are
+              at least 3. Block B: Spearman correlations of the mean logical-coherence rating with
+              LCS, S_KL (verdict world), LCS (asserted world), the signed sum, relation count,
+              expert precision, G-Eval, the verdict-aware judge and length, under both
+              conventions for unsure claims; incremental validity (partial rho after precision and
+              length, and after organization too); discriminant validity (rho with the logical
+              rating minus rho with the organization rating, paired bootstrap); alpha (ordinal).
+              Block B2: relation precision, type accuracy, distractor rate, sign agreement.
 
     LOCOBENCH_NO_CACHE=1 .venv/bin/python scripts/coherence_study_analyze.py judge
+    .venv/bin/python scripts/coherence_study_analyze.py simulate --out /tmp/coh_sim
     .venv/bin/python scripts/coherence_study_analyze.py analyze \\
         --exports docs/arr2027/coherence/study/exports --macros docs/arr2027/coherence/numbers_human.tex
 """
@@ -25,7 +34,6 @@ the Label Studio JSON exports ``<exports>/annotator_<k>/{blockA,blockB1,blockB2}
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import os
@@ -47,24 +55,32 @@ import ext_eval as X  # noqa: E402
 KEY = os.path.join(B.KEY_DIR, "key.json")
 JUDGE_A = os.path.join(REPO, "results", "ext", "coh-blocka", "judge_pairwise_verdicts__gpt-6-sol.jsonl")
 JUDGE_B = os.path.join(REPO, "results", "ext", "expertqa", "absolute_verdicts__gpt-6-sol.jsonl")
-BOOT, SEED = 2000, 20261128
-#: The version people are predicted to prefer, per type ("tie": "About equal" is predicted).
-HUMAN_PREDICTS = {"repetition": "new", "presentation": "tie", "premise_doubt": "idle",
-                  "nonseq": "base", "valid": "edited", "chain": "rung2", "sign": "rung2",
-                  "control": "tie", "attention": "base"}
-HYP = {"repetition": "H1", "presentation": "H2", "premise_doubt": "H3", "sign": "H4",
-       "chain": "H5", "nonseq": "H6"}
+GEVAL = "judge_geval@gpt-6-sol"
+BOOT, SEED = 2000, 20261129
+BLOCKS = ("blockA0", "blockA", "blockB1", "blockB2")
+HNAME = {"repetition": "H1", "premise": "H2", "padding": "H3", "sign_derive": "H4", "selfcon": "H5"}
 KIND = {B.KIND_OPTIONS[0]: "support", B.KIND_OPTIONS[1]: "conflict", B.KIND_OPTIONS[2]: "neither"}
 MINER_KIND = {"entailment": "support", "equivalence": "support", "contradiction": "conflict",
               "exclusive": "conflict", "co_necessity": "neither"}
+SIDE = {o: s for opts in (B.PREFERENCE_OPTIONS, B.NAIVE_OPTIONS) for o, s in zip(opts, "A=B")}
 
 
 def load_key():
-    digest = hashlib.sha256(open(KEY, "rb").read()).hexdigest()
+    key = json.load(open(KEY))
     want = open(os.path.join(B.OUT, "key.sha256")).read().split()[0]
-    if digest != want:
+    if B.canonical_digest(key) != want:
         raise SystemExit(f"key {KEY} does not match docs/arr2027/coherence/study/key.sha256")
-    return json.load(open(KEY))
+    return key
+
+
+def statuses(key, exports=None):
+    """{annotator: status}. Synthetic exports carry their own (``simulated_status.json``)."""
+    st = {int(a): s for a, s in key["annotator_status"].items()}
+    sim = os.path.join(exports or "", "simulated_status.json")
+    if exports and os.path.exists(sim):
+        print(f"note: using the synthetic annotator status in {sim}", file=sys.stderr)
+        st = {int(a): s for a, s in json.load(open(sim)).items()}
+    return {a: s if s in B.STATUS_VALUES else "unrecorded" for a, s in st.items()}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -108,6 +124,21 @@ def sign_p(k, n):
     return sum(math.comb(n, i) for i in range(k, n + 1)) / 2 ** n if n else float("nan")
 
 
+def sign_p2(k, n):
+    """Two-sided exact binomial test of k of n against 1/2."""
+    return min(1.0, 2 * min(sign_p(k, n), sign_p(n - k, n))) if n else float("nan")
+
+
+def holm(ps):
+    """Holm-adjusted p-values for {name: p}."""
+    items = sorted((p, k) for k, p in ps.items() if not math.isnan(p))
+    out, run = {}, 0.0
+    for i, (p, k) in enumerate(items):
+        run = max(run, min(1.0, (len(items) - i) * p))
+        out[k] = run
+    return out
+
+
 def ci(vals):
     vals = sorted(v for v in vals if v is not None and not math.isnan(v))
     if not vals:
@@ -138,26 +169,21 @@ def read_export(path):
     return out
 
 
-def read_all(exports):
-    E = {}
-    for a in B.ANNOTATORS:
-        d = os.path.join(exports, f"annotator_{a}")
-        E[a] = {blk: read_export(os.path.join(d, f"{blk}.json"))
-                for blk in ("blockA", "blockB1", "blockB2")}
-    return E
+def read_all(exports, annotators):
+    return {a: {blk: read_export(os.path.join(exports, f"annotator_{a}", f"{blk}.json"))
+                for blk in BLOCKS} for a in annotators}
 
 
 def side_to_version(pref, v):
-    p = {B.PREFERENCE_OPTIONS[0]: "A", B.PREFERENCE_OPTIONS[1]: "=",
-         B.PREFERENCE_OPTIONS[2]: "B"}[pref]
+    p = SIDE[pref]
     return v["A"] if p == "A" else v["B"] if p == "B" else "tie"
 
 
 # ---------------------------------------------------------------------------------------------
-# Automatic methods on Block A
+# Automatic methods on Blocks A0 and A
 # ---------------------------------------------------------------------------------------------
 def mined_scores():
-    """{mined item id: {"lcs": ..., "wsum": ..., "dsum": ...}} on the GPT-6 graph mines."""
+    """{mined item id: {"lcs", "lin", "wsum"}} on the GPT-6 graph mines, at the verdict world."""
     its = X.items("coh-blocka")
     recs, _ = X.records("coh-blocka", "graph_gpt6")
     out = {}
@@ -167,7 +193,8 @@ def mined_scores():
         n = it["num_atoms"]
         r = X.rels_of(recs[iid])
         x = [1 if a["factual"] else 0 for a in sorted(it["atoms"], key=lambda a: a["pos"])]
-        out[iid] = {"lcs": X.lcs_at(n, r, x)[0], "wsum": X.signed_sum(n, r, x)}
+        out[iid] = {"lcs": X.lcs_at(n, r, x)[0], "lin": X.lin_sum(n, r, x),
+                    "wsum": X.signed_sum(n, r, x)}
     return out
 
 
@@ -184,8 +211,481 @@ def judge_votes():
     return {t: sum(v) for t, v in votes.items() if len(v) == 2}
 
 
-def method_pref(sa, sb, v, tol=X.TIE):
-    return v["A"] if sa > sb + tol else v["B"] if sb > sa + tol else "tie"
+def method_prefs(v, mined, jv, geval):
+    """{method: version or "tie"} for one pair."""
+    g, p = v["gold_scores"], {}
+    for m, k in (("lcs_gold", "lcs_gold"), ("lin_gold", "lin_gold"), ("wsum_gold", "wsum_gold"),
+                 ("precision", "precision")):
+        p[m] = B.prefers(g["A"][k], g["B"][k], v["A"], v["B"])
+    ma, mb = mined.get(v["mined_items"]["A"]), mined.get(v["mined_items"]["B"])
+    if ma and mb:
+        for m in ("lcs", "lin", "wsum"):
+            p[f"{m}_mined"] = B.prefers(ma[m], mb[m], v["A"], v["B"])
+    tid = v["_tid"]
+    if tid in jv:
+        p["judge"] = v["A"] if jv[tid] > 0 else v["B"] if jv[tid] < 0 else "tie"
+    ga, gb = geval.get(v["mined_items"]["A"]), geval.get(v["mined_items"]["B"])
+    if ga is not None and gb is not None:
+        p["geval"] = B.prefers(ga, gb, v["A"], v["B"])
+    return p
+
+
+def agreement(method, human):
+    """1 if they agree, 1/2 if exactly one of them is a tie, 0 if they pick opposite versions."""
+    if method == human:
+        return 1.0
+    return 0.5 if "tie" in (method, human) else 0.0
+
+
+# ---------------------------------------------------------------------------------------------
+# simulate (tests only)
+# ---------------------------------------------------------------------------------------------
+def _pair_choice(v, rng, naive=False):
+    g = v["gold_scores"]
+    diff = g["A"]["lcs_gold"] - g["B"]["lcs_gold"]
+    if v["type"] == "attention":
+        z = (1 if v["A"] == "base" else -1) * 2 + rng.gauss(0, 0.5)
+    else:
+        z = (np.sign(diff) if abs(diff) > 1e-9 else 0) * (0.6 if naive else 1.0) + rng.gauss(0, 0.8)
+    opts = B.NAIVE_OPTIONS if naive else B.PREFERENCE_OPTIONS
+    return opts[0 if z > 0.5 else 2 if z < -0.5 else 1]
+
+
+def cmd_simulate(args):
+    key = load_key()
+    rng = random.Random(1)
+    os.makedirs(args.out, exist_ok=True)
+    st = {str(a): ("non-author" if a <= 3 else "locobench-author") for a in key["annotators"]}
+    json.dump(st, open(os.path.join(args.out, "simulated_status.json"), "w"))
+    for a in key["annotators"]:
+        d = os.path.join(args.out, f"annotator_{a}")
+        os.makedirs(d, exist_ok=True)
+        asg = key["assignment"][str(a)]
+        out = defaultdict(list)
+        for blk, fname, naive in (("blockA0", "blockA0_pairs.json", True),
+                                  ("blockA", "blockA_pairs.json", False)):
+            for tid in asg[fname]:
+                pref = _pair_choice(key[blk][tid], rng, naive)
+                out[blk].append({"data": {"task_id": tid}, "annotations": [{"result": [
+                    {"from_name": "preference", "value": {"choices": [pref]}},
+                    {"from_name": "confidence", "value": {"choices": ["2"]}}],
+                    "lead_time": rng.uniform(25, 60)}]})
+        for tid in asg["blockB1_ratings.json"]:
+            v = key["blockB1"][tid]
+            r = int(min(7, max(1, round(1 + 6 * v["lcs_v"] + rng.gauss(0, 1.2)))))
+            o = int(min(7, max(1, round(5 - (v["words"] - 220) / 80 + rng.gauss(0, 1.2)))))
+            out["blockB1"].append({"data": {"task_id": tid}, "annotations": [{"result": [
+                {"from_name": "rating", "value": {"choices": [str(r)]}},
+                {"from_name": "confidence", "value": {"choices": ["2"]}},
+                {"from_name": "organization", "value": {"choices": [str(o)]}}],
+                "lead_time": rng.uniform(60, 120)}]})
+        for tid in asg["blockB2_relations.json"]:
+            v = key["blockB2"][tid]
+            yes = rng.random() < (0.15 if v["distractor"] else 0.7)
+            res = [{"from_name": "asserted", "value": {"choices": ["Yes" if yes else "No"]}}]
+            if yes:
+                res.append({"from_name": "kind", "value": {"choices": [B.KIND_OPTIONS[0]]}})
+            out["blockB2"].append({"data": {"task_id": tid},
+                                   "annotations": [{"result": res, "lead_time": rng.uniform(20, 40)}]})
+        for blk in BLOCKS:
+            json.dump(out[blk], open(os.path.join(d, f"{blk}.json"), "w"))
+    print(f"wrote synthetic exports to {args.out}")
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------
+# analyze: Blocks A0 and A
+# ---------------------------------------------------------------------------------------------
+def majority(vals):
+    c = Counter(vals).most_common()
+    if not c or (len(c) > 1 and c[0][1] == c[1][1]):
+        return None
+    return c[0][0]
+
+
+def judgments(key, E, blk, who):
+    jud = defaultdict(dict)  # tid -> annotator -> version
+    for a in who:
+        for tid, res in E[a][blk].items():
+            if tid in key[blk] and "preference" in res:
+                jud[tid][a] = side_to_version(res["preference"], key[blk][tid])
+    return jud
+
+
+def reference(key, typ):
+    """(the version a type's statistics are oriented to, the test): the human hypothesis where
+    there is one, else the version LCS prefers (H5 and the exploratory ff_derive: two-sided)."""
+    t = key["types"][typ]
+    h = t["human_predicts"]
+    if h is None:
+        return t["lcs_predicts"], "two-sided"
+    if h.startswith("not:"):
+        return h[4:], "not"
+    return h, "tie" if h == "tie" else "one-sided"
+
+
+def per_type(key, blk, jud, rng, extras=None, types=None):
+    out = {}
+    tids_all = [t for t in key[blk] if jud.get(t)]
+    for typ in types or B.TYPE_NAMES:
+        tids = sorted(t for t in tids_all if key[blk][t]["type"] == typ)
+        if not tids:
+            continue
+        ref, test = reference(key, typ)
+        other = {t: next((x for x in (key[blk][t]["A"], key[blk][t]["B"]) if x != ref), None)
+                 for t in tids}
+        maj = {t: majority(list(jud[t].values())) for t in tids}
+        nj = sum(len(jud[t]) for t in tids)
+        r = {"items": len(tids), "judgments": nj, "reference": ref, "test": test,
+             "maj_ref": sum(maj[t] == ref for t in tids),
+             "maj_other": sum(maj[t] is not None and maj[t] not in ("tie", ref) for t in tids),
+             "maj_tie": sum(maj[t] == "tie" for t in tids),
+             "maj_none": sum(maj[t] is None for t in tids),
+             "share_ref": sum(v == ref for t in tids for v in jud[t].values()) / nj,
+             "share_tie": sum(v == "tie" for t in tids for v in jud[t].values()) / nj}
+        r["share_other"] = 1 - r["share_ref"] - r["share_tie"]
+        n = r["maj_ref"] + r["maj_other"]
+        if test == "one-sided":
+            r["p"] = sign_p(r["maj_ref"], n)
+            r["holds"] = r["p"] < 0.05
+        elif test == "two-sided":
+            r["p"] = sign_p2(r["maj_ref"], n)
+            r["direction"] = (ref if r["maj_ref"] > r["maj_other"] else other[tids[0]]
+                              if r["maj_other"] > r["maj_ref"] else "none")
+        elif test == "not":  # H3: humans do not prefer the padded version on >= 50% of items
+            k = len(tids) - r["maj_ref"] - r["maj_none"]
+            m = len(tids) - r["maj_none"]
+            r["share_items_not_ref"] = k / m if m else float("nan")
+            r["p"] = sign_p(k, m)
+            r["holds"] = r["share_items_not_ref"] >= 0.5
+        else:  # "tie": "About equal" is predicted
+            r["share_items_tie"] = r["maj_tie"] / len(tids)
+        if test != "tie":
+            def pooled(ts):
+                return (sum(v == ref for t in ts for v in jud[t].values())
+                        - sum(v == other[t] for t in ts for v in jud[t].values())) / max(
+                    1, sum(len(jud[t]) for t in ts))
+            r["pooled_diff"] = pooled(tids)
+            r["pooled_ci"] = ci([pooled([rng.choice(tids) for _ in tids]) for _ in range(BOOT)])
+        r["alpha"] = alpha([list(jud[t].values()) for t in tids])
+        if extras and typ != "attention":
+            # attention items check the annotators; a claim asserted and then denied is not a
+            # relation between two claims, so the gold graphs cannot score them
+            agree = defaultdict(list)
+            for t in tids:
+                if maj[t] is None:
+                    continue
+                v = dict(key[blk][t], _tid=t)
+                for m, p in method_prefs(v, *extras).items():
+                    agree[m].append(agreement(p, maj[t]))
+            r["agree"] = {m: float(np.mean(x)) for m, x in agree.items() if x}
+            r["agree_n"] = {m: len(x) for m, x in agree.items()}
+        out[typ] = r
+    return out
+
+
+def attention_fails(key, E):
+    fails = {}
+    for a in E:
+        f = n = 0
+        for tid, res in E[a]["blockA"].items():
+            v = key["blockA"].get(tid)
+            if v and v["type"] == "attention" and "preference" in res:
+                n += 1
+                f += side_to_version(res["preference"], v) != "base"
+        fails[a] = (f, n)
+    return fails
+
+
+def confirmatory(res):
+    ps = {t: res[t]["p"] for t in B.CONFIRMATORY if t in res and "p" in res[t]}
+    adj = holm(ps)
+    return {HNAME[t]: {"type": t, "p": ps[t], "p_holm": adj.get(t, float("nan")),
+                       **({"holds": res[t]["holds"]} if "holds" in res[t] else
+                          {"direction": res[t].get("direction")})}
+            for t in ps}
+
+
+def a0_vs_a(key, ja0, ja, rng):
+    """Per shared type: the share of judgments for the reference version in A0 and in A, and
+    the difference, with an item bootstrap of each block."""
+    out = {}
+    for typ, _ in B.TYPES_A0:
+        ref, _ = reference(key, typ)
+        ta = [t for t in ja0 if key["blockA0"][t]["type"] == typ]
+        tb = [t for t in ja if key["blockA"][t]["type"] == typ]
+        if not ta or not tb:
+            continue
+
+        def share(J, ts):
+            v = [x for t in ts for x in J[t].values()]
+            return sum(x == ref for x in v) / max(1, len(v))
+        d = share(ja0, ta) - share(ja, tb)
+        boots = [share(ja0, [rng.choice(ta) for _ in ta]) - share(ja, [rng.choice(tb) for _ in tb])
+                 for _ in range(BOOT)]
+        out[typ] = {"reference": ref, "share_a0": share(ja0, ta), "share_a": share(ja, tb),
+                    "diff": d, "diff_ci": ci(boots),
+                    "maj_ref_a0": sum(majority(list(ja0[t].values())) == ref for t in ta) / len(ta),
+                    "maj_ref_a": sum(majority(list(ja[t].values())) == ref for t in tb) / len(tb)}
+    return out
+
+
+def timing(E):
+    """Median seconds per screen, per block and annotator (the timing pilot's check)."""
+    out = {}
+    for a, blocks in E.items():
+        out[a] = {blk: float(np.median([r["lead_time"] for r in res.values() if r.get("lead_time")]))
+                  for blk, res in blocks.items() if any(r.get("lead_time") for r in res.values())}
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# analyze: Block B
+# ---------------------------------------------------------------------------------------------
+B_PREDS = ["lcs_v", "lin_v", "lcs_a", "wsum", "n_rel", "precision", "geval", "judge", "words"]
+B_PREDS_UT = ["lcs_v_ut", "lin_v_ut", "wsum_ut", "precision_ut"]
+
+
+def block_b(key, E, who, rng):
+    coh, org = defaultdict(dict), defaultdict(dict)
+    for a in who:
+        for tid, res in E[a]["blockB1"].items():
+            if tid not in key["blockB1"]:
+                continue
+            if "rating" in res:
+                coh[tid][a] = int(res["rating"])
+            if "organization" in res:
+                org[tid][a] = int(res["organization"])
+    tids = sorted(t for t in coh if coh[t])
+    if len(tids) < 5:
+        return {}
+    base = X.baselines("expertqa").get(GEVAL, {})
+    absj = defaultdict(list)
+    for r in X.jsonl(JUDGE_B) if os.path.exists(JUDGE_B) else []:
+        if r.get("ok"):
+            absj[r["key"][0]].append(r["rating"])
+    rows = []
+    for t in tids:
+        v = key["blockB1"][t]
+        row = {k: v[k] for k in B_PREDS + B_PREDS_UT if k in v}
+        row.update(human=float(np.mean(list(coh[t].values()))),
+                   org=float(np.mean(list(org[t].values()))) if org.get(t) else None,
+                   geval=base.get(v["id"]),
+                   judge=float(np.mean(absj[v["id"]])) if absj.get(v["id"]) else None)
+        rows.append(row)
+    out = {"answers": len(rows)}
+
+    def stat(rs, p, ctrl=(), y="human"):
+        rs = [r for r in rs if r.get(p) is not None and r.get(y) is not None
+              and all(r.get(c) is not None for c in ctrl)]
+        if len(rs) < 5:
+            return float("nan")
+        xs, ys = [r[p] for r in rs], [r[y] for r in rs]
+        if ctrl:
+            return S.partial_spearman(xs, ys, [[r[c] for r in rs] for c in ctrl])
+        return S.spearman(xs, ys)
+
+    boots = [[rng.choice(rows) for _ in rows] for _ in range(BOOT)]
+
+    def put(name, fn):
+        out[name] = fn(rows)
+        out[name + "_ci"] = ci([fn(b) for b in boots])
+
+    for p in B_PREDS + B_PREDS_UT:
+        put(f"rho_{p}", lambda rs, p=p: stat(rs, p))
+        if p != "words":
+            put(f"rho_{p}_after_words", lambda rs, p=p: stat(rs, p, ("words",)))
+        put(f"rho_org_{p}", lambda rs, p=p: stat(rs, p, y="org"))
+    # incremental validity: after expert precision and length, then after organization too
+    for p, prec in (("lcs_v", "precision"), ("lin_v", "precision"), ("lcs_v_ut", "precision_ut"),
+                    ("lin_v_ut", "precision_ut")):
+        put(f"inc_{p}", lambda rs, p=p, q=prec: stat(rs, p, (q, "words")))
+        put(f"inc_org_{p}", lambda rs, p=p, q=prec: stat(rs, p, (q, "words", "org")))
+    # discriminant validity: rho(LCS, logical) - rho(LCS, organization), paired bootstrap
+    for p in ("lcs_v", "lin_v"):
+        f = lambda rs, p=p: stat(rs, p) - stat(rs, p, y="org")  # noqa: E731
+        put(f"disc_{p}", f)
+        out[f"disc_{p}_p"] = float(np.mean([f(b) <= 0 for b in boots]))
+    # exploratory: LCS vs the other scores, partial rho after precision and length
+    for p in ("lin_v", "lcs_a", "wsum", "n_rel", "geval", "judge"):
+        put(f"diff_{p}", lambda rs, p=p: stat(rs, "lcs_v", ("precision", "words"))
+            - stat(rs, p, ("precision", "words")))
+    out["alpha_coherence"] = alpha([list(coh[t].values()) for t in tids], "ordinal")
+    out["alpha_organization"] = alpha([list(org[t].values()) for t in tids if org.get(t)], "ordinal")
+    out["rho_coh_org"] = stat(rows, "org")
+    return out
+
+
+def block_b2(key, E, who):
+    """Relation checks: precision of the miner's relations, type accuracy, distractor rate,
+    and agreement of the miner's sign at the expert verdicts with the annotators' reading."""
+    eq = X.items("expertqa")
+    J = defaultdict(dict)
+    for a in who:
+        for tid, res in E[a]["blockB2"].items():
+            if tid in key["blockB2"] and "asserted" in res:
+                J[tid][a] = (res["asserted"], KIND.get(res.get("kind")))
+    if not J:
+        return {}
+    mined = [t for t in J if not key["blockB2"][t]["distractor"]]
+    dis = [t for t in J if key["blockB2"][t]["distractor"]]
+    js = lambda ts: [j for t in ts for j in J[t].values()]  # noqa: E731
+    out = {"mined_checks": len(mined), "distractor_checks": len(dis)}
+    out["precision_yes"] = float(np.mean([j[0] == "Yes" for j in js(mined)]))
+    out["precision_yes_partly"] = float(np.mean([j[0] in ("Yes", "Partly") for j in js(mined)]))
+    out["distractor_yes_partly"] = (float(np.mean([j[0] in ("Yes", "Partly") for j in js(dis)]))
+                                    if dis else float("nan"))
+    typed = [(t, j) for t in mined for j in J[t].values() if j[0] in ("Yes", "Partly") and j[1]]
+    out["type_correct"] = (float(np.mean([MINER_KIND[key["blockB2"][t]["miner"]] == j[1]
+                                          for t, j in typed])) if typed else float("nan"))
+    agree = []
+    for t, j in typed:
+        v = key["blockB2"][t]
+        it = eq[v["answer"]]
+        x = [1 if a["factual"] else 0 for a in sorted(it["atoms"], key=lambda a: a["pos"])]
+        s, tt = int(v["x"][1:]), int(v["y"][1:])
+        miner_sign = A.is_support((s, tt, v["miner"], 1.0), x)
+        if j[1] == "neither":
+            continue
+        ty = {"support": "entailment" if v["miner"] == "entailment" else "equivalence",
+              "conflict": "contradiction"}[j[1]]
+        agree.append(miner_sign == A.is_support((s, tt, ty, 1.0), x))
+    out["sign_agree"] = float(np.mean(agree)) if agree else float("nan")
+    out["sign_n"] = len(agree)
+    out["alpha_asserted"] = alpha([[j[0] for j in J[t].values()] for t in J])
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# analyze
+# ---------------------------------------------------------------------------------------------
+def analyze_blocks(key, E, who, rng, extras):
+    ja0 = judgments(key, E, "blockA0", who)
+    ja = judgments(key, E, "blockA", who)
+    a = per_type(key, "blockA", ja, rng, extras)
+    a0 = per_type(key, "blockA0", ja0, rng, extras, types=[t for t, _ in B.TYPES_A0])
+    return {"blockA": a, "blockA_alpha": alpha([list(v.values()) for v in ja.values()]),
+            "hypotheses": confirmatory(a), "blockA0": a0,
+            "blockA0_alpha": alpha([list(v.values()) for v in ja0.values()]),
+            "a0_vs_a": a0_vs_a(key, ja0, ja, rng)}
+
+
+def cmd_analyze(args):
+    key = load_key()
+    ann = key["annotators"]
+    E = read_all(args.exports, ann)
+    st = statuses(key, args.exports)
+    rng = random.Random(SEED)
+    fails = attention_fails(key, E)
+    excluded = {a for a, (f, n) in fails.items() if f > 2}
+    who = [a for a in ann if a not in excluded]
+    geval = X.baselines("coh-blocka").get(GEVAL, {})
+    extras = (mined_scores(), judge_votes(), geval)
+    res = {"attention_fails": fails, "excluded": sorted(excluded), "status": st,
+           **analyze_blocks(key, E, who, rng, extras),
+           "blockB": block_b(key, E, who, rng), "blockB2": block_b2(key, E, who),
+           "timing_median_s": timing(E)}
+    # per status group (shares and tests only), and the primary analysis on non-authors
+    groups = defaultdict(list)
+    for a in who:
+        groups[st[a]].append(a)
+    res["by_status"] = {g: {"annotators": m, "hypotheses": confirmatory(
+        per_type(key, "blockA", judgments(key, E, "blockA", m), rng, types=B.CONFIRMATORY))}
+        for g, m in groups.items()}
+    if len(groups.get("non-author", [])) >= 3:
+        na = groups["non-author"]
+        r = analyze_blocks(key, E, na, rng, extras)
+        res["non_authors"] = {"annotators": na, "hypotheses": r["hypotheses"],
+                              "blockA": r["blockA"], "a0_vs_a": r["a0_vs_a"],
+                              "blockB": block_b(key, E, na, rng)}
+    print(json.dumps(res, indent=1, default=lambda o: float(o) if hasattr(o, "__float__") else str(o)))
+    if args.macros:
+        write_macros(args.macros, res)
+        print(f"wrote {args.macros}")
+    return 0
+
+
+def camel(s):
+    return "".join(w[:1].upper() + w[1:] for w in str(s).replace("-", "_").split("_"))
+
+
+NUM = {"H1": "HOne", "H2": "HTwo", "H3": "HThree", "H4": "HFour", "H5": "HFive"}
+
+
+def fmt(v, pct=False, signed=False):
+    if v is None or (isinstance(v, float) and math.isnan(v)):
+        return "--"
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    if pct:
+        return f"{100 * v:.0f}"
+    return f"{v:+.2f}" if signed else f"{v:.2f}"
+
+
+def fmt_p(p):
+    return "--" if p is None or math.isnan(p) else f"{p:.3f}" if p >= 1e-3 else "<0.001"
+
+
+def write_macros(path, res):
+    L = ["% Generated by scripts/coherence_study_analyze.py analyze -- do not edit by hand."]
+    m = lambda k, v: L.append(f"\\newcommand{{\\hs{k}}}{{{v}}}")  # noqa: E731
+    m("Excluded", len(res["excluded"]))
+    m("AlphaA", fmt(res["blockA_alpha"]))
+    m("AlphaNaive", fmt(res["blockA0_alpha"]))
+    for pre, blk in (("", "blockA"), ("Naive", "blockA0")):
+        for typ, r in res[blk].items():
+            T = pre + camel(typ)
+            for k in ("items", "maj_ref", "maj_other", "maj_tie", "maj_none"):
+                m(f"{T}{camel(k)}", r[k])
+            for k in ("share_ref", "share_tie", "share_other", "share_items_not_ref",
+                      "share_items_tie"):
+                if k in r:
+                    m(f"{T}{camel(k)}", fmt(r[k], pct=True))
+            m(f"{T}Alpha", fmt(r["alpha"]))
+            if "p" in r:
+                m(f"{T}P", fmt_p(r["p"]))
+            if "pooled_diff" in r:
+                m(f"{T}Pooled", fmt(r["pooled_diff"], signed=True))
+                m(f"{T}PooledLo", fmt(r["pooled_ci"][0], signed=True))
+                m(f"{T}PooledHi", fmt(r["pooled_ci"][1], signed=True))
+            for meth, v in r.get("agree", {}).items():
+                m(f"{T}Agree{camel(meth)}", fmt(v, pct=True))
+    for h, r in res["hypotheses"].items():
+        m(f"{NUM[h]}P", fmt_p(r["p"]))
+        m(f"{NUM[h]}PHolm", fmt_p(r["p_holm"]))
+        if "holds" in r:
+            m(f"{NUM[h]}Holds", fmt(r["holds"]))
+    for typ, r in res["a0_vs_a"].items():
+        T = "NaiveVsA" + camel(typ)
+        m(f"{T}ShareNaive", fmt(r["share_a0"], pct=True))
+        m(f"{T}ShareA", fmt(r["share_a"], pct=True))
+        m(f"{T}Diff", fmt(r["diff"], signed=True))
+        m(f"{T}DiffLo", fmt(r["diff_ci"][0], signed=True))
+        m(f"{T}DiffHi", fmt(r["diff_ci"][1], signed=True))
+    for k, v in res["blockB"].items():
+        if k.endswith("_ci"):
+            m(f"B{camel(k[:-3])}Lo", fmt(v[0], signed=True))
+            m(f"B{camel(k[:-3])}Hi", fmt(v[1], signed=True))
+        elif k.endswith("_p"):
+            m(f"B{camel(k)}", fmt_p(v))
+        elif isinstance(v, float):
+            m(f"B{camel(k)}", fmt(v, signed=not k.startswith("alpha")))
+        else:
+            m(f"B{camel(k)}", v)
+    for k, v in res["blockB2"].items():
+        pct = k.startswith(("precision", "distractor", "type", "sign_agree"))
+        m(f"K{camel(k)}", fmt(v, pct=pct) if isinstance(v, float) else v)
+    na = res.get("non_authors")
+    m("NonAuthors", len(na["annotators"]) if na else 0)
+    for h, r in (na or {}).get("hypotheses", {}).items():
+        m(f"NonAuthor{NUM[h]}P", fmt_p(r["p"]))
+        m(f"NonAuthor{NUM[h]}PHolm", fmt_p(r["p_holm"]))
+    if na and na.get("blockB"):
+        m("NonAuthorBIncLcsV", fmt(na["blockB"]["inc_lcs_v"], signed=True))
+    # macro names must be unique
+    names = [l.split("}")[0] for l in L[1:]]
+    assert len(names) == len(set(names)), [n for n, c in Counter(names).items() if c > 1]
+    open(path, "w").write("\n".join(L) + "\n")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -197,10 +697,11 @@ def cmd_judge(args):
     gen = F.make_generate(args.model)
     its = X.items("coh-blocka")
     jobs = []
-    for tid, v in sorted(key["blockA"].items()):
-        a, b = its[v["mined_items"]["A"]], its[v["mined_items"]["B"]]
-        for order in ("ab", "ba"):
-            jobs.append({"key": [tid, order], "a": a, "b": b, "order": order})
+    for blk in ("blockA0", "blockA"):
+        for tid, v in sorted(key[blk].items()):
+            a, b = its[v["mined_items"]["A"]], its[v["mined_items"]["B"]]
+            for order in ("ab", "ba"):
+                jobs.append({"key": [tid, order], "a": a, "b": b, "order": order})
 
     def worker(job):
         x, y = (job["a"], job["b"]) if job["order"] == "ab" else (job["b"], job["a"])
@@ -223,286 +724,6 @@ def cmd_judge(args):
         return {"key": job["key"], "ok": r is not None, "rating": r, "tail": text[-300:]}
 
     F.run_jobs(jobs, JUDGE_B, worker_b, args.workers)
-    return 0
-
-
-# ---------------------------------------------------------------------------------------------
-# simulate (tests only)
-# ---------------------------------------------------------------------------------------------
-def cmd_simulate(args):
-    key = load_key()
-    rng = random.Random(1)
-    for a in B.ANNOTATORS:
-        d = os.path.join(args.out, f"annotator_{a}")
-        os.makedirs(d, exist_ok=True)
-        asg = key["assignment"][str(a)]
-        ta = []
-        for tid in asg["blockA_pairs.json"]:
-            v = key["blockA"][tid]
-            g = v["gold_scores"]
-            diff = g["A"]["lcs_gold"] - g["B"]["lcs_gold"]
-            if v["type"] in ("attention",):
-                diff = 1 if v["A"] == "base" else -1
-            z = diff * 20 + rng.gauss(0, 0.6)
-            pref = B.PREFERENCE_OPTIONS[0 if z > 0.5 else 2 if z < -0.5 else 1]
-            ta.append({"data": {"task_id": tid}, "annotations": [{"result": [
-                {"from_name": "preference", "value": {"choices": [pref]}},
-                {"from_name": "confidence", "value": {"choices": ["2"]}}], "lead_time": 40}]})
-        tb = []
-        for tid in asg["blockB1_ratings.json"]:
-            v = key["blockB1"][tid]
-            r = int(min(7, max(1, round(1 + 6 * v["lcs_v"] + rng.gauss(0, 1.2)))))
-            tb.append({"data": {"task_id": tid}, "annotations": [{"result": [
-                {"from_name": "rating", "value": {"choices": [str(r)]}}], "lead_time": 120}]})
-        tk = []
-        for tid in asg["blockB2_relations.json"]:
-            v = key["blockB2"][tid]
-            yes = rng.random() < (0.15 if v["distractor"] else 0.7)
-            res = [{"from_name": "asserted", "value": {"choices": ["Yes" if yes else "No"]}}]
-            if yes:
-                res.append({"from_name": "kind", "value": {"choices": [B.KIND_OPTIONS[0]]}})
-            tk.append({"data": {"task_id": tid}, "annotations": [{"result": res, "lead_time": 30}]})
-        for name, t in (("blockA", ta), ("blockB1", tb), ("blockB2", tk)):
-            json.dump(t, open(os.path.join(d, f"{name}.json"), "w"))
-    print(f"wrote synthetic exports to {args.out}")
-    return 0
-
-
-# ---------------------------------------------------------------------------------------------
-# analyze
-# ---------------------------------------------------------------------------------------------
-def majority(vals):
-    c = Counter(vals).most_common()
-    if not c or (len(c) > 1 and c[0][1] == c[1][1]):
-        return None
-    return c[0][0]
-
-
-def block_a(key, E, excluded, rng):
-    jud = defaultdict(dict)  # tid -> annotator -> version
-    for a in B.ANNOTATORS:
-        if a in excluded:
-            continue
-        for tid, res in E[a]["blockA"].items():
-            if tid in key["blockA"] and "preference" in res:
-                jud[tid][a] = side_to_version(res["preference"], key["blockA"][tid])
-    mined = mined_scores()
-    jv = judge_votes()
-    out = {}
-    for typ in B.TYPES:
-        typ = typ[0]
-        tids = [t for t, v in key["blockA"].items() if v["type"] == typ and jud.get(t)]
-        if not tids:
-            continue
-        pred = HUMAN_PREDICTS[typ]
-        maj = {t: majority(list(jud[t].values())) for t in tids}
-        r = {"items": len(tids), "judgments": sum(len(jud[t]) for t in tids), "predicted": pred}
-        r["maj_pred"] = sum(maj[t] == pred for t in tids)
-        r["maj_tie"] = sum(maj[t] == "tie" for t in tids)
-        r["maj_none"] = sum(maj[t] is None for t in tids)
-        if pred != "tie":
-            other = {t: next(x for x in (key["blockA"][t]["A"], key["blockA"][t]["B"]) if x != pred)
-                     for t in tids}
-            r["maj_other"] = sum(maj[t] == other[t] for t in tids)
-            n = r["maj_pred"] + r["maj_other"]
-            r["sign_p"] = sign_p(r["maj_pred"], n)
-            pooled = lambda ts: (sum(v == pred for t in ts for v in jud[t].values())  # noqa: E731
-                                 - sum(v == other[t] for t in ts for v in jud[t].values())) / max(
-                1, sum(len(jud[t]) for t in ts))
-            r["pooled_diff"] = pooled(tids)
-            r["pooled_ci"] = ci([pooled([rng.choice(tids) for _ in tids]) for _ in range(BOOT)])
-        r["share_pred_judgments"] = sum(v == pred for t in tids for v in jud[t].values()) / r["judgments"]
-        r["alpha"] = alpha([list(jud[t].values()) for t in tids])
-        # agreement of automatic methods with the human majority (items with a majority)
-        agree = defaultdict(lambda: [0, 0])
-        for t in tids:
-            # attention items check the annotators; a claim asserted and then denied is not a
-            # relation between two claims, so the gold graphs cannot score them
-            if maj[t] is None or typ == "attention":
-                continue
-            v = key["blockA"][t]
-            g = v["gold_scores"]
-            prefs = {"lcs_gold": method_pref(g["A"]["lcs_gold"], g["B"]["lcs_gold"], v),
-                     "wsum_gold": method_pref(g["A"]["wsum_gold"], g["B"]["wsum_gold"], v)}
-            ma, mb = mined.get(v["mined_items"]["A"]), mined.get(v["mined_items"]["B"])
-            if ma and mb:
-                prefs["lcs_mined"] = method_pref(ma["lcs"], mb["lcs"], v)
-                prefs["wsum_mined"] = method_pref(ma["wsum"], mb["wsum"], v)
-            if t in jv:
-                prefs["judge"] = method_pref(jv[t], -jv[t], v, tol=0.5)
-            for m, p in prefs.items():
-                agree[m][0] += p == maj[t]
-                agree[m][1] += 1
-        r["agree"] = {m: c[0] / c[1] for m, c in agree.items() if c[1]}
-        out[typ] = r
-    allu = [list(jud[t].values()) for t in jud]
-    return out, alpha(allu), jud
-
-
-def attention_fails(key, E):
-    fails = {}
-    for a in B.ANNOTATORS:
-        f = n = 0
-        for tid, res in E[a]["blockA"].items():
-            v = key["blockA"].get(tid)
-            if v and v["type"] == "attention" and "preference" in res:
-                n += 1
-                f += side_to_version(res["preference"], v) != "base"
-        fails[a] = (f, n)
-    return fails
-
-
-def block_b(key, E, excluded, rng):
-    ratings = defaultdict(dict)
-    for a in B.ANNOTATORS:
-        if a in excluded:
-            continue
-        for tid, res in E[a]["blockB1"].items():
-            if tid in key["blockB1"] and "rating" in res:
-                ratings[tid][a] = int(res["rating"])
-    tids = sorted(t for t in ratings if ratings[t])
-    if len(tids) < 5:
-        return {}
-    base = X.baselines("expertqa").get("judge_geval@gpt-6-sol", {})
-    absj = defaultdict(list)
-    for r in X.jsonl(JUDGE_B) if os.path.exists(JUDGE_B) else []:
-        if r.get("ok"):
-            absj[r["key"][0]].append(r["rating"])
-    rows = []
-    for t in tids:
-        v = key["blockB1"][t]
-        rows.append({"human": float(np.mean(list(ratings[t].values()))), "lcs_v": v["lcs_v"],
-                     "lcs_a": v["lcs_a"], "wsum": v["wsum"], "words": v["words"],
-                     "n_rel": v["n_rel"], "geval": base.get(v["id"]),
-                     "judge": float(np.mean(absj[v["id"]])) if absj.get(v["id"]) else None})
-    preds = ["lcs_v", "lcs_a", "wsum", "n_rel", "geval", "judge", "words"]
-    out = {"answers": len(rows)}
-
-    def stat(rs, p, partial):
-        rs = [r for r in rs if r[p] is not None]
-        if len(rs) < 5:
-            return float("nan")
-        x, y = [r[p] for r in rs], [r["human"] for r in rs]
-        if partial and p != "words":
-            return S.partial_spearman(x, y, [r["words"] for r in rs])
-        return S.spearman(x, y)
-
-    boots = [[rng.choice(rows) for _ in rows] for _ in range(BOOT)]
-    for p in preds:
-        for partial in (False, True):
-            k = f"{p}{'_partial' if partial else ''}"
-            out[k] = stat(rows, p, partial)
-            out[k + "_ci"] = ci([stat(b, p, partial) for b in boots])
-    for p in ("lcs_a", "wsum", "n_rel", "geval", "judge"):
-        d = [stat(b, "lcs_v", True) - stat(b, p, True) for b in boots]
-        out[f"diff_{p}"] = out["lcs_v_partial"] - out[f"{p}_partial"]
-        out[f"diff_{p}_ci"] = ci(d)
-    core = [t for t in tids if key["blockB1"][t]["core"]]
-    out["alpha_core"] = alpha([list(ratings[t].values()) for t in core], "ordinal")
-    out["alpha_all"] = alpha([list(ratings[t].values()) for t in tids], "ordinal")
-    return out
-
-
-def block_b2(key, E, excluded):
-    """Relation checks: precision of the miner's relations, type accuracy, distractor rate,
-    and agreement of the miner's sign at the expert verdicts with the annotators' reading."""
-    eq = X.items("expertqa")
-    J = defaultdict(dict)
-    for a in B.ANNOTATORS:
-        if a in excluded:
-            continue
-        for tid, res in E[a]["blockB2"].items():
-            if tid in key["blockB2"] and "asserted" in res:
-                J[tid][a] = (res["asserted"], KIND.get(res.get("kind")))
-    if not J:
-        return {}
-    mined = [t for t in J if not key["blockB2"][t]["distractor"]]
-    dis = [t for t in J if key["blockB2"][t]["distractor"]]
-    js = lambda ts: [j for t in ts for j in J[t].values()]  # noqa: E731
-    out = {"mined_checks": len(mined), "distractor_checks": len(dis)}
-    out["precision_yes"] = np.mean([j[0] == "Yes" for j in js(mined)])
-    out["precision_yes_partly"] = np.mean([j[0] in ("Yes", "Partly") for j in js(mined)])
-    out["distractor_yes_partly"] = np.mean([j[0] in ("Yes", "Partly") for j in js(dis)]) if dis else float("nan")
-    typed = [(t, j) for t in mined for j in J[t].values() if j[0] in ("Yes", "Partly") and j[1]]
-    out["type_correct"] = np.mean([MINER_KIND[key["blockB2"][t]["miner"]] == j[1] for t, j in typed]) if typed else float("nan")
-    # sign at the verdicts: the miner's relation vs the annotator's reading of the same pair
-    agree = []
-    for t, j in typed:
-        v = key["blockB2"][t]
-        it = eq[v["answer"]]
-        x = [1 if a["factual"] else 0 for a in sorted(it["atoms"], key=lambda a: a["pos"])]
-        s, tt = int(v["x"][1:]), int(v["y"][1:])
-        miner_sign = A.is_support((s, tt, v["miner"], 1.0), x)
-        if j[1] == "neither":
-            continue
-        ty = {"support": "entailment" if v["miner"] == "entailment" else "equivalence",
-              "conflict": "contradiction"}[j[1]]
-        agree.append(miner_sign == A.is_support((s, tt, ty, 1.0), x))
-    out["sign_agree"] = float(np.mean(agree)) if agree else float("nan")
-    out["sign_n"] = len(agree)
-    out["alpha_asserted"] = alpha([[j[0] for j in J[t].values()] for t in J])
-    core = [t for t in J if key["blockB2"][t]["core"]]
-    out["alpha_asserted_core"] = alpha([[j[0] for j in J[t].values()] for t in core])
-    return out
-
-
-def camel(s):
-    return "".join(w.title() for w in s.replace("-", "_").split("_"))
-
-
-def fmt(v, pct=False, signed=False):
-    if v is None or (isinstance(v, float) and math.isnan(v)):
-        return "--"
-    if pct:
-        return f"{100 * v:.0f}"
-    return f"{v:+.2f}" if signed else f"{v:.2f}"
-
-
-def cmd_analyze(args):
-    key = load_key()
-    E = read_all(args.exports)
-    rng = random.Random(SEED)
-    fails = attention_fails(key, E)
-    excluded = {a for a, (f, n) in fails.items() if f > 2}
-    a_res, a_alpha, _ = block_a(key, E, excluded, rng)
-    b_res = block_b(key, E, excluded, rng)
-    k_res = block_b2(key, E, excluded)
-    res = {"attention_fails": fails, "excluded": sorted(excluded), "blockA": a_res,
-           "blockA_alpha": a_alpha, "blockB": b_res, "blockB2": k_res}
-    print(json.dumps(res, indent=1, default=lambda o: float(o) if hasattr(o, "__float__") else str(o)))
-    if args.macros:
-        L = ["% Generated by scripts/coherence_study_analyze.py analyze -- do not edit by hand."]
-        m = lambda k, v: L.append(f"\\newcommand{{\\hs{k}}}{{{v}}}")  # noqa: E731
-        m("Excluded", len(excluded))
-        m("AlphaA", fmt(a_alpha))
-        for typ, r in a_res.items():
-            T = camel(typ)
-            m(f"{T}Items", r["items"])
-            m(f"{T}MajPred", r["maj_pred"])
-            m(f"{T}MajTie", r["maj_tie"])
-            m(f"{T}SharePred", fmt(r["share_pred_judgments"], pct=True))
-            m(f"{T}Alpha", fmt(r["alpha"]))
-            if "sign_p" in r:
-                m(f"{T}MajOther", r["maj_other"])
-                m(f"{T}P", f"{r['sign_p']:.3f}" if r["sign_p"] >= 1e-3 else "<0.001")
-                m(f"{T}Pooled", fmt(r["pooled_diff"], signed=True))
-                m(f"{T}PooledLo", fmt(r["pooled_ci"][0], signed=True))
-                m(f"{T}PooledHi", fmt(r["pooled_ci"][1], signed=True))
-            for meth, v in r["agree"].items():
-                m(f"{T}Agree{camel(meth)}", fmt(v, pct=True))
-        for k, v in b_res.items():
-            if k.endswith("_ci"):
-                m(f"B{camel(k[:-3])}Lo", fmt(v[0], signed=True))
-                m(f"B{camel(k[:-3])}Hi", fmt(v[1], signed=True))
-            elif isinstance(v, float):
-                m(f"B{camel(k)}", fmt(v, signed=not k.startswith("alpha")))
-            else:
-                m(f"B{camel(k)}", v)
-        for k, v in k_res.items():
-            pct = k.startswith(("precision", "distractor", "type", "sign_agree"))
-            m(f"K{camel(k)}", fmt(v, pct=pct) if isinstance(v, float) else v)
-        open(args.macros, "w").write("\n".join(L) + "\n")
-        print(f"wrote {args.macros}")
     return 0
 
 

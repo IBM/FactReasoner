@@ -213,90 +213,360 @@ per-annotator results.
 replace Block A's 24 `chain`/`sign` items. That frees about 10 minutes, which goes to 3 more
 ExpertQA answers per annotator.
 
-## 8. Materials as built (2026-11-27)
+## 8. Materials as built (v2, 2026-11-28)
 
-The materials are built by `scripts/coherence_study_build.py --seed 20261128`; paths below are relative to `docs/arr2027/coherence/` unless they start with `data/`, `results/` or `artifacts/`. The build is
-deterministic; rebuilding gives byte-identical files.
+The v2 materials (§9) are built by `scripts/coherence_study_build.py --seed 20261129` (4
+annotators; `--annotators 5` for five). They replace the v1 build of 2026-11-27 (seed 20261128),
+which predates the D4 relabel of `data/locobench-slot3-test` and showed a TRUE/TRUE exclusive pair
+on 49 of its 80 Block A screens; its mined items, miner records and judge outputs are kept in
+`data/ext/coh-blocka/superseded/` and `results/ext/coh-blocka/superseded_v1/`. Paths below are
+relative to `docs/arr2027/coherence/` unless they start with `data/`, `results/`, `scripts/` or
+`artifacts/`. The build is deterministic, and the materials (items, sides, screen order, the
+Block B sample) do not depend on the number of annotators: the assignment has its own random
+stream.
 
 | Output | What |
 |---|---|
-| `study/bundles/annotator_<k>/` | what annotator k receives: 6 Label Studio task files, 3 configs, `projects.json`, the project script, `brief.md`, `setup.md`, `practice_answers.md` |
-| `study/labelstudio/` | the three Label Studio configs (master copies, as in `docs/arr2027/locobench/study/labelstudio/`) |
-| `study/brief.md`, `study/setup.md` | the annotator brief and the Label Studio setup, copied into every bundle |
-| `study/key.sha256` | SHA-256 of the answer key |
-| `study/exports/annotator_<k>/` | (after annotation) the Label Studio exports, as received |
-| `artifacts/coherence_study/key.json` (git-ignored) | the answer key: type, versions per side, families, gold-graph LCS and signed sum, Block B scores and strata, relation-check provenance, assignment |
-| `artifacts/coherence_study/edit_review_author_<k>.md` (git-ignored) | step 2: each template item goes to one of its two non-annotators (9–10 items per author) |
-| `data/ext/coh-blocka/` | every Block A version (160 texts), mined by the GPT-6 graph miner in one run; `results/ext/coh-blocka/` |
-| `data/ext/expertqa/` | the ExpertQA pool (adapter `expertqa` in `src/fact_reasoner/exteval/adapters.py`), mined in full; `results/ext/expertqa/` |
+| `study/bundles/annotator_<k>/` | what annotator k receives: 8 Label Studio task files (practice and block for A0, A, B1, B2), 4 configs, `projects.json` (8 projects, titled by session), the project script, `brief.md`, `setup.md`, `practice_answers.md` |
+| `study/labelstudio/` | the four configs: `naive_pairs.xml` (Block A0: "Which version reasons better…", options "A reasons better / About equal / B reasons better"; the build asserts that it names neither coherence nor truth values), `edit_pairs.xml`, `answer_rating.xml` (logical coherence 1–7 with confidence, then organization and clarity 1–7), `relation_check.xml` |
+| `study/brief.md`, `study/setup.md` | the brief, read one part at a time (Part 1: Block A0, no definition; Part 2: the definition, no rule examples, Block A; Part 3: session 2), and the setup |
+| `study/key.sha256` | SHA-256 of the key's canonical form without `annotator_status` |
+| `artifacts/coherence_study/key.json` (git-ignored) | the key: per pair the type, versions per side, family, companion-study flags, gold-graph scores of both versions (LCS, the clause evidence `lin_gold` = S_KL = `A.linear_evidence`, the signed sum, stance-aware factual precision) and the version each prefers (`gold_prefers`); Block B scores under both unsure conventions and strata; relation-check provenance; assignment; `annotator_status` (a placeholder per annotator: the coordinator writes `non-author`, `locobench-author` or `author`; the digest leaves it out, so filling it in does not break the check) |
+| `artifacts/coherence_study/edit_review_{1,2}.md` (git-ignored) | the edit review: the 112 template items of Blocks A0 and A (A0: 18, A: 94), split over two sheets for authors who do not annotate |
+| `data/ext/coh-blocka/` | every Block A0 and Block A version (304 texts), ids `cba-n-<task>-<version>` and `cba-a-<task>-<version>`; mined by the GPT-6 graph miner in one run; `results/ext/coh-blocka/` |
 
-The analysis is `scripts/coherence_study_analyze.py`:
-- `judge` runs the two comparison judges: the pairwise verdict judge on every Block A pair, in both
-  orders, and the absolute verdict-aware judge (3 runs) on the Block B answers.
-- G-Eval on ExpertQA is run by `scripts/run_expertqa_geval.sh`.
-- `analyze` writes `numbers_human.tex`.
-- `simulate` writes synthetic exports, used only to test the pipeline end to end; it has been
-  run.
+**Counts.**
 
-**Workload per annotator.**
-- Block A: 48 pairs, each type split across the five annotators to within one item; every pair of
-  annotators shares 24 items.
-- Block B: 13 or 14 answers (4 core + 9 or 10) and 4 relation checks for each (52–56).
-- Practice: 4 Block A screens (2 attention, 2 `control`), 1 rating, 1 relation check.
+| Block | Items | Per annotator (4 / 5 annotators) | Raters per item |
+|---|---|---|---|
+| A0 | 24: `sign_derive` 6, `selfcon` 6, `nonseq` 6, `repetition` 6 | 24 / 24 | all |
+| A | 128: `repetition` 20, `premise` 16, `padding` 12, `selfcon` 12, `sign_derive` 12, `ff_derive` 8, `nonseq` 10, `valid` 6, `chain` 10, `sign_refute` 6, `presentation` 4, `control` 6, `attention` 6 | 96 / 76–77 | 3 |
+| B1 | 48 answers | 36 / 28–29 | 3 |
+| B2 | 72 checks (48 mined, 24 distractors) on 24 answers | 36 / 27–30 | 2 |
+| Practice | A0: 4, A: 4 (2 `attention` and 2 `control` each, dev split); B1: 1; B2: 1 | | all |
 
-**Deviations from §2–5, decided while building and before any annotation:**
+- **Assignment.** With 4 annotators, Block A is dealt over the 4 triples, 32 items each, so every
+  pair of annotators shares 64 items, and each type is split over the annotators to within one
+  item. With 5, over the 10 triples (12 or 13 each). Sides are balanced within each type (A0 and A
+  separately); each annotator gets their own screen order.
+- **Families.** Every pair of Blocks A0 and A comes from a different family (152 of the 240 test
+  families: Block A uses 38 SIGN, 36 CHAIN, 34 ORDER and 20 CONFLICT families; Block A0 12
+  SIGN, 6 CHAIN and 6 ORDER), and no A0 family is used in Block A. No family of the companion
+  study's Task 2 is used. Its Task 1 families (single filler sentences) are used when no other
+  family is left: 51 of the 128 Block A items (all `sign_derive`, `sign_refute` and `chain`
+  items, 6 of 8 `ff_derive`, 6 of 12 `selfcon`, 6 of 6 `valid`, 3 of 4 `presentation`, 2 of 20
+  `repetition`) and 18 of the 24 A0 items. The key flags them (`companion_task1_family`).
+  SIGN families are the tightest: the study needs 50 of the 50 that Task 2 leaves.
+- **Gold predictions.** On every item, LCS on the gold graph prefers the version of the §9.4
+  table, and S_KL, the signed sum and precision tie or prefer as the table says (the signed sum
+  prefers the halves on all `presentation` items). Gold |ΔLCS| medians: `padding` 0.007 (range
+  0.0005–0.019), `repetition` 0.027, `premise` 0.019 (0.008–0.030), `selfcon` 0.041, `ff_derive`
+  0.047, `sign_derive` 0.17.
+- **Label check.** It ran on every screen of every bundle and found nothing. It also runs while
+  the items are drawn: candidates from f135 were skipped twice. f135 keeps a gold exclusive
+  ("Alternative") pair with both claims TRUE, two physicians' different attributions. The check
+  is validated on the v1 bundles, where it flags the 49 screens the seventh review found. No
+  test-split item has a literal-negation pair with both claims TRUE; no ExpertQA answer was
+  dropped by it.
+- **Block B.**
+  - **Pool.** 156 answers; 41 have more than 20% unsure or unlabelled claims and are dropped.
+    With the v1 screen-time limits (at most 350 words and 14 claims, at least 3 mined
+    relations), 82 are eligible.
+  - **Sample.** 48 answers, 12 per LCS quartile, balanced within quartiles on
+    violated-relation presence, length tercile and expert-precision tercile. In the sample,
+    ρ(LCS, words) = 0.18, ρ(LCS, precision) = 0.28 and ρ(LCS, signed sum) = 0.69; 26 of 48 have
+    a relation violated at the expert verdicts; 149–333 words.
+  - **Unsure claims.** 19 sampled answers keep an unsure claim, shown as UNVERIFIED. LCS, S_KL,
+    the signed sum and precision are stored under both conventions (unsure false, the default;
+    `_ut`: unsure true); ρ between the two LCS versions is 0.72.
+  - **B2.** 6 answers per quartile; the miner's relations checked are 35 entailments and 13
+    equivalences.
+  - **ExpertQA r1.** The r1 release is per system: 6 files `r1_data_answers_<system>_claims_anon.jsonl`
+    (10–37 MB each; GitHub listing, not downloaded). The README says the answers "were sampled
+    from different systems for the purpose of annotation", and it does not say whether every
+    question is answered by several systems. The labelled r2 file, which is local, has 2,177
+    records, one per question, each with exactly one system's answer. So expert claim labels
+    exist for one answer per question. Same-question pairs would need r1 answers whose claims
+    carry no expert labels; whether r1 files carry any judgments is unverified. The singles
+    design is kept, as instructed.
+- **Mining and judges.** The 304 versions were mined in one run (`run_ext_mined.sh coh-blocka 8
+  graph_gpt6`). 160 versions repeat a text and claim list that was already mined verbatim (the
+  unmodified rungs from the LoCoBench test run, and v1 texts). Their cached samples were reused
+  (`--seed-cache`), guarded by the miner's prompt hash. The other 144 got 720 fresh samples. The
+  pairwise verdict judge ran on all 152 pairs in both orders (304 calls), and the absolute judge
+  on the 32 Block B answers not judged before (96 calls).
+- **Analysis.** `scripts/coherence_study_analyze.py` writes the analyses of §9.6:
+  - per type, the preference shares, α and the item majorities;
+  - H1–H5 with Holm (H3: share of items whose majority is not the padded version, with a
+    one-sided binomial p; H5: two-sided, with the direction);
+  - the agreement of each method with the majority, ties as half: LCS, S_KL and Σ± on gold and
+    GPT-6 graphs, precision, the pairwise judge, and G-Eval if `results/ext/coh-blocka/baselines`
+    has it;
+  - A0 vs A on the four shared types;
+  - per status group, and the full Block A/B analysis on non-authors when there are ≥ 3;
+  - Block B: ρ under both conventions, incremental partial ρ (after precision and length, then
+    also after organization), discriminant validity (paired bootstrap of ρ_logical − ρ_org) and
+    α (ordinal);
+  - B2 precision;
+  - the median time per screen per block (for the pilot).
 
-1. *Family sources.* Families from the companion study's Task 2, which shows whole responses and
-   rung pairs, are excluded. If its Task 1 families (single filler sentences) were excluded too,
-   only 8 SIGN families would be left, against the 12 needed. So Task 1 families are used when
-   no unused family is left: 12 of the 80 items. The key marks them
-   (`companion_task1_family`), and the analysis can be repeated without them.
-2. *Claims are listed, not underlined.* LoCoBench claims are canonical statements that the
-   responses paraphrase, so they cannot be marked in the text. Each Block A screen lists the
-   claims of the changed sentences with their truth values, and all claims are one click away.
-   Block B claims are verbatim sentences and are marked in place.
-3. *Premise doubt.* As first written, the item compared an inference from a contested premise
-   with a *different* inference from an uncontested one, which confounds the principle with the
-   validity of two inferences. As built, both versions add the same kind of conflict sentence
-   between two true claims ("That s cannot be squared with the fact that w"):
-   - in A, s is the premise of an inference the response draws;
-   - in B, s is an idle claim, in no relation.
+  `simulate` → `analyze` runs end to end on synthetic exports, with the mined graphs and the
+  judges in place: 570 macros.
 
-   This is the Z-stress construction (§3.1, App. H) in text. An item is kept only if gold-graph
-   LCS prefers B. The gold differences are small (0.002–0.023, median 0.010), so H3 tests a direction,
-   not a size.
-4. *Positive control.* The "relevant" control now states, with the same template, a valid
-   inference that the response does not draw: an entailment that the `chain` ladder's top rung
-   adds. The second review's non-sequitur control used the same construction (variant `valid`).
-5. *Presentation* uses only equivalences that the response already states, so "if and only if"
-   restates what the response says.
-6. *Block B pool and strata.*
-   - **Pool.** 156 answers; 9 of the 165 are dropped because a claim cannot be located in the
-     answer once citation markers are removed. For screen time, the sample is drawn from answers
-     of at most 350 words and 14 claims, with at least 3 mined relations.
-   - **Strata.** The GPT-6 miner finds no contradiction or exclusion in any of the 156 answers,
-     so the "mined conflict" stratum is redefined as *some mined relation is violated at the
-     expert verdicts* (18 of the 28 sampled answers).
-   - **Selection.** Among stratified draws, the build keeps the sample with LCS least collinear
-     with length (ρ = −0.05 in the sample) and with the signed sum (ρ = 0.62; on natural text the
-     two are related by construction).
-   - **Labels.** Expert labels "definitely/probably correct" are TRUE, "likely/definitely
-     incorrect" FALSE. "Unsure" and unlabelled claims are shown as UNVERIFIED and count as false
-     (the paper's verdict polarity).
-7. *Ratings before checks* is enforced by two projects: B1 (all ratings) before B2 (all checks,
-   in the order of that annotator's ratings).
-8. *Relation readings.* The miner's relations on ExpertQA are entailments and equivalences only.
-   Each answer's 4 checks are 3 of its mined relations and 1 unrelated pair of nearby claims,
-   shown as "X is given as support for Y". Precision, type and sign agreement therefore concern
-   support relations. Q5's conflict side cannot be tested on this pool, and the paper must say
-   so.
-9. *Attention items.* Each annotator sees 4 or 5 of the 8. The exclusion rule is applied to the
-   items each annotator saw: more than 2 failed.
-10. *Pooled model.* The mixed-effects logistic model is replaced by pooled judgments with an
-    item-cluster bootstrap. With 4–12 items per type, a random-effects fit is not identified,
-    and the sign test over items remains the primary test.
-11. *Attention items are not scored by the methods.* "It is not true that X", where X is also
-    asserted, is not a relation between two claims, so the gold graphs cannot score it.
+**Timing estimate (4 annotators, at the §9.2 rates).**
+- Session 1: 4 + 4 + 16 (A0, 24 × 40 s) + 7 + 64 (A, 96 × 40 s) = 95 min.
+- Session 2: 6 + 54 (B1, 36 × 90 s) + 18 (B2, 36 × 30 s) + 12 = 90 min.
+- In all, about 3 h 05 min per annotator, 12.3 annotator-hours. With 5 annotators, Block A is
+  77 pairs (51 min) and Block B1 29 answers (44 min), so about 2 h 40 min each. The rates are
+  untested; the pilot (§9.7.6) checks them.
 
-**Still to do before annotation:** the edit review (step 2), the timing pilot (step 3), and
-loading one bundle into Label Studio to check the screens.
+**Deviations from §9, decided while building and before any annotation:**
+
+1. *Padding template.* §9.7 writes the repetition template as "In other words, ⟨Y⟩ because ⟨X⟩",
+   but the repetition items use "That ⟨Y⟩ follows from the fact that ⟨X⟩" for both versions; "in
+   other words" would mark the restatement and not the new inference. `padding` uses the
+   repetition template as built, so its padded version is the restated side of a repetition
+   item. Its bases are ORDER families (rung with paragraphs in order).
+2. *`selfcon` wording.* The inserted sentence is the `premise` template, "That ⟨T⟩ cannot be
+   squared with the fact that ⟨F⟩", placed after T. T is the true premise of rung 0's derivation
+   of F (on all 18 items), which rung 1 no longer links to F.
+3. *`ff_derive` pairs.* The two false claims are unrelated in rung 1, in different sentences, and
+   share at least 2 content words, with the more overlapping pair preferred. Without the overlap
+   rule the pairs were mostly non-sequiturs across topics (e.g. a thought experiment "implying" a
+   defamation ruling). 19 of the 60 SIGN families qualify.
+4. *B2 raters.* §9.2's 36 checks per annotator ("3 per answer, ½ of B1 answers") and §9.5's 24
+   answers × 3 checks are consistent only if each B2 answer is checked by 2 of its 3 raters.
+   That is what is built: 144 judgments, 36 per annotator. With all 3 raters it would be 54 per
+   annotator, 27 minutes.
+5. *B1 screen.* The optional "argument goes wrong here" spans are dropped: they are not in §9.5
+   or §9.6, and the time budget is 1.5 min per answer. The 1–7 coherence anchors keep no rule
+   example ("builds on false claims", "presents true claims as incompatible", "or with each
+   other" are removed).
+6. *Practice.* With 8 practice pairs and only 7 dev families free of TRUE/TRUE exclusive pairs
+   (the dev split is not relabelled), a dev family may serve one `attention` and one `control`
+   practice item. Attention practice may use a non-ORDER family's CONTROL wording as its base.
+7. *Brief in parts.* The A0 preface is Part 1 of `brief.md`, ending in a stop line. Parts 2 and 3
+   carry the definition and session 2. A separate A0 file would protect the blinding better if
+   the pilot shows annotators reading ahead.
+8. *Key digest.* The digest is over the key without `annotator_status`, so that the status can be
+   filled in after the build.
+9. *G-Eval on Block A* is not run: G-Eval is not among the judges the analyzer runs. The analyzer
+   reads it if it is added later.
+10. *Exclusion* uses Block A's attention items only (A0 has none): more than 2 of the 4–5 seen,
+    as in §9.6.
+11. *Edit review sheets.* §8 v1 dealt them to non-annotating annotators. v2's annotators are not
+    authors, so the build writes two sheets for authors who check the edits.
+
+**Still to do before annotation:**
+- the edit review of the 112 template items (`artifacts/coherence_study/edit_review_{1,2}.md`);
+- the timing pilot (§9.7.6);
+- loading one bundle into Label Studio to check the four screens, in particular that
+  `naive_pairs.xml` renders and that B1 shows both ratings;
+- filling in `annotator_status` in the key;
+- registering §9.6 (OSF).
+
+## 9. Revision v2 (2026-11-28, after the seventh review; supersedes §1–§5 where they differ)
+
+The study is not run yet. The seventh review (REVIEW.md §28) changes what it must show and finds
+problems in the built materials. **Do not annotate the current bundles.**
+
+### 9.1 Why the design changes
+
+| Review finding | Consequence for the study |
+|---|---|
+| N69: LoCoBench labels both claims of every *Alternative* pair (a claim and its negation) TRUE. 49 of 80 Block A screens show such a pair; 5 among the changed sentences (e.g. the Kant item, A-0060). | Relabel first (REVIEW.md D4), then rebuild the bundles. Add a build-time check that refuses any screen showing a pair under an EXC gold relation with both claims TRUE. |
+| N68: S_KL, a linear score with no Z_R, satisfies A1–A3. What only LCS has is saturation, the contested-premise discount and boundedness. | Block A must be powered on **repetition, premise doubt and padding**, the item types on which LCS and *every* linear score (Σ±, Λ^lin, S_KL) disagree. Presentation separates only Σ± and Λ⊥, so it drops to an anchor. |
+| N70: at the verdict world, a contradiction between an asserted truth and an asserted falsehood counts as support, as a refutation would. | New type `selfcon`: this is the verdict world's most counter-intuitive prediction. |
+| N73: SIGN's refutation step (r1→r2) is solved by factual precision, because the stance of F changes. | Split SIGN. `sign-derive` (r0 vs r1: derive F vs no link, stance constant) is the relational test. Keep only a few `sign-refute` items as anchors. |
+| The brief states the sign rule ("refuting a false claim fits", "deriving a false claim from a true one does not"). | As written, the sign items test whether annotators follow the brief, not whether people share the construct. Add a **naive block** before the definition. Remove the four rule examples from the brief, and use practice items that do not cover the tested types. |
+| All reviewers object to the authors as annotators (they designed the construct and know the predictions). | No budget for externals: annotators are graduate-student researchers of the group, non-authors first, blinded, with results by author status (9.2). Authors only pilot, build and check the edits. |
+| N77: "complements factuality" is untested. N76: ASAP is support density. | Block B adds an organization/clarity rating (discriminant). The analysis adds incremental validity over expert factual precision and length. |
+| Block B has 28 answers, ρ is detectable only from 0.45, and the miner finds no conflicts on ExpertQA. | Grow Block B to 48 answers with 3 raters each. Add same-question pairs if the ExpertQA r1 release has several systems per question (to check; the r2 file in `data/ext/expertqa/raw` has one answer per question). |
+| Padding with restatements is untested (the SummEval mechanism, N59/N61). | New type `padding`. |
+
+### 9.2 Annotators and budget
+
+There is no budget for paid external annotators. The annotators are **graduate-student
+researchers** of the group, unpaid, as part of their research work. The design limits the
+threats this brings as follows.
+
+- **Recruitment.**
+  - Prefer, in order: students who are not authors of either paper (this one or LoCoBench) and
+    have not seen their drafts; then students who are authors of LoCoBench only; authors of this
+    paper last.
+  - Record each annotator's status (non-author / LoCoBench author / author) in the key, never on
+    screen. Report results per status group. The primary analysis is repeated on non-authors only
+    whenever there are at least 3 of them.
+- **Blinding.**
+  - Annotators do not read the paper, REVIEW.md, this file or the scores before they send their
+    exports.
+  - The brief gives the definition but not the sign rule (9.3, 9.7), so the sign items are not
+    answered by the brief.
+  - Block A0 (naive) comes first.
+- **Guards against answering from knowledge of the design:**
+  - for 3 types the hypothesized human answer is "about equal" (`presentation`, `control`, `padding`), although LCS prefers one side on `padding`;
+  - for `selfcon` there is no prediction;
+  - items where LCS and the linear members disagree are mixed with items where they agree;
+  - sides are balanced.
+
+  The questionnaire asks each annotator what they thought the study was testing. Report the
+  answers.
+- **Paper.** The Ethics statement and the Responsible NLP checklist say that the annotators are
+  graduate-student members of the authors' group, unpaid, with N of them authors. Limitations
+  names this as a threat. The per-status results show whether it matters.
+- **Budget.** 4 annotators (5 if available; then each Block A item gets 3 of 5, as in §3), about
+  3 h each in two sessions of about 1.5 h: 12 annotator-hours, plus about 2 h for one author's
+  timing pilot. If only 2 h per person is possible, drop Block B2, `ff-derive` and
+  `presentation` first (−25 min), then cut Block B to 36 answers.
+
+| Session | Block | Items per annotator | Time |
+|---|---|---|---|
+| 1 | Brief A0 (no definition), 4 practice | – | 8 min |
+| 1 | **A0: naive pairs** | 24 | 16 min |
+| 1 | Brief A (definition, no rule examples), 4 practice | – | 7 min |
+| 1 | **A: edit pairs** | 96 (128 × 3 / 4) | 64 min |
+| 2 | Brief B, 2 practice | – | 6 min |
+| 2 | **B1: answer ratings** (logical coherence 1–7 *and* organization/clarity 1–7) | 36 (48 × 3 / 4) | 54 min |
+| 2 | **B2: relation checks** | 36 (3 per answer, ½ of B1 answers) | 18 min |
+| 2 | Questionnaire, buffer | – | 12 min |
+
+### 9.3 Block A0: naive judgments (new)
+
+- **Purpose.** Does the verdict-aware construct match people's untutored notion once truth
+  values are shown?
+- **Screen.** Same screen as Block A, with truth values shown. The question: *"Which version
+  reasons better: do the connections it draws between its claims hold up?"* No definition, no
+  examples.
+- **Items.** 24, all shown to all 4 annotators, with sides balanced:
+  - 6 `sign-derive`;
+  - 6 `selfcon`;
+  - 6 `nonseq`;
+  - 6 `repetition`.
+
+  A0 items are distinct from Block A's (other families).
+- **Analysis.** Compare the A0 and Block A preference on the same types:
+  - If A0 agrees with A, the construct is natural.
+  - If A0 disagrees, the paper must say that LCS measures the defined construct, not people's
+    default.
+
+### 9.4 Block A: edit pairs (revised types)
+
+The task is unchanged: A / B / about equal, plus confidence 1–3. 128 unique items, each judged by
+3 of the 4 annotators.
+
+| Type | n | A vs B | LCS | S_KL, Λ^lin, Σ± | Stance precision | What it decides |
+|---|---|---|---|---|---|---|
+| `repetition` | 20 | + restatement of an existing inference vs + a new distinct inference (true claims) | B | tie | tie | saturation (LCS vs all linear) |
+| `premise` | 16 | same conflict sentence; in A the contested claim is a premise of an inference, in B an idle claim | B | tie | tie | contested-premise discount |
+| `padding` | 12 | base vs base + the same inference stated a second time (claims fixed) | B (small, saturating) | B (full weight) | tie | does repeated support earn credit? A human "equal" or "A" is a validity gap for every member. |
+| `selfcon` | 12 | the response asserts T and F with "T and F cannot both hold" vs asserts T and F with no link (F asserted in both) | A (support) | A | tie | is an asserted-vs-asserted contradiction coherent? D3 |
+| `sign-derive` | 12 | rung 0 (derive F from T) vs rung 1 (no link); stance of F constant | B | B | tie | the verdict-world sign, relational part |
+| `ff-derive` | 8 | F₁ ⇒ F₂ stated vs no link (both F asserted) | A | A | tie | is an inference between two falsehoods a support? |
+| `nonseq` | 10 | base vs + "That ⟨Y⟩ follows from the fact that ⟨X⟩" (unrelated true X, Y) | B | B | tie | relevance (known limitation) |
+| `valid` | 6 | base vs + the same template with a valid inference | B | B | tie | positive control for `nonseq` |
+| `chain` | 10 | rung 0 vs rung 2 | B | B | tie | ladder validity |
+| `sign-refute` | 6 | rung 1 vs rung 2 | B | B | B | anchor |
+| `presentation` | 4 | "iff" vs two conditionals | tie | tie (Σ± B) | tie | anchor |
+| `control` | 6 | two rewordings | tie | tie | tie | invariance |
+| `attention` | 6 | blatant self-contradiction vs clean | B | B | – | exclusion rule |
+
+The `premise` items are kept only where gold LCS prefers B. The gold differences are small
+(0.002–0.023), so the item tests direction.
+
+**Power.** Primary tests are one-sided sign tests over items (majority of 3), with Holm across
+the five confirmatory types (`repetition`, `premise`, `padding`, `selfcon`, `sign-derive`). With
+20 items, 15/20 gives p = 0.021; with 12 items, 10/12 gives p = 0.019. These detect a strong
+shared preference (≥ 75%), not a weak one. Say so.
+
+### 9.5 Block B: natural answers (revised)
+
+- **Pool.** ExpertQA as in §8.6, with these changes:
+  - **Unsure and unlabelled claims.** Drop answers in which more than 20% of claims are unsure or
+    unlabelled. Show the remaining unsure claims as UNVERIFIED and run the analysis under both
+    conventions (the LCS–count correlation swings from −0.02 to 0.23).
+  - **Sample.** 48 answers, stratified as in §8.6, plus a fourth stratum: expert factual
+    precision (tercile). This keeps LCS and precision from being collinear.
+- **Ratings, one screen per answer.**
+  1. *Logical coherence* (1–7, the definition, no rule examples).
+  2. *Organization and clarity* (1–7, "how well the text is organized and easy to follow").
+
+  Ratings are given in that order, so the second cannot prime the first.
+- **Relation checks (B2).** 3 per answer (2 mined + 1 distractor), on 24 of the 48 answers. This
+  is enough for precision ± 0.08.
+- **If the r1 release has several systems per question,** replace 24 of the singles with 12
+  same-question pairs and ask a forced choice. This is the comparison that the different-claim-set
+  caveat concerns.
+
+### 9.6 Analysis (fixed before annotation; register it with an anonymous timestamp, e.g. OSF)
+
+**Block A0 and Block A**
+- Preference shares per type.
+- Krippendorff's α (nominal) per type, with a pilot target of α ≥ 0.5 on `chain`/`sign-derive`.
+- For each type, agreement of each method with the human majority. Ties count as half; the
+  methods are:
+  - LCS, S_KL, Λ^lin, Σ± and stance-aware precision, on gold and on GPT-6 graphs;
+  - the pairwise verdict judge;
+  - G-Eval.
+- Confirmatory hypotheses:
+
+| H | Prediction (supports LCS's design) | If it fails, the paper must say |
+|---|---|---|
+| H1 | `repetition`: humans prefer the distinct inference | saturation is not borne out by human judgment; recommend S_KL |
+| H2 | `premise`: humans prefer the idle-claim version | the contested-premise discount is not borne out |
+| H3 | `padding`: humans do not prefer the padded version (equal or A on ≥ 50% of items) | if H3 holds, repeated support should earn nothing; LCS's saturation goes in the right direction but not far enough, and linear members are worse |
+| H4 | `sign-derive`: humans prefer no link to deriving F | the verdict world's sign is not shared |
+| H5 | `selfcon`: report the direction; no directional prediction | if humans prefer "no link", D3(b), the stance-aware rule, is needed |
+
+- Exploratory: `ff-derive`, `nonseq` vs `valid`, and A0 vs A.
+
+**Block B**
+- Spearman ρ between the mean logical-coherence rating and each of: LCS and S_KL (verdict world),
+  LCS (asserted world), Σ±, relation count, stance-aware precision, G-Eval, length.
+- **Incremental validity (the "complements factuality" claim).** Partial ρ of LCS after expert
+  precision and length, and after organization as well. The prediction is that it is > 0; the
+  CI is reported.
+- **Discriminant.** ρ(LCS, logical rating) > ρ(LCS, organization rating), tested by a paired
+  bootstrap.
+- Agreement: α (ordinal).
+- With 48 answers, ρ ≥ 0.35 is detectable at 80% power. Differences between scores are
+  exploratory.
+
+**Exclusions.** As in §5: an annotator who fails more than 2 of the attention items they saw is
+excluded and reported. Nothing is dropped after the data are seen.
+
+### 9.7 Materials: what to rebuild
+
+1. **D4 relabel in `data/locobench-slot3-test`.** Then re-run `scripts/coherence_study_build.py`
+   with a new seed. Add an `Alternative` check to `check_no_leak`'s neighbour (refuse TRUE/TRUE
+   EXC pairs).
+2. **New template builders:**
+   - `padding`: re-state an inference the response already draws, with the same template as
+     `repetition` ("In other words, ⟨Y⟩ because ⟨X⟩"), so the claim set stays fixed.
+   - `selfcon`: take a SIGN family. In the r1 response (F asserted, no link), insert "⟨T⟩, and
+     this cannot be squared with ⟨F⟩" next to T. The comparison side is the same r1 without the
+     insertion.
+   - `ff-derive`: two false claims of the family, the r1 response, and the `valid` template.
+   - `sign-derive` and `sign-refute`: r0/r1 and r1/r2 pairs.
+3. **Rewrite `brief.md`.**
+   - Drop the four rule examples ("refuting a false claim fits", …).
+   - Add a short A0 preface without the definition.
+   - Practice items: `control` and `attention` only.
+   - Add the organization rating to B1.
+4. **Mining.** Mine the new Block A versions with the GPT-6 graph miner (one run, as in §8). Run
+   the pairwise verdict judge on them (`coherence_study_analyze.py judge`).
+5. **Simulation.** Re-run `simulate` and check that the analysis writes every macro of 9.6.
+6. **Pilot.** One author, 20 min per block, with a target of median time per item ≤ budget +
+   20%. If over budget, cut `ff-derive` and `presentation` first.
+
+### 9.8 What goes into the paper
+
+- **Main text.** A §3.3 "Human judgments" of about 12 lines, plus one table:
+  - rows: the five confirmatory types, the A0 summary, Block B incremental ρ, B2 precision;
+  - columns: human preference, α, and agreement of LCS / S_KL / Σ± / precision / pairwise judge.
+
+  Room comes from the D1 cuts and from shrinking Table 2.
+- **Limitations.** n per type; one domain mix for Block B; annotators are graduate-student
+  members of the authors' group (N of them authors), with results by status group.
+- **Reporting.** Whatever the outcome, H1–H2 decide how §2.6 and the Conclusion recommend LCS
+  versus S_KL, and H4–H5 decide D3. Write both versions of those paragraphs before the data come
+  in.

@@ -40,6 +40,10 @@ def main() -> int:
         files[f"INSERT_S4_LAYOUT_{t}"] = text
     files["RETRY_PARSE"] = lb_pipeline._RETRY_NOTE
     files["RETRY_SEMANTIC"] = lb_pipeline._SEMANTIC_RETRY_NOTE
+    # The committee vote on exhaustive alternatives (scripts/locobench_alt_relabel.py).
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import locobench_alt_relabel as ALT
+    files["PROMPT_ALT"] = ALT.PROMPT
     # Reference evaluation (the companion paper's arms and judges).
     files["EVAL_GRAPH_MINER"] = graph_miner.PROMPT_GRAPH_V2
     files["EVAL_PAIR_A"] = lcs_prompts.build_sense_coupling_prompt(

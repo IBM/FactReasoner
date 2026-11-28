@@ -15,8 +15,8 @@ Apps.~\ref{app:ext-logical}--\ref{app:asap} follow the four properties of
 each relation at every truth assignment, ContraDoc at the verdict world, and how well the miner
 recovers the relations annotated in QT30 and GDTB. The settings are:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item the graph-level miner with GPT-6 and with gpt-oss-120b, two arms ($k=5$, the taxonomy of Table~\ref{tab:couplings}, the gateway's response
-  cache bypassed);
+\item the graph-level miner with GPT-6 and with gpt-oss-120b, two arms ($k=5$, the taxonomy of Table~\ref{tab:couplings}, response caching
+  disabled);
 \item $\LCS$ and $\Lambda$ with flat priors, $\Lambda$ exact by variable elimination on each
   connected component;
 \item invariance within $\tau=0.01$;
@@ -128,7 +128,7 @@ ASAP~2.0 \citep{crossley2025asap} & \asapEssays & atomized claims; holistic 1--6
 ExpertQA \citep{expertqa} & \dcCountN & sentence-level claims of long-form answers with one expert's correctness label each (App.~\ref{app:decomp}) & MIT \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{External data.} Items are built by \texttt{scripts/ext\_build.py}; raw files and
+\caption{\textbf{External data.} Items are built by a script in the supplementary code; raw files and
 their hashes are recorded with the data. ContraDoc's evidence sentence, which appears verbatim in
 the text, is made a claim of its own, so an insertion pair differs by exactly one claim.}
 \label{tab:ext-data}
@@ -171,7 +171,10 @@ restatements and \extSeRelConflictGpt{} conflicts. The two kinds of support part
 \end{itemize}
 A restatement of an asserted claim is logically consistent, so the score counts it as a support,
 while raters penalize the redundancy it signals; the summarizers that repeat themselves most are
-rated least coherent. With gpt-oss-120b the pattern is the same: $\extSeNonEmptyRhoCohOss$ on the
+rated least coherent. The effect is not between systems: pooled within summarizers (system fixed
+effects), $\LCS$ correlates with rated coherence at $\extSeWithinLcsGpt$ and the number of restatements
+at $\extSeWithinRestateGpt$, against $\extSeWithinWsumGpt$ for the signed sum; per summarizer the sign
+varies. With gpt-oss-120b the pattern is the same: $\extSeNonEmptyRhoCohOss$ on the
 \extSeNonEmptyNOss{} summaries with a relation, $\extSeCountRestateRhoCohOss$ for the number of
 restatements and $\extSeInfOnlyRhoCohOss$ on inference-only graphs.
 
@@ -182,7 +185,7 @@ all summaries and at $\extSeNoRestateNonEmptyRhoCohGpt$
 a relation (gpt-oss-120b: $\extSeNoRestateRhoCohOss$ and $\extSeNoRestateNonEmptyRhoCohOss$). The
 inferences that remain therefore make a summary both more logically and more discursively
 coherent, and it is the restatements that pull the two apart. The signed weight sum is uncorrelated with rated coherence ($\extSeWsumRhoCohGpt$;
-$\extSeWsumNonEmptyRhoCohGpt$ on the summaries with a relation). The independent and linear evidence are
+$\extSeWsumNonEmptyRhoCohGpt$ on the summaries with a relation). The independent and clause evidence are
 near zero overall ($\extSeIndepRhoCohGpt$, $\extSeLinRhoCohGpt$) but negative on the summaries with a
 relation ($\extSeIndepNonEmptyRhoCohGpt$, $\extSeLinNonEmptyRhoCohGpt$), like $\LCS$, because they credit a
 restatement more than an inference and the signed sum does not. A score that counts a restatement as support rewards repetition, which
@@ -477,12 +480,28 @@ found contradiction draw \extCdEvSupGpt{} relations to it, all of them supports 
 \extCdEvConGpt{} conflicts. Every one of the \extCdVerdFallsGpt{} pairs whose score nevertheless
 fell has no conflict on the inserted sentence: the two versions were mined independently, and
 the rest of their graphs came out differently. The sign of each relation follows the truth
-values, and the comparison across documents carries the miner's sampling noise. A paired design,
-mining the clean document once and adding only the inserted claim's relations, would remove that
-noise. With gpt-oss-120b, \extCdEvSupOss{} of the relations drawn to the false sentence
+values, and the comparison across documents carries the miner's sampling noise, which the paired
+design above removes. With gpt-oss-120b, \extCdEvSupOss{} of the relations drawn to the false sentence
 are supports and \extCdEvConOss{} a conflict (an inference drawn from a true claim to the false
 one, which the sign rule correctly charges); \extCdVerdFallsNoConOss{} of its \extCdVerdFallsOss{}
 verdict-world falls have no conflict on the inserted sentence.
+
+\paragraph{ChatProtect at the verdict world.} On the \extCpVwAllNGpt{} pairs with a recorded
+factuality label, $\LCS$ at the real verdicts rises on \extCpVwAllIncGpt{} and falls on
+\extCpVwAllDecGpt{} ($p=\extCpVwAllPGpt$). It rises on all \extCpVwFoundNGpt{} pairs whose
+contradiction is found, but \rvCpVwFoundBothFalse{} of these \rvCpVwFoundN{} have both sentences
+false, where a contradiction between two falsehoods also counts as a support.
+
+\paragraph{What the miner calls a contradiction.} Every contradiction the GPT-6 miner draws to the
+inserted or contradicting sentence carries the sense \sense{Refutation} (\rvCdRefutation{} of
+\rvCdFoundRel{} on ContraDoc, \rvCpRefutation{} of \rvCpFoundRel{} on ChatProtect), although these
+texts juxtapose the two claims and never assert that they cannot both hold, which is how the prompt
+defines the sense (App.~\ref{app:estimation}). The miner thus flags unasserted inconsistency, which the
+taxonomy leaves out, and the contradiction results on natural text rest on that. At the verdict
+world the same relation reads as a refutation of whichever claim is false, so a text that asserts a
+falsehood against its own truth gains, exactly as one that refutes it. The score cannot tell the two
+apart; asserting the falsehood is left to the factuality score, which is why we report the two
+together (\S\ref{sec:intro}).
 
 \begin{table}[t]
 \centering\small

@@ -78,7 +78,7 @@ factor and are dropped.
 A contradiction between two truths is a conflict, but between a truth and a falsehood a support,
 since it refutes the falsehood; an entailment from a truth to a falsehood is a conflict. Response~B in
 Figure~\ref{fig:voyager} has $\Rsup=\{a_1\Rightarrow a_2,\
-a_3\con a_5\}$ and $\Rcon=\{a_2\con a_3,\ a_1\Rightarrow a_4\}$, while all of Response~A's relations are supports.
+a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3,\ a_1\Rightarrow a_4\}$, while all of Response~A's relations are supports.
 The sign depends only on the verdicts, so an inference between two false claims counts as a
 support: whether premises are true is the factuality score's job.
 
@@ -152,8 +152,8 @@ amount, counting an addition or a deletion as a change from or to weight $0$.
 For a fixed $\xs$, we require a score $S(\R;\pi)$ to be \textbf{(A1) monotone},
 $\R'\scoh\R\Rightarrow S(\R')>S(\R)$ for every $\pi$; \textbf{(A2) MRF-grounded}, depending on $\R$ only through
 $\PR$ and $\pi$; and \textbf{(A3) neutral}, with $S(\varnothing;\pi)$ independent of $\pi$. A1
-and A3 alone admit simpler scores such as a signed sum of weights; A2, a modeling choice, makes
-relations interact through $Z_\R$ (App.~\ref{app:why}).
+and A3 alone admit a signed sum of weights; A2, a modeling choice, rules out scores that change
+when one constraint is stated as several relations (App.~\ref{app:why}).
 
 % A1 is demanding because the edited relation can sit anywhere in an
 % arbitrary graph. It suggests reading the MRF at the world the argument is about, before and after
@@ -190,8 +190,8 @@ is \#P-hard in general \cite{koller2009probabilistic}.
 \label{lem:edit}
 For any $\R$, relation $r$ and priors,
 $\Lambda(\R\uplus\{r\})-\Lambda(\R)=\log\psi_r(\xs_{e_r})-\log\E_{\PR}[\psi_r(x_{e_r})]$. Let
-$q_r=\PR(x_{e_r}\in V(\kappa_r))\in(0,1)$; then this is $-\log(1-p_rq_r)>0$ for a support and
-$\log\frac{1-p_r}{1-p_rq_r}<0$ for a conflict, strictly when $p_r>0$.
+$q_r=\PR(x_{e_r}\in V(\kappa_r))\in(0,1)$; then this is $-\log(1-p_rq_r)\ge0$ for a support and
+$\log\frac{1-p_r}{1-p_rq_r}\le0$ for a conflict, strictly when $p_r>0$.
 \end{lemma}
 
 The lemma is the virtual-evidence update \citep{pearl1988,chan2005}, and the MRF a Markov logic
@@ -205,71 +205,55 @@ if $\R'\coh\R$ then $\LCS(\R')\ge\LCS(\R)$, and if $\R'\scoh\R$ then $\LCS(\R')>
 same holds for $\Lambda$.
 \end{theorem}
 
-The proof does not use the fact that scopes are pairs. It ranks the Voyager pair (A is reached from B
-by elementary improvements; $\LCS=\vyALCS$ against $\vyBLCS$), and the shared refutation $a_3\con a_5$
-adds $\vyADFour$ nats to $\Lambda$ in A but only $\vyBDFour$ in B, where $a_2\con a_3$ has made $a_3$
-less probable.
+The proof does not use that scopes are pairs. It ranks the Voyager pair (A is reached from B by
+elementary improvements; $\LCS=\vyALCS$ against $\vyBLCS$).
 
-\subsection{A Family of Coherence Scores}
+\subsection{LCS and Its Simpler Variants}
 \label{sec:decomp}
 
 The framework fixes what a score must respect: the committed world, the coherence order and the
-axioms. $\LCS$ is the member that satisfies all three, and a decomposition locates three simpler
-ones. Let $v_r=\pi(x_{e_r}\in V(\kappa_r))$, the prior mass of the assignments $r$ forbids ($\frac14$
-for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{} under flat priors).
+axioms. Two identities locate simpler variants inside $\Lambda$. Let $v_r=\pi(x_{e_r}\in V(\kappa_r))$
+be the prior mass of the assignments $r$ forbids ($\frac14$ for \ent, \con, \cnc{} and $\frac12$ for
+\eqv, \exc{} under flat priors), and $w_r=-\log(1-p_r)$ its clause weight in Markov logic.
 
 \begin{proposition}[Decomposition]
 \label{prop:decomp}
-For any $\R$ and priors, $\Lambda(\R)=\sum_{r\in\R}\lambda_r-I_\R$, where $\lambda_r=\Lambda(\{r\})$
+For any $\R$ and priors, (i) $\Lambda(\R)=\sum_{r\in\R}\lambda_r-I_\R$, where $\lambda_r=\Lambda(\{r\})$
 equals $-\log(1-p_rv_r)$ for a support and $\log\frac{1-p_r}{1-p_rv_r}$ for a conflict, and
-$I_\R=\log Z_\R-\sum_r\log(1-p_rv_r)$, a sum over the connected components of the relation graph.
+$I_\R=\log Z_\R-\sum_r\log(1-p_rv_r)$, a sum over the connected components of the relation graph;
+and (ii) $\Lambda(\R)=\Lambda^{\mathrm{cl}}(\R)-\mathrm{KL}(\pi\,\|\,\PR)$, where
+\begin{equation}
+\Lambda^{\mathrm{cl}}=\sum_{r\in\Rsup}w_rv_r-\sum_{r\in\Rcon}w_r(1-v_r).
+\label{eq:llin}
+\end{equation}
 \end{proposition}
 
-$I_\R$ depends only on the priors and the graph; for two relations its sign is that of
-$\pi(V_1\cap V_2)-v_1v_2$ (App.~\ref{app:proof-score}). Relations whose forbidden assignments go
-together ($I_\R>0$) earn less as supports and cost more as conflicts, so repeated support saturates and
-a repeated violation compounds; it also discounts inferences from a claim used to refute a falsehood
-(\S\ref{sec:limitations}).
+$I_\R$ does not depend on $\xs$ (App.~\ref{app:proof-score}): relations whose forbidden assignments
+go together earn less as supports and cost more as conflicts, so repeated support saturates and a
+repeated violation compounds. The KL term is nonnegative and $0$ only for $\PR=\pi$.
 
-\paragraph{The family.} Proposition~\ref{prop:decomp} shows three ingredients in $\Lambda$, and
-dropping them one at a time gives three simpler scores. A relation's contribution depends on its weight
-$p_r$ and on the prior mass $v_r$ it forbids.
+\paragraph{The variants.} Dropping parts of $\Lambda$ gives three simpler scores.
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \emph{Interaction.} Dropping $I_\R$ gives the \emph{independent evidence}
   $\Lambda^{\perp}=\sum_r\lambda_r$, which scores each relation as if it were the only one.
-\item \emph{Curvature.} $\lambda_r$ is a convex function of $p_r$. For $p_r$ well below 1,
-  $\log(1-u)\approx-u$ gives $\lambda_r\approx p_rv_r$ for a support and $\lambda_r\approx-p_r(1-v_r)$
-  for a conflict. The error is of order $p_r^2$, and so is $I_\R$, which involves products of the
-  weights of two or more relations (App.~\ref{app:proof-score}). Keeping only the first-order terms
-  gives the \emph{linear evidence}
-  \begin{equation}
-  \Llin=\sum_{r\in\Rsup}p_rv_r-\sum_{r\in\Rcon}p_r(1-v_r).
-  \label{eq:llin}
-  \end{equation}
-\item \emph{Asymmetry.} In $\Llin$ a satisfied relation earns $p_rv_r$ and a violated one costs
-  $p_r(1-v_r)$, so a relation that forbids little earns little when kept and costs much when broken.
-  Under flat priors an \ent{} forbids one of the four assignments of its claims ($v_r=\frac14$):
-  violating it costs $\frac34p_r$, three times the $\frac14p_r$ that satisfying it earns. An \eqv{} or
-  \exc{} forbids two ($v_r=\frac12$), so its cost and gain are equal. Setting every $v_r=\frac12$
-  removes the asymmetry and gives, up to a factor of 2, the \emph{signed weight sum}
-  $\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$.
+\item \emph{Information.} Dropping the KL term gives the \emph{clause evidence}
+  $\Lambda^{\mathrm{cl}}$ (Eq.~\ref{eq:llin}): a satisfied relation earns its clause weight times the
+  prior mass it rules out, a violated one costs it times the mass it leaves. For small $p_r$ it and
+  $\Lambda$ share the first order $\sum_{\Rsup}p_rv_r-\sum_{\Rcon}p_r(1-v_r)$.
+\item \emph{Asymmetry.} A relation that forbids little earns little when kept and costs much when
+  broken. Under flat priors violating an \ent{} costs three times what satisfying it earns; an \eqv{}
+  or \exc{} is symmetric. Setting every $v_r=\frac12$, with $p_r$ for $w_r$, gives, up to a factor
+  of 2, the \emph{signed weight sum} $\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$.
 \end{itemize}
-The curvature widens the asymmetry at high weights. At $p_r=\dcP$, the strong band of the graph-level
-miner, a satisfied \ent{} earns $\dcGainOne$ nats under $\Lambda$ and a violated one costs
-$\dcCostOne$, a ratio of $\dcRatioOne$ rather than 3; for an \eqv{} it is $\dcGainTwo$ against
-$\dcCostTwo$, $\dcRatioTwo$ rather than 1.
-
-All four scores are strictly monotone in the coherence order (A1) and neutral (A3). The three simpler
-ones take time linear in $|\R|$, while $\Lambda$ needs $Z_\R$, a sum over the assignments of each
-connected component. Only $\Lambda$ satisfies A2 in general, and the difference shows when one
-constraint is stated as two relations. An \eqv{} of weight $p$ and the pair of \ent{}s $a\Rightarrow b$ and
-$b\Rightarrow a$ define the same model, and $\Lambda$ scores them equally. $\Llin$ does too, since the
-two halves split the forbidden assignments of the whole ($\frac p4+\frac p4=\frac p2$). $\Lambda^{\perp}$
-does not, because the curvature does not add across halves, and $\Ssum$ counts the constraint twice
-($2p$ against $p$). $\LCS$ is our main score: it is the member with all three axioms, the guarantees
-of App.~\ref{app:why} and an odds reading. $\Llin$ is the closed-form member for graphs too large to
-compute $Z_\R$. Our data do not separate the members once ties count as half
-(\S\ref{sec:experiments}; Table~\ref{tab:three}; Figure~\ref{fig:decomp}).
+All four scores are strictly monotone in the coherence order (A1) and neutral (A3), and the three
+simpler ones take time linear in $|\R|$. By (ii), $\Lambda^{\mathrm{cl}}$ depends on $\R$ only through
+$\PR$ and $\pi$, so it satisfies A2 as $\Lambda$ does: an \eqv{} of weight $p$ and the two \ent{}s
+$a\Rightarrow b$, $b\Rightarrow a$ define the same model and score alike. $\Lambda^{\perp}$ does not,
+and $\Ssum$ counts a satisfied constraint twice ($2p$ against $p$). What only $\Lambda$ has is the KL
+term, which bounds support: $\Lambda<-\log\pi(\xs)$, so a repeated or redundant support earns less
+each time and an inference from a contested premise earns less, whereas $\Lambda^{\mathrm{cl}}$ counts
+$k$ copies $k$ times (Table~\ref{tab:three}). $\LCS$ is our main score, the variant with bounded support and an odds
+reading; $\Lambda^{\mathrm{cl}}$ is the closed-form variant for graphs too large to compute $Z_\R$.
 
 % App.~\ref{app:props} shows that the result rests on two choices that cannot be changed,
 % sign-definite tables and the committed world as the readout, and collects further properties of

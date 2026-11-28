@@ -53,15 +53,15 @@ plt.rcParams.update({
 
 #: (key, label, kind): kind 'ours' rows are drawn in the accent hue.
 ROWS = [
-    ("header", "Our score: LCS at verdict polarity", None),
+    ("header", "Our score: LCS at the verdict world", None),
     ("arm:gold:lambda", "gold graphs", "ours"),
     ("arm:graph_gpt6:lambda", "graph-level miner, GPT-6", "ours"),
     ("arm:graph_gptoss:lambda", "graph-level miner, gpt-oss-120b", "ours"),
     ("arm:pair_gptoss:lambda", "pairwise miner, gpt-oss-120b", "ours"),
     ("arm:pair_llama:lambda", "pairwise miner, Llama-3.3-70B", "ours"),
-    ("header", "Simpler members of the family, GPT-6 graphs (Sec. 2.6)", None),
+    ("header", "Simpler variants of LCS, GPT-6 graphs (Sec. 2.6)", None),
     ("arm:graph_gpt6:indep", r"$\Lambda^{\perp}$ (no interaction)", "other"),
-    ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{lin}}$ (first order)", "other"),
+    ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{cl}}$ (no KL term)", "other"),
     ("arm:graph_gpt6:wsum", r"$\Sigma_{\pm}$ (signed sum)", "other"),
     ("header", "Baselines (read the text)", None),
     ("base:judge_geval@gpt-6-sol", "LLM judge, G-Eval, GPT-6", "other"),
@@ -69,7 +69,8 @@ ROWS = [
     ("fair:absolute__gpt-6-sol", "LLM judge, 1–5 rating with verdicts, GPT-6", "other"),
     ("fair:pairwise_verdicts__gpt-6-sol", "LLM judge, pairwise with verdicts, GPT-6", "other"),
     ("base:discourse_rc", "DiscoScore RC", "other"),
-    ("base:control_markers", "discourse-marker count", "other"),
+    ("base:control_markers_full", "discourse-marker count", "other"),
+    ("base:control_precision", "factual precision (stance-aware)", "other"),
     ("base:discourse_entity_graph", "entity graph (DiscoScore)", "other"),
     ("base:control_length", "response length", "other"),
 ]
@@ -185,9 +186,14 @@ def fig_ladders(d, out):
         ax.set_title(title, fontsize=7.5, color=INK, loc="left", pad=4)
         if group == "inc" and okkey == "ok":
             ax.axvline(50, color=AXIS, lw=0.8, zorder=1)
-            ax.text(51, -0.55, "coin flip", ha="left", va="center", fontsize=6, color=GRAY)
+            ax.text(51, -0.55, "coin flip", ha="left", va="center", fontsize=6.5, color=GRAY)
+            # Presentation review F16: say what the hollow marker is.
+            ax.scatter([3], [n - 0.1], s=26, color=BLUE, edgecolor="white", linewidth=1.2, zorder=3, clip_on=False)
+            ax.text(7, n - 0.1, "rises", va="center", fontsize=6.5, color=INK2)
+            ax.scatter([27], [n - 0.1], s=22, color="white", edgecolor=BLUE, linewidth=1.1, zorder=3, clip_on=False)
+            ax.text(32, n - 0.1, r"rises by more than $\tau$", va="center", fontsize=6.5, color=INK2)
     ax0 = axes[0]
-    ax0.set_ylim(n - 0.5, -0.7)
+    ax0.set_ylim(n + 0.4, -0.7)  # a blank row at the bottom for the marker legend
     ax0.set_yticks(range(n))
     labels = []
     for key, label, kind in rows:

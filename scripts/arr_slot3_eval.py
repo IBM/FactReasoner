@@ -96,6 +96,10 @@ BASELINES = {
     "control_length": ("CtlLength", "response length"),
     "control_edit_distance": ("CtlEdit", "edit distance"),
     "control_markers": ("CtlMarkers", "marker count"),
+    # Seventh review: a fuller connective lexicon (N79) and stance-aware factual precision (N73),
+    # the share of asserted claims that are true, which a decompose-then-verify pipeline gives.
+    "control_markers_full": ("CtlMarkersFull", "marker count, full lexicon"),
+    "control_precision": ("CtlPrecision", "factual precision (stance-aware)"),
     "discourse_rc": ("DiscRC", "DiscoScore RC"),
     "discourse_lc": ("DiscLC", "DiscoScore LC"),
     "discourse_entity_graph": ("DiscEG", "entity graph"),
@@ -364,10 +368,28 @@ MARKERS_INC = ("rules out", "cannot both", "cannot be squared", "contradicts", "
                "incompatible", "cannot have", "is false", "refutes", "but")
 
 
-def marker_score(text):
+#: Seventh review N79: the first lexicon misses most CHAIN connectives.
+MARKERS_INF_FULL = MARKERS_INF + (
+    "led to", "leads to", "lead to", "confirms", "confirm", "given rise", "gave rise", "gives rise",
+    "brought about", "brings about", "which is why", "that is why", "accounts for", "explains",
+    "demonstrates", "establishes", "indicates", "implies", "entails", "means that", "caused",
+    "causes", "produced", "results in", "resulted in", "so", "follows from", "is why",
+    "in turn", "on that basis", "it is that", "which is what")
+MARKERS_INC_FULL = MARKERS_INC + (
+    "cannot be", "cannot", "rule out", "ruled out", "at odds", "contradict", "contradicted",
+    "not both", "cannot both hold", "squared with", "excludes", "precludes", "denies", "untenable")
+
+
+def precision_score(item):
+    """Stance-aware factual precision: the share of the claims the response asserts that are true."""
+    asserted = [a for a in item["atoms"] if a.get("stance", "asserted") == "asserted"]
+    return float(sum(bool(a["factual"]) for a in asserted) / max(1, len(asserted)))
+
+
+def marker_score(text, inf=None, inc=None):
     t = " " + text.lower() + " "
     cnt = lambda ms: sum(len(re.findall(r"\b" + re.escape(m) + r"\b", t)) for m in ms)  # noqa: E731
-    return float(cnt(MARKERS_INF) - cnt(MARKERS_INC))
+    return float(cnt(inf or MARKERS_INF) - cnt(inc or MARKERS_INC))
 
 
 def load_baselines():
@@ -456,6 +478,9 @@ def main() -> int:
     res["gold"]["mean_relations"] = float(np.mean([len(v) for v in arms["gold"].values()]))
     base = load_baselines()
     base["control_markers"] = {iid: {"score": marker_score(it["response"])} for iid, it in items.items()}
+    base["control_markers_full"] = {iid: {"score": marker_score(it["response"], MARKERS_INF_FULL, MARKERS_INC_FULL)}
+                                    for iid, it in items.items()}
+    base["control_precision"] = {iid: {"score": precision_score(it)} for iid, it in items.items()}
     bres = {}
     for name, rows in base.items():
         bres[name] = assess(ladders, lambda i, rows=rows: rows[i]["score"] if i in rows else None,

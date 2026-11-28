@@ -22,7 +22,9 @@ $\Lambda$, $\LCS$ & $\log\PR(\xs)/\pi(\xs)$; $\sigma(\operatorname{logit}\PR(\xs
 $q_r$, $\Delta_r$ & mass of $V(\kappa_r)$ under the current model; $r$'s leave-one-out contribution \\
 $v_r$, $\lambda_r$ & prior mass of $V(\kappa_r)$; $r$'s evidence alone, $\Lambda(\{r\})$ \\
 $I_\R$ & interaction, $\sum_r\lambda_r-\Lambda$ (prior and graph only) \\
-$\Lambda^{\perp}$, $\Llin$, $\Ssum$ & $\sum_r\lambda_r$; its first-order expansion; $2\Llin$ with every $v_r=\frac12$ \\
+$w_r$, $\mathrm{KL}(\pi\,\|\,\PR)$ & clause weight $-\log(1-p_r)$; information of the graph, $\Llin-\Lambda$ \\
+$\Lambda^{\perp}$, $\Llin$, $\Ssum$ & $\sum_r\lambda_r$; clause evidence (Eq.~\ref{eq:llin}); signed weight sum \\
+$\tau$ & tie tolerance on the $\LCS$ scale (\sThreeTol; App.~\ref{app:setup-details}) \\
 \bottomrule
 \end{tabularx}
 \caption{\textbf{Notation.}}
@@ -120,8 +122,8 @@ $\pi(x)\prod_{r}(1-p_r)/Z_\R>0$. Admitting $p_r=1$ breaks this in four ways.
 \item \emph{Edits can earn nothing.} Lemma~\ref{lem:edit} needs $q_r\in(0,1)$. If hard constraints
   have already eliminated the assignments that a support rules out, then $q_r=0$ and its gain
   $-\log(1-p_rq_r)$ is $0$; a second copy of a support of weight $1$, for instance, adds nothing.
-  At the other end, supports can force $\xs$. For two true claims, an equivalence and a
-  co-necessity at weight $1$ leave only $(1,1)$, so $\PR(\xs)=1$, $\Lambda$ reaches the bound
+  At the other end, supports can force $\xs$. In a response with two claims, both true, an
+  equivalence and a co-necessity at weight $1$ leave only $(1,1)$, so $\PR(\xs)=1$, $\Lambda$ reaches the bound
   $-\log\pi(\xs)$ that is strict in Prop.~\ref{prop:lcs-lambda}(i), $\LCS=1$, and no further
   support can raise it. Either way an improving edit fails to raise the score strictly.
 \item \emph{The proofs need the open end.} In the proof of Theorem~\ref{thm:mono},
@@ -169,14 +171,17 @@ $a_1\Rightarrow a_4$ (App.~\ref{app:voyager}).
 Figure~\ref{fig:voyager}, or as its asserted negation, ``the instrument had not failed''. The choice
 does not matter (a posterior of exactly $\frac12$, which thresholding sends to $1$ either way,
 aside). Replacing $a_i$ by $\neg a_i$ flips $\xs_i$, replaces $\pi_i$ by $1-\pi_i$, and rewrites
-every coupling at $a_i$ by the closure above, so $a_2\con a_4$ becomes $a_2\Rightarrow\neg a_4$.
+every coupling at $a_i$ by the closure above, so $a_2\mathrel{\con}a_4$ becomes $a_2\Rightarrow\neg a_4$.
 Each relation keeps its sign, and the score is unchanged (Prop.~\ref{prop:props}(iv)). What matters
 is only that the verdict or stance and the coupling refer to the same form of each claim.
 
 \subsection{Estimating Relations (\S\ref{sec:mining})}
 
 The product of Eq.~\ref{eq:decomp} keeps a confidently identified weak link apart from a doubtfully
-identified strong one. It is a modeling choice. A relation whose type is uncertain could instead
+identified strong one. It is also what the check reading gives: if the relation is drawn with
+probability $c_r$ and then catches a violation with probability $g_r$, its table is the mixture
+$c_r\psi_{g_r}+(1-c_r)\cdot1$, which is $1-c_rg_r$ on $V(\kappa_r)$ and $1$ elsewhere, the two-valued
+table of weight $c_rg_r$. A relation whose type is uncertain could instead
 enter as a mixture of tables, but when the mixed couplings disagree in sign at $\xs$, the mixture
 can place the committed cell strictly between its extremes (an entailment--contradiction mixture
 whose support is the likelier reading does). That loses the guarantee of
@@ -248,8 +253,8 @@ priors $\pi_s=0.05$ and $\pi_t=0.95$, the pair sits at $(0,1)$ with probability 
 factor's average is $0.16$, and adding $\psi$ raises $\Lambda$ by $\log(0.5/0.16)\approx1.13$. With
 $\pi_s=\pi_t=0.05$, the pair sits at $(0,0)$ with probability $0.90$, the average is $0.91$, and
 the same factor lowers $\Lambda$ by $0.60$. Other relations can move the pair's mass in the same
-way, so the same relation helps in one graph and hurts in another, and no score built on such
-tables is monotone. Theorem~\ref{thm:necessity} shows that this is the only way to fail: a
+way, so the same relation helps in one graph and hurts in another, and no log-ratio readout of
+such tables is monotone. Theorem~\ref{thm:necessity} shows that this is the only way to fail: a
 positive table moves $\Lambda$ in one direction for every relation graph if and only if its
 committed cell is its maximum or its minimum. The row-stochastic tables discussed in
 App.~\ref{app:rowstoch} fail for this reason. The two-valued tables of Eq.~\ref{eq:psi} meet the
@@ -301,8 +306,8 @@ it disconfirms it, and $0$ when it is irrelevant. Good often used base-$10$ loga
 decibans); we use natural logarithms, so $W$ is in nats. In the check reading
 (App.~\ref{app:framework-mrf}), the hypothesis is that the world is $\xs$ and the evidence is that
 it passes every check, so $P(H)=\pi(\xs)$, $P(H\mid E)=\PR(\xs)$, and the argument of $\sigma$ in
-Eq.~\ref{eq:lcs} is $W$. Hence $\LCS=\sigma(W)$, the posterior of $\xs$ for a reader who started
-from even prior odds. Both likelihoods are explicit. Only conflicts can raise an alarm at $\xs$, so
+Eq.~\ref{eq:lcs} is $W$. Hence $\LCS=\sigma(W)$, the posterior of $\xs$ for a reader whose prior
+gives $\xs$ even odds against the other worlds, which keep the proportions of $\pi$. Both likelihoods are explicit. Only conflicts can raise an alarm at $\xs$, so
 $P(E\mid\xs)=\prod_{r\in\Rcon}(1-p_r)$; and since $P(E)=Z_\R$, averaging the pass probability over
 the other worlds gives
 $P(E\mid\neg\xs)=\bigl(Z_\R-\pi(\xs)\,P(E\mid\xs)\bigr)/\bigl(1-\pi(\xs)\bigr)$.

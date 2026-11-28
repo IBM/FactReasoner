@@ -1265,3 +1265,378 @@ The axioms do not define the family: the simpler members fail A2.
   - A2 illustrated with EQV vs. the two ENTs: Λ and Λ^lin equal (p/4 + p/4 = p/2); Λ⊥ not; Σ±
     counts the constraint twice (2p against p).
 - **Layout:** the main text ends about 29 lines into page 9's left column.
+
+## 28. Seventh review (2026-11-28, on commit `c5b2bce9`)
+
+Five fresh, independent reviewers, plus my own checks. Each reviewer had the rendered pages and
+the source, but not this file, HUMAN_STUDY.md, PREREG.md, `study/` or `.claude/`. The reviewers
+covered:
+- presentation and format;
+- theory and proofs, checked by brute-force enumeration;
+- LoCoBench, with every headline number recomputed from the raw records;
+- natural text, with every main-text number recomputed;
+- a holistic ARR review with a claims-vs-evidence audit and a novelty check (web).
+
+**Bookkeeping is clean.** No reviewer found a macro that disagrees with its data. No proof is
+wrong. The problems are framing, design and one dataset bug.
+
+### Scores
+
+| | Present. | Theory | LoCoBench | Natural text | Holistic | **Mine** |
+|---|---|---|---|---|---|---|
+| Soundness | – | 4 | 3 | 2.5 | 3 | **3** |
+| Excitement | – | – | – | – | 2.5 | **2.5** |
+| Overall | – | – | – | – | 2.5 | **2.5** (resubmit / weak Findings) |
+| Presentation | 2.5 (2 while over length) | – | – | – | – | **2.5** |
+| Confidence | – | – | – | – | 4 | **4** |
+| Reproducibility | – | – | – | – | 3.5 | **3.5** |
+
+**Recommendation.** Not ready for submission as is.
+- **Blockers:** (i) the page overflow; (ii) the A2 claim (N68), the paper's central justification
+  of LCS, is false as stated; (iii) the LoCoBench label bug (N69), which also contaminates the
+  human-study materials.
+- **What lifts it:** with the text fixes and the offline re-analyses (Phases A–B below), it is a
+  solid Findings paper (Overall 3). A human study that shows people side with LCS on the items
+  where LCS and the linear scores disagree would be needed for main conference (3.5+). That study
+  is the revised Block A of HUMAN_STUDY.md §9.
+
+### New findings (N67–N90)
+
+`V` = verified by me or by a reviewer's recomputation; `S` = suspected.
+
+**Critical**
+
+| # | Finding | Evidence | |
+|---|---|---|---|
+| N67 | **Over the page limit.** Content (end of Related Work plus the whole Conclusion) ends at p. 9, left column, line 639: about 32 lines over ARR's 8 pages. ACL counts the Conclusion as content. This is a desk-reject risk whatever was decided internally on 2026-11-25. | render p. 9 | V |
+| N68 | **A2 does not single out Λ, and A2 does not force interaction.** S_KL = Σ_r w_r(v_r − 1[x*∈V_r]), with w_r = −log(1−p_r), equals Λ + KL(π‖P_R). It depends on R only through P_R and π, so it satisfies A2. It is strictly monotone (A1), 0 at ∅ (A3), linear-time, and has no Z_R. It equals Λ^lin with p_r replaced by the MLN clause weight. Λ^lin fails A2 because it is linear in p rather than in log ψ; dropping I_R is not the cause. **False statements:** "LCS is the member that satisfies all three" (§2.6 opening and its family paragraph), "only Λ satisfies A2 in general", "A2 … makes relations interact through Z_R" (§2.5), "it alone satisfies A2" (Conclusion), "where the rest of A2 lives" (App. B), "part of A2" (Limitations), and the Table 1 row "Relations interact (A2)". S_KL counts k copies k times, so saturation and the contested-premise discount are not consequences of A2. | theory reviewer; my enumeration, max error 7e−16 on 300 random graphs (`/tmp/cohrev7/skl.py`) | V |
+| N69 | **LoCoBench mislabels every exhaustive-alternative pair.** The claim-pool rule "only the 4 incorrect claims are false" (LoCoBench paper, P2) labels both members of each *Alternative* pair TRUE, and the pairs are a claim and its literal negation ("Kant's 1797 essay denies / affirms a right to lie"). **Scale:** 133 of 240 families, 673 of 1,192 responses, 663 gold EXC relations. Each is scored as a verdict-world conflict when it should be a support. It is a fixed relation, the same on every rung, so gold rung orderings are mostly unaffected, but magnitudes, I_R, the verdict-noise and verifier analyses, and the stated "two or three false" claims are all affected. **Verifier:** it answers one TRUE and one FALSE on 71 of the 133 pairs, which matches reality but is scored as an error; 191 of its 706 "errors" fall on these claims, so the reported 79% accuracy is understated. **Human study:** 49 of 80 Block A screens show both claims TRUE (5 among the changed sentences). The companion LoCoBench paper is affected too. | `data/locobench-slot3-test/items.jsonl` (`level2_sense == "Alternative"`); `results/arr2027_slot3_test/verifier/` | V |
+| N70 | **The verdict world credits self-contradiction (construct).** A response that *asserts* a falsehood F against its own truth T gains, at the verdict world, from the T–F contradiction, exactly as if it had refuted F. The framework cannot tell "refutes F" from "asserts F, which clashes with T". The pre-registered H2a′ declared this rise to be the correct direction. **On natural text:** the miner labels every found contradiction as sense *Refutation* (ContraDoc 121/121, ChatProtect 182/182). The texts never assert an incompatibility; they juxtapose. That breaks the miner prompt's own definition and the Limitations' "an incompatibility conveyed without being asserted produces no factor". On ChatProtect, 8 of the 14 verdict-world "successes" have both sentences false. | natural-text reviewer | V |
+
+**Major: evaluation**
+
+| # | Finding | Evidence | |
+|---|---|---|---|
+| N71 | **"The data do not separate the members" reads non-significance as equivalence.** LCS is never the best member on any mined arm (GPT-6: 97.0 vs Σ± 98.1, paired CI −1.1 [−2.2, −0.2]; gpt-oss graph: 83.5 vs 86.7, [−5.9, −0.4], exact McNemar 18:35, p = 0.027 = `\mcTotalOssP`, a macro the text never uses). Pairwise Llama: Λ⊥ beats LCS 18:6. In the other direction: gold + verifier gives LCS − Σ± [+0.6, +2.2], and 20% noise with half credit gives Λ^lin − Σ± [+0.1, +1.9]. There is no equivalence margin and no TOST, and the GPT-6 arm has only 8 discordant pairs. | LoCoBench reviewer | V |
+| N72 | **The ladders cannot discriminate within the monotone class.** On 393/540 GPT-6 increase pairs the mined graphs are dominance-ordered, so every A1 score must rise. On the 142 incomparable pairs, Σ± gets 137 against LCS 131. The 888 gold invariance pairs have *identical* graphs, which is why they pass (not because of the gate, as §3.1 says). Mined exact invariance ≈ miner graph identity (458/459). The interaction term is never exercised. | LoCoBench reviewer | V |
+| N73 | **SIGN is half solved by factual precision.** In all 60 SIGN families the false claim's stance changes from asserted (r0, r1) to denied (r2). Stance-aware precision (the share of asserted claims that are true, which any decompose-then-verify pipeline gives) rises on 120/180 SIGN pairs, ties on the 60 r0→r1 pairs, and never falls. "Only verdicts decide SIGN" is wrong. Only *derive F vs no link* (r0→r1) needs relations. The baseline is missing from Fig. 2. | my check on `items.jsonl` | V |
+| N74 | **The verdict-noise result is an average of offsetting effects.** At q = 0.2 with half credit, Λ^lin − Σ± is +7.5 to +8.8 on `conflict` and −5.8 to −4.7 on `chain`. The aggregate depends on the 1:1 type mix. "Mostly breaks ties" hides a real trade-off: more robust to conflict removal, less robust to support addition. | macros; LoCoBench reviewer re-simulation | V |
+| N75 | **Missed contradictions are reported selectively.** "Missed contradictions barely move it" cites ContraDoc only (47 falls / 33 rises). On ChatProtect, where 75% are missed, an undetected contradictory sentence *raises* LCS: 79 falls / 100 rises; at τ, 33 / 88 (p = 6×10⁻⁷). The headline 95/97 and 182/182 are conditioned on detection and follow from Lemma 1. Lead with the all-pairs numbers (142/35, 261/100). | natural-text reviewer | V |
+| N76 | **ASAP is support density, and the sampling inflates it.** ρ(LCS, #relations) = 0.95; 10 conflicts in 120 essays; no verdicts. Reweighted to the prompt's natural score distribution, the LCS length-partial falls from 0.50 to 0.35 [0.18, 0.54] (count 0.32, Σ± 0.33, G-Eval 0.35). Prior work on argument mining for essay scoring is not cited (Ghosh et al. 2016; Wachsmuth et al. 2016; Nguyen & Litman 2018). | natural-text reviewer | V |
+| N77 | **"Complements factuality" is untested.** There is no incremental-validity analysis. At the verdict world, ρ(LCS, #violations) = −0.87 on ExpertQA, so redundancy with factuality is a live possibility. | holistic reviewer | V |
+| N78 | **The judge findings presuppose the declared `chain` order.** The response-only pairwise judge ranks `chain` against it (53 rise / 78 fall), which suggests a judged redundancy rather than blindness. The pairwise verdict judge (94%) beats LCS on every non-GPT-6 arm, which the abstract does not say. The pairwise judge was run only with GPT-6. | LoCoBench reviewer | V |
+| N79 | **Surface baselines are under-specified.** The marker lexicon misses `chain` connectives ("led to", "confirms", "as a result"). A ~40-term inference-minus-incompatibility lexicon rises on 148/180 `chain` and 179/180 `conflict` pairs. A verdict-signed marker baseline is missing; it could solve part of `sign`. | LoCoBench reviewer | V |
+| N80 | **Selection and vendor effects are under-reported in the main text.** Fillers are regenerated until the committee agrees (first-pass rate for the SIGN refuting filler: 0.54). Generator Claude Opus 5 and committee member Opus 5.5 share a vendor, which the main text omits. The "upper bound" is a conjecture. | LoCoBench reviewer | V |
+
+**Major: framing, presentation, positioning**
+
+| # | Finding | |
+|---|---|---|
+| N81 | **Abstract and Conclusion drop the asserted-world qualifier** for the natural-text results (the intro bullet keeps it). The Limitations host results found nowhere else: the verdict-world nulls (ChatProtect 20/12, p = 0.22), the gpt-oss nulls, the Llama falls, the verifier, the non-sequitur result. Move the verdict-world outcome into §3.2. | V |
+| N82 | **Theory overclaims.** "Within product MRFs it is forced" (intro) contradicts App. B.1 "What is not forced". The necessity holds only for the log-ratio readout: under S_KL, any positive table's effect is context-free, so "no score built on such tables is monotone" (App. A) is false. "λ_r is convex in p_r" is false for conflicts (λ is concave; the cost is convex). | V |
+| N83 | **Positioning.** LoReFact (Findings ACL 2026) proposes a coupled fact-and-logic paradigm and LoReFactScore, which checks inter-claim link validity (exactly the non-sequitur gap). It is cited only as showing that pipelines miss errors. Missing: axiomatic inconsistency measurement (Hunter & Konieczny 2010; Grant & Hunter 2006; Thimm 2013; Besnard 2014; De Bona & Finger 2015), REFLEX/Entailer belief graphs (Kassner et al. 2023; Tafjord et al. 2022), Lin et al. 2011, the essay argument-mining papers (N76), and DF-QuAD/Potyka for gradual semantics. State plainly that, empirically, the score is Thagard-style coherence at the fact-checked partition. | V (LoReFact verified via ACL Anthology) |
+| N84 | **Terminology and notation collisions.** "family" (LoCoBench families / family of scores); "chain" (ladder type / simplification sequence); "conflict" (sign / ladder type / contradiction); "asserted" (stance world / all-true reading / App. E); q (q_r / flip rate / posterior); v (v_r / marginals); k vs K; τ before its definition; "LCS" also means longest common subsequence to an NLP reader. | V |
+
+**Minor (mechanical; all V unless marked)**
+
+- **N85, theory wording.**
+  - Lemma: "≥ / ≤, strictly when p_r > 0".
+  - "Σ± counts the constraint twice" holds only when it is satisfied (0 vs −p when violated).
+  - The I_R sign rule needs p₁p₂ > 0 and events on worlds, written π(V̄₁∩V̄₂).
+  - The even-odds reader's prior keeps π's proportions on the other worlds; say so.
+  - The "soft LCS" column is soft Λ.
+  - CON spacing: use `\mathrel{\con}`.
+  - App. A's P_R(x*) = 1 example needs n = 2.
+  - p_r = c_r·g_r is exactly the mixture of the g-table and the none-table (presence × catch). Say so; it turns a modeling choice into a consequence.
+- **N86, natural-text details.**
+  - SummEval "within each of the 16 summarizers": it is a pooled fixed-effects partial; LCS is negative in 11 of 16.
+  - The SummEval non-empty subset (−0.18) fails H1d's own |ρ| < 0.1 bound.
+  - Report sign tests at τ beside the 1e−9 tie (43 of 50 ChatProtect LCS-only falls have identical graphs, |Δ| ≈ 2e−4).
+  - H2b failed in the opposite direction (recall rises with distance), and the main text never names it.
+  - Stale sentence in App. L ("a paired design … would remove that noise").
+  - τ is not commensurate with G-Eval's 1/12 steps.
+  - Add a ChatProtect verdict-world paragraph to App. L.5. The Limitations point to it, but it is not there.
+- **N87, LoCoBench details.**
+  - The tie tolerance was fixed on the test split.
+  - The pairwise arms' "75%" partly reflects 1e−8 drift (LCS < 0.01 on 52–63% of responses).
+  - The dominance result is an implementation check; lead with coverage (73% vs 7%).
+  - The McNemar family omits the direct LCS-vs-Σ± test; family-level tests are partial.
+  - The non-sequitur control covers 146/180 families, not "each family".
+  - Hard-coded numbers in App. I (10,636 / 8,078 / …) should be macros.
+  - "Extraction sets the rate" mixes miner and weighting (Llama graph F1 0.72 > pairwise gpt-oss 0.70, yet it rises less).
+- **N88, presentation.**
+  - Wrong refs: "§5" for the unnumbered Limitations (use `\nameref` or the word); "prompts in App. I" should be App. G.
+  - Table 2 order rows vs Tables 19/22 differ (matched vs pre-registered design) without labels.
+  - Fig. 2: no legend for hollow markers, 6 pt labels, 18 rows.
+  - Fig. 7 legend about 4 pt.
+  - Table 1 column order reverses Table 2's; use ✓/✗ for the by-construction rows.
+  - Floats drift across appendices (add `\FloatBarrier`).
+  - App. I.3 is a 9-page grab-bag (split it).
+  - ~22 bib entries lack pages.
+  - ICC, PSL, RC/LC, nats and Holm are undefined.
+- **N89, anonymity and hygiene.** Script paths (`scripts/arr_priors.py`, …), "slot3", "API gateway / response cache", "our endpoint" and "GPT-6-Sol deployment" appear in the paper. Use "provider API, caching disabled" and "code in the supplement".
+- **N90, ethics.**
+  - State provider retention/no-training settings for the minors' essays.
+  - QT30 has no licence: "research only" grants no rights, and the transcripts went to APIs.
+  - GDTB derived annotations must carry ShareAlike.
+  - Add "not for grading student writing".
+
+### What the findings mean for the argument
+
+1. **The case for LCS as the main score must change.** Before N68 it rested on A2 ("the member with
+   all three axioms"). Now:
+   - *Properties that S_KL also has:* A1–A3, split invariance, and no dependence on untouched
+     claims.
+   - *Properties that only LCS/Λ has:* saturation of repeated support, compounding repeated
+     violation, the contested-premise discount, and boundedness (Λ < n log 2).
+   - *What humans need to decide:* exactly the Block A items in which LCS and every linear score
+     disagree: repetition, premise doubt and padding.
+2. **The verdict world needs both a semantic decision and evidence.** The decision is N70:
+   should a contradiction between an *asserted* truth and an *asserted* falsehood count as
+   support? The evidence:
+   - on natural text, every verdict-world test was null or failed;
+   - on LoCoBench, half of SIGN is solved by factual precision (N73);
+   - the remaining unique evidence is r0→r1 (derive F vs no link) and the conflict ladders.
+3. **The empirical story is "a monotone, attributable aggregate of mined relations".** Its rate
+   is set by extraction, and its members agree to within a few points, with the simpler ones
+   nominally ahead on mined graphs. That is a publishable Findings claim if it is said plainly.
+
+### Fix plan
+
+**Phase 0: decisions (yours)**
+
+- **D1. Page limit.** Cut to 8 pages. Recommended; candidate cuts total about 45 lines (presentation
+  review F1):
+  - the ExpertQA paragraph moves to App. L;
+  - the McNemar/gpt-oss detail shrinks to one clause;
+  - the SummEval mechanism shrinks to one sentence;
+  - the ICC/90% detail goes;
+  - the rubric-grader sentence goes;
+  - the EQV-halves example moves to App. B;
+  - the Related Work citation lists are trimmed;
+  - the Voyager magnitudes move into the Fig. 1 caption.
+- **D2. The family after S_KL.** Choose:
+  - **(a) Recommended.** Add S_KL to the family as the closed-form member that keeps A1–A3. Λ =
+    S_KL − KL(π‖P_R), so the curvature/interaction is exactly the KL term. Justify LCS by an
+    explicit fourth property, *bounded evidence*: a score cannot exceed the score of a graph that
+    forces x*, and repeated support saturates. S_KL fails it, LCS satisfies it. Recommend LCS when
+    Z_R is tractable and S_KL otherwise (replacing Λ^lin, which fails A2).
+  - (b) Drop the axioms as the justification and present LCS as one principled member, with the
+    choice left to the human study.
+  - (c) Make S_KL the headline. Cheapest and most defensible empirically, but the odds reading
+    is lost.
+- **D3. Self-contradiction at the verdict world (N70).** Choose:
+  - **(a) Recommended.** Keep the rule. State it as a deliberate division of labour: asserting F
+    is penalized by factual precision, not by LCS. Report LCS *beside* stance-aware precision
+    everywhere, and add the r0→r1-only SIGN result.
+  - (b) A stance-aware sign rule: a CON/EXC between two claims the response *asserts* is a
+    conflict whatever the verdicts. This needs a new definition and proof check (the theorem
+    still holds, since the signs remain fixed by (x*, stance)).
+
+  Either way the human study tests it (§9, type `selfcon`).
+- **D4. Relabel LoCoBench (N69).** Fix in the dataset, so both papers change. For each of the 133
+  pairs, the false member must be identified: the pool's generator tag if it was kept; otherwise a
+  committee vote plus a manual check of disagreements.
+
+**Phase A: text (no runs)**
+- N67 cuts; N68 and N82 wording (A2, "forced", convexity); N81 abstract, Conclusion and
+  Limitations.
+- N71 wording: "within ~3–4 points; simpler members nominally ahead on mined graphs (significant
+  on gpt-oss)".
+- N72 and N87: fix the invariance-by-gate sentence; present dominance as an implementation check.
+- N75: lead with all pairs. N78: "do not rank chain rungs as declared". N80: vendor overlap in
+  the main text.
+- N83 related work; N84 terminology (rename the score family "variants"; call the all-true
+  reading the *all-true world*); N85, N86, N88–N90.
+
+**Phase B: offline re-analysis (no API; mined graphs do not depend on verdicts)**
+1. Apply the D4 relabel, then regenerate every LoCoBench number. This covers the gold and all
+   mined arms; verdict noise; the verifier (accuracy recomputed); priors; the Z-stress test; the
+   flips; non-sequiturs; the figures. Re-check the admission gate on the relabelled gold graphs
+   (Λ steps can move).
+2. Add S_KL to every table and figure (`arr_decomp.py`, `ext_eval.py`, `asap_lcs.py`), with its
+   A2 split rows.
+3. Stance-aware factual-precision baseline in Fig. 2. Report SIGN split by pair (r0→r1 vs r1→r2).
+4. Equivalence analysis: pre-specify a margin (e.g. 3 points), run TOST per arm, add the direct
+   LCS-vs-Σ± test and family-level tests, and report the minimum detectable difference.
+5. Per-type verdict-noise results in the main text (N74). Use incomparable pairs as the
+   discriminating metric (N72).
+6. ASAP reweighted estimates (N76); ChatProtect not-found at τ (N75); sign tests at τ (N86).
+7. Richer marker lexicon plus a verdict-signed marker baseline (N79).
+8. Incremental validity on ExpertQA: ρ(LCS, ·) after expert factual precision and length (no
+   human outcome yet; this is the analysis Block B of the study needs).
+
+**Phase C: small runs (API)**
+- Pairwise verdict judge with gpt-oss (matched to the gpt-oss miners).
+- Re-mining noise ceiling on the slot3 ladders.
+- If affordable, a retrieval-based verifier (FactReasoner or SAFE) on a 30-family subset of claims.
+- LoReFact cannot be compared on its data (empty repository; see the external-eval memory).
+  Implement a LoReFactScore-style link-validity baseline only if Phase D shows that validity
+  matters.
+
+**Phase D: human study.** HUMAN_STUDY.md §9 (revised design). It is blocked on D4 and on
+rebuilding the materials.
+
+## 29. Changelog (2026-11-28): fixes from the seventh review (D1–D4 as recommended)
+
+**D4. LoCoBench relabel (N69).** The relabel script is `scripts/locobench_alt_relabel.py`.
+- **Committee vote.** GPT-6.1, Gemini 3.1 Pro and Claude Opus 5.5 each named the true member of
+  132 pairs, given the question, the family's correct claims and the base response.
+  - 114 were unanimous and 11 agreed without dissent.
+  - 7 were decided by hand (`alt_relabel_manual.json`): 4 from the relations the response draws to
+    the pair, 3 by the committee's lean, which changes only the exclusion's sign.
+  - Votes are in `results/arr2027_slot3_test/alt_relabel/votes.jsonl`.
+- **Effect.** 658 atoms in 132 families are relabelled, and 713 of 4,522 relation signs change:
+  - 658 exclusions become supports;
+  - 25 other relations become supports (Refutations of the false member);
+  - 30 inferences that derive the false member from a true claim become conflicts.
+
+  All are fixed relations, so no slot changes. Every increase ladder still clears the gate (the
+  smallest step is 0.069 nats). Gold signs are now 7,420 supports and 658 conflicts.
+- **Files and copies.**
+  - The old file is kept at `superseded/items.pre-alt-fix.jsonl`.
+  - The derived `data/ext/loco-{nonseq,matched,shuffle}` are relabelled too (`apply-derived`).
+- **Judge re-runs.** The verdict-aware judges had been shown the old labels; one stored rationale
+  penalizes "claims 10 and 11 as mutually exclusive even though both are marked true". They were
+  re-run on the 132 families (`fair_judges/superseded/` keeps the old outputs).
+- **What moved.**
+  - Verifier accuracy: 79% → 83%.
+  - GPT-6 LCS resolved increases: 92 → 94%. Invariances within τ: 70 → 75%.
+  - Pairwise gpt-oss: 79 → 82%; beyond τ, 34 → 55%.
+  - Verdict flips move LCS by a median of 0.229 (was 0.191).
+- **Companion paper.** The LoCoBench dataset paper uses the same items, and its numbers still
+  have to be regenerated.
+
+**D2. Clause evidence replaces the linear member (N68, N82).**
+- **Theory.**
+  - New Prop. 1(ii): Λ = Λ^cl − KL(π‖P_R), with Λ^cl = Σ w_r(v_r − 1[viol]) and w_r =
+    −log(1−p_r), proved in App. C.
+  - §2.6 is rewritten around the two identities. Λ^cl satisfies A1–A3; only Λ bounds support
+    (Λ < −log π(x*)). LCS is justified by the KL term (saturation, contested premise), not by A2.
+  - §2.5 says A2 rules out presentation dependence but does not force interaction.
+  - The intro's "forced" is limited to the log-ratio readout; App. B.1 is rewritten ("What A2 does
+    and does not buy"); App. A's "no score built on such tables" now says "no log-ratio readout".
+- **Code.** `A.clause_evidence` and `A.first_order_evidence`; `linear_evidence` is an alias of
+  the former, so every script's "lin" key and the `Lin` macros now hold Λ^cl. The macro `\Llin`
+  prints Λ^cl.
+- **Results.**
+  - The Holm-surviving "curvature loss on gpt-oss graphs" is gone: no step survives Holm.
+  - Λ^cl passes both A2 split tests and fails repetition and premise doubt.
+  - Under 20% verdict noise, LCS = Λ⊥ = Λ^cl on every type.
+
+**D3. Self-contradiction (N70).**
+- The rule is kept and stated as a division of labour, in the intro and the Conclusion: asserting a
+  falsehood is factual precision's job, and LCS is reported beside it.
+- A new App. L.5 paragraph covers the miner's sense labels (every found contradiction is labelled
+  *Refutation*: 121/121 ContraDoc, 182/182 ChatProtect) and the ChatProtect verdict-world test
+  (8 of 14 found pairs both false).
+
+**D1. Length.** The page limit is soft (the user allows half a column of p. 9). The main text ends
+15 lines into p. 9; trims went to Related Work citation lists, the §2.6 high-weight ratio, the
+SummEval mechanism and the Conclusion.
+
+**Phase B re-analyses.** `scripts/arr_review7.py` writes `numbers_review7.tex` (prefix `rv`).
+- **SIGN by step (N73).** Factual precision (a new baseline in `arr_slot3_eval.py`,
+  `control_precision`) gets 60/60 on refute and 0/60 on derive.
+  - LCS on gold graphs: 60/60 on both.
+  - LCS on GPT-6 graphs: derive 60/60, refute 49/60 (10 falls).
+- **Equivalence (N71).** TOST with a ±3-point margin on half-credit increases.
+  - GPT-6: every member is within the margin, LCS − Σ± = −1.2 [−2.1, −0.4].
+  - gpt-oss: −3.5 [−5.8, −1.3] against Σ± (not equivalent); equivalent against Λ^cl and Λ⊥.
+  - Pairwise arms: too noisy to decide.
+- **ChatProtect and ContraDoc at τ (N75, N86).** Missed ChatProtect contradictions raise LCS:
+  33 falls / 88 rises, p ~ 1e−7, like a consistent sentence (5/70).
+- **ASAP reweighted (N76).** LCS partial 0.35 [0.18, 0.53], count 0.32; ρ(LCS, count) = 0.95.
+- **Full marker lexicon (N79).** `control_markers_full`: CONFLICT 176/180, CHAIN 141/180.
+
+**Text (Phase A).**
+- **Abstract** (198 words): the clause identity; the outside-vendor miner; "within a few points";
+  judges "do not rank as declared"; the natural-text claims qualified by "every claim true".
+- **Intro** bullets 2–3 are updated.
+- **§3.1.**
+  - Gold invariance comes from identical graphs.
+  - Precision solves the refutation half of SIGN.
+  - Dominance is an implementation check.
+  - The equivalence result and the per-type noise trade-off are stated.
+  - Judges "do not rank as declared"; the full marker lexicon is used.
+- **Table 1** is rebuilt: same column order as Table 2, ✓/– rows, a gpt-oss row.
+- **§3.2.**
+  - The "all-true world" is named and its use explained.
+  - The verdict-world nulls move here from the Limitations.
+  - Contradictions lead with all pairs; the missed-contradiction result on ChatProtect is reported.
+  - G-Eval's contradiction sensitivity is noted; SummEval says "pooled within summarizers";
+    ASAP is reweighted, with the essay-scoring citations.
+- **Limitations** are mostly qualitative. They add the generator-vendor overlap and the relabel.
+- **Related work.** LoReFact is positioned against this work; inconsistency measures (Grant &
+  Hunter 2006, Hunter & Konieczny 2010, Thimm 2013), Lin et al. 2011 and Kassner et al. 2023 are
+  added; the citation lists are trimmed.
+- **Theory wording.**
+  - Lemma ≥/≤.
+  - The I_R sign rule with p₁p₂ > 0 and events V̄.
+  - The even-odds reader's prior.
+  - Convexity stated per sign.
+  - CON spacing.
+- **Anonymity.** Script names, "gateway", "our endpoint" and "GPT-6-Sol" are removed.
+- **Ethics.** "Not for grading student writing" is added.
+- **Figure 2.** A marker legend, the precision baseline, the full marker lexicon, and a Λ^cl label.
+
+**Judges after the re-run.** The pairwise verdict judge prefers the declared rung on 93% of
+increases (was 94%) and keeps 91% of invariances. The absolute verdict judge on CHAIN rises on 29%
+and falls on 29%. `numbers_fairjudge.tex` is regenerated.
+
+**f135 is kept.** Its gold exclusion joins two compatible true attributions, which the response
+wrongly presents as exclusive. That is a genuine conflict, not a label error, and the study
+builder skips the family.
+
+**Human study rebuilt (v2, seed 20261129)**; HUMAN_STUDY.md §8 has the details.
+- Block A has 128 items and Block A0 has 24 naive items.
+- Block B has 48 answers with 3 raters each; B2 has 72 checks.
+- 4 graduate-student annotators, about 3 h each in two sessions.
+- The leak and label checks pass, and simulate → analyze runs end to end (570 macros).
+- About 1,120 LLM calls (miner, pairwise judge, absolute judge).
+- Before annotation: the edit review (112 items), the timing pilot, a Label Studio check,
+  annotator_status, and the OSF registration.
+
+**Not done (left for the authors):**
+- the LoCoBench dataset paper's regeneration;
+- the "family" vs "LoCoBench families" terminology (N84; renaming the score family would undo the
+  user's 2026-11-28 framing);
+- provider retention settings in the Ethics statement (N90; unknown to me);
+- bib pages (N88);
+- running the human study itself (materials ready, see above).
+
+## 30. Changelog (2026-11-28): companion LoCoBench paper; "family" renamed "variants"
+
+**Release.** The relabel now covers the whole release.
+- `locobench_alt_relabel.py apply-release` relabels the plan atoms in `state.json`, which the
+  LoCoBench study builder and the paper's examples read.
+- It recomputes the gold Λ/LCS of 263 ladders in `families.json`.
+- Originals are kept in `superseded/`, and the data README has a Corrections entry.
+
+**LoCoBench study.**
+- The 252 Task 2 screens (14 families) whose "the following claims are false" list missed the
+  false alternative are rebuilt with seed 20261120.
+- The sample, the assignment and the key are unchanged (the key hash is identical).
+- The change is logged as pre-registration deviation D3.
+
+**LoCoBench paper.**
+- **Numbers, examples and figures** are regenerated with its four scripts: false claims 2–4 (mean
+  2.6), 7,420 supports and 658 conflicts, and f003's worked example at the verdict world.
+- **P2 (claim pool)** now states that one member of each exhaustive alternative is false and that
+  the committee names it. A new App. B paragraph (`app:alt`) gives the vote counts (`\lbAlt*`
+  macros) and the verbatim prompt (`prompts/PROMPT_ALT.txt`, exported by
+  `locobench_export_prompts.py`).
+- **The reference evaluation** is synced with the coherence paper:
+  - LCS is "the logistic of" the weight of evidence; its simpler variants are within a few points.
+  - Factual precision solves the refutation half of SIGN.
+  - "Surface cues solve two types" (a marker count passes 176/180 CONFLICT and 141/180 CHAIN).
+  - The closing sentence says only SIGN and the invariance ladders separate relation-reading
+    metrics from connective-reading ones.
+  - The Figure 2 caption is fixed.
+
+**Coherence paper.**
+- "Family (of scores)" and "member" become "variants" throughout. §2.6 is now "LCS and Its Simpler
+  Variants"; contribution 1 is "A framework, a score and its variants"; Tables 1, 2 and 6, the
+  Figure 2 header and App. I use the new word.
+- LoCoBench "families" keep their name.
+- The main text still ends about 10 lines into p. 9.

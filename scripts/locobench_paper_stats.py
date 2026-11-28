@@ -171,6 +171,15 @@ def write_macros(path, R, G, Dv, spent, F=None):
         m(f"N{t.title()}", k)
     m("Topics", R["topics"])
     m("Domains", len(R["domains"]))
+    # Exhaustive alternatives whose false member was relabelled (coherence paper, seventh review).
+    ap = os.path.join(TEST, "alt_relabel.json")
+    if os.path.exists(ap):
+        alt = json.load(open(ap))["families"]
+        how = collections.Counter(v["how"] for v in alt.values())
+        m("AltPairs", len(alt))
+        m("AltUnanimous", how.get("unanimous", 0))
+        m("AltAgreed", how.get("agreed", 0))
+        m("AltManual", how.get("manual", 0))
     s = R["summary"]
     for k, tag in (("words", "Words"), ("claims", "Claims"), ("false", "False"),
                    ("relations", "Rels"), ("factor_relations", "FactorRels"),

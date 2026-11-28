@@ -169,16 +169,37 @@ def independent_evidence(pri, rels, x):
     return float(sum(relation_evidence(pri, r, x) for r in rels))
 
 
-def linear_evidence(pri, rels, x):
-    """The first-order (small-weight) expansion of the independent evidence: p v for a relation x
-    satisfies and -p (1 - v) for one it violates, v = pi(V_r). The signed weight sum is this with
-    every v set to 1/2 (up to a factor 2)."""
+def first_order_evidence(pri, rels, x):
+    """The first-order (small-weight) expansion of Lambda: p v for a relation x satisfies and
+    -p (1 - v) for one it violates, v = pi(V_r). It is also the first order of the clause
+    evidence below. Not a family member since the seventh review (it fails A2: it is linear in
+    p rather than in log psi)."""
     out = 0.0
     for s, t, ty, p in rels:
         ps, pt = float(pri[s]), float(pri[t])
         v = sum((ps if a else 1 - ps) * (pt if b else 1 - pt) for a, b in VIOLATED[ty])
         out += p * v if is_support((s, t, ty, p), x) else -p * (1 - v)
     return float(out)
+
+
+def clause_evidence(pri, rels, x):
+    """The clause evidence Lambda^cl = sum_r w_r (v_r - 1[x* in V_r]), w_r = -log(1 - p_r) the
+    Markov-logic clause weight, v = pi(V_r): w v for a relation x satisfies and -w (1 - v) for
+    one it violates. It equals Lambda + KL(pi || P_R), so it depends on R only through P_R and
+    pi (A2), is strictly monotone (A1) and 0 at the empty graph (A3), in time linear in |R|
+    (seventh review, N68). The signed weight sum is the same reading with v = 1/2 and p for w."""
+    out = 0.0
+    for s, t, ty, p in rels:
+        ps, pt = float(pri[s]), float(pri[t])
+        v = sum((ps if a else 1 - ps) * (pt if b else 1 - pt) for a, b in VIOLATED[ty])
+        w = -math.log(1.0 - _clamp(p))
+        out += w * v if is_support((s, t, ty, p), x) else -w * (1 - v)
+    return float(out)
+
+
+# The family's closed-form member. Every script reads it under the key "lin" (macro tag "Lin");
+# since the seventh review that key holds the clause evidence, not the first-order expansion.
+linear_evidence = clause_evidence
 
 
 def confirmation(pri, rels, x=None):

@@ -75,10 +75,12 @@ def soft_lam(n, g, post):
 
 
 def soft_scores(g, post, n=None):
-    """Expectations over x* ~ posteriors, flat priors: Lambda (exact, if n is given), the linear
-    evidence sum_r p (v - P(violated)) and the signed sum sum_r p (1 - 2 P(violated))."""
+    """Expectations over x* ~ posteriors, flat priors: Lambda (exact, if n is given), the clause
+    evidence sum_r w_r (v - P(violated)) and the signed sum sum_r p (1 - 2 P(violated))."""
     out = {"lam_soft": soft_lam(n, g, post)} if n is not None else {}
-    return out | {"lin_soft": float(sum(p * (len(A.VIOLATED[ty]) / 4 - viol_prob(post, s, t, ty)) for s, t, ty, p in g)),
+    # "lin" is the clause evidence (w_r = -log(1 - p_r)) since the seventh review
+    return out | {"lin_soft": float(sum(-np.log(1 - A._clamp(p)) * (len(A.VIOLATED[ty]) / 4 - viol_prob(post, s, t, ty))
+                                        for s, t, ty, p in g)),
             "wsum_soft": float(sum(p * (1 - 2 * viol_prob(post, s, t, ty)) for s, t, ty, p in g))}
 
 

@@ -73,7 +73,7 @@ of four claims, and reads $c_r$ from the label-token probabilities and $g_r$ fro
 
 \paragraph{Judges.} Both judges see the response only, not its claims or verdicts. G-Eval uses the
 SummEval coherence rubric as published; the direct judge asks for a 1--5 rating of logical
-coherence. Each response is rated five times, with the gateway's response cache bypassed. The
+coherence. Each response is rated five times, with response caching disabled. The
 GPT-6 judges sample an integer rating; the gpt-oss-120b judges report the rating's expectation under
 the rating token's probabilities, which is why they almost never tie. The prompts follow verbatim.
 \promptfile{prompts/JUDGE_GEVAL.txt}
@@ -83,8 +83,8 @@ the rating token's probabilities, which is why they almost never tie. The prompt
 an absolute 1--5 rating given the claims marked TRUE or FALSE and our definition of logical
 coherence (three runs averaged); and a pairwise judge, asked which of two rungs is more coherent,
 in both orders, with and without the claims, verdicts and definition. A pair counts as a rise when
-the net preference over the two orders favors the declared rung, and as a tie when it is zero. The
-gateway cache was bypassed. The prompts follow verbatim; the essay grader of App.~\ref{app:asap}
+the net preference over the two orders favors the declared rung, and as a tie when it is zero. Response caching was
+disabled. The prompts follow verbatim; the essay grader of App.~\ref{app:asap}
 uses the last one.
 \promptfile{prompts/JUDGE_VERDICT_ABS.txt}
 \promptfile{prompts/JUDGE_PAIRWISE_VERDICTS.txt}

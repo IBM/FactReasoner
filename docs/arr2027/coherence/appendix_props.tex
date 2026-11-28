@@ -11,8 +11,10 @@ on (App.~\ref{app:why}), and the properties that make $\Lambda$ read as an amoun
 \subsection{Why This Score}
 \label{app:why}
 
-Theorem~\ref{thm:mono} rests on two choices, the relation tables and the world at which the MRF is
-read, and neither can be changed.
+Given the log-ratio readout $\Lambda$, Theorem~\ref{thm:mono} rests on two choices, the relation
+tables and the world at which the MRF is read, and neither can be changed. Other readouts can relax
+the first: under the clause evidence (Prop.~\ref{prop:decomp}(ii)) the effect of any positive table
+$\psi$ is $\log\psi(\xs_e)-\E_\pi[\log\psi]$, the same in every graph.
 
 \begin{theorem}[Sign-definiteness is necessary and sufficient]
 \label{thm:necessity}
@@ -61,23 +63,30 @@ $\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$ is monotone by construction. But a count credi
 full, whether or not it rules out anything plausible, so it depends on how an argument is presented
 rather than on what it rules out. Two entailments $a\Rightarrow b$ and $b\Rightarrow a$ of weight
 $p$ multiply to exactly the table of one equivalence of weight $p$, so they induce the same $\PR$
-and the same $\Lambda$, but they count $2p$ against $p$, which violates A2. Repeating a support
-likewise adds its weight each time, where $\Lambda$ saturates (Prop.~\ref{prop:props}(vii)).
-Averaging removes the dependence on the number of relations but breaks monotonicity, since a weak
-support lowers an average. $\Lambda$, by contrast, weighs each relation by what it rules out under
-the rest of the model. Proposition~\ref{prop:decomp} locates the sum: the first-order expansion of $\Lambda$ is the
-linear evidence $\Llin$ (Eq.~\ref{eq:llin}), and the sum is $2\Llin$ with every relation taken to
-forbid half the prior mass of its pair, which removes the asymmetry between supports and conflicts.
-Both drop the interaction term $I_\R$, where the rest of A2 lives. Normalizing the sum to $[-1,1]$ would bound it but break A1, since a further satisfied
-support leaves a fully satisfied graph unchanged; $\LCS$ is bounded and strictly monotone at once.
+and the same $\Lambda$, but they count $2p$ against $p$, which violates A2. Averaging removes the
+dependence on the number of relations but breaks monotonicity, since a weak support lowers an
+average; normalizing the sum to $[-1,1]$ bounds it but breaks A1, since a further satisfied support
+leaves a fully satisfied graph unchanged.
 
-\paragraph{What is not forced.} These results fix the class of tables and the readout world; they
-do not make $\Lambda$ the unique score satisfying A1--A3. Any score that is strictly increasing in
-$\Lambda$ for a fixed prior and takes a prior-independent value at $\Lambda=0$ satisfies them too,
-which is how $\LCS$ does. And any reweighting $p\mapsto1-(1-p)^\beta$ with $\beta>0$ gives another
-monotone score of the same form, where different $\beta$ can rank incomparable graphs differently.
-We take $\beta=1$ because it makes $p_r$ the probability that a check catches a violation, so the
-check reading holds with the weights as estimated.
+\paragraph{What A2 does and does not buy.} A2 makes a score invariant to how a constraint is split
+into relations, but it does not force the relations to interact. The clause evidence
+$\Lambda^{\mathrm{cl}}=\Lambda+\mathrm{KL}(\pi\,\|\,\PR)$ (Prop.~\ref{prop:decomp}(ii)) satisfies A1--A3 in
+time linear in $|\R|$: it weighs each relation by its clause weight $w_r$ and the prior mass it rules
+out, so it is the signed sum corrected for presentation and for the asymmetry. It does not
+saturate: $k$ copies of a support count $k$ times. What separates $\Lambda$ from it is the KL term,
+the information the whole graph carries, which bounds support ($\Lambda<-\log\pi(\xs)$,
+Prop.~\ref{prop:props}(v)) and gives the saturation (vii) and the contested-premise discount. These
+are modeling choices that the axioms do not decide; App.~\ref{app:results} shows what each variant
+encodes on constructed edits.
+
+\paragraph{What is not forced.} These results fix the class of tables and the readout world for the
+log-ratio readout; they do not make $\Lambda$ the unique score satisfying A1--A3, as
+$\Lambda^{\mathrm{cl}}$ shows. Any score that is strictly increasing in $\Lambda$ for a fixed prior and
+takes a prior-independent value at $\Lambda=0$ satisfies them too, which is how $\LCS$ does. And any
+reweighting $p\mapsto1-(1-p)^\beta$ with $\beta>0$ gives another monotone score of the same form,
+where different $\beta$ can rank incomparable graphs differently. We take $\beta=1$ because it makes
+$p_r$ the probability that a check catches a violation, so the check reading holds with the weights
+as estimated.
 
 \subsection{Further Properties}
 \label{app:further}

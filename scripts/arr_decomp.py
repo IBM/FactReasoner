@@ -75,7 +75,7 @@ def figure(scat, path):
         # the linear evidence: the tangents at p = 0
         ax.plot(p, p * v, color=col, lw=0.8, ls="-.", zorder=2)
         ax.plot(p, -p * (1 - v), color=col, lw=0.8, ls="-.", zorder=2)
-    ax.plot([], [], color=INK, lw=0.8, ls="-.", label=r"tangents: $p_rv_r$, $-p_r(1-v_r)$ ($\Lambda^{\mathrm{lin}}$)")
+    ax.plot([], [], color=INK, lw=0.8, ls="-.", label=r"tangents: $p_rv_r$, $-p_r(1-v_r)$ (first order)")
     ax.plot(p, p / 2, color=MUTED, lw=1.0, ls=":", zorder=2, label=r"$\pm p_r/2$ ($\Sigma_{\pm}/2$: $v_r=\frac{1}{2}$ for all)")
     ax.plot(p, -p / 2, color=MUTED, lw=1.0, ls=":", zorder=2)
     ax.axhline(0, color=GRID, lw=0.8, zorder=1)
@@ -114,8 +114,8 @@ def figure(scat, path):
     ax.axhline(0, color=GRID, lw=0.8, zorder=1)
     ax.axvline(0, color=GRID, lw=0.8, zorder=1)
     ax.set_xlabel(r"$\Sigma_{\pm}$ (sum of $\pm p_r$)")
-    ax.set_ylabel(r"$\Lambda^{\mathrm{lin}}$ (nats)")
-    ax.set_title(r"(c) the asymmetry: $\Lambda^{\mathrm{lin}}$ against $\Sigma_{\pm}$", fontsize=7.5,
+    ax.set_ylabel(r"$\Lambda^{\mathrm{cl}}$ (nats)")
+    ax.set_title(r"(c) the asymmetry: $\Lambda^{\mathrm{cl}}$ against $\Sigma_{\pm}$", fontsize=7.5,
                  color=INK, loc="left")
     ax.legend(fontsize=5.8, frameon=False, loc="lower right", markerscale=2.2, handletextpad=0.3)
     fig.savefig(path)

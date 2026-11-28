@@ -56,6 +56,23 @@ The aborted three-generator attempt at this split is in `data/locobench-slot3-te
 
 ## Corrections
 
+- **2026-11-28, exhaustive alternatives.** The claim pool tags two claims as exhaustive
+  alternatives (`alt-pair-1`, `alt-pair-2`): a claim and its negation, joined in the response by an
+  *Alternative* relation (exclusion). The rule "only the 4 incorrect claims are false" labelled both
+  members true, so 663 gold exclusions were scored as conflicts at the verdict world.
+  - **Decision.** A committee vote (GPT-6.1, Gemini 3.1 Pro, Claude Opus 5.5; prompt in
+    `scripts/locobench_alt_relabel.py`) named the true member of each of the 132 pairs: 114
+    unanimous, 11 with no dissent, 7 by hand (`alt_relabel_manual.json`).
+  - **Records.** Every decision is in `alt_relabel.json`.
+  - **Effect.** The false member is now `factual: false` in `items.jsonl` and in the plan atoms of
+    `state.json`. Every relation's `sign_verdict` is recomputed: 713 of 4,522 in these families
+    change, 658 of them exclusions. The gold Λ/LCS of the 263 affected ladders in `families.json`
+    are recomputed.
+  - **Gate and slots.** Every increasing ladder still clears the 0.05-nat gate (smallest step 0.069
+    nats), and no slot relation changed.
+  - **Originals.** `superseded/{items,state,families}.pre-alt-fix.*`.
+  - **f135 is not affected.** Its gold exclusion joins two compatible true attributions, which the
+    response wrongly presents as exclusive: a genuine conflict.
 - **2026-11-20, `sign_assertion`.** The sign of each gold relation at the asserted world had been
   computed at the all-true world, ignoring stance, which mis-signed relations that touch the
   denied false claim on refuting SIGN rungs (contradiction: `conflict` -> `support`). Fixed in
