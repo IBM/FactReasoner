@@ -9,7 +9,7 @@
 
 This appendix derives $\LCS$ and its three variants of \S\ref{sec:decomp} from the coherence MRF
 and gives, for each, the same items: its definition and derivation, its terms per coupling, the
-axioms A1--A3 with a proof or a counterexample, its bounds, how it treats repeated and contested
+requirements R1 and R2 and the normalization with a proof or a counterexample, its bounds, how it treats repeated and contested
 support, how it behaves under confident priors and uncertain verdicts, and what it costs. Proofs
 follow each statement; the statements of the main text are proved in App.~\ref{app:proofs}, and
 App.~\ref{app:verify} checks every formula below by exact enumeration
@@ -190,7 +190,7 @@ For any $\R$, priors and $\xs$:
 \begin{enumerate}[label=(\roman*),leftmargin=1.6em,itemsep=1pt,topsep=2pt]
 \item A support contributes $w_rv_r>0$ and a conflict $-w_r(1-v_r)<0$; violating a relation costs
   exactly $\frac{1-v_r}{v_r}$ times what satisfying it earns, at every weight.
-\item $\Llin$ satisfies A1 strictly, A2 and A3.
+\item $\Llin$ meets R1 strictly and R2, and is normalized.
 \item $-\sum_{r\in\Rcon}w_r(1-v_r)\le\Llin$, and $\Llin$ has no upper bound: $m$ copies of a
   support contribute $m\,w_rv_r$.
 \item $\Llin(\R_1\uplus\R_2)=\Llin(\R_1)+\Llin(\R_2)$ for any $\R_1,\R_2$, whether or not they share
@@ -204,10 +204,10 @@ For any $\R$, priors and $\xs$:
 
 \begin{proof}
 (i) The term is $w_r(v_r-\ind{\xs\in E_r})$, with $0<v_r<1$ (App.~\ref{app:var-setup}); the ratio of
-$w_r(1-v_r)$ to $w_rv_r$ does not depend on $w_r$. (ii) A1: $w_r$ is strictly increasing in $p_r$ and
+$w_r(1-v_r)$ to $w_rv_r$ does not depend on $w_r$. (ii) R1: $w_r$ is strictly increasing in $p_r$ and
 $0$ at $p_r=0$, so adding or strengthening a support adds a strictly positive amount, and deleting
 or weakening a conflict removes a strictly negative one; strictness needs $0<v_r<1$, which positive
-priors give. A2: the derivation writes $\Llin$ as a function of $\PR$ and $\pi$. A3:
+priors give. R2: the derivation writes $\Llin$ as a function of $\PR$ and $\pi$. Normalized:
 $\Llin(\varnothing)=0$. (iii) Supports contribute positive terms; $m$ copies contribute $m$ equal
 terms. (iv) $\Llin$ is a sum over relations. (v) The functional is
 $\sum_\phi\bigl(\log\phi(\xs)-\E_\pi\log\phi\bigr)$ over all factors $\phi$ of the MRF, because
@@ -222,7 +222,7 @@ $\Llin$ when its committed cell exceeds its prior average and lowers it otherwis
 So under $\Llin$ any positive table has a fixed direction, and the necessity of two-valued tables
 (Theorem~\ref{thm:necessity}) is specific to the log-ratio readout $\Lambda$: on random graphs and
 tables, $\Lambda$ moves against the direction of (v) in \vaTabLamDisagree{} of \vaTabTrials{} cases
-(App.~\ref{app:verify}). A1 is stated for the coherence order of Def.~\ref{def:order}, which only
+(App.~\ref{app:verify}). R1 is stated for the coherence order of Def.~\ref{def:order}, which only
 two-valued tables define.
 
 \paragraph{No saturation, and confident priors.} $\Llin$ counts copies in full: one, two and five
@@ -261,7 +261,7 @@ For any $\R$, priors and $\xs$:
   $p$, and $c$ is unbounded as $p\to1$; so $\lambda_r$ is convex in $p_r$ for a support and concave
   for a conflict. The ratio $c/g=w/g-1$ is strictly increasing in $p$, from $\frac{1-v}{v}$ as $p\to0$
   to $\infty$ as $p\to1$.
-\item $\Lambda^{\perp}$ satisfies A1 and A3, but not A2.
+\item $\Lambda^{\perp}$ meets R1 and is normalized, but does not meet R2.
 \item $\sum_{r\in\Rcon}\lambda_r\le\Lambda^{\perp}\le-\sum_{r\in\Rsup}\log(1-v_r)$, the second
   strictly if $\Rsup\ne\varnothing$, and $m$ copies of a relation contribute $m\lambda_r$.
 \end{enumerate}
@@ -278,7 +278,7 @@ $-(1-pv)\log(1-pv)>-v(1-p)\log(1-p)$, that is, iff $k(pv)>k(p)$, which holds sin
 follow from $c\approx p(1-v)$ and $g\approx pv$ near $0$, and from $c\to\infty$ while
 $g\to-\log(1-v)$. (iii) Each $\lambda_r$ is strictly increasing in $p_r$ for a support and strictly
 decreasing for a conflict, positive and negative respectively, and $\Lambda^{\perp}(\varnothing)=0$.
-For A2, the two \ent{}s $a\Rightarrow b$ and $b\Rightarrow a$ of weight $p$ multiply to the table of
+For R2, the two \ent{}s $a\Rightarrow b$ and $b\Rightarrow a$ of weight $p$ multiply to the table of
 one \eqv{} of weight $p$, so they define the same $\PR$; at $\xs=\one$ with flat priors they give
 $-2\log(1-\frac p4)$ against $-\log(1-\frac p2)$, which differ since
 $(1-\frac p4)^2=1-\frac p2+\frac{p^2}{16}$. (iv) Supports contribute positive terms and each is below
@@ -292,7 +292,7 @@ less than its clause term and is capped at $\lambda_r<-\log(1-v_r)$, whereas $w_
 bound as $p_r\to1$; a conflict costs more than $w_r(1-v_r)$. The cost-to-gain ratio, exactly $3$ for
 one-cell couplings and $1$ for two-cell ones under $\Llin$ and flat priors, becomes
 $\vaRatioOneCell$ and $\vaRatioTwoCell$ under $\lambda_r$ at $p=0.9$ (Prop.~\ref{prop:indep}(ii)). So even an \eqv{} or \exc{} costs more
-when broken than it earns when kept. In the A2 example at $p=\vaAtwoP$, $\Lambda^{\perp}$ gives the
+when broken than it earns when kept. In the R2 example at $p=\vaAtwoP$, $\Lambda^{\perp}$ gives the
 two \ent{}s $\vaAtwoIndTwoEnt$ nats and the \eqv{} $\vaAtwoIndEqv$, while $\Lambda$ and $\Llin$ give
 both the same value ($\Llin=\vaAtwoClEqv$). Since (iv) is linear in the number of copies,
 $\Lambda^{\perp}$ does not saturate: five copies of $a\Rightarrow b$ at $0.9$ give $\vaCopyIndFive$, five
@@ -306,7 +306,7 @@ $\Ssum=\sum_{r\in\Rsup}p_r-\sum_{r\in\Rcon}p_r=\sum_rp_r\bigl(1-2\ind{\xs\in E_r
 \begin{proposition}[The signed sum]
 \label{prop:ssum}
 (i) $\Ssum=2\Llin$ when every $v_r$ is replaced by $\frac12$ and every $w_r$ by $p_r$. (ii) It
-does not depend on the priors; it satisfies A1 and A3. (iii) It fails A2 in both directions: two
+does not depend on the priors; it meets R1 and is normalized. (iii) It fails R2 in both directions: two
 \ent{}s $a\Rightarrow b$, $b\Rightarrow a$ of weight $p$ and one \eqv{} of weight $p$ define the same
 $\PR$, but score $2p$ against $p$ when $\xs$ satisfies the constraint, and $0$ against $-p$ when it
 violates it. (iv) $-\sum_{r\in\Rcon}p_r\le\Ssum\le\sum_{r\in\Rsup}p_r$, and a violation costs what a
@@ -338,7 +338,7 @@ For any $\R$, priors and $\xs$:
 \item $\Ssum$ is $2\Llin$ at $v_r=\frac12$ and $w_r\to p_r$;
 \item $\Lambda$, $\Lambda^{\perp}$ and $\Llin$ share the first-order term
   $F=\sum_rp_r\bigl(v_r-\ind{\xs\in E_r}\bigr)$: each differs from $F$ by terms of second order in the
-  weights. $F$ satisfies A1 and A3 but not A2.
+  weights. $F$ meets R1 and is normalized, but does not meet R2.
 \end{enumerate}
 \end{proposition}
 
@@ -349,7 +349,7 @@ $w_r=p_r+O(p_r^2)$, $-\log(1-pv)=pv+O(p^2)$ and $\log\frac{1-p}{1-pv}=-p(1-v)+O(
 $\Lambda^{\perp}$ equal $F$ up to second order. $\KL(\pi\,\|\,\PR)$ is smooth in the weights,
 non-negative, and $0$ when all weights vanish, so its gradient there is $0$ and it is of second
 order; by (a), so is $\Lambda-\Llin$. $F$'s terms are $p_rv_r>0$ for a support and $-p_r(1-v_r)<0$ for
-a conflict, which gives A1 and A3. Two \ent{}s on one scope of weight $p$ define the same model as one
+a conflict, which gives R1 and the normalization. Two \ent{}s on one scope of weight $p$ are equivalent to one
 of weight $1-(1-p)^2$, but $F$ gives them $2pv$ against $(2p-p^2)v$.
 \end{proof}
 
@@ -362,14 +362,14 @@ compose multiplicatively break it; splitting a relation into disjoint cells, suc
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \emph{$\Ssum\to\Llin$: the asymmetry and the clause weights.} Each relation is weighed by the
   prior mass it rules out ($v_r$ instead of $\frac12$) and by $w_r$ instead of $p_r$. This is the
-  step that makes the score depend on the priors, and the step that gains A2 (Prop.~\ref{prop:clause}).
+  step that makes the score depend on the priors, and the step that gains R2 (Prop.~\ref{prop:clause}).
 \item \emph{$\Llin\to\Lambda^{\perp}$: the per-relation information.} Each relation pays its own
   information $\KL_r\ge0$, so $\lambda_r\le\Llin_r$: a support earns less than its clause term and is
   capped at $-\log(1-v_r)$, and a conflict costs more than $w_r(1-v_r)$ (Prop.~\ref{prop:indep}). The
-  step loses A2, and it neither saturates copies nor discounts contested premises, since each term
+  step loses R2, and it neither saturates copies nor discounts contested premises, since each term
   still ignores the rest of the graph.
 \item \emph{$\Lambda^{\perp}\to\Lambda$: the interaction.} $-I_\R$ adds what the relations' violation
-  events have in common. It restores A2, bounds the score, and yields three effects: \emph{saturation}
+  events have in common. It restores R2, bounds the score, and yields three effects: \emph{saturation}
   (a repeated support counts less), the \emph{contested-premise discount} and the \emph{refutation
   discount} (Lemma~\ref{lem:contested}).
 \end{itemize}
@@ -441,8 +441,8 @@ copies' violation events, not from a sign of $I_\R$ that holds in general.
 & $\LCS$ ($\Lambda$) & $\Llin$ & $\Lambda^{\perp}$ & $\Ssum$ \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{By construction}}\\
-Monotone (A1) and neutral (A3) & \checkmark & \checkmark & \checkmark & \checkmark \\
-Same score when one constraint is split in two (A2) & \checkmark & \checkmark & -- & -- \\
+Monotone (R1) and normalized & \checkmark & \checkmark & \checkmark & \checkmark \\
+Same score when one constraint is split in two (R2) & \checkmark & \checkmark & -- & -- \\
 Bounded above, whatever the number of relations & \checkmark & -- & -- & -- \\
 Repeats and contested premises count less & \checkmark & -- & -- & -- \\
 Closed form, $O(|\R|)$, exact per-relation attribution & -- & \checkmark & \checkmark & \checkmark \\
@@ -682,7 +682,7 @@ with every claim true, and a planned human study's repetition and premise items 
 \begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
 \item \textbf{Default: the clause evidence $\Llin$,} for scoring and ranking responses or systems.
   \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
-  \item It satisfies A1--A3 in closed form, and its terms $w_r(v_r-\ind{\xs\in E_r})$ attribute
+  \item It meets R1 and R2 in closed form, and its terms $w_r(v_r-\ind{\xs\in E_r})$ attribute
     the score exactly to relations (Prop.~\ref{prop:clause}).
   \item It is unaffected by claims no relation touches. $\LCS$ depends on $\pi(\xs)$: on
     ChatProtect, adding a sentence lowers $\LCS$ alone on \extCpMcAllOnlyLcsGpt{} pairs, against
@@ -721,7 +721,7 @@ with every claim true, and a planned human study's repetition and premise items 
     inference no more than a kept one (Prop.~\ref{prop:ssum}). It is less sensitive to
     restatements: on SummEval with a relation it correlates with rated coherence at
     $\extSeWsumNonEmptyRhoCohGpt$, against $\extSeLinNonEmptyRhoCohGpt$ for $\Llin$.
-  \item $\Lambda^{\perp}$ satisfies neither A2 nor bounded support (Prop.~\ref{prop:indep}). Use it
+  \item $\Lambda^{\perp}$ meets neither R2 nor bounded support (Prop.~\ref{prop:indep}). Use it
     to measure the interaction, $I_\R=\Lambda^{\perp}-\Lambda$.
   \end{itemize}
 \end{enumerate}

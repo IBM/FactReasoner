@@ -6,7 +6,7 @@ the coherence order and the ladders change one or two relations at a time. The t
 differ only on edits the order leaves unranked. This script builds three such edits on every
 gold graph of the test split (verdict world, flat priors) and checks a principle each:
 
-A. Presentation invariance (A2). The same constraint, stated as one relation or as its two
+A. Presentation invariance (R2). The same constraint, stated as one relation or as its two
    halves, defines the same MRF and should get the same score:
      A1. an equivalence a<=>b versus the two entailments a=>b and b=>a (two true claims);
      A2. an exclusion versus a contradiction plus a co-necessity (a true and a false claim).

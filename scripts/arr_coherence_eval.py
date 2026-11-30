@@ -172,7 +172,7 @@ def independent_evidence(pri, rels, x):
 def first_order_evidence(pri, rels, x):
     """The first-order (small-weight) expansion of Lambda: p v for a relation x satisfies and
     -p (1 - v) for one it violates, v = pi(V_r). It is also the first order of the clause
-    evidence below. Not a family member since the seventh review (it fails A2: it is linear in
+    evidence below. Not a family member since the seventh review (it fails R2, presentation invariance: it is linear in
     p rather than in log psi)."""
     out = 0.0
     for s, t, ty, p in rels:
@@ -186,7 +186,7 @@ def clause_evidence(pri, rels, x):
     """The clause evidence Lambda^cl = sum_r w_r (v_r - 1[x* in V_r]), w_r = -log(1 - p_r) the
     Markov-logic clause weight, v = pi(V_r): w v for a relation x satisfies and -w (1 - v) for
     one it violates. It equals Lambda + KL(pi || P_R), so it depends on R only through P_R and
-    pi (A2), is strictly monotone (A1) and 0 at the empty graph (A3), in time linear in |R|
+    pi (R2, presentation invariance), is strictly monotone (R1) and 0 at the empty graph (normalized), in time linear in |R|
     (seventh review, N68). The signed weight sum is the same reading with v = 1/2 and p for w."""
     out = 0.0
     for s, t, ty, p in rels:

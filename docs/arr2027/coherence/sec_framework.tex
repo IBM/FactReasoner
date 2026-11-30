@@ -151,11 +151,15 @@ amount, counting an addition or a deletion as a change from or to weight $0$.
 
 % Edits that improve one part of an argument and degrade another stay unranked. 
 
-For a fixed $\xs$, we require a score $S(\R;\pi)$ to be \textbf{(A1) monotone},
-$\R'\scoh\R\Rightarrow S(\R')>S(\R)$ for every $\pi$; \textbf{(A2) MRF-grounded}, depending on $\R$ only through
-$\PR$ and $\pi$; and \textbf{(A3) neutral}, with $S(\varnothing;\pi)$ independent of $\pi$. A1
-and A3 alone admit a signed sum of weights; A2, a modeling choice, rules out scores that change
-when one constraint is stated as several relations (App.~\ref{app:why}).
+For a fixed $\xs$, we ask two things of a score $S(\R;\pi)$. \textbf{(R1) Monotone:}
+$\R'\scoh\R\Rightarrow S(\R')>S(\R)$ for every $\pi$; this is the construct itself.
+\textbf{(R2) Presentation-invariant:} call $\R$ and $\R'$ \emph{equivalent} if they put the same
+total penalty $\prod_r\psi_r(x_{e_r})$ on every assignment $x$, up to a constant; equivalent sets
+score alike, so an \eqv{} and the two \ent{}s it amounts to are one constraint, not two. R1 alone
+admits a signed sum of weights, which fails R2 (App.~\ref{app:why}). Scores are normalized so
+that the empty graph scores the same for every $\pi$. The requirements do not single out one
+score: $\LCS$ and the clause evidence of \S\ref{sec:decomp} both meet them, and what separates
+the two is how they treat repeated and contested support.
 
 % A1 is demanding because the edited relation can sit anywhere in an
 % arbitrary graph. It suggests reading the MRF at the world the argument is about, before and after
@@ -214,7 +218,7 @@ elementary improvements; $\LCS=\vyALCS$ against $\vyBLCS$).
 \label{sec:decomp}
 
 The framework fixes what a score must respect: the committed world, the coherence order and the
-axioms. Two identities locate simpler variants inside $\Lambda$. Let $v_r=\pi(x_{e_r}\in V(\kappa_r))$
+requirements. Two identities locate simpler variants inside $\Lambda$. Let $v_r=\pi(x_{e_r}\in V(\kappa_r))$
 be the prior mass of the assignments $r$ forbids ($\frac14$ for \ent, \con, \cnc{} and $\frac12$ for
 \eqv, \exc{} under flat priors), and $w_r=-\log(1-p_r)$ its clause weight in Markov logic.
 
@@ -248,9 +252,9 @@ repeated violation compounds. The KL term is nonnegative and $0$ only for $\PR=\
   earns and an \eqv{} or \exc{} is symmetric; $\Lambda$ widens the gap. Setting every $v_r=\frac12$, with $p_r$ for $w_r$, gives, up to a factor
   of 2, the \emph{signed weight sum} $\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$.
 \end{itemize}
-All four scores are strictly monotone in the coherence order (A1) and neutral (A3), and the three
+All four scores are strictly monotone in the coherence order (R1) and normalized, and the three
 simpler ones take time linear in $|\R|$. By (ii), $\Lambda^{\mathrm{cl}}$ depends on $\R$ only through
-$\PR$ and $\pi$, so it satisfies A2 as $\Lambda$ does: an \eqv{} of weight $p$ and the two \ent{}s
+$\PR$ and $\pi$, so it is presentation-invariant (R2) as $\Lambda$ is: an \eqv{} of weight $p$ and the two \ent{}s
 $a\Rightarrow b$, $b\Rightarrow a$ define the same model and score alike. $\Lambda^{\perp}$ does not,
 and $\Ssum$ counts a satisfied constraint twice ($2p$ against $p$). What only $\Lambda$ has is the KL
 term of the whole graph, which bounds support ($\Lambda<-\log\pi(\xs)$); its interaction part makes a
@@ -258,7 +262,7 @@ repeated or redundant support earn less each time and an inference from a contes
 less (Lemma~\ref{lem:contested}), whereas $\Lambda^{\mathrm{cl}}$ counts $m$ copies $m$ times
 (Table~\ref{tab:three}).
 
-\paragraph{Which to use.} The clause evidence by default: it keeps A1--A3 in closed form, splits the
+\paragraph{Which to use.} The clause evidence by default: it meets R1 and R2 in closed form, splits the
 score exactly over relations, extends to uncertain verdicts and is never measurably worse than
 $\LCS$ on our data (\S\ref{sec:eval}; only on one arm is $\Lambda^{\perp}$ ahead of it, by a
 bootstrap interval). $\LCS$ when the claims are fixed, $Z_\R$ is tractable, and a bounded reading

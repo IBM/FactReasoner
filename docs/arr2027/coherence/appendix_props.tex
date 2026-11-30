@@ -54,21 +54,21 @@ condition holds trivially.
 \paragraph{The readout world.} Proposition~\ref{prop:unique} does not say that $\xs$ is the right
 world; choosing it is the factuality pipeline's job. It says that the order and the readout must
 use the same world. It also does not exclude readouts that combine several worlds; of the six
-App.~\ref{app:earlier} examines, five are not monotone and the sixth violates A2.
+App.~\ref{app:earlier} examines, five are not monotone and the sixth is not presentation-invariant (R2).
 
-\paragraph{Why not count relations?} A1 and A3 alone admit the signed weight sum $\Ssum$, the
+\paragraph{Why not count relations?} Monotonicity (R1) alone admits the signed weight sum $\Ssum$, the
 simplest variant, which is monotone by construction. But a count credits every relation in
 full, whether or not it rules out anything plausible, so it depends on how an argument is presented
 rather than on what it rules out. Two entailments $a\Rightarrow b$ and $b\Rightarrow a$ of weight
 $p$ multiply to exactly the table of one equivalence of weight $p$, so they induce the same $\PR$
-and the same $\Lambda$, but they count $2p$ against $p$, which violates A2. Averaging removes the
+and the same $\Lambda$, but they count $2p$ against $p$, which violates R2. Averaging removes the
 dependence on the number of relations but breaks monotonicity, since a weak support lowers an
-average; normalizing the sum to $[-1,1]$ bounds it but breaks A1, since a further satisfied support
+average; normalizing the sum to $[-1,1]$ bounds it but breaks R1, since a further satisfied support
 leaves a fully satisfied graph unchanged.
 
-\paragraph{What A2 does and does not buy.} A2 makes a score invariant to how a constraint is split
+\paragraph{What R2 does and does not buy.} R2 makes a score invariant to how a constraint is split
 into relations, but it does not force the relations to interact. The clause evidence
-$\Lambda^{\mathrm{cl}}=\Lambda+\mathrm{KL}(\pi\,\|\,\PR)$ (Prop.~\ref{prop:decomp}(ii)) satisfies A1--A3 in
+$\Lambda^{\mathrm{cl}}=\Lambda+\mathrm{KL}(\pi\,\|\,\PR)$ (Prop.~\ref{prop:decomp}(ii)) meets R1 and R2, and is normalized, in
 time linear in $|\R|$: it weighs each relation by its clause weight $w_r$ and the prior mass it rules
 out, so it is the signed sum corrected for presentation and for the asymmetry. It does not
 saturate: $m$ copies of a support count $m$ times. What separates $\Lambda$ from it is the KL term,
@@ -76,13 +76,14 @@ the information the whole graph carries, which bounds support ($\Lambda<-\log\pi
 Prop.~\ref{prop:props}(v)). Of that term, each relation's own information caps what a single support
 can earn ($\lambda_r<-\log(1-v_r)$, whereas $w_rv_r$ grows without bound), and the interaction among
 relations gives the saturation (vii) and the contested-premise discount (App.~\ref{app:variants}). These
-are modeling choices that the axioms do not decide; App.~\ref{app:zstress} shows what each variant
+are modeling choices that the requirements do not decide; App.~\ref{app:zstress} shows what each variant
 encodes on constructed edits.
 
 \paragraph{What is not forced.} These results fix the class of tables and the readout world for the
-log-ratio readout; they do not make $\Lambda$ the unique score satisfying A1--A3, as
+log-ratio readout; they do not make $\Lambda$ the unique score meeting R1 and R2, as
 $\Lambda^{\mathrm{cl}}$ shows. Any score that is strictly increasing in $\Lambda$ for a fixed prior and
-takes a prior-independent value at $\Lambda=0$ satisfies them too, which is how $\LCS$ does. And any
+takes a prior-independent value at $\Lambda=0$ meets them too and is normalized, which is how
+$\LCS$ does. And any
 reweighting $p\mapsto1-(1-p)^\beta$ with $\beta>0$ gives another monotone score of the same form,
 where different $\beta$ can rank incomparable graphs differently. We take $\beta=1$ because it makes
 $p_r$ the probability that a check catches a violation, so the check reading holds with the weights
@@ -113,7 +114,7 @@ $\Lambda$ is thus evidence, in nats, that adds across independent sub-arguments,
 support saturates. Item by item:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \emph{Neutrality} (i). With no relations $\PR=\pi$, so $\Lambda=0$ and $\LCS=\frac12$ whatever
-  the priors; this is A3.
+  the priors; this is the normalization of \S\ref{sec:order}.
 \item \emph{Pure graphs} (ii). An argument that draws only relations its committed world upholds
   cannot score below neutral, and one that draws only relations it breaks cannot score above it.
 \item \emph{Additivity} (iii). Sub-arguments over disjoint claims contribute independently, so
@@ -169,10 +170,10 @@ network without conflicts;
 \prod_{\Rsup}(1+p_r\ind{\text{credited}})]\bigr)$, where a support is credited when its endpoints are
 both true (\ent{}, \eqv{}) or exactly one is true (\cnc{});
 (f) the \emph{mean posterior marginal} $\frac1n\sum_i\PR(a_i{=}1)$, which combines all worlds.
-(a), (b) and (c) fail A1: (a) and (b) when weakening a contradiction \emph{raises} the
+(a), (b) and (c) fail R1: (a) and (b) when weakening a contradiction \emph{raises} the
 probability that it is active, and (c) because its floor moves with the edit. (d) is monotone in
 conflict edits but not support edits, since supports shape $P_0$. (e) is monotone in every edit, but it credits a support by a factor $1+p_r$ that is not a function
-of the factor tables, so two graphs with the same $\PR$ can score differently and it violates A2: an
+of the factor tables, so two graphs with the same $\PR$ can score differently and it violates R2: an
 exclusion and an equivalence of equal weight $p$ on one pair
 have tables whose product is the constant $1-p$, so $\PR=P_\varnothing$ and $\Lambda=0$, while (e)
 moves away from $\frac12$ ($0.364$ at $p=0.9$ and uniform priors). Like the clause evidence, (e) does not saturate: $m$ copies of one equivalence at $0.9$ on two
