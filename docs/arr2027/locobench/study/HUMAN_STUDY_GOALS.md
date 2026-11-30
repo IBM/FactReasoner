@@ -1,0 +1,85 @@
+# LoCoBench human study: what it validates and who annotates
+
+Every label and admission decision in LoCoBench was made by models. The study checks with people
+the parts that construction leaves open. The protocol is pre-registered in `preregistration.md`
+and has not been run.
+
+## What it tests
+
+A declared ladder order is a statement about the gold relation graphs, and the plan gate already
+checks that exactly. Since rungs differ only in their spliced filler sentences, the question is
+whether those sentences really do what the labels say, and whether readers see the orders.
+
+### 1. Filler fidelity (Task 1)
+
+Does each filler draw exactly its intended link between the slot's two claims, with the intended
+stances, and no link to any other statement?
+
+- **Items:** 120 single filler sentences shown in context: 80 that the committee admitted and 40
+  that it rejected.
+- **Coverage:** the admitted fillers are 8 for each of the 10 role/kind combinations: CONFLICT
+  conflict/none, CHAIN link/none, SIGN derive/none/refute, and the three CONTROL wordings.
+- **H1:** admitted fillers read as intended at a rate above 80%. The rate is reweighted to the
+  admitted population, and the test is the one-sided 95% lower bound.
+
+### 2. Ordering validity (Task 2)
+
+Do readers prefer the higher rung of each declared increase, and judge rewordings as equal?
+
+- **Items:** 30 families (10 CONFLICT, 10 CHAIN, 10 SIGN), each with its CONTROL ladder. This
+  gives 90 Increase pairs and 90 Invariance pairs.
+- **Screen:** annotators see two complete answers and the list of false claims, and choose which
+  is more logically coherent given those facts, or that they are about equal.
+- **H2 (primary):** readers agree with the declared increases. The test is a permutation test
+  clustered by ladder. It must also show an agreement rate over all 90 pairs, ties counted as
+  non-agreement, whose lower bound is above 0.5. Results per type are secondary, with Holm
+  correction.
+- **H3:** a majority judges the CONTROL rewordings about equal, with a lower bound above 0.5.
+
+### 3. Committee validity (Task 1, both sides of the gate)
+
+Does the committee's filler verdict agree with people's?
+
+- **H4 (descriptive):** agreement and Cohen's κ on all 120 fillers. Also reported: the human pass
+  rate on admitted fillers and the human fail rate on rejected ones, both reweighted to the
+  population of committee readings.
+
+### Deliberately not tested
+
+- **Fixed relations:** they are shared by every rung, so they cannot change a declared order.
+- **Factuality labels:** the benchmark is defined given the verdicts, and annotators are told
+  which claims are false.
+- **ORDER ladders:** whether paragraph order counts as coherence is a question about the
+  construct, not about the labels.
+
+### Reliability and guards
+
+- **Reliability:** Krippendorff's α, nominal for the link and ordinal for the preference, with
+  0.67 as the reference value.
+- **Rejected fillers mixed in:** "read it as intended" is not always the right answer.
+- **CONTROL pairs:** half of Task 2 has "about equal" as the right answer, so always picking the
+  edited side fails.
+- **Layout:** sides are randomized, and screens carry no gold, ladder or committee information.
+
+## How many annotators
+
+**Five are required.** They are trained graduate students from outside the project, naive to the
+ladder design; the authors run the pilot only.
+
+- **Raters per item:** each item is judged by exactly three of the five. Items are dealt over the
+  ten possible triples, so every pair of annotators overlaps equally.
+- **Load per annotator:**
+  - 72 Task 1 fillers;
+  - 18 families (108 Task 2 screens);
+  - 6 attention checks;
+  - practice items and a 15-minute calibration discussion.
+- **Time:** projected at 3.5–4 hours each, capped at 5 hours, in sessions of at most 90 minutes.
+  If the projection exceeds 5 hours after practice, Task 1 is cut to 100 fillers for everyone, as
+  a logged deviation.
+- **Exclusion:** an annotator who fails 2 or more of their 6 attention checks is excluded.
+
+**Statistical power.**
+- **H1:** 0.90 if the true pass rate is 92%.
+- **H2 (pooled):** about 1 if pairs agree 70% and disagree 15% of the time.
+- **H2 (per type):** 0.89 at those rates, which is why per-type results are reported rather than
+  used as pass criteria.

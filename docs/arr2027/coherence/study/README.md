@@ -4,6 +4,8 @@ The human study of the coherence paper (design v2), laid out like `docs/arr2027/
 Design, deviations and analysis plan: `docs/arr2027/coherence/HUMAN_STUDY.md` (section 9 is the
 design; section 8 describes these materials).
 
+- `HUMAN_STUDY_GOALS.md`: a short summary of what the study validates and how many annotators it
+  needs.
 - `brief.md`, `setup.md`: the annotator brief (read one part at a time: Block A0 without the
   definition first) and the Label Studio setup, copied into every bundle.
 - `labelstudio/`: the four Label Studio configs (naive pairs for Block A0, edit pairs, answer
