@@ -69,6 +69,111 @@ def gates(d):
             "admitted_attempts": sum(r["outcome"] == "admitted" for r in recs)}
 
 
+STOP = set("the a an of in to and or was were is are be by for on at with that this as from its it "
+           "their his her which has had have than not no".split())
+#: Filler talk about the two claims' joint truth (meta-talk the filler checks do not catch).
+META = r"\b(cannot both|can not both|both cannot|cannot (?:all |both )?(?:be true|hold|stand)|" \
+       r"cannot be squared|cannot be reconciled|irreconcilable|not both|incompatible with)\b"
+
+
+def _fleiss(rows):
+    n = len(rows[0])
+    pj = collections.Counter()
+    P = []
+    for r in rows:
+        c = collections.Counter(r)
+        pj.update(c)
+        P.append((sum(v * v for v in c.values()) - n) / (n * (n - 1)))
+    tot = len(rows) * n
+    pe = sum((v / tot) ** 2 for v in pj.values())
+    return (st.mean(P) - pe) / (1 - pe)
+
+
+def audit(d, fams, items, G):
+    """Committee agreement, filler content, duplicates, verifiability (LoCoBench review fixes)."""
+    import re
+    S = json.load(open(os.path.join(d, "state.json")))["families"]
+    keep = {f["family_id"] for f in fams}
+    sv1, sv5 = [], []
+    acc, accn = collections.Counter(), collections.Counter()
+    for fid, f in S.items():
+        if fid not in keep:
+            continue
+        for r in f["artifacts"]["sv1"]["readings"]:
+            if len(r["labels"]) == 3 and None not in r["labels"]:
+                sv1.append(r["labels"])
+        for x in f["artifacts"]["filler_log"]:
+            if len(x["readings"]) != 3:
+                continue
+            sv5.append([str(r.get("link")) for r in x["readings"]])
+            for r in x["readings"]:
+                acc[r["rater"]] += bool(r.get("link_ok")) and bool(r.get("status_ok"))
+                accn[r["rater"]] += 1
+    first = [sum(v[0] for v in G["sv5_first"].values()), sum(v[1] for v in G["sv5_first"].values())]
+    # Unique gold relations with a coupling: one per (family, source claim, target claim, sense).
+    uniq = set()
+    for it in items:
+        A = {a["id"]: a["text"] for a in it["atoms"]}
+        for r in it["relations"]:
+            if r["level1_coupling"] != "none":
+                uniq.add((it["expected"]["family_id"], A[r["source_id"]], A[r["target_id"]],
+                          r["level2_sense"]))
+    # Novel content words of each used filler (not in its two claims), and conflict meta-talk.
+    used = {(it["expected"]["family_id"], s, k) for it in items
+            for s, k in it["expected"]["assignment"].items()}
+    toks = lambda t: {w for w in re.findall(r"[a-z0-9]+", t.lower()) if w not in STOP}  # noqa
+    novel = collections.defaultdict(list)
+    meta = [0, 0]
+    for fid, f in S.items():
+        if fid not in keep:
+            continue
+        art = f["artifacts"]
+        P = {a["pos"]: a["text"] for a in art["plan"]["atoms"]}
+        for sl in art["plan"]["slots"]:
+            ends = toks(P[sl["source_pos"]]) | toks(P[sl["target_pos"]])
+            for kind, txt in art["fillers"][sl["id"]].items():
+                if (fid, sl["id"], kind) not in used:
+                    continue
+                novel[f"{sl['role']}/{kind}"].append(len(toks(txt) - ends))
+                if sl["role"] == "conflict_tt" and kind == "conflict":
+                    meta[0] += bool(re.search(META, txt, re.I))
+                    meta[1] += 1
+    q = collections.defaultdict(set)
+    for it in items:
+        q[it["meta"]["framing"].strip()].add(it["expected"]["family_id"])
+    dups = [v for v in q.values() if len(v) > 1]
+    verif = {}
+    for it in items:
+        for a in it["atoms"]:
+            verif[(it["expected"]["family_id"], a["text"])] = a.get("verifiable")
+    stip_fam = collections.Counter(f for (f, _t), v in verif.items() if v == "stipulated")
+    n_claims_fam = collections.Counter(f for (f, _t) in verif)
+    squared = sum("cannot be squared" in it["response"] for it in items)
+    stance = collections.Counter((a["factual"], a["stance"]) for it in items for a in it["atoms"])
+    return {
+        "kappa_rel": _fleiss(sv1), "kappa_fill": _fleiss(sv5), "n_sv1": len(sv1),
+        "n_sv5": len(sv5),
+        "acc": {r: acc[r] / accn[r] for r in acc},
+        "first_read": first,
+        "unique_relations": len(uniq),
+        # Families that kept only their CONTROL ladder were replaced from fresh questions; their
+        # records are kept under rejected/ (and rejected/superseded/).
+        "replaced": sum(p.endswith(".lost-primary.json")
+                        for _r, _d, fs in os.walk(os.path.join(d, "rejected")) for p in fs),
+        "novel_median": {k: st.median(v) for k, v in novel.items()},
+        "meta_conflict": meta,
+        "dup_groups": len(dups), "dup_families": sum(len(v) for v in dups),
+        "squared": [squared, len(items)],
+        "claims": len(verif), "stipulated": sum(v == "stipulated" for v in verif.values()),
+        "stip_families": len(stip_fam),
+        "stip_half_families": sum(stip_fam[f] >= n_claims_fam[f] / 2 for f in stip_fam),
+        "asserted_false": stance[(False, "asserted")],
+        "retracted": stance[(False, "retracted")],
+        "true_not_asserted": sum(v for (f, st_), v in stance.items()
+                                 if f and st_ in ("denied", "retracted")),
+    }
+
+
 def spend(d):
     p = os.path.join(d, "spend.jsonl")
     rows = [json.loads(l) for l in open(p) if l.strip()] if os.path.exists(p) else []
@@ -151,7 +256,7 @@ def fillers(d, fams):
     return {"words": words, "logged": logged, "rejected": rejected}
 
 
-def write_macros(path, R, G, Dv, spent, F=None):
+def write_macros(path, R, G, Dv, spent, F=None, AU=None):
     L = ["% Generated by scripts/locobench_paper_stats.py -- do not edit by hand."]
 
     words = "Zero One Two Three Four Five Six Seven Eight Nine".split()
@@ -254,6 +359,39 @@ def write_macros(path, R, G, Dv, spent, F=None):
     m("DevFamilies", Dv["n_families"])
     m("DevLadders", Dv["n_ladders"])
     m("DevItems", Dv["n_items"])
+    if AU:
+        pct = lambda a, b: f"{100 * a / b:.0f}"  # noqa: E731
+        m("KappaRel", f"{AU['kappa_rel']:.2f}")
+        m("KappaFill", f"{AU['kappa_fill']:.2f}")
+        for rater, tag in (("gpt-6.1-sol", "Gpt"), ("gemini-3.1-pro", "Gemini"),
+                           ("claude-opus-5-5", "Opus")):
+            m(f"Acc{tag}", f"{AU['acc'][rater]:.2f}")
+        m("FirstReadPct", pct(*AU["first_read"]))
+        m("FirstReadN", num(AU["first_read"][1]))
+        m("UniqueRels", num(AU["unique_relations"]))
+        m("ReplacedFamilies", AU["replaced"])
+        nm = AU["novel_median"]
+        fmt_med = lambda x: f"{x:g}"  # noqa: E731
+        m("NovelConflict", fmt_med(nm["conflict_tt/conflict"]))
+        # Filler kinds are named by their sign at the verdict world: on a SIGN slot (true -> false)
+        # the "support" filler refutes the falsehood and the "conflict" filler derives it.
+        m("NovelSignRefute", fmt_med(nm["sign_tf/support"]))
+        m("NovelSignDerive", fmt_med(nm["sign_tf/conflict"]))
+        m("NovelChain", fmt_med(nm["chain_link/support"]))
+        m("NovelUnlinked", fmt_med(max(nm["conflict_tt/none"], nm["chain_link/none"],
+                                       nm["sign_tf/none"])))
+        m("MetaConflict", AU["meta_conflict"][0])
+        m("MetaConflictN", AU["meta_conflict"][1])
+        m("DupGroups", AU["dup_groups"])
+        m("DupFamilies", AU["dup_families"])
+        m("SquaredPct", pct(*AU["squared"]))
+        m("StipClaimPct", pct(AU["stipulated"], AU["claims"]))
+        m("StipFam", AU["stip_families"])
+        m("StipHalfFam", AU["stip_half_families"])
+        m("AssertedFalse", num(AU["asserted_false"]))
+        m("RetractedInst", num(AU["retracted"]))
+        assert AU["true_not_asserted"] == 0  # the worlds differ only on asserted false claims
+
     open(path, "w").write("\n".join(L) + "\n")
 
 
@@ -301,7 +439,9 @@ def main() -> int:
     json.dump({"release": R, "gates": G, "dev": {k: v for k, v in Dv.items() if k != "dist"},
                "spend": spent}, open(args.json, "w"), indent=1)
     F = fillers(TEST, fams)
-    write_macros(args.macros, R, G, Dv, spent, F)
+    AU = audit(TEST, fams, items, G)
+    print(json.dumps(AU))
+    write_macros(args.macros, R, G, Dv, spent, F, AU)
     write_topic_table(os.path.join(os.path.dirname(args.macros), "examples", "topics.tex"),
                       fams)
     print(f"wrote {args.macros} and {args.json}")

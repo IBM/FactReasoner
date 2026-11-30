@@ -78,6 +78,49 @@ def sign_test(pos, neg, two_sided=False):
     return binom_tail(pos, n)
 
 
+def cluster_perm(diffs, n_perm=10_000, seed=20261129):
+    """One-sided sign-flip permutation p-value of sum(diffs) > 0, one entry per ladder (D4)."""
+    import random
+    rng = random.Random(seed)
+    t = sum(diffs)
+    hit = sum(sum(d if rng.random() < 0.5 else -d for d in diffs) >= t for _ in range(n_perm))
+    return (hit + 1) / (n_perm + 1)
+
+
+def cluster_boot_rate(clusters, n_boot=10_000, seed=20261129, alpha=0.05):
+    """Point rate and (alpha, two-sided) percentile interval of sum(k)/sum(n) over clusters of
+    (k, n), resampled with replacement (D4: ladders are the unit)."""
+    import random
+    rng = random.Random(seed)
+    k = sum(c[0] for c in clusters)
+    n = sum(c[1] for c in clusters)
+    if not n:
+        return float("nan"), float("nan"), float("nan")
+    vals = []
+    for _ in range(n_boot):
+        pick = [clusters[rng.randrange(len(clusters))] for _ in clusters]
+        nn = sum(c[1] for c in pick)
+        if nn:
+            vals.append(sum(c[0] for c in pick) / nn)
+    vals.sort()
+    lo = vals[int(alpha / 2 * len(vals))]
+    hi = vals[min(len(vals) - 1, int((1 - alpha / 2) * len(vals)))]
+    return k / n, lo, hi
+
+
+def strat_boot_weighted(strata, weights, n_boot=10_000, seed=20261129):
+    """Weighted rate over strata of 0/1 outcomes and its one-sided 95% lower bound (D4, H1)."""
+    import random
+    rng = random.Random(seed)
+    keys = [s for s in strata if strata[s]]
+    w = {s: weights.get(s, 0.0) for s in keys}
+    tot = sum(w.values()) or float("nan")
+    point = sum(w[s] * sum(strata[s]) / len(strata[s]) for s in keys) / tot
+    vals = sorted(sum(w[s] * sum(rng.choice(strata[s]) for _ in strata[s]) / len(strata[s])
+                      for s in keys) / tot for _ in range(n_boot))
+    return point, vals[int(0.05 * len(vals))]
+
+
 def kappa(pairs):
     """Cohen's kappa for two binary raters given [(a, b), ...]."""
     n = len(pairs)
@@ -207,7 +250,16 @@ def analyze(key, ex, excluded):
                                                 == (r, kd)),
                                           sum((key["task1"][t]["role"], key["task1"][t]["kind"])
                                               == (r, kd) for t in adm)) for r, kd in B.COMBOS}}
-    R["H1"]["passes"] = R["H1"]["p"] < 0.05
+    pop = key.get("population", {})
+    strata = {f"{r}/{kd}": [int(verdict[t]) for t in adm
+                            if (key["task1"][t]["role"], key["task1"][t]["kind"]) == (r, kd)]
+              for r, kd in B.COMBOS}
+    wts = {c: float(pop[c]["admitted"]) for c in strata if c in pop}
+    if adm and wts:
+        R["H1"]["weighted_rate"], R["H1"]["weighted_lb"] = strat_boot_weighted(strata, wts)
+        R["H1"]["passes"] = R["H1"]["weighted_lb"] > H1_NULL  # D4: reweighted criterion
+    else:
+        R["H1"]["passes"] = R["H1"]["p"] < 0.05
     # H4: committee vs human verdict, reweighted to the population of SV5 readings
     pairs = [(int(key["task1"][t]["committee_admitted"]), int(verdict[t])) for t in verdict]
     pop = key.get("population", {})
@@ -262,6 +314,18 @@ def analyze(key, ex, excluded):
         dis = sum(sum(inc[u]) < 0 for u in us)
         H2[name] = {"n": len(us), "agree": agree, "disagree": dis, "tie": len(us) - agree - dis,
                     "agree_ci": wilson(agree, len(us)), "p_sign": sign_test(agree, dis)}
+        # D4: ladders are the unit. Sign-flip permutation of per-ladder (agree - disagree), and
+        # a ladder-cluster bootstrap of the agreement rate over all pairs (ties = non-agreement).
+        lad = collections.defaultdict(lambda: [0, 0, 0])
+        for u in us:
+            lad[u[0]][0] += sum(inc[u]) > 0
+            lad[u[0]][1] += sum(inc[u]) < 0
+            lad[u[0]][2] += 1
+        H2[name]["n_ladders"] = len(lad)
+        H2[name]["p_perm"] = cluster_perm([a - d for a, d, _n in lad.values()]) if lad else 1.0
+        H2[name]["agree_cluster_ci"] = cluster_boot_rate([(a, n) for a, _d, n in lad.values()])
+        H2[name]["passes"] = (H2[name]["p_perm"] < 0.05
+                              and H2[name]["agree_cluster_ci"][1] > 0.5)
     # Holm correction over the three per-type tests (the pooled test is primary)
     types = sorted(("CONFLICT", "CHAIN", "SIGN"), key=lambda t: H2[t]["p_sign"])
     running = 0.0
@@ -273,7 +337,13 @@ def analyze(key, ex, excluded):
     eq_major = sum(sum(s == 0 for s in v) * 2 > len(v) for v in ctl.values())
     hi_n = sum(s > 0 for v in ctl.values() for s in v)
     lo_n = sum(s < 0 for v in ctl.values() for s in v)
+    clu = collections.defaultdict(lambda: [0, 0])
+    for u, v in ctl.items():
+        clu[u[0]][0] += sum(s == 0 for s in v) * 2 > len(v)
+        clu[u[0]][1] += 1
+    h3c = cluster_boot_rate([tuple(c) for c in clu.values()])
     R["H3"] = {"n": len(ctl), "equal_majority_ci": wilson(eq_major, len(ctl)),
+               "equal_majority_cluster_ci": h3c, "passes": h3c[1] > 0.5,
                "later_rung": hi_n, "earlier_rung": lo_n, "p_side": sign_test(hi_n, lo_n, True)}
     R["alpha_pref"] = krippendorff({u: v for u, v in prefs.items()}, metric="ordinal")
     # ---- timing --------------------------------------------------------------------------
@@ -331,6 +401,10 @@ def report(R, M):
     L += [f"| {t} | {v['n']} | {v['agree']} | {v['tie']} | {v['disagree']} | "
           f"{pct(v['agree_ci'])} | {v['p_sign']:.2g} | {v['p_holm']:.2g} |"
           for t, v in R["H2"].items()]
+    a = R["H2"]["all"]
+    L += ["", f"Ladder-clustered (D4): {a['n_ladders']} ladders, permutation p = {a['p_perm']:.2g}; "
+          f"agreement over all pairs {pct(a['agree_cluster_ci'])} (ties = non-agreement); "
+          f"H2 {'PASS' if a['passes'] else 'FAIL'}."]
     h3 = R["H3"]
     L += ["", f"**H3** CONTROL pairs judged equal by a majority: {pct(h3['equal_majority_ci'])} "
           f"of {h3['n']}; side preference among non-equal judgements: later rung "

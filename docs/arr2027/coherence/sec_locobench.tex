@@ -13,8 +13,8 @@ from deriving a false claim, through no link, to refuting it. Two are declared i
 permutes paragraphs and \cp{control} rewords one entailment. A three-vendor model committee reads
 the gold relations pair by pair, and a ladder is admitted only if its gold graphs are ordered as
 declared, by at least $0.05$ nats in $\Lambda$. The \sThreeLadders{} ladders have \sThreeItems{}
-distinct responses (ladders share rungs) of 12--14 claims, two to four of them false; factuality labels give the verdict world and
-stance the asserted world. Each ladder gives three rung pairs (App.~\ref{sec-full-locobench}).
+distinct responses (ladders share rungs) of \alClaimsMin--\alClaimsMax{} claims, \alFalseMin--\alFalseMax{} of them false; factuality labels give the verdict world and
+stance the asserted world. Each ladder gives three rung pairs (App.~\ref{app:loco-data}).
 
 \paragraph{Setup.} The ladders induce \sThreeNIncPairs{} \emph{Increase} and \sThreeNInvPairs{}
 \emph{Invariance} comparisons. A score must rise on an Increase pair and stay equal on an Invariance pair, up to a
@@ -48,20 +48,21 @@ scores are means over five runs (three for the 1--5 judge given verdicts).}
 \paragraph{Gold graphs check the implementation.} On gold graphs $\LCS$ satisfies all
 \sThreeNIncPairs{} Increase pairs, as every monotone score does, since the admission gate keeps only
 ordered gold graphs, and all \sThreeNInvPairs{} Invariance pairs, whose gold graphs are identical
-(Figure~\ref{fig:ladders}). The verdicts are needed for \cp{sign}: at the \emph{asserted} world, which
-takes claims as stated, gold graphs satisfy only \sThreeGoldLamASign{} \cp{sign} pairs, because a
-derived falsehood counts as a support there (App.~\ref{app:asserted-sign}). Half of \cp{sign} needs no
-relations at all: factual precision, the share of asserted claims that are true, rises on every
-step from no link to refuting the falsehood (\rvSignRefutePrec{} of \rvSignRefuteN), which denies it,
-and ties on every step from deriving it to no link, where it is asserted in both rungs. On that step
+(Figure~\ref{fig:ladders}). The verdicts are needed for \cp{sign}: at the \emph{asserted} world, the
+response's final stances, gold graphs satisfy only \sThreeGoldLamASign{} \cp{sign} pairs, because a
+derived falsehood counts as a support there (App.~\ref{app:asserted-sign}). Two of \cp{sign}'s three rung pairs mostly need no relations:
+factual precision, the share of asserted claims that are true, rises on the pairs that end in the
+refuting rung, which denies the falsehood (\rvSignRefutePrec{} and \rvSignSpanPrec{} of
+\rvSignRefuteN; it ties where the response already retracts the falsehood elsewhere), and ties on every step from deriving it to no link, where it is asserted in both
+rungs. On that step
 only the relations decide; $\LCS$ on GPT-6 graphs rises on \rvSignDeriveGptLcs{} of \rvSignDeriveN, but
 on the refutation step only on \rvSignRefuteGptLcs.
 
 \paragraph{Mined graphs: extraction sets the rate.} $\LCS$ rises on \sThreeGraphGptLamIncPct\% (GPT-6
 graph-level miner) to \sThreePairLlamaLamIncPct\% (pairwise Llama) of the increases, by more than
-$\tau=\sThreeTol$ on the $\LCS$ scale on \sThreeGraphGptLamIncTolPct\% to \sThreePairOssLamIncTolPct\%. On
-the pairs whose extracted graphs are ordered as declared (\sThreeGraphGptDomForward{} of
-\sThreeNIncPairs{} with GPT-6, \sThreePairOssDomForward{} with each pairwise miner) every monotone score
+$\tau=\sThreeTol$ on the $\LCS$ scale on \sThreeGraphGptLamIncTolPct\% to \sThreePairLlamaLamIncTolPct\%. On
+the pairs whose extracted graphs are ordered as declared (\sThreeGraphGptDomForward{} of \sThreeNIncPairs{} with GPT-6, \sThreePairOssDomForward{} and
+\sThreePairLlamaDomForward{} with the pairwise miners) every monotone score
 must rise, and $\LCS$ does on all but one numerical tie (Figure~\ref{fig:dominance}), an implementation
 check; the other pairs decide between scores. A graph-level miner from outside the generator's and
 the committee's vendors (Llama-3.3-70B, \subLadders{} ladders) reaches F1 \subLlamaPairF{} against
@@ -75,49 +76,47 @@ there: results depend on the miner.
 \toprule
 & $\LCS$ & $\Lambda^{\perp}$ & $\Llin$ & $\Ssum$ \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{By construction} (\S\ref{sec:decomp}; App.~\ref{app:results})}\\
+\multicolumn{5}{@{}l}{\emph{By construction} (\S\ref{sec:decomp}; App.~\ref{app:zstress})}\\
 Asymmetry & \checkmark & \checkmark & \checkmark & -- \\
 Halves = whole (A2) & \checkmark & -- & \checkmark & -- \\
 Repeats count less & \checkmark & -- & -- & -- \\
 Contested premise less & \checkmark & -- & -- & -- \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Increases satisfied} (\%; ties as half)}\\
+\multicolumn{5}{@{}l}{\emph{Increases satisfied} (\%; ties as half in parentheses)}\\
 Gold graphs & \sThreeGoldLamIncPct & \sThreeGoldIndepIncPct & \sThreeGoldLinIncPct & \sThreeGoldWsumIncPct \\
 Gold, 20\% flipped & \vnLcsIncTwenty{} (\vnLcsHalfIncTwenty) & \vnIndepIncTwenty{} (\vnIndepHalfIncTwenty) & \vnLinIncTwenty{} (\vnLinHalfIncTwenty) & \vnWsumIncTwenty{} (\vnWsumHalfIncTwenty) \\
 GPT-6 graphs & \dcAttrLcs{} (\dcAttrLcsHalf) & \dcAttrIndep{} (\dcAttrIndepHalf) & \dcAttrLin{} (\dcAttrLinHalf) & \dcAttrWsum{} (\dcAttrWsumHalf) \\
 GPT-6, verifier & \vfGptMinedLcsInc{} (\vfGptMinedLcshalfInc) & \vfGptMinedIndepInc{} (\vfGptMinedIndephalfInc) & \vfGptMinedLinInc{} (\vfGptMinedLinhalfInc) & \vfGptMinedWsumInc{} (\vfGptMinedWsumhalfInc) \\
-gpt-oss graphs & \sThreeGraphOssLamIncPct & \sThreeGraphOssIndepIncPct & \sThreeGraphOssLinIncPct & \sThreeGraphOssWsumIncPct \\
+gpt-oss graphs & \sThreeGraphOssLamIncPct{} (\alHalfOssLcs) & \sThreeGraphOssIndepIncPct{} (\alHalfOssIndep) & \sThreeGraphOssLinIncPct{} (\alHalfOssLin) & \sThreeGraphOssWsumIncPct{} (\alHalfOssWsum) \\
 \bottomrule
 \end{tabularx}
 \caption{\textbf{$\LCS$ beside its simpler variants} (Prop.~\ref{prop:decomp}): the
 independent evidence $\Lambda^{\perp}$ (no interaction), the clause evidence $\Llin$ (no KL term) and
 the signed weight sum $\Ssum$ (no asymmetry). All four satisfy A1 and A3. The upper rows hold or fail
-by definition and say what each score encodes, not how accurate it is (checked on all \zsEqvN{} gold
-graphs). Lower rows: the verdict world, with the labels, 20\% of them flipped, or a closed-book GPT-6
+by definition and say what each score encodes, not how accurate it is (checked on the \zsEqvN{} gold
+graphs, \zsDoubtN{} for the contested premise). Lower rows: the verdict world, with the labels, 20\% of them flipped, or a closed-book GPT-6
 verifier's verdicts; the GPT-6 row has one decimal to separate close values.}
 \label{tab:three}
 \end{table}
 
 \paragraph{Where the four scores differ.} With correct verdicts all four satisfy every gold increase
 (Table~\ref{tab:three}): rung pairs differ by one or two relations, and the interaction is small
-(median $|I_\R|=\dcIGoldAbsMedian$ nats against $\dcLamGoldAbsMedian$ for $|\Lambda|$). On mined
-graphs the simpler ones are nominally ahead. With ties as half, $\LCS$ minus $\Ssum$ is $\rvEqGptWsum$
+(median $|I_\R|=\dcIGoldAbsMedian$ nats against $\dcLamGoldAbsMedian$ for $|\Lambda|$). On the graph-level
+arms the simpler ones are nominally ahead, except $\Lambda^{\perp}$ on gpt-oss graphs; on the pairwise arms $\Ssum$ trails. With ties as half, $\LCS$ minus $\Ssum$ is $\rvEqGptWsum$
 points on GPT-6 graphs (90\% family-bootstrap interval [$\rvEqGptWsumLo$, $\rvEqGptWsumHi$]), inside a
-$\pm\rvEqMargin$-point equivalence margin like every variant there, and $\rvEqOssWsum$ on gpt-oss graphs
-([$\rvEqOssWsumLo$, $\rvEqOssWsumHi$]), outside it; the pairwise arms are too noisy to decide
-(App.~\ref{app:equiv}). With 20\% of verdicts flipped on gold graphs, the asymmetric variants trade
+$\pm\rvEqMargin$-point equivalence margin like every variant there, and $\rvEqOssWsum$ on gpt-oss graphs ([$\rvEqOssWsumLo$, $\rvEqOssWsumHi$]): not equivalent, with $\Ssum$ ahead; on the pairwise arms only gpt-oss's $\Llin$ and $\Lambda^{\perp}$ are decided, as equivalent (App.~\ref{app:equiv}). With 20\% of verdicts flipped on gold graphs, the asymmetric variants trade
 one ladder type against another: they keep more \cp{conflict} increases than $\Ssum$
 (\vnLcsHalfConflictTwenty{} against \vnWsumHalfConflictTwenty, ties as half) and fewer \cp{chain} ones
 (\vnLcsHalfChainTwenty{} against \vnWsumHalfChainTwenty), so the net depends on the mix of ladders.
 
 \paragraph{Text baselines and LLM judges.} Surface cues solve two of the three increasing types: length
 rises on \sThreeBCtlLengthChain{} \cp{chain} pairs and a marker count on \sThreeBCtlMarkersFullConflict{}
-\cp{conflict} and \sThreeBCtlMarkersFullChain{} \cp{chain} pairs; factual precision solves half of
-\cp{sign}. Judges rating one response at a time do not rank \cp{chain} rungs as declared (G-Eval with
+\cp{conflict} and \sThreeBCtlMarkersFullChain{} \cp{chain} pairs; factual precision solves most of two of
+\cp{sign}'s three rung pairs. Judges rating one response at a time do not rank \cp{chain} rungs as declared (G-Eval with
 GPT-6 rises on \sThreeBGevalGptChain{} pairs and falls on \sThreeBGevalGptChainFalls), even given the
 claims, verdicts and our definition. Asked which of two rungs is more coherent, with the claims,
 verdicts and definition, GPT-6 prefers the declared rung on \fjPairVIncRise\% of the increases and calls
 \fjPairVInvTie\% of the invariance pairs equal ($\LCS$: \sThreeGraphGptLamInvPct\% exactly,
 \sThreeGraphGptLamInvTolPct\% within $\tau$, which mostly measures how stably the miner returns the same
 graph). $\LCS$ scores each response on its own, with a guarantee, but rises on
-\nsLcsRise\% of planted non-sequiturs, as on valid inferences (App.~\ref{app:results}).
+\nsLcsRise\% of planted non-sequiturs, as on valid inferences (App.~\ref{app:nonseq}).

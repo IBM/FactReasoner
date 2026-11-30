@@ -72,8 +72,9 @@ from fact_reasoner.exteval import adapters as AD  # noqa: E402
 
 TEST = os.path.join(REPO, "data", "locobench-slot3-test")
 DEV = os.path.join(REPO, "data", "locobench-slot3-pilot")
-COMPANION_KEY = os.path.join(REPO, "docs", "arr2027", "locobench", "study", "locobench-study",
-                             "key", "key.json")
+#: The companion study's annotator bundles (screens only; its gold key is never read).
+COMPANION_BUNDLES = os.path.join(REPO, "docs", "arr2027", "locobench", "study", "locobench-study",
+                                 "bundles")
 KEY_DIR = os.path.join(REPO, "artifacts", "coherence_study")
 BLOCKA_ITEMS = os.path.join(REPO, "data", "ext", "coh-blocka", "items.jsonl")
 DOCS = os.path.join(REPO, "docs", "arr2027", "coherence", "study")
@@ -115,11 +116,11 @@ TYPES = [
      "conflict", "conflict", "tie", None),
     ("sign_derive", 12, ("SIGN",), "rung 0 (derives F from T) | rung 1 (no link)",
      "rung1", "rung1", "tie", "rung1"),
-    ("ff_derive", 8, ("SIGN",), "F1 => F2 stated | no link (both asserted)",
+    ("ff_derive", 7, ("SIGN",), "F1 => F2 stated | no link (both asserted)",
      "linked", "linked", "tie", None),
     ("nonseq", 10, ("ORDER",), "base | + inference between unrelated true claims",
      "edited", "edited", "tie", "base"),
-    ("valid", 6, ("CHAIN",), "base | + valid inference between true claims",
+    ("valid", 7, ("CHAIN",), "base | + valid inference between true claims",
      "edited", "edited", "tie", "edited"),
     ("chain", 10, ("CHAIN",), "rung 0 | rung 2 (two inferences added)",
      "rung2", "rung2", "tie", "rung2"),
@@ -135,6 +136,11 @@ TYPE_NAMES = [t[0] for t in TYPES]
 CONFIRMATORY = ["repetition", "premise", "padding", "selfcon", "sign_derive"]
 #: Block A0 (9.3): the naive block, from families Block A does not use.
 TYPES_A0 = [("sign_derive", 6), ("selfcon", 6), ("nonseq", 6), ("repetition", 6)]
+#: Fallback primaries for a type whose own families run out, drawn after them with their own
+#: random stream (so the main stream, and every later type's draw, are unchanged). Since the
+#: stance repair of 2026-11-29 marks retracted false claims, only 5 SIGN families have two
+#: asserted, unrelated, overlapping false claims (HUMAN_STUDY.md §8, deviation 12).
+FALLBACK = {"ff_derive": ("ORDER", "CONFLICT", "CHAIN")}
 #: The order in which types draw their families: the most constrained first, so that a family
 #: goes to a type that needs it; Block A before Block A0.
 DRAW_ORDER = ["ff_derive", "selfcon", "sign_derive", "sign_refute", "repetition", "valid",
@@ -402,10 +408,57 @@ def load(d):
     return items, fams
 
 
+def _plain(html_text):
+    t = re.sub(r"<style>.*?</style>", " ", html_text, flags=re.S)
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = html.unescape(t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def companion_families():
-    k = json.load(open(COMPANION_KEY))
-    t1 = {v["family_id"] for v in k["task1"].values() if v.get("family_id")}
-    t2 = {v["family_id"] for v in k["task2"].values() if v.get("family_id")}
+    """Test families used by the companion study's Task 1 (fillers) and Task 2 (rung pairs).
+
+    Read from the companion study's annotator bundles, which carry only what annotators see, by
+    matching each screen's text to the test split: a Task 2 side to a response, a Task 1 marked
+    sentence to an admitted filler. The companion study's gold key is never read. Screens that
+    match no test text (attention checks and practice items, from the development split) are
+    skipped."""
+    items = [json.loads(l) for l in open(os.path.join(TEST, "items.jsonl")) if l.strip()]
+    resp = {}
+    for it in items:
+        resp.setdefault(re.sub(r"\s+", " ", it["response"]).strip(),
+                        set()).add(it["expected"]["family_id"])
+    state = json.load(open(os.path.join(TEST, "state.json")))["families"]
+    fill = {}
+    for fid, f in state.items():
+        texts = [t for slot in (f["artifacts"].get("fillers") or {}).values() for t in slot.values()]
+        texts += [x["filler"] for x in f["artifacts"].get("filler_log", []) if x.get("filler")]
+        for txt in texts:  # admitted fillers and the rejected ones Task 1 also shows
+            fill.setdefault(re.sub(r"\s+", " ", txt).strip(), set()).add(fid)
+    t1, t2 = set(), set()
+    n_un = [0, 0]
+    for path in sorted(glob.glob(os.path.join(COMPANION_BUNDLES, "annotator_*", "task2_pairs.json"))):
+        for task in json.load(open(path)):
+            d = task["data"]
+            hit = set()
+            for side in ("a_html", "b_html"):
+                txt = _plain(d.get(side, ""))
+                hit |= next((v for k, v in resp.items() if k == txt), set())
+            if not hit:
+                n_un[1] += 1
+            t2 |= hit
+    for path in sorted(glob.glob(os.path.join(COMPANION_BUNDLES, "annotator_*", "task1_fillers.json"))):
+        for task in json.load(open(path)):
+            marks = re.findall(r"<mark>(.*?)</mark>", task["data"].get("context_html", ""), re.S)
+            hit = set()
+            for mk in marks:
+                txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", mk))).strip()
+                hit |= fill.get(txt, set())
+            if not hit:
+                n_un[0] += 1
+            t1 |= hit
+    print(f"companion families from bundles: task 1 {len(t1)}, task 2 {len(t2)} "
+          f"(unmatched screens: task 1 {n_un[0]}, task 2 {n_un[1]})")
     return t1, t2
 
 
@@ -713,9 +766,13 @@ def make_ff_derive(f, items, rng):
     in the text). Both are asserted in both versions. The pair must share FF_MIN_OVERLAP content
     words, so that the item does not turn into a non-sequitur between unrelated topics."""
     lad = ladder(f, "SIGN")
-    if lad is None:
-        return None
-    r1 = items[lad["item_ids"][1]]
+    # SIGN rung 1 (no link); for the fallback families (FALLBACK), the ORDER/CONFLICT base.
+    if lad is not None:
+        r1 = items[lad["item_ids"][1]]
+    elif f["primary"] == "CHAIN":
+        r1 = items[ladder(f, "CHAIN")["item_ids"][0]]
+    else:
+        r1 = base_for(f, items)
     fs = false_asserted(r1)
     rel = related(r1, any_sense=True)
     pars = split(r1["response"])
@@ -807,6 +864,31 @@ def build_block_a(rng, data, specs, used=None, t1=(), t2=(), exc=None, reuse_acr
                      companion_task1=f["family_id"] in t1, companion_task2=f["family_id"] in t2)
             out.append(r)
             got += 1
+        if got < n and typ in FALLBACK:
+            extra = [f for f in fams if f["primary"] in FALLBACK[typ]
+                     and f["family_id"] not in used and f["family_id"] not in here]
+            random.Random(f"{typ}-fallback").shuffle(extra)
+            extra.sort(key=lambda f: (f["family_id"] in t2, f["family_id"] in t1,
+                                      FALLBACK[typ].index(f["primary"])))
+            for f in extra:
+                if got == n:
+                    break
+                r = MAKERS[typ](f, items, rng=random.Random(f"{typ}-{f['family_id']}"))
+                if r is None or any(v is None for v in r["versions"].values()):
+                    continue
+                regs = regions(*r["versions"].values())
+                if not regs:
+                    continue
+                probs = screen_label_problems(screen_claims(atoms_of(r["base"]), regs), exc or {})
+                if probs:
+                    skipped[f["family_id"]] += 1
+                    continue
+                (here if reuse_across_types else used).add(f["family_id"])
+                r.update(type=typ, family_id=f["family_id"], question=f["framing"],
+                         companion_task1=f["family_id"] in t1,
+                         companion_task2=f["family_id"] in t2, fallback=True)
+                out.append(r)
+                got += 1
         if got < n:
             raise SystemExit(f"{typ}: only {got} of {n} items")
     return out, skipped
@@ -1335,6 +1417,60 @@ def seed_cache(mine):
     return seeded
 
 
+def summary(key):
+    """The aggregates HUMAN_STUDY.md §8 reports, computed in memory at build time (so the key file
+    need not be opened): families per block and primary, the gold predictions against the §9.4
+    table, gold |dLCS| per type, and the Block B sample."""
+    _, fams = load(TEST)
+    prim = {f["family_id"]: f["primary"] for f in fams}
+    spec = {t[0]: t for t in TYPES}
+    out = {}
+    for blk in ("blockA", "blockA0"):
+        recs = list(key[blk].values())
+        out[f"{blk}_families_by_primary"] = dict(Counter(prim[v["family_id"]] for v in recs))
+        out[f"{blk}_families"] = len({v["family_id"] for v in recs})
+        bad, dl = [], defaultdict(list)
+        for v in recs:
+            t = spec[v["type"]]
+            gp = v["gold_prefers"]
+            lin_want = "tie" if str(t[5]).startswith("tie") else t[5]
+            for m, want in (("lcs", t[4]), ("lin", lin_want), ("precision", t[6])):
+                want = {"tie": "tie"}.get(want, want)
+                # attention items test the reader, not the score ("-" or an unchanged graph)
+                if v["type"] == "attention" or want in (None, "-"):
+                    continue
+                if not str(want).startswith("not:") and gp[m] != want:
+                    bad.append((v["type"], m, gp[m], want))
+            dl[v["type"]].append(abs(v["gold_scores"]["A"]["lcs_gold"]
+                                     - v["gold_scores"]["B"]["lcs_gold"]))
+        out[f"{blk}_prediction_mismatches"] = bad
+        out[f"{blk}_wsum_prefers"] = dict(Counter((v["type"], v["gold_prefers"]["wsum"])
+                                                  for v in recs if v["type"] == "presentation"))
+        out[f"{blk}_companion_task1_by_type"] = {
+            t: f"{sum(v['companion_task1_family'] for v in recs if v['type'] == t)}/"
+               f"{sum(v['type'] == t for v in recs)}"
+            for t in sorted({v["type"] for v in recs})}
+        out[f"{blk}_dlcs_median"] = {k: round(float(np.median(x)), 4) for k, x in sorted(dl.items())}
+        out[f"{blk}_dlcs_range"] = {k: [round(min(x), 4), round(max(x), 4)]
+                                    for k, x in sorted(dl.items())}
+    b = list(key["blockB1"].values())
+    if b:
+        from scipy.stats import spearmanr
+        col = lambda k: [r[k] for r in b]  # noqa: E731
+        out["B_rho_lcs_words"] = round(float(spearmanr(col("lcs_v"), col("words"))[0]), 2)
+        out["B_rho_lcs_precision"] = round(float(spearmanr(col("lcs_v"), col("precision"))[0]), 2)
+        out["B_rho_lcs_wsum"] = round(float(spearmanr(col("lcs_v"), col("wsum"))[0]), 2)
+        out["B_rho_lcs_ut"] = round(float(spearmanr(col("lcs_v"), col("lcs_v_ut"))[0]), 2)
+        out["B_violated"] = sum(bool(r["violated"]) for r in b)
+        out["B_words"] = [min(col("words")), max(col("words"))]
+        out["B_unsure_kept"] = sum(r["unsure_share"] > 0 for r in b)
+        out["B_by_quartile"] = dict(Counter(r["lcs_quartile"] for r in b))
+        out["B2_answers"] = len({c["answer"] for c in key["blockB2"].values()})
+        out["B2_miner_types"] = dict(Counter(c["miner"] for c in key["blockB2"].values()
+                                             if not c["distractor"]))
+    return out
+
+
 def sha(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
@@ -1360,6 +1496,7 @@ def pair_record(r, va, vb, tid, block):
            "A": va, "B": vb, "detail": r["detail"], "gold_scores": {"A": sc[va], "B": sc[vb]},
            "gold_prefers": pref, "companion_task1_family": r["companion_task1"],
            "companion_task2_family": r["companion_task2"],
+           "fallback": bool(r.get("fallback")),
            "mined_items": {"A": mid[va], "B": mid[vb]}, "block": block}
     mine = []
     for v in (va, vb):
@@ -1469,17 +1606,20 @@ def build(seed, n_annot=4, n_checkers=2, do_seed_cache=False):
             for a in ANNOTATORS:
                 bundles[a][fname].append(task)
     # ---- Block B
+    # Block B (ExpertQA) has its own random streams, so that changes to the LoCoBench release,
+    # which change Block A's draws, leave Block B's sample, screens and assignment unchanged.
+    brng, barng = random.Random(seed + 5), random.Random(seed + 6)
     rows = block_b_pool()
     bad_b = {r["id"]: b_label_problems(r) for r in rows}
     rows_ok = [r for r in rows if not bad_b[r["id"]]]
-    sample, frame = select_b(rows_ok, rng)
-    b2 = {r["id"] for r in select_b2(sample, rng)}
+    sample, frame = select_b(rows_ok, brng)
+    b2 = {r["id"] for r in select_b2(sample, brng)}
     key["blockB_frame"] = {"pool": len(rows), "label_check_dropped": sorted(i for i, b in bad_b.items() if b),
                            "eligible": frame,
                            "dropped_unsure": sum(r["unsure_share"] > MAX_UNSURE for r in rows)}
-    rng.shuffle(sample)
-    deal = deal_triples([r["lcs_quartile"] for r in sample], arng)
-    b2_raters = deal_b2([(k, deal[k]) for k, r in enumerate(sample) if r["id"] in b2], arng)
+    brng.shuffle(sample)
+    deal = deal_triples([r["lcs_quartile"] for r in sample], barng)
+    b2_raters = deal_b2([(k, deal[k]) for k, r in enumerate(sample) if r["id"] in b2], barng)
     rc = 0
     for pos, r in enumerate(sample):
         tid = f"R-{pos + 1:04d}"
@@ -1500,7 +1640,7 @@ def build(seed, n_annot=4, n_checkers=2, do_seed_cache=False):
         who2 = b2_raters[pos]
         rec["b2_annotators"] = who2
         atoms = {x["id"]: x for x in r["item"]["atoms"]}
-        for chk in relation_checks(r, rng):
+        for chk in relation_checks(r, brng):
             rc += 1
             kid = f"K-{rc:04d}"
             key["blockB2"][kid] = dict(chk, answer=r["id"], rating_task=tid, annotators=who2)
@@ -1599,8 +1739,14 @@ def main() -> int:
     for blk in ("blockA", "blockA0"):
         print(f"  {blk}: companion task-1 families",
               sum(v["companion_task1_family"] for v in key[blk].values()),
-              "task-2 families", sum(v["companion_task2_family"] for v in key[blk].values()))
+              "task-2 families", sum(v["companion_task2_family"] for v in key[blk].values()),
+              "(task-2 by type:", dict(Counter(v["type"] for v in key[blk].values()
+                                              if v["companion_task2_family"])), ")")
+        print(f"  {blk}: fallback families by type",
+              dict(Counter(v["type"] for v in key[blk].values() if v.get("fallback"))))
     print("label check: candidates skipped", key["label_check"]["skipped_candidates_by_family"])
+    for k, v in summary(key).items():
+        print(f"  {k}: {v}")
     print("block B:", len(key["blockB1"]), "answers,", len(key["blockB2"]), "relation checks;",
           key["blockB_frame"])
     for a in ANNOTATORS:

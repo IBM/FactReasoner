@@ -52,9 +52,7 @@ have no per-sentence verdicts, so $\LCS$ is read at the \emph{all-true world} $\
 inference is a support and every contradiction a conflict: these tests exercise how the score
 combines mined relations, not the verdict world, and there $\LCS$ behaves much like a count of mined
 relations. Brackets give 95\% bootstrap intervals; the tests fixed before mining are in
-Table~\ref{tab:ext-plan}. Where verdicts exist the verdict world did not help: ContraDoc's test fixed in advance failed
-($p=\extCdVerdEdgePGpt$), and on ChatProtect $\LCS$ rises on \extCpVwAllIncGpt{} and falls on
-\extCpVwAllDecGpt{} of \extCpVwAllNGpt{} pairs ($p=\extCpVwAllPGpt$). It also credits a text that merely sets a
+Table~\ref{tab:ext-plan}. Where verdicts exist the verdict world did not help (App.~\ref{app:ext-further}): ContraDoc's test fixed before mining failed ($p=\extCdVerdEdgePGpt$); on ChatProtect $\LCS$ rises on \extCpVwAllIncGpt{} and falls on \extCpVwAllDecGpt{} of the \extCpVwAllNGpt{} pairs with a recorded false side ($p=\extCpVwAllPGpt$); and on ExpertQA's expert verdicts it tracks violated relations rather than their count (App.~\ref{app:expertqa}). It also credits a text that merely sets a
 falsehood against a truth as refuting it, since the miner labels these juxtapositions
 \sense{Refutation} (App.~\ref{app:ext-further}).
 
@@ -67,7 +65,7 @@ correlation is negative, $\extSeNonEmptyRhoCohGpt$
 \asapCI{\extSeNonEmptyRhoCohGptLo}{\extSeNonEmptyRhoCohGptHi}. Restatements drive it (exploratory):
 raters penalize them ($\extSeCountRestateRhoCohGpt$), while an equivalence earns twice an inference's
 credit ($v_r=\frac12$ against $\frac14$); with inferences only, $\LCS$ correlates positively
-($\extSeInfOnlyRhoCohGpt$), and the effect holds within summarizers (App.~\ref{app:external}).
+($\extSeInfOnlyRhoCohGpt$), and the effect holds pooled within summarizers (App.~\ref{app:ext-logical}).
 
 \paragraph{Detected contradictions lower the score.} Adding a contradicting sentence lowers $\LCS$
 far more often than it raises it: \extCdAssertDecGpt{} against \extCdAssertIncGpt{} of
@@ -77,7 +75,7 @@ and topic (App.~\ref{app:ext-contra}). The effect runs through the contradiction
 $\LCS$ falls on \extCdAssertEdgeDecGpt{} of those \extCdAssertEdgeNGpt{} ContraDoc pairs and on all
 \extCpFoundFallGpt{} ChatProtect ones, as Lemma~\ref{lem:edit} predicts, and a missed contradiction
 acts like any added sentence. On ChatProtect, beyond $\tau$, it raises $\LCS$ on \rvCpNotFoundTauInc{}
-pairs and lowers it on \rvCpNotFoundTauDec{} ($p=\rvCpNotFoundTauP$), as a consistent sentence does
+pairs and lowers it on \rvCpNotFoundTauDec{} ($p<\aeCpMissedLcsTauPGpt$), as a consistent sentence does
 (\rvCpCtlTauInc{} against \rvCpCtlTauDec). Recall therefore bounds the result: the miner finds
 \extCdRecallInsertGpt\% of ContraDoc's inserted contradictions (\extCdRecallGpt\% over all edits) and
 \extCpConfStrongGpt\% of ChatProtect's, and \extCdFpGpt\% of clean ContraDoc graphs contain one. Sensitivity to contradictions does not separate $\LCS$ from discourse
@@ -87,8 +85,7 @@ coherence: G-Eval falls on \extCdJudgeDec{} ContraDoc pairs and never rises.
 permutation than under re-mining (90\% intervals of the difference in mean change: LoCoBench
 \extLmEqLoGpt{} to \extLmEqHiGpt, ContraDoc by section \extSecEqLoGpt{} to \extSecEqHiGpt). G-Eval
 falls on \extLmJudgePermDec\% and \extSecJudgePermDec\% of permutations (\extLmJudgeNoiseDec\% and
-\extSecJudgeNoiseDec\% re-judged); the order tests fixed in advance failed for $\LCS$
-(App.~\ref{app:ext-order}).
+\extSecJudgeNoiseDec\% re-judged); the order tests fixed before mining failed on mined graphs (App.~\ref{app:ext-order}).
 
 \paragraph{Essay quality beyond length.} We score \asapEssays{} ASAP~2.0 essays
 \citep{crossley2025asap}, rated 1--6 by trained raters, from atomized claims and mined relations at
@@ -96,7 +93,7 @@ the all-true world; the analysis is exploratory. Length correlates with the scor
 \asapRhoWords. $\LCS$ keeps a partial correlation of \asapParLcsAsserted{}
 \asapCI{\asapParLcsAssertedLo}{\asapParLcsAssertedHi} once length is removed, the relation count
 \asapParRelations, the signed sum \asapParWsumAsserted{} and G-Eval \asapParJudgeGevalGptSixSol, with
-no difference resolved. Sampling 20 essays per level inflates these: reweighted to the prompt's own
+no difference resolved. Sampling \asapPerLevel{} essays per level inflates these: reweighted to the prompt's own
 score distribution, $\LCS$ keeps \rvAsapIpwLcs{} \asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} and the count
 \rvAsapIpwRel. $\LCS$ correlates with the relation count at \rvAsapRhoLcsRel{} and the essays have
 almost no conflicts, so the signal is the density of mined support, as argument-structure features

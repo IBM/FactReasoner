@@ -167,9 +167,10 @@
 #   * "asserted" -- x* = 1: every claim taken as the response asserts it.
 # An explicit {atom_id: 0/1} mapping may also be passed to score/score_all.
 #
-# The MRF's own priors follow ``confirmation_priors`` (default "auto"): factuality
-# posteriors strictly inside (0, 1) are used as priors, hard 0/1 labels and absent
-# evidence give the flat prior 1/2 (see CONFIRMATION_PRIORS below).
+# The MRF's own priors follow ``confirmation_priors`` (default "uniform", flat 1/2, as the
+# coherence paper recommends; "auto" uses factuality posteriors strictly inside (0, 1)
+# as priors). Uncertain verdicts are better handled as soft verdicts with flat priors
+# (fact_reasoner.lcs.variants.soft_clause_evidence); see CONFIRMATION_PRIORS below.
 #
 # With uniform node priors both sources give x* = 1. P_R is the coherence MRF with
 # SIGN-DEFINITE (penalty-only)
@@ -286,18 +287,21 @@ POLARITIES = ("verdict", "asserted")
 DEFAULT_POLARITY = "verdict"
 
 # Which priors readout (g)'s MRF uses (docs/arr2027/coherence, Sec. 2.2 and App. I):
-#   * "auto" (default): per atom, a resolved prior strictly inside (0, 1) is read as a
+#   * "uniform" (default since 2026-11-28): every atom at 1/2, whatever the pipeline
+#     returned. The paper's results use flat priors, and posteriors used as priors change
+#     the construct and risk counting the relations twice (App. B.7); pass posteriors as
+#     soft verdicts instead (fact_reasoner.lcs.variants).
+#   * "auto": per atom, a resolved prior strictly inside (0, 1) is read as a
 #     factuality POSTERIOR and used as the MRF prior; a hard label (exactly 0 or 1)
 #     carries no confidence and gets the flat prior 1/2. So a probabilistic pipeline
 #     (FactReasoner) feeds its posteriors in, a label-only one (FActScore) gets flat
 #     priors, and coherence-only scoring (resolved priors all 1/2) stays flat.
-#   * "uniform": every atom at 1/2, whatever the pipeline returned.
 #   * "posterior": every resolved prior, clipped into [PROB_EPS, 1 - PROB_EPS].
 # In every mode x* comes from the resolved priors (or an explicit polarity), and the
 # monotonicity theorem holds for any priors in (0, 1). Confident posteriors drive
 # Lambda -> 0 but leave the headline score (a weight of evidence) informative.
 CONFIRMATION_PRIORS = ("auto", "uniform", "posterior")
-DEFAULT_CONFIRMATION_PRIORS = "auto"
+DEFAULT_CONFIRMATION_PRIORS = "uniform"
 # Accepted for backward compatibility; maps to "posterior".
 _CONFIRMATION_PRIOR_ALIASES = {"verdict": "posterior"}
 

@@ -44,6 +44,12 @@ def main() -> int:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import locobench_alt_relabel as ALT
     files["PROMPT_ALT"] = ALT.PROMPT
+    # The label and stance repair (scripts/locobench_repair.py): response-only committee votes.
+    import locobench_repair as REP
+    files["REPAIR_ALT"] = REP.ALT_PROMPT
+    files["REPAIR_RULED"] = REP.RULED_PROMPT
+    files["REPAIR_ATTR"] = REP.ATTR_PROMPT
+    files["REPAIR_VERIF"] = REP.VERIF_PROMPT
     # Reference evaluation (the companion paper's arms and judges).
     files["EVAL_GRAPH_MINER"] = graph_miner.PROMPT_GRAPH_V2
     files["EVAL_PAIR_A"] = lcs_prompts.build_sense_coupling_prompt(
@@ -51,6 +57,11 @@ def main() -> int:
     files["EVAL_PAIR_B"] = lcs_prompts.build_strength_prompt()
     files["EVAL_JUDGE_GEVAL"] = judges.GEVAL_COHERENCE_PROMPT
     files["EVAL_JUDGE_DIRECT"] = judges.DIRECT_COHERENCE_PROMPT
+    # Judges that see the truth values, and the pairwise judge (scripts/run_fair_judges.py).
+    import run_fair_judges as FJ
+    files["EVAL_JUDGE_ABS_TRUTH"] = FJ.ABSOLUTE.replace("{construct}", FJ.CONSTRUCT)
+    files["EVAL_JUDGE_PAIR"] = FJ.PAIRWISE.replace("{construct}", FJ.CONSTRUCT)
+    files["EVAL_JUDGE_PAIR_TRUTH"] = FJ.PAIRWISE_V.replace("{construct}", FJ.CONSTRUCT)
     for stem, text in files.items():
         with open(os.path.join(args.out, stem + ".txt"), "w") as fh:
             fh.write(text.strip("\n") + "\n")

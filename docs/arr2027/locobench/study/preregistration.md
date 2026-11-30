@@ -28,21 +28,22 @@ remains open, and what this study tests, is:
 
 ## 2. Annotators
 
-The five authors annotate. This is a known threat, and is handled as follows:
+*Amended by D4 (before any annotation).* At least three annotators per item, all trained and not
+involved in building the benchmark (graduate students outside the project), naive to the ladder
+design. The authors run the pilot only and do not annotate study items.
 
-- **What annotators know.** They know the design but not item-level answers. Task screens carry
+- **What annotators know.** The brief and the practice items, nothing else. Task screens carry
   no gold, ladder, rung, slot or committee information (enforced by `check_no_leak` in
-  `scripts/locobench_study_build.py`). Annotators do not open the data, the key or the paper's
-  examples during the study, and work alone.
-- **Guards against answering from knowledge of the design.**
+  `scripts/locobench_study_build.py`). Annotators do not open the data, the key or the paper, and
+  work alone.
+- **Guards against answering from the screen layout.**
   - Task 1 mixes fillers the committee *rejected* with admitted ones, so "read it as intended" is
     not always the right answer.
   - Half of Task 2's pairs are CONTROL pairs, whose right answer is "about equal", so "always pick
     the edited side" fails.
   - Sides are randomized and balanced.
-- **Adjudication.** No annotator adjudicates their own disagreements. Analysis is scripted and
-  runs on the frozen key.
-- **Reporting.** The paper reports that the annotators are the authors.
+- **Adjudication.** None: every reading counts. Analysis is scripted and runs on the frozen key.
+- **Reporting.** The paper reports who the annotators are and how they were trained.
 
 ## 3. Materials and sampling
 
@@ -100,10 +101,10 @@ positive, disagree if negative, tie if zero.
 
 | | Hypothesis | Test | Pass |
 |---|---|---|---|
-| **H1** | Admitted fillers draw their intended link, stances and nothing else | one-sided exact binomial test, rate > 0.80, n = 80 | p < .05 |
-| **H2** (primary) | Readers agree with declared increases | one-sided sign test, agree vs disagree pairs (ties excluded), n = 90 | p < .05 |
+| **H1** | Admitted fillers draw their intended link, stances and nothing else | rate of the 80 admitted fillers, each combination reweighted to its share of the admitted population (D4); stratified bootstrap | one-sided 95% lower bound above 0.80 (the unweighted exact binomial test is also reported) |
+| **H2** (primary) | Readers agree with declared increases | ladder-clustered sign-flip permutation test of agree minus disagree pairs (n ≈ 30 ladders, 10,000 permutations; D4) | p < .05 **and** the lower 95% bound of the agreement rate over all 90 pairs, ties counted as non-agreement, above 0.5 |
 | H2 per type (secondary) | the same, per CONFLICT / CHAIN / SIGN, n = 30 each | Holm-corrected | reported per type |
-| **H3** | CONTROL pairs read as equal | share of pairs with an "about equal" majority; two-sided sign test for a side preference | descriptive; side test p > .05 expected |
+| **H3** | CONTROL pairs read as equal | share of pairs with an "about equal" majority (Wilson interval, clustered by ladder); two-sided sign test for a side preference | the share's lower 95% bound above 0.5 (D4); side test reported |
 | **H4** | The committee's verdict agrees with people's | 2x2 table on 120 fillers: agreement, Cohen's kappa; human pass rate among admitted and human fail rate among rejected, reweighted to the population of committee readings | descriptive, 95% intervals |
 
 Rates are reported with Wilson 95% intervals. **Reliability** is Krippendorff's alpha: nominal
@@ -178,3 +179,34 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
     rungs of every screen.
   - **What did not change.** The sample, the assignment, every other task field, the Label Studio
     configs and the gold key. A rebuild with seed 20261120 reproduces the key hash above.
+- **D4 (2026-11-29, before any annotation): annotators, brief, statistics, and the label and
+  stance repair.**
+  - **Why.** The LoCoBench review (2026-11-28) found that author annotators who know the design,
+    a brief that lists the typical differences, and tests that treat the 90 pairs as independent
+    would not support the H2 claim, and the label repair changed some screens' false-claim lists.
+  - **Annotators (§2).** Non-author annotators, at least three per item, naive to the design; the
+    authors run the pilot only.
+  - **Brief.** Task 2 now gives a neutral definition only; the list of typical differences and the
+    sentence "Do not reward an answer for being longer or for adding a connective" are removed.
+  - **Statistics (§6).** H2 is tested with a ladder-clustered permutation test and must also show an
+    agreement rate above 0.5 over all pairs, ties included; H3 has a pass criterion; H1 is
+    reweighted to the admitted population.
+  - **Materials.** The bundles are rebuilt with seed 20261120 from the repaired release
+    (18 labels in 14 families; `label_repairs.json` in the data directory). Only the "Take as
+    given: the following claims are false" lists change, on 36 of the 550 Task 2 screens (2 of the
+    14 families are in the sample); the sample, the assignment and Task 1 do not. A rebuild with seed 20261120 reproduces the key hash above; the key was
+    not opened.
+  - **Paper.** This version of the paper reports the study as a pre-registered protocol that has
+    not been run; every label in the release is model-made.
+- **D5 (2026-11-30, before any annotation): the coherence study's build read this study's key.**
+  - **What happened.** The coherence paper's study builder (`scripts/coherence_study_build.py`,
+    its v1 build of 2026-11-27 and v2 build of 2026-11-28) loaded `key/key.json` to list the
+    family identifiers of this study's Task 1 and Task 2 items, so that the coherence study could
+    avoid them. It used the family identifiers only; it printed none of them, and it read no
+    intended answer, committee verdict or assignment. No annotator saw the key.
+  - **Fix.** The builder now derives these families from this study's annotator bundles, by
+    matching each screen's text to the release, and never opens the key. Matching gives 120 Task 1
+    and 30 Task 2 families; the 20 Task 1 and 10 Task 2 screens that match no test text are the
+    attention checks.
+  - **What did not change.** This study's key, sample, assignment and screens.
+

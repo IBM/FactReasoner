@@ -8,7 +8,7 @@ argument's relations, for fixed claims and verdicts. $\LCS$, the logistic of the
 that the coherence MRF lends to the committed world, meets this for any priors and relation graph
 (Theorem~\ref{thm:mono}). It equals a closed-form clause evidence, which satisfies the same axioms,
 minus a KL term that bounds redundant support (Prop.~\ref{prop:decomp}). On our data the variants agree
-to within a few points and the clause evidence is never measurably worse, so we recommend it by
+to within a few points and the clause evidence is never measurably worse than $\LCS$, so we recommend it by
 default, reported beside factual precision, since asserting a falsehood is that score's to penalize;
 $\LCS$ adds a bounded reading that discounts repeated and contested support, for comparing versions
 of one argument, a choice human judgments must confirm (App.~\ref{app:which}). On natural text, read with every claim true, the scores fall under detected
@@ -37,8 +37,8 @@ coherence of a response, so agreement with human judgments of logical coherence 
 established, and no human study yet checks that people rank LoCoBench's rungs as declared. Most
 natural-text tests read the all-true world; where verdicts exist the verdict world did not help
 (\S\ref{sec:exp-external}), and it credits a text that sets a falsehood against a truth as if it
-refuted the falsehood. With the gpt-oss-120b miner the ChatProtect test is null (App.~\ref{app:external}).
-The ExpertQA analysis uses one expert's labels per answer, counts unsure and unlabelled claims as
+refuted the falsehood. With the gpt-oss-120b miner the ChatProtect test is null (App.~\ref{app:ext-contra}).
+The ExpertQA analysis (App.~\ref{app:expertqa}) uses one expert's labels per answer, counts unsure and unlabelled claims as
 false, and uses answers selected to contain an incorrect claim. Restating a claim earns credit, which
 raters penalize. The score is order-free, but its extraction is only nearly so. The essays come from
 one prompt and were mined with one model.
@@ -55,24 +55,22 @@ score as uninformative rather than as incoherent.
 \paragraph{Verdicts.} At the verdict world the score inherits the factuality pipeline's errors: a
 wrong verdict can flip the sign of the relations at that claim. On LoCoBench's gold graphs, flipping
 one verdict of a claim with a relation moves $\LCS$ by a median of \flipMedian{}, and the change grows
-with the claim's degree (App.~\ref{app:results} measures injected and verifier errors). Verdicts are
+with the claim's degree (App.~\ref{app:loco-verdicts} measures injected and verifier errors). Verdicts are
 binary, so a claim the evidence neither supports nor refutes is treated as false. On LoCoBench the
 verdicts are the generator's factuality labels. Its release labelled both members of each exhaustive
 alternative (a claim and its negation) true; we relabelled the false member by a three-vendor vote
-with manual checks before every analysis here (App.~\ref{sec-full-locobench}).
+with manual checks, and a later audit repaired \alRepLabels{} further labels, before every analysis
+here (App.~\ref{app:loco-data}).
 
 \paragraph{Modeling.} Relations join two claims, so a contradiction within a single claim cannot
 be represented; on ContraDoc this is where recall is lowest. No relation weight is calibrated, and
-the pairwise miner's weights saturate the score. Only \sense{Refutation} compiles to \con{}, so an
+the pairwise miner's near-certain weights pin $\LCS$ near $0$ (App.~\ref{app:loco-mined}). Only \sense{Refutation} compiles to \con{}, so an
 incompatibility conveyed without being asserted should produce no factor, though the miner flags
 such incompatibilities on natural text (App.~\ref{app:ext-further}). Couplings are material
 constraints, so relevance of premise to conclusion is not modeled: a non-sequitur between two true
-claims, stated explicitly, raises $\LCS$ about as often as a valid inference does
-(App.~\ref{app:results}). The interaction term ignores the verdicts, so a relation that refutes a
+claims, stated explicitly, raises $\LCS$ about as often as a valid inference does (App.~\ref{app:nonseq}). The interaction term ignores the verdicts, so a relation that refutes a
 falsehood by citing a claim discounts the other inferences drawn from that claim, as one that
-contests the claim would (App.~\ref{app:decomp}); we have no argument that this is desirable. Only
-$\LCS$ saturates redundant support; the clause evidence counts a repeated support in full, and no
-member can stop a miner from hallucinating new support.
+contests the claim would (App.~\ref{app:decomp}); we have no argument that this is desirable. Only $\LCS$ saturates redundant support, through the interaction; its variants count a repeated support in full (App.~\ref{app:zstress}), and none of the scores can stop a miner from hallucinating new support.
 
 \paragraph{Computation and reproducibility.} The score needs the partition function $Z_\R$, which
 is \#P-hard in general; it is exact here because the graphs are small, and approximate inference
@@ -90,7 +88,7 @@ and every item carries per-claim factuality labels, which released copies should
 This paper collects no new human data. The external evaluation uses public datasets under their licenses (App.~\ref{app:external}); the
 licenses cover the datasets as released, and the underlying texts (news, Wikipedia, model outputs)
 keep their own terms. The raw files of datasets whose licenses restrict or do not
-state redistribution are not redistributed. GDTB is released under CC BY-NC-SA and is used for
+state redistribution are not redistributed. GDTB is released under CC BY-NC-SA 4.0 and is used for
 research only; QT30 states no license, so we use it for research only and redistribute nothing from
 it. The ASAP~2.0 essays were written by school students in grades 6--10 and are released under CC BY
 4.0, which permits this use; we use their text and scores only, no demographic metadata. These essays, written by minors, were

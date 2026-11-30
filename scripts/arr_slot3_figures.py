@@ -188,12 +188,12 @@ def fig_ladders(d, out):
             ax.axvline(50, color=AXIS, lw=0.8, zorder=1)
             ax.text(51, -0.55, "coin flip", ha="left", va="center", fontsize=6.5, color=GRAY)
             # Presentation review F16: say what the hollow marker is.
-            ax.scatter([3], [n - 0.1], s=26, color=BLUE, edgecolor="white", linewidth=1.2, zorder=3, clip_on=False)
-            ax.text(7, n - 0.1, "rises", va="center", fontsize=6.5, color=INK2)
-            ax.scatter([27], [n - 0.1], s=22, color="white", edgecolor=BLUE, linewidth=1.1, zorder=3, clip_on=False)
-            ax.text(32, n - 0.1, r"rises by more than $\tau$", va="center", fontsize=6.5, color=INK2)
+            ax.scatter([3], [n + 0.25], s=26, color=BLUE, edgecolor="white", linewidth=1.2, zorder=3, clip_on=False)
+            ax.text(7, n + 0.25, "rises", va="center", fontsize=6.5, color=INK2)
+            ax.scatter([27], [n + 0.25], s=22, color="white", edgecolor=BLUE, linewidth=1.1, zorder=3, clip_on=False)
+            ax.text(32, n + 0.25, r"rises by more than $\tau$", va="center", fontsize=6.5, color=INK2)
     ax0 = axes[0]
-    ax0.set_ylim(n + 0.4, -0.7)  # a blank row at the bottom for the marker legend
+    ax0.set_ylim(n + 0.9, -0.7)  # a blank row at the bottom for the marker legend
     ax0.set_yticks(range(n))
     labels = []
     for key, label, kind in rows:
@@ -266,7 +266,7 @@ def fig_dominance(d, out):
 
 def fig_sign(d, out):
     """Each SIGN ladder's change from its unlinked rung, averaged, with 95% intervals."""
-    panels = [("lcs", "Our score: LCS at verdict polarity", BLUE),
+    panels = [("lcs", "Our score: LCS at the verdict world", BLUE),
               ("lcs_assert", "LCS at the asserted world", GRAY)]
     xs = [0, 1, 2]
     names = ["derives\nthe falsehood", "no link", "refutes\nthe falsehood"]

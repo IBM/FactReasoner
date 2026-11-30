@@ -21,8 +21,10 @@ statement the response mentions, whether it asserts it or denies it.
 The \emph{committed world} $\xs\in\{0,1\}^n$ assigns each claim the truth value under which the
 argument is evaluated. Under \emph{verdict polarity} (our default), $\xs_i$ is a factuality
 pipeline's verdict on claim $i$: $1$ if supported, $0$ if not. Under \emph{assertion polarity},
-$\xs_i$ is the response's own stance: $1$ if it asserts claim $i$, $0$ if it denies it. We call the
-two the \emph{verdict world} and the \emph{asserted world}, respectively.
+$\xs_i$ is the response's own final stance: $1$ if it asserts claim $i$, $0$ if it denies it or
+asserts and then retracts it; a claim it only entertains, as one side of a disjunction, keeps its
+verdict, since the response commits to neither value. We call the two the \emph{verdict world} and
+the \emph{asserted world}, respectively.
 \end{definition}
 
 Any decompose-then-verify pipeline can supply verdict polarity \citep{factscore,safe,veriscore}, or
@@ -236,13 +238,14 @@ repeated violation compounds. The KL term is nonnegative and $0$ only for $\PR=\
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \emph{Interaction.} Dropping $I_\R$ gives the \emph{independent evidence}
   $\Lambda^{\perp}=\sum_r\lambda_r$, which scores each relation as if it were the only one.
-\item \emph{Information.} Dropping the KL term gives the \emph{clause evidence}
+\item \emph{Information.} The KL term is each relation's own information plus the interaction
+  (App.~\ref{app:nesting}). Dropping it gives the \emph{clause evidence}
   $\Lambda^{\mathrm{cl}}$ (Eq.~\ref{eq:llin}): a satisfied relation earns its clause weight times the
   prior mass it rules out, a violated one costs it times the mass it leaves. For small $p_r$ it and
   $\Lambda$ share the first order $\sum_{\Rsup}p_rv_r-\sum_{\Rcon}p_r(1-v_r)$.
 \item \emph{Asymmetry.} A relation that forbids little earns little when kept and costs much when
-  broken. Under flat priors violating an \ent{} costs three times what satisfying it earns; an \eqv{}
-  or \exc{} is symmetric. Setting every $v_r=\frac12$, with $p_r$ for $w_r$, gives, up to a factor
+  broken. Under flat priors and $\Llin$, violating an \ent{} costs three times what satisfying it
+  earns and an \eqv{} or \exc{} is symmetric; $\Lambda$ widens the gap. Setting every $v_r=\frac12$, with $p_r$ for $w_r$, gives, up to a factor
   of 2, the \emph{signed weight sum} $\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$.
 \end{itemize}
 All four scores are strictly monotone in the coherence order (A1) and neutral (A3), and the three
@@ -250,11 +253,15 @@ simpler ones take time linear in $|\R|$. By (ii), $\Lambda^{\mathrm{cl}}$ depend
 $\PR$ and $\pi$, so it satisfies A2 as $\Lambda$ does: an \eqv{} of weight $p$ and the two \ent{}s
 $a\Rightarrow b$, $b\Rightarrow a$ define the same model and score alike. $\Lambda^{\perp}$ does not,
 and $\Ssum$ counts a satisfied constraint twice ($2p$ against $p$). What only $\Lambda$ has is the KL
-term, which bounds support: $\Lambda<-\log\pi(\xs)$, so a repeated or redundant support earns less
-each time and an inference from a contested premise earns less, whereas $\Lambda^{\mathrm{cl}}$ counts
-$k$ copies $k$ times (Table~\ref{tab:three}). \paragraph{Which to use.} The clause evidence by default: it keeps A1--A3 in closed form, splits the
-score exactly over relations, extends to uncertain verdicts and is never measurably worse on our
-data (\S\ref{sec:eval}). $\LCS$ when the claims are fixed, $Z_\R$ is tractable, and a bounded reading
+term of the whole graph, which bounds support ($\Lambda<-\log\pi(\xs)$); its interaction part makes a
+repeated or redundant support earn less each time and an inference from a contested premise earn
+less (Lemma~\ref{lem:contested}), whereas $\Lambda^{\mathrm{cl}}$ counts $m$ copies $m$ times
+(Table~\ref{tab:three}).
+
+\paragraph{Which to use.} The clause evidence by default: it keeps A1--A3 in closed form, splits the
+score exactly over relations, extends to uncertain verdicts and is never measurably worse than
+$\LCS$ on our data (\S\ref{sec:eval}; only on one arm is $\Lambda^{\perp}$ ahead of it, by a
+bootstrap interval). $\LCS$ when the claims are fixed, $Z_\R$ is tractable, and a bounded reading
 that discounts repeated and contested support is wanted. App.~\ref{app:which} details each case;
 human judgments must decide whether that discount earns $\LCS$ the default.
 

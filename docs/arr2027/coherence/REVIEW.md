@@ -1657,3 +1657,123 @@ The recommendation is reversed, pending the human study (H1 repetition, H2 premi
     near-certain weights; Σ± and Λ⊥ as baselines only.
   - What the human study would change.
 - **Layout.** The main text ends about 16 lines into p. 9.
+
+## 32. Changelog (2026-11-28): appendix revision (APPENDIX_PLAN.md)
+
+Three audits (theory, LoCoBench, natural text; about 170 findings) were followed by a revision in
+four parts (three agents and me) and a fresh consistency review. Decisions D-A to D-D were taken as
+recommended.
+
+**New order, following the main text:**
+- A Framework (with the Voyager text and the three named worlds)
+- **B LCS and Its Variants: Derivations** (new)
+- C Why This Score (with the alternatives merged in)
+- D Proofs
+- E Randomized Verification (extended)
+- F Miners, Judges and Baselines
+- G Senses
+- H LoCoBench (H.1–H.10)
+- I Natural Text (I.1–I.6, including ExpertQA under "the verdict world")
+
+`appendix_alternatives.tex` is removed. The full PDF is 66 pages.
+
+**App. B** (`appendix_variants.tex`, script `scripts/arr_variants.py` → `numbers_variants.tex`):
+- **B.1 Setup:** v_r for general priors, and the terms table.
+- **B.2 LCS/Λ:** bounds, and the map Λ→LCS (the former App. D, now a subsubsection).
+- **B.3–B.5:** the clause evidence, the independent evidence and the signed sum, each with a
+  proposition and its proof.
+- **B.6 Nesting:** Prop. `prop:nesting`, and the new Lemma `lem:contested` (contested premise).
+- **B.7 Priors and soft verdicts for every variant:** E_ρΛ = E_ρΛ^cl − KL.
+- **B.8 Worked examples:** the four scores and the per-relation terms for Voyager A/B and the
+  three-claim example.
+- **B.9 Which variant to use.**
+- **Verification:** every formula is checked by enumeration to about 10⁻¹⁵, with assertions.
+
+**Step names (D-A):** asymmetry; per-relation information (λ_r = Λ^cl_r − KL_r: a support capped at
+−log(1−v_r), a conflict costing more); interaction (saturation, contested premise, refutation
+discount). Weights near 1 "pin" the score.
+
+**Scorer (D-B):**
+- `LCSScorer(confirmation_priors=...)` now defaults to "uniform"; "auto" stays as an option, and
+  the tests are updated.
+- The new `fact_reasoner.lcs.variants` module has the clause evidence, its soft form, the
+  independent evidence and the signed sum, with tests (`tests/test_lcs_variants.py`).
+
+**H and I** (scripts `arr_appendix_loco.py` → `numbers_apploco.tex`, `arr_appendix_ext.py` →
+`numbers_appext.tex`; `arr_priors.py` gains soft Λ⊥ and Σ±):
+- **New content:**
+  - SIGN step table;
+  - equivalence table with all variants and arms, and pair- and family-level McNemar;
+  - noise with half credit, per type;
+  - single flips;
+  - baseline definitions;
+  - ChatProtect table (all / found / missed / control, exact and τ);
+  - matched order designs first;
+  - ASAP reweighting and variants;
+  - the verdict world with both ChatProtect populations defined;
+  - descriptive test names (H-codes moved to a footnote).
+- **Corrections:**
+  - 6 (not 17) unresolved gold increases;
+  - the pinned-weight example;
+  - "fail" → "satisfy" 67/180;
+  - "about a third";
+  - the verifier tie;
+  - the median claim counts;
+  - p-values are upper bounds (`arr_review7.fmt_p` fixed).
+
+**Main text:**
+- **Wording and numbers:** M1–M7, M10, M11, M13, N-F18, N-F24 and N-F58.
+- **New statements:** precision solves two of SIGN's three rung pairs; the pairwise equivalence; a
+  Table 1 gpt-oss row with half credit; `placeins` loaded.
+- **References:** specific appendix pointers.
+- **Layout:** the main text ends about 25 lines into p. 9.
+
+**Companion paper:** the same "two of three SIGN rung pairs" fix.
+
+## 33. Changelog (2026-11-28): fresh-review fixes and the remaining minor items
+
+**Fresh consistency review.** About 60 numbers were recomputed by enumeration and all match; no
+result changed. Fixes:
+- **F1–F4:** the weight-of-evidence ref points to `app:woe`; "six readouts"; "simpler ahead on the
+  graph-level arms, Σ± trails on the pairwise arms"; gpt-oss is "not equivalent, Σ± ahead".
+- **F5:** §2.6 says the KL term is per-relation information plus the interaction.
+- **F6:** the 3× ratio is exact under Λ^cl only.
+- **F7:** "1,192 gold graphs (1,049 for premise doubt)".
+- **F9:** the notation table gives the tie rule for each data set.
+- **F10:** entity graph 1/540.
+- **F11:** the stale 2% sentence is removed.
+- **F12:** "a planned human study".
+- **F13:** "saturation makes repeated support count less".
+- **F14:** App. I.2 says Λ/Λ^cl are the readings for differing claim sets.
+- **F15:** the τ reference points to §3.1.
+- **F16:** H.1 states that the gate holds on the final gold graphs.
+- **F21:** "Why This Score" now comes before the variants (App. B, then App. C).
+
+**Minor items.**
+- **Rungs:** written ℓ₀–ℓ₂ (ρ is reserved for soft verdicts; ASAP's word count is now L).
+  `arr_slot3_example.py` is updated and `example_sign.tex` regenerated.
+- **Duplicates removed:**
+  - the weight-of-evidence derivation (kept in A.6; C.2 has only the reader's prior);
+  - the Λ bounds (kept in Prop. `prop:props`(v); `prop:lcs-bounds` is now "The ceiling of LCS",
+    and Prop. `prop:lcs-lambda`(i) points back);
+  - the confident-priors paragraph in C.2 (C.7 holds it);
+  - the leave-one-out attribution in App. B (C.2 holds it);
+  - the first-order expansion in App. D (Prop. `prop:nesting`(e) holds it).
+- **Floats:** `tab:var-examples` sits in C.8, and `fig:lcs-lambda` at the start of C.2.1.
+
+**State.** The paper builds cleanly at 65 pages, with no undefined references, no duplicate labels,
+and one 2 pt overfull line in Table 1. The main text ends about 25 lines into p. 9.
+
+**Addendum (same day): the last minor findings.**
+- **Table 1** has no overfull line any more: the cause was a spanning header row, which is now
+  shortened.
+- **`ext_eval.py`** no longer prints a signed zero ("−0.00" → "0.00").
+- **Figure 8's former panel (a)** is a new single-column figure, `fig:terms` (`figures/fig_terms.pdf`
+  from `arr_decomp.py --figure-shape`). It sits in App. C.4 and draws λ_r, the clause-evidence terms
+  and ±p/2, so the per-relation information gap is visible. `fig:decomp` keeps the interaction and
+  asymmetry panels, captioned (a) and (b).
+- **The fig:decomp caption** says "violations lower Λ^cl, up to two on gold graphs" (it said "each
+  further violation").
+- **Full-width floats in App. H** remain one page after their text, which is the earliest LaTeX
+  allows.
+- **The paper builds cleanly**, with no overfull lines.

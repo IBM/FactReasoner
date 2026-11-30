@@ -52,7 +52,8 @@ def sign_p(a, b):
 
 
 def fmt_p(p):
-    return f"{p:.2g}" if p >= 1e-3 else f"10^{{{math.floor(math.log10(p))}}}"
+    """p itself when p >= 1e-3, otherwise an upper bound 10^k (read as "p < 10^k")."""
+    return f"{p:.2g}" if p >= 1e-3 else f"10^{{{math.floor(math.log10(p)) + 1}}}"
 
 
 # --------------------------------------------------------------------------- LoCoBench

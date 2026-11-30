@@ -8,6 +8,10 @@ every world has positive mass under every $\PR$. For a scope $e$ write $V\subset
 for a violated set with $\varnothing\ne V\ne\{0,1\}^{|e|}$; a relation with $V=\varnothing$ or
 $V=\{0,1\}^{|e|}$ contributes a constant factor and leaves $\PR$ unchanged.
 
+The proofs of the statements about the variants (Props.~\ref{prop:lcs-bounds}, \ref{prop:clause},
+\ref{prop:indep}, \ref{prop:ssum}, \ref{prop:nesting} and \ref{prop:soft}, and
+Lemma~\ref{lem:contested}) follow the statements in App.~\ref{app:variants}.
+
 \subsection{The Score (\S\ref{sec:score})}
 \label{app:proof-score}
 
@@ -41,7 +45,7 @@ $\LCS$. Nothing in the argument uses $|e|=2$, and $\xs$
 enters only through which relations are supports, that is, through $\psi_r(\xs)\in\{1,1-p_r\}$.
 $\square$
 
-\paragraph{Proposition~\ref{prop:decomp}.} For one relation, $\psi_r=1-p_r\ind{x_{e_r}\in V(\kappa_r)}$,
+\paragraph{Proposition~\ref{prop:decomp}.} (i) For one relation, $\psi_r=1-p_r\ind{x_{e_r}\in V(\kappa_r)}$,
 so $Z_{\{r\}}=\E_\pi[\psi_r]=1-p_rv_r$ and $\lambda_r=\log\psi_r(\xs_{e_r})-\log Z_{\{r\}}$, which is
 the case split stated. By \eqref{eq:lambda}, $\Lambda(\R)=\sum_r\log\psi_r(\xs_{e_r})-\log Z_\R$, and
 subtracting $\sum_r\lambda_r$ leaves $-\log Z_\R+\sum_r\log Z_{\{r\}}=-I_\R$.
@@ -57,9 +61,9 @@ subtracting $\sum_r\lambda_r$ leaves $-\log Z_\R+\sum_r\log Z_{\{r\}}=-I_\R$.
   $\log\frac{1-p q_k}{1-p v_{r_k}}$ with $p=p_{r_k}$, for a support and for a conflict alike. It is
   positive exactly when $q_k<v_{r_k}$, that is, when the relations before $r_k$ have made the
   assignments $r_k$ forbids less probable. The terms depend on the order, their sum does not.
-\item \emph{Two relations.} With $\psi_i=1-p_i\ind{\bar V_i}$, $\E_\pi[\psi_1\psi_2]=1-p_1v_1-p_2v_2+p_1p_2\,\pi(\bar V_1\cap\bar V_2)$
+\item \emph{Two relations.} Write $E_i$ for the event $x_{e_i}\in V(\kappa_i)$. With $\psi_i=1-p_i\ind{E_i}$, $\E_\pi[\psi_1\psi_2]=1-p_1v_1-p_2v_2+p_1p_2\,\pi(E_1\cap E_2)$
   and $\E_\pi[\psi_1]\E_\pi[\psi_2]=1-p_1v_1-p_2v_2+p_1p_2v_1v_2$, so, for $p_1p_2>0$, $I_\R>0$ exactly when
-  $\pi(\bar V_1\cap\bar V_2)>v_1v_2$, with $\bar V_i$ the event $x_{e_i}\in V(\kappa_i)$. $\xs$ does not appear, and nor does it for any $\R$:
+  $\pi(E_1\cap E_2)>v_1v_2$. $\xs$ does not appear, and nor does it for any $\R$:
   $Z_\R$ and the $Z_{\{r\}}$ are prior expectations.
 \item \emph{The KL identity, (ii).} $\log\frac{\PR(x)}{\pi(x)}=\sum_r\log\psi_r(x_{e_r})-\log Z_\R$
   for every world $x$, so its prior expectation is
@@ -72,27 +76,11 @@ subtracting $\sum_r\lambda_r$ leaves $-\log Z_\R+\sum_r\log Z_{\{r\}}=-I_\R$.
   For one relation, (ii) reads $\lambda_r=w_r(v_r-\ind{\cdot})-\mathrm{KL}(\pi\,\|\,P_{\{r\}})$, so
   $\Lambda^{\perp}=\Lambda^{\mathrm{cl}}-\sum_r\mathrm{KL}(\pi\,\|\,P_{\{r\}})$: the independent evidence
   subtracts the information of each relation alone, $\Lambda$ that of the whole graph.
-\item \emph{The expansion.} $w_r=p_r+O(p_r^2)$, $-\log(1-pv)=pv+O(p^2)$ and
-  $\log(1-p)-\log(1-pv)=-p(1-v)+O(p^2)$, so $\Lambda^{\mathrm{cl}}$, $\Lambda^{\perp}$ and $\Lambda$ share
-  the first-order term $\sum_{\Rsup}p_rv_r-\sum_{\Rcon}p_r(1-v_r)$; the KL term and $I_\R$ are of
-  second order, and every monomial of $I_\R$ involves at least two relations, since $I_\R=0$ when
-  all weights but one vanish. With $v_r=\frac12$ and $p_r$ for $w_r$, $\Lambda^{\mathrm{cl}}=\Ssum/2$.
-  The first-order term is linear in $p$ rather than in $\log\psi$, so it fails A2: two \ent{}s of
-  weight $p$ on one scope define the same model as one of weight $1-(1-p)^2$, but score $2p\,v$ against
-  $(2p-p^2)v$.
-\item \emph{Curvature.} $\frac{d^2}{dp^2}\bigl(-\log(1-pv)\bigr)=\frac{v^2}{(1-pv)^2}>0$, and the
-  cost of a conflict, $\log\frac{1-pv}{1-p}$, has second derivative
-  $\frac{1}{(1-p)^2}-\frac{v^2}{(1-pv)^2}>0$, so a support's gain and a conflict's cost both grow
-  faster than linearly in $p$ ($\lambda_r$ is convex for a support and concave for a conflict), the
-  cost without bound as $p\to1$. The cost-to-gain ratio rises from $(1-v)/v$ at $p\to0$.
-\item \emph{Bounded support.} $\Lambda=\log\PR(\xs)-\log\pi(\xs)<-\log\pi(\xs)$ for weights below
-  $1$, whereas $k$ copies of a support add $k\,w_rv_r$ to $\Lambda^{\mathrm{cl}}$ and
-  $-k\log(1-p_rv_r)$ to $\Lambda^{\perp}$, and $kp_r$ to $\Ssum$, without bound.
-\item \emph{Axioms.} Each $\lambda_r$ is increasing in $p_r$ for a support and decreasing for a
-  conflict, positive and negative respectively, and $\Lambda^{\perp}(\varnothing)=0$, so
-  $\Lambda^{\perp}$ satisfies A1 and A3. It is not a functional of $\PR$: two entailments
-  $a\Rightarrow b$, $b\Rightarrow a$ and one equivalence of the same weight induce the same $\PR$,
-  but at $\xs=\one$ with flat priors they give $-2\log(1-p/4)\neq-\log(1-p/2)$.
+\item \emph{The expansion.} The shared first-order term, and why it fails A2, are
+  Prop.~\ref{prop:nesting}(e).
+\item \emph{The variants.} The shape of $\lambda_r$, the bounds and the axiom status of each
+  variant, and the nesting of $\Lambda$, $\Lambda^{\perp}$, $\Llin$ and $\Ssum$ are derived in
+  App.~\ref{app:variants}, with their proofs.
 \end{itemize}
 
 \paragraph{A three-claim example by hand.} Take three claims, all verified true, at $\pi_i=\frac12$ (so $\xs=\one$
@@ -137,13 +125,12 @@ $\ge0$; symmetrically for the minimum.
 with the priors untouched, under which adding $\psi$ lowers $\Lambda$. For every cell $d\ne c$ of
 the scope $e=(s,t)$, some coupling has violated set exactly $\{d\}$: $\{(1,0)\}$ is
 $a_s\Rightarrow a_t$, $\{(0,1)\}$ is $a_t\Rightarrow a_s$, $\{(1,1)\}$ is \con{} and $\{(0,0)\}$ is
-\cnc{}. Let $\R_w$ contain one such relation for each $d\ne c$, all of weight $w$. Every world with
-$x_e\ne c$ is multiplied by $1-w$, so $\PR(x_e=c)\to1$ as $w\to1$, whatever the priors. Hence
-$\E_{P_{\R_w}}[\psi]\to\psi(c)>\psi(c^\ast)$, and for $w$ close enough to $1$ the change is
+\cnc{}. Let $\R_s$ contain one such relation for each $d\ne c$, all of weight $s$. Every world with
+$x_e\ne c$ is multiplied by $1-s$, so $\PR(x_e=c)\to1$ as $s\to1$, whatever the priors. Hence
+$\E_{P_{\R_s}}[\psi]\to\psi(c)>\psi(c^\ast)$, and for $s$ close enough to $1$ the change is
 negative. The monotone-down case is symmetric. The argument needs a singleton-violation relation for
 every cell of the scope, which the pairwise couplings provide; for scopes of higher arity the
-theorem holds under the same assumption. \emph{Weight changes.} For a parametric family
-$\psi_p$ added to a graph $\R_0$, the change in $\Lambda$ is exactly
+theorem holds under the same assumption. \emph{Weight changes.} For a table $\psi_p$ indexed by its weight $p$, added to a graph $\R_0$, the change in $\Lambda$ is exactly
 $-\log\E_{P_{\R_0}}[\psi_p/\psi_p(c^\ast)]$, so it is monotone in $p$ in every context if each likelihood ratio $\psi_p(c)/\psi_p(c^\ast)$ is
 non-increasing in $p$ for supports and non-decreasing for conflicts. This condition is sufficient;
 we do not claim it is necessary. The potentials of Eq.~\ref{eq:psi} satisfy it, since the ratios
@@ -186,8 +173,6 @@ $-\log(1-pq')<-\log(1-pq)$. $\square$
 \paragraph{Saturation in numbers.} Successive copies of one equivalence ($p=0.9$) on two fair
 claims gain $\satGainOne$, $\satGainTwo$, $\satGainThree$, $\satGainFour$, \dots{} nats; after five
 copies $\Lambda=\satLamFive$, and it converges to $\log2$ rather than to the bound $\satBound$: an
-equivalence cannot distinguish ``both hold'' from ``both fail''. Under the prior-expectation score
-of App.~\ref{app:earlier}, one to six copies drive the score from $\padBalOne$ to $\padBalSix$,
-while $\LCS$ goes from $\padLCSOne$ to $\padLCSSix$ and does not move, to three decimals, after the
-third copy.
+equivalence cannot distinguish ``both hold'' from ``both fail''. App.~\ref{app:earlier} compares the copies under $\LCS$
+and under the prior-expectation readout.
 

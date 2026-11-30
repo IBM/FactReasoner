@@ -949,6 +949,8 @@ def write_macros(ev, path):
     def f2(x):
         if x is None or (isinstance(x, float) and math.isnan(x)):
             return "--"
+        if abs(x) < 0.005:  # no signed zero ("-0.00") for a value that rounds to zero
+            return "\\ensuremath{0.00}"
         return f"\\ensuremath{{{x:+.2f}}}"
 
     def pval(p):

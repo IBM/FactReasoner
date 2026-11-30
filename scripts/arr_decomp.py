@@ -52,44 +52,53 @@ GOLD, MINED = "#2a78d6", "#eb6834"
 INK, MUTED, GRID = "#52514E", "#898781", "#E4E2DD"
 
 
-def figure(scat, path):
-    """(a) lambda_r against the weight, with the signed sum's linear terms; (b) Lambda against the
-    independent evidence (the interaction is the distance from the diagonal); (c) the independent
-    evidence against the signed sum (what the weights change). (b) and (c): every LoCoBench test
-    response at the verdict world, gold and GPT-6 graphs."""
+def _style():
     import matplotlib.pyplot as plt
-
     plt.rcParams.update({"font.family": "serif", "font.size": 7.5, "axes.edgecolor": MUTED,
                          "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
                          "axes.spines.top": False, "axes.spines.right": False,
                          "axes.linewidth": 0.6})
-    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.35), constrained_layout=True,
-                             gridspec_kw={"width_ratios": [1.0, 1.0, 1.0]})
-    # (a)
-    ax = axes[0]
+    return plt
+
+
+def figure_shape(path):
+    """One relation's term under each variant, against its weight (App. C): lambda_r (Lambda for
+    one relation, and the term of Lambda^perp), the clause-evidence term w_r v_r / -w_r (1 - v_r),
+    and the signed sum's +-p_r/2. All three share the tangent at p = 0, the first-order term."""
+    plt = _style()
+    fig, ax = plt.subplots(figsize=(3.3, 2.5), constrained_layout=True)
     p = np.linspace(0.0, 0.985, 400)
+    w = -np.log(1 - p)
     for v, col, name in ((0.25, RAMP[1], r"ENT, CON, CNC ($v_r=1/4$)"),
                          (0.5, RAMP[2], r"EQV, EXC ($v_r=1/2$)")):
         ax.plot(p, -np.log(1 - p * v), color=col, lw=1.6, zorder=3, label=name)
         ax.plot(p, np.log(1 - p) - np.log(1 - p * v), color=col, lw=1.6, ls=(0, (3, 2)), zorder=3)
-        # the linear evidence: the tangents at p = 0
-        ax.plot(p, p * v, color=col, lw=0.8, ls="-.", zorder=2)
-        ax.plot(p, -p * (1 - v), color=col, lw=0.8, ls="-.", zorder=2)
-    ax.plot([], [], color=INK, lw=0.8, ls="-.", label=r"tangents: $p_rv_r$, $-p_r(1-v_r)$ (first order)")
-    ax.plot(p, p / 2, color=MUTED, lw=1.0, ls=":", zorder=2, label=r"$\pm p_r/2$ ($\Sigma_{\pm}/2$: $v_r=\frac{1}{2}$ for all)")
+        ax.plot(p, w * v, color=col, lw=0.9, ls="-.", zorder=2)
+        ax.plot(p, -w * (1 - v), color=col, lw=0.9, ls="-.", zorder=2)
+    ax.plot([], [], color=INK, lw=0.9, ls="-.", label=r"clause evidence: $w_rv_r$, $-w_r(1-v_r)$")
+    ax.plot(p, p / 2, color=MUTED, lw=1.0, ls=":", zorder=2, label=r"$\pm p_r/2$ ($\Sigma_{\pm}/2$)")
     ax.plot(p, -p / 2, color=MUTED, lw=1.0, ls=":", zorder=2)
     ax.axhline(0, color=GRID, lw=0.8, zorder=1)
     ax.set_xlim(0, 1.0)
-    ax.set_ylim(-4.2, 1.3)
+    ax.set_ylim(-4.2, 1.6)
     ax.set_xlabel(r"weight $p_r$")
-    ax.set_ylabel(r"$\lambda_r$ (nats)")
-    ax.set_title(r"(a) one relation's evidence $\lambda_r$", fontsize=7.5, color=INK, loc="left")
-    ax.text(0.03, 0.35, "satisfied (solid)", fontsize=6, color=INK, va="bottom")
-    ax.text(0.03, -0.55, "violated (dashed)", fontsize=6, color=INK, va="top")
+    ax.set_ylabel(r"one relation's term (nats)")
+    ax.text(0.03, 0.35, r"satisfied: $\lambda_r$ (solid)", fontsize=6, color=INK, va="bottom")
+    ax.text(0.03, -0.55, r"violated: $\lambda_r$ (dashed)", fontsize=6, color=INK, va="top")
     ax.legend(fontsize=5.8, frameon=False, loc="lower left", handlelength=1.8)
-    # (b): the interaction term itself, against the independent evidence
+    fig.savefig(path)
+    print(f"wrote {path}")
+
+
+def figure(scat, path):
+    """(a) Lambda's interaction against the independent evidence; (b) the clause evidence against
+    the signed sum. Every LoCoBench test response at the verdict world, gold and GPT-6 graphs.
+    (One relation's term per variant is figure_shape, in App. C.)"""
+    plt = _style()
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.35), constrained_layout=True)
+    # (a): the interaction term itself, against the independent evidence
     lo = -9.5  # below every response's Lambda_perp (min -9.1), so nothing is clipped
-    ax = axes[1]
+    ax = axes[0]
     for tag, col, lab in (("Gold", GOLD, "gold graphs"), ("Gpt", MINED, "graph-level miner, GPT-6")):
         pts = np.array(scat[tag])
         ax.scatter(np.maximum(pts[:, 0], lo), pts[:, 0] - pts[:, 1], s=5, color=col, alpha=0.5,
@@ -101,13 +110,13 @@ def figure(scat, path):
     ax.set_ylim(-top, top)
     ax.set_xlabel(r"$\Lambda^{\perp}=\sum_r\lambda_r$ (nats)")
     ax.set_ylabel(r"$I_{\mathcal{R}}=\Lambda^{\perp}-\Lambda$ (nats)")
-    ax.set_title(r"(b) the interaction $I_{\mathcal{R}}$", fontsize=7.5, color=INK, loc="left")
-    ax.text(lo, 0.97 * top, "$I_{\\mathcal{R}}>0$: relations overlap (discount)", fontsize=6,
+    ax.set_title(r"(a) the interaction $I_{\mathcal{R}}$", fontsize=7.5, color=INK, loc="left")
+    ax.text(lo, 0.97 * top, "$I_{\\mathcal{R}}>0$: violation events overlap (discount)", fontsize=6,
             color=MUTED, va="top")
-    ax.text(lo, -0.97 * top, "$I_{\\mathcal{R}}<0$: relations reinforce", fontsize=6,
+    ax.text(lo, -0.97 * top, "$I_{\\mathcal{R}}<0$: violation events are disjoint", fontsize=6,
             color=MUTED, va="bottom")
-    # (c): what the first-order asymmetry changes
-    ax = axes[2]
+    # (b): what the asymmetry and the clause weights change
+    ax = axes[1]
     for tag, col, lab in (("Gold", GOLD, "gold graphs"), ("Gpt", MINED, "graph-level miner, GPT-6")):
         pts = np.array(scat[tag])
         ax.scatter(pts[:, 2], pts[:, 3], s=5, color=col, alpha=0.5, lw=0, zorder=3, label=lab)
@@ -115,7 +124,7 @@ def figure(scat, path):
     ax.axvline(0, color=GRID, lw=0.8, zorder=1)
     ax.set_xlabel(r"$\Sigma_{\pm}$ (sum of $\pm p_r$)")
     ax.set_ylabel(r"$\Lambda^{\mathrm{cl}}$ (nats)")
-    ax.set_title(r"(c) the asymmetry: $\Lambda^{\mathrm{cl}}$ against $\Sigma_{\pm}$", fontsize=7.5,
+    ax.set_title(r"(b) the asymmetry: $\Lambda^{\mathrm{cl}}$ against $\Sigma_{\pm}$", fontsize=7.5,
                  color=INK, loc="left")
     ax.legend(fontsize=5.8, frameon=False, loc="lower right", markerscale=2.2, handletextpad=0.3)
     fig.savefig(path)
@@ -144,6 +153,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--macros", default=None)
     ap.add_argument("--figure", default=None, help="Write the decomposition figure (PDF).")
+    ap.add_argument("--figure-shape", default=None, help="Write the per-relation term figure (PDF).")
     args = ap.parse_args()
     M = {}
     SCAT = {}
@@ -364,6 +374,8 @@ def main() -> int:
     print("counts", {k: v for k, v in M.items() if k.startswith("Count")})
     if args.figure:
         figure(SCAT, args.figure)
+    if args.figure_shape:
+        figure_shape(args.figure_shape)
     if args.macros:
         L = ["% Generated by scripts/arr_decomp.py -- do not edit by hand."]
         # signed values in math mode, so a minus is a minus in running text too

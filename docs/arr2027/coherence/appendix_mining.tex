@@ -1,35 +1,47 @@
 %% ============================================================================
-\section{Relation Mining and Gold Weights}
+\section{Miners, Judges and Baselines}
 \label{app:estimation}
 %% ============================================================================
 
-\paragraph{Pairwise miner.} Prompt~A receives the full response and one claim pair and returns a
-discourse sense and coupling, with reasoning \emph{before} the label so that the label's token
-log-probabilities measure a decision already made; the type confidence is the per-token geometric
-mean probability of the label span, or a self-consistency estimate
-\citep{simbauq} on backends without log-probabilities. Prompt~B asks whether, given the coupling,
-the source makes the target at least plausible; the answer must begin with \texttt{Yes} or
-\texttt{No}, and the strength is the renormalized $P(\texttt{Yes})$ \citep{kadavath}, or the
-affirmative fraction over samples. A verbalized \texttt{[p=0.NN]} variant is kept only as a
-comparison, since verbalized confidence is weakly calibrated \citep{xiong}. Two precision
-mechanisms are added to grounding. An \emph{admissibility filter} restricts answers to the
-(sense, coupling) combinations of Table~\ref{tab:couplings} that the corpus uses: the ten senses
-of App.~\ref{sec-full-locobench}, excluding \sense{Effect-Cause}, \sense{Condition} and
-\sense{Instantiation}, whose direction readers dispute or which fit almost any topical pair. An
-\emph{evidence-span requirement} obliges the model to quote, verbatim from the response, the words
-that draw the link, and the parser drops the relation if the quotation is not a substring of the
-response.
+This appendix defines every relation source, judge and baseline of \S\ref{sec:eval}. Both miners
+recover only relations the response asserts, and both write each relation's weight as
+$p_r=c_r\cdot g_r$ (Eq.~\ref{eq:decomp}), clipped to at most $1-10^{-6}$.
+
+\subsection{The Pairwise Miner}
+\label{app:miner-pair}
+
+The pairwise miner asks one question per candidate pair of claims, reads the confidence $c_r$ from
+the label-token probabilities and the strength $g_r$ from a \texttt{Yes}/\texttt{No} judgment
+(\S\ref{sec:mining}).
+
+\paragraph{Prompts.} Prompt~A receives the full response and one claim pair and returns a discourse
+sense and coupling, with reasoning \emph{before} the label, so that the label's token
+log-probabilities measure a decision already made. The type confidence $c_r$ is the per-token
+geometric mean probability of the label span, or a self-consistency estimate \citep{simbauq} on
+backends without log-probabilities. Prompt~B asks whether, given the coupling, the source makes the
+target at least plausible; the answer must begin with \texttt{Yes} or \texttt{No}, and the strength
+$g_r$ is the renormalized $P(\texttt{Yes})$ \citep{kadavath}, or the affirmative fraction over
+samples. A verbalized \texttt{[p=0.NN]} version is kept only as a comparison, since verbalized
+confidence is weakly calibrated \citep{xiong}. For a confident model both probabilities are close
+to $1$, so the clip at $1-10^{-6}$ binds for this miner (App.~\ref{app:loco-mined}).
+
+\paragraph{Precision mechanisms.} Two mechanisms are added to grounding. An \emph{admissibility
+filter} restricts answers to the (sense, coupling) combinations of Table~\ref{tab:couplings} that
+LoCoBench uses: the ten senses of App.~\ref{app:senses}, that is, all but \sense{Effect-Cause},
+\sense{Condition} and \sense{Instantiation}, whose direction readers dispute or which fit almost any
+topical pair. An \emph{evidence-span requirement} obliges the model to quote, verbatim from the
+response, the words that draw the link, and the parser drops the relation if the quotation is not
+a substring of the response.
 
 \paragraph{Candidate pairs.} Querying all $n(n-1)$ ordered pairs is quadratic in calls and, without
 grounding, yields over-connected graphs. Four policies are available: \textsc{all\_pairs};
-\textsc{windowed}, forward pairs with $0<j-i\le w$ ($w=4$); \textsc{gated}, the window plus
-long-range forward pairs above an embedding or entity similarity threshold; and
-\textsc{bidirectional}, both directions within $|j-i|\le w$. The last exists because a forward-only
-policy cannot emit a relation that is both directed and backward in claim order. Every policy is
-refined against the response: a pair is \emph{discourse-adjacent} if the two claims share content
-above a Jaccard threshold, if their sentences are close, or if the target's sentence opens with a
-connective. Out-of-window adjacent pairs are promoted into the candidate set, and in-window
-non-adjacent pairs are demoted out of it.
+\textsc{windowed}, forward pairs with $0<j-i\le w$; \textsc{gated}, the window plus long-range forward
+pairs above an embedding or entity similarity threshold; and \textsc{bidirectional}, both directions
+within $|j-i|\le w$. The last exists because a forward-only policy cannot emit a relation that is
+both directed and backward in claim order. Every policy is refined against the response: a pair is
+\emph{discourse-adjacent} if the two claims share content above a Jaccard threshold, if their
+sentences are close, or if the target's sentence opens with a connective. Out-of-window adjacent
+pairs are promoted into the candidate set, and in-window non-adjacent pairs are demoted out of it.
 
 \paragraph{Prompt revisions and failure accounting.} A first-generation Prompt~A over-asserted,
 answering ``related'' on most candidate pairs. The revision rebalances the few-shot exemplars
@@ -38,54 +50,73 @@ the discriminating question (does the text draw the link, or are the claims mere
 other?) first, and names transitivity, closing a chain the text laid out pairwise, as a
 non-relation. Mining issues one Prompt~A call per candidate pair and one Prompt~B call per
 resulting edge. A failed call returns no parse, and a parser that read ``no parse'' as ``no
-relation'' would turn an infrastructure failure into a sparser, and therefore more coherent-looking,
-graph; call errors are therefore counted separately from genuine \emph{none} answers.
+relation'' would turn an infrastructure failure into a sparser, and therefore more
+coherent-looking, graph; call errors are therefore counted separately from genuine \emph{none}
+answers. Both prompts teach the compile map of Table~\ref{tab:couplings}: \sense{Refutation} is the
+only sense that compiles to \con{}, and \sense{Contrast} and \sense{Concession} compile to
+\emph{none}.
 
-Both prompts teach the compile map of Table~\ref{tab:couplings}: \sense{Refutation} is the only
-sense that compiles to \con{}, and \sense{Contrast} and \sense{Concession} compile to \emph{none}.
-In the experiments the pairwise miner uses the response-grounded Prompt~A with the evidence-span
-requirement and the admissibility filter, type confidences from the label tokens'
-log-probabilities and strengths from the \texttt{Yes}/\texttt{No} surrogate, over the window
-policy with $w=4$.
+\paragraph{Configuration.} In every experiment the pairwise miner uses the response-grounded
+Prompt~A with the evidence-span requirement and the admissibility filter, type confidences from the
+label tokens' log-probabilities and strengths from the \texttt{Yes}/\texttt{No} judgment, over the
+\textsc{windowed} policy with $w=4$. Prompt~A follows verbatim.
+\promptfile{prompts/PROMPT_PAIR_SENSE_V2.txt}
 
-\paragraph{Graph-level miner.} The prompt hands the model the response and the claims numbered from
-$1$, and asks for a JSON list of every pair the response relates, each with a sense from the ten of
-the corpus, its coupling and a strength band (strong, moderate, weak). Its rules: emit a relation
-only if the response itself draws it; orient every entailment from the supporting claim to the
-supported one; separate \sense{Refutation} from \sense{Contrast} by whether the response asserts
-incompatibility; and relate a pair only once. Each response is sampled five times (gpt-oss-120b at
-temperature $0.7$, GPT-6 at the provider default), and relations are aggregated by strict-majority
-vote as in \S\ref{sec:mining}. The committee that admitted the corpus never saw this prompt: it
-confirmed relations pair by pair with a classification prompt (App.~\ref{sec-full-locobench}). The
+\subsection{The Graph-Level Miner}
+\label{app:miner-graph}
+
+The prompt hands the model the response and the claims numbered from $1$, and asks for a JSON list
+of every pair the response relates, each with a sense from the ten of App.~\ref{app:senses}, its
+coupling and a strength band (strong, moderate, weak). Its rules: emit a relation only if the
+response itself draws it; orient every entailment from the supporting claim to the supported one;
+separate \sense{Refutation} from \sense{Contrast} by whether the response asserts incompatibility;
+and relate a pair only once.
+
+\paragraph{Votes and weights.} Each response is sampled $k=5$ times (gpt-oss-120b and Llama-3.3-70B at
+temperature $0.7$, GPT-6 at the provider default). The vote is on the unordered pair: a sample
+that relabels or reverses a relation still votes that the two claims are related, and a pair is kept
+if a strict majority of the samples relate it. Among the agreeing samples the most frequent (sense,
+direction) wins and carries its most frequent band. The confidence $c_r$ is the vote share, $\frac35$,
+$\frac45$ or $1$, and the strength $g_r$ is the band's midpoint, $0.925$ (strong, $[0.85,1]$), $0.72$
+(moderate, $[0.60,0.84]$) or $0.47$ (weak, $[0.35,0.59]$), the same midpoints as the gold arm's
+(App.~\ref{app:setup-details}). A relation's weight is therefore one of nine values, at most $0.925$,
+so the clip at $1-10^{-6}$ never binds for this miner.
+
+\paragraph{Independence from admission.} The committee that admitted LoCoBench never saw this
+prompt: it confirmed relations pair by pair with a classification prompt \citep{anonlocobench}. The
 prompt follows verbatim.
 \promptfile{prompts/PROMPT_GRAPH_V2.txt}
 
-\paragraph{Gold arm.} Each gold relation's weight is the midpoint of its labeled strength band
-(strong $[0.85,1]$, moderate $[0.60,0.84]$, weak $[0.35,0.59]$). The corpus's factuality labels give
-the committed world ($\xs_i=1$ for claims labeled factual, $0$ otherwise), and each response's
-stance on each claim gives the world of assertion polarity. The score's MRF uses flat priors. No miner is a member of the committee that admitted
-the corpus's items.
+\subsection{Gold Weights and Worlds}
+\label{app:gold-weights}
 
-\paragraph{Pairwise miner.} The pairwise miner asks one question per candidate pair within a window
-of four claims, and reads $c_r$ from the label-token probabilities and $g_r$ from a
-\texttt{Yes}/\texttt{No} judgment (\S\ref{sec:mining}). Its prompt follows verbatim.
-\promptfile{prompts/PROMPT_PAIR_SENSE_V2.txt}
+Each gold relation's weight is the midpoint of its labeled strength band, as above. The corpus's
+factuality labels give the verdict world ($\xs_i=1$ for claims labeled true, $0$ otherwise), and each
+response's stance on each claim gives the asserted world ($\xs_i=1$ for a claim it asserts, $0$ for
+one it denies or retracts, and the verdict for one it only entertains). Every MRF uses flat priors. No miner is a member of the committee that admitted the
+corpus's items, but they share vendors (App.~\ref{app:loco-data}).
 
-\paragraph{Judges.} Both judges see the response only, not its claims or verdicts. G-Eval uses the
-SummEval coherence rubric as published; the direct judge asks for a 1--5 rating of logical
-coherence. Each response is rated five times, with response caching disabled. The
-GPT-6 judges sample an integer rating; the gpt-oss-120b judges report the rating's expectation under
-the rating token's probabilities, which is why they almost never tie. The prompts follow verbatim.
+\subsection{LLM Judges}
+\label{app:judges}
+
+\paragraph{Single-response judges.} Both judges of \S\ref{sec:experiments} see the response only,
+not its claims or verdicts. G-Eval \citep{geval} uses the SummEval coherence rubric as published;
+the direct judge asks for a 1--5 rating of logical coherence. Each response is rated five times, as
+independent samples with response caching disabled. The GPT-6 judges sample an integer rating; the
+gpt-oss-120b judges report the rating's expectation under the rating token's probabilities, which is
+why they almost never tie. The prompts follow verbatim.
 \promptfile{prompts/JUDGE_GEVAL.txt}
 \promptfile{prompts/JUDGE_DIRECT.txt}
 
-\paragraph{Fairer judges.} Three further GPT-6 judges answer review concerns about the comparison:
-an absolute 1--5 rating given the claims marked TRUE or FALSE and our definition of logical
-coherence (three runs averaged); and a pairwise judge, asked which of two rungs is more coherent,
-in both orders, with and without the claims, verdicts and definition. A pair counts as a rise when
-the net preference over the two orders favors the declared rung, and as a tie when it is zero. Response caching was
-disabled. The prompts follow verbatim; the essay grader of App.~\ref{app:asap}
-uses the last one.
+\paragraph{Judges given more information.} Three further GPT-6 judges test whether judges improve
+with more information: an absolute 1--5 rating given the claims marked TRUE or FALSE and our
+definition of logical coherence (three runs averaged); and a pairwise judge, asked which of two
+rungs is more coherent, in both orders, with and without the claims, verdicts and definition. A pair
+counts as a rise when the net preference over the two orders favors the declared rung, and as a tie
+when it is zero. Response caching was disabled. The two judges that see the verdicts were re-run on
+the corrected labels after the relabelling of App.~\ref{app:loco-data}; the response-only pairwise
+judge sees no verdict and was not. The three prompts follow verbatim, then the rubric prompt of the
+essay grader of App.~\ref{app:asap}.
 \promptfile{prompts/JUDGE_VERDICT_ABS.txt}
 \promptfile{prompts/JUDGE_PAIRWISE_VERDICTS.txt}
 \promptfile{prompts/JUDGE_PAIRWISE.txt}
@@ -93,15 +124,54 @@ uses the last one.
 The 0--100 essay grader of App.~\ref{app:asap} uses the same rubric with this final instruction:
 \promptfile{prompts/GRADER_ASAP_RUBRIC100.txt}
 
-\paragraph{Other baselines.} DiscoScore uses \texttt{bert-base-uncased}. NLI contradiction and
-ROSCOE self-consistency use gpt-oss-120b as the NLI model and read only the claims, not the
-response; the claims are identical across a ladder's rungs, so both tie on every pair by
-construction and are omitted from Figure~\ref{fig:ladders}. The signed weight sum and the signed
-count (each relation $+p_r$ or $+1$ if it is a support, $-p_r$ or $-1$ if it is a conflict) read
-the same graphs and committed worlds as $\LCS$.
+\subsection{Baselines}
+\label{app:baselines-def}
+
+Every baseline gives one number per response, and an Increase or Invariance pair is decided on it
+with the tie rule of App.~\ref{app:setup-details}.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \textbf{Length}: the number of word tokens, divided by $1{,}024$.
+\item \textbf{Claim count}: the number of claims, divided by $64$. LoCoBench's rungs share their
+  claims, so it ties on every pair.
+\item \textbf{Edit distance}: similarity to a reference response. It needs a reference, which
+  LoCoBench does not provide, so it abstains there and is not reported.
+\item \textbf{DiscoScore} \citep{discoscore}, with \texttt{bert-base-uncased}: the two
+  single-document metrics, RC (repeated noun mentions over distinct nouns) and LC (the share of
+  nouns that occur in more than one sentence).
+\item \textbf{Entity graph}: DiscoScore's EntityGraph, the entity grid \citep{barzilay} projected onto
+  a sentence graph with an edge of weight $1/(j-i)$ wherever sentences $i<j$ share a noun lemma,
+  averaged over sentences.
+\item \textbf{NLI contradiction}: one minus the share of claim pairs that an NLI model
+  (gpt-oss-120b) labels contradictory.
+\item \textbf{ROSCOE self-consistency} \citep{roscoe}: one minus the largest contradiction
+  probability over claim pairs $(a_j,a_i)$, $j<i$, from the same NLI model. This and the previous
+  baseline read only the claims, not the response, so both tie on every LoCoBench pair by
+  construction and are omitted from Figure~\ref{fig:ladders}.
+\item \textbf{Marker counts}: inference markers minus incompatibility markers, counted as whole
+  words, case-insensitively, in the response text. The \emph{short} lexicon has the inference
+  markers \emph{because, therefore, thus, hence, as a result, in consequence, consequently, which
+  shows, shows that, follows that, so that, since} and the incompatibility markers \emph{rules out,
+  cannot both, cannot be squared, contradicts, inconsistent with, incompatible, cannot have, is
+  false, refutes, but}. The \emph{full} lexicon adds the inference markers \emph{led to, leads to,
+  lead to, confirms, confirm, given rise, gave rise, gives rise, brought about, brings about, which
+  is why, that is why, accounts for, explains, demonstrates, establishes, indicates, implies,
+  entails, means that, caused, causes, produced, results in, resulted in, so, follows from, is why,
+  in turn, on that basis, it is that, which is what} and the incompatibility markers \emph{cannot
+  be, cannot, rule out, ruled out, at odds, contradict, contradicted, not both, cannot both hold,
+  squared with, excludes, precludes, denies, untenable}. Both were written after reading
+  LoCoBench's fillers, so they are an upper bound for a lexical cue.
+\item \textbf{Factual precision}, stance-aware: the share of the claims the response asserts (rather
+  than denies) that are true. It is the score a decompose-then-verify pipeline reports, and it
+  reads the verdicts but no relation.
+\item \textbf{Signed sum and signed count}: over the same graph and verdict world as $\LCS$, each
+  relation adds $+p_r$ (sum) or $+1$ (count) if the world satisfies it and $-p_r$ or $-1$ if it
+  violates it. The signed sum is $\Ssum$ (\S\ref{sec:decomp}).
+\end{itemize}
+
+\FloatBarrier
 
 %% ============================================================================
-\section{Discourse Senses, by Example}
+\section{Discourse Senses by Example}
 \label{app:senses}
 %% ============================================================================
 
@@ -112,7 +182,7 @@ model, must recognize. The \sense{Refutation}, \sense{Alternative} and \sense{Di
 describe one two-part weld failure three ways, which differ only in exhaustiveness, that is, in
 which same-value worlds the response leaves available; the \sense{Contrast} row shows the same
 material without an asserted incompatibility. Table~\ref{tab:sensemap} gives the closest PDTB~3.0
-and RST label for each sense. The corpus of \S\ref{sec:experiments} uses every sense except
+and RST label for each sense. LoCoBench (\S\ref{sec:experiments}) uses every sense except
 \sense{Effect-Cause}, \sense{Condition} and \sense{Instantiation}: the first and last run in a
 direction that readers dispute, and \sense{Condition} fits almost any pair of claims on one
 topic.
@@ -215,3 +285,4 @@ many-to-one in places, so senses are annotated directly rather than converted.}
 \label{tab:sensemap}
 \end{table}
 
+\FloatBarrier

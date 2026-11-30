@@ -37,8 +37,8 @@ def edited(texts):
     return [[s for s in sentences(t) if s not in shared] for t in texts]
 
 
-RUNG = ["$\\rho_0$: derives the falsehood", "$\\rho_1$: no link",
-        "$\\rho_2$: refutes the falsehood"]
+RUNG = ["$\\ell_0$: derives the falsehood", "$\\ell_1$: no link",
+        "$\\ell_2$: refutes the falsehood"]
 
 
 def _tex(t):
@@ -82,7 +82,7 @@ def write_tex(path, lad, sents, rows, framing, claims, words):
         L.append(RUNG[k] + " & " + _tex(" ".join(ss)) + " \\\\")
     L += ["\\bottomrule", "\\end{tabular}", "", "\\vspace{4pt}",
           "\\begin{tabular}{@{}lcccl@{}}", "\\toprule",
-          "Score & $\\rho_0$ & $\\rho_1$ & $\\rho_2$ & order \\\\", "\\midrule"]
+          "Score & $\\ell_0$ & $\\ell_1$ & $\\ell_2$ & order \\\\", "\\midrule"]
     for k, v in rows.items():
         cells = " & ".join("---" if x is None else f"{x:.3f}" for x in v)
         name = {"LCS, gold": "$\\LCS$, gold graph (ours)",

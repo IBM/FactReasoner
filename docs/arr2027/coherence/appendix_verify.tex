@@ -2,6 +2,12 @@
 \section{Randomized Verification}
 \label{app:verify}
 %% ============================================================================
+% Numbers: scripts/arr_coherence_eval.py (numbers.tex: thm*, falls*, kary*, xs*, uniq*, nec*) and
+% scripts/arr_variants.py (numbers_variants.tex, prefix va). Both assert what they report.
+
+Every statement of \S\ref{sec:framework} and App.~\ref{app:variants} is checked by exact enumeration
+over all $2^n$ worlds of random networks, with assertions in the scripts that produce the numbers
+below.
 
 \begin{table}[h]
 \centering\small
@@ -12,70 +18,81 @@ Score (random improving edits) & lowered \\
 \midrule
 committed world, row-stochastic tables & \fallsPctAssertedWithpriors\% \\
 Shogenji measure, Eq.~\ref{eq:mrf} & \fallsPctShogenjiSigndef\% \\
+mean posterior marginal, Eq.~\ref{eq:mrf} & \fallsPctMmSigndef\% \\
 prior-expectation score (App.~\ref{app:earlier}) & \fallsPctBalanced\% \\
-$\LCS$ (ours; equivalently $\Lambda$) & \fallsPctLambda\% \\
+\midrule
+$\LCS$ (equivalently $\Lambda$) & \fallsPctLambda\% \\
+clause evidence $\Llin$ & \vaFallsPctClause\% \\
+independent evidence $\Lambda^{\perp}$ & \vaFallsPctIndep\% \\
+signed sum $\Ssum$ & \vaFallsPctSsum\% \\
+first-order term $F$ (App.~\ref{app:nesting}) & \vaFallsPctFirst\% \\
 \bottomrule
 \end{tabular}
 \caption{Share of \thmSteps{} coherence-improving edits ($\xs=\one$) that strictly lower each
-score (exact enumeration).}
+score (exact enumeration). Every score is evaluated on the same edits.}
 \label{tab:falls}
 \end{table}
 
-The verification (Table~\ref{tab:falls}) draws \thmSeq{} networks with $2$--$8$ claims, priors uniform on
-$[0.05,0.95]$ and up to $2n$ relations with random couplings and weights in $[0.02,0.98]$. It
-then applies one to six random elementary improvements to each, \thmSteps{} in total. $\Lambda$
-failed to rise strictly on \thmFalls{} of them. For relations beyond pairs, \karySteps{} additions
-of random ternary supports and conflicts (random violated sets) to random ternary networks, all
-relative to $\xs=\one$, moved $\Lambda$ in the wrong direction \karyFalls{} times. With a uniformly random committed world per
+\paragraph{Monotonicity.} The verification (Table~\ref{tab:falls}) draws \thmSeq{} networks with
+$2$--$8$ claims, priors uniform on $[0.05,0.95]$ and up to $2n$ relations with random couplings and
+weights in $[0.02,0.98]$. It then applies one to six random elementary improvements to each,
+\thmSteps{} in total. $\Lambda$ failed to rise strictly on \thmFalls{} of them, and so did $\Llin$,
+$\Lambda^{\perp}$, $\Ssum$ and $F$ (\vaFallsClause, \vaFallsIndep, \vaFallsSsum{} and \vaFallsFirst{}
+edits). For relations beyond pairs, \karySteps{} additions of random ternary supports
+and conflicts (random violated sets) to random ternary networks, all relative to $\xs=\one$, moved
+$\Lambda$ in the wrong direction \karyFalls{} times. With a uniformly random committed world per
 network and improvements defined relative to it, $\Lambda$ failed to rise on \xsFalls{} of
-\xsSteps{} edits. For $n=3$, flat priors and weight $0.8$, every one of the \uniqPairs{} pairs $(\xs,x)$
-with $x\ne\xs$ admits a single support relative to $\xs$ whose addition to the empty graph lowers
-the posterior gain of $x$ (Prop.~\ref{prop:unique}; \uniqBroken{} of \uniqPairs). For the only-if direction of
-Theorem~\ref{thm:necessity} with the priors held fixed, \necTrials{} random cases (a random table
-whose committed cell is not its extremum, a random context, and strong singleton relations
-concentrating the scope on the table's extremal cell) moved $\Lambda$ in the predicted wrong
-direction in \necOk{} of \necTrials. The
-released scorer agrees with an independent
-enumeration to $10^{-9}$.
+\xsSteps{} edits, and $\Llin$, $\Lambda^{\perp}$, $\Ssum$ and $F$ on \vaXFallsClause, \vaXFallsIndep,
+\vaXFallsSsum{} and \vaXFallsFirst. For $n=3$, flat priors and weight $0.8$, every one of the
+\uniqPairs{} pairs $(\xs,x)$ with $x\ne\xs$ admits a single support relative to $\xs$ whose addition
+to the empty graph lowers the posterior gain of $x$ (Prop.~\ref{prop:unique}; \uniqBroken{} of
+\uniqPairs). For the only-if direction of Theorem~\ref{thm:necessity} with the priors held fixed,
+\necTrials{} random cases (a random table whose committed cell is not its extremum, a random context,
+and strong singleton relations concentrating the scope on the table's extremal cell) moved $\Lambda$
+in the predicted wrong direction in \necOk{} of \necTrials. The released scorer agrees with an
+independent enumeration to $10^{-9}$.
 
-%% ============================================================================
-\section{Posterior Marginals as Priors}
-\label{app:twostage}
-%% ============================================================================
+\paragraph{Identities.} On \vaIdGraphs{} random networks ($2$--$7$ claims, every coupling, random
+priors, a random committed world, up to $2n$ relations), every identity below holds with a largest
+error below $\vaIdErr$, against an asserted tolerance of $\vaTol$:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item the closed form of $\Lambda$ (Eq.~\ref{eq:lambda}) and of every $\lambda_r$ and $\KL_r$;
+\item Prop.~\ref{prop:decomp}(i), $\Lambda=\sum_r\lambda_r-I_\R$, and (ii), $\Lambda=\Llin-\KL(\pi\,\|\,\PR)$;
+\item Prop.~\ref{prop:nesting}(b)--(d), and $I_\R$ unchanged when $\xs$ is replaced by its complement;
+\item $\Llin$ as a functional of $\PR$ and $\pi$, and its Markov-logic form (App.~\ref{app:var-cl}).
+\end{itemize}
+The $v_r$ of Table~\ref{tab:vr} match enumeration for every coupling to $\vaVtableErr$. For
+Prop.~\ref{prop:nesting}(e), scaling every weight of a random graph with $m$ relations by
+$t\in\{10^{-2},10^{-3}\}$ keeps $|S-F|/(tm)^2$ below $\vaFirstC$ for $S=\Lambda$, $\Llin$ and
+$\Lambda^{\perp}$, so the three differ from $F$ at second order.
 
-A probabilistic factuality pipeline returns posterior marginals $v_i$, which fix $\xs$ by
-thresholding and serve as the MRF's priors, $\pi_i=v_i$ (\S\ref{sec:setup}). The released scorer
-does this by default: a value strictly inside $(0,1)$ is used as a prior, and a value of exactly $0$
-or $1$ is read as a hard label and gets the flat prior $\frac12$, so label-only and probabilistic
-pipelines need no configuration. Theorem~\ref{thm:mono} holds for any priors in $(0,1)$, so the
-guarantee is the same as with flat priors; what changes is how much each edit counts. The upper bound of Prop.~\ref{prop:props}(v) becomes
-$-\log\pi(\xs)=-\sum_i\log\pi_i^{\xs_i}(1-\pi_i)^{1-\xs_i}$, so an argument whose committed values
-the priors hold only weakly has more to gain from support. A support gains $-\log(1-p_rq_r)$, most
-when its violation is probable under the model, so that it rules out plausible worlds other than
-$\xs$. A conflict costs $\log\frac{1-p_r}{1-p_rq_r}$, most when the rest of the model already
-deems the violated configuration improbable.
+\paragraph{Splits and tables (A2).} Splitting one relation of a random graph into two whose tables
+multiply to its table (an \eqv{} into two \ent{}s, an \exc{} into a \con{} and a \cnc{}, or any
+relation into two of its coupling with $(1-p_1)(1-p_2)=1-p$), on \vaAtwoTrials{} graphs, leaves $\PR$,
+$\Lambda$ and $\Llin$ unchanged to $\vaAtwoErr$. It changes $\Lambda^{\perp}$ on \vaAtwoChangedIndep{}
+and $\Ssum$ on \vaAtwoChangedSsum{} of them, and $F$ on \vaAtwoChangedFirst: $F$ survives splits into
+disjoint cells and fails when weights compose. $\Llin$, computed from $\PR$, is additive over a random
+cut of the relations into two parts. Adding a random positive table to a random graph changes the
+$\Llin$ functional by $\log\psi(\xs_e)-\E_\pi\log\psi$ to $\vaTabErr$ on \vaTabTrials{} cases, while
+$\Lambda$ moves against that direction in \vaTabLamDisagree{} of them (Prop.~\ref{prop:clause}(v)).
 
-Confident posteriors affect the two quantities of \S\ref{sec:score} differently. As the $v_i$
-approach $0$ and $1$ at $\xs$, every violation probability $q_r$ approaches $0$ for supports and
-$1$ for conflicts, both closed forms approach $0$, and $\Lambda$ vanishes for every graph:
-$\pi(\xs)\to1$, so the relations have no probability left to add to $\xs$. $\LCS$ does not
-tend to $\frac12$. It is the logistic of the weight of evidence
-$\log P(E\mid\xs)/P(E\mid\text{not }\xs)$ of the check model (\S\ref{sec:mrf}), and both
-probabilities stay bounded away from zero. The first, $\prod_r\psi_r(\xs)$, does not depend
-on the priors. The second is the probability of passing all checks for a world other than $\xs$,
-and as the priors sharpen it is dominated by the worlds that differ from $\xs$ in a single claim,
-weighted by how fast each claim's prior approaches certainty; the limit therefore depends on the
-relative rates, and the least confident claims dominate it.
-On Figure~\ref{fig:voyager}, priors of $0.9/0.1$, $0.99/0.01$ and $0.999/0.001$ at $\xs$ give
-$\Lambda$ of $\degAOne$, $\degATwo$, $\degAThree$ for A and $\degBOne$, $\degBTwo$, $\degBThree$
-for B, but $\LCS$ of $\degALCSOne$, $\degALCSTwo$, $\degALCSThree$ for A and $\degBLCSOne$,
-$\degBLCSTwo$, $\degBLCSThree$ for B, against $\vyALCS$ and $\vyBLCS$ under flat priors: the scale
-moves with the priors, but A stays far above B.
-Theorem~\ref{thm:mono} holds throughout. Confident posteriors therefore leave $\LCS$ informative,
-one of the reasons it, rather than $\Lambda$, is the reported score (\S\ref{sec:score}). Two caveats apply. Under the
-scorer's default rule a posterior of exactly $1$ gets the flat prior while $0.999$ is used as is,
-so the score jumps between the two (for B, $\LCS$ moves from $\degBLCSThree$ to $\vyBLCS$); a
-pipeline that reports exact $0/1$ posteriors is best treated as label-only throughout. And the posteriors
-should be computed without the response's claim--claim relations, as they are when the factuality
-model relates claims only to retrieved evidence; otherwise those relations are counted twice.
+\paragraph{Bounds, shape and copies.} On \vaBoundTrials{} random graphs the floors and ceilings of
+Props.~\ref{prop:lcs-bounds}, \ref{prop:clause}, \ref{prop:indep} and \ref{prop:ssum} hold. On
+\vaCeilTrials{} graphs with \ent{}, \eqv{} and \con{} only, flat priors, $2$--$6$ claims and a
+committed world other than $\mathbf0$, $\PR(\xs)\le\PR(\mathbf0)$, $\PR(\xs)<\frac12$ and
+$\LCS<1-2^{-n}$ in every case (the largest for $n=5$ is $\vaCeilMaxFive$, against
+$\vaCeilBoundFive$). On a grid of $v$ and $p$, the gain and cost of $\lambda_r$ are convex and their
+ratio rises strictly from $\frac{1-v}{v}$ (Prop.~\ref{prop:indep}(ii)). On \vaCopyTrials{} random pairs
+of relations, $I_\R>0$ exactly when $\pi(E_1\cap E_2)>v_1v_2$, and on \vaCopyTrials{} pairs of copies
+$I_\R>0$, for supports and conflicts alike.
 
+\paragraph{Contested premise.} On \vaConTrials{} random graphs with a claim $b$ in no relation, the
+gain of $a\Rightarrow b$ matches Lemma~\ref{lem:contested}(i) to $\vaConErr$, before and after adding
+a random \ent{} from $a$ or \con{} on $a$; that relation lowered $\PR(a{=}1)$ and the gain in every case,
+including the \vaConRefutations{} cases in which it refutes a false claim. A random \ent{} into $a$ or
+\cnc{} on $a$ raised both in every case.
+
+\paragraph{Soft verdicts.} On \vaSoftTrials{} random graphs, priors and posteriors $\rho$, the closed
+forms of Prop.~\ref{prop:soft} match the expectation over all $2^n$ committed worlds weighted by $\rho$,
+and $\E_\rho\Lambda=\E_\rho\Llin-\KL(\pi\,\|\,\PR)$ and $\E_\rho\Lambda^{\perp}=\E_\rho\Llin-\sum_r\KL_r$
+hold, all to $\vaSoftErr$.

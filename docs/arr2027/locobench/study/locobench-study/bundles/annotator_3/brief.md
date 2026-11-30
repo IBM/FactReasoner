@@ -147,15 +147,9 @@ Each screen shows a question, a box listing which claims in the answers are **fa
 as given, even if you believe otherwise), and two complete answers, **A** and **B**. The two
 answers are identical except for the **highlighted** sentences.
 
-Decide which answer is **more logically coherent given those facts**: which one's claims fit
-together better, and whose stated connections hold up. Typical differences:
-
-- one answer sets two **true** claims against each other ("X cannot be squared with Y") where
-  the other just states them;
-- one answer draws a sound inference between true claims that the other leaves out;
-- one answer **derives** a false claim from a true one, the other leaves them unconnected or uses
-  the true claim to **refute** the false one;
-- the two answers say the same thing in different words.
+Decide which answer is **more logically coherent given those facts**: whose stated connections
+between claims (inferences, explanations, oppositions) hold up, given which claims are true and
+which are false.
 
 Choose **About equal** when the highlighted difference does not make either answer more or less
 coherent. That is a real answer, not a fallback.
@@ -165,8 +159,7 @@ carefully the first time; on later screens you only need to read the highlighted
 whatever they refer to.
 
 **Not the target:** length, fluency, style, vocabulary, how interesting the answer is, or whether
-you agree with its conclusion. Do not reward an answer for being longer or for adding a
-connective.
+you agree with its conclusion.
 
 ## Timing
 

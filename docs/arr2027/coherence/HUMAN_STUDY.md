@@ -213,7 +213,18 @@ per-annotator results.
 replace Block A's 24 `chain`/`sign` items. That frees about 10 minutes, which goes to 3 more
 ExpertQA answers per annotator.
 
-## 8. Materials as built (v2, 2026-11-28)
+## 8. Materials as built (v3, 2026-11-30; v2 of 2026-11-28 superseded)
+
+**v3 rebuild (2026-11-30).** The LoCoBench test split was repaired on 2026-11-29 (18 labels in
+14 families, 17 attribution Refutations re-sensed to Contrast, the stances `entertained` and
+`retracted`; `data/locobench-slot3-test/README.md`, Corrections). The v2 materials were built
+from the release before that repair, so they were rebuilt with the same seed (`--seed 20261129`):
+canonical key SHA-256 `7dc8d9be…` (in `study/key.sha256`). The v2 materials are kept: the key and
+edit-review sheets in `artifacts/coherence_study/superseded_v2/`, the Block A items in
+`data/ext/coh-blocka/superseded/items.v2.jsonl`, their miner records and judge outputs in
+`results/ext/coh-blocka/superseded_v2/`, and the bundles in git (the commit before this
+rebuild). Nothing had been annotated. Deviations 12–15 below record what changed; everything
+else in this section describes v3.
 
 The v2 materials (§9) are built by `scripts/coherence_study_build.py --seed 20261129` (4
 annotators; `--annotators 5` for five). They replace the v1 build of 2026-11-27 (seed 20261128),
@@ -240,7 +251,7 @@ stream.
 | Block | Items | Per annotator (4 / 5 annotators) | Raters per item |
 |---|---|---|---|
 | A0 | 24: `sign_derive` 6, `selfcon` 6, `nonseq` 6, `repetition` 6 | 24 / 24 | all |
-| A | 128: `repetition` 20, `premise` 16, `padding` 12, `selfcon` 12, `sign_derive` 12, `ff_derive` 8, `nonseq` 10, `valid` 6, `chain` 10, `sign_refute` 6, `presentation` 4, `control` 6, `attention` 6 | 96 / 76–77 | 3 |
+| A | 128: `repetition` 20, `premise` 16, `padding` 12, `selfcon` 12, `sign_derive` 12, `ff_derive` 7, `nonseq` 10, `valid` 7, `chain` 10, `sign_refute` 6, `presentation` 4, `control` 6, `attention` 6 | 96 / 76–77 | 3 |
 | B1 | 48 answers | 36 / 28–29 | 3 |
 | B2 | 72 checks (48 mined, 24 distractors) on 24 answers | 36 / 27–30 | 2 |
 | Practice | A0: 4, A: 4 (2 `attention` and 2 `control` each, dev split); B1: 1; B2: 1 | | all |
@@ -250,21 +261,25 @@ stream.
   item. With 5, over the 10 triples (12 or 13 each). Sides are balanced within each type (A0 and A
   separately); each annotator gets their own screen order.
 - **Families.** Every pair of Blocks A0 and A comes from a different family (152 of the 240 test
-  families: Block A uses 38 SIGN, 36 CHAIN, 34 ORDER and 20 CONFLICT families; Block A0 12
-  SIGN, 6 CHAIN and 6 ORDER), and no A0 family is used in Block A. No family of the companion
-  study's Task 2 is used. Its Task 1 families (single filler sentences) are used when no other
-  family is left: 51 of the 128 Block A items (all `sign_derive`, `sign_refute` and `chain`
-  items, 6 of 8 `ff_derive`, 6 of 12 `selfcon`, 6 of 6 `valid`, 3 of 4 `presentation`, 2 of 20
-  `repetition`) and 18 of the 24 A0 items. The key flags them (`companion_task1_family`).
-  SIGN families are the tightest: the study needs 50 of the 50 that Task 2 leaves.
-- **Gold predictions.** On every item, LCS on the gold graph prefers the version of the §9.4
-  table, and S_KL, the signed sum and precision tie or prefer as the table says (the signed sum
-  prefers the halves on all `presentation` items). Gold |ΔLCS| medians: `padding` 0.007 (range
-  0.0005–0.019), `repetition` 0.027, `premise` 0.019 (0.008–0.030), `selfcon` 0.041, `ff_derive`
-  0.047, `sign_derive` 0.17.
+  families: Block A uses 35 SIGN, 37 CHAIN, 34 ORDER and 22 CONFLICT families; Block A0 12
+  SIGN, 6 CHAIN and 6 ORDER), and no A0 family is used in Block A. The companion study's
+  families are read from its annotator bundles, never from its key (deviation 14): 120 Task 1
+  and 30 Task 2 families. One family of its Task 2 is used, by one `ff_derive` item, the type
+  with the fewest candidates; the key flags it (`companion_task2_family`). Its Task 1 families
+  (single filler sentences) are used when no other family is left: 49 of the 128 Block A items
+  (all `sign_derive`, `sign_refute`, `chain` and `valid` items, 5 of 7 `ff_derive`, 4 of 12
+  `selfcon`, 3 of 4 `presentation`, 2 of 20 `repetition`) and 18 of the 24 A0 items
+  (`companion_task1_family`). SIGN families are the tightest.
+- **Gold predictions.** On every item except `attention` (which tests the reader; its gold graph
+  is unchanged), LCS on the gold graph prefers the version of the §9.4 table, and S_KL and
+  precision tie or prefer as the table says; the signed sum prefers the halves on all 4
+  `presentation` items. The build checks this (`summary` in the build script) and prints it.
+  Gold |ΔLCS| medians (Block A): `padding` 0.008 (range 0.002–0.025), `repetition` 0.023,
+  `premise` 0.016 (0.008–0.031), `selfcon` 0.039, `ff_derive` 0.031, `sign_derive` 0.19.
 - **Label check.** It ran on every screen of every bundle and found nothing. It also runs while
-  the items are drawn: candidates from f135 were skipped twice. f135 keeps a gold exclusive
-  ("Alternative") pair with both claims TRUE, two physicians' different attributions. The check
+  the items are drawn; in v3 it skipped no candidate (in v2 it skipped f135 twice: f135 keeps a
+  gold exclusive ("Alternative") pair with both claims TRUE, two physicians' different
+  attributions). The check
   is validated on the v1 bundles, where it flags the 49 screens the seventh review found. No
   test-split item has a literal-negation pair with both claims TRUE; no ExpertQA answer was
   dropped by it.
@@ -274,12 +289,13 @@ stream.
     relations), 82 are eligible.
   - **Sample.** 48 answers, 12 per LCS quartile, balanced within quartiles on
     violated-relation presence, length tercile and expert-precision tercile. In the sample,
-    ρ(LCS, words) = 0.18, ρ(LCS, precision) = 0.28 and ρ(LCS, signed sum) = 0.69; 26 of 48 have
-    a relation violated at the expert verdicts; 149–333 words.
-  - **Unsure claims.** 19 sampled answers keep an unsure claim, shown as UNVERIFIED. LCS, S_KL,
+    ρ(LCS, words) = 0.10, ρ(LCS, precision) = 0.23 and ρ(LCS, signed sum) = 0.65; 26 of 48 have
+    a relation violated at the expert verdicts; 147–318 words. Block B now has its own random
+    streams (deviation 13), so this sample differs from v2's.
+  - **Unsure claims.** 15 sampled answers keep an unsure claim, shown as UNVERIFIED. LCS, S_KL,
     the signed sum and precision are stored under both conventions (unsure false, the default;
-    `_ut`: unsure true); ρ between the two LCS versions is 0.72.
-  - **B2.** 6 answers per quartile; the miner's relations checked are 35 entailments and 13
+    `_ut`: unsure true); ρ between the two LCS versions is 0.86.
+  - **B2.** 6 answers per quartile; the miner's relations checked are 36 entailments and 12
     equivalences.
   - **ExpertQA r1.** The r1 release is per system: 6 files `r1_data_answers_<system>_claims_anon.jsonl`
     (10–37 MB each; GitHub listing, not downloaded). The README says the answers "were sampled
@@ -289,12 +305,12 @@ stream.
     exist for one answer per question. Same-question pairs would need r1 answers whose claims
     carry no expert labels; whether r1 files carry any judgments is unverified. The singles
     design is kept, as instructed.
-- **Mining and judges.** The 304 versions were mined in one run (`run_ext_mined.sh coh-blocka 8
-  graph_gpt6`). 160 versions repeat a text and claim list that was already mined verbatim (the
-  unmodified rungs from the LoCoBench test run, and v1 texts). Their cached samples were reused
-  (`--seed-cache`), guarded by the miner's prompt hash. The other 144 got 720 fresh samples. The
-  pairwise verdict judge ran on all 152 pairs in both orders (304 calls), and the absolute judge
-  on the 32 Block B answers not judged before (96 calls).
+- **Mining and judges.** The 304 v3 versions were mined in one run (`run_ext_mined.sh coh-blocka 8
+  graph_gpt6`), after the v2 records were moved aside (item ids are reused across builds). Texts
+  already mined verbatim reuse their cached samples, guarded by the miner's prompt hash; 132 new
+  texts got fresh samples. The pairwise verdict judge ran on all 152 pairs in both orders (304
+  calls; its v2 outputs are superseded because the pair ids are reused), and the absolute judge
+  on the Block B answers not judged before.
 - **Analysis.** `scripts/coherence_study_analyze.py` writes the analyses of §9.6:
   - per type, the preference shares, α and the item majorities;
   - H1–H5 with Holm (H3: share of items whose majority is not the padded version, with a
@@ -356,6 +372,26 @@ stream.
     as in §9.6.
 11. *Edit review sheets.* §8 v1 dealt them to non-annotating annotators. v2's annotators are not
     authors, so the build writes two sheets for authors who check the edits.
+12. *`ff_derive` 7 and `valid` 7 (v3).* After the stance repair, a false claim that the response
+    refutes elsewhere is `retracted`, and `ff_derive` needs two *asserted*, unrelated, overlapping
+    false claims. Only 5 SIGN families still qualify, and 7 families in the whole release. The
+    type draws its SIGN families first, as before, then falls back to ORDER, CONFLICT and CHAIN
+    bases (rung 1's role is played by the ORDER base, the conflict-free CONFLICT rung, or CHAIN
+    rung 0), with its own random stream so that no other type's draw changes; 2 items are
+    fallbacks (`fallback` in the key). It has 7 items, and `valid` takes the eighth slot (7), so
+    Block A keeps 128 items and the assignment.
+13. *Block B streams (v3).* Block B's sample, relation checks and assignment now have their own
+    random streams (seed + 5, seed + 6), so that a change to the LoCoBench release, which changes
+    Block A's draws, no longer changes Block B. This changes the v3 Block B sample relative to v2.
+14. *Companion families from the bundles (v3).* The v1 and v2 builds read the companion study's
+    gold key to list its Task 1 and Task 2 families (identifiers only), which that study's blinding
+    does not allow (its pre-registration, deviation D5). The build now matches the companion's
+    annotator bundles to the release instead: 120 Task 1 and 30 Task 2 families; the unmatched
+    screens are its attention checks. One `ff_derive` item uses a Task 2 family (above).
+15. *v3 rebuild.* All of Blocks A0 and A and most of Block B changed against v2 (same seed, but
+    different candidates after the repair, and deviation 13); the practice items, the brief and
+    the setup did not. The edit review must be done on the v3 sheets
+    (`artifacts/coherence_study/edit_review_{1,2}.md`).
 
 **Still to do before annotation:**
 - the edit review of the 112 template items (`artifacts/coherence_study/edit_review_{1,2}.md`);

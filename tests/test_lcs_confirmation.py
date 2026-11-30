@@ -17,7 +17,7 @@
 
 ``Lambda = log P_R(x*) - log pi(x*)`` and
 ``confirmation = sigmoid(logit P_R(x*) - logit pi(x*))``. The MRF's priors default
-to "auto": factuality posteriors are used, hard 0/1 labels give flat priors.
+to "uniform" (flat); "auto" uses factuality posteriors and gives hard 0/1 labels flat priors.
 ``x*`` is the committed world (verdict polarity by default: ``x*_i = 1`` iff
 ``pi_i >= 1/2``). Its defining property (docs/arr2027/coherence, Thm. 1) is strict
 monotonicity under every coherence-improving edit -- add/strengthen a support,
@@ -61,7 +61,7 @@ def scorer(monkeypatch):
     monkeypatch.setattr(
         lcs_scorer_mod, "DEFAULT_MAX_NETWORK_VARS", MAX_BRUTEFORCE_VARS
     )
-    return LCSScorer("/fake/merlin")
+    return LCSScorer("/fake/merlin", confirmation_priors="auto")  # tests the posterior-prior mode
 
 
 def _result(relations, priors):
@@ -177,7 +177,7 @@ def test_verdict_polarity_flips_signs(scorer):
 
 def test_asserted_polarity_source(monkeypatch):
     monkeypatch.setattr(lcs_scorer_mod, "run_merlin", _brute_force_run_merlin)
-    s = LCSScorer("/fake/merlin", polarity="asserted")
+    s = LCSScorer("/fake/merlin", polarity="asserted", confirmation_priors="auto")
     priors = {"a0": 0.9, "a1": 0.1}
     rels = [("a0", "a1", "contradiction", 0.8)]
     out = s.score(_result(rels, priors), method="confirmation")
@@ -279,13 +279,13 @@ def test_symmetric_reversal_and_ordering_only_are_invariant(scorer):
 
 
 def test_auto_priors_use_posteriors_and_flatten_labels(monkeypatch):
-    """Default "auto": interior posteriors become the MRF priors; hard 0/1 labels
-    (a label-only pipeline) give the flat prior, as does "uniform"."""
+    """"auto": interior posteriors become the MRF priors; hard 0/1 labels
+    (a label-only pipeline) give the flat prior, as does "uniform" (the default)."""
     monkeypatch.setattr(lcs_scorer_mod, "run_merlin", _brute_force_run_merlin)
     rels = [("a0", "a1", "entailment", 0.9), ("a1", "a2", "contradiction", 0.8)]
     post = {"a0": 0.8, "a1": 0.7, "a2": 0.2}
     labels = {"a0": 1.0, "a1": 1.0, "a2": 0.0}
-    auto = LCSScorer("/fake/merlin")
+    auto = LCSScorer("/fake/merlin", confirmation_priors="auto")
     uni = LCSScorer("/fake/merlin", confirmation_priors="uniform")
     out = auto.score(_result(rels, post), method="confirmation")
     assert out["confirmation_mrf_priors"] == post
@@ -324,7 +324,8 @@ def test_confident_posteriors_vanish_lambda_but_not_the_score(monkeypatch):
 
 
 def test_confirmation_priors_option_validation():
-    assert LCSScorer("/fake/merlin").confirmation_priors == "auto"
+    assert LCSScorer("/fake/merlin").confirmation_priors == "uniform"
+    assert LCSScorer("/fake/merlin", confirmation_priors="auto").confirmation_priors == "auto"
     legacy = LCSScorer("/fake/merlin", confirmation_priors="verdict")
     assert legacy.confirmation_priors == "posterior"
     with pytest.raises(ValueError):

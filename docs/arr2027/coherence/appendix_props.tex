@@ -5,8 +5,10 @@
 
 Theorem~\ref{thm:mono} is the main result, and nothing in this section is needed to state or prove
 it. The section collects what else is true of the score: which of its choices the guarantee depends
-on (App.~\ref{app:why}), and the properties that make $\Lambda$ read as an amount of evidence
-(App.~\ref{app:further}). Proofs are in App.~\ref{app:proof-why} and App.~\ref{app:proof-props}.
+on (App.~\ref{app:why}), the properties that make $\Lambda$ read as an amount of evidence
+(App.~\ref{app:further}), and the alternative tables and readouts we rejected
+(App.~\ref{app:earlier}). The variants are derived in App.~\ref{app:variants}; proofs are in
+App.~\ref{app:proof-why} and App.~\ref{app:proof-props}.
 
 \subsection{Why This Score}
 \label{app:why}
@@ -30,14 +32,9 @@ maximum or minimum, so the table takes at most two values: a two-valued table.
 
 \paragraph{Row-stochastic tables.}
 \label{app:rowstoch}
-A natural alternative to Eq.~\ref{eq:psi} uses tables that are
-row-stochastic in the source, so that a false premise leaves its conclusion at the prior
-(App.~\ref{app:earlier}). Such tables fail Theorem~\ref{thm:necessity}'s test. At $\xs=\one$ they
-are sign-definite with the intended sign only for $p\ge\frac12$. Below it the committed cell of an
-entailment is the table's minimum, so a weak entailment lowers the score and a weak contradiction
-raises it. When the source is false at $\xs$, the committed cell holds the prior's value
-$\frac12$, which is neither the maximum nor the minimum, so they fail at every weight except
-$p=\frac12$, where the table is constant and has no effect. For weight changes,
+Tables that are row-stochastic in the source, so that a false premise leaves its conclusion at the
+prior, fail Theorem~\ref{thm:necessity}'s test: they have the intended sign only for $p\ge\frac12$
+and, when the source is false at $\xs$, at no weight (App.~\ref{app:earlier}). For weight changes,
 App.~\ref{app:proof-why} gives the analogue of Theorem~\ref{thm:necessity} as a sufficient
 condition.
 
@@ -47,19 +44,20 @@ For $n\ge2$ and any world $x\neq\xs$, some elementary improvement strictly lower
 $\log\PR(x)-\log\pi(x)$, for any priors and any $\R$.
 \end{proposition}
 
-The order and the readout must use the same world. Over \thmSteps{} random improving edits,
-Shogenji's measure, which ignores $\xs$, falls on \fallsPctShogenjiSigndef\% and $\Lambda$ on none
-(App.~\ref{app:verify}). So does the mean posterior marginal $\frac1n\sum_i\PR(a_i{=}1)$: deleting a
-contradiction that holds down a hub claim, which itself contradicts five others, lowers it from
-$\starFiveMMa$ to $\starFiveMMb$, and it falls on \fallsPctMmSigndef\% of the random edits.
+For the log-ratio readout, the order and the readout must use the same world. Over \thmSteps{}
+random improving edits, Shogenji's measure, which ignores $\xs$, falls on
+\fallsPctShogenjiSigndef\% and $\Lambda$ on none (App.~\ref{app:verify}). The mean posterior marginal,
+which combines all worlds, falls too, on \fallsPctMmSigndef\% (App.~\ref{app:earlier}, readout (f)).
+The signed variants fix each relation's sign at the readout world by construction, so for them the
+condition holds trivially.
 
 \paragraph{The readout world.} Proposition~\ref{prop:unique} does not say that $\xs$ is the right
 world; choosing it is the factuality pipeline's job. It says that the order and the readout must
-use the same world. It also does not exclude readouts that combine several worlds; of the five
-App.~\ref{app:earlier} examines, four are not monotone and the fifth violates A2.
+use the same world. It also does not exclude readouts that combine several worlds; of the six
+App.~\ref{app:earlier} examines, five are not monotone and the sixth violates A2.
 
-\paragraph{Why not count relations?} Monotonicity alone admits trivial scores: the signed weight sum
-$\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$ is monotone by construction. But a count credits every relation in
+\paragraph{Why not count relations?} A1 and A3 alone admit the signed weight sum $\Ssum$, the
+simplest variant, which is monotone by construction. But a count credits every relation in
 full, whether or not it rules out anything plausible, so it depends on how an argument is presented
 rather than on what it rules out. Two entailments $a\Rightarrow b$ and $b\Rightarrow a$ of weight
 $p$ multiply to exactly the table of one equivalence of weight $p$, so they induce the same $\PR$
@@ -73,10 +71,12 @@ into relations, but it does not force the relations to interact. The clause evid
 $\Lambda^{\mathrm{cl}}=\Lambda+\mathrm{KL}(\pi\,\|\,\PR)$ (Prop.~\ref{prop:decomp}(ii)) satisfies A1--A3 in
 time linear in $|\R|$: it weighs each relation by its clause weight $w_r$ and the prior mass it rules
 out, so it is the signed sum corrected for presentation and for the asymmetry. It does not
-saturate: $k$ copies of a support count $k$ times. What separates $\Lambda$ from it is the KL term,
+saturate: $m$ copies of a support count $m$ times. What separates $\Lambda$ from it is the KL term,
 the information the whole graph carries, which bounds support ($\Lambda<-\log\pi(\xs)$,
-Prop.~\ref{prop:props}(v)) and gives the saturation (vii) and the contested-premise discount. These
-are modeling choices that the axioms do not decide; App.~\ref{app:results} shows what each variant
+Prop.~\ref{prop:props}(v)). Of that term, each relation's own information caps what a single support
+can earn ($\lambda_r<-\log(1-v_r)$, whereas $w_rv_r$ grows without bound), and the interaction among
+relations gives the saturation (vii) and the contested-premise discount (App.~\ref{app:variants}). These
+are modeling choices that the axioms do not decide; App.~\ref{app:zstress} shows what each variant
 encodes on constructed edits.
 
 \paragraph{What is not forced.} These results fix the class of tables and the readout world for the
@@ -105,6 +105,10 @@ at most $-\log\bigl(1-p_r(1-\PR(\xs))\bigr)$. (vii) For $p_r>0$, a second copy o
 strictly less than the first.
 \end{proposition}
 
+(i), (ii) and (iv) hold for every variant, and (iii) holds for the three closed-form variants over
+any split of the relations, not only disjoint scopes. The upper bound of (v), the bounded gain (vi)
+and the saturation (vii) hold for $\Lambda$ only (App.~\ref{app:variants}).
+
 $\Lambda$ is thus evidence, in nats, that adds across independent sub-arguments, and redundant
 support saturates. Item by item:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
@@ -130,124 +134,55 @@ support saturates. Item by item:
 \item \emph{Saturation} (vii). A repeated support earns less each time, and repeated copies converge
   rather than accumulate (App.~\ref{app:proof-props}), unlike a count. A repeated \emph{conflict} does the opposite: each further copy costs more than the first (at
 $p=\dcP$, a violated \con{} costs $\dcCostOne$ nats alone), its marginal cost rising to
-$-\log(1-p)$, so the total cost grows without bound, because $I_\R>0$ lowers $\Lambda$ whatever the
-signs (\S\ref{sec:decomp}).
+$-\log(1-p)$, so the total cost grows without bound. Both directions come from the interaction: the copies'
+violation events coincide, so their joint prior mass $v$ exceeds $v^2$ and $I_\R>0$
+(App.~\ref{app:proof-score}), which lowers $\Lambda$ whatever the signs.
 \end{itemize}
-Each relation's leave-one-out contribution $\Delta_r=\Lambda(\R)-\Lambda(\R\setminus\{r\})$, the
-bars of Figure~\ref{fig:voyager}, is Lemma~\ref{lem:edit} applied to $\R\setminus\{r\}$, so it has a
-guaranteed sign: positive for a support and negative for a conflict, whenever $p_r>0$. The contributions are not
-additive and need not sum to $\Lambda$, since each is computed against the rest of the model.
-Weighted mini-bucket elimination \citep{wmb}, for graphs beyond exact inference, preserves the
+App.~\ref{app:var-lcs} gives the leave-one-out and sequential attributions of $\Lambda$, the bars
+of Figure~\ref{fig:voyager}. Weighted mini-bucket elimination \citep{wmb}, for graphs beyond exact inference, preserves the
 guarantees only up to the approximation.
 
-\subsection{Which Variant to Use, and When}
-\label{app:which}
+\subsection{Alternative Tables and Readouts}
+\label{app:earlier}
 
-Table~\ref{tab:which} puts the four scores side by side: what each has by construction, and what
-our data show. The guidance below follows from it. It rests on LoCoBench and on natural text read
-with every claim true, and the human study's repetition and premise items will revise it.
+\paragraph{Row-stochastic tables.} A natural alternative to Eq.~\ref{eq:psi} makes the asymmetric
+tables row-stochastic in the source, so that a false premise leaves its conclusion at the prior.
+Row-major over $(0,0),(0,1),(1,0),(1,1)$, with $\pi_0=\frac12$:
+$\ent=[1{-}\pi_0,\pi_0,1{-}p,p]$, $\con=[1{-}\pi_0,\pi_0,p,1{-}p]$, $\eqv=[p,1{-}p,1{-}p,p]$,
+$\exc=[1{-}p,p,p,1{-}p]$, $\cnc=[1{-}p,\pi_0,\pi_0,p]$. By Theorem~\ref{thm:necessity}, at $\xs=\one$
+they are sign-definite with the intended sign iff $p\ge\frac12$: below that, the cell $\pi_0$ exceeds the committed cell
+$p$ for \ent{} and \cnc{}, and the committed cell $1-p$ exceeds $\pi_0$ for \con{}. A lone
+entailment at $p=0.3$ and uniform priors \emph{lowers} $\Lambda$ to
+$\wpWeakEntGain$. When the source is false at $\xs$ (for \ent{} and \con{}), or exactly one endpoint
+is false (for \cnc{}), the committed cell holds $\pi_0$, which is neither the maximum nor the minimum
+for any $p\neq\frac12$, so these tables fail at every weight.
 
-\begin{table*}[t]
-\centering\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}p{7.6cm}cccc@{}}
-\toprule
-& $\LCS$ ($\Lambda$) & $\Llin$ & $\Lambda^{\perp}$ & $\Ssum$ \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{By construction}}\\
-Monotone (A1) and neutral (A3) & \checkmark & \checkmark & \checkmark & \checkmark \\
-Same score when one constraint is split in two (A2) & \checkmark & \checkmark & -- & -- \\
-Bounded support; repeats and contested premises count less & \checkmark & -- & -- & -- \\
-Closed form, $O(|\R|)$, exact per-relation attribution & -- & \checkmark & \checkmark & \checkmark \\
-Unaffected by claims no relation touches & $\Lambda$ only & \checkmark & \checkmark & \checkmark \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{LoCoBench increases satisfied} (\%; ties as half)}\\
-GPT-6 graphs & \dcAttrLcsHalf & \dcAttrLinHalf & \dcAttrIndepHalf & \dcAttrWsumHalf \\
-gpt-oss graphs (ties as failures) & \sThreeGraphOssLamIncPct & \sThreeGraphOssLinIncPct & \sThreeGraphOssIndepIncPct & \sThreeGraphOssWsumIncPct \\
-Gold, 20\% of verdicts flipped: \cp{conflict}\,/\,\cp{chain} & \vnLcsHalfConflictTwenty\,/\,\vnLcsHalfChainTwenty & \vnLinHalfConflictTwenty\,/\,\vnLinHalfChainTwenty & \vnIndepHalfConflictTwenty\,/\,\vnIndepHalfChainTwenty & \vnWsumHalfConflictTwenty\,/\,\vnWsumHalfChainTwenty \\
-GPT-6 graphs, verifier's verdicts: hard\,$\to$\,soft & \prGptVerFlatLcsHalf\,$\to$\,\prGptVerSoftLcsHalf & \prGptVerFlatLinHalf\,$\to$\,\prGptVerSoftLinHalf & -- & \prGptVerFlatWsumHalf\,$\to$\,\prGptVerSoftWsumHalf \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{The four scores side by side.} Upper rows hold by construction
-(\S\ref{sec:decomp}, App.~\ref{app:why}; checked on every gold graph, App.~\ref{app:results}). Lower
-rows: LoCoBench at the verdict world (Table~\ref{tab:three}, Table~\ref{tab:signed},
-Table~\ref{tab:noise}, Table~\ref{tab:priors}). The soft column reads the expectation over verdicts
-drawn from the verifier's answers (App.~\ref{app:priors}); for $\LCS$ it is $\sigma$ of the expected
-$\Lambda$.}
-\label{tab:which}
-\end{table*}
+\paragraph{Alternative readouts.} Besides $\Lambda$ we consider six readouts, (a)--(c) over the row-stochastic tables and (d)--(f) over Eq.~\ref{eq:mrf}:
+(a) a two-term consistency probability, averaging $P(\text{no contradiction active})$ with a
+weight-averaged probability that supports are actively upheld;
+(b) the posterior of a reified coherence node with noisy-AND votes;
+(c) $(\log Z-\log Z_{\min})/(\log Z_{\max}-\log Z_{\min})$ with the conflict-free network as
+ceiling and the most probable world's mass as floor;
+(d) \emph{conflict escape}, $\E_{P_0}[\prod_{r\in\Rcon}\psi_r(x_{e_r})]$, with $P_0$ the
+network without conflicts;
+(e) \emph{prior expectation}, $\sigma\bigl(\frac2n\log\E_\pi[\prod_{\Rcon}(1-p_r\ind{\text{violated}})
+\prod_{\Rsup}(1+p_r\ind{\text{credited}})]\bigr)$, where a support is credited when its endpoints are
+both true (\ent{}, \eqv{}) or exactly one is true (\cnc{});
+(f) the \emph{mean posterior marginal} $\frac1n\sum_i\PR(a_i{=}1)$, which combines all worlds.
+(a), (b) and (c) fail A1: (a) and (b) when weakening a contradiction \emph{raises} the
+probability that it is active, and (c) because its floor moves with the edit. (d) is monotone in
+conflict edits but not support edits, since supports shape $P_0$. (e) is monotone in every edit, but it credits a support by a factor $1+p_r$ that is not a function
+of the factor tables, so two graphs with the same $\PR$ can score differently and it violates A2: an
+exclusion and an equivalence of equal weight $p$ on one pair
+have tables whose product is the constant $1-p$, so $\PR=P_\varnothing$ and $\Lambda=0$, while (e)
+moves away from $\frac12$ ($0.364$ at $p=0.9$ and uniform priors). Like the clause evidence, (e) does not saturate: $m$ copies of one equivalence at $0.9$ on two
+fair claims give $\padBalOne,\padBalTwo,\padBalThree,\padBalFour,\padBalFive,\padBalSix$ for
+$m=1,\dots,6$, against $\padLCSOne,\padLCSTwo,\padLCSThree,\padLCSFour,\padLCSFive,\padLCSSix$ for
+$\LCS$. (f) is not monotone: deleting a contradiction that holds down a hub claim, which itself
+contradicts five others, lowers it from $\starFiveMMa$ to $\starFiveMMb$, and it falls on
+\fallsPctMmSigndef\% of random improving edits (App.~\ref{app:verify}).
 
-\paragraph{What the table shows.} The upper rows separate the scores, and the lower rows barely do.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Only $\LCS$ bounds support.} Through the KL term of Prop.~\ref{prop:decomp}(ii), a
-  repeated or redundant support earns less each time and an inference from a contested premise
-  earns less. No other score has these properties, and nothing in our data rewards them: the
-  ladders rarely repeat a relation (App.~\ref{app:decomp}).
-\item \emph{$\Llin$ is never measurably worse.} On GPT-6 graphs every score is within a
-  $\pm\rvEqMargin$-point equivalence margin of $\LCS$, with $\LCS$ slightly behind
-  ($\LCS-\Llin=\rvEqGptLin$, 90\% interval [$\rvEqGptLinLo$, $\rvEqGptLinHi$]). On gpt-oss graphs
-  $\Llin$ is equivalent to $\LCS$ ($\rvEqOssLin$) and the signed sum is ahead ($\rvEqOssWsum$;
-  App.~\ref{app:equiv}).
-\item \emph{The asymmetry trades ladder types.} Under verdict errors, the three asymmetric scores
-  decide identically. They keep more \cp{conflict} increases than $\Ssum$ and fewer \cp{chain}
-  ones, so the net depends on the mix of edits.
-\item \emph{Uncertain verdicts separate $\LCS$ from $\Llin$.} Taking the expectation over uncertain
-  verdicts helps $\Llin$ and hurts $\LCS$: a likely support can lower the expected $\Lambda$
-  (App.~\ref{app:priors}).
-\end{itemize}
-
-\paragraph{Recommendations.}
-\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item \textbf{Default: the clause evidence $\Llin$,} for scoring and ranking responses or systems.
-  \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
-  \item It satisfies A1--A3 in closed form, and its terms $w_r(v_r-\ind{\xs_{e_r}\in V(\kappa_r)})$
-    attribute the score exactly to relations.
-  \item It is unaffected by claims no relation touches. $\LCS$ depends on $\pi(\xs)$: on
-    ChatProtect, adding a sentence lowers $\LCS$ alone on \extCpMcAllOnlyLcsGpt{} pairs, against
-    \extCpMcAllOnlySumGpt{} for the sum (App.~\ref{app:ext-contra}).
-  \item Report it beside factual precision, which charges asserted falsehoods, and the number of
-    mined relations. On natural text read with every claim true, any of these scores mostly tracks
-    how much support was mined: $\LCS$ correlates with the count at \rvAsapRhoLcsRel{} on the
-    essays.
-  \end{itemize}
-\item \textbf{Versions of one argument: $\LCS$.} Use it when edits are compared over fixed claims
-  and verdicts, as on LoCoBench, and $Z_\R$ is tractable. There Theorem~\ref{thm:mono} applies
-  directly, the $[0,1]$ odds reading is easy to interpret, and saturation stops repeated support
-  from accumulating. Every ordered edit is ranked alike by $\Llin$, so the two disagree only on
-  unranked edits, and there by design.
-\item \textbf{Different claim sets: $\Lambda$ or $\Llin$, in nats.} Both are additive over
-  independent parts and ignore unrelated claims. $\LCS$ is a monotone transform of $\Lambda$ only
-  for a fixed claim set; with \lclNMin{} or more claims it differs from $\sigma(\Lambda)$ by at most
-  $\lclMaxDevSigma$ on LoCoBench (App.~\ref{app:lcs-lambda}), so the dependence matters only for
-  short responses or at very fine tie tolerances.
-\item \textbf{Uncertain verdicts: soft $\Llin$.} For a probabilistic pipeline's posteriors $q$, use
-  $\E_q[\Llin]=\sum_rw_r\bigl(v_r-q(x_{e_r}\in V(\kappa_r))\bigr)$, which is closed-form. It gains one
-  to two points over thresholded verdicts. Do not use soft $\LCS$.
-\item \textbf{Large graphs: $\Llin$.} Exact $\Lambda$ needs variable elimination on each connected
-  component, whose cost grows exponentially with the component's induced width. It is cheap for our
-  graphs, but approximate inference keeps the guarantees only up to the approximation
-  (App.~\ref{app:further}).
-\item \textbf{Near-certain weights: compare in nats.} The pairwise miners' weights drive $\LCS$ below
-  $0.01$ on \sThreePairOssSat{} and \sThreePairLlamaSat{} of their responses, and deciding ties then
-  needs a relative tolerance of $\sThreeRelTie$. Compare $\Lambda$ or $\Llin$ instead.
-\item \textbf{$\Ssum$ and $\Lambda^{\perp}$ are baselines, not reported scores.}
-  \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
-  \item $\Ssum$ counts a satisfied constraint stated as two relations twice, and it weighs a broken
-    inference no more than a kept one. It is a useful robustness check, and it is less sensitive to
-    restatements: on SummEval with a relation it correlates with rated coherence at
-    $\extSeWsumNonEmptyRhoCohGpt$, against $\extSeLinNonEmptyRhoCohGpt$ for $\Llin$.
-  \item $\Lambda^{\perp}$ satisfies neither A2 nor bounded support. Use it only to measure the
-    interaction, $I_\R=\Lambda^{\perp}-\Lambda$.
-  \end{itemize}
-\end{enumerate}
-
-\paragraph{What would change this.} The human study tests the two properties only $\LCS$ has.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Repetition:} a restated inference against a new, distinct one.
-\item \emph{Premise doubt:} the same conflict, aimed at the premise of an inference or at an idle
-  claim.
-\end{itemize}
-If people side with $\LCS$ on these, it should be the default wherever $Z_\R$ is tractable, with
-$\Llin$ as its closed form. If they are indifferent, $\Llin$ remains the default and $\LCS$ is its
-bounded reading. If people penalize the padded response more than any score does, every variant
-over-credits restatement, and capping repeated support becomes the next step.
+\paragraph{Weak relations.} At $p=0.47$, the weak-band weight of the gold graphs, uniform priors and
+$\xs=\one$, adding a weak entailment under the row-stochastic tables moves $\Lambda$ by $\wpWeakEntailment$ and a weak contradiction by $\wpWeakContradiction$, both in the wrong
+direction. Under Eq.~\ref{eq:mrf} the same relations move it by $\sdWeakEntailment$ and
+$\sdWeakContradiction$.

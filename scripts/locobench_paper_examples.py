@@ -214,9 +214,9 @@ def family_block(fid, fams, items, state):
                 po = items[iid]["expected"].get("paragraph_order") or []
                 what = ("paragraphs " + "-".join(str(i + 1) for i in po)) if po \
                     else "paragraphs as written"
-            lab = f"{name.lower()} $\\rho_{k}$"
+            lab = f"{name.lower()} $r_{k}$"
             if name == primary and k == 1 and ctl is not None:
-                lab += ", control $\\rho_0$"
+                lab += ", control $r_0$"
             sc = score(items[iid])
             rows.append((iid.rsplit("-", 1)[1], lab, what, f"{sc['v']:.3f}", f"{sc['a']:.3f}"))
     for r in rows:
@@ -225,7 +225,7 @@ def family_block(fid, fams, items, state):
     # One response in full.
     order = base["expected"].get("paragraph_order")
     L += [f"\\paragraph{{Response {base['id'].rsplit('-', 1)[1]} in full}} "
-          f"({primary.lower()} $\\rho_1$; edited slots highlighted, "
+          f"({primary.lower()} $r_1$; edited slots highlighted, "
           f"{base['meta']['word_count']} words).", "",
           "\\begin{quote}\\small",
           render_text(art["template"], art["fillers"], base["expected"]["assignment"],
@@ -305,7 +305,7 @@ def worlds(fid, fams, items, state):
                  f"{{{r['sign_assertion'] if r else 'none'}}}")
         L.append(f"\\expandafter\\def\\csname wStance{C}\\endcsname{{{stance}}}")
         L.append(f"\\expandafter\\def\\csname wXa{C}\\endcsname"
-                 f"{{{0 if stance == 'denied' else 1}}}")
+                 f"{{{E.asserted_value(next(a for a in it['atoms'] if a['pos'] == s['target_pos']))}}}")
         col = {"support": "\\textcolor{lbsupport}{\\textbf{support}}",
                "conflict": "\\textcolor{lbconflict}{\\textbf{conflict}}",
                "none": "no factor"}
@@ -343,8 +343,9 @@ def readings(fid, sid, kind, fams, state):
             other = "; ".join(tex(o) for o in r.get("other_links") or []) or "none"
             ok = "" if (r["link_ok"] and r["status_ok"] and not r.get("other_links")) \
                 else " \\textbf{(fails)}"
-            first = (f"\\multirow{{{len(rd)}}}{{=}}{{``{tex(x['filler'])}'' "
-                     f"(attempt {x['attempt'] + 1}: {'admitted' if x['passed'] else 'rejected'})}}"
+            # A plain p-column cell (not \multirow): the row grows to fit the filler text.
+            first = (f"``{tex(x['filler'])}'' "
+                     f"(attempt {x['attempt'] + 1}: {'admitted' if x['passed'] else 'rejected'})"
                      if j == 0 else "")
             L.append(f"{first} & {names.get(r['rater'], r['rater'])}{ok} & "
                      f"{r['link'].replace('_', ' ')} & {st} & {other} \\\\")

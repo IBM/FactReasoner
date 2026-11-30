@@ -7,8 +7,10 @@ under ``results/arr2027_slot3/arms/<arm>/records``. Readouts, all exact by enume
                     labels), flat priors. The key keeps its historical name (and the macro tag
                     ``Lam``); every decision is taken on LCS (see REL_TIE);
 * ``lambda_assert`` the same score at assertion polarity, x* = each item's own STANCE on each claim
-                    (1 asserted, 0 denied): SIGN's top rung denies the false claim it
-                    refutes, so its committed world differs from the lower rungs';
+                    (1 asserted, 0 denied or retracted, the verdict for a claim only
+                    entertained inside a disjunction; ``asserted_value``): SIGN's top rung
+                    denies the false claim it refutes, so its committed world differs from the
+                    lower rungs';
 * ``mean_marginal`` the mean posterior marginal over the row-stochastic tables, with priors
                     0.9 / 0.1 from the labels (the non-monotone reference of the paper).
 
@@ -151,12 +153,24 @@ def mined_relations(arm):
     return out
 
 
+def asserted_value(atom):
+    """The asserted world, the response's final commitments (LoCoBench stance repair,
+    2026-11-28): asserted 1; denied or retracted 0; entertained (the claim occurs only inside a
+    disjunction or alternative, so the response commits only to the disjunction) the verdict."""
+    st = atom.get("stance", "asserted")
+    if st in ("denied", "retracted"):
+        return 0
+    if st == "entertained":
+        return 1 if atom["factual"] else 0
+    return 1
+
+
 def score_item(item, rels):
     atoms = sorted(item["atoms"], key=lambda a: a["pos"])
     n = len(atoms)
     ids = [a["id"] for a in atoms]
     xv = np.array([1 if a["factual"] else 0 for a in atoms])
-    xa = np.array([0 if a.get("stance") == "denied" else 1 for a in atoms])
+    xa = np.array([asserted_value(a) for a in atoms])
     tup = [(_idx(r["source"]), _idx(r["target"]), r["type"], float(r["probability"]))
            for r in rels]
     pu = np.full(n, 0.5)
