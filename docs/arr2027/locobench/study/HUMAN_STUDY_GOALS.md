@@ -15,9 +15,9 @@ whether those sentences really do what the labels say, and whether readers see t
 Does each filler draw exactly its intended link between the slot's two claims, with the intended
 stances, and no link to any other statement?
 
-- **Items:** 120 single filler sentences shown in context: 80 that the committee admitted and 40
+- **Items:** 100 single filler sentences shown in context: 70 that the committee admitted and 30
   that it rejected.
-- **Coverage:** the admitted fillers are 8 for each of the 10 role/kind combinations: CONFLICT
+- **Coverage:** the admitted fillers are 7 for each of the 10 role/kind combinations: CONFLICT
   conflict/none, CHAIN link/none, SIGN derive/none/refute, and the three CONTROL wordings.
 - **H1:** admitted fillers read as intended at a rate above 80%. The rate is reweighted to the
   admitted population, and the test is the one-sided 95% lower bound.
@@ -26,12 +26,12 @@ stances, and no link to any other statement?
 
 Do readers prefer the higher rung of each declared increase, and judge rewordings as equal?
 
-- **Items:** 30 families (10 CONFLICT, 10 CHAIN, 10 SIGN), each with its CONTROL ladder. This
-  gives 90 Increase pairs and 90 Invariance pairs.
+- **Items:** 24 families (8 CONFLICT, 8 CHAIN, 8 SIGN), each with its CONTROL ladder. This
+  gives 72 Increase pairs and 72 Invariance pairs.
 - **Screen:** annotators see two complete answers and the list of false claims, and choose which
   is more logically coherent given those facts, or that they are about equal.
 - **H2 (primary):** readers agree with the declared increases. The test is a permutation test
-  clustered by ladder. It must also show an agreement rate over all 90 pairs, ties counted as
+  clustered by ladder. It must also show an agreement rate over all 72 pairs, ties counted as
   non-agreement, whose lower bound is above 0.5. Results per type are secondary, with Holm
   correction.
 - **H3:** a majority judges the CONTROL rewordings about equal, with a lower bound above 0.5.
@@ -40,7 +40,7 @@ Do readers prefer the higher rung of each declared increase, and judge rewording
 
 Does the committee's filler verdict agree with people's?
 
-- **H4 (descriptive):** agreement and Cohen's κ on all 120 fillers. Also reported: the human pass
+- **H4 (descriptive):** agreement and Cohen's κ on all 100 fillers. Also reported: the human pass
   rate on admitted fillers and the human fail rate on rejected ones, both reweighted to the
   population of committee readings.
 
@@ -63,23 +63,30 @@ Does the committee's filler verdict agree with people's?
 
 ## How many annotators
 
-**Five are required.** They are trained graduate students from outside the project, naive to the
+**Four are required.** They are trained graduate students from outside the project, naive to the
 ladder design; the authors run the pilot only.
 
-- **Raters per item:** each item is judged by exactly three of the five. Items are dealt over the
-  ten possible triples, so every pair of annotators overlaps equally.
+- **Raters per item:** each item is judged by exactly three of the four. Items are dealt over the
+  four possible triples, so every pair of annotators overlaps equally, and every triple gets two
+  families of each ladder type.
 - **Load per annotator:**
-  - 72 Task 1 fillers;
+  - 75 Task 1 fillers;
   - 18 families (108 Task 2 screens);
   - 6 attention checks;
   - practice items and a 15-minute calibration discussion.
 - **Time:** projected at 3.5–4 hours each, capped at 5 hours, in sessions of at most 90 minutes.
-  If the projection exceeds 5 hours after practice, Task 1 is cut to 100 fillers for everyone, as
+  If the projection exceeds 5 hours after practice, Task 1 is cut to 80 fillers for everyone, as
   a logged deviation.
 - **Exclusion:** an annotator who fails 2 or more of their 6 attention checks is excluded.
 
 **Statistical power.**
-- **H1:** 0.90 if the true pass rate is 92%.
+- **H1:** 0.89 if the true pass rate is 92%.
 - **H2 (pooled):** about 1 if pairs agree 70% and disagree 15% of the time.
-- **H2 (per type):** 0.89 at those rates, which is why per-type results are reported rather than
+- **H2 (per type):** 0.79 at those rates, which is why per-type results are reported rather than
   used as pass criteria.
+
+**Why four and not five (deviation D6).** With four annotators and three raters per item, each
+person would see 3/4 of the items instead of 3/5, about 25% more work. The sample was cut instead,
+to a seeded subsample of the five-annotator sample (100 fillers and 24 families, against 120 and
+30), so each annotator's load stays the same and the coherence study's avoided families still
+cover it.

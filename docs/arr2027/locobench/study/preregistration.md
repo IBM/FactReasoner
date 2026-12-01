@@ -28,9 +28,10 @@ remains open, and what this study tests, is:
 
 ## 2. Annotators
 
-*Amended by D4 (before any annotation).* At least three annotators per item, all trained and not
-involved in building the benchmark (graduate students outside the project), naive to the ladder
-design. The authors run the pilot only and do not annotate study items.
+*Amended by D4 and D6 (before any annotation).* Four annotators, each item judged by three of
+them, all trained and not involved in building the benchmark (graduate students outside the
+project), naive to the ladder design. The authors run the pilot only and do not annotate study
+items.
 
 - **What annotators know.** The brief and the practice items, nothing else. Task screens carry
   no gold, ladder, rung, slot or committee information (enforced by `check_no_leak` in
@@ -48,25 +49,32 @@ design. The authors run the pilot only and do not annotate study items.
 ## 3. Materials and sampling
 
 All items come from the **test split**. Practice and attention-check items come from the
-**development split**. Seed: `20261120` (`scripts/locobench_study_build.py`).
+**development split**. Seed: `20261120` (`scripts/locobench_study_build.py`). *Amended by D6:* the
+sample is a seeded subsample of the five-annotator design's sample. That design's draw is made
+first, unchanged; then 8 of its 10 families per type (the first 8 in its round-robin order) and,
+with a second generator seeded `"20261120:four-annotators"`, 7 of its 8 admitted and 3 of its 4
+rejected fillers per combination are kept.
 
-- **Task 1, fillers (120).** 80 admitted fillers, 8 for each of the 10 role/kind combinations
+- **Task 1, fillers (100).** 70 admitted fillers, 7 for each of the 10 role/kind combinations
   (CONFLICT: conflict, none; CHAIN: link, none; SIGN: derive, none, refute; CONTROL: wordings
-  1-3). 40 rejected fillers, 4 per combination, topped up from the largest pools where a
-  combination has fewer. At most one filler per family, all from families not used in Task 2.
-- **Task 2, families (30).** 10 each of CONFLICT, CHAIN and SIGN, round-robin over domains, each
-  with its CONTROL ladder. Every rung pair of both ladders gives 90 Increase pairs (30 per type)
-  and 90 Invariance pairs.
-- **Assignment.** Each item goes to exactly three of the five annotators, dealt over the ten
-  possible triples so that every pair of annotators overlaps equally. Each annotator has 72 Task 1
-  items and 18 families (108 Task 2 screens).
+  1-3). 30 rejected fillers, 3 per combination, topped up from the combinations with the most
+  rejected fillers left where a combination has fewer. At most one filler per family, all from
+  families not used in Task 2.
+- **Task 2, families (24).** 8 each of CONFLICT, CHAIN and SIGN, round-robin over domains, each
+  with its CONTROL ladder. Every rung pair of both ladders gives 72 Increase pairs (24 per type)
+  and 72 Invariance pairs.
+- **Assignment.** Each item goes to exactly three of the four annotators, dealt over the four
+  possible triples, so that every pair of annotators shares two triples and overlaps equally.
+  Task 2 families are dealt by type, so every triple has two families of each type. Each annotator
+  has 75 Task 1 items and 18 families (108 Task 2 screens), the load of the five-annotator design.
 - **Attention checks per annotator.** 4 development-split fillers whose three committee readings
   were unanimous on the first attempt; 2 identical-response pairs, whose only right answer is
   "about equal".
 - **Gold key.** `docs/arr2027/locobench/study/locobench-study/key/key.json`, never imported into Label Studio. It is
   committed by hash before annotation: **SHA-256**
-  `c60bb4d404b4c54c6c2b9b6e940d3c350e51a5d935578f7570a166e01ff64d7e`. The analysis refuses to
-  run on a key that does not match this hash.
+  `6868c424428a3b03705428163b0a80eff45cec486c5ee608cd4be1e868d726aa` (D6; it replaces the
+  five-annotator key `c60bb4d4…`). The analysis refuses to run on a key that does not match this
+  hash.
 
 ## 4. Procedure
 
@@ -80,7 +88,7 @@ All items come from the **test split**. Practice and attention-check items come 
    3.5-4 hours.
 
 **Timing rule.** If, after the practice, an annotator's projected total exceeds 5 hours, Task 1
-is rebuilt for everyone with 100 items, 7 admitted and 3 rejected per combination
+is rebuilt for everyone with 80 items, 6 admitted and 2 rejected per combination
 (`locobench_study_build.py --reduced`), before anything else changes. The key's hash is then
 re-committed here as a logged deviation.
 
@@ -101,11 +109,11 @@ positive, disagree if negative, tie if zero.
 
 | | Hypothesis | Test | Pass |
 |---|---|---|---|
-| **H1** | Admitted fillers draw their intended link, stances and nothing else | rate of the 80 admitted fillers, each combination reweighted to its share of the admitted population (D4); stratified bootstrap | one-sided 95% lower bound above 0.80 (the unweighted exact binomial test is also reported) |
-| **H2** (primary) | Readers agree with declared increases | ladder-clustered sign-flip permutation test of agree minus disagree pairs (n ≈ 30 ladders, 10,000 permutations; D4) | p < .05 **and** the lower 95% bound of the agreement rate over all 90 pairs, ties counted as non-agreement, above 0.5 |
-| H2 per type (secondary) | the same, per CONFLICT / CHAIN / SIGN, n = 30 each | Holm-corrected | reported per type |
+| **H1** | Admitted fillers draw their intended link, stances and nothing else | rate of the 70 admitted fillers, each combination reweighted to its share of the admitted population (D4); stratified bootstrap | one-sided 95% lower bound above 0.80 (the unweighted exact binomial test is also reported) |
+| **H2** (primary) | Readers agree with declared increases | ladder-clustered sign-flip permutation test of agree minus disagree pairs (n = 24 ladders, 10,000 permutations; D4, D6) | p < .05 **and** the lower 95% bound of the agreement rate over all 72 pairs, ties counted as non-agreement, above 0.5 |
+| H2 per type (secondary) | the same, per CONFLICT / CHAIN / SIGN, n = 24 each | Holm-corrected | reported per type |
 | **H3** | CONTROL pairs read as equal | share of pairs with an "about equal" majority (Wilson interval, clustered by ladder); two-sided sign test for a side preference | the share's lower 95% bound above 0.5 (D4); side test reported |
-| **H4** | The committee's verdict agrees with people's | 2x2 table on 120 fillers: agreement, Cohen's kappa; human pass rate among admitted and human fail rate among rejected, reweighted to the population of committee readings | descriptive, 95% intervals |
+| **H4** | The committee's verdict agrees with people's | 2x2 table on 100 fillers: agreement, Cohen's kappa; human pass rate among admitted and human fail rate among rejected, reweighted to the population of committee readings | descriptive, 95% intervals |
 
 Rates are reported with Wilson 95% intervals. **Reliability** is Krippendorff's alpha: nominal
 for the connection (raw and at the coupling level) and ordinal for the preference, with 0.67 as
@@ -115,11 +123,13 @@ the reference value. Annotation time is reported from Label Studio's `lead_time`
 declared order (Kendall tau). Every metric of the reference evaluation rescored against the human
 majority on the non-tied Increase pairs.
 
-**Power.**
-- *H1:* critical value 71 of 80; power 0.72 / 0.90 / 0.99 at true rates of 0.90 / 0.92 / 0.95.
-- *H2 pooled:* power about 1 when pairs agree 70% and disagree 15% of the time; 0.64 even at 50%
+**Power** (D6: recomputed for the four-annotator sample; exact binomial for H1, simulated sign
+tests for H2, as before).
+- *H1:* critical value 62 of 70; power 0.74 / 0.89 / 0.99 at true rates of 0.90 / 0.92 / 0.95.
+- *H2 pooled:* power about 1 when pairs agree 70% and disagree 15% of the time; 0.56 at 50%
   vs 30%.
-- *H2 per type:* power 0.89 at 70% vs 15%, so per-type results are reported rather than gated.
+- *H2 per type:* power 0.79 at 70% vs 15% (Holm level 0.05/3), so per-type results are reported
+  rather than gated.
 
 ## 7. Exclusions and missing data
 
@@ -161,7 +171,7 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
     (conflict, added inference, deriving or refuting a false claim), so the brief does not answer
     H2. The practice answers state them after the practice, as before.
   - **What did not change.** The key, the sample, every task file and both Label Studio configs.
-    A rebuild with seed 20261120 reproduced the key hash above, and only `brief.md` differs.
+    A rebuild with seed 20261120 reproduced the then-current key hash `c60bb4d4…`, and only `brief.md` differs.
   - **Cost.** Reading time grows by about 5 minutes; the projected load stays within 3.5–4 hours.
 - **D2 (2026-11-24): the gold key was opened before annotation.** While preparing D1, the
   coordinator's AI coding assistant opened `key/key.json` to list which development-split families
@@ -178,7 +188,7 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
     screens from 14 families it now also names the false alternative. The pair is the same on both
     rungs of every screen.
   - **What did not change.** The sample, the assignment, every other task field, the Label Studio
-    configs and the gold key. A rebuild with seed 20261120 reproduces the key hash above.
+    configs and the gold key. A rebuild with seed 20261120 reproduces the then-current key hash `c60bb4d4…`.
 - **D4 (2026-11-29, before any annotation): annotators, brief, statistics, and the label and
   stance repair.**
   - **Why.** The LoCoBench review (2026-11-28) found that author annotators who know the design,
@@ -194,7 +204,7 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
   - **Materials.** The bundles are rebuilt with seed 20261120 from the repaired release
     (18 labels in 14 families; `label_repairs.json` in the data directory). Only the "Take as
     given: the following claims are false" lists change, on 36 of the 550 Task 2 screens (2 of the
-    14 families are in the sample); the sample, the assignment and Task 1 do not. A rebuild with seed 20261120 reproduces the key hash above; the key was
+    14 families are in the sample); the sample, the assignment and Task 1 do not. A rebuild with seed 20261120 reproduces the then-current key hash `c60bb4d4…`; the key was
     not opened.
   - **Paper.** This version of the paper reports the study as a pre-registered protocol that has
     not been run; every label in the release is model-made.
@@ -209,4 +219,52 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
     and 30 Task 2 families; the 20 Task 1 and 10 Task 2 screens that match no test text are the
     attention checks.
   - **What did not change.** This study's key, sample, assignment and screens.
-
+- **D6 (2026-12-01, before any annotation): four annotators instead of five.**
+  - **Why.** The study can recruit four annotators. With three raters per item, five annotators
+    each saw 3/5 of the items; four would each see 3/4, about 25% more work (4.4–5 hours against
+    the 5-hour cap). The sample is reduced instead, so each annotator's load stays that of the
+    five-annotator design.
+  - **What changed.**
+    - Annotators: four; every item still goes to three of them, now over the four possible
+      triples (§2, §3).
+    - Sample: Task 1 has 100 fillers (70 admitted, 30 rejected), the size of the earlier timing
+      fallback; Task 2 has 24 families (8 per type), so 72 Increase and 72 Invariance pairs.
+    - The new sample is a seeded subsample of the five-annotator sample (§3). Every family it uses
+      was already in that sample, so the coherence study, which avoids that sample's families,
+      needs no change; its builder now reads them from a frozen list
+      (`docs/arr2027/coherence/study/companion_families.json`).
+    - Task 2 families are dealt by type, so every triple gets two families of each type.
+    - Timing fallback (§4): Task 1 with 80 fillers.
+    - Power (§6), recomputed.
+    - Gold key: rebuilt; new hash in §3. The key was not opened. The build prints only counts and
+      the hash.
+  - **What did not change.** The task design and screen layout, the brief, the Label
+    Studio configs, the practice items and their answers (only their screen identifiers change),
+    the attention checks, the hypotheses, the pass criteria, the exclusion rules and the analysis
+    code. A simulated end-to-end run of the analysis (`--simulate`) on the new key passed.
+  - **Consistency with the repaired release.** Checked before the rebuild:
+    - The five-annotator bundles rebuilt from the current release were byte-identical to the
+      committed ones, and reproduced the key hash `c60bb4d4…`. So the test-split screens already
+      carried the repaired labels (D3, D4), and the new bundles, built from the same release,
+      carry them too.
+    - Task 1's intended stances are local to the highlighted text, so the new `retracted` and
+      `entertained` stances do not affect them. Some `entertained` stances on slot claims are
+      artefacts of the repair's heuristic: the marker "one of the two" in CONFLICT fillers fires
+      although the filler asserts both claims. Both claims are TRUE, so the asserted world is
+      unaffected, and the intended answer, "asserted", is right.
+    - The development split, from which practice items and attention checks come, was not
+      repaired. Its Task 1 screens show no factuality labels. Its only screens that show a
+      false-claim list are the Task 2 practice family and the identical-pair attention checks.
+      Neither has an exhaustive alternative labelled true on both members. The practice family's
+      fixed Refutation between two TRUE claims is a genuine incompatibility, of the kind the test
+      split keeps (f015, f120), not an attribution.
+- **D7 (2026-12-01, before any annotation): two lines of the new key were displayed.**
+  - **What happened.** While checking the documents for stale counts after D6, the coordinator's
+    AI coding assistant ran a recursive text search over the study folder. The search matched
+    two lines of `key/key.json` and printed them: `"admitted": 120`, twice. Both lines come from
+    the key's `population` block, which counts the admitted fillers of each role/kind combination
+    in the whole release. Those counts can be recomputed from the public release.
+  - **What was not seen.** No sampled item, intended answer, committee verdict, assignment or
+    attention-check answer was printed, and no annotator saw the key. The key was not changed, so
+    its hash is still the one in §3.
+  - **Fix.** Searches over the study folder exclude `key/`.

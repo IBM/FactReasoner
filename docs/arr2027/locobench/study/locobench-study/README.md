@@ -29,4 +29,6 @@ guards against changes after the fact, not against access; the annotators' commi
 open the data covers the latter, and the paper says so.
 
 Pre-registered fallback if the practice timing projects more than 5 hours per annotator:
-`--reduced` (Task 1 with 100 fillers), logged as a deviation.
+`--reduced` (Task 1 with 80 fillers), logged as a deviation.
+
+Four annotators (D6): `bundles/annotator_1` to `annotator_4`. Each item goes to three of them.

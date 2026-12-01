@@ -415,7 +415,22 @@ def _plain(html_text):
     return re.sub(r"\s+", " ", t).strip()
 
 
+#: The companion study's families, frozen from its five-annotator bundles (2026-12-01). That study
+#: now uses a subsample of them; this study keeps avoiding all of them, so its sample and key do
+#: not change. ``companion_families_from_bundles()`` is how the file was made.
+COMPANION_FROZEN = os.path.join(DOCS, "companion_families.json")
+
+
 def companion_families():
+    """The frozen companion families (task 1, task 2); see ``COMPANION_FROZEN``."""
+    if os.path.exists(COMPANION_FROZEN):
+        d = json.load(open(COMPANION_FROZEN))
+        print(f"companion families (frozen): task 1 {len(d['task1'])}, task 2 {len(d['task2'])}")
+        return set(d["task1"]), set(d["task2"])
+    return companion_families_from_bundles()
+
+
+def companion_families_from_bundles():
     """Test families used by the companion study's Task 1 (fillers) and Task 2 (rung pairs).
 
     Read from the companion study's annotator bundles, which carry only what annotators see, by

@@ -388,6 +388,11 @@ stream.
     does not allow (its pre-registration, deviation D5). The build now matches the companion's
     annotator bundles to the release instead: 120 Task 1 and 30 Task 2 families; the unmatched
     screens are its attention checks. One `ff_derive` item uses a Task 2 family (above).
+    *Frozen (2026-12-01).* The companion study moved to four annotators and a seeded subsample of
+    these families (its deviation D6). So that this study's sample and key do not change, the 120
+    and 30 families matched from the five-annotator bundles are frozen in
+    `study/companion_families.json`, and the build reads them from there. The new companion sample
+    uses only these families, so the exclusion still covers it.
 15. *v3 rebuild.* All of Blocks A0 and A and most of Block B changed against v2 (same seed, but
     different candidates after the repair, and deviation 13); the practice items, the brief and
     the setup did not. The edit review must be done on the v3 sheets

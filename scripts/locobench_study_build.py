@@ -1,14 +1,20 @@
 """Build the LoCoBench human validation study: samples, assignment, Label Studio tasks, gold key.
 
-Design: ``docs/arr2027/locobench/study/preregistration.md``. Two tasks, five annotators, each item
-judged by three of them (balanced over the ten possible triples):
+Design: ``docs/arr2027/locobench/study/preregistration.md``. Two tasks, four annotators, each item
+judged by three of them (balanced over the four possible triples):
 
-* **Task 1, filler reading** (aspects 1 and 3): 120 slot fillers -- 80 the committee admitted, 40
+* **Task 1, filler reading** (aspects 1 and 3): 100 slot fillers -- 70 the committee admitted, 30
   it rejected -- each shown highlighted in its paragraph, with the slot's two claims. The
   annotator reports the connection the highlighted text draws between them, each claim's stance,
   and any link to another statement (the human counterpart of the committee's SV5 reading).
 * **Task 2, rung comparison** (aspect 2): every rung pair of the primary and CONTROL ladders of
-  30 families (10 CONFLICT, 10 CHAIN, 10 SIGN): which response is more logically coherent.
+  24 families (8 CONFLICT, 8 CHAIN, 8 SIGN): which response is more logically coherent.
+
+The sample is a seeded subsample of the five-annotator design's sample (deviation D6): that design's
+draw is made first, unchanged, and then 8 of its 10 families per type (the first 8 in its
+round-robin order) and 7 of 8 admitted and 3 of 4 rejected fillers per combination are kept. Every
+family therefore comes from the earlier sample, which the coherence study avoids, and the practice
+items and attention checks, drawn afterwards from the same generator, are unchanged.
 
 Outputs, under ``--out`` (default ``docs/arr2027/locobench/study/locobench-study``):
 
@@ -44,15 +50,18 @@ from fact_reasoner.locobench import slots as S  # noqa: E402
 TEST = "data/locobench-slot3-test"
 DEV = "data/locobench-slot3-pilot"
 STUDY_DOCS = "docs/arr2027/locobench/study"
-ANNOTATORS = [1, 2, 3, 4, 5]
-TRIPLES = list(itertools.combinations(ANNOTATORS, 3))          # 10
+ANNOTATORS = [1, 2, 3, 4]
+TRIPLES = list(itertools.combinations(ANNOTATORS, 3))          # 4: every pair shares two of them
 COMBOS = [("conflict_tt", "conflict"), ("conflict_tt", "none"),
           ("chain_link", "support"), ("chain_link", "none"),
           ("sign_tf", "conflict"), ("sign_tf", "none"), ("sign_tf", "support"),
           ("control", "para1"), ("control", "para2"), ("control", "para3")]
-N_ADMITTED_PER_COMBO = 8                                        # 80
-N_REJECTED_PER_COMBO = 4                                        # 40 (topped up, see below)
-N_FAMILIES_PER_TYPE = 10                                        # Task 2: 30 families
+# The five-annotator design's draw (D6: the base of the subsample; do not change).
+BASE_ADMITTED_PER_COMBO, BASE_REJECTED_PER_COMBO, BASE_FAMILIES_PER_TYPE = 8, 4, 10
+N_ADMITTED_PER_COMBO = 7                                        # 70
+N_REJECTED_PER_COMBO = 3                                        # 30 (topped up, see below)
+N_FAMILIES_PER_TYPE = 8                                         # Task 2: 24 families
+REDUCED = (6, 2)                                                # timing fallback: 80 fillers
 TASK2_TYPES = ("CONFLICT", "CHAIN", "SIGN")
 
 # ---------------------------------------------------------------------------------------------
@@ -221,10 +230,41 @@ def sample_fillers(cands, rng, n_adm=N_ADMITTED_PER_COMBO, n_rej=N_REJECTED_PER_
     return admitted + rejected
 
 
+def subsample_fillers(base, rng, n_adm, n_rej):
+    """Keep n_adm admitted and n_rej rejected fillers per combination of the base sample.
+
+    Rejected fillers are topped up, as in ``sample_fillers``, from the combinations with the most
+    rejected fillers left in the base sample. ``rng`` is a generator of its own, so the main
+    generator, and with it everything drawn after the sample, is unchanged."""
+    by = collections.defaultdict(list)
+    for r in base:
+        by[((r["role"], r["kind"]), r["committee_admitted"])].append(r)
+    for v in by.values():  # a canonical order, then a seeded shuffle
+        v.sort(key=lambda r: (r["family_id"], r["slot"], r["attempt"]))
+        rng.shuffle(v)
+    admitted = [r for c in COMBOS for r in by[(c, True)][:n_adm]]
+    assert len(admitted) == 10 * n_adm, len(admitted)
+    rejected = [r for c in COMBOS for r in by[(c, False)][:n_rej]]
+    left = {c: by[(c, False)][n_rej:] for c in COMBOS}
+    while len(rejected) < 10 * n_rej:
+        c = max(COMBOS, key=lambda c: (len(left[c]), -COMBOS.index(c)))
+        assert left[c], "the base sample has too few rejected fillers"
+        rejected.append(left[c].pop(0))
+    return admitted + rejected
+
+
+def subsample_families(base, n_per_type):
+    """The first n_per_type families of each type, in the base draw's round-robin order."""
+    out = []
+    for t in TASK2_TYPES:
+        out += [f for f in base if f["primary"] == t][:n_per_type]
+    return out
+
+
 # ---------------------------------------------------------------------------------------------
 # Task 2: rung pairs
 # ---------------------------------------------------------------------------------------------
-def sample_families(fams, rng):
+def sample_families(fams, rng, n_per_type=N_FAMILIES_PER_TYPE):
     out = []
     for t in TASK2_TYPES:
         cands = [f for f in fams.values() if f["primary"] == t
@@ -237,7 +277,7 @@ def sample_families(fams, rng):
         doms = sorted(by_dom)
         rng.shuffle(doms)
         pick, i = [], 0
-        while len(pick) < N_FAMILIES_PER_TYPE:  # round-robin over domains
+        while len(pick) < n_per_type:  # round-robin over domains
             d = doms[i % len(doms)]
             if by_dom[d]:
                 pick.append(by_dom[d].pop())
@@ -351,10 +391,17 @@ def build(seed, out, reduced=False):
     write_configs(os.path.join(STUDY_DOCS, "labelstudio"))
     rng = random.Random(seed)
     fams, items, state = load(TEST)
-    task2_fams = sample_families(fams, rng)
-    exclude = {f["family_id"] for f in task2_fams}
-    fillers = sample_fillers(filler_candidates(fams, items, state, exclude), rng,
-                             *((7, 3) if reduced else ()))
+    # The five-annotator design's draw, unchanged (it fixes the generator's state for what follows),
+    # then the subsample this design uses (D6), from a generator of its own.
+    base_fams = sample_families(fams, rng, BASE_FAMILIES_PER_TYPE)
+    exclude = {f["family_id"] for f in base_fams}
+    base_fillers = sample_fillers(filler_candidates(fams, items, state, exclude), rng,
+                                  BASE_ADMITTED_PER_COMBO, BASE_REJECTED_PER_COMBO)
+    sub = random.Random(f"{seed}:four-annotators")
+    task2_fams = subsample_families(base_fams, N_FAMILIES_PER_TYPE)
+    fillers = subsample_fillers(base_fillers, sub,
+                                *(REDUCED if reduced else (N_ADMITTED_PER_COMBO,
+                                                           N_REJECTED_PER_COMBO)))
 
     # Practice (6 fillers, 1 family) and checks (4 fillers, 2 identical pairs): dev split.
     dfams, ditems, dstate, clear = dev_fillers(rng)
@@ -399,9 +446,13 @@ def build(seed, out, reduced=False):
     # ---- Task 2 families ---------------------------------------------------------------------
     t2_fams = []
     rng.shuffle(task2_fams)
+    # stable sort by type, then deal: every triple gets the same number of families of each type
+    task2_fams.sort(key=lambda f: TASK2_TYPES.index(f["primary"]))
     for k, fam in enumerate(task2_fams):
         q, facts, pairs = family_pairs(fam, items, state)
         t2_fams.append((fam["family_id"], q, facts, pairs, TRIPLES[k % len(TRIPLES)]))
+    mix = collections.Counter((tri, f["primary"]) for f, (*_, tri) in zip(task2_fams, t2_fams))
+    assert len(set(mix.values())) == 1 and len(mix) == len(TRIPLES) * len(TASK2_TYPES), mix
 
     bundles = {a: {"task1": [], "task2": []} for a in ANNOTATORS}
     for t, data, tri in t1_items:
@@ -605,7 +656,7 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=20261120)
     ap.add_argument("--out", default="docs/arr2027/locobench/study/locobench-study")
     ap.add_argument("--reduced", action="store_true",
-                    help="The pre-registered timing fallback: Task 1 with 100 fillers (7+3).")
+                    help="The pre-registered timing fallback: Task 1 with 80 fillers (6+2).")
     args = ap.parse_args()
     key, digest, bundles = build(args.seed, args.out, args.reduced)
     t1 = [v for v in key["task1"].values() if not v["check"]]
