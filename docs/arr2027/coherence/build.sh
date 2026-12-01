@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Build the paper (main.tex: main text + appendix) and the supplementary material
+# (supplement.tex) outside this directory. The supplement resolves the paper's labels
+# through xr-hyper, so main is built first and its .aux is put on TEXINPUTS.
+set -euo pipefail
+cd "$(dirname "$0")"
+OUT="${1:-/tmp/cohbuild2}"
+mkdir -p "$OUT"
+latexmk -pdf -interaction=nonstopmode -outdir="$OUT" main.tex >"$OUT/main.build.log" 2>&1 \
+  || { echo "main.tex failed; see $OUT/main.log"; exit 1; }
+TEXINPUTS="$OUT:${TEXINPUTS:-}" latexmk -pdf -interaction=nonstopmode -outdir="$OUT" \
+  supplement.tex >"$OUT/supplement.build.log" 2>&1 \
+  || { echo "supplement.tex failed; see $OUT/supplement.log"; exit 1; }
+for d in main supplement; do
+  pages=$(grep -o 'Output written on .*(\([0-9]*\) pages' "$OUT/$d.log" | grep -o '[0-9]* pages')
+  undef=$(grep -c 'LaTeX Warning: Reference .* undefined' "$OUT/$d.log" || true)
+  multi=$(grep -c 'Label .* multiply defined' "$OUT/$d.log" || true)
+  echo "$d: $pages, undefined refs: $undef, multiply defined: $multi"
+done

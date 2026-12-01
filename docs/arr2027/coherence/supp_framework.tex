@@ -1,0 +1,130 @@
+%% ============================================================================
+\section{The Framework: Further Discussion}
+\label{supp:framework}
+%% ============================================================================
+
+This section expands App.~\ref{app:framework} of the paper with discussion that the paper's
+results do not depend on.
+
+\subsection{Estimating Relations (\S\ref{sec:mining})}
+\label{supp:estimating}
+
+The product of Eq.~\ref{eq:decomp} keeps a confidently identified weak link apart from a doubtfully
+identified strong one. It is also what the check reading gives: if the relation is drawn with
+probability $c_r$ and then catches a violation with probability $g_r$, its table is the mixture
+$c_r\psi_{g_r}+(1-c_r)\cdot1$, which is $1-c_rg_r$ on $V(\kappa_r)$ and $1$ elsewhere, the two-valued
+table of weight $c_rg_r$. A relation whose type is uncertain could instead
+enter as a mixture of tables, but when the mixed couplings disagree in sign at $\xs$, the mixture
+can place the committed cell strictly between its extremes (an entailment--contradiction mixture
+whose support is the likelier reading does). For the log-ratio readout this loses the guarantee of
+Theorem~\ref{thm:necessity}, whereas the product keeps every factor two-valued; under the clause
+evidence the effect of any positive table has a fixed sign (App.~\ref{app:variants}).
+App.~\ref{app:estimation} details both miners.
+
+\subsection{The Coherence MRF by Example}
+\label{supp:mrf-example}
+
+\input{figures/mrf-response-a}
+
+For example, take two claims with flat priors, so each of the four worlds has probability $\frac14$,
+and one entailment $a_1\Rightarrow a_2$ with $p_r=0.9$. Only the world $(1,0)$ breaks it, and it
+survives the check with probability $0.1$. Hence $Z_\R=\frac34+\frac14\cdot0.1=0.775$, the world
+$(1,0)$ falls to $0.025/0.775\approx0.03$, and each of the other three rises to
+$0.25/0.775\approx0.32$. As $p_r\to1$ the check never misses, $(1,0)$ is eliminated, and the
+relation becomes a hard constraint.
+
+Figure~\ref{fig:mrf-a} shows the MRF of Response~A: five claims with flat priors, two entailment
+factors that penalize a premise holding while its conclusion fails, and two contradiction factors
+that penalize worlds in which a true claim and the falsehood it refutes both hold. A world drawn
+from the priors passes all four checks with probability $Z_A=\vyAZ$. The committed world violates
+none of them, and its probability rises from $\pi(\xs)=2^{-5}\approx\vyAPiX$ to $P_A(\xs)=\vyAPX$.
+Under B's relations the same world falls to $P_B(\xs)=\vyBPX$, because it violates both of B's
+conflicts.
+
+\subsection{Why Monotonicity Needs Sign-Definite Tables}
+\label{supp:signdef}
+
+The definition of sign-definiteness is in App.~\ref{app:signdef}.
+
+Monotonicity needs this property because of Lemma~\ref{lem:edit}: adding $r$ changes $\Lambda$ by
+$\log\psi_r(\xs_{e_r})-\log\E_{\PR}[\psi_r]$. The second term is the factor's average under the
+current model, which depends on the priors and on every other relation in the graph, and an
+average lies between the table's minimum and maximum. If $\psi_r(\xs_{e_r})$ is the maximum, the
+change is non-negative whatever the rest of the graph is; if it is the minimum, it is
+non-positive. It is strict when $p_r>0$ and the cells the relation rules out carry a share
+$q_r\in(0,1)$ of the mass, which positive priors and weights below $1$ guarantee
+(App.~\ref{app:weights}). The context sets how much a relation counts, through $q_r$, but never
+the direction, and that is what Theorem~\ref{thm:mono} needs, since an elementary improvement may
+sit anywhere in an arbitrary graph.
+
+A table whose committed cell lies strictly between its extremes has no fixed direction. At
+$\xs=(1,1)$, take $\psi=1$ at $(0,0)$, $0.1$ at $(0,1)$ and $(1,0)$, and $0.5$ at $(1,1)$. With
+priors $\pi_s=0.05$ and $\pi_t=0.95$, the pair sits at $(0,1)$ with probability $0.90$, the
+factor's average is $0.16$, and adding $\psi$ raises $\Lambda$ by $\log(0.5/0.16)\approx1.13$. With
+$\pi_s=\pi_t=0.05$, the pair sits at $(0,0)$ with probability $0.90$, the average is $0.91$, and
+the same factor lowers $\Lambda$ by $0.60$. Other relations can move the pair's mass in the same
+way, so the same relation helps in one graph and hurts in another, and no log-ratio readout of
+such tables is monotone. Theorem~\ref{thm:necessity} shows that this is the only way to fail: a
+positive table moves $\Lambda$ in one direction for every relation graph if and only if its
+committed cell is its maximum or its minimum. The row-stochastic tables discussed in
+\S\ref{app:rowstoch} fail for this reason. The two-valued tables of Eq.~\ref{eq:psi} meet the
+condition at every $\xs$, by construction.
+
+\subsection{The Order}
+\label{supp:order}
+
+Given the committed world, the order is deliberately minimal. It ranks only
+edits that add or strengthen relations $\xs$ satisfies or remove or weaken relations $\xs$
+violates, and it leaves edits that improve one part of an argument and degrade another unordered.
+Arbitrary rewiring is covered whenever each step improves, and retyping a conflict as a support is
+an improvement. The order is canonical relative to $\xs$, not independent of it: under verdict
+polarity, adding an entailment between two false claims is an improvement, because it holds in the
+committed world.
+
+\subsection{The Range of the Score}
+\label{supp:range}
+
+$\LCS$ lies in $(0,1)$, with three reference points
+(Figure~\ref{fig:lcs-range}). A \emph{completely incoherent} response, whose relations rule out the
+committed world, has $\LCS\to0$: $\PR(\xs)\to0$, as when $\xs$ violates conflicts of weight
+approaching $1$ that a single other world satisfies all of. A response whose relations neither
+confirm nor disconfirm $\xs$, including one with no relations, has $\PR(\xs)=\pi(\xs)$ and
+$\LCS=\frac12$. A \emph{completely coherent} response, whose relations force the committed world,
+has $\LCS\to1$, which requires relations that rule out every other world. Entailments, equivalences
+and contradictions never rule out the world in which every claim is false, so forcing $\xs$ also
+needs co-necessity or exclusion relations. Without them, the all-false world violates no relation, so with flat priors
+$\PR(\xs)\le\PR(\mathbf{0})$; when $\xs$ is not that world, $\PR(\xs)+\PR(\mathbf{0})<1$ gives
+$\PR(\xs)<\frac12$, and $n\ge2$ claims stay below $\LCS=1-2^{-n}$, which is $31/32\approx0.97$ for
+five (Prop.~\ref{prop:lcs-bounds}).
+
+\input{figures/lcs-range}
+
+\subsection{Two Measures of Confirmation}
+\label{supp:confirmation}
+
+$W$ is also known as the log-likelihood-ratio measure of
+confirmation \citep{fitelson1999}. $\Lambda=\log\frac{\PR(\xs)}{\pi(\xs)}=\log\frac{P(E\mid\xs)}{P(E)}$
+is instead the log-ratio measure \citep{milne1996}: it compares the likelihood under $\xs$ with the
+overall pass probability $Z_\R$ rather than with the likelihood under $\neg\xs$. The two are not
+ordinally equivalent in general \citep{fitelson1999}. With $u=\PR(\xs)$ and $u_0=\pi(\xs)$ they are
+linked by $W=\Lambda-\log\frac{1-u}{1-u_0}$ (Prop.~\ref{prop:lcs-lambda}(ii)), and since
+$u=u_0e^{\Lambda}$, $W$ and hence $\LCS$ are strictly increasing functions of $\Lambda$ for a fixed
+claim set and prior (Prop.~\ref{prop:lcs-lambda}(iii)). $\LCS$ and $\Lambda$ differ in one
+respect. $\LCS$ depends on $\pi(\xs)$ and so on the whole claim set: adding a
+claim that no relation touches leaves $\Lambda$ unchanged but moves $\LCS$ slightly towards
+$\sigma(\Lambda)$. The additivity and bounds of Prop.~\ref{prop:props} are therefore properties of
+$\Lambda$, not of $\LCS$. We report $\LCS$ as the paper's main reading on LoCoBench: it is bounded,
+it reads as a probability, with $\frac12$ as the uninformative point, and it stays informative when
+a pipeline's posteriors are confident, where $\Lambda$ tends to $0$ for every graph
+(App.~\ref{app:twostage}). By default we recommend the clause evidence (App.~\ref{app:which}).
+
+\subsection{Relation to Argumentation}
+\label{supp:argumentation}
+
+Gradual semantics for weighted bipolar argumentation
+\citep{cayrol2005,amgoud2016,amgoud2018,baroni2019} also grade under axioms such as neutrality and
+monotony, and probabilistic argumentation \citep{thimm2012,hunter2013} constrains a distribution by
+attacks. Our setting differs in three ways. Relations are truth-functional couplings between claims
+rather than attacks between arguments. A relation's sign is fixed by the factuality verdicts rather
+than by its type. And monotonicity is asked of a readout of one probability model, so what must be
+justified is the choice of potentials and of the world the readout uses.

@@ -1,0 +1,147 @@
+%% ============================================================================
+\section{LoCoBench: Further Analyses}
+\label{supp:locobench}
+%% ============================================================================
+
+This section complements App.~\ref{app:results} of the paper.
+
+\subsection{Robustness of the Tie Rule}
+\label{supp:tie-rule}
+
+The rungs of a ladder share their claims and flat priors, so
+$\pi(\xs)=2^{-n}$ on every rung, for the verdict world and the asserted world alike, and $\LCS$ is a
+strictly increasing function of $\Lambda=\log\PR(\xs)/\pi(\xs)$ (Eq.~\ref{eq:lambda};
+App.~\ref{app:lcs-lambda} plots the two side by side), which does not compress near $0$ or $1$.
+Deciding on $\Lambda$ with an absolute tolerance of $10^{-9}$ instead changes
+\sThreeLcsRuleLamDis{} of the \sThreeLcsRulePairs{} rung pairs (every arm, both worlds), and relative
+tolerances from $10^{-11}$ to $10^{-13}$ change at most \sThreeLcsRuleAltMaxDis. We fixed the
+relative tolerance after this comparison on the test split, at the value where the two rules
+coincide. Step sizes quoted in nats are steps in $\Lambda$: a step of $\Delta$ nats multiplies the
+probability of the committed world by $e^{\Delta}$, so $0.5$ nats is a factor of $1.65$. GPT-6 is
+used at its provider's default sampling settings; per-run costs were not logged.
+
+\subsection{\cp{sign} Ladders Rung by Rung}
+\label{supp:sign}
+
+Figure~\ref{fig:sign} shows the gold \cp{sign} ladders rung by rung at each world (App.~\ref{app:asserted-sign}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_sign.pdf}
+\caption{\textbf{Only the verdict world orders \cp{sign} as declared.} The
+\sThreeNSign{} gold \cp{sign} ladders, rung by rung: each score's change from the rung that draws
+no link, averaged over ladders, with 95\% bootstrap intervals. The declared order is
+$\ell_0<\ell_1<\ell_2$, a line rising left to right. Each panel has its own vertical scale.}
+\label{fig:sign}
+\end{figure*}
+
+\subsection{One Ladder, End to End}
+\label{app:example}
+
+\input{example_sign}
+
+Table~\ref{tab:example} shows a \cp{sign} ladder with every score. On the gold graph $\LCS$ rises at
+each rung; on the GPT-6 graph-level arm's graphs it rises too. So does the clause evidence $\Llin$,
+in nats: \alExLinGoldA, \alExLinGoldB{} and \alExLinGoldC{} on the gold graphs, and \alExLinGptA,
+\alExLinGptB{} and \alExLinGptC{} on GPT-6's. Factual precision is \alExPrecA, \alExPrecB{} and
+\alExPrecC: it ties on the derive step, where the falsehood is asserted in both rungs, and rises
+only when it is denied. The score read at the asserted world rates deriving the falsehood and
+refuting it alike. The G-Eval judge prefers the rung that derives the falsehood, and the 1--5 rating
+does not move.
+
+\subsection{Dominance in Detail}
+\label{supp:dominance}
+
+Table~\ref{tab:dominance} gives the counts behind Figure~\ref{fig:dominance}.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Arm & F1 & Ordered & Incomp. & Equal & Backward \\
+\midrule
+\cp{gold} & --- & \sThreeGoldDomForwardPos/\sThreeGoldDomForward & --- & --- & --- \\
+graph, GPT-6 & \sThreeGraphGptCoupF & \sThreeGraphGptDomForwardPos/\sThreeGraphGptDomForward
+  & \sThreeGraphGptDomIncomparableOk/\sThreeGraphGptDomIncomparable
+  & \sThreeGraphGptDomEqualTies/\sThreeGraphGptDomEqual
+  & \sThreeGraphGptDomBackwardFalls/\sThreeGraphGptDomBackward \\
+graph, gpt-oss & \sThreeGraphOssCoupF & \sThreeGraphOssDomForwardPos/\sThreeGraphOssDomForward
+  & \sThreeGraphOssDomIncomparableOk/\sThreeGraphOssDomIncomparable
+  & \sThreeGraphOssDomEqualTies/\sThreeGraphOssDomEqual
+  & \sThreeGraphOssDomBackwardFalls/\sThreeGraphOssDomBackward \\
+pair., gpt-oss & \sThreePairOssCoupF & \sThreePairOssDomForwardPos/\sThreePairOssDomForward
+  & \sThreePairOssDomIncomparableOk/\sThreePairOssDomIncomparable
+  & \sThreePairOssDomEqualTies/\sThreePairOssDomEqual
+  & \sThreePairOssDomBackwardFalls/\sThreePairOssDomBackward \\
+pair., Llama & \sThreePairLlamaCoupF & \sThreePairLlamaDomForwardPos/\sThreePairLlamaDomForward
+  & \sThreePairLlamaDomIncomparableOk/\sThreePairLlamaDomIncomparable
+  & \sThreePairLlamaDomEqualTies/\sThreePairLlamaDomEqual
+  & \sThreePairLlamaDomBackwardFalls/\sThreePairLlamaDomBackward \\
+\bottomrule
+\end{tabular}
+\caption{Increase pairs by how the two rungs' extracted graphs compare in the coherence order at
+the verdicts (the counts behind Figure~\ref{fig:dominance}). Ordered: pairs on which $\LCS$ rises /
+pairs, by the exact sign of the change, as the theorem states it (on \alDomNearTies{} pairwise-Llama
+pair the rise is a relative $\alDomNearTieRel$, below the tie tolerance at which
+Table~\ref{tab:ladders} counts an increase). Incomparable: pairs on which it rises beyond the tie
+tolerance / pairs. Equal: pairs on which it ties; backward: pairs on which it falls, as the theorem
+requires. F1: coupling-level extraction F1.}
+\label{tab:dominance}
+\end{table}
+
+\paragraph{Dominance with a weight tolerance.} The pairwise miners' weights are token probabilities
+that drift slightly whenever any sentence changes, so an exact comparison leaves most of their pairs
+incomparable. Comparing weights to $10^{-3}$ instead, gpt-oss-120b has \sThreePairOssDomTForward{}
+pairs ranked as declared (against \sThreePairOssDomForward{} exactly) and Llama
+\sThreePairLlamaDomTForward{} (against \sThreePairLlamaDomForward). Within that tolerance a pair
+ranked as declared may still differ by sub-tolerance weight changes, and near $p_r=1$ these move
+$\Lambda$ a lot: $\LCS$ falls on \sThreePairLlamaDomTForwardFalls{} such Llama pairs, the signed sum
+on \sThreePairLlamaDomTWForwardFalls. Near-certain weights make the score sensitive to such changes.
+
+\subsection{The Decomposition: Figure and Examples}
+\label{supp:decomp}
+
+Figure~\ref{fig:decomp} illustrates the decomposition of App.~\ref{app:decomp}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_decomp.pdf}
+\caption{\textbf{$\LCS$ and its variants on LoCoBench} (Prop.~\ref{prop:decomp}).
+One relation's term under each variant is Figure~\ref{fig:terms}.
+(a)~The interaction $I_\R=\Lambda^{\perp}-\Lambda$ for every LoCoBench test response at the verdict
+world. It is small next to $\Lambda$ (median $|I_\R|$ \dcIGoldAbsMedian{} nats on gold graphs and
+\dcIGptAbsMedian{} on GPT-6's) and of either sign, and $\Lambda^{\perp}$ ranks the responses as
+$\Lambda$ does (Spearman \dcRhoGoldIndepLam{} and \dcRhoGptIndepLam).
+(b)~$\Llin$ against $\Ssum$ for the same responses (Spearman \dcRhoGoldWsumLin{} and
+\dcRhoGptWsumLin). The parallel bands are the number of violated relations: at the same $\Ssum$,
+violations lower $\Llin$, monotonically up to three on gold graphs (mean residual of a linear fit \dcBandGoldZero,
+\dcBandGoldOne, \dcBandGoldTwo{} and \dcBandGoldThree{} nats for zero to three violations on gold
+graphs; \dcBandGptZero{} to \dcBandGptThree{} on GPT-6's).}
+\label{fig:decomp}
+\end{figure*}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \textbf{Examples.} The rule is symmetric: for each score that wins and each step at which a
+  win turns, the disagreement whose two graphs differ in the fewest relations. Each is described by
+  the change in $\Lambda$ along the sequence: $\Delta\Llin$, then the per-relation information
+  $\Delta\Lambda^{\perp}-\Delta\Llin$, then the interaction $-\Delta I_\R$.
+  \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
+  \item \dcExSumAsymLadder{} (rung \dcExSumAsymRungA{} to \dcExSumAsymRungB; $\Ssum$ right). The
+    graph drops \dcExSumAsymRemoved{} relations and adds \dcExSumAsymAdded.
+    $\Delta\Ssum=\dcExSumAsymDWsum$, $\Delta\Llin=\dcExSumAsymDLin$, per-relation information
+    $\dcExSumAsymDCurv$, interaction $\dcExSumAsymDInter$, $\Delta\Lambda=\dcExSumAsymDLam$.
+  \item \dcExSumCurvLadder{} (rung \dcExSumCurvRungA{} to \dcExSumCurvRungB; $\Ssum$ right).
+    $\Delta\Ssum=\dcExSumCurvDWsum$, $\Delta\Llin=\dcExSumCurvDLin$, per-relation information
+    $\dcExSumCurvDCurv$, interaction $\dcExSumCurvDInter$, $\Delta\Lambda=\dcExSumCurvDLam$.
+  \item \dcExSumInterLadder{} (rung \dcExSumInterRungA{} to \dcExSumInterRungB; $\Ssum$ right).
+    The added refutation earns $\dcExSumInterDiscCtx$ nats in context against
+    $\dcExSumInterDiscAlone$ alone. $\Delta\Ssum=\dcExSumInterDWsum$, $\Delta\Llin=\dcExSumInterDLin$,
+    per-relation information $\dcExSumInterDCurv$, interaction $\dcExSumInterDInter$,
+    $\Delta\Lambda=\dcExSumInterDLam$.
+  \item \dcExLcsAsymLadder{} (rung \dcExLcsAsymRungA{} to \dcExLcsAsymRungB; $\LCS$ right). The graph
+    drops \dcExLcsAsymRemoved{} supports and adds \dcExLcsAsymAdded.
+    $\Delta\Ssum=\dcExLcsAsymDWsum$, $\Delta\Llin=\dcExLcsAsymDLin$, per-relation information
+    $\dcExLcsAsymDCurv$, interaction $\dcExLcsAsymDInter$, $\Delta\Lambda=\dcExLcsAsymDLam$.
+  \end{itemize}
+\end{itemize}

@@ -31,12 +31,6 @@ all, from the released training and test files, stratified within each level by 
 so that each level keeps its natural spread of lengths. The essays have \asapWordsMin--\asapWordsMax{}
 words. The \asapPilotN{} essays of an earlier pilot are excluded.
 
-\paragraph{Data use and ethics.} We use the essays' text and holistic scores only, and no
-demographic metadata. The essays were written by minors; they were sent to commercial model APIs for
-claim extraction, relation mining and the source check, under the providers' standard API terms
-(Ethics Statement). The source article was transcribed only for the source check and is not
-redistributed.
-
 \paragraph{Pipeline.}
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \textbf{Claims.} The FactReasoner atomizer (GPT-6) splits each essay into
@@ -129,33 +123,6 @@ is the prompt's own score distribution in the ASAP~2.0 release, which the reweig
 \label{tab:asap-levels}
 \end{table}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_asap.pdf}
-\caption{\textbf{$\LCS$ against the human essay score}, one dot per essay and a bar at each
-level's median. (a) The all-true world. (b) The strict source-checked world: claims that are
-factual but not in the article are false. (c) The score of (a) with length removed: the residual
-of its rank after regressing on the rank of the word count, as a share of the sample, which is
-what the partial correlation of Table~\ref{tab:asap-corr} measures.}
-\label{fig:asap}
-\end{figure*}
-
-\paragraph{Why length matters.} Length is the classic confound of essay scoring. Stronger students
-write more, and the rubric rewards developed arguments, which take words, so word count alone
-correlates with the score at \asapRhoWords. $\LCS$ grows with length too, for mechanical reasons:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item a longer essay has more claims (their number correlates with the score at
-  \asapRhoClaims), so the miner has more pairs to link and finds more relations;
-\item with every claim true, every relation it finds is a support unless it is a conflict, and
-  conflicts are rare (\asapConfAsserted{} in all \asapEssays{} essays);
-\item each support adds a positive term to $\Lambda$ (Lemma~\ref{lem:edit}), so more relations push
-  $\Lambda$, and with it $\LCS$, upwards.
-\end{itemize}
-A long but mediocre essay can therefore outscore a short, tight one simply because it contains more
-linked claims, and a raw correlation between $\LCS$ and the score cannot tell whether $\LCS$ tracks
-quality or only the amount of text. We ask a narrower question instead: among essays of similar
-length, do the higher-scored ones have higher $\LCS$?
-
 \paragraph{Removing length: partial rank correlation.} Let $r(\cdot)$ map a variable to its ranks
 over the $n=\asapEssays$ essays, with ties given their average rank. For a metric $m$ (here $\LCS$),
 the human score $s$ and the word count $L$, we fit $r(m)$ and $r(s)$ separately by least squares
@@ -167,8 +134,7 @@ the part of each ranking that a linear function of the length ranking does not e
 partial correlation after length is the Pearson correlation of the two residuals,
 $\rho_{ms\cdot L}=\operatorname{corr}(e_m,e_s)$: it is positive when, at a given length, the
 essays ranked higher by $m$ are also ranked higher by the raters. To remove the G-Eval judge as
-well, the regression has two predictors, $r(L)$ and the rank of the judge's score. Panel (c) of
-Figure~\ref{fig:asap} plots $e_m$, as a share of $n$, against the score. The 95\% intervals are
+well, the regression has two predictors, $r(L)$ and the rank of the judge's score. The 95\% intervals are
 percentile bootstraps over 2{,}000 resamples of essays, drawn with replacement within each score
 level so that every resample keeps \asapPerLevel{} essays per level; each resample recomputes the
 ranks, the regressions and the correlation. Two features of the method bear on how to read the
@@ -177,9 +143,9 @@ result:
 \item \textbf{It is conservative.} Part of why good essays are long is that they argue more, so
   removing length also removes some genuine quality signal.
 \item \textbf{It removes only the rank-linear part of the length effect.} A dependence on length
-  that is not linear in rank, or that interacts with the score, can survive it. The nonlinear
-  controls below relax this; the within-tertile correlations are a weaker check, since length still
-  varies within each third.
+  that is not linear in rank, or that interacts with the score, can survive it. Nonlinear length
+  controls (cubic, binned) leave the picture unchanged (supplementary material); the within-tertile
+  correlations below are a weaker check, since length still varies within each third.
 \end{itemize}
 
 \paragraph{Reweighting.} Sampling \asapPerLevel{} essays per level over-represents the extreme
@@ -193,16 +159,8 @@ row. Reweighting lowers the partial correlations of the mined scores and of G-Ev
 \asapParLcsAsserted{} to \rvAsapIpwLcs) and leaves them as close to one another as before; those of
 DiscoScore and the entity graph change little.
 
-\paragraph{Robustness.} Nonlinear length controls give the same picture: a cubic in the length
-rank leaves \asapRobCubic{} \asapCI{\asapRobCubicLo}{\asapRobCubicHi}, and 6, 10 and 20 equal-count
-length bins leave \asapRobBinsSix, \asapRobBinsOneZero{} and \asapRobBinsTwoZero. Further checks:
+\paragraph{Robustness.} Three further checks:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{Connectives.} A count of argumentative connectives (\emph{because},
-  \emph{therefore}, \emph{for example} and 19 others) correlates with the score at
-  \asapRhoConnectives{} but shows no positive signal beyond length (\asapParConnectives{}
-  \asapCI{\asapParConnectivesLo}{\asapParConnectivesHi}), and $\LCS$ keeps
-  \asapRobWordsConnectives{} \asapCI{\asapRobWordsConnectivesLo}{\asapRobWordsConnectivesHi} once
-  length and connectives are both removed.
 \item \textbf{The relation count.} Removing the number of mined relations as well leaves
   \asapRobWordsRelations{} \asapCI{\asapRobWordsRelationsLo}{\asapRobWordsRelationsHi}: a small
   residual survives, of untested origin. The difference between the partial correlations of $\LCS$
@@ -237,8 +195,8 @@ length bins leave \asapRobBinsSix, \asapRobBinsOneZero{} and \asapRobBinsTwoZero
   carry information the grader does not, and $\LCS$ carries no more than their count.
 \end{itemize}
 
-\paragraph{Findings.} Table~\ref{tab:asap-corr} gives the correlations, Table~\ref{tab:asap-levels}
-the levels and Figure~\ref{fig:asap} the essays.
+\paragraph{Findings.} Table~\ref{tab:asap-corr} gives the correlations and Table~\ref{tab:asap-levels}
+the levels.
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \textbf{Most of the association runs through length.} At the all-true world $\LCS$ rises
   with the score ($\rho=\asapRhoLcsAsserted$), but word count alone does slightly better

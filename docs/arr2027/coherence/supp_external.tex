@@ -1,0 +1,178 @@
+%% ============================================================================
+\section{Natural Text: Further Analyses}
+\label{supp:external}
+%% ============================================================================
+
+This section complements App.~\ref{app:external} of the paper.
+
+\subsection{The Natural-Text Results at a Glance}
+\label{supp:ext-figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_external.pdf}
+\caption{\textbf{Natural text, GPT-6 miner} (\S\ref{sec:exp-external}). (a) Contradictions: how
+$\LCS$ at the all-true world moves when a contradicting sentence is added, split by whether the
+miner found the contradiction; a change of at most $\tau$ counts as a tie (counts in the bars;
+Tables~\ref{tab:ext-contradoc} and~\ref{tab:ext-chatprotect}). (b) Order, matched designs (each
+text mined, and judged, twice in one run; ContraDoc permuted by whole sections): share of
+permutations that keep a score within $\tau$, next to the share an unchanged text keeps when mined
+or judged again (Table~\ref{tab:ext-order-matched}). The mined $\LCS$ moves slightly more under
+permutation than under re-mining; the judge moves far more under permutation than under
+re-judging. The essays are in Figure~\ref{fig:asap}.}
+\label{fig:external}
+\end{figure*}
+
+\subsection{SummEval with gpt-oss-120b}
+\label{supp:summeval-oss}
+
+The correlation with coherence is $\extSeRhoCohOss$
+\asapCI{\extSeRhoCohOssLo}{\extSeRhoCohOssHi}, and the pattern is the same: $\extSeNonEmptyRhoCohOss$
+on the \extSeNonEmptyNOss{} summaries with a relation, $\extSeCountRestateRhoCohOss$ for the number
+of restatements, $\extSeInfOnlyRhoCohOss$ on inference-only graphs, $\extSeNoRestateNonEmptyRhoCohOss$
+without restatements, and within summarizers $\extSeWithinLcsOss$
+\asapCI{\extSeWithinLcsOssLo}{\extSeWithinLcsOssHi} for $\LCS$.
+
+\subsection{Order: The Original Design}
+\label{supp:order-original}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& LoCoBench & LoCoBench & ContraDoc \\
+& permuted & sent.\ shuffled & permuted \\
+\midrule
+gold $\LCS$ & 100 & 100 & -- \\
+$\LCS$, GPT-6 & \extLocoPermInvGpt & \extLocoSentInvGpt & \extCdPermInvGpt \\
+\quad re-mined & \extLocoNoiseInvGpt & & \extCdNoiseInvGpt \\
+$\LCS$, gpt-oss & \extLocoPermInvOss & \extLocoSentInvOss & \extCdPermInvOss \\
+\quad re-mined & \extLocoNoiseInvOss & & \extCdNoiseInvOss \\
+\midrule
+DiscoScore RC$^\dagger$ & \extLocoPermInvRc & \extLocoSentInvRc & \extCdPermInvRc \\
+DiscoScore LC$^\dagger$ & \extLocoPermInvLc & \extLocoSentInvLc & \extCdPermInvLc \\
+entity graph & \extLocoPermInvEntity & \extLocoSentInvEntity & \extCdPermInvEntity \\
+G-Eval, GPT-6 & \extLocoPermInvJudge & \extLocoSentInvJudge & \extCdPermInvJudge \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Order, the original design} of the tests fixed before mining (superseded by
+Table~\ref{tab:ext-order-matched}). Share (\%) of cases a score keeps within $\tau$ on its own
+scale. The ContraDoc column is confounded: its permutations split Wikipedia section headers, each a
+paragraph and a claim, from their sections. ``Re-mined'': the share an unchanged text keeps when
+mined again in a separate run. $^\dagger$Order-free by definition: they count noun repetitions
+regardless of sentence order; the ContraDoc changes presumably come from sentence segmentation.}
+\label{tab:ext-order}
+\end{table}
+
+\paragraph{The tests fixed before mining, and the original design.} Table~\ref{tab:ext-order}
+gives the design the tests were fixed on, which the matched designs replace. Gold-graph $\LCS$ is
+identical across every permutation, as it must be, since the claims and relations do not change:
+\testname{order-gold} holds. The two mined-graph tests, \testname{order-LoCoBench} and
+\testname{order-ContraDoc}, fail, because the entity graph is more stable than the mined $\LCS$: it
+scores only nouns shared by nearby sentences and barely reacts to anything, rising on \sThreeBDiscEGInc{} of
+LoCoBench's declared increases (Figure~\ref{fig:ladders}). In this design, with the GPT-6 miner:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item on LoCoBench, a mean absolute change of \extLocoPermMeanGpt{} under permutation; beyond $\tau$
+  it falls on \extLocoPermDownTolGpt{} and rises on \extLocoPermUpTolGpt{} of \extLocoPermNGpt{}
+  permutations;
+\item on ContraDoc, a mean change of \extCdPermMeanGpt{} under permutation against
+  \extCdNoiseMeanGpt{} under re-mining;
+\item sentence shuffles move the mined score slightly more (\extLocoSentInvGpt\% within $\tau$), as
+  expected, since they break the anaphora the miner reads;
+\item the G-Eval judge falls on \extLocoPermDecJudge\% of LoCoBench permutations,
+  \extLocoSentDecJudge\% of sentence shuffles and \extCdPermDecJudge\% of ContraDoc permutations.
+\end{itemize}
+gpt-oss-120b is noisier, and permutation moves its score more than re-mining does: a mean change of
+\extCdPermMeanOss{} against \extCdNoiseMeanOss{} on ContraDoc, so for that miner part of the
+movement comes from the order in which it reads the text.
+
+\paragraph{Equivalence and drift (unmatched design).} We tested whether permutation moves $\LCS$ no
+more than re-mining does by two one-sided tests at $\alpha=0.05$ with margin $\tau$ on the difference
+in mean absolute change, using a 90\% bootstrap interval that resamples families jointly. On
+LoCoBench the difference is $\extLocoEqDiffGpt$ with interval [\extLocoEqLoGpt, \extLocoEqHiGpt],
+inside $(-\tau,\tau)$; on ContraDoc it is $\extCdEqDiffGpt$ with [\extCdEqLoGpt, \extCdEqHiGpt], so
+equivalence holds on LoCoBench in this design but not on ContraDoc, and the matched designs of App.~\ref{app:ext-order} do
+not establish it on either. These comparisons draw the noise floor from a separate run. On
+LoCoBench, re-mining is balanced (\extLocoEqNoiseUpGpt{} rises, \extLocoEqNoiseDownGpt{} falls
+beyond $\tau$, $p=\extLocoEqNoisePGpt$), and permutation leans down (\extLocoEqPermUpGpt{} and
+\extLocoEqPermDownGpt, $p=\extLocoEqPermPGpt$). On ContraDoc both lean up: permutation
+\extCdEqPermUpGpt{} against \extCdEqPermDownGpt{} ($p=\extCdEqPermPGpt$), and re-mining
+\extCdEqNoiseUpGpt{} against \extCdEqNoiseDownGpt{} ($p<\extCdEqNoisePGpt$), although the re-run used
+the same configuration about an hour after the original.
+
+\paragraph{The first matched ContraDoc design.} Each of the \aeCdPermDocs{} originals and its two
+permutations was mined twice more with GPT-6, all \extMtRecordsGpt{} documents in one interleaved
+run. Re-mining is balanced there (\extMtEqNoiseUpGpt{} rises, \extMtEqNoiseDownGpt{} falls beyond
+$\tau$, $p=\extMtEqNoisePGpt$), so the drift above came from mining in separate runs. Permutation
+moved the score by $\extMtPermMeanGpt$ on average against $\extMtNoiseMeanGpt$ for re-mining, a
+difference of $\extMtEqDiffGpt$ with 90\% interval [\extMtEqLoGpt, \extMtEqHiGpt], upwards more
+often than downwards (\extMtEqPermUpGpt{} against \extMtEqPermDownGpt, $p=\extMtEqPermPGpt$), though
+not significantly once each document counts once (\extMtClPermIncGpt{} against \extMtClPermDecGpt{}
+of \extMtClPermNGpt, $p=\extMtClPermPGpt$). This comparison is confounded. ContraDoc's documents are
+split into paragraphs at blank lines, so in the \aeCdPermWiki{} Wikipedia documents of the set every
+section header (``= = History = ='') is a paragraph and a claim of its own, and a permutation
+separates headers from their sections and can move the title into the middle of the text. Permuted
+documents are therefore partly degraded, not reordered, and both the extra movement of $\LCS$ and
+the judge's falls may reflect the damage rather than order. With clean permutations the ContraDoc
+effect shrinks (from [\extMtEqLoGpt, \extMtEqHiGpt] to [\extSecEqLoGpt, \extSecEqHiGpt]) and loses
+its direction, which is why the set was rebuilt.
+
+\subsection{ContraDoc, Paired}
+\label{supp:contradoc-paired}
+
+A check of the sign rule only. Holding the clean document's mined
+graph fixed (its claims are the inserted document's minus the inserted one, so it maps into the
+inserted document's indices) and adding only the inserted document's relations on the inserted
+claim, a found contradiction raises $\LCS$ at the verdict world on \extCdPvEdgeIncGpt{} of
+\extCdPvEdgeNGpt{} pairs and lowers it at the all-true world on \extCdPaEdgeDecGpt; over all
+\extCdPvAllNGpt{} pairs, the verdict world gives \extCdPvAllIncGpt{} rises and \extCdPvAllDecGpt{}
+falls ($p<\extCdPvAllPGpt$). With the rest of the graph fixed this is Lemma~\ref{lem:edit} at work,
+not a validation of the verdict world.
+
+\subsection{Essays: Further Analyses}
+\label{supp:asap}
+
+\paragraph{Data use and ethics.} We use the essays' text and holistic scores only, and no
+demographic metadata. The essays were written by minors; they were sent to commercial model APIs for
+claim extraction, relation mining and the source check, under the providers' standard API terms
+(Ethics Statement). The source article was transcribed only for the source check and is not
+redistributed.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_asap.pdf}
+\caption{\textbf{$\LCS$ against the human essay score}, one dot per essay and a bar at each
+level's median. (a) The all-true world. (b) The strict source-checked world: claims that are
+factual but not in the article are false. (c) The score of (a) with length removed: the residual
+of its rank after regressing on the rank of the word count, as a share of the sample, which is
+what the partial correlation of Table~\ref{tab:asap-corr} measures.}
+\label{fig:asap}
+\end{figure*}
+
+\paragraph{Why length matters.} Length is the classic confound of essay scoring. Stronger students
+write more, and the rubric rewards developed arguments, which take words, so word count alone
+correlates with the score at \asapRhoWords. $\LCS$ grows with length too, for mechanical reasons:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item a longer essay has more claims (their number correlates with the score at
+  \asapRhoClaims), so the miner has more pairs to link and finds more relations;
+\item with every claim true, every relation it finds is a support unless it is a conflict, and
+  conflicts are rare (\asapConfAsserted{} in all \asapEssays{} essays);
+\item each support adds a positive term to $\Lambda$ (Lemma~\ref{lem:edit}), so more relations push
+  $\Lambda$, and with it $\LCS$, upwards.
+\end{itemize}
+A long but mediocre essay can therefore outscore a short, tight one simply because it contains more
+linked claims, and a raw correlation between $\LCS$ and the score cannot tell whether $\LCS$ tracks
+quality or only the amount of text. We ask a narrower question instead: among essays of similar
+length, do the higher-scored ones have higher $\LCS$?
+
+\paragraph{Nonlinear length controls.} Nonlinear length controls give the same picture: a cubic in the length
+rank leaves \asapRobCubic{} \asapCI{\asapRobCubicLo}{\asapRobCubicHi}, and 6, 10 and 20 equal-count
+length bins leave \asapRobBinsSix, \asapRobBinsOneZero{} and \asapRobBinsTwoZero.
+
+\paragraph{Connectives.} A count of argumentative connectives (\emph{because},
+  \emph{therefore}, \emph{for example} and 19 others) correlates with the score at
+  \asapRhoConnectives{} but shows no positive signal beyond length (\asapParConnectives{}
+  \asapCI{\asapParConnectivesLo}{\asapParConnectivesHi}), and $\LCS$ keeps
+  \asapRobWordsConnectives{} \asapCI{\asapRobWordsConnectivesLo}{\asapRobWordsConnectivesHi} once
+  length and connectives are both removed.

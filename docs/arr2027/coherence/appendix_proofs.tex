@@ -8,7 +8,7 @@ every world has positive mass under every $\PR$. For a scope $e$ write $V\subset
 for a violated set with $\varnothing\ne V\ne\{0,1\}^{|e|}$; a relation with $V=\varnothing$ or
 $V=\{0,1\}^{|e|}$ contributes a constant factor and leaves $\PR$ unchanged.
 
-The proofs of the statements about the variants (Props.~\ref{prop:lcs-bounds}, \ref{prop:clause},
+The proofs of the statements about the variants (Props.~\ref{prop:clause},
 \ref{prop:indep}, \ref{prop:ssum}, \ref{prop:nesting} and \ref{prop:soft}, and
 Lemma~\ref{lem:contested}) follow the statements in App.~\ref{app:variants}.
 
@@ -84,36 +84,6 @@ subtracting $\sum_r\lambda_r$ leaves $-\log Z_\R+\sum_r\log Z_{\{r\}}=-I_\R$.
   App.~\ref{app:variants}, with their proofs.
 \end{itemize}
 
-\paragraph{A three-claim example by hand.} Take three claims, all verified true, at $\pi_i=\frac12$ (so $\xs=\one$
-under either polarity), with $a_1\Rightarrow a_2$ and $a_2\Rightarrow a_3$ at weight $0.9$ and a
-contradiction between $a_1$ and $a_3$ at $0.8$ (Table~\ref{tab:worked}). With only the chain, the
-violating worlds are those with $(a_1,a_2)=(1,0)$ or $(a_2,a_3)=(1,0)$; no world violates both,
-since that would need $a_2=0$ and $a_2=1$. The unnormalized masses ($\times8$) are
-$1,1,0.1,1,0.1,0.1,0.1,1$ for $x=000,\dots,111$, summing to $4.4$, so
-$\PR(\one)=1/4.4=\wkChainP$, $\Lambda=\log(8/4.4)=\wkChainLam$, and
-$\PR(a_1{=}a_3{=}1)=1.1/4.4=\wkPOneThree$. Adding the contradiction therefore costs exactly
-$\log\frac{0.2}{1-0.8\cdot\wkPOneThree}=\wkConflictGain$, as Lemma~\ref{lem:edit} predicts.
-Weakening it to $0.44$ recovers most of the loss. The posterior marginals under the chain
-are $(0.295,0.500,0.705)$: sign-definite entailments lower the premise's marginal.
-
-\begin{table}[h]
-\centering\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Relations & $\PR(\one)$ & $\Lambda$ & $\LCS$ \\
-\midrule
-none (bag of claims)          & \wkBagP & \wkBagLam & \wkBagLCS \\
-contradiction only           & \wkConflictP & \wkConflictLam & \wkConflictLCS \\
-chain                        & \wkChainP & \wkChainLam & \wkChainLCS \\
-chain + contradiction         & \wkChainConflictP & \wkChainConflictLam & \wkChainConflictLCS \\
-chain + weakened contradiction & \wkChainResolvedP & \wkChainResolvedLam & \wkChainResolvedLCS \\
-\bottomrule
-\end{tabular}
-\caption{Three claims, uniform priors, exact values.}
-\label{tab:worked}
-\end{table}
-
 \subsection{Why This Score (App.~\ref{app:why})}
 \label{app:proof-why}
 
@@ -170,10 +140,4 @@ support, $V\not\ni\xs_e$, so $q_r=\PR(x_e\in V)\le1-\PR(\xs)$, and $-\log(1-p_rq
 increasing in $q_r$. (vii) After adding a support $r$ with violation probability $q$, the new
 violation probability is $q'=q(1-p)/(1-pq)<q$ for $p>0$ and $q<1$, so a second copy gains
 $-\log(1-pq')<-\log(1-pq)$. $\square$
-
-\paragraph{Saturation in numbers.} Successive copies of one equivalence ($p=0.9$) on two fair
-claims gain $\satGainOne$, $\satGainTwo$, $\satGainThree$, $\satGainFour$, \dots{} nats; after five
-copies $\Lambda=\satLamFive$, and it converges to $\log2$ rather than to the bound $\satBound$: an
-equivalence cannot distinguish ``both hold'' from ``both fail''. App.~\ref{app:earlier} compares the copies under $\LCS$
-and under the prior-expectation readout.
 

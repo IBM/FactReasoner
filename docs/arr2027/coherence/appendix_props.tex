@@ -6,9 +6,9 @@
 Theorem~\ref{thm:mono} is the main result, and nothing in this section is needed to state or prove
 it. The section collects what else is true of the score: which of its choices the guarantee depends
 on (App.~\ref{app:why}), the properties that make $\Lambda$ read as an amount of evidence
-(App.~\ref{app:further}), and the alternative tables and readouts we rejected
-(App.~\ref{app:earlier}). The variants are derived in App.~\ref{app:variants}; proofs are in
-App.~\ref{app:proof-why} and App.~\ref{app:proof-props}.
+(App.~\ref{app:further}), and the map from $\Lambda$ to $\LCS$ (App.~\ref{app:lcs-lambda}). The
+variants are treated in App.~\ref{app:variants}; proofs are in App.~\ref{app:proof-why} and
+App.~\ref{app:proof-props}.
 
 \subsection{Why This Score}
 \label{app:why}
@@ -30,14 +30,6 @@ every $\xs$ (App.~\ref{app:signdef}); a table whose committed cell lies strictly
 extremes helps in some graphs and hurts in others. Required at every committed world, the condition puts every cell at the table's
 maximum or minimum, so the table takes at most two values: a two-valued table.
 
-\paragraph{Row-stochastic tables.}
-\label{app:rowstoch}
-Tables that are row-stochastic in the source, so that a false premise leaves its conclusion at the
-prior, fail Theorem~\ref{thm:necessity}'s test: they have the intended sign only for $p\ge\frac12$
-and, when the source is false at $\xs$, at no weight (App.~\ref{app:earlier}). For weight changes,
-App.~\ref{app:proof-why} gives the analogue of Theorem~\ref{thm:necessity} as a sufficient
-condition.
-
 \begin{proposition}[No other readout world]
 \label{prop:unique}
 For $n\ge2$ and any world $x\neq\xs$, some elementary improvement strictly lowers
@@ -46,15 +38,17 @@ $\log\PR(x)-\log\pi(x)$, for any priors and any $\R$.
 
 For the log-ratio readout, the order and the readout must use the same world. Over \thmSteps{}
 random improving edits, Shogenji's measure, which ignores $\xs$, falls on
-\fallsPctShogenjiSigndef\% and $\Lambda$ on none (App.~\ref{app:verify}). The mean posterior marginal,
-which combines all worlds, falls too, on \fallsPctMmSigndef\% (App.~\ref{app:earlier}, readout (f)).
+\fallsPctShogenjiSigndef\% and $\Lambda$ on none, and the mean posterior marginal, which combines all
+worlds, falls on \fallsPctMmSigndef\% (supplementary material).
 The signed variants fix each relation's sign at the readout world by construction, so for them the
 condition holds trivially.
 
 \paragraph{The readout world.} Proposition~\ref{prop:unique} does not say that $\xs$ is the right
 world; choosing it is the factuality pipeline's job. It says that the order and the readout must
-use the same world. It also does not exclude readouts that combine several worlds; of the six
-App.~\ref{app:earlier} examines, five are not monotone and the sixth is not presentation-invariant (R2).
+use the same world. It also does not exclude readouts that combine several worlds; of six such
+readouts examined in the supplementary material, five are not monotone and the sixth is not
+presentation-invariant (R2). Row-stochastic tables, under which a false premise leaves its
+conclusion at the prior, fail Theorem~\ref{thm:necessity}'s test below weight $\frac12$.
 
 \paragraph{Why not count relations?} Monotonicity (R1) alone admits the signed weight sum $\Ssum$, the
 simplest variant, which is monotone by construction. But a count credits every relation in
@@ -120,7 +114,8 @@ support saturates. Item by item:
 \item \emph{Additivity} (iii). Sub-arguments over disjoint claims contribute independently, so
   $\Lambda$ is an amount of evidence in \emph{nats} (natural-log units: a change of $\Delta$ nats
   multiplies $\PR(\xs)$ by $e^{\Delta}$) that adds across independent parts of an argument. $\LCS$ is
-  not additive (App.~\ref{app:lcs-lambda}).
+  not additive, since it depends on the whole claim set through $\pi(\xs)$
+  (App.~\ref{app:lcs-lambda}).
 \item \emph{Negation invariance} (iv). Whether a decomposition records a denied claim as itself or
   as its asserted negation does not matter, provided the verdict, the prior and the couplings are
   rewritten consistently (App.~\ref{app:framework}, \emph{Claims and their negations}).
@@ -139,51 +134,58 @@ $-\log(1-p)$, so the total cost grows without bound. Both directions come from t
 violation events coincide, so their joint prior mass $v$ exceeds $v^2$ and $I_\R>0$
 (App.~\ref{app:proof-score}), which lowers $\Lambda$ whatever the signs.
 \end{itemize}
-App.~\ref{app:var-lcs} gives the leave-one-out and sequential attributions of $\Lambda$, the bars
-of Figure~\ref{fig:voyager}. Weighted mini-bucket elimination \citep{wmb}, for graphs beyond exact inference, preserves the
+The leave-one-out and sequential attributions of $\Lambda$ (the bars of Figure~\ref{fig:voyager})
+are in the supplementary material. Weighted mini-bucket elimination \citep{wmb}, for graphs beyond exact inference, preserves the
 guarantees only up to the approximation.
 
-\subsection{Alternative Tables and Readouts}
-\label{app:earlier}
+\subsection{\texorpdfstring{$\LCS$ as a Function of $\Lambda$}{LCS as a Function of Lambda}}
+\label{app:lcs-lambda}
 
-\paragraph{Row-stochastic tables.} A natural alternative to Eq.~\ref{eq:psi} makes the asymmetric
-tables row-stochastic in the source, so that a false premise leaves its conclusion at the prior.
-Row-major over $(0,0),(0,1),(1,0),(1,1)$, with $\pi_0=\frac12$:
-$\ent=[1{-}\pi_0,\pi_0,1{-}p,p]$, $\con=[1{-}\pi_0,\pi_0,p,1{-}p]$, $\eqv=[p,1{-}p,1{-}p,p]$,
-$\exc=[1{-}p,p,p,1{-}p]$, $\cnc=[1{-}p,\pi_0,\pi_0,p]$. By Theorem~\ref{thm:necessity}, at $\xs=\one$
-they are sign-definite with the intended sign iff $p\ge\frac12$: below that, the cell $\pi_0$ exceeds the committed cell
-$p$ for \ent{} and \cnc{}, and the committed cell $1-p$ exceeds $\pi_0$ for \con{}. A lone
-entailment at $p=0.3$ and uniform priors \emph{lowers} $\Lambda$ to
-$\wpWeakEntGain$. When the source is false at $\xs$ (for \ent{} and \con{}), or exactly one endpoint
-is false (for \cnc{}), the committed cell holds $\pi_0$, which is neither the maximum nor the minimum
-for any $p\neq\frac12$, so these tables fail at every weight.
+The results are stated for $\Lambda$ (Eq.~\ref{eq:lambda}), and $\LCS$ (Eq.~\ref{eq:lcs}) is
+the logistic of the weight of evidence. This subsection gives the map between them. Fix the claim set, the priors and the
+committed world, and write $u_0=\pi(\xs)$ and $u=\PR(\xs)$, so that $u=u_0e^{\Lambda}$ by
+Eq.~\ref{eq:lambda}; with flat priors, $u_0=2^{-n}$.
 
-\paragraph{Alternative readouts.} Besides $\Lambda$ we consider six readouts, (a)--(c) over the row-stochastic tables and (d)--(f) over Eq.~\ref{eq:mrf}:
-(a) a two-term consistency probability, averaging $P(\text{no contradiction active})$ with a
-weight-averaged probability that supports are actively upheld;
-(b) the posterior of a reified coherence node with noisy-AND votes;
-(c) $(\log Z-\log Z_{\min})/(\log Z_{\max}-\log Z_{\min})$ with the conflict-free network as
-ceiling and the most probable world's mass as floor;
-(d) \emph{conflict escape}, $\E_{P_0}[\prod_{r\in\Rcon}\psi_r(x_{e_r})]$, with $P_0$ the
-network without conflicts;
-(e) \emph{prior expectation}, $\sigma\bigl(\frac2n\log\E_\pi[\prod_{\Rcon}(1-p_r\ind{\text{violated}})
-\prod_{\Rsup}(1+p_r\ind{\text{credited}})]\bigr)$, where a support is credited when its endpoints are
-both true (\ent{}, \eqv{}) or exactly one is true (\cnc{});
-(f) the \emph{mean posterior marginal} $\frac1n\sum_i\PR(a_i{=}1)$, which combines all worlds.
-(a), (b) and (c) fail R1: (a) and (b) when weakening a contradiction \emph{raises} the
-probability that it is active, and (c) because its floor moves with the edit. (d) is monotone in
-conflict edits but not support edits, since supports shape $P_0$. (e) is monotone in every edit, but it credits a support by a factor $1+p_r$ that is not a function
-of the factor tables, so two graphs with the same $\PR$ can score differently and it violates R2: an
-exclusion and an equivalence of equal weight $p$ on one pair
-have tables whose product is the constant $1-p$, so $\PR=P_\varnothing$ and $\Lambda=0$, while (e)
-moves away from $\frac12$ ($0.364$ at $p=0.9$ and uniform priors). Like the clause evidence, (e) does not saturate: $m$ copies of one equivalence at $0.9$ on two
-fair claims give $\padBalOne,\padBalTwo,\padBalThree,\padBalFour,\padBalFive,\padBalSix$ for
-$m=1,\dots,6$, against $\padLCSOne,\padLCSTwo,\padLCSThree,\padLCSFour,\padLCSFive,\padLCSSix$ for
-$\LCS$. (f) is not monotone: deleting a contradiction that holds down a hub claim, which itself
-contradicts five others, lowers it from $\starFiveMMa$ to $\starFiveMMb$, and it falls on
-\fallsPctMmSigndef\% of random improving edits (App.~\ref{app:verify}).
+\begin{proposition}[$\LCS$ as a function of $\Lambda$]
+\label{prop:lcs-lambda}
+For a fixed $u_0\in(0,1)$:
+\begin{enumerate}[label=(\roman*),leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item $\Lambda<-\log u_0$, which is $n\log2$ with flat priors (the ceiling of
+  Prop.~\ref{prop:props}(v)).
+\item $\LCS=\frac{e^{\Lambda}(1-u_0)}{1+e^{\Lambda}(1-2u_0)}$, or equivalently
+  $\LCS=\sigma\bigl(\Lambda-\log\frac{1-u}{1-u_0}\bigr)$.
+\item $\LCS$ is a strictly increasing function of $\Lambda$, with
+  $\frac{d\,\LCS}{d\Lambda}=\frac{\LCS(1-\LCS)}{1-u}$, and its inverse is
+  $\Lambda=\log\LCS-\log\bigl[(1-\LCS)-u_0(1-2\LCS)\bigr]$.
+\item $\LCS=\frac12$ at $\Lambda=0$; $\LCS\to0$ as $\Lambda\to-\infty$, and $\LCS\to1$ as
+  $\Lambda\to-\log u_0$, that is, as the relations force $\xs$.
+\item $\LCS\ge\sigma(\Lambda)$ for $\Lambda\ge0$ and $\LCS\le\sigma(\Lambda)$ for $\Lambda\le0$,
+  with equality only at $\Lambda=0$: $\LCS$ is always at least as far from $\frac12$ as
+  $\sigma(\Lambda)$. For a fixed $\Lambda\ne0$, $|\LCS-\sigma(\Lambda)|$ decreases strictly as $u_0$
+  decreases, and $\LCS\to\sigma(\Lambda)$ as $u_0\to0$.
+\end{enumerate}
+\end{proposition}
 
-\paragraph{Weak relations.} At $p=0.47$, the weak-band weight of the gold graphs, uniform priors and
-$\xs=\one$, adding a weak entailment under the row-stochastic tables moves $\Lambda$ by $\wpWeakEntailment$ and a weak contradiction by $\wpWeakContradiction$, both in the wrong
-direction. Under Eq.~\ref{eq:mrf} the same relations move it by $\sdWeakEntailment$ and
-$\sdWeakContradiction$.
+\paragraph{Proof.}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item[(i)] Every world has positive mass under $\PR$, because priors lie in $(0,1)$ and weights in
+  $[0,1)$, so $u<1$ and $\Lambda=\log(u/u_0)<-\log u_0$. The lower bound is
+  Prop.~\ref{prop:props}(v).
+\item[(ii)] $\operatorname{logit}u-\operatorname{logit}u_0
+  =\log\frac{u}{u_0}+\log\frac{1-u_0}{1-u}=\Lambda-\log\frac{1-u}{1-u_0}$, which is the second
+  form. For the first, $\sigma(z)=O/(1+O)$ with
+  $O=e^z=\frac{u(1-u_0)}{u_0(1-u)}=\frac{e^{\Lambda}(1-u_0)}{1-u_0e^{\Lambda}}$, and
+  $1-u_0e^{\Lambda}+e^{\Lambda}(1-u_0)=1+e^{\Lambda}(1-2u_0)$.
+\item[(iii)] With $z$ the argument of $\sigma$ in (ii), $\frac{dz}{d\Lambda}
+  =1+\frac{u_0e^{\Lambda}}{1-u_0e^{\Lambda}}=\frac1{1-u}>0$ and $\sigma'=\sigma(1-\sigma)$.
+  Solving $\LCS\,(1+e^{\Lambda}(1-2u_0))=e^{\Lambda}(1-u_0)$ for $e^{\Lambda}$ gives the inverse.
+\item[(iv)] Substitute $\Lambda=0$ in (ii). As $\Lambda\to-\infty$ the numerator tends to $0$.
+  As $e^{\Lambda}\to1/u_0$, $\LCS\to\frac{(1-u_0)/u_0}{1+(1-2u_0)/u_0}=1$.
+\item[(v)] The correction $\log\frac{1-u_0}{1-u}$ added to $\Lambda$ in (ii) is positive exactly
+  when $u>u_0$, that is when $\Lambda>0$, negative when $\Lambda<0$, and zero at $\Lambda=0$, and
+  $\sigma$ is strictly increasing. For a fixed $\Lambda$, the correction
+  $c(u_0)=\log(1-u_0)-\log(1-u_0e^{\Lambda})$ has
+  $c'(u_0)=\frac{e^{\Lambda}-1}{(1-u_0)(1-u_0e^{\Lambda})}$, which has the sign of $\Lambda$, as $c$
+  does; so $|c|$ shrinks strictly as $u_0$ falls, and $c\to0$ as $u_0\to0$, because then
+  $u=u_0e^{\Lambda}\to0$. $\square$
+\end{itemize}

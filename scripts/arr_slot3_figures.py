@@ -137,74 +137,78 @@ def partial(d, arm, label):
     return label if n >= d["n_items"] else f"{label} (partial: {n} of {d['n_items']})"
 
 
+LIGHT_BLUE = "#9dc8f7"  # sequential blue, step 200: the rises that stay within tau
+
+
 def fig_ladders(d, out):
+    """Three bar panels sharing the rows: increases risen, increases fallen, invariances kept.
+
+    Every bar starts at zero. In the first panel an LCS bar is split in two: the dark part is the
+    share that rises by more than tau (a resolved increase), the light part the further share that
+    rises by at most tau. Whiskers are 95% family-bootstrap intervals of the full share.
+    """
     rows = [(k, partial(d, k.split(":")[1], lab) if k.startswith("arm:") else lab, kind)
             for k, lab, kind in ROWS]
     n = len(rows)
-    fig, axes = plt.subplots(1, 3, figsize=(6.3, 0.165 * n + 0.8), sharey=True,
-                             gridspec_kw={"wspace": 0.10, "width_ratios": [1.0, 0.62, 1.0]})
-    panels = [("inc", "ok", "Declared increases: score rises (%)"),
-              ("inc", "falls", "… score falls (%)"),
-              ("inv", "ok", "Invariances kept (%)")]
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, 0.172 * n + 0.75), sharey=True,
+                             gridspec_kw={"wspace": 0.12, "width_ratios": [1.0, 0.6, 1.0]})
+    panels = [("inc", "ok", "(a) Increases: score rises (%)"),
+              ("inc", "falls", "(b) Increases: falls (%)"),
+              ("inv", "ok", "(c) Invariances kept (%)")]
+    H = 0.66
     for ax, (group, okkey, title) in zip(axes, panels):
+        span = 62 if okkey == "falls" else 100
         for y, (key, label, kind) in enumerate(rows):
             if key == "header":
                 continue
-            st = boot_share(rows_for(d, key, group), okkey)
+            rr = rows_for(d, key, group)
+            st = boot_share(rr, okkey)
             if st is None:
                 continue
             p, lo, hi = (100 * v for v in st)
-            col = BLUE if kind == "ours" else GRAY
-            # Hollow: invariance kept trivially -- the claims-only baselines never move at all.
-            # (Invariance is exact, up to each score's tie tolerance, as in the paper.)
-            hollow = group == "inv" and key in TRIVIAL
             hi = min(hi, 100)
-            ax.plot([lo, hi], [y, y], color=col, lw=1.4, solid_capstyle="round", zorder=2)
-            ax.scatter([p], [y], s=26, color="white" if hollow else col,
-                       edgecolor=col if hollow else "white", linewidth=1.2, zorder=3)
-            if kind == "ours" and group == "inc" and okkey == "ok":
-                # Review N9: the share that rises by more than tau (a resolved increase), as a
-                # hollow marker beside the strict share.
-                rt = boot_share(rows_for(d, key, group), "ok_tol")
-                if rt is not None:
-                    ax.scatter([100 * rt[0]], [y], s=22, color="white", edgecolor=col,
-                               linewidth=1.1, zorder=4)
-            if True:  # every point carries its value, in every panel
-                span = 62 if okkey == "falls" else 100
-                ax.text(hi + 0.02 * span, y, f"{p:.0f}", va="center", ha="left",
-                        fontsize=6.8, color=INK2)
-        if okkey == "falls":
-            ax.set_xlim(-1.2, 62)
-            ax.set_xticks([0, 25, 50])
-        else:
-            ax.set_xlim(-2, 112)
-            ax.set_xticks([0, 25, 50, 75, 100])
-        ax.grid(axis="x", color=GRID, lw=0.6)
+            ours = kind == "ours"
+            col = BLUE if ours else GRAY
+            split = ours and group == "inc" and okkey == "ok"
+            if split:
+                pt = 100 * boot_share(rr, "ok_tol")[0]
+                ax.barh(y, p, height=H, color=LIGHT_BLUE, linewidth=0, zorder=2)
+                ax.barh(y, pt, height=H, color=BLUE, linewidth=0, zorder=2)
+                if pt >= 12:
+                    ax.text(pt - 1.5, y, f"{pt:.0f}", va="center", ha="right", fontsize=6.6,
+                            color="white", fontweight="bold", zorder=4)
+            else:
+                ax.barh(y, p, height=H, color=col if ours else "#c6c5be", linewidth=0, zorder=2)
+            ax.plot([lo, hi], [y, y], color=INK2, lw=0.8, zorder=3, solid_capstyle="butt")
+            ax.text(max(hi, p) + 0.02 * span, y, f"{p:.0f}", va="center", ha="left",
+                    fontsize=6.9, color=INK if ours else INK2,
+                    fontweight="bold" if ours else "normal")
+        ax.set_xlim(0, 62 if okkey == "falls" else 112)
+        ax.set_xticks([0, 25, 50] if okkey == "falls" else [0, 25, 50, 75, 100])
+        ax.grid(axis="x", color=GRID, lw=0.5)
         ax.set_axisbelow(True)
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
-        ax.set_title(title, fontsize=7.5, color=INK, loc="left", pad=4)
+        ax.tick_params(axis="x", labelsize=6.8)
+        ax.set_title(title, fontsize=7.6, color=INK, loc="left", pad=4, fontweight="bold")
         if group == "inc" and okkey == "ok":
-            ax.axvline(50, color=AXIS, lw=0.8, zorder=1)
-            ax.text(51, -0.55, "coin flip", ha="left", va="center", fontsize=6.5, color=GRAY)
-            # Presentation review F16: say what the hollow marker is.
-            ax.scatter([3], [n + 0.25], s=26, color=BLUE, edgecolor="white", linewidth=1.2, zorder=3, clip_on=False)
-            ax.text(7, n + 0.25, "rises", va="center", fontsize=6.5, color=INK2)
-            ax.scatter([27], [n + 0.25], s=22, color="white", edgecolor=BLUE, linewidth=1.1, zorder=3, clip_on=False)
-            ax.text(32, n + 0.25, r"rises by more than $\tau$", va="center", fontsize=6.5, color=INK2)
+            ax.axvline(50, color=INK2, lw=0.7, ls=(0, (3, 2)), zorder=1)
+            hdr = [i for i, r in enumerate(rows) if r[0] == "header"]
+            ax.text(51.5, hdr[-1], "coin flip", ha="left", va="center", fontsize=6.4, color=INK2)
+            # legend for the split LCS bar, in the empty header row above the LCS rows
+            for x0, c, lab in ((1, BLUE, r"by more than $\tau$"), (50, LIGHT_BLUE, r"by at most $\tau$")):
+                ax.add_patch(plt.Rectangle((x0, hdr[0] - 0.3), 5, 0.6, color=c, linewidth=0))
+                ax.text(x0 + 7, hdr[0], lab, va="center", fontsize=6.6, color=INK2)
     ax0 = axes[0]
-    ax0.set_ylim(n + 0.9, -0.7)  # a blank row at the bottom for the marker legend
+    ax0.set_ylim(n - 0.3, -0.6)
     ax0.set_yticks(range(n))
-    labels = []
-    for key, label, kind in rows:
-        labels.append(label)
-    ax0.set_yticklabels(labels)
-    for tick, (key, _l, _k) in zip(ax0.get_yticklabels(), rows):
+    ax0.set_yticklabels([label for _k, label, _kind in rows], fontsize=7)
+    for tick, (key, _l, kind) in zip(ax0.get_yticklabels(), rows):
         if key == "header":
             tick.set_fontweight("bold")
             tick.set_color(INK)
         else:
-            tick.set_color(INK2)
+            tick.set_color(INK if kind == "ours" else INK2)
     fig.savefig(os.path.join(out, "fig_ladders.pdf"))
     plt.close(fig)
 

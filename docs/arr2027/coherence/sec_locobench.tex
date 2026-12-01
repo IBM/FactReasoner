@@ -29,12 +29,15 @@ families.
 \centering
 \includegraphics[width=1\textwidth]{figures/fig_ladders.pdf}
 \caption{\textbf{Every score on LoCoBench's \sThreeNIncPairs{} declared increases and
-\sThreeNInvPairs{} declared invariances.} Share of Increase pairs on which the score rises (left) and falls (middle; the rest tie), and of
-Invariance pairs it keeps (right); a random score gets about 50\% in both left panels. \emph{Blue:}
-$\LCS$ at the verdict world; hollow markers: the share rising by more than $\tau=\sThreeTol$ on the
-$\LCS$ scale. \emph{Gray:} its simpler variants on GPT-6 graphs (\S\ref{sec:decomp}; all arms
-in Table~\ref{tab:signed}) and the baselines. Bars are 95\% bootstrap intervals over families. Judge
-scores are means over five runs (three for the 1--5 judge given verdicts).}
+\sThreeNInvPairs{} declared invariances.} Share of Increase pairs on which the score rises (a)
+and falls (b; the rest tie), and of Invariance pairs it keeps (c); a random score gets about 50\% in
+(a) and (b). \emph{Blue:} $\LCS$ at the verdict world, one row per graph source; in (a) the dark part
+of a bar is the share that rises by more than $\tau=\sThreeTol$ on the $\LCS$ scale, and the light
+part the further share that rises by less. \emph{Gray:} its simpler variants on GPT-6 graphs
+(\S\ref{sec:decomp}; all arms in Table~\ref{tab:signed}) and the baselines. In the $\LCS$
+rows GPT-6 only extracts relations; in the judge rows it judges coherence itself. Whiskers are 95\%
+bootstrap intervals over families. Judge scores are means over five runs (three for the 1--5 judge
+given verdicts).}
 \label{fig:ladders}
 \end{figure*}
 
@@ -69,54 +72,52 @@ the committee's vendors (Llama-3.3-70B, \subLadders{} ladders) reaches F1 \subLl
 \subGptPairF{}, and $\LCS$ rises on \subLlamaLcsInc\% of its increases against \subGptLcsInc\% for GPT-6
 there: results depend on the miner.
 
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.1pt}
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
-\toprule
-& $\LCS$ & $\Lambda^{\perp}$ & $\Llin$ & $\Ssum$ \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{By construction} (\S\ref{sec:decomp}; App.~\ref{app:zstress})}\\
-Asymmetry & \checkmark & \checkmark & \checkmark & -- \\
-Halves = whole (R2) & \checkmark & -- & \checkmark & -- \\
-Repeats count less & \checkmark & -- & -- & -- \\
-Contested premise less & \checkmark & -- & -- & -- \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{Increases satisfied} (\%; ties as half in parentheses)}\\
-Gold graphs & \sThreeGoldLamIncPct & \sThreeGoldIndepIncPct & \sThreeGoldLinIncPct & \sThreeGoldWsumIncPct \\
-Gold, 20\% flipped & \vnLcsIncTwenty{} (\vnLcsHalfIncTwenty) & \vnIndepIncTwenty{} (\vnIndepHalfIncTwenty) & \vnLinIncTwenty{} (\vnLinHalfIncTwenty) & \vnWsumIncTwenty{} (\vnWsumHalfIncTwenty) \\
-GPT-6 graphs & \dcAttrLcs{} (\dcAttrLcsHalf) & \dcAttrIndep{} (\dcAttrIndepHalf) & \dcAttrLin{} (\dcAttrLinHalf) & \dcAttrWsum{} (\dcAttrWsumHalf) \\
-GPT-6, verifier & \vfGptMinedLcsInc{} (\vfGptMinedLcshalfInc) & \vfGptMinedIndepInc{} (\vfGptMinedIndephalfInc) & \vfGptMinedLinInc{} (\vfGptMinedLinhalfInc) & \vfGptMinedWsumInc{} (\vfGptMinedWsumhalfInc) \\
-gpt-oss graphs & \sThreeGraphOssLamIncPct{} (\alHalfOssLcs) & \sThreeGraphOssIndepIncPct{} (\alHalfOssIndep) & \sThreeGraphOssLinIncPct{} (\alHalfOssLin) & \sThreeGraphOssWsumIncPct{} (\alHalfOssWsum) \\
-\bottomrule
-\end{tabularx}
-\caption{\textbf{$\LCS$ beside its simpler variants} (Prop.~\ref{prop:decomp}): the
-independent evidence $\Lambda^{\perp}$ (no interaction), the clause evidence $\Llin$ (no KL term) and
-the signed weight sum $\Ssum$ (no asymmetry). All four are monotone (R1). The upper rows hold or fail
-by definition and say what each score encodes, not how accurate it is (checked on the \zsEqvN{} gold
-graphs, \zsDoubtN{} for the contested premise). Lower rows: the verdict world, with the labels, 20\% of them flipped, or a closed-book GPT-6
-verifier's verdicts; the GPT-6 row has one decimal to separate close values.}
-\label{tab:three}
-\end{table}
 
-\paragraph{Where the four scores differ.} With correct verdicts all four satisfy every gold increase
-(Table~\ref{tab:three}): rung pairs differ by one or two relations, and the interaction is small
-(median $|I_\R|=\dcIGoldAbsMedian$ nats against $\dcLamGoldAbsMedian$ for $|\Lambda|$). On the graph-level
-arms the simpler ones are nominally ahead, except $\Lambda^{\perp}$ on gpt-oss graphs; on the pairwise arms $\Ssum$ trails. With ties as half, $\LCS$ minus $\Ssum$ is $\rvEqGptWsum$
-points on GPT-6 graphs (90\% family-bootstrap interval [$\rvEqGptWsumLo$, $\rvEqGptWsumHi$]), inside a
-$\pm\rvEqMargin$-point equivalence margin like every variant there, and $\rvEqOssWsum$ on gpt-oss graphs ([$\rvEqOssWsumLo$, $\rvEqOssWsumHi$]): not equivalent, with $\Ssum$ ahead; on the pairwise arms only gpt-oss's $\Llin$ and $\Lambda^{\perp}$ are decided, as equivalent (App.~\ref{app:equiv}). With 20\% of verdicts flipped on gold graphs, the asymmetric variants trade
-one ladder type against another: they keep more \cp{conflict} increases than $\Ssum$
-(\vnLcsHalfConflictTwenty{} against \vnWsumHalfConflictTwenty, ties as half) and fewer \cp{chain} ones
-(\vnLcsHalfChainTwenty{} against \vnWsumHalfChainTwenty), so the net depends on the mix of ladders.
+\paragraph{LCS and its simpler variants.} The four scores of \S\ref{sec:decomp} agree to within a
+few points on every arm (Table~\ref{tab:three}, App.~\ref{app:loco-variants}). With correct verdicts
+all four satisfy every gold increase, since rung pairs differ by one or two relations and the
+interaction is small. On GPT-6 graphs they satisfy \dcAttrLcsHalf\% ($\LCS$) to \dcAttrLinHalf\% of
+the increases (ties as half), and every variant is equivalent to $\LCS$ within $\pm\rvEqMargin$
+points; on gpt-oss graphs the signed sum is ahead (App.~\ref{app:equiv}). What separates the
+scores, repeated and contested support and how a constraint is presented, does not occur on the
+ladders; constructed edits show it by design (App.~\ref{app:zstress}). With 20\% of verdicts
+flipped, the asymmetric variants keep more \cp{conflict} increases than $\Ssum$ and fewer \cp{chain}
+ones, so the net depends on the mix of ladders (App.~\ref{app:loco-verdicts}).
 
-\paragraph{Text baselines and LLM judges.} Surface cues solve two of the three increasing types: length
+% Figure 3 belongs to Sec. 3.2; it is placed here so that it floats to the top of the page on
+% which Sec. 3.2 starts.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_natural.pdf}
+\caption{\textbf{\boldmath$\LCS$ on natural text} (GPT-6 graph-level miner, every claim read as
+true); $\LCS$ in blue, comparisons in gray. (a)~Pairs to which a sentence is added, by how $\LCS$
+moves (a change of at most $\tau=\aeTau$ counts as no change), split by whether the miner found the
+contradiction; the control adds a sentence annotated as consistent. (b,\,d)~Spearman correlations
+with 95\% bootstrap intervals; (d) removes length first (length alone: $\rho=\asapRhoWords$).
+(c)~Share of texts whose score moves by at most $\tau$ when the unchanged text is mined (or judged)
+again, and when its paragraphs are permuted; the gap is the order effect. On ContraDoc's long
+documents re-mining alone moves $\LCS$ beyond $\tau$ on \the\numexpr100-\extSecNoiseInvGpt\relax\%
+of texts. Counts, intervals and the simpler variants are in App.~\ref{app:external}.}
+\label{fig:natural}
+\end{figure*}
+
+\paragraph{Text baselines.} Surface cues solve two of the three increasing types: length
 rises on \sThreeBCtlLengthChain{} \cp{chain} pairs and a marker count on \sThreeBCtlMarkersFullConflict{}
 \cp{conflict} and \sThreeBCtlMarkersFullChain{} \cp{chain} pairs; factual precision solves most of two of
-\cp{sign}'s three rung pairs. Judges rating one response at a time do not rank \cp{chain} rungs as declared (G-Eval with
-GPT-6 rises on \sThreeBGevalGptChain{} pairs and falls on \sThreeBGevalGptChainFalls), even given the
-claims, verdicts and our definition. Asked which of two rungs is more coherent, with the claims,
-verdicts and definition, GPT-6 prefers the declared rung on \fjPairVIncRise\% of the increases and calls
-\fjPairVInvTie\% of the invariance pairs equal ($\LCS$: \sThreeGraphGptLamInvPct\% exactly,
-\sThreeGraphGptLamInvTolPct\% within $\tau$, which mostly measures how stably the miner returns the same
-graph). $\LCS$ scores each response on its own, with a guarantee, but rises on
-\nsLcsRise\% of planted non-sequiturs, as on valid inferences (App.~\ref{app:nonseq}).
+\cp{sign}'s three rung pairs.
+
+\paragraph{LLM judges use the model differently.} For $\LCS$, GPT-6 only extracts the relations one
+response draws; the score is then computed from that graph at the verdicts, with the guarantee of
+Theorem~\ref{thm:mono}. A judge asks GPT-6 for the coherence judgment itself. Judges rating one
+response at a time do not rank \cp{chain} rungs as declared (G-Eval rises on
+\sThreeBGevalGptChain{} pairs and falls on \sThreeBGevalGptChainFalls), even given the claims, their
+verdicts and our definition of logical coherence. The strongest baseline is a \emph{pairwise} judge:
+shown two rungs side by side, with the claims marked true or false and the definition, GPT-6 says
+which is more coherent, in both orders (App.~\ref{app:judges}). It prefers the declared rung on
+\fjPairVIncRise\% of the increases, against \sThreeGraphGptLamIncPct\% for $\LCS$ (paired difference
+$\pcLcsPairVInc$ points \asapCI{\pcLcsPairVIncLo}{\pcLcsPairVIncHi}), and calls
+\fjPairVInvTie\% of the invariance pairs equal, against \sThreeGraphGptLamInvPct\% exactly and
+\sThreeGraphGptLamInvTolPct\% within $\tau$ for $\LCS$, whose invariance mostly measures how often
+the miner returns the same graph for a reworded or reordered response. The judge gives a preference
+between two versions rather than a score for one, costs two calls per compared pair and has no
+guarantee.
