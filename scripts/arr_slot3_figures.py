@@ -51,7 +51,8 @@ plt.rcParams.update({
     "pdf.fonttype": 42, "savefig.bbox": "tight", "savefig.pad_inches": 0.02,
 })
 
-#: (key, label, kind): kind 'ours' rows are drawn in the accent hue.
+#: (key, label, kind): kind 'ours' rows are drawn in the accent hue, 'variant' rows (LCS's simpler
+#: variants) in green, 'other' rows (baselines) in the de-emphasis gray.
 ROWS = [
     ("header", "Our score: LCS at the verdict world", None),
     ("arm:gold:lambda", "gold graphs", "ours"),
@@ -60,9 +61,9 @@ ROWS = [
     ("arm:pair_gptoss:lambda", "pairwise miner, gpt-oss-120b", "ours"),
     ("arm:pair_llama:lambda", "pairwise miner, Llama-3.3-70B", "ours"),
     ("header", "Simpler variants of LCS, GPT-6 graphs (Sec. 2.6)", None),
-    ("arm:graph_gpt6:indep", r"$\Lambda^{\perp}$ (no interaction)", "other"),
-    ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{cl}}$ (no KL term)", "other"),
-    ("arm:graph_gpt6:wsum", r"$\Sigma_{\pm}$ (signed sum)", "other"),
+    ("arm:graph_gpt6:indep", r"$\Lambda^{\perp}$ (no interaction)", "variant"),
+    ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{cl}}$ (no KL term)", "variant"),
+    ("arm:graph_gpt6:wsum", r"$\Sigma_{\pm}$ (signed sum)", "variant"),
     ("header", "Baselines (read the text)", None),
     ("base:judge_geval@gpt-6-sol", "LLM judge, G-Eval, GPT-6", "other"),
     ("base:judge_direct@gpt-6-sol", "LLM judge, 1–5 rating, GPT-6", "other"),
@@ -178,7 +179,8 @@ def fig_ladders(d, out):
                     ax.text(pt - 1.5, y, f"{pt:.0f}", va="center", ha="right", fontsize=6.6,
                             color="white", fontweight="bold", zorder=4)
             else:
-                ax.barh(y, p, height=H, color=col if ours else "#c6c5be", linewidth=0, zorder=2)
+                fill = col if ours else AQUA if kind == "variant" else "#c6c5be"
+                ax.barh(y, p, height=H, color=fill, linewidth=0, zorder=2)
             ax.plot([lo, hi], [y, y], color=INK2, lw=0.8, zorder=3, solid_capstyle="butt")
             ax.text(max(hi, p) + 0.02 * span, y, f"{p:.0f}", va="center", ha="left",
                     fontsize=6.9, color=INK if ours else INK2,
@@ -208,7 +210,7 @@ def fig_ladders(d, out):
             tick.set_fontweight("bold")
             tick.set_color(INK)
         else:
-            tick.set_color(INK if kind == "ours" else INK2)
+            tick.set_color(INK if kind in ("ours", "variant") else INK2)
     fig.savefig(os.path.join(out, "fig_ladders.pdf"))
     plt.close(fig)
 

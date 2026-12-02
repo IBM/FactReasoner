@@ -13,8 +13,10 @@ write, so the figure and the text cannot disagree. GPT-6 graph-level miner, ever
 (b) SummEval: Spearman rho with expert coherence ratings, with 95% bootstrap intervals.
 (c) Order, matched designs: share of texts kept within tau when the unchanged text is mined (or
     judged) again, and when its paragraphs are permuted. The gap is the order effect.
-(d) ASAP 2.0 essays: partial Spearman rho with the human score after removing length.
-Palette: LCS in categorical slot 1 (blue), comparisons in muted gray, as in Figure 2.
+(d) ASAP 2.0 essays: partial Spearman rho with the human score after removing length (last row:
+    length and the relation count both removed).
+Palette: LCS in categorical slot 1 (blue), its simpler variants in green, other comparisons in
+muted gray, as in Figure 2.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ import os
 import re
 
 BLUE, ORANGE = "#2a78d6", "#eb6834"
+GREEN = "#1baf7a"          # LCS's simpler variants, as in Figure 2
 GRAY, LIGHT = "#898781", "#d9d8d1"
 INK, INK2 = "#0b0b0b", "#52514e"
 GRID, AXIS = "#e1e0d9", "#c3c2b7"
@@ -73,7 +76,7 @@ def main() -> int:
     ax_b = fig.add_axes([RIGHT[0], TOP[0], RIGHT[1] - RIGHT[0], TOP[1] - TOP[0]])
     ax_c = fig.add_axes([LEFT[0], BOT[0], LEFT[1] - LEFT[0], BOT[1] - BOT[0]])
     ax_d = fig.add_axes([RIGHT[0], BOT[0], RIGHT[1] - RIGHT[0], BOT[1] - BOT[0]])
-    LBLUE, LGRAY = "#a9cdf5", "#cfcec7"
+    LBLUE, LGRAY, LGREEN = "#a9cdf5", "#cfcec7", "#a6dfc8"
 
     def title(x, y, head, finding):
         fig.text(x, y, head, fontsize=FT, fontweight="bold", color=INK, va="bottom")
@@ -86,7 +89,7 @@ def main() -> int:
     title(0.0, BOT[1] + 0.095, "(c) Permuting paragraphs",
           "LCS moves about as much as re-mining; G-Eval far more")
     title(0.52, BOT[1] + 0.095, "(d) Essay quality beyond length (ASAP 2.0)",
-          "LCS does as well as a count of mined relations")
+          "LCS tracks the score, about as well as a relation count")
 
     def frame(ax):
         for side in ("top", "right", "left"):
@@ -143,8 +146,11 @@ def main() -> int:
     def dots(ax, rows, xlim, xticks, xlabel, sep_after=None):
         n = len(rows)
         tr = blend(ax.transAxes, ax.transData)
-        for i, (lab, v, lo, hi, ours) in enumerate(rows):
-            c, lc = (BLUE, LBLUE) if ours else (GRAY, LGRAY)
+        for i, (lab, v, lo, hi, kind) in enumerate(rows):
+            # kind: True = LCS, "variant" = a simpler variant of LCS, False = a comparison
+            ours = kind is True
+            c, lc = ((BLUE, LBLUE) if ours else (GREEN, LGREEN) if kind == "variant"
+                     else (GRAY, LGRAY))
             if lo is not None:
                 ax.plot([lo, hi], [i, i], color=lc, lw=3.2, solid_capstyle="round", zorder=2)
             ax.plot(v, i, "o", ms=6.2, color=c, mec="white", mew=0.8, zorder=3)
@@ -200,11 +206,13 @@ def main() -> int:
     # (d) essays ------------------------------------------------------------------------
     dots(ax_d, [
         ("LCS", *g("asapParLcsAsserted"), True),
-        ("clause evidence", *g("asapParLinAsserted"), False),
+        (r"$\Lambda^{\mathrm{cl}}$ (clause evidence)", *g("asapParLinAsserted"), "variant"),
         ("relation count", *g("asapParRelations"), False),
         ("G-Eval judge", *g("asapParJudgeGevalGptSixSol"), False),
         ("claim count", *g("asapParClaims"), False),
-    ], (-0.35, 0.7), [-0.3, 0, 0.3, 0.6], r"partial $\rho$ with the score, length removed")
+        ("LCS, count also removed", *g("asapRobWordsRelations"), True),
+    ], (-0.35, 0.7), [-0.3, 0, 0.3, 0.6], r"partial $\rho$ with the score, length removed",
+        sep_after=4)
 
     fig.savefig(args.out, bbox_inches="tight", pad_inches=0.02)
     if args.png:
