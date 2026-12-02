@@ -33,27 +33,30 @@ coherence rises when a falsehood is refuted and falls when a falsehood is entail
 evaluates the consistency of an argument's relational structure rather than the truth of its individual claims, it 
 complements rather than duplicates factuality metrics. In summary, our contributions are:
 
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
 \item \textbf{A framework, a score and its variants} (\S\ref{sec:framework}). 
-We propose a principled framework for logical coherence, in which an argument is modeled as a
-probabilistic graphical model over claims and relations between them, and a score is derived 
-from the weight of evidence that the relations provide for the claims' truth values (provided by a factuality pipeline). 
-We show that the score is monotone under every coherence-improving edit of the relation graph, for any priors and
-relation structure. We also derive several simpler variants of the score, which are easier to compute and
-interpret, and show that they are close to the main score in practice (\S\ref{sec:decomp}).
-\item \textbf{A controlled evaluation on LoCoBench} (\S\ref{sec:experiments}). With GPT-6-mined
-graphs, LCS rises on \sThreeGraphGptLamIncPct\% of the declared increases, including every step from
-deriving a falsehood to not linking it, where factual precision ties; GPT-6 judges rating one
-response at a time reach at most \fjAbsIncRise\%, text baselines \sThreeBCtlMarkersFullIncPct\%. A
-pairwise judge given the verdicts trails LCS slightly (\fjPairVIncRise\%) and keeps more
-invariances, but compares two versions rather than scoring one. Simpler variants are within a few
-points; with an outside-vendor miner LCS rises on \subLlamaLcsInc\%.
-\item \textbf{An evaluation on natural text} (\S\ref{sec:exp-external}). Read with every claim true,
-LCS falls when the miner finds an added contradiction, and reordering paragraphs moves it little
-more than re-mining (\extLmPermInvGpt\% vs.\ \extLmNoiseInvGpt\% of responses within $\tau$; G-Eval
-\extLmJudgePermInv\% vs.\ \extLmJudgeNoiseInv\%). It tracks essay quality beyond length about as
-well as a relation count; where verdicts exist, the verdict world did not help.
+We prove that LCS is monotone, namely every coherence-improving edit to the relation 
+graph increases the score, regardless of the prior or relation structure. We also derive simpler 
+variants of the score that retain the monotone behavior while being cheaper to compute and easier to read.
+%improving computational 
+%efficiency and interpretability (\S\ref{sec:decomp}).
+% LCS rises under every
+% coherence-improving edit of the relation graph, whatever the priors and relation structure, and
+% simpler variants (\S\ref{sec:decomp}) keep this guarantee while being cheaper to compute and easier
+% to read.
+\item \textbf{A controlled evaluation on LoCoBench} (\S\ref{sec:experiments}), a synthetic benchmark
+whose ladders edit only argument structure. On gold relation graphs LCS orders every ladder as
+declared; on GPT-6-mined graphs it rises on \sThreeGraphGptLamIncPct\% of the declared increases,
+against at most \fjAbsIncRise\% for GPT-6 judges rating one response at a time and
+\sThreeBCtlMarkersFullIncPct\% for text baselines.
+\item \textbf{An evaluation on natural text} (\S\ref{sec:exp-external}), on human-labeled datasets
+\emph{not} annotated for logical coherence: ContraDoc \citep{contradoc} and ChatProtect
+\citep{mundler2024}, which insert contradictions, SummEval \citep{summeval} coherence ratings,
+ASAP~2.0 \citep{crossley2025asap} essay scores, and paragraph-permuted LoCoBench and ContraDoc
+texts. LCS falls when the miner finds an added contradiction, is not a proxy for rated discourse
+coherence, moves under reordering little more than under re-mining, unlike G-Eval \citep{geval},
+and tracks essay quality beyond length about as well as a relation count.
 \end{itemize}
 
-Together, these results show that logical coherence captures a dimension of response quality that is 
-complementary to factual accuracy and largely orthogonal to discourse structure.
+% Together, these results show that logical coherence captures a dimension of response quality that is 
+% complementary to factual accuracy and largely orthogonal to discourse structure.
