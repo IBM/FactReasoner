@@ -3,16 +3,24 @@
 \label{sec:eval}
 %% ============================================================================
 
-We evaluate $\LCS$ on LoCoBench (§\ref{sec:experiments}), a controlled benchmark whose responses
-differ only in their relations, with gold and mined graphs, signed and text baselines, and LLM
-judges; and on existing human-labeled natural text (§\ref{sec:exp-external}), none of which rates
-logical coherence, through four properties of the score.
+We evaluate $\LCS$ in two settings. The first is LoCoBench \citep{anonlocobench}
+(\S\ref{sec:experiments}), a controlled benchmark of \emph{coherence ladders}: responses over the
+same claims and verdicts that differ only in their relations, with gold relation graphs and a
+declared ordering. There we compare $\LCS$ on gold and mined graphs with its simpler variants, with
+\emph{factual precision} (the share of asserted claims that are true: what a decompose-then-verify
+pipeline reports, reading the verdicts but no relation), and with text baselines and LLM judges. 
+The second is natural text (\S\ref{sec:exp-external}), on four datasets
+with human labels for other properties, none of them for logical coherence: ContraDoc
+\citep{contradoc} and ChatProtect \citep{mundler2024}, which insert contradicting sentences;
+SummEval \citep{summeval}, with expert coherence ratings of summaries; and ASAP~2.0
+\citep{crossley2025asap}, with human scores of persuasive essays. There we test four properties of
+the score: whether an added contradiction lowers it, whether it is a proxy for discourse coherence,
+whether paragraph order moves it, and whether it tracks the quality of an argument.
 
 \paragraph{Common setup.} Unless stated otherwise, relations are extracted with the 
-graph-level miner (§\ref{sec:mining}) using GPT-6\footnote{Through its provider's API; settings are in App.~\ref{app:setup-details}, the miners in App.~\ref{app:estimation} and the prompts in the supplementary material.}, which did not generate
-LoCoBench (a later version, GPT-6.1, sits on its admission committee); results with gpt-oss-120b are
-also reported. For LoCoBench, we additionally evaluate the pairwise miner (window size $4$) with
-gpt-oss-120b and Llama-3.3-70B. We use flat claim priors throughout.
+graph-level miner (§\ref{sec:mining}) using GPT-6\footnote{GPT-6 refers to the GPT-6-Sol model version.}. 
+Results with gpt-oss-120b are also reported. For LoCoBench, we additionally evaluate the pairwise miner 
+(window size $4$) with gpt-oss-120b and Llama-3.3-70B. We use flat claim priors.% throughout.
 
 
 \input{sec_locobench}

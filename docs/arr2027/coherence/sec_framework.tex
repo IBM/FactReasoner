@@ -17,15 +17,13 @@ A claim is any proposition mentioned in the response, whether it is asserted or 
 
 \begin{definition}[Committed world]
 \label{def:committed} 
-The \emph{committed world} $\xs\in\{0,1\}^n$ assigns each claim the truth value to which the 
-response is committed for evaluation. Under \emph{verdict polarity} (our default), $\xs_i$ is 
-the output of a factuality verifier for claim $a_i$: $\xs_i=1$ if the claim is supported 
-and $\xs_i=0$ otherwise. Under \emph{assertion polarity}, $\xs_i$ reflects the response's final 
-commitment to $a_i$: $\xs_i=1$ if the response ultimately asserts the claim and $\xs_i=0$ if 
-it denies or retracts it. If a claim is merely entertained, for example as one branch of a 
-disjunction, the response commits to neither value and $\xs_i$ retains its verifier verdict. We 
-refer to the resulting worlds as the \emph{verdict world} and the \emph{asserted world}, 
-respectively. 
+The \emph{committed world} $\xs\in\{0,1\}^n$ assigns each claim the truth value under which the
+argument is evaluated. Under \emph{verdict polarity}, $\xs_i$ is the output of a factuality verifier
+for claim $a_i$: $\xs_i=1$ if the claim is supported and $\xs_i=0$ otherwise. We call this world the
+\emph{verdict world}.\footnote{Other committed worlds are possible. App.~\ref{app:committed}
+discusses the \emph{asserted world}, which takes the response's own stance on each claim and is the
+evidence-free variant of the score, and the \emph{all-true world}, which takes every claim as true
+and which we use on natural text without per-claim verdicts (\S\ref{sec:exp-external}).}
 \end{definition}
 
 % Old definition (keep it commented out for now)
@@ -42,8 +40,7 @@ respectively.
 
 Any decompose-then-verify pipeline can supply verdict polarity \citep{factscore,safe,veriscore}, or
 FactReasoner's posteriors \citep{factreasoner} thresholded at $\frac12$, so responses over the same
-claims are judged against one world. The polarities coincide when a response asserts exactly the
-supported claims, as both Voyager responses do ($\xs=(1,1,1,0,0)$).
+claims are judged against one world; for both Voyager responses, $\xs=(1,1,1,0,0)$.
 
 We further assume that every claim $a_i$ has a prior probability $\pi_i\in(0,1)$. Label-only factuality pipelines give flat or uniform priors,
 $\pi_i=\frac12$, which we use throughout. Every result below holds for any priors (App.~\ref{app:twostage}).
