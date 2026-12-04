@@ -5,7 +5,8 @@
 
 Theorem~\ref{thm:mono} is the main result, and nothing in this section is needed to state or prove
 it. The section collects what else is true of the score: which of its choices the guarantee depends
-on (App.~\ref{app:why}), the properties that make $\Lambda$ read as an amount of evidence
+on (App.~\ref{app:why}), when a score difference can be read back as the coherence order
+(App.~\ref{app:converse}), the properties that make $\Lambda$ read as an amount of evidence
 (App.~\ref{app:further}), and the map from $\Lambda$ to $\LCS$ (App.~\ref{app:lcs-lambda}). The
 variants are treated in App.~\ref{app:variants}; proofs are in App.~\ref{app:proof-why} and
 App.~\ref{app:proof-props}.
@@ -82,6 +83,79 @@ reweighting $p\mapsto1-(1-p)^\beta$ with $\beta>0$ gives another monotone score 
 where different $\beta$ can rank incomparable graphs differently. We take $\beta=1$ because it makes
 $p_r$ the probability that a check catches a violation, so the check reading holds with the weights
 as estimated.
+
+\subsection{When Does a Higher Score Mean a More Coherent Argument?}
+\label{app:converse}
+
+Theorem~\ref{thm:mono} goes from the order to the score: $\R\scoh\R'$ implies
+$\LCS(\R)>\LCS(\R')$. This section asks when a score difference can be read back as the order.
+Throughout, the claims, the priors and $\xs$ are fixed, and weights lie in $[0,1)$.
+
+\begin{proposition}[Converse on comparable graphs]
+\label{prop:converse}
+If $\R\coh\R'$ or $\R'\coh\R$, then $\LCS(\R)>\LCS(\R')$ if and only if $\R\scoh\R'$. In particular,
+if $\R'$ differs from $\R$ by adding, deleting or reweighting one relation, the two are comparable,
+and the sign of $\LCS(\R)-\LCS(\R')$ gives the direction of the edit. The same holds for $\Lambda$
+and, with the same proof, for each variant of \S\ref{sec:decomp}.
+\end{proposition}
+
+\begin{proof}
+($\Leftarrow$) is Theorem~\ref{thm:mono}. ($\Rightarrow$) Let $\LCS(\R)>\LCS(\R')$. If
+$\R'\coh\R$, Theorem~\ref{thm:mono} would give $\LCS(\R')\ge\LCS(\R)$, so $\R\coh\R'$ by
+comparability. If no step from $\R'$ to $\R$ changed a weight by a non-zero amount, the two graphs
+would differ only in relations of weight $0$, whose factors are $1$, and would score alike; hence
+$\R\scoh\R'$. For a single edit of a relation $r$: raising the weight of a support or adding one,
+and lowering the weight of a conflict or deleting one, are elementary improvements, and the
+opposite edits are their reverses, so one graph is always reached from the other.
+\end{proof}
+
+\begin{proposition}[No score reflects the order]
+\label{prop:noreflect}
+On four or more claims, no score $S$ with $\R\scoh\R'\Rightarrow S(\R)>S(\R')$ also satisfies
+$S(\R)>S(\R')\Rightarrow\R\scoh\R'$ for all relation graphs $\R,\R'$.
+\end{proposition}
+
+\begin{proof}
+Let $\xs_a=\xs_b=\xs_c=\xs_d=1$, so that the entailments $a\Rightarrow b$ and $c\Rightarrow d$ are
+supports, and let $\R_1=\{(a\Rightarrow b,\,0.9)\}$, $\R_3=\{(a\Rightarrow b,\,0.1)\}$ and
+$\R_2=\{(c\Rightarrow d,\,0.5)\}$. Raising a weight is an elementary improvement, so
+$\R_1\scoh\R_3$. Supports can only be added or raised, never deleted or lowered, so no sequence of
+improvements removes the support of $\R_2$ or of $\R_1$: $\R_2$ is incomparable to $\R_1$ and, likewise,
+to $\R_3$. If $S$ reflected the order, $S(\R_1)>S(\R_2)$ would give $\R_1\scoh\R_2$, which is false,
+and so would $S(\R_2)>S(\R_1)$; hence $S(\R_1)=S(\R_2)$, and in the same way $S(\R_3)=S(\R_2)$.
+Then $S(\R_1)=S(\R_3)$, against $S(\R_1)>S(\R_3)$.
+\end{proof}
+
+The second result is a property of the order, not of $\LCS$: a real-valued score ranks every pair of
+graphs, while $\coh$ leaves pairs unranked.
+
+\paragraph{What the score adds on incomparable graphs.} A strictly monotone score extends $\coh$ to
+a ranking of all graphs that agrees with $\coh$ wherever $\coh$ ranks. Different such scores are
+different extensions, and they can disagree only on incomparable pairs. Take one \eqv{} or one \ent{}
+$a\Rightarrow b$, of the same weight $p$, between two claims with $\xs_a=\xs_b=1$. Elementary
+improvements never change a relation's coupling, so neither graph is reached from the other. Under
+flat priors $\Ssum$ gives both $p$; $\Lambda^{\mathrm{cl}}$ gives $\frac12w$ against $\frac14w$, with
+$w=-\log(1-p)$; and $\Lambda$ gives $-\log(1-\frac p2)$ against $-\log(1-\frac p4)$. So $\LCS$ ranks
+the \eqv{} higher: it rules out more of the worlds other than $\xs$. On such pairs, ``$\R$ is more
+coherent than $\R'$'' is the reading of the score, that $\R$ lends $\xs$ more weight of evidence,
+not a consequence of the order. What recommends this reading over the others are the properties of
+App.~\ref{app:why} and \S\ref{sec:decomp}: presentation invariance, bounded support and the
+discount of contested premises.
+
+\paragraph{Deciding comparability.} Parallel relations, with the same scope and coupling, multiply
+into one factor of weight $1-\prod_r(1-p_r)$, so merging them leaves $\PR$ and $\LCS$ unchanged. After
+merging, each scope--coupling pair carries at most one relation, a support or a conflict according to
+$\xs$, and an absent relation has weight $0$. We compare graphs after merging, which identifies
+graphs that define the same factors. Then $\R\coh\R'$ if and only if, on every pair, the
+weight in $\R$ is at least that in $\R'$ for a support and at most that in $\R'$ for a conflict, and
+$\R\scoh\R'$ if, in addition, some weight differs. The check takes time linear in $|\R|+|\R'|$. We
+use it to split LoCoBench's increase pairs by how their mined graphs compare
+(Figure~\ref{fig:dominance}, \S\ref{sec:experiments}): only on the comparable pairs does a rise follow
+from Theorem~\ref{thm:mono}.
+
+For two graphs over the same claims, then, one first decides comparability. If they are comparable,
+a higher $\LCS$ means a more coherent graph in the sense of $\coh$; if not, it means that the
+relations lend the committed world more weight of evidence, a reading that $\coh$ does not imply.
 
 \subsection{Further Properties}
 \label{app:further}

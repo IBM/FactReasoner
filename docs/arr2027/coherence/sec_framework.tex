@@ -4,57 +4,71 @@
 %% ============================================================================
 
 In this section, we formalize the notion of logical coherence, define a probabilistic model for it, 
-and introduce the Logical Coherence Score (LCS). Table~\ref{tab:notation} (App.~\ref{app:framework})
-lists the notation. 
+and introduce the Logical Coherence Score (LCS). 
+%Table~\ref{tab:notation} (App.~\ref{app:framework}) lists the notation. 
 
 \subsection{Claims and the Committed World}
 \label{sec:setup}
 
-A response is decomposed into atomic claims $\A=(a_1,\dots,a_n)$; a \emph{world}
-$x\in\{0,1\}^n$ assigns each claim a truth value, with $x_i=1$ read as ``$a_i$ holds''. A claim is a
-statement the response mentions, whether it asserts it or denies it.
+A response is decomposed into atomic claims $\A=(a_1,\dots,a_n)$. A \emph{world}
+$x\in\{0,1\}^n$ assigns a truth value to each claim, where $x_i=1$ indicates that $a_i$ is true. 
+A claim is any proposition mentioned in the response, whether it is asserted or denied.
 
-%: both responses of Figure~\ref{fig:voyager} mention $a_4$ in order to reject it.
 
 \begin{definition}[Committed world]
-\label{def:committed}
-The \emph{committed world} $\xs\in\{0,1\}^n$ assigns each claim the truth value under which the
-argument is evaluated. Under \emph{verdict polarity} (our default), $\xs_i$ is a factuality
-pipeline's verdict on claim $i$: $1$ if supported, $0$ if not. Under \emph{assertion polarity},
-$\xs_i$ is the response's own final stance: $1$ if it asserts claim $i$, $0$ if it denies it or
-asserts and then retracts it; a claim it only entertains, as one side of a disjunction, keeps its
-verdict, since the response commits to neither value. We call the two the \emph{verdict world} and
-the \emph{asserted world}, respectively.
+\label{def:committed} 
+The \emph{committed world} $\xs\in\{0,1\}^n$ assigns each claim the truth value to which the 
+response is committed for evaluation. Under \emph{verdict polarity} (our default), $\xs_i$ is 
+the output of a factuality verifier for claim $a_i$: $\xs_i=1$ if the claim is supported 
+and $\xs_i=0$ otherwise. Under \emph{assertion polarity}, $\xs_i$ reflects the response's final 
+commitment to $a_i$: $\xs_i=1$ if the response ultimately asserts the claim and $\xs_i=0$ if 
+it denies or retracts it. If a claim is merely entertained, for example as one branch of a 
+disjunction, the response commits to neither value and $\xs_i$ retains its verifier verdict. We 
+refer to the resulting worlds as the \emph{verdict world} and the \emph{asserted world}, 
+respectively. 
 \end{definition}
+
+% Old definition (keep it commented out for now)
+% \begin{definition}[Committed world]
+% \label{def:committed}
+% The \emph{committed world} $\xs\in\{0,1\}^n$ assigns each claim the truth value under which the
+% argument is evaluated. Under \emph{verdict polarity} (our default), $\xs_i$ is a factuality
+% pipeline's verdict on claim $i$: $1$ if supported, $0$ if not. Under \emph{assertion polarity},
+% $\xs_i$ is the response's own final stance: $1$ if it asserts claim $i$, $0$ if it denies it or
+% asserts and then retracts it; a claim it only entertains, as one side of a disjunction, keeps its
+% verdict, since the response commits to neither value. We call the two the \emph{verdict world} and
+% the \emph{asserted world}, respectively.
+% \end{definition}
 
 Any decompose-then-verify pipeline can supply verdict polarity \citep{factscore,safe,veriscore}, or
 FactReasoner's posteriors \citep{factreasoner} thresholded at $\frac12$, so responses over the same
 claims are judged against one world. The polarities coincide when a response asserts exactly the
 supported claims, as both Voyager responses do ($\xs=(1,1,1,0,0)$).
 
-We further assume that every claim $a_i$ has a prior probability $\pi_i\in(0,1)$, with
-$\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$. Label-only factuality pipelines give flat or uniform priors,
-$\pi_i=\frac12$, which we use throughout. Every result below holds for any priors (App.~\ref{app:twostage}); App.~\ref{app:priors} examines a pipeline's posteriors as priors and as uncertain verdicts.
+We further assume that every claim $a_i$ has a prior probability $\pi_i\in(0,1)$. Label-only factuality pipelines give flat or uniform priors,
+$\pi_i=\frac12$, which we use throughout. Every result below holds for any priors (App.~\ref{app:twostage}).
+%App.~\ref{app:priors} examines a pipeline's posteriors as priors and as uncertain verdicts.
 
 \subsection{Relations and Their Sign}
 \label{sec:taxonomy}
 
 While discourse relations describe how claims are connected in text, a probabilistic model requires 
-their logical semantics. We represent a relation by the joint truth assignments of its claims that 
-it excludes. We focus on binary relations only.
+their logical semantics. We represent a relation by the joint truth assignments to its arguments 
+that it excludes, and restrict attention to binary relations.
 
-\begin{definition}[Coupling and relation]
-\label{def:coupling}
-\label{def:relation}
-A \emph{coupling} $\kappa$ is identified with the set $V(\kappa)\subseteq\{0,1\}^2$ of joint
-truth values $(x_s,x_t)$ of its endpoints $a_s,a_t$ that \emph{violate} it: entailment \ent{}
-($a_s\Rightarrow a_t$, $V=\{(1,0)\}$), equivalence \eqv{} ($\{(0,1),(1,0)\}$), co-necessity \cnc{}
-(at least one holds, $\{(0,0)\}$), contradiction \con{} (not both, $\{(1,1)\}$), exclusion \exc{}
-(exactly one, $\{(0,0),(1,1)\}$), and \emph{none} ($\varnothing$). A \emph{relation}
-$r=(e_r,\kappa_r,p_r)$ has a scope $e_r=(s_r,t_r)$ of two distinct claims, a coupling $\kappa$, and a weight
-$p_r\in[0,1)$. A \emph{relation graph} $\R$ is a finite multiset of relations. We write
-$x_e=(x_s,x_t)$ for the values (or projection) of a world on a scope.
+\begin{definition}[Coupling and relation] 
+\label{def:coupling} 
+\label{def:relation} 
+A \emph{coupling} $\kappa$ is represented by a set $V(\kappa)\subseteq\{0,1\}^2$ of 
+forbidden joint truth assignments. We consider entailment \ent{} ($\{(1,0)\}$), 
+equivalence \eqv{} ($\{(0,1),(1,0)\}$), co-necessity \cnc{} ($\{(0,0)\}$), 
+contradiction \con{} ($\{(1,1)\}$), exclusion \exc{} ($\{(0,0),(1,1)\}$), and \emph{none} ($\varnothing$). 
+A \emph{relation} is a triple $r=(e_r,\kappa_r,p_r)$, where $e_r=(s_r,t_r)$ is the scope of two distinct 
+claims, $\kappa_r$ is a coupling, and $p_r\in[0,1)$ is a weight. A \emph{relation graph} $\R$ is 
+a finite multiset of relations. For a world $x$ and scope $e=(s,t)$, let $x_e=(x_s,x_t)$ denote the 
+projection of $x$ onto $e$. 
 \end{definition}
+
 
 % Keep it commented out for rebuttal (reviewers may ask for it, but it is not needed in the main text).
 % Relation weights stay below $1$ so that no relation becomes a hard constraint and every world
@@ -63,11 +77,10 @@ $x_e=(x_s,x_t)$ for the values (or projection) of a world on a scope.
 % (App.~\ref{app:weights}).
 
 Relations are annotated with a discourse \emph{sense} from PDTB~3.0 and RST \citep{pdtb,mann},
-which a deterministic \emph{compile map} associates with a coupling (Table~\ref{tab:couplings},
-App.~\ref{app:framework}). Only
-\sense{Refutation}, an asserted incompatibility, compiles to \con{}. Furthermore, \sense{Contrast} and
-\sense{Concession}, whose arguments are typically both true (``sales rose, but profits fell''),
-compile to \emph{none}, as do the temporal senses.
+which the deterministic \emph{compile map} from Table~\ref{tab:couplings}, App.~\ref{app:framework} 
+associates with a coupling. Only \sense{Refutation}, an asserted incompatibility, compiles to \con{}. 
+Furthermore, \sense{Contrast} and \sense{Concession}, whose arguments are typically both true 
+(``sales rose, but profits fell''), compile to \emph{none}, as do the temporal senses.
 
 \begin{definition}[Support and conflict]
 \label{def:sign}
@@ -77,12 +90,24 @@ multisets $\Rsup$ and $\Rcon$, with $\R=\Rsup\uplus\Rcon$. Relations with $V=\va
 factor and are dropped.
 \end{definition}
 
-A contradiction between two truths is a conflict, but between a truth and a falsehood a support,
-since it refutes the falsehood; an entailment from a truth to a falsehood is a conflict. Response~B in
-Figure~\ref{fig:voyager} has $\Rsup=\{a_1\Rightarrow a_2,\
-a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3,\ a_1\Rightarrow a_4\}$, while all of Response~A's relations are supports.
-The sign depends only on the verdicts, so an inference between two false claims counts as a
-support: whether premises are true is the factuality score's job.
+
+The sign of a relation depends on its semantics and the verdicts of its incident claims.
+For example, Response~B in Figure~\ref{fig:voyager} has $\Rsup=\{a_1\Rightarrow a_2,\
+a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3,\ a_1\Rightarrow a_4\}$, 
+while all relations in Response~A are supports. A contradiction between two true claims 
+is a conflict, but between a true and a false claim it is a support because it rules out 
+the false claim. Conversely, an entailment from a true claim to a false claim is a 
+conflict. 
+% Because the sign depends only on the claims' 
+% verdicts, a relation between two false claims can still be a support. Factuality, 
+% not coherence, determines whether the claims themselves are true.
+
+% A contradiction between two truths is a conflict, but between a truth and a falsehood a support,
+% since it refutes the falsehood; an entailment from a truth to a falsehood is a conflict. Response~B in
+% Figure~\ref{fig:voyager} has $\Rsup=\{a_1\Rightarrow a_2,\
+% a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3,\ a_1\Rightarrow a_4\}$, while all of Response~A's relations are supports.
+% The sign depends only on the verdicts, so an inference between two false claims counts as a
+% support: whether premises are true is the factuality score's job.
 
 \subsection{Estimating Relations}
 \label{sec:mining}
@@ -95,23 +120,26 @@ p_r=c_r\cdot g_r,\qquad c_r,g_r\in[0,1],
 \end{equation}
 clipped to at most $1-10^{-6}$. A \emph{pairwise} miner scores claim pairs within a local window, with $c_r$ from label-token
 probabilities and $g_r$ from a \texttt{Yes}/\texttt{No} judgment \citep{kadavath}; a \emph{graph-level}
-miner extracts all relations, with sense, direction and strength, in one call. 
-Over $k=5$ samples it keeps relations found by a strict majority, with $c_r$ the vote share and $g_r$
-from the strength band. Both miners recover only relations the response asserts
-(App.~\ref{app:estimation}).
+miner is given the claims and extracts all relations, with sense, direction and strength, in one call. 
+The prompts and models we use are in App.~\ref{app:estimation}.
+% Over $k=5$ samples it keeps relations found by a strict majority, with $c_r$ the vote share and $g_r$
+% from the strength band. Both miners recover only relations the response asserts
+% (App.~\ref{app:estimation}).
 
 
 
 \subsection{The Coherence Markov Random Field}
 \label{sec:mrf}
 
-The coherence Markov random field (MRF) has one binary variable per claim, whose value $x_i=1$
-means that claim $a_i$ is true. Each claim is assigned a prior factor $\phi_i(x_i)=\pi_i^{x_i}(1-\pi_i)^{1-x_i}$
-and each relation $r$ contributes a factor $\psi_r$ that penalizes exactly the joint truth assignments that the relation forbids:
+The proposed coherence Markov random field (MRF) has one binary variable $X_i$ per claim, 
+such that $x_i=1$ indicates that claim $a_i$ is true. Each claim is assigned a prior
+factor $\phi_i(x_i)=\pi_i^{x_i}(1-\pi_i)^{1-x_i}$ and each relation $r$ is
+associated with a factor $\psi_r(x_{e_r})$ that penalizes exactly the 
+joint truth assignments that the relation forbids:
 \begin{equation}
-\psi_r(u,v)=
+\psi_r(x_{e_r})=
 \begin{cases}
-1-p_r & \text{if } (u,v)\in V(\kappa_r),\\
+1-p_r & \text{if } x_{e_r}\in V(\kappa_r),\\
 1 & \text{otherwise},
 \end{cases}
 \label{eq:psi}
@@ -122,11 +150,12 @@ The resulting distribution over worlds is:
 \PR(x)=\frac{\pi(x)\prod_{r\in\R}\psi_r(x_{e_r})}{Z_\R},
 \label{eq:mrf}
 \end{equation}
-where $Z_\R=\sum_{x\in\{0,1\}^n}\pi(x)\prod_{r\in\R}\psi_r(x_{e_r})$ is the partition function
-that normalizes the distribution, a sum over all $2^n$ worlds that equals the prior expectation
-$\E_\pi\bigl[\prod_{r\in\R}\psi_r\bigr]$.
-Each relation leaves a world that satisfies it unchanged and multiplies the probability of one that
-violates it by $1-p_r$.
+where $\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$ and 
+$Z_\R=\sum_{x\in\{0,1\}^n}\pi(x)\prod_{r\in\R}\psi_r(x_{e_r})$ is a 
+normalization constant called the \emph{partition function}.
+Each relation leaves satisfying worlds unchanged and scales the probability of 
+violating worlds by $1-p_r$.
+
 
 % Keep it commented out for rebuttal (reviewers may ask for it, but it is not needed in the main text).
 % This construction also gives the key property needed for our monotonicity results.
@@ -146,20 +175,30 @@ violates it by $1-p_r$.
 An \emph{elementary improvement} of $\R$ adds a support, raises a support's weight, deletes a
 conflict, or lowers a conflict's weight. We say that $\R'\coh\R$ if $\R'$ is reached from $\R$ by finitely many
 elementary improvements, and $\R'\scoh\R$ if at least one of them changes a weight by a non-zero
-amount, counting an addition or a deletion as a change from or to weight $0$.
+amount, counting an addition or a deletion as a change from or to weight $0$. Two relation graphs
+$\R,\R'$ over the same claims are \emph{comparable} if $\R'\coh\R$ or $\R\coh\R'$, and
+\emph{incomparable} otherwise.
 \end{definition}
 
 % Edits that improve one part of an argument and degrade another stay unranked. 
 
-For a fixed $\xs$, we ask two things of a score $S(\R;\pi)$. \textbf{(R1) Monotone:}
-$\R'\scoh\R\Rightarrow S(\R')>S(\R)$ for every $\pi$; this is the construct itself.
-\textbf{(R2) Presentation-invariant:} call $\R$ and $\R'$ \emph{equivalent} if they put the same
-total penalty $\prod_r\psi_r(x_{e_r})$ on every assignment $x$, up to a constant; equivalent sets
-score alike, so an \eqv{} and the two \ent{}s it amounts to are one constraint, not two. R1 alone
-admits a signed sum of weights, which fails R2 (App.~\ref{app:why}). Scores are normalized so
-that the empty graph scores the same for every $\pi$. The requirements do not single out one
-score: $\LCS$ and the clause evidence of \S\ref{sec:decomp} both meet them, and what separates
-the two is how they treat repeated and contested support.
+For a fixed $\xs$, a coherence score  $S(\R;\pi)$ should satisfy two requirements. 
+\textbf{(R1) Monotonicity:}
+$\R'\scoh\R\Rightarrow S(\R')>S(\R)$ for every $\pi$.
+\textbf{(R2) Presentation-invariant:} two relation graphs $\R$ and $\R'$ are said to be \emph{equivalent} if they put the same
+total penalty $\prod_r\psi_r(x_{e_r})$ on every world $x$, up to a constant. Thus, logically 
+equivalent encodings, such as a single \eqv{} relation or the two \ent{} relations 
+it entails, receive the same score.
+
+% amounts to, are equivalent. A presentation-invariant score treats equivalent relation graphs the same, $S(\R)=S(\R')$.
+% score alike, so an \eqv{} and the two \ent{}s it amounts to are one constraint, not two. 
+
+
+% R1 alone
+% admits a signed sum of weights, which fails R2 (App.~\ref{app:why}). Scores are normalized so
+% that the empty graph scores the same for every $\pi$. The requirements do not single out one
+% score: $\LCS$ and the clause evidence of \S\ref{sec:decomp} both meet them, and what separates
+% the two is how they treat repeated and contested support.
 
 % A1 is demanding because the edited relation can sit anywhere in an
 % arbitrary graph. It suggests reading the MRF at the world the argument is about, before and after
@@ -174,11 +213,12 @@ the two is how they treat repeated and contested support.
 with $\sigma$ the logistic function and $\operatorname{logit}u=\log\frac{u}{1-u}$.
 \end{definition}
 
-The log-odds difference in \eqref{eq:lcs} is Good's \emph{weight of evidence} \citep{good1950} that 
-the relations contribute in favor of the complete truth assignment $\xs$. $\LCS(\R)$ is the probability of $\xs$ for a reader who starts from even odds and updates on the
-relations: $\frac12$ when they neither confirm nor disconfirm it (as with no relations), tending to $0$
-when they rule out $\xs$ and to $1$ when they force it. It measures an amount of evidence, not an
-average.
+The argument of $\sigma$ in \eqref{eq:lcs} is Good's \emph{weight of evidence} \citep{good1950}
+that the relations give for $\xs$ against all other worlds: the log of the factor by which they
+multiply its odds. $\LCS$ is thus the probability of $\xs$ after that update from even odds. It is
+$\frac12$ exactly when $\PR(\xs)=\pi(\xs)$, as for $\R=\emptyset$, and tends to $1$ or $0$ as the
+relations force or rule out $\xs$. It measures how strongly the relations favor the committed world
+as a whole.%, not the average probability of its claims.
 
 
 The results are easier to understand in terms of:
@@ -195,14 +235,26 @@ is \#P-hard in general \cite{koller2009probabilistic}.
 \begin{lemma}[Edit identity]
 \label{lem:edit}
 For any $\R$, relation $r$ and priors,
-$\Lambda(\R\uplus\{r\})-\Lambda(\R)=\log\psi_r(\xs_{e_r})-\log\E_{\PR}[\psi_r(x_{e_r})]$. Let
-$q_r=\PR(x_{e_r}\in V(\kappa_r))\in(0,1)$; then this is $-\log(1-p_rq_r)\ge0$ for a support and
+$\Lambda(\R\uplus\{r\})-\Lambda(\R)=\log\psi_r(\xs_{e_r})-\log\E_{\PR}[\psi_r(x_{e_r})]$, where
+the expectation is over worlds $x\sim\PR$, the MRF \emph{before} $r$ is added:
+$\E_{\PR}[\psi_r(x_{e_r})]=\sum_x\PR(x)\,\psi_r(x_{e_r})=Z_{\R\uplus\{r\}}/Z_\R$, the factor by which
+$r$ scales the normalizer. With $q_r=\PR(x_{e_r}\in V(\kappa_r))\in(0,1)$, the probability under
+$\PR$ that $r$ is violated, this factor is $1-p_rq_r$, so the change is $-\log(1-p_rq_r)\ge0$ for a support and
 $\log\frac{1-p_r}{1-p_rq_r}\le0$ for a conflict, strictly when $p_r>0$.
 \end{lemma}
 
-The lemma is the virtual-evidence update \citep{pearl1988,chan2005}, and the MRF a Markov logic
-network \citep{mln} with clause weights $-\log(1-p_r)$; what is new is the reading at $\xs$. A relation's effect depends on the context in magnitude, through $q_r$, but not in sign, so the main
-result follows.
+In Lemma~\ref{lem:edit}, adding $r$ multiplies $\PR$ by $\psi_r$ and renormalizes which is equivalent to 
+the virtual-evidence update in graphical models \citep{pearl1988,chan2005}. We now
+introduce the key monotonicity property of $\LCS$ and $\Lambda$, which is new to 
+our knowledge.
+
+% Adding $r$ multiplies $\PR$ by $\psi_r$ and renormalizes: Pearl's virtual-evidence update
+% \citep{pearl1988,chan2005}, in a Markov logic network \citep{mln} with one clause per relation that
+% forbids $V(\kappa_r)$ with weight $-\log(1-p_r)$. What is new is reading the result at $\xs$. The
+% rest of the graph enters only through $q_r$, which sets the size of the change; its sign is fixed
+% by whether $\xs$ satisfies $r$. As the change also grows with $p_r$ for a support and falls for a
+% conflict, an elementary improvement never lowers $\Lambda$, wherever it sits in the graph, and
+% raises it when it changes a weight (App.~\ref{app:proof-score}):
 
 \begin{theorem}[Monotonicity]
 \label{thm:mono}
@@ -211,16 +263,29 @@ if $\R'\coh\R$ then $\LCS(\R')\ge\LCS(\R)$, and if $\R'\scoh\R$ then $\LCS(\R')>
 same holds for $\Lambda$.
 \end{theorem}
 
-The proof does not use that scopes are pairs. It ranks the Voyager pair (A is reached from B by
-elementary improvements; $\LCS=\vyALCS$ against $\vyBLCS$).
+The theorem ranks the Voyager pair of Figure~\ref{fig:voyager} without computing either score:
+Response~A is reached from Response~B by deleting B's conflicts $a_2\ \con\ a_3$ and
+$a_1\Rightarrow a_4$ and adding the supports $a_2\Rightarrow a_3$ and $a_2\ \con\ a_4$, so
+$\LCS(A)>\LCS(B)$ (\vyALCS{} against \vyBLCS). Not every two graphs are comparable
+(Definition~\ref{def:order}), so the guarantee is limited to comparable ones: if $\R$ and $\R'$ are
+incomparable, as when $\R'$ adds both a support and a conflict to $\R$, the order does not determine
+the sign of $\LCS(\R')-\LCS(\R)$, which depends on the weights and priors. On comparable graphs the converse holds,
+$\LCS(\R)>\LCS(\R')\iff\R\scoh\R'$, and so for every single-relation edit; on incomparable graphs no
+strictly monotone score can reflect $\coh$, and $\LCS$ ranks them by the weight of evidence for $\xs$
+(see also App.~\ref{app:converse}).
 
 \subsection{LCS and Its Simpler Variants}
 \label{sec:decomp}
 
-The framework fixes what a score must respect: the committed world, the coherence order and the
-requirements. Two identities locate simpler variants inside $\Lambda$. Let $v_r=\pi(x_{e_r}\in V(\kappa_r))$
-be the prior mass of the assignments $r$ forbids ($\frac14$ for \ent, \con, \cnc{} and $\frac12$ for
-\eqv, \exc{} under flat priors), and $w_r=-\log(1-p_r)$ its clause weight in Markov logic.
+We present next several variants of $\LCS$ that are less expensive to compute and easier to interpret. 
+Given a relation $r$, let $v_r=\pi(x_{e_r}\in V(\kappa_r))$ be the prior
+probability that $r$ is violated ($\frac14$ for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{}
+under flat priors), and let $w_r=-\log(1-p_r)$. %be the weight of $r$ as a Markov-logic clause.
+
+% $\Lambda$ needs the normalizer $Z_\R$. Proposition~\ref{prop:decomp} shows what $Z_\R$ adds by
+% splitting $\Lambda$ into closed-form parts. Let $v_r=\pi(x_{e_r}\in V(\kappa_r))$ be the prior
+% probability that $r$ is violated ($\frac14$ for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{}
+% under flat priors), and $w_r=-\log(1-p_r)$ the weight of $r$ as a Markov-logic clause.
 
 \begin{proposition}[Decomposition]
 \label{prop:decomp}
@@ -229,45 +294,70 @@ equals $-\log(1-p_rv_r)$ for a support and $\log\frac{1-p_r}{1-p_rv_r}$ for a co
 $I_\R=\log Z_\R-\sum_r\log(1-p_rv_r)$, a sum over the connected components of the relation graph;
 and (ii) $\Lambda(\R)=\Lambda^{\mathrm{cl}}(\R)-\mathrm{KL}(\pi\,\|\,\PR)$, where
 \begin{equation}
-\Lambda^{\mathrm{cl}}=\sum_{r\in\Rsup}w_rv_r-\sum_{r\in\Rcon}w_r(1-v_r).
+\Lambda^{\mathrm{cl}}(\R)=\sum_{r\in\Rsup}w_rv_r-\sum_{r\in\Rcon}w_r(1-v_r).
 \label{eq:llin}
 \end{equation}
 \end{proposition}
 
-$I_\R$ does not depend on $\xs$ (App.~\ref{app:proof-score}): relations whose forbidden assignments
-go together earn less as supports and cost more as conflicts, so repeated support saturates and a
-repeated violation compounds. The KL term is nonnegative and $0$ only for $\PR=\pi$.
+Each part of Proposition~\ref{prop:decomp} gives a simpler score by dropping one term. Dropping the
+KL term in (ii) gives the \emph{clause evidence} $\Lambda^{\mathrm{cl}}$ of \eqref{eq:llin}, which
+scores each relation on its own: a satisfied relation earns $w_rv_r$ and a violated one costs
+$w_r(1-v_r)$. Dropping the interaction $I_\R$ in (i) gives the \emph{independent evidence}
+$\Lambda^{\perp}$, which scores each relation as if it were the only one. Setting every
+$v_r=\frac12$ in $\Lambda^{\mathrm{cl}}$ and replacing $w_r$ by $p_r$ gives, up to a factor of $2$,
+the \emph{signed weight sum} $\Ssum$, which charges a violation exactly what a satisfaction earns:
+\begin{equation}
+\Lambda^{\perp}=\sum_{r\in\R}\lambda_r,\quad
+\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r.
+\label{eq:variants}
+\end{equation}
+All three are strictly monotone in the coherence order and take time linear in $|\R|$, without
+$Z_\R$. They differ from $\Lambda$ in three ways (App.~\ref{app:variants}): of the three, only
+$\Lambda^{\mathrm{cl}}$ is presentation-invariant (R2), as $\Lambda$ is; only $\Lambda$ bounds support,
+so repeated support saturates; and only $\Lambda$ credits an inference less when another relation
+contests its premise. In short, $\LCS$ and its three variants rank every pair of comparable graphs alike
+(App.~\ref{app:converse}); they can differ only on incomparable graphs, and there only $\LCS$ accounts
+for how the relations interact.
 
-\paragraph{The variants.} Dropping parts of $\Lambda$ gives three simpler scores.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Interaction.} Dropping $I_\R$ gives the \emph{independent evidence}
-  $\Lambda^{\perp}=\sum_r\lambda_r$, which scores each relation as if it were the only one.
-\item \emph{Information.} The KL term is each relation's own information plus the interaction
-  (App.~\ref{app:nesting}). Dropping it gives the \emph{clause evidence}
-  $\Lambda^{\mathrm{cl}}$ (Eq.~\ref{eq:llin}): a satisfied relation earns its clause weight times the
-  prior mass it rules out, a violated one costs it times the mass it leaves. For small $p_r$ it and
-  $\Lambda$ share the first order $\sum_{\Rsup}p_rv_r-\sum_{\Rcon}p_r(1-v_r)$.
-\item \emph{Asymmetry.} A relation that forbids little earns little when kept and costs much when
-  broken. Under flat priors and $\Llin$, violating an \ent{} costs three times what satisfying it
-  earns and an \eqv{} or \exc{} is symmetric; $\Lambda$ widens the gap. Setting every $v_r=\frac12$, with $p_r$ for $w_r$, gives, up to a factor
-  of 2, the \emph{signed weight sum} $\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$.
-\end{itemize}
-All four scores are strictly monotone in the coherence order (R1) and normalized, and the three
-simpler ones take time linear in $|\R|$. By (ii), $\Lambda^{\mathrm{cl}}$ depends on $\R$ only through
-$\PR$ and $\pi$, so it is presentation-invariant (R2) as $\Lambda$ is: an \eqv{} of weight $p$ and the two \ent{}s
-$a\Rightarrow b$, $b\Rightarrow a$ define the same model and score alike. $\Lambda^{\perp}$ does not,
-and $\Ssum$ counts a satisfied constraint twice ($2p$ against $p$). What only $\Lambda$ has is the KL
-term of the whole graph, which bounds support ($\Lambda<-\log\pi(\xs)$); its interaction part makes a
-repeated or redundant support earn less each time and an inference from a contested premise earn
-less (Lemma~\ref{lem:contested}), whereas $\Lambda^{\mathrm{cl}}$ counts $m$ copies $m$ times
-(Table~\ref{tab:three}).
+% In (i), $\lambda_r$ is what $r$ contributes alone, and the \emph{interaction} $I_\R$ is what the
+% relations change in one another. It does not depend on $\xs$ and is $0$ when no two relations share
+% a claim (App.~\ref{app:proof-score}); when their violations tend to co-occur, supports together earn
+% less than apart and conflicts cost more, so repeated support saturates and a repeated violation
+% compounds. In (ii), the \emph{clause evidence} $\Lambda^{\mathrm{cl}}$ scores each relation on its
+% own, a satisfied one earning $w_rv_r$ and a violated one costing $w_r(1-v_r)$, and the KL term,
+% nonnegative and $0$ only for $\PR=\pi$, is each relation's own information plus $I_\R$
+% (App.~\ref{app:nesting}).
 
-\paragraph{Which to use.} The clause evidence by default: it meets R1 and R2 in closed form, splits the
-score exactly over relations, extends to uncertain verdicts and is never measurably worse than
-$\LCS$ on our data (\S\ref{sec:eval}; only on one arm is $\Lambda^{\perp}$ ahead of it, by a
-bootstrap interval). $\LCS$ when the claims are fixed, $Z_\R$ is tractable, and a bounded reading
-that discounts repeated and contested support is wanted. App.~\ref{app:which} details each case;
-human judgments must decide whether that discount earns $\LCS$ the default.
+% \paragraph{The variants.} Dropping a part of $\Lambda$ gives a simpler score:
+% \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+% \item the \emph{independent evidence} $\Lambda^{\perp}=\sum_r\lambda_r$ drops $I_\R$ and scores each
+%   relation as if it were the only one;
+% \item the clause evidence $\Lambda^{\mathrm{cl}}$ drops the KL term; for small $p_r$ it agrees with
+%   $\Lambda$ to first order, $\sum_{\Rsup}p_rv_r-\sum_{\Rcon}p_r(1-v_r)$;
+% \item the \emph{signed weight sum} $\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$ is $2\Llin$ with every
+%   $v_r=\frac12$ and $p_r$ for $w_r$, so it drops the asymmetry between earning and costing: under
+%   flat priors $\Llin$ charges a violated \ent{} three times what a satisfied one earns ($\Lambda$
+%   more), and treats an \eqv{} or \exc{} symmetrically.
+% \end{itemize}
+% All four scores are strictly monotone in the coherence order (R1) and give $0$ to the empty graph,
+% and the three variants take time linear in $|\R|$. They differ in three ways (Table~\ref{tab:three}):
+% \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+% \item \emph{Presentation (R2).} By (ii), $\Lambda^{\mathrm{cl}}$, like $\Lambda$, depends on $\R$ only
+%   through $\PR$ and $\pi$, so an \eqv{} of weight $p$ and the two \ent{}s $a\Rightarrow b$,
+%   $b\Rightarrow a$ of weight $p$ score alike. $\Lambda^{\perp}$ and $\Ssum$ do not ($\Ssum$ gives
+%   $2p$ against $p$).
+% \item \emph{Bounded support.} Only $\Lambda$ is bounded above, $\Lambda<-\log\pi(\xs)$:
+%   $m$ copies of a support raise it by less each time, while $\Lambda^{\mathrm{cl}}$ counts them $m$
+%   times.
+% \item \emph{Contested premises.} Only $\Lambda$ credits an inference $a\Rightarrow b$ less when
+%   another relation lowers the probability of its premise $a$ (Lemma~\ref{lem:contested}).
+% \end{itemize}
+
+% \paragraph{Which to use.} The clause evidence by default: it meets R1 and R2 in closed form, splits
+% exactly over relations, extends to uncertain verdicts, and is never measurably worse than $\LCS$ on
+% our data (App.~\ref{app:equiv}). $\LCS$ when the claims are fixed, $Z_\R$ is tractable, and a
+% bounded score that discounts repeated and contested support is wanted; whether that discount should
+% make $\LCS$ the default is for human judgments to decide (App.~\ref{app:which}).
 
 % App.~\ref{app:props} shows that the result rests on two choices that cannot be changed,
 % sign-definite tables and the committed world as the readout, and collects further properties of
