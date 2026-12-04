@@ -37,6 +37,7 @@ matplotlib.use("pdf")
 import matplotlib.pyplot as plt  # noqa: E402
 
 BLUE, AQUA, ORANGE = "#2a78d6", "#1baf7a", "#eb6834"   # categorical slots 1, 3, 2
+LBLUE_DOM = "#9cc3ee"  # dominance figure: incomparable rises (light blue, not the variant green)
 GRAY = "#898781"                                       # de-emphasis / muted ink
 INK, INK2 = "#0b0b0b", "#52514e"
 GRID, AXIS = "#e1e0d9", "#c3c2b7"
@@ -221,7 +222,7 @@ ARMS = [("graph_gpt6", "graph-level, GPT-6"), ("graph_gptoss", "graph-level, gpt
 
 def fig_dominance(d, out):
     segs = [("ordered", BLUE, "ordered as declared: LCS rises"),
-            ("incomp_ok", AQUA, "incomparable: LCS rises"),
+            ("incomp_ok", LBLUE_DOM, "incomparable: LCS rises"),
             ("incomp_bad", ORANGE, "incomparable: LCS does not rise"),
             ("backward", GRAY, "equal or reversed: LCS ties or falls")]
     fig, ax = plt.subplots(figsize=(3.3, 1.35))
@@ -251,7 +252,7 @@ def fig_dominance(d, out):
             ax.barh(y, w, left=left, height=0.62, color=col, edgecolor="white", linewidth=1.0)
             if w >= 7:
                 ax.text(left + w / 2, y, f"{c[key]}", ha="center", va="center", fontsize=6.3,
-                        color="white" if col != AQUA else INK)
+                        color="white" if col not in (AQUA, LBLUE_DOM) else INK)
             left += w
     ax.set_yticks(range(len(ARMS)))
     ax.set_yticklabels([partial(d, a, lab) for a, lab in ARMS], color=INK2)

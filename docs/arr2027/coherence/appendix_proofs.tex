@@ -40,8 +40,8 @@ weight from $p$ to $p'>p$ changes it by $g^+(p')-g^+(p)>0$. (iii) Deleting a con
 $p>0$ changes it by $-g^-(p)>0$. (iv) Lowering a conflict's weight from $p$ to $p'<p$ changes it
 by $g^-(p')-g^-(p)>0$. A zero-weight addition or deletion leaves $\Lambda$ unchanged. Parallel
 copies of the edited relation are part of $\R_0$, so multisets are handled. $\LCS$ is a strictly
-increasing function of $\Lambda$ for a fixed claim set and prior, which gives the statement for
-$\LCS$. Nothing in the argument uses $|e|=2$, and $\xs$
+increasing function of $\Lambda$ for a fixed claim set and prior (Prop.~\ref{prop:lcs-lambda}(iii)),
+which gives the statement for $\LCS$. Nothing in the argument uses $|e|=2$, and $\xs$
 enters only through which relations are supports, that is, through $\psi_r(\xs)\in\{1,1-p_r\}$.
 $\square$
 
@@ -55,9 +55,9 @@ subtracting $\sum_r\lambda_r$ leaves $-\log Z_\R+\sum_r\log Z_{\{r\}}=-I_\R$.
   no scope sum to $1$. Hence $I_\R$ is a sum over components, and a component with a single
   relation contributes $0$.
 \item \emph{The sequential form.} Order the relations $r_1,\dots,r_m$ and let $\R_k=\{r_1,\dots,r_k\}$.
-  Then $\Lambda(\R)=\sum_k\Delta_k$ with $\Delta_k=\Lambda(\R_k)-\Lambda(\R_{k-1})$, which is
+  Then $\Lambda(\R)=\sum_k\delta_k$ with $\delta_k=\Lambda(\R_k)-\Lambda(\R_{k-1})$, which is
   Lemma~\ref{lem:edit} at $q_k=P_{\R_{k-1}}(x_{e_{r_k}}\in V(\kappa_{r_k}))$, while $\lambda_{r_k}$ is
-  the same expression at $q=v_{r_k}$. So $I_\R=\sum_k(\lambda_{r_k}-\Delta_k)$, and each term is
+  the same expression at $q=v_{r_k}$. So $I_\R=\sum_k(\lambda_{r_k}-\delta_k)$, and each term is
   $\log\frac{1-p q_k}{1-p v_{r_k}}$ with $p=p_{r_k}$, for a support and for a conflict alike. It is
   positive exactly when $q_k<v_{r_k}$, that is, when the relations before $r_k$ have made the
   assignments $r_k$ forbids less probable. The terms depend on the order, their sum does not.
@@ -96,9 +96,9 @@ $\ge0$; symmetrically for the minimum.
 with the priors untouched, under which adding $\psi$ lowers $\Lambda$. For every cell $d\ne c$ of
 the scope $e=(s,t)$, some coupling has violated set exactly $\{d\}$: $\{(1,0)\}$ is
 $a_s\Rightarrow a_t$, $\{(0,1)\}$ is $a_t\Rightarrow a_s$, $\{(1,1)\}$ is \con{} and $\{(0,0)\}$ is
-\cnc{}. Let $\R_s$ contain one such relation for each $d\ne c$, all of weight $s$. Every world with
-$x_e\ne c$ is multiplied by $1-s$, so $\PR(x_e=c)\to1$ as $s\to1$, whatever the priors. Hence
-$\E_{P_{\R_s}}[\psi]\to\psi(c)>\psi(c^\ast)$, and for $s$ close enough to $1$ the change is
+\cnc{}. Let $\R_\epsilon$ contain one such relation for each $d\ne c$, all of weight $\epsilon$. Every world with
+$x_e\ne c$ is multiplied by $1-\epsilon$, so $\PR(x_e=c)\to1$ as $\epsilon\to1$, whatever the priors. Hence
+$\E_{P_{\R_\epsilon}}[\psi]\to\psi(c)>\psi(c^\ast)$, and for $\epsilon$ close enough to $1$ the change is
 negative. The monotone-down case is symmetric. The argument needs a singleton-violation relation for
 every cell of the scope, which the pairwise couplings provide; for scopes of higher arity the
 theorem holds under the same assumption. \emph{Weight changes.} For a table $\psi_p$ indexed by its weight $p$, added to a graph $\R_0$, the change in $\Lambda$ is exactly
@@ -134,10 +134,13 @@ cell-wise. Hence $Z_\R$, $\PR(\xs)$ and $\pi(\xs)$ are preserved, and so are $\L
 $\xs_{e_r}\in V(\kappa_r)$ iff ${\xs}'_{e_{r'}}\in V(\kappa_{r'})$, so signs are preserved. The rewritten
 violated set is again a coupling of Def.~\ref{def:coupling} (App.~\ref{app:framework}). $\square$
 
-\paragraph{Proposition~\ref{prop:props}, (v)--(vii).} (v) The upper bound is $\PR(\xs)\le1$. The lower bound
+\paragraph{Proposition~\ref{prop:props}, (v)--(vii).} (v) The upper bound is $\PR(\xs)<1$, which holds because every world keeps positive mass when the
+priors lie in $(0,1)$ and the weights in $[0,1)$. The lower bound
 follows from $Z_\R=\E_\pi[\prod\psi]\le1$, since every potential is at most $1$. (vi) For a
 support, $V\not\ni\xs_e$, so $q_r=\PR(x_e\in V)\le1-\PR(\xs)$, and $-\log(1-p_rq_r)$ is
 increasing in $q_r$. (vii) After adding a support $r$ with violation probability $q$, the new
 violation probability is $q'=q(1-p)/(1-pq)<q$ for $p>0$ and $q<1$, so a second copy gains
-$-\log(1-pq')<-\log(1-pq)$. $\square$
+$-\log(1-pq')<-\log(1-pq)$. Applied to each copy in turn, the violation probability falls at every
+step, so each further copy gains strictly less than the previous one; since the gains are positive
+and $\Lambda$ is bounded above by (v), their sum converges. $\square$
 

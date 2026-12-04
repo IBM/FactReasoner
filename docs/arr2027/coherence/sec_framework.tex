@@ -117,8 +117,9 @@ p_r=c_r\cdot g_r,\qquad c_r,g_r\in[0,1],
 \end{equation}
 clipped to at most $1-10^{-6}$. A \emph{pairwise} miner scores claim pairs within a local window, with $c_r$ from label-token
 probabilities and $g_r$ from a \texttt{Yes}/\texttt{No} judgment \citep{kadavath}; a \emph{graph-level}
-miner is given the claims and extracts all relations, with sense, direction and strength, in one call. 
-The prompts and models we use are in App.~\ref{app:estimation}.
+miner is given the claims and extracts all relations, with sense, direction and strength, in one call
+per sample; over five samples it keeps the relations a strict majority finds. The miners and models
+are described in App.~\ref{app:estimation}, and the verbatim prompts are in the supplementary material.
 % Over $k=5$ samples it keeps relations found by a strict majority, with $c_r$ the vote share and $g_r$
 % from the strength band. Both miners recover only relations the response asserts
 % (App.~\ref{app:estimation}).
@@ -260,7 +261,8 @@ if $\R'\coh\R$ then $\LCS(\R')\ge\LCS(\R)$, and if $\R'\scoh\R$ then $\LCS(\R')>
 same holds for $\Lambda$.
 \end{theorem}
 
-The theorem ranks the Voyager pair of Figure~\ref{fig:voyager} without computing either score:
+The theorem (proved in App.~\ref{app:proof-score}) ranks the Voyager pair of
+Figure~\ref{fig:voyager} without computing either score:
 Response~A is reached from Response~B by deleting B's conflicts $a_2\ \con\ a_3$ and
 $a_1\Rightarrow a_4$ and adding the supports $a_2\Rightarrow a_3$ and $a_2\ \con\ a_4$, so
 $\LCS(A)>\LCS(B)$ (\vyALCS{} against \vyBLCS). Not every two graphs are comparable
@@ -302,7 +304,7 @@ scores each relation on its own: a satisfied relation earns $w_rv_r$ and a viola
 $w_r(1-v_r)$. Dropping the interaction $I_\R$ in (i) gives the \emph{independent evidence}
 $\Lambda^{\perp}$, which scores each relation as if it were the only one. Setting every
 $v_r=\frac12$ in $\Lambda^{\mathrm{cl}}$ and replacing $w_r$ by $p_r$ gives, up to a factor of $2$,
-the \emph{signed weight sum} $\Ssum$, which charges a violation exactly what a satisfaction earns:
+the \emph{signed sum} $\Ssum$, which charges a violation exactly what a satisfaction earns:
 \begin{equation}
 \Lambda^{\perp}=\sum_{r\in\R}\lambda_r,\quad
 \Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r.

@@ -52,7 +52,7 @@ Ladder & Slots & Rungs $\ell_0\to\ell_1\to\ell_2$ & Declared \\
 \cp{sign} or \cp{order}), and \sThreeNControl{} of the \sThreeFamilies{} families also have a
 \cp{control} ladder on one extra slot, whose $\ell_0$ is the primary ladder's $\ell_1$; such a
 family has five distinct responses. Declared orders are at the verdict world; only \cp{sign}'s
-changes at the asserted world.}
+changes at the asserted world (App.~\ref{app:committed}).}
 \label{tab:lb-ladders}
 \end{table*}
 
@@ -117,7 +117,8 @@ orders responses whose relations differ, not how often such differences arise in
 annotated strength band ($0.925$, $0.72$ or $0.47$), as the graph-level miner does
 (App.~\ref{app:miner-graph}). The four mining configurations are the graph-level miner with GPT-6
 and with gpt-oss-120b, and the pairwise miner (window size $4$) with gpt-oss-120b and with
-Llama-3.3-70B. Every arm is read at the verdict world, and at the asserted world where stated.
+Llama-3.3-70B. Every arm is read at the verdict world, and at the asserted world (App.~\ref{app:committed}) where
+stated.
 
 \paragraph{The tie rule.} Every decision in \S\ref{sec:experiments} is taken on $\LCS$
 (Def.~\ref{def:score}), and ``LCS'' in every figure and table is that score. An Increase pair needs
@@ -126,7 +127,7 @@ floating-point noise of exact inference. The tolerance is relative: two values t
 $|a-b|\le\sThreeRelTie\cdot\max(a,b)$, that is, when they agree to ten significant digits. An
 absolute tolerance would not do. Near-certain mined weights pin $\LCS$ near $0$, where real steps
 are tiny in absolute terms. Of the pairwise arms' increases that an absolute tolerance would call
-ties, the one with the largest step (on the \alPinArm{} arm) has $\LCS\approx\alPinLcsLow$ on the
+ties, the one with the largest step (on the pairwise \alPinArm{} arm) has $\LCS\approx\alPinLcsLow$ on the
 lower rung, and a step that multiplies the probability of the committed world by about
 $\alPinFactor$ ($\alPinStep$ nats) moves $\LCS$ by about $\alPinDelta$. An absolute tolerance of
 $10^{-9}$ would change nothing on gold graphs or on either graph-level arm's graphs
@@ -290,7 +291,8 @@ signed score. On \cp{conflict} and
 every edited relation, since the edits join true claims, so both worlds satisfy every pair. (A claim
 can be asserted on one rung and only entertained on another, where a filler restates it; its
 asserted-world value is the same, but stance-aware precision, which counts asserted claims only,
-then moves on \sThreeBCtlPrecisionConflict{} \cp{conflict} pairs.)
+then rises on \sThreeBCtlPrecisionConflict{} \cp{conflict} pairs and falls on
+\sThreeBCtlPrecisionConflictFalls.)
 
 \subsubsection{\cp{sign} by Rung Step}
 \label{app:sign-steps}
@@ -378,7 +380,8 @@ graphs compare in the coherence order at the verdicts. On the pairs ordered as d
 (\sThreeGraphGptDomForward{} of \sThreeNIncPairs{} with GPT-6, \sThreeGraphOssDomForward{} with
 gpt-oss-120b, \sThreePairOssDomForward{} with the pairwise gpt-oss-120b miner and
 \sThreePairLlamaDomForward{} with the pairwise Llama miner) every monotone score must rise, and
-$\LCS$ rises on all of them, on \alDomNearTies{} only by less than the tie tolerance; on the pairs ordered
+$\LCS$ rises on all of them but \alDomNearTies, a pairwise-Llama pair whose relative step lies below
+the tie tolerance and so counts as a tie; on the pairs ordered
 the other way it falls on every one, and on equal graphs it ties. Like the gold-graph results this
 checks the implementation; the incomparable pairs, which the order leaves unranked, are where scores
 can differ.
@@ -390,13 +393,14 @@ can differ.
 ranks them.} Each arm's Increase pairs, split by how the two rungs' extracted graphs compare in the
 order (Def.~\ref{def:order}). Ordered as declared: $\LCS$ rises (blue), except
 \alDomNearTies{} numerical tie (a relative step of $\alDomNearTieRel$). Equal or reversed: it ties or
-falls, as the theorem requires (gray). Incomparable: no prediction; $\LCS$ rises on most (green) and
-misses on the rest (orange).}
+falls, as the theorem requires (gray). Incomparable: no prediction; $\LCS$ rises on most (light blue) and
+misses on the rest (orange). Colours here mark outcomes, not score families.}
 \label{fig:dominance}
 \end{figure}
 
-\paragraph{A miner from outside the generator's and committee's vendors.} LoCoBench's generator
-(Claude Opus~5) and committee (GPT-6.1, Gemini~3.1 Pro, Claude Opus~5.5) share vendors with GPT-6.
+\paragraph{A miner from outside the generator's and committee's vendors.} LoCoBench's committee
+(GPT-6.1, Gemini~3.1 Pro, Claude Opus~5.5) includes GPT-6.1, which shares a vendor with GPT-6 and
+gpt-oss-120b, and Claude Opus~5.5, which shares one with the generator (Claude Opus~5).
 The graph-level miner with Llama-3.3-70B, a vendor outside both, ran on a stratified subset with the
 same number of families of each primary ladder type (\subFamilies{} families, \subLadders{}
 ladders), because it is too slow for the full split. On the same ladders:
@@ -406,7 +410,7 @@ ladders), because it is too slow for the full split. On the same ladders:
 \item $\LCS$ rises on \subLlamaLcsInc\% of the \subLlamaLcsNInc{} increases and falls on
   \subLlamaLcsFalls\% (GPT-6: \subGptLcsInc\% and \subGptLcsFalls\%); on \cp{chain}, \subLlamaLcsChain\%
   (GPT-6: \subGptLcsChain\%); it keeps \subLlamaLcsInv\% of the invariances (GPT-6: \subGptLcsInv\%);
-\item the signed weight sum: \subLlamaWsumInc\% of the increases (GPT-6: \subGptWsumInc\%).
+\item the signed sum: \subLlamaWsumInc\% of the increases (GPT-6: \subGptWsumInc\%).
 \end{itemize}
 Part of GPT-6's near-perfect extraction on LoCoBench is therefore likely shared with the committee
 that wrote the gold relations, and the mined-graph results are an upper bound. As
@@ -420,17 +424,18 @@ declared.
 \label{app:signed}
 
 Table~\ref{tab:signed} compares $\LCS$ with its three variants, $\Lambda^{\perp}$, $\Llin$ and
-$\Ssum$, and with the signed count, on every arm. All five satisfy every gold pair (App.~\ref{app:loco-gold}).
+$\Ssum$, and with the signed count, on every arm. All five satisfy every gold pair (Table~\ref{tab:signed}).
 On mined graphs the four scores are within a few points on increases on every arm. The simpler
 variants are nominally ahead on the graph-level arms (all three on GPT-6 graphs; $\Ssum$ and
 $\Llin$ on gpt-oss graphs, where $\Lambda^{\perp}$ is slightly behind), including on the
 incomparable pairs, where only the scoring function decides; on the two pairwise arms $\Ssum$
 trails $\LCS$ (App.~\ref{app:equiv} tests both). The count is coarser on increases, but as an integer it ignores
 the drift of the weights and keeps more invariances. The ladders change one or two relations between
-rungs and rarely repeat a relation, so what separates $\LCS$ from the clause evidence (the discount
-of repeated support, the contested-premise discount, context-dependent magnitudes) is not exercised
-by the edits themselves; App.~\ref{app:zstress} constructs edits that exercise it, and
-App.~\ref{app:decomp} separates the steps. Table~\ref{tab:three} summarizes what each variant
+rungs, and no graph on any arm repeats a relation (two of the same coupling on one pair), so the discount of repeated support, which separates $\LCS$ from the clause evidence, is never
+exercised. The scores still differ on incomparable pairs through the magnitude each assigns a
+relation and, for $\LCS$, the interaction, which includes the contested-premise and refutation
+discounts (App.~\ref{app:decomp} attributes each disagreement to a step);
+App.~\ref{app:zstress} constructs edits that exercise each property. Table~\ref{tab:three} summarizes what each variant
 encodes by construction and how it fares on the main conditions.
 
 \begin{table}[t]
@@ -456,7 +461,7 @@ gpt-oss graphs & \sThreeGraphOssLamIncPct{} (\alHalfOssLcs) & \sThreeGraphOssInd
 \end{tabularx}
 \caption{\textbf{$\LCS$ beside its simpler variants on LoCoBench} (Prop.~\ref{prop:decomp}): the
 independent evidence $\Lambda^{\perp}$ (no interaction), the clause evidence $\Llin$ (no KL term) and
-the signed weight sum $\Ssum$ (no asymmetry). All four are monotone (R1). The upper rows hold or fail
+the signed sum $\Ssum$ (no asymmetry). All four are monotone (R1). The upper rows hold or fail
 by definition and say what each score encodes, not how accurate it is (checked on the \zsEqvN{} gold
 graphs, \zsDoubtN{} for the contested premise). Lower rows: the verdict world, with the labels, 20\% of them flipped, or a closed-book GPT-6
 verifier's verdicts; the GPT-6 row has one decimal to separate close values.}
@@ -482,7 +487,7 @@ pair, Llama & \sThreePairLlamaLamIncPct & \sThreePairLlamaIndepIncPct & \sThreeP
 \caption{\textbf{$\LCS$ beside its variants and the signed count, over the same graphs}
 (\%, ties as failures; verdict world). $\Lambda^{\perp}$: the independent evidence $\sum_r\lambda_r$,
 which drops the interaction; $\Llin$: the clause evidence, which drops the whole KL term; $\Ssum$:
-the signed weight sum $\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$, which also drops the asymmetry
+the signed sum $\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$, which also drops the asymmetry
 (\S\ref{sec:decomp}); count: supports minus conflicts. Incomparable: of the incomparable Increase
 pairs (\sThreeGraphGptDomIncomparable, \sThreeGraphOssDomIncomparable, \sThreePairOssDomIncomparable{}
 and \sThreePairLlamaDomIncomparable{} per arm), the number on which $\LCS$ and $\Ssum$ rise.}
@@ -558,7 +563,9 @@ nothing about accuracy. They show what the simpler variants give up: $\Ssum$ can
 restating one constraint as two, and $\Ssum$, $\Lambda^{\perp}$ and $\Llin$ by repeating an inference.
 A sum over deduplicated constraints (one support and one conflict term per pair of claims, the
 largest weight of each) would pass the first two tests; only the third, which depends on how the
-rest of the graph bears on the premise, needs the model. On the ladders such edits do not occur.
+rest of the graph bears on the premise, needs the model. On the ladders the first two edits never
+occur, and the third occurs only incidentally, through the interaction term, which includes the
+refutation discount (App.~\ref{app:decomp}).
 
 \subsubsection{Equivalence and Direct Tests}
 \label{app:equiv}
@@ -850,7 +857,8 @@ pairs kept, in \% of \sThreeNInvPairs: exactly (Inv., up to the common tie toler
 Figure~\ref{fig:ladders}) and, as an effect-size view, within $\tau=\sThreeTol$ on each
 score's $[0,1]$ scale (Inv.$_\tau$). Single-response judges are averaged over five runs, the 1--5
 judge given verdicts over three; a pairwise judge rises when its net preference over both orders
-favors the declared rung.}
+favors the declared rung. Percentages are rounded: factual precision keeps
+\sThreeBCtlPrecisionInv{} invariance pairs and the entity graph \sThreeBDiscEGInv.}
 \label{tab:baselines}
 \end{table}
 

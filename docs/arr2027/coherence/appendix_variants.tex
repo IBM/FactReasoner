@@ -162,8 +162,8 @@ support's weight and decreasing in a conflict's, and $\Ssum(\varnothing)=0$. (ii
 the \eqv{} is violated. (iv) Each term lies between $-p_r$ and $p_r$.
 \end{proof}
 
-The signed sum is thus $\Llin$ without the asymmetry, without the clause weights (which grow without
-bound as $p_r\to1$) and without the priors, so it is unaffected by confident priors. It reads every
+The signed sum is thus $\Llin$ without the asymmetry (the prior masses $v_r$ and the clause
+weights, which grow without bound as $p_r\to1$), and so without the priors, so it is unaffected by confident priors. It reads every
 relation as forbidding half of the prior mass of its pair.
 
 
@@ -220,7 +220,8 @@ of $\R\uplus\{r'\}$, (i) applies there with $A'$ in place of $A$. If $E_{r'}\sub
 $A'=\frac{A}{1-p'e}>A$.
 \end{proof}
 
-The lemma proves the main text's ``an inference from a contested premise earns less''. Take three
+The lemma proves the claim of \S\ref{sec:decomp} that only $\Lambda$ credits an inference less
+when another relation contests its premise. Take three
 claims under flat priors with $\xs=\one$. $a\Rightarrow b$ at $p=\vaConP$ earns $\vaConAlone$ nats
 alone. After a contradiction between $a$ and $c$ at the same weight, a conflict that contests $a$,
 $\PR(a{=}1)$ falls from $\frac12$ to $\vaConPa$ and the inference earns $\vaConAfter$. The same
@@ -335,15 +336,17 @@ less likely than the prior does.
 
 Table~\ref{tab:which} puts the four scores side by side: what each has by construction, and what
 our data show. The guidance below follows from it. It rests on LoCoBench and on natural text read
-with every claim true, and a planned human study's repetition and premise items will revise it.
+with every claim true; human judgments of logical coherence, which no existing corpus provides, may
+revise it.
 
 
 \paragraph{What the table shows.} The upper rows separate the scores, and the lower rows barely do.
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \emph{Only $\LCS$ bounds support.} Its KL term caps $\Lambda$ at $-\log\pi(\xs)$, and the
   interaction part of that term makes a repeated or redundant support earn less each time and an
-  inference from a contested premise earn less (App.~\ref{app:nesting}). No other score has these properties, and nothing in our data rewards
-  them: the ladders rarely repeat a relation (App.~\ref{app:signed}).
+  inference from a contested premise earn less (Prop.~\ref{prop:props}(vii) and
+  Lemma~\ref{lem:contested}, App.~\ref{app:nesting}). No other score has these properties, and nothing in our data rewards
+  them: no LoCoBench graph repeats a relation (App.~\ref{app:signed}).
 \item \emph{$\Llin$ is never measurably worse than $\LCS$.} On GPT-6 graphs every score is within a
   $\pm\rvEqMargin$-point equivalence margin of $\LCS$, with $\LCS$ slightly behind
   ($\LCS-\Llin=\rvEqGptLin$, 90\% interval [$\rvEqGptLinLo$, $\rvEqGptLinHi$]). On gpt-oss graphs
@@ -368,7 +371,8 @@ with every claim true, and a planned human study's repetition and premise items 
     the score exactly to relations (Prop.~\ref{prop:clause}).
   \item It is unaffected by claims no relation touches. $\LCS$ depends on $\pi(\xs)$: on
     ChatProtect, adding a sentence lowers $\LCS$ alone on \extCpMcAllOnlyLcsGpt{} pairs, against
-    \extCpMcAllOnlySumGpt{} for the sum (App.~\ref{app:ext-contra}).
+    \extCpMcAllOnlySumGpt{} for $\Ssum$, which, like $\Llin$, ignores claims that no relation
+    touches (App.~\ref{app:ext-contra}).
   \item Report it beside factual precision, which charges asserted falsehoods, and the number of
     mined relations. On natural text read with every claim true, any of these scores mostly tracks
     how much support was mined: $\LCS$ correlates with the count at \rvAsapRhoLcsRel{} on the
@@ -376,8 +380,8 @@ with every claim true, and a planned human study's repetition and premise items 
   \end{itemize}
 \item \textbf{Versions of one argument: $\LCS$.} Use it when edits are compared over fixed claims
   and verdicts, as on LoCoBench, and $Z_\R$ is tractable. There Theorem~\ref{thm:mono} applies
-  directly, the probability reading on $(0,1)$ is easy to interpret, and saturation makes repeated
-  support count less. Every ordered edit is ranked alike by $\Llin$, so the two disagree only
+  directly, the probability reading on $(0,1)$ is easy to interpret, saturation makes repeated
+  support count less, and an inference from a contested premise earns less. Every ordered edit is ranked alike by $\Llin$, so the two disagree only
   on unranked edits, and there by design.
 \item \textbf{Different claim sets: $\Lambda$ or $\Llin$, in nats.} Both are additive over
   independent parts and ignore unrelated claims. $\LCS$ is a monotone transform of $\Lambda$ only

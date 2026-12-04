@@ -13,8 +13,8 @@
 \label{app:external}
 %% ============================================================================
 
-This appendix details \S\ref{sec:exp-external}. Apps.~\ref{app:ext-logical}--\ref{app:asap}
-follow its four properties, App.~\ref{app:ext-further} reads the verdict world where verdicts
+This appendix details \S\ref{sec:exp-external}. Apps.~\ref{app:ext-contra}--\ref{app:asap}
+follow its four properties, in the order of Figure~\ref{fig:natural}, App.~\ref{app:ext-further} reads the verdict world where verdicts
 exist, and App.~\ref{app:ext-miner} checks the miner against annotated relations and the sign of
 each relation at every truth assignment.
 
@@ -25,8 +25,11 @@ each relation at every truth assignment.
 \toprule
 Dataset & Items & Claims and labels & License \\
 \midrule
-LoCoBench, permuted & \aeLocoItems & the claims and gold of the bottom rung of the \aeLocoFamilies{} non-\cp{order} families $\times$ (unchanged, two paragraph permutations, a sentence shuffle) & Apache-2.0 \\
-ContraDoc \citep{contradoc} & \aeCdItems & sentences; \aeCdContradicted{} contradicted documents (\aeCdInsert{} insertions, which give the pairs differing by one claim, and \aeCdReplace{} replacements), \aeCdClean{} clean documents, \aeCdPermItems{} permutations & Apache-2.0 \\
+LoCoBench, permuted & \aeLocoItems & the claims and gold of the bottom rung of the \aeLocoFamilies{} non-\cp{order} families $\times$ (unchanged, two paragraph permutations, a sentence shuffle); the order test of
+App.~\ref{app:ext-order} uses the first three, and only the supplementary material uses the shuffle & Apache-2.0 \\
+ContraDoc \citep{contradoc} & \aeCdItems & sentences; \aeCdContradicted{} contradicted documents (\aeCdInsert{} insertions, which give the pairs differing by one claim, and \aeCdReplace{} replacements), the \aeCdInsert{} originals of the insertions, \aeCdClean{} clean documents, and \aeCdPermItems{} paragraph permutations of the earlier order
+design; the order test of App.~\ref{app:ext-order} instead permutes the whole sections of
+\extSecClPermNGpt{} rebuilt clean Wikipedia documents & Apache-2.0 \\
 SummEval \citep{summeval} & \aeSeItems & sentences; mean of three expert ratings per dimension & MIT \\
 ChatProtect \citep{mundler2024} & \aeCpItems & sentences; \aeCpPairs{} pairs (prefix $+\,s$, prefix $+\,s+s'$), contradiction label, false side on a subset & Apache-2.0 \\
 QT30 \citep{qt30} & \aeQtItems & propositions in windows of \aeQtMin--\aeQtMax; inference, conflict and rephrase relations & not stated \\
@@ -55,14 +58,16 @@ SummEval (\extSeN) & $\extSeRhoCohGpt$ & $\extSeIndepRhoCohGpt$ & $\extSeLinRhoC
 \quad with a relation (\extSeNonEmptyNGpt) & $\extSeNonEmptyRhoCohGpt$ & $\extSeIndepNonEmptyRhoCohGpt$ & $\extSeLinNonEmptyRhoCohGpt$ & $\extSeWsumNonEmptyRhoCohGpt$ & $\extSeNonEmptyJudgeRhoCohGpt$ \\
 \quad\quad without restatements & $\extSeNoRestateNonEmptyRhoCohGpt$ & & & & \\
 \midrule
-\multicolumn{6}{@{}l}{\textit{Adding a sentence}: falls\,/\,rises (every claim true)} \\
-ContraDoc, contra.\ (\extCdPairs) & \extCdAssertDecGpt\,/\,\extCdAssertIncGpt & \extCdIndepDecGpt\,/\,\extCdIndepIncGpt & \extCdLinDecGpt\,/\,\extCdLinIncGpt & \extCdWsumDecGpt\,/\,\extCdWsumIncGpt & \extCdJudgeDec\,/\,\extCdJudgeInc \\
-\quad found (\extCdAssertEdgeNGpt) & \extCdAssertEdgeDecGpt\,/\,\extCdAssertEdgeIncGpt & \extCdIndepEdgeDecGpt\,/\,\extCdIndepEdgeIncGpt & \extCdLinEdgeDecGpt\,/\,\extCdLinEdgeIncGpt & \extCdWsumEdgeDecGpt\,/\,\extCdWsumEdgeIncGpt & \\
-ChatProtect, contra.\ (\extCpAssertNGpt) & \extCpAssertDecGpt\,/\,\extCpAssertIncGpt & \extCpIndepDecGpt\,/\,\extCpIndepIncGpt & \extCpLinDecGpt\,/\,\extCpLinIncGpt & \extCpWsumDecGpt\,/\,\extCpWsumIncGpt & -- \\
-\quad found (\extCpFoundNGpt) & \extCpFoundDecGpt\,/\,\extCpFoundIncGpt & \extCpIndepFoundDecGpt\,/\,\extCpIndepFoundIncGpt & \extCpLinFoundDecGpt\,/\,\extCpLinFoundIncGpt & \extCpWsumFoundDecGpt\,/\,\extCpWsumFoundIncGpt & \\
-ChatProtect, consistent (\extCpCtlNGpt) & \extCpCtlDecGpt\,/\,\extCpCtlIncGpt & \extCpIndepCtlDecGpt\,/\,\extCpIndepCtlIncGpt & \extCpLinCtlDecGpt\,/\,\extCpLinCtlIncGpt & \extCpWsumCtlDecGpt\,/\,\extCpWsumCtlIncGpt & -- \\
+\multicolumn{6}{@{}l}{\textit{Adding a sentence}: falls\,/\,rises beyond $\tau$ (every claim true)} \\
+ContraDoc, contra.\  (\extCdPairs) & \aeCdAllLcsTauDecGpt\,/\,\aeCdAllLcsTauIncGpt & \aeCdAllIndepTauDecGpt\,/\,\aeCdAllIndepTauIncGpt & \aeCdAllLinTauDecGpt\,/\,\aeCdAllLinTauIncGpt & \aeCdAllWsumTauDecGpt\,/\,\aeCdAllWsumTauIncGpt & \extCdJudgeDec\,/\,\extCdJudgeInc \\
+\quad found (\aeCdFoundNGpt) & \aeCdFoundLcsTauDecGpt\,/\,\aeCdFoundLcsTauIncGpt & \aeCdFoundIndepTauDecGpt\,/\,\aeCdFoundIndepTauIncGpt & \aeCdFoundLinTauDecGpt\,/\,\aeCdFoundLinTauIncGpt & \aeCdFoundWsumTauDecGpt\,/\,\aeCdFoundWsumTauIncGpt &  \\
+\quad missed (\aeCdMissedNGpt) & \aeCdMissedLcsTauDecGpt\,/\,\aeCdMissedLcsTauIncGpt & \aeCdMissedIndepTauDecGpt\,/\,\aeCdMissedIndepTauIncGpt & \aeCdMissedLinTauDecGpt\,/\,\aeCdMissedLinTauIncGpt & \aeCdMissedWsumTauDecGpt\,/\,\aeCdMissedWsumTauIncGpt &  \\
+ChatProtect, contra.\  (\extCpAssertNGpt) & \aeCpAllLcsTauDecGpt\,/\,\aeCpAllLcsTauIncGpt & \aeCpAllIndepTauDecGpt\,/\,\aeCpAllIndepTauIncGpt & \aeCpAllLinTauDecGpt\,/\,\aeCpAllLinTauIncGpt & \aeCpAllWsumTauDecGpt\,/\,\aeCpAllWsumTauIncGpt & -- \\
+\quad found (\aeCpFoundNGpt) & \aeCpFoundLcsTauDecGpt\,/\,\aeCpFoundLcsTauIncGpt & \aeCpFoundIndepTauDecGpt\,/\,\aeCpFoundIndepTauIncGpt & \aeCpFoundLinTauDecGpt\,/\,\aeCpFoundLinTauIncGpt & \aeCpFoundWsumTauDecGpt\,/\,\aeCpFoundWsumTauIncGpt &  \\
+\quad missed (\aeCpMissedNGpt) & \aeCpMissedLcsTauDecGpt\,/\,\aeCpMissedLcsTauIncGpt & \aeCpMissedIndepTauDecGpt\,/\,\aeCpMissedIndepTauIncGpt & \aeCpMissedLinTauDecGpt\,/\,\aeCpMissedLinTauIncGpt & \aeCpMissedWsumTauDecGpt\,/\,\aeCpMissedWsumTauIncGpt &  \\
+ChatProtect, consistent (\aeCpCtlNGpt) & \aeCpCtlLcsTauDecGpt\,/\,\aeCpCtlLcsTauIncGpt & \aeCpCtlIndepTauDecGpt\,/\,\aeCpCtlIndepTauIncGpt & \aeCpCtlLinTauDecGpt\,/\,\aeCpCtlLinTauIncGpt & \aeCpCtlWsumTauDecGpt\,/\,\aeCpCtlWsumTauIncGpt & -- \\
 \midrule
-\multicolumn{6}{@{}l}{\textit{Paragraph order}: \% kept within $\tau$ (unchanged text again)} \\
+\multicolumn{6}{@{}l}{\textit{Paragraph order} (sections on ContraDoc): \% kept within $\tau$ (unchanged text again)} \\
 LoCoBench (\extLmEqNPermGpt) & \extLmPermInvGpt{} (\extLmNoiseInvGpt) & & & & \extLmJudgePermInv{} (\extLmJudgeNoiseInv) \\
 ContraDoc (\extSecEqNPermGpt) & \extSecPermInvGpt{} (\extSecNoiseInvGpt) & & & & \extSecJudgePermInv{} (\extSecJudgeNoiseInv) \\
 \midrule
@@ -71,26 +76,28 @@ ASAP~2.0 (\asapEssays) & \asapParLcsAsserted & \asapParIndepAsserted & \asapParL
 \bottomrule
 \end{tabular}}
 \caption{\textbf{The numbers behind Figure~\ref{fig:natural}}: $\LCS$ on natural text, GPT-6 miner, every claim true, beside its simpler variants over the same
-graphs (\S\ref{sec:decomp}: $\Lambda^{\perp}$, no interaction; $\Llin$, clause evidence; $\Ssum$, the signed weight
+graphs (\S\ref{sec:decomp}: $\Lambda^{\perp}$, no interaction; $\Llin$, clause evidence; $\Ssum$, the signed
 sum) and the G-Eval judge. ``Contra.'': the added sentence contradicts; ``found'': the
-graph links it by a contradiction. ``Kept'': the share of paragraph permutations that move a score by at most $\tau$;
-in parentheses, the same share when the unchanged text is mined, or judged, again in the same run. The entity graph and
-DiscoScore keep 99--100\% of LoCoBench permutations because they barely react to any edit
-(Figure~\ref{fig:ladders}). Ties, intervals and gpt-oss-120b are in the sections below.}
+graph links it by a contradiction; ``missed'': it does not. The graph scores count changes beyond
+$\tau$, as Figure~\ref{fig:natural}a does (exact signs are in Tables~\ref{tab:ext-contradoc}
+and~\ref{tab:ext-chatprotect}); G-Eval counts any change. ``Kept'': the share of paragraph (on ContraDoc, section) permutations that move a score by at most $\tau$;
+in parentheses, the same share when the unchanged text is mined, or judged, again in the same run. In the earlier order design
+(App.~\ref{app:ext-order}), the entity graph and DiscoScore kept \extLocoPermInvEntity--\extLocoPermInvRc\% of LoCoBench
+permutations: the entity graph barely reacts to any edit (Figure~\ref{fig:ladders}), and DiscoScore's RC and LC count noun repetitions whatever their order. Ties, intervals and gpt-oss-120b are in the sections below.}
 \label{tab:external}
 \end{table}
 
 \paragraph{Data and settings.} Table~\ref{tab:ext-data} lists the data, and
 Table~\ref{tab:external} collects the numbers behind Figure~\ref{fig:natural}. The settings are:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{Claims.} Sentences for ContraDoc, ChatProtect and SummEval, ExpertQA's sentence-level
-  claims, the gold propositions or arguments for QT30 and GDTB, and atomized claims for the essays.
+\item \textbf{Claims.} Sentences for ContraDoc, ChatProtect and SummEval, LoCoBench's given claims
+  for its permuted responses, ExpertQA's sentence-level claims, the gold propositions or arguments for QT30 and GDTB, and atomized claims for the essays.
 \item \textbf{Miners.} The graph-level miner with GPT-6 and with gpt-oss-120b ($k=5$, the taxonomy
   of Table~\ref{tab:couplings}, response caching disabled). The main text reports GPT-6.
 \item \textbf{Scores.} $\LCS$ and its variants $\Lambda^{\perp}$, $\Llin$ (the clause evidence) and
   $\Ssum$ over the same graphs (\S\ref{sec:decomp}), with flat priors; $\Lambda$ exact by variable
   elimination on each connected component.
-\item \textbf{The all-true world.} Most datasets have no per-sentence verdicts, so the scores are read
+\item \textbf{The all-true world.} Most datasets have no per-claim verdicts, so the scores are read
   at the \emph{all-true world} $\xs=\one$, every claim true. There every inference is a support and
   every contradiction a conflict, so these tests exercise how a score combines mined relations, not
   the verdict world, which App.~\ref{app:ext-further} reads where verdicts exist.
@@ -99,9 +106,9 @@ Table~\ref{tab:external} collects the numbers behind Figure~\ref{fig:natural}. T
 \item \textbf{Baselines.} Those of \S\ref{sec:exp-baselines} that read a single text: DiscoScore RC
   and LC, the entity graph, and G-Eval with GPT-6, the mean of three runs (five on the ASAP essays,
   as on LoCoBench).
-\item \textbf{Noise floor.} ContraDoc's permuted originals were mined a second time with fresh
-  samples, as the LoCoBench records already allow; the matched designs of App.~\ref{app:ext-order}
-  mine every text twice in one run.
+\item \textbf{Noise floor.} The matched designs of App.~\ref{app:ext-order}, behind
+  Figure~\ref{fig:natural}c, mine every text twice in one run. In the earlier design (deviation~(ii)
+  below), ContraDoc's permuted originals were mined a second time in a separate run.
 \end{itemize}
 
 \paragraph{The sign test.} Several analyses compare paired scores, such as a document before
@@ -149,9 +156,10 @@ tests are exact, two-sided, at $\alpha=0.05$; ``within $\tau$'': a change of at 
 score's own scale. \testname{SummEval-null} is judged by its point estimate, as fixed; its 95\%
 interval [\extSeRhoCohGptLo, \extSeRhoCohGptHi] crosses $-0.1$, so equivalence to zero is not
 shown. The two mined-graph order tests also fail with DiscoScore RC and LC excluded
-(\extHOneAExclGpt{} and \extHOneCExclGpt{} with GPT-6). The ContraDoc permutations behind
-\testname{order-ContraDoc} split Wikipedia section headers from their sections
-(App.~\ref{app:ext-order}).}
+(\extHOneAExclGpt{} and \extHOneCExclGpt{} with GPT-6). The order tests were fixed on an earlier
+design, which drew the noise floor from a separate run and whose ContraDoc permutations split
+Wikipedia section headers from their sections, so their numbers differ from the matched designs of
+Table~\ref{tab:ext-order-matched} and Figure~\ref{fig:natural}c (App.~\ref{app:ext-order}).}
 \label{tab:ext-plan}
 \end{table*}
 
@@ -164,8 +172,8 @@ H2a-asserted, \testname{verdict-world-ContraDoc} = H2a-verdict, \testname{recall
 \testname{sign-sweep} = H3a, \testname{detection-ChatProtect} = H3-miner,
 \testname{contradiction-ChatProtect} = H3c, \testname{GDTB-none} = H4b-none, \testname{GDTB-explicit} =
 H4b-explicit.} Four of the twelve fail with GPT-6: the two mined-graph order tests, because the
-entity graph and DiscoScore, which barely react to any edit (Figure~\ref{fig:ladders}), are more
-stable than the mined $\LCS$; \testname{verdict-world-ContraDoc} (App.~\ref{app:ext-further}); and
+entity graph, which barely reacts to any edit (Figure~\ref{fig:ladders}), is more stable than the
+mined $\LCS$ (App.~\ref{app:ext-order}); \testname{verdict-world-ContraDoc} (App.~\ref{app:ext-further}); and
 \testname{recall-by-scope}. With gpt-oss-120b \testname{contradiction-ChatProtect} fails as well. The
 gold-graph order test holds.
 
@@ -194,74 +202,6 @@ this appendix:
 The committee spot check, recall by edit and document type, the false-alarm rate, the SummEval
 correlations with the other dimensions, and the QT30 and GDTB breakdowns were fixed before mining, to be
 reported without a prediction.
-
-\FloatBarrier
-%% ----------------------------------------------------------------------------
-\subsection{Not a Proxy for Discourse Coherence}
-\label{app:ext-logical}
-
-This is a discriminant check, which a constant would pass: it shows only what the score is not.
-
-\paragraph{Ratings.} $\LCS$ at the all-true world correlates with SummEval's expert ratings as
-follows:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item coherence, $\extSeRhoCohGpt$ \asapCI{\extSeRhoCohGptLo}{\extSeRhoCohGptHi};
-\item consistency, $\extSeRhoConsistencyGpt$;
-\item fluency, $\extSeRhoFluencyGpt$;
-\item relevance, $\extSeRhoRelevanceGpt$.
-\end{itemize}
-SummEval's ``consistency'' is faithfulness to the source article, which the score does not
-measure. The G-Eval judge correlates with the same coherence ratings at
-$\rho=\extSeJudgeRhoCoh$, as a discourse-coherence measure should.
-
-\paragraph{Empty graphs.} \extSeEmptyGpt\% of the summaries, of median length \aeSeSentMedian{}
-sentences, have no relation at all and score exactly $\frac12$, which dilutes any correlation. On
-the \extSeNonEmptyNGpt{} that have one, the correlation with rated coherence is
-$\extSeNonEmptyRhoCohGpt$ \asapCI{\extSeNonEmptyRhoCohGptLo}{\extSeNonEmptyRhoCohGptHi} (G-Eval:
-$\extSeNonEmptyJudgeRhoCohGpt$). The graphs are almost conflict-free: of their \extSeRelAllGpt{}
-relations, \extSeRelInferenceGpt{} are inferences, \extSeRelRestatementGpt{} restatements and
-\extSeRelConflictGpt{} conflicts.
-
-\paragraph{Inference against restatement.} The two kinds of support part ways:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item the number of restatements correlates with rated coherence at
-  $\extSeCountRestateRhoCohGpt$ \asapCI{\extSeCountRestateRhoCohGptLo}{\extSeCountRestateRhoCohGptHi},
-  and the number of inferences at $\extSeCountInfRhoCohGpt$
-  \asapCI{\extSeCountInfRhoCohGptLo}{\extSeCountInfRhoCohGptHi};
-\item on the \extSeInfOnlyNGpt{} summaries whose graph has inferences but no restatement, $\LCS$
-  correlates with rated coherence at $\extSeInfOnlyRhoCohGpt$
-  \asapCI{\extSeInfOnlyRhoCohGptLo}{\extSeInfOnlyRhoCohGptHi}, and on the \extSeRestateNGpt{} with a
-  restatement at $\extSeRestateRhoCohGpt$ \asapCI{\extSeRestateRhoCohGptLo}{\extSeRestateRhoCohGptHi}.
-\end{itemize}
-A restatement of a claim taken as true is logically consistent, so the score counts it as a
-support, while raters penalize the redundancy it signals. Across the \aeSeSystems{} summarizers, the
-mean number of restatements correlates with the mean rated coherence at $\aeSeBetweenRestateRho$.
-The effect is not only between systems: pooled within summarizers (ranks residualized on system
-fixed effects, summaries with a relation), $\LCS$ correlates with rated coherence at
-$\extSeWithinLcsGpt$ \asapCI{\extSeWithinLcsGptLo}{\extSeWithinLcsGptHi}, $\Llin$ at
-$\extSeWithinLinGpt$ \asapCI{\extSeWithinLinGptLo}{\extSeWithinLinGptHi} and the number of
-restatements at $\extSeWithinRestateGpt$
-\asapCI{\extSeWithinRestateGptLo}{\extSeWithinRestateGptHi}, against $\extSeWithinWsumGpt$
-\asapCI{\extSeWithinWsumGptLo}{\extSeWithinWsumGptHi} for $\Ssum$. Per summarizer the sign varies
-($\LCS$ correlates negatively in \aeSePerSysNeg{} and positively in \aeSePerSysPos{} of the
-\aeSeSystems).
-
-\paragraph{The ablation.} Dropping every restatement factor and keeping the rest of each graph,
-$\LCS$ correlates with rated coherence at $\extSeNoRestateRhoCohGpt$ over all summaries and at
-$\extSeNoRestateNonEmptyRhoCohGpt$
-\asapCI{\extSeNoRestateNonEmptyRhoCohGptLo}{\extSeNoRestateNonEmptyRhoCohGptHi} over those with a
-relation. The inferences that remain therefore make a summary both more logically and more
-discursively coherent, and it is the restatements that pull the two apart.
-
-\paragraph{The variants.} $\Ssum$ is uncorrelated with rated coherence ($\extSeWsumRhoCohGpt$;
-$\extSeWsumNonEmptyRhoCohGpt$ on the summaries with a relation). $\Lambda^{\perp}$ and $\Llin$ are
-near zero overall ($\extSeIndepRhoCohGpt$, $\extSeLinRhoCohGpt$) but negative on the summaries with
-a relation ($\extSeIndepNonEmptyRhoCohGpt$, $\extSeLinNonEmptyRhoCohGpt$), like $\LCS$, because they
-credit a restatement more than an inference ($v_r=\frac12$ against $\frac14$) and $\Ssum$ does not.
-$\LCS$'s bound on support does not curb this credit: on the summaries with a relation $\LCS$
-correlates at $\extSeNonEmptyRhoCohGpt$ against $\extSeLinNonEmptyRhoCohGpt$ for $\Llin$. A score
-that credits a restatement as support rewards redundancy, which raters penalize; discounting
-restatements is left to future work.
 
 \FloatBarrier
 %% ----------------------------------------------------------------------------
@@ -350,7 +290,11 @@ Where the miner finds the contradiction, $\LCS$ falls on \extCdAssertEdgeDecGpt{
 \extCdAssertEdgeIncGpt. Where it misses it, $\LCS$ has no resolved direction
 (\extCdAssertNotFoundDecGpt{} falls, \extCdAssertNotFoundIncGpt{} rises, $p=\extCdAssertNotFoundPGpt$;
 at $\tau$ \aeCdMissedLcsTauDecGpt{} and \aeCdMissedLcsTauIncGpt, $p=\aeCdMissedLcsTauPGpt$), while
-$\Llin$ and $\Ssum$ lean down ($p<0.05$). The median change is $\extCdEffFoundMedianGpt$ where the
+$\Llin$ and $\Ssum$ lean down ($p<0.05$). It moves beyond $\tau$ on
+\the\numexpr(\aeCdMissedLcsTauDecGpt+\aeCdMissedLcsTauIncGpt)*100/\aeCdMissedNGpt\relax\% of the
+missed pairs, about as often as re-mining alone moves it on an unchanged ContraDoc document
+(\the\numexpr100-\extSecNoiseInvGpt\relax\% of the \extSecEqNNoiseGpt{} re-mined texts of the \extSecClPermNGpt{} rebuilt documents of
+App.~\ref{app:ext-order}, a different sample of the same corpus). The median change is $\extCdEffFoundMedianGpt$ where the
 contradiction is found and $\extCdEffNotFoundMedianGpt$ where it is missed. Three further findings
 need comment:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
@@ -386,7 +330,7 @@ from prefixes whose graph is unchanged. Split by whether the contradiction was f
   \extCpClCtlDecGpt{} of \extCpClCtlNGpt{} ($p<\extCpClCtlPGpt$). A consistent sentence earns
   supports, and so does a contradicting one whose contradiction the miner misses.
 \end{itemize}
-The variants behave alike: each falls on (nearly) every found pair and rises on most missed and
+On ChatProtect the variants behave alike: each falls on (nearly) every found pair and rises on most missed and
 control pairs that move.
 
 \paragraph{$\LCS$ against $\Ssum$.} Six exact McNemar tests compare, on the same pairs, how often
@@ -441,6 +385,74 @@ pairs, but it finds so few contradictions that over all ChatProtect pairs falls 
 and \extCpClAssertIncOss{} of \extCpClAssertNOss), so \testname{contradiction-ChatProtect} fails for
 this miner. On ContraDoc it still lowers $\LCS$ more often than it raises it
 (\extCdAssertDecOss{} against \extCdAssertIncOss, $p=\extCdAssertPOss$).
+
+\FloatBarrier
+%% ----------------------------------------------------------------------------
+\subsection{Not a Proxy for Discourse Coherence}
+\label{app:ext-logical}
+
+This is a discriminant check, which a constant would pass: it shows only what the score is not.
+
+\paragraph{Ratings.} $\LCS$ at the all-true world correlates with SummEval's expert ratings as
+follows:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item coherence, $\extSeRhoCohGpt$ \asapCI{\extSeRhoCohGptLo}{\extSeRhoCohGptHi};
+\item consistency, $\extSeRhoConsistencyGpt$;
+\item fluency, $\extSeRhoFluencyGpt$;
+\item relevance, $\extSeRhoRelevanceGpt$.
+\end{itemize}
+SummEval's ``consistency'' is faithfulness to the source article, which the score does not
+measure. The G-Eval judge correlates with the same coherence ratings at
+$\rho=\extSeJudgeRhoCoh$, as a discourse-coherence measure should.
+
+\paragraph{Empty graphs.} \extSeEmptyGpt\% of the summaries, of median length \aeSeSentMedian{}
+sentences, have no relation at all and score exactly $\frac12$, which dilutes any correlation. On
+the \extSeNonEmptyNGpt{} that have one, the correlation with rated coherence is
+$\extSeNonEmptyRhoCohGpt$ \asapCI{\extSeNonEmptyRhoCohGptLo}{\extSeNonEmptyRhoCohGptHi} (G-Eval:
+$\extSeNonEmptyJudgeRhoCohGpt$). The graphs are almost conflict-free: of their \extSeRelAllGpt{}
+relations, \extSeRelInferenceGpt{} are inferences, \extSeRelRestatementGpt{} restatements and
+\extSeRelConflictGpt{} conflicts.
+
+\paragraph{Inference against restatement.} The two kinds of support part ways:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item the number of restatements correlates with rated coherence at
+  $\extSeCountRestateRhoCohGpt$ \asapCI{\extSeCountRestateRhoCohGptLo}{\extSeCountRestateRhoCohGptHi},
+  and the number of inferences at $\extSeCountInfRhoCohGpt$
+  \asapCI{\extSeCountInfRhoCohGptLo}{\extSeCountInfRhoCohGptHi};
+\item on the \extSeInfOnlyNGpt{} summaries whose graph has inferences but no restatement, $\LCS$
+  correlates with rated coherence at $\extSeInfOnlyRhoCohGpt$
+  \asapCI{\extSeInfOnlyRhoCohGptLo}{\extSeInfOnlyRhoCohGptHi}, and on the \extSeRestateNGpt{} with a
+  restatement at $\extSeRestateRhoCohGpt$ \asapCI{\extSeRestateRhoCohGptLo}{\extSeRestateRhoCohGptHi}.
+\end{itemize}
+A restatement of a claim taken as true is logically consistent, so the score counts it as a
+support, while raters penalize the redundancy it signals. Across the \aeSeSystems{} summarizers, the
+mean number of restatements correlates with the mean rated coherence at $\aeSeBetweenRestateRho$.
+The effect is not only between systems: pooled within summarizers (ranks residualized on system
+fixed effects, summaries with a relation), $\LCS$ correlates with rated coherence at
+$\extSeWithinLcsGpt$ \asapCI{\extSeWithinLcsGptLo}{\extSeWithinLcsGptHi}, $\Llin$ at
+$\extSeWithinLinGpt$ \asapCI{\extSeWithinLinGptLo}{\extSeWithinLinGptHi} and the number of
+restatements at $\extSeWithinRestateGpt$
+\asapCI{\extSeWithinRestateGptLo}{\extSeWithinRestateGptHi}, against $\extSeWithinWsumGpt$
+\asapCI{\extSeWithinWsumGptLo}{\extSeWithinWsumGptHi} for $\Ssum$. Per summarizer the sign varies
+($\LCS$ correlates negatively in \aeSePerSysNeg{} and positively in \aeSePerSysPos{} of the
+\aeSeSystems).
+
+\paragraph{The ablation.} Dropping every restatement factor and keeping the rest of each graph,
+$\LCS$ correlates with rated coherence at $\extSeNoRestateRhoCohGpt$ over all summaries and at
+$\extSeNoRestateNonEmptyRhoCohGpt$
+\asapCI{\extSeNoRestateNonEmptyRhoCohGptLo}{\extSeNoRestateNonEmptyRhoCohGptHi} over those with a
+relation. Summaries with more mined inferences are thus also rated more coherent, and it is the
+restatements that pull the two apart (a correlational reading).
+
+\paragraph{The variants.} $\Ssum$ is uncorrelated with rated coherence ($\extSeWsumRhoCohGpt$;
+$\extSeWsumNonEmptyRhoCohGpt$ on the summaries with a relation). $\Lambda^{\perp}$ and $\Llin$ are
+near zero overall ($\extSeIndepRhoCohGpt$, $\extSeLinRhoCohGpt$) but negative on the summaries with
+a relation ($\extSeIndepNonEmptyRhoCohGpt$, $\extSeLinNonEmptyRhoCohGpt$), like $\LCS$, because they
+credit a restatement more than an inference ($v_r=\frac12$ against $\frac14$) and $\Ssum$ does not.
+$\LCS$'s bound on support does not curb this credit: on the summaries with a relation $\LCS$
+correlates at $\extSeNonEmptyRhoCohGpt$ against $\extSeLinNonEmptyRhoCohGpt$ for $\Llin$. A score
+that credits a restatement as support rewards redundancy, which raters penalize; discounting
+restatements is left to future work.
 
 \FloatBarrier
 %% ----------------------------------------------------------------------------
@@ -530,7 +542,11 @@ full, with its equivalence tests and the first matched ContraDoc design.
 
 Three of the datasets record which claims are false: ContraDoc by construction (its inserted
 sentence), ChatProtect on a subset, and ExpertQA through its experts' labels. There the scores can be
-read at the verdict world.
+read at the verdict world. In short, it brought no measurable benefit over the all-true world: the
+ContraDoc test fixed before mining fails; ChatProtect's rise on every found pair with a false side
+comes mostly from pairs whose two sentences are both false, where a contradiction counts as a
+support; and on ExpertQA the verdict world changes what the score reads, with no rating to show
+that it reads it better.
 
 \paragraph{ContraDoc: the test fixed before mining fails.} With the inserted sentence false and
 every other claim true, \testname{verdict-world-ContraDoc} predicted that, where the contradiction is
@@ -582,7 +598,7 @@ world the same relation reads as a refutation of whichever claim is false, so a 
 falsehood against its own truth gains, exactly as one that refutes it. \testname{verdict-world-ContraDoc}
 predicted exactly that credit, so even a pass would not have validated the verdict world. The score
 cannot tell the two apart; asserting the falsehood is left to the factuality score, which is why we
-report the two together (\S\ref{sec:intro}).
+report the two together (\S\ref{sec:eval} and the Ethics Statement).
 
 \subsubsection{ExpertQA}
 \label{app:expertqa}

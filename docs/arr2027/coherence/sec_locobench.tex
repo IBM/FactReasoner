@@ -22,9 +22,10 @@ distinct responses (ladders share rungs) of \alClaimsMin--\alClaimsMax{} claims,
 relative tie tolerance of $\sThreeRelTie$ (App.~\ref{app:setup-details}). An \emph{arm} fixes the graph
 source: the \cp{gold} relations or one of four mining configurations, read at the verdict world. On
 every arm we also score three simpler variants of $\LCS$ (\S\ref{sec:decomp}). Baselines are factual
-precision, length, a discourse-marker count (App.~\ref{app:baselines-def}), DiscoScore \citep{discoscore}, 
-and judges using G-Eval \citep{geval} and a direct 1--5 rating, five runs
-with GPT-6 and gpt-oss-120b, seeing the response only. Error bars are 95\% bootstrap intervals over
+precision, length, a discourse-marker count (App.~\ref{app:baselines-def}), DiscoScore and its entity graph
+\citep{discoscore}, and LLM judges: G-Eval \citep{geval} and a direct 1--5 rating that see the
+response only (five runs, with GPT-6 and gpt-oss-120b), a 1--5 rating given the claims and their
+verdicts, and a pairwise judge (App.~\ref{app:judges},~\ref{app:loco-baselines}). Error bars are 95\% bootstrap intervals over
 families.
 
 \begin{figure*}[t]
@@ -39,7 +40,7 @@ part the further share that rises by less. \emph{Green:} its simpler variants on
 (\S\ref{sec:decomp}; all arms in Table~\ref{tab:signed}). \emph{Gray:} the baselines. In the $\LCS$
 rows GPT-6 only extracts relations; in the judge rows it judges coherence itself. Whiskers are 95\%
 bootstrap intervals over families. Judge scores are means over five runs (three for the 1--5 judge
-given verdicts).}
+given verdicts); the pairwise judge is run once in each order.}
 \label{fig:ladders}
 \end{figure*}
 
@@ -65,7 +66,7 @@ with the GPT-6 graph-level miner, \sThreeGraphOssLamIncPct\% with gpt-oss-120b, 
 \sThreePairOssLamIncPct\% and \sThreePairLlamaLamIncPct\% with the pairwise miners, and falls on
 \the\numexpr(\sThreeGraphGptDomIncomparableFalls+\sThreeGraphGptDomBackwardFalls)*100/\sThreeNIncPairs\relax\%, \the\numexpr(\sThreeGraphOssDomIncomparableFalls+\sThreeGraphOssDomBackwardFalls)*100/\sThreeNIncPairs\relax\%, \the\numexpr(\sThreePairOssDomIncomparableFalls+\sThreePairOssDomBackwardFalls)*100/\sThreeNIncPairs\relax\% and
 \the\numexpr(\sThreePairLlamaDomIncomparableFalls+\sThreePairLlamaDomBackwardFalls)*100/\sThreeNIncPairs\relax\%. Splitting the pairs by how their mined graphs compare explains the
-spread (Figure~\ref{fig:dominance}). On pairs whose graphs are ordered as declared,
+spread (Figure~\ref{fig:dominance}, App.~\ref{app:loco-mined}). On pairs whose graphs are ordered as declared,
 Theorem~\ref{thm:mono} forces the rise, and $\LCS$ rises on all but one numerical tie; every fall
 lies on a pair whose graphs are incomparable or ordered backwards. Weaker miners leave more pairs
 outside the guarantee: \sThreeGraphGptDomForward{} of the \sThreeNIncPairs{} are ordered as declared
@@ -73,9 +74,9 @@ with GPT-6, but only \sThreeGraphOssDomForward, \sThreePairOssDomForward{} and
 \sThreePairLlamaDomForward{} with the other miners. On the incomparable pairs $\LCS$ still rises on
 \sThreeGraphGptDomIncomparableOk{} of \sThreeGraphGptDomIncomparable{} (GPT-6) to
 \sThreePairLlamaDomIncomparableOk{} of \sThreePairLlamaDomIncomparable{} (pairwise Llama). Panel~(c)
-measures the miner directly: $\LCS$ keeps an invariance pair exactly only when the miner returns the
+measures the miner directly: $\LCS$ keeps an invariance pair exactly almost only when the miner returns the
 same graph for the reworded or reordered response, which the GPT-6 based miner does on \sThreeGraphGptLamInvPct\% of
-the pairs and the other miners on at most \sThreeGraphOssLamInvPct\%, respectively. 
+the pairs and the other miners on at most \sThreeGraphOssLamInvPct\%.
 
 % A graph-level miner from
 % outside the generator's and committee's vendors (Llama-3.3-70B, \subLadders{} ladders, not in the
@@ -91,29 +92,31 @@ true). In (b)--(d) $\LCS$ is blue, its simpler variant $\Llin$ green and other s
 counts in parentheses), by how $\LCS$ moves: falls (blue), changes by at most $\tau=\aeTau$ (gray)
 or rises (orange); the control adds a sentence annotated as consistent. (b)~Spearman correlation
 with SummEval's expert coherence ratings. (c)~Share of texts whose score moves by at most $\tau$
-when the same text is mined (or judged) again (open circle) and when its paragraphs are permuted
-(filled); the gap is the order effect. (d)~Partial Spearman correlation with the ASAP essay score,
+when the same text is mined (or judged) again (open circle) and when its paragraphs (on ContraDoc, sections) are
+permuted (filled); the gap is the order effect. (d)~Partial Spearman correlation with the ASAP essay score,
 length removed (length alone: $\rho=\asapRhoWords$); the last row also removes the relation count.
 Whiskers are 95\% bootstrap intervals (none for G-Eval in (b)).}
 \label{fig:natural}
 \end{figure*}
 
 \paragraph{Variants and baselines.} \emph{Variants (green).} On GPT-6 graphs $\Lambda^{\perp}$,
-$\Llin$ and $\Ssum$ rise on \sThreeGraphGptLinIncPct\% of the increases and keep
-\sThreeGraphGptLinInvPct--\sThreeGraphGptWsumInvPct\% of the invariances, equivalent to $\LCS$
-(\sThreeGraphGptLamIncPct\%, \sThreeGraphGptLamInvPct\%) within $\pm\rvEqMargin$ points
-(App.~\ref{app:equiv}). All four rank the
+$\Llin$ and $\Ssum$ rise on \sThreeGraphGptLinIncPct\% of the increases, equivalent to $\LCS$'s
+\sThreeGraphGptLamIncPct\% within $\pm\rvEqMargin$ points (App.~\ref{app:equiv}), and keep
+\sThreeGraphGptLinInvPct--\sThreeGraphGptWsumInvPct\% of the invariances ($\LCS$:
+\sThreeGraphGptLamInvPct\%). All four rank the
 \the\numexpr\sThreeGraphGptDomForward+\sThreeGraphGptDomBackward+\sThreeGraphGptDomEqual\relax{}
 comparable pairs alike and can differ only on the \sThreeGraphGptDomIncomparable{} incomparable
-ones, which lack the repeated or contested support that separates them (App.~\ref{app:zstress}).
+ones ($\LCS$ rises on \sThreeGraphGptDomIncomparableOk, $\Ssum$ on \sThreeGraphGptDomWIncomparableOk),
+where no relation is repeated and they differ only in the magnitude each assigns a relation and,
+for $\LCS$, the interaction (App.~\ref{app:decomp}).
 \emph{Text scores (gray).} Without relations, no score rises on more than
 \sThreeBCtlMarkersFullIncPct\% of the increases. Length and DiscoScore are at chance; the marker
 count solves \cp{conflict} and \cp{chain} by surface cues but falls on
 \sThreeBCtlMarkersFullSignFalls{} \cp{sign} pairs; factual precision ties on all
 \rvSignDeriveN{} \cp{sign} steps that change only a relation, where $\LCS$ rises on every one
-(App.~\ref{app:loco-gold}). Precision and the entity graph keep every invariance only because they
-rarely move. \emph{LLM judges (gray).} For $\LCS$, GPT-6 only extracts relations; a judge asks it
-for the judgment itself. Rating one response at a time, judges rise on
+(App.~\ref{app:sign-steps}). Precision and the entity graph keep nearly every invariance
+(\sThreeBCtlPrecisionInv{} and \sThreeBDiscEGInv) only because they rarely move. \emph{LLM judges (gray).} For $\LCS$, GPT-6 only extracts relations; a judge asks it
+for the judgment itself. Rating one response at a time, GPT-6 judges rise on
 \sThreeBGevalGptIncPct--\fjAbsIncRise\% of the increases and fall on
 \sThreeBDirectGptIncFallsPct--\fjAbsIncFall\%, even given the verdicts. A pairwise judge, shown two
 rungs and the verdicts in both orders, comes closest: it prefers the declared rung on

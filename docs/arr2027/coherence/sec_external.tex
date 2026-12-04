@@ -10,8 +10,8 @@
 LoCoBench controls the relations but is synthetic, and no natural text corpus is labeled for logical
 coherence. We therefore test the four properties listed in \S\ref{sec:eval} with labels that
 existing datasets do provide, one per panel of Figure~\ref{fig:natural}. Claims are the sentences
-of each text (atomized claims for the essays). These datasets have no per-claim verdicts, so every
-claim is taken as true (the \emph{all-true world} $\xs=\one$): each mined inference is then a
+of each text (atomized claims for the essays; LoCoBench's own claims in panel~c). Most of these datasets have no per-claim verdicts
+(App.~\ref{app:ext-further} reads the three that do), so every claim is taken as true (the \emph{all-true world} $\xs=\one$): each mined inference is then a
 support and each mined contradiction a conflict, and the tests probe how $\LCS$ aggregates mined
 relations, not how it reads verdicts. They also lie outside Theorem~\ref{thm:mono}, which compares
 graphs over the same claims: an inserted sentence adds a claim (panel~a), the SummEval and ASAP
@@ -20,7 +20,7 @@ comes from the miner (c). They thus test the score beyond its guarantee (more de
 App.~\ref{app:external}).
 
 
-\paragraph{Added contradictions lower the score (Fig.~\ref{fig:natural}a).}
+\paragraph{Detected contradictions lower the score (Fig.~\ref{fig:natural}a).}
 ContraDoc \citep{contradoc} inserts a sentence that contradicts the document, and ChatProtect
 \citep{mundler2024} adds one that contradicts an earlier sentence; each pair compares the text before
 and after the addition. When the miner finds the contradiction, $\LCS$ falls by more than $\tau$ on
@@ -30,8 +30,10 @@ misses it, $\LCS$ falls on \the\numexpr\aeCpMissedLcsTauDecGpt*100/\aeCpMissedNG
 ChatProtect pairs, about as often as on the control, which adds a sentence annotated as consistent
 (\the\numexpr\aeCpCtlLcsTauDecGpt*100/\aeCpCtlNGpt\relax\%; it rises on
 \the\numexpr\aeCpCtlLcsTauIncGpt*100/\aeCpCtlNGpt\relax\% as the new sentence earns supports). On
-ContraDoc's long documents it falls on \the\numexpr\aeCdMissedLcsTauDecGpt*100/\aeCdMissedNGpt\relax\%,
-within the noise of re-mining them (panel~c). The miner finds the contradiction in
+ContraDoc's long documents it moves beyond $\tau$ on
+\the\numexpr(\aeCdMissedLcsTauDecGpt+\aeCdMissedLcsTauIncGpt)*100/\aeCdMissedNGpt\relax\% of the
+missed pairs, about as often as re-mining moves an unchanged ContraDoc text
+(\the\numexpr100-\extSecNoiseInvGpt\relax\%, panel~c). The miner finds the contradiction in
 \extCdRecallInsertGpt\% of the ContraDoc pairs and \extCpConfStrongGpt\% of the ChatProtect pairs,
 which bounds how often $\LCS$ detects it (App.~\ref{app:ext-contra}).
 
@@ -47,7 +49,7 @@ $\extSeNonEmptyRhoCohGpt$ on the \extSeNonEmptyNGpt{} with a relation (the other
 have none and score $\frac12$). Restatements explain the slight negative sign: experts
 penalize the redundancy ($\rho=\extSeCountRestateRhoCohGpt$ for their number), while $\LCS$ counts
 a restatement of a true claim as a support. With restatement relations dropped, $\LCS$ agrees
-moderately with the ratings ($\rho=\extSeNoRestateNonEmptyRhoCohGpt$).
+moderately with the ratings on the summaries with a relation ($\rho=\extSeNoRestateNonEmptyRhoCohGpt$).
 
 \paragraph{Paragraph reordering (Fig.~\ref{fig:natural}c).} Reordering keeps the claims,
 so it can move $\LCS$ only through the relations the miner extracts. Each text and two permutations
@@ -75,7 +77,8 @@ mined support, as argument-structure features predict essay scores
 \citep{ghosh2016,wachsmuth2016,nguyen2018}, rather than how $\LCS$ combines relations. $\LCS$ is not only
 the count, however: with the count removed as well as length (last row), the part of $\LCS$ that
 the number of relations does not predict still correlates with the score at
-\asapRobWordsRelations{}.
+\asapRobWordsRelations{} \asapCI{\asapRobWordsRelationsLo}{\asapRobWordsRelationsHi}, although $\LCS$
+is not resolvably ahead of the count itself (App.~\ref{app:asap}).
 %  \asapCI{\asapRobWordsRelationsLo}{\asapRobWordsRelationsHi}. This residual
 % is small and its source untested, and $\LCS$ is not resolvably ahead of the count (difference
 % \asapRobDiffRelations{} \asapCI{\asapRobDiffRelationsLo}{\asapRobDiffRelationsHi};
@@ -87,3 +90,12 @@ the number of relations does not predict still correlates with the score at
 % verdict world brought no measurable benefit, and ContraDoc's test fixed before mining failed
 % (App.~\ref{app:ext-further}). It also credits a text that merely sets a falsehood against a truth
 % as refuting it, since the miner labels such juxtapositions \sense{Refutation}.
+
+
+\subsection{Human Study}
+\label{sec:exp-human}
+
+In this section we report the results of a human study that compares $\LCS$ with human judgments of logical coherence. 
+The study involved a set of participants who were asked to evaluate the logical coherence of various texts, 
+including both synthetic and natural examples. The participants were provided with guidelines on how to assess 
+coherence, focusing on the relationships between claims and the overall argument structure.

@@ -3,8 +3,8 @@
 \label{app:framework}
 %% ============================================================================
 
-This section expands \S\ref{sec:framework} step by step. App.~\ref{app:variants} derives $\LCS$
-and its variants in detail, and App.~\ref{app:proofs} holds the proofs.
+This section expands \S\ref{sec:framework} step by step. App.~\ref{app:variants} states the properties of
+$\LCS$ and its variants, and App.~\ref{app:proofs} holds the proofs.
 
 \begin{table}[h]
 \centering\footnotesize
@@ -26,9 +26,9 @@ $E_r$ & violation event $\{x: x_{e_r}\in V(\kappa_r)\}$ \\
 $I_\R$ & interaction, $\sum_r\lambda_r-\Lambda$ (prior and graph only) \\
 $\mathrm{KL}_r$ & $\mathrm{KL}(\pi\,\|\,P_{\{r\}})$, the information of $r$ alone \\
 $w_r$, $\mathrm{KL}(\pi\,\|\,\PR)$ & clause weight $-\log(1-p_r)$; information of the graph, $\Llin-\Lambda$ \\
-$\Lambda^{\perp}$, $\Llin$, $\Ssum$ & $\LCS$'s variants: $\sum_r\lambda_r$; clause evidence (Eq.~\ref{eq:llin}); signed weight sum \\
+$\Lambda^{\perp}$, $\Llin$, $\Ssum$ & $\LCS$'s variants: $\sum_r\lambda_r$; clause evidence (Eq.~\ref{eq:llin}); signed sum \\
 $\rho$ & posterior probabilities used as soft verdicts (App.~\ref{app:variants}) \\
-$\tau$ & resolution threshold on the $\LCS$ scale (\sThreeTol); on LoCoBench ties use the relative tolerance $\sThreeRelTie$ (App.~\ref{app:setup-details}); on natural text an absolute $10^{-9}$ (App.~\ref{app:external}) \\
+$\tau$ & resolution threshold: \sThreeTol{} on the $\LCS$ scale on LoCoBench, \aeTau{} on each score's own scale on natural text. Exact ties use a relative tolerance of $\sThreeRelTie$ on LoCoBench (App.~\ref{app:setup-details}) and an absolute $10^{-9}$ on natural text (App.~\ref{app:external}) \\
 \bottomrule
 \end{tabularx}
 \caption{\textbf{Notation.}}
@@ -59,7 +59,7 @@ refutation of a falsehood. Assertion polarity needs the decomposition to record 
 world} (our default) takes the factuality verdicts; the \emph{asserted world} takes the response's
 stance on each claim; and the \emph{all-true world} $\xs=\one$ takes every claim as true. The
 asserted and all-true worlds coincide when a response denies nothing. The all-true world is the
-reading we use on natural text without per-sentence verdicts (\S\ref{sec:exp-external}): there every
+reading we use on natural text without per-claim verdicts (\S\ref{sec:exp-external}): there every
 inference is a support and every contradiction a conflict, so the tests exercise how a score
 combines relations rather than the verdict world.
 
@@ -192,7 +192,7 @@ $\pi(x)\prod_{r}(1-p_r)/Z_\R>0$. Admitting $p_r=1$ breaks this in four ways.
 \end{itemize}
 The bound costs nothing in practice. Hard constraints remain available as the limit $p_r\to1$,
 which the scores approach continuously. It also matches what a weight is: $p_r=c_r g_r$ is a
-miner's estimate, and even when every sample agrees ($c_r=1$) the estimate does not justify
+miner's estimate, and even when every sample agrees ($c_r=1$; App.~\ref{app:estimation}) the estimate does not justify
 certainty. The graph-level miner's top band, $0.925$, already keeps its weights below $1$; token
 probabilities can reach $1$ in floating point, which is why the product is clipped below $1$
 (Eq.~\ref{eq:decomp}). One could instead admit $p_r=1$ and work in the extended reals, but only
@@ -274,11 +274,14 @@ are equivalent and a presentation-invariant score rates them alike. Since $\PR\p
 two sets are equivalent exactly when they induce the same $\PR$, so any score that depends on $\R$
 only through $\PR$ and $\pi$ meets R2. $\Lambda$ and the clause evidence do, and the independent
 evidence and the signed sum do not (App.~\ref{app:variants}); R2 does not force the relations to
-interact. The normalization (the empty graph scores the same for every $\pi$) is a choice of scale:
-$\Lambda(\varnothing)=0$ and $\LCS(\varnothing)=\frac12$. R2 has a consequence worth stating:
+interact. R2 has a consequence worth stating:
 relations on one pair that contradict each other, such as an exclusion and an equivalence of equal
 weight, multiply to a constant and leave $\PR$ unchanged, so a presentation-invariant score rates them as
 uninformative rather than as incoherent; we list this as a limitation.
+
+\paragraph{Normalization.}\label{app:normalized} We call a score \emph{normalized} if the empty graph
+scores the same for every $\pi$. This is a choice of scale, not a third requirement:
+$\Lambda(\varnothing)=0$ and $\LCS(\varnothing)=\frac12$.
 
 \paragraph{The weight of evidence.}
 \label{app:woe}
@@ -327,8 +330,8 @@ state each point as a property of $\LCS$.
   is a conflict, and refuting it is a support.
 \item \textbf{Supports count, not only conflicts.} Consistency is the absence of contradiction
   \citep{summac,selfcheckgpt,mundler2024}, so it cannot rise when an inference is added. By
-  Theorem~\ref{thm:mono} every added support of positive weight raises $\LCS$ and each of its
-  variants; under $\LCS$ each further copy of the same support earns less
+  Theorem~\ref{thm:mono} every added support of positive weight raises $\LCS$, and by the
+  monotonicity of the variants (\S\ref{sec:decomp}, App.~\ref{app:variants}) each of them; under $\LCS$ each further copy of the same support earns less
   (Prop.~\ref{prop:props}(vii)).
 \item \textbf{The claims are held fixed, and their truth is not scored.} Probabilistic coherence
   measures compare different sets of propositions, and holistic ratings \citep{summeval,geval}

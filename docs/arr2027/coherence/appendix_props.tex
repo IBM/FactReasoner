@@ -3,13 +3,13 @@
 \label{app:props}
 %% ============================================================================
 
-Theorem~\ref{thm:mono} is the main result, and nothing in this section is needed to state or prove
-it. The section collects what else is true of the score: which of its choices the guarantee depends
+Theorem~\ref{thm:mono} is the main result, and nothing in this section beyond
+Prop.~\ref{prop:lcs-lambda}(iii) is needed to state or prove it. The section collects what else is true of the score: which of its choices the guarantee depends
 on (App.~\ref{app:why}), when a score difference can be read back as the coherence order
 (App.~\ref{app:converse}), the properties that make $\Lambda$ read as an amount of evidence
 (App.~\ref{app:further}), and the map from $\Lambda$ to $\LCS$ (App.~\ref{app:lcs-lambda}). The
-variants are treated in App.~\ref{app:variants}; proofs are in App.~\ref{app:proof-why} and
-App.~\ref{app:proof-props}.
+variants are treated in App.~\ref{app:variants}; proofs not given inline are in
+App.~\ref{app:proof-why} and App.~\ref{app:proof-props}.
 
 \subsection{Why This Score}
 \label{app:why}
@@ -37,12 +37,12 @@ For $n\ge2$ and any world $x\neq\xs$, some elementary improvement strictly lower
 $\log\PR(x)-\log\pi(x)$, for any priors and any $\R$.
 \end{proposition}
 
-For the log-ratio readout, the order and the readout must use the same world. Over \thmSteps{}
+Over \thmSteps{}
 random improving edits, Shogenji's measure, which ignores $\xs$, falls on
 \fallsPctShogenjiSigndef\% and $\Lambda$ on none, and the mean posterior marginal, which combines all
 worlds, falls on \fallsPctMmSigndef\% (supplementary material).
-The signed variants fix each relation's sign at the readout world by construction, so for them the
-condition holds trivially.
+The three variants of \S\ref{sec:decomp} fix each relation's sign at the readout world by
+construction, so they need no analogue of this condition.
 
 \paragraph{The readout world.} Proposition~\ref{prop:unique} does not say that $\xs$ is the right
 world; choosing it is the factuality pipeline's job. It says that the order and the readout must
@@ -51,7 +51,7 @@ readouts examined in the supplementary material, five are not monotone and the s
 presentation-invariant (R2). Row-stochastic tables, under which a false premise leaves its
 conclusion at the prior, fail Theorem~\ref{thm:necessity}'s test below weight $\frac12$.
 
-\paragraph{Why not count relations?} Monotonicity (R1) alone admits the signed weight sum $\Ssum$, the
+\paragraph{Why not count relations?} Monotonicity (R1) alone admits the signed sum $\Ssum$, the
 simplest variant, which is monotone by construction. But a count credits every relation in
 full, whether or not it rules out anything plausible, so it depends on how an argument is presented
 rather than on what it rules out. Two entailments $a\Rightarrow b$ and $b\Rightarrow a$ of weight
@@ -65,7 +65,8 @@ leaves a fully satisfied graph unchanged.
 into relations, but it does not force the relations to interact. The clause evidence
 $\Lambda^{\mathrm{cl}}=\Lambda+\mathrm{KL}(\pi\,\|\,\PR)$ (Prop.~\ref{prop:decomp}(ii)) meets R1 and R2, and is normalized, in
 time linear in $|\R|$: it weighs each relation by its clause weight $w_r$ and the prior mass it rules
-out, so it is the signed sum corrected for presentation and for the asymmetry. It does not
+out, so it is the signed sum corrected for presentation and for the asymmetry between what a
+violation costs and what a satisfaction earns. It does not
 saturate: $m$ copies of a support count $m$ times. What separates $\Lambda$ from it is the KL term,
 the information the whole graph carries, which bounds support ($\Lambda<-\log\pi(\xs)$,
 Prop.~\ref{prop:props}(v)). Of that term, each relation's own information caps what a single support
@@ -101,8 +102,8 @@ and, with the same proof, for each variant of \S\ref{sec:decomp}.
 
 \begin{proof}
 ($\Leftarrow$) is Theorem~\ref{thm:mono}. ($\Rightarrow$) Let $\LCS(\R)>\LCS(\R')$. If
-$\R'\coh\R$, Theorem~\ref{thm:mono} would give $\LCS(\R')\ge\LCS(\R)$, so $\R\coh\R'$ by
-comparability. If no step from $\R'$ to $\R$ changed a weight by a non-zero amount, the two graphs
+$\R'\coh\R$, Theorem~\ref{thm:mono} would give $\LCS(\R')\ge\LCS(\R)$, a contradiction;
+so $\R\coh\R'$ by comparability. If no step from $\R'$ to $\R$ changed a weight by a non-zero amount, the two graphs
 would differ only in relations of weight $0$, whose factors are $1$, and would score alike; hence
 $\R\scoh\R'$. For a single edit of a relation $r$: raising the weight of a support or adding one,
 and lowering the weight of a conflict or deleting one, are elementary improvements, and the
@@ -145,10 +146,15 @@ discount of contested premises.
 \paragraph{Deciding comparability.} Parallel relations, with the same scope and coupling, multiply
 into one factor of weight $1-\prod_r(1-p_r)$, so merging them leaves $\PR$ and $\LCS$ unchanged. After
 merging, each scope--coupling pair carries at most one relation, a support or a conflict according to
-$\xs$, and an absent relation has weight $0$. We compare graphs after merging, which identifies
-graphs that define the same factors. Then $\R\coh\R'$ if and only if, on every pair, the
+$\xs$, and an absent relation has weight $0$. For the scores that meet R2 we compare graphs after
+merging, which identifies graphs that define the same factors. Then $\R\coh\R'$ if and only if, on every pair, the
 weight in $\R$ is at least that in $\R'$ for a support and at most that in $\R'$ for a conflict, and
-$\R\scoh\R'$ if, in addition, some weight differs. The check takes time linear in $|\R|+|\R'|$. We
+$\R\scoh\R'$ if, in addition, some weight differs. The check takes time linear in $|\R|+|\R'|$.
+Merging decides the order for the scores that meet R2 ($\Lambda$, $\LCS$ and $\Llin$), which merging
+leaves unchanged; $\Lambda^{\perp}$ and $\Ssum$ do not meet R2, and for them the order compares the
+relations as given (Definition~\ref{def:order}). The two coincide on our data: no graph on any arm has
+parallel relations, so a pair comparable for one score is comparable for all four, and the three
+variants rise on every pair ordered as declared. We
 use it to split LoCoBench's increase pairs by how their mined graphs compare
 (Figure~\ref{fig:dominance}, \S\ref{sec:experiments}): only on the comparable pairs does a rise follow
 from Theorem~\ref{thm:mono}.
@@ -169,9 +175,9 @@ relations lend the committed world more weight of evidence, a reading that $\coh
 $\Lambda\le0$ if only conflicts. (iii) If $\R_1$ and $\R_2$ have scopes in disjoint sets of claims,
 $\Lambda(\R_1\uplus\R_2)=\Lambda(\R_1)+\Lambda(\R_2)$. (iv) Replacing a claim by its negation,
 together with its verdict, its prior and every coupling at it, preserves every sign, $\Lambda$ and
-$\LCS$. (v) $\sum_{r\in\Rcon}\log(1-p_r)\le\Lambda(\R)\le-\log\pi(\xs)$. (vi) A support's gain is
-at most $-\log\bigl(1-p_r(1-\PR(\xs))\bigr)$. (vii) For $p_r>0$, a second copy of a support adds
-strictly less than the first.
+$\LCS$. (v) $\sum_{r\in\Rcon}\log(1-p_r)\le\Lambda(\R)<-\log\pi(\xs)$. (vi) A support's gain is
+at most $-\log\bigl(1-p_r(1-\PR(\xs))\bigr)$. (vii) For $p_r>0$, each further copy of a support adds
+strictly less than the previous one.
 \end{proposition}
 
 (i), (ii) and (iv) hold for every variant, and (iii) holds for the three closed-form variants over
@@ -182,7 +188,7 @@ $\Lambda$ is thus evidence, in nats, that adds across independent sub-arguments,
 support saturates. Item by item:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \emph{Neutrality} (i). With no relations $\PR=\pi$, so $\Lambda=0$ and $\LCS=\frac12$ whatever
-  the priors; this is the normalization of \S\ref{sec:order}.
+  the priors; this is the normalization of App.~\ref{app:normalized}.
 \item \emph{Pure graphs} (ii). An argument that draws only relations its committed world upholds
   cannot score below neutral, and one that draws only relations it breaks cannot score above it.
 \item \emph{Additivity} (iii). Sub-arguments over disjoint claims contribute independently, so
@@ -195,14 +201,15 @@ support saturates. Item by item:
   rewritten consistently (App.~\ref{app:framework}, \emph{Claims and their negations}).
 \item \emph{Bounds} (v). Since every factor is at most $1$, $Z_\R\le1$ and $-\log Z_\R\ge0$, so the
   conflicts alone set a floor: $\Lambda$ cannot fall below the sum of their $\log(1-p_r)$, whatever
-  the supports do. The ceiling comes from $\PR(\xs)\le1$; with weights below $1$ it is approached
+  the supports do. The ceiling comes from $\PR(\xs)<1$, which holds because with weights below $1$ every world keeps
+  positive probability; it is approached
   only as the relations come close to forcing $\xs$. The floor tends to $-\infty$ as a conflict's
   weight tends to $1$ (App.~\ref{app:weights}).
 \item \emph{Bounded gain} (vi). A support earns credit only for the probability it removes from
   worlds other than $\xs$: in Lemma~\ref{lem:edit}, $q_r\le1-\PR(\xs)$. Once the relations nearly
   force $\xs$, further support earns almost nothing.
-\item \emph{Saturation} (vii). A repeated support earns less each time, and repeated copies converge
-  rather than accumulate (App.~\ref{app:proof-props}), unlike a count. A repeated \emph{conflict} does the opposite: each further copy costs more than the first (at
+\item \emph{Saturation} (vii). A repeated support earns less each time, and by the ceiling (v)
+  repeated copies converge rather than accumulate (App.~\ref{app:proof-props}), unlike a count. A repeated \emph{conflict} does the opposite: each further copy costs more than the first (at
 $p=\dcP$, a violated \con{} costs $\dcCostOne$ nats alone), its marginal cost rising to
 $-\log(1-p)$, so the total cost grows without bound. Both directions come from the interaction: the copies'
 violation events coincide, so their joint prior mass $v$ exceeds $v^2$ and $I_\R>0$
@@ -243,8 +250,8 @@ For a fixed $u_0\in(0,1)$:
 \paragraph{Proof.}
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item[(i)] Every world has positive mass under $\PR$, because priors lie in $(0,1)$ and weights in
-  $[0,1)$, so $u<1$ and $\Lambda=\log(u/u_0)<-\log u_0$. The lower bound is
-  Prop.~\ref{prop:props}(v).
+  $[0,1)$, so $u<1$ and $\Lambda=\log(u/u_0)<-\log u_0$. (Prop.~\ref{prop:props}(v) gives the matching
+  lower bound on $\Lambda$.)
 \item[(ii)] $\operatorname{logit}u-\operatorname{logit}u_0
   =\log\frac{u}{u_0}+\log\frac{1-u_0}{1-u}=\Lambda-\log\frac{1-u}{1-u_0}$, which is the second
   form. For the first, $\sigma(z)=O/(1+O)$ with

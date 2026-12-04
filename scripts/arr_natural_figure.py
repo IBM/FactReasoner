@@ -87,7 +87,7 @@ def main() -> int:
     title(0.52, TOP[1] + 0.112, "(b) Rated discourse coherence (SummEval)",
           "LCS is not a proxy for it")
     title(0.0, BOT[1] + 0.095, "(c) Permuting paragraphs",
-          "LCS moves about as much as re-mining; G-Eval far more")
+          "LCS moves little more than re-mining; G-Eval far more")
     title(0.52, BOT[1] + 0.095, "(d) Essay quality beyond length (ASAP 2.0)",
           "LCS tracks the score, about as well as a relation count")
 
