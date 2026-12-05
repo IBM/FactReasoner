@@ -49,8 +49,8 @@ practice items and attention checks from it.
 repository (link withheld for review). The texts were generated through commercial APIs under
 their terms of service, which users should also respect.
 
-\paragraph{Cost.} The release took \lbCalls{} model calls, about \$\lbSpend{} at list prices,
-including every rejected attempt.
+\paragraph{Model calls.} Building the release took \lbCalls{} model calls, including every
+rejected attempt.
 
 \paragraph{Maintenance.} Releases are versioned. Every change to a label, stance or relation after
 release is recorded in a corrections log with its reason, and results should name the version
@@ -171,6 +171,14 @@ breakanywhere=true]{examples/schema_family.json}
 \section{Dataset Statistics}
 \label{app:stats}
 %% ============================================================================
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_composition.pdf}
+\caption{\textbf{What is in the release.} (a) Families per domain and primary ladder type. (b) Gold
+relations by discourse sense, coloured by coupling. (c) Response length over every rung.}
+\label{fig:composition}
+\end{figure*}
 
 \begin{table}[h]
 \centering\scriptsize
@@ -368,31 +376,46 @@ its graph, which is why \cp{chain} ladders that start near the top of the scale 
 \label{fig:gold-lcs}
 \end{figure*}
 
+\input{examples/ref_main}
+
 \paragraph{Systems.} Every system scores each response once, except the pairwise judges, which
 judge each rung pair.
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Cues.} Word count; sentence count; the number of matches of the three phrases
-  ``cannot be squared'', ``cannot both'' and ``rules out''; and stance-aware factual precision, the
-  share of the claims the response asserts (not denied, retracted or entertained) that are true;
-  it reads the gold stances. Cue scores are reported in their raw direction, so a cue that decides a type the wrong
-  way (fewer words or fewer markers on the higher \cp{conflict} rung) appears as falls, and its
-  negation rises on the same pairs. The three phrases were chosen after seeing the data; a larger
-  marker lexicon, also written after seeing the data, decides more pairs still.
-\item \emph{Shortcut composite.} Lexicographic: factual precision first, then fewer marker matches;
-  the first cue that differs decides. It reads no relation. The post-hoc composite compares
-  precision, then the larger lexicon, then length.
-\item \emph{Claim-list baselines.} NLI and self-consistency baselines computed over the \emph{claim
-  list} are not reported: every rung of a family shares its claims, so they are constant by
-  construction.
-\item \emph{Judges.} GPT-6 as a G-Eval coherence judge \citep{geval}, a direct 1--5 rater, and a
-  pairwise judge that sees both rungs and answers which is more logically
+\item \emph{Text baselines}, exactly as in the companion paper's evaluation
+  \citep{anoncoherence}. Claim count; response length; the marker count, inference markers
+  (``because'', ``therefore'', ``shows that'', \ldots) minus incompatibility markers (``rules out'',
+  ``cannot be squared'', ``but'', \ldots); the same with a fuller lexicon written after seeing the
+  data; stance-aware factual precision, the share of the claims the response asserts (not denied,
+  retracted or entertained) that are true, which reads the gold stances; DiscoScore's RC (repeated
+  noun mentions over distinct nouns) and its entity graph \citep{discoscore} (the entity grid of
+  \citet{barzilay} as a sentence graph, an edge of weight $1/(j-i)$ wherever sentences $i<j$ share
+  a noun), both computed by a local reimplementation that approximates nouns by content words of
+  four or more letters; and NLI contradiction and ROSCOE self-consistency
+  \citep{roscoe} over the claim list, which every rung of a family shares, so they tie on every
+  pair by construction and are listed only for completeness. Because those two never move, we add
+  one NLI baseline that reads the response: an off-the-shelf cross-encoder
+  (\texttt{nli-deberta-v3-base}, run locally) scores every ordered pair of distinct response
+  sentences, and the response scores the mean of $P(\text{entailment})-P(\text{contradiction})$.
+  It is new to this paper. Scores are read in their raw
+  direction, so a cue that decides a type the wrong way (more words on the lower \cp{conflict}
+  rung) appears as falls.
+\item \emph{Shortcut composites.} Lexicographic: the first cue that differs decides. The shortcut
+  composite compares factual precision, then the marker count; it reads no relation. The post-hoc
+  composite compares precision, then the fuller lexicon, then length.
+\item \emph{Judges.} GPT-6 and gpt-oss-120b as a G-Eval coherence judge \citep{geval} and a
+  direct 1--5 rater; GPT-6 also as a pairwise judge that sees both rungs and answers which is more logically
   coherent or that they are equal, asked in both orders. The truth-aware variants also see the
   response's claims, each marked TRUE or FALSE. The response-only absolute judges are averaged over
   five independent runs, the truth-aware rater over three.
-\item \emph{Graph scores.} $\LCS$ at the verdict world on the gold graphs and on graphs mined by a
-  graph-level miner run with GPT-6 or gpt-oss-120b, which reads the response and its claims and
-  returns the relations with sense and strength (prompt in App.~\ref{app:prompts}).
+\item \emph{Graph scores.} $\LCS$ at the verdict world on the gold graphs and on graphs mined by
+  the companion paper's four miners: a graph-level miner, which reads the response and its claims
+  and returns the relations with sense and strength (prompt in App.~\ref{app:prompts}), run with
+  GPT-6 and gpt-oss-120b, and a pairwise miner over claim pairs in a window of four, run with
+  gpt-oss-120b and Llama-3.3-70B. The graph-level miner with Llama-3.3-70B ran on a stratified
+  subset of \rfSubsetFamilies{} families only.
 \end{itemize}
+
+\input{examples/ref_types}
 
 \paragraph{Ties, tolerance and intervals.} A tie on an Increase pair is a miss; values agreeing to a
 relative $10^{-10}$ are tied, and a score keeps an Invariance pair only if its two values tie. The
@@ -432,6 +455,42 @@ gpt-oss-120b's on \rfDomOssForward, \rfDomOssIncomparable, \rfDomOssBackward{} a
 \rfDomOssEqual. $\LCS$ misses \rfDomGptMiss{} increases on GPT-6 graphs and \rfDomOssMiss{} on gpt-oss
 graphs, none of them on a pair ordered as declared: the results of the weaker miner are
 dominated by extraction.
+
+\paragraph{Judge sweep.}
+\label{app:sweep}
+
+\input{examples/ref_sweep}
+\input{examples/ref_sweep_extra}
+
+Every judge receives the same five prompts (App.~\ref{app:prompts}): the direct 1--5 rating, the
+1--5 rating given the truth values and the pairwise judge given the truth values
+(Table~\ref{tab:ref-sweep}), and G-Eval and the pairwise judge without the truth values
+(Table~\ref{tab:ref-sweep-extra}), which were added later and run only with the configurations of
+Figure~\ref{fig:ref-main}. Each prompt is sent as a single user message with the provider's default sampling, at most
+16{,}000 output tokens and no response caching. \emph{Reasoning.} DeepSeek-V4.1-Flash reasons by
+default and is run a second time with reasoning switched off through its chat template
+(\texttt{enable\_thinking=false}); Nemotron-3-Ultra does not reason by default and is run a second
+time with it switched on (\texttt{enable\_thinking=true}). GLM-5.3 always reasons; it runs at
+reasoning effort \emph{low}, because at its default effort its reasoning exceeded the token limit on
+13\% of the pairwise calls of a pilot. Muse-Spark, Inkling-2-Small and gpt-oss-120b always reason, at
+their default effort; Llama-3.3-70B does not reason. The frontier models run at their providers'
+defaults. The settings were chosen on the \lbDevFamilies{}-family development pilot, which is not
+part of the release. \emph{Runs.} An open-weight judge rates each response three times and is
+decided by the mean; a frontier judge rates it once. A pairwise judge is asked once in each order.
+The GPT-6 rows reuse the companion paper's GPT-6 runs, first run only, so that they have as
+many runs as the other frontier judges: the first of five samples for G-Eval and the direct
+rating, the first of three runs for the rating given the truth values, and the single run of each
+pairwise judge. The companion paper's G-Eval and direct rating with gpt-oss-120b average five
+ratings, each weighted by the probabilities of the rating token, so that they almost never tie
+exactly; the sweep averages three plain ratings, like every other open-weight judge's, and the
+weighted versions stay in Table~\ref{tab:ref-main}. \emph{Parsing.} The prompts ask for the answer in brackets
+(\texttt{[4]}, \texttt{[A]}); the last bracketed answer is taken; if there is none, an explicit
+final ``Answer: X''; and if there is neither, a last line that holds only the answer
+(\texttt{**B**}, \texttt{=}). The two fallbacks rescued \rfSweepFallback{} of the \rfSweepCalls{}
+answers (\rfSweepFallbackPct\%), mostly from gpt-oss-120b and Claude Haiku 5.5. A call that fails, with
+a server error or without an answer, is made again on a later pass, up to three attempts. The
+\rfSweepUnanswered{} calls (\rfSweepUnansweredPct\%) without an answer are left out, and the
+sweep tables report on the pairs that remain.
 
 %% ============================================================================
 \section{Human Validation Protocol}

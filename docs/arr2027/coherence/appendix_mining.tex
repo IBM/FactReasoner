@@ -89,12 +89,14 @@ with more information: an absolute 1--5 rating given the claims marked TRUE or F
 definition of logical coherence (three runs averaged); and a pairwise judge, asked which of two
 rungs is more coherent, once in each order, with and without the claims, verdicts and definition. A pair
 counts as a rise when the net preference over the two orders favors the declared rung, and as a tie
-when it is zero. Response caching was disabled. The two judges that see the verdicts were re-run on
-the corrected labels after the relabelling of App.~\ref{app:loco-data}, and again on the affected
-families after the later label repair; the response-only pairwise judge sees no verdict and was
-not. Figure~\ref{fig:ladders} shows the 1--5 rating given the verdicts and the pairwise judge given
+when it is zero. Response caching was disabled. Figure~\ref{fig:ladders} shows the 1--5 rating given the verdicts and the pairwise judge given
 the verdicts. The essay graders of App.~\ref{app:asap} use the six-point
 holistic rubric, with a 1--6 or a 0--100 answer.
+
+\paragraph{Other judges.} \citet{anonlocobench} run the direct rating, the rating given the verdicts
+and the pairwise judge given the verdicts on LoCoBench with further open-weight and frontier models,
+some with reasoning switched on and off. Rating one response at a time is weak for every model they
+test, and the pairwise judge given the verdicts does well only when the model reasons.
 
 \subsection{Baselines}
 \label{app:baselines-def}
@@ -105,12 +107,13 @@ with the tie rule of App.~\ref{app:setup-details}.
 \item \textbf{Length}: the number of word tokens, divided by $1{,}024$.
 \item \textbf{Claim count}: the number of claims, divided by $64$. LoCoBench's rungs share their
   claims, so it ties on every pair.
-\item \textbf{DiscoScore} \citep{discoscore}, with \texttt{bert-base-uncased}: the two
-  single-document metrics, RC (repeated noun mentions over distinct nouns) and LC (the share of
-  nouns that occur in more than one sentence).
+\item \textbf{DiscoScore} \citep{discoscore}: the two single-document metrics, RC (repeated noun
+  mentions over distinct nouns) and LC (the share of nouns that occur in more than one sentence).
 \item \textbf{Entity graph}: DiscoScore's EntityGraph, the entity grid \citep{barzilay} projected onto
-  a sentence graph with an edge of weight $1/(j-i)$ wherever sentences $i<j$ share a noun lemma,
-  averaged over sentences.
+  a sentence graph with an edge of weight $1/(j-i)$ wherever sentences $i<j$ share a noun,
+  averaged over sentences. All three are computed by a local reimplementation of DiscoScore's
+  formulas that approximates nouns by content words of four or more letters, with plurals folded,
+  and splits sentences at final punctuation.
 \item \textbf{NLI contradiction}: one minus the share of claim pairs that an NLI model
   (gpt-oss-120b) labels contradictory.
 \item \textbf{ROSCOE self-consistency} \citep{roscoe}: one minus the largest contradiction

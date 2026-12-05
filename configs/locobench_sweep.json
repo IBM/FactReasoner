@@ -1,0 +1,161 @@
+{
+ "_doc": "LoCoBench judge sweep (paper Phase C). One entry per judge configuration; scripts/run_judge_sweep.py runs them and scripts/locobench_reference.py tabulates them. endpoint: cb = CurveBender gateway (CB_BASE_URL, CB_AUTH_TOKEN), rits = configs/rits_models.json entry (RITS_API_KEY), gateway = the paid LiteLLM gateway (ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN; cache bypassed). params are sent verbatim in the request body. Frontier models run once each (--runs 1) at the gateway's default settings, in two tiers: tier 1 (cheap) first, tier 2 on approval. The GPT-6 anchor reuses the companion paper's runs. GLM-5.3 always reasons; it runs at reasoning_effort low because at the default 13% of pilot pairwise calls exhausted 16k tokens. overlap: vendor shared with the generator (Claude Opus 5) or the committee (GPT-6.1, Gemini 3.1 Pro, Claude Opus 5.5).",
+ "judges": [
+  {
+   "tag": "deepseek-v4.1-flash-think",
+   "label": "DeepSeek-V4.1-Flash",
+   "endpoint": "cb",
+   "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "params": {},
+   "reasoning": "on",
+   "open": true,
+   "overlap": ""
+  },
+  {
+   "tag": "deepseek-v4.1-flash-nothink",
+   "label": "DeepSeek-V4.1-Flash",
+   "endpoint": "cb",
+   "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "params": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "reasoning": "off",
+   "open": true,
+   "overlap": ""
+  },
+  {
+   "tag": "nemotron-3-ultra-think",
+   "label": "Nemotron-3-Ultra-550B",
+   "endpoint": "cb",
+   "model": "rits/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+   "params": {
+    "chat_template_kwargs": {
+     "enable_thinking": true
+    }
+   },
+   "reasoning": "on",
+   "open": true,
+   "overlap": ""
+  },
+  {
+   "tag": "nemotron-3-ultra-nothink",
+   "label": "Nemotron-3-Ultra-550B",
+   "endpoint": "cb",
+   "model": "rits/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+   "params": {},
+   "reasoning": "off",
+   "open": true,
+   "overlap": ""
+  },
+  {
+   "tag": "muse-spark-open",
+   "label": "Muse-Spark-Open-816B",
+   "endpoint": "cb",
+   "model": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+   "params": {},
+   "reasoning": "on",
+   "open": true,
+   "overlap": ""
+  },
+  {
+   "tag": "inkling-2-small",
+   "label": "Inkling-2-Small",
+   "endpoint": "cb",
+   "model": "rits/thinkingmachines/Inkling-2-Small",
+   "params": {},
+   "reasoning": "on",
+   "open": true,
+   "overlap": ""
+  },
+  {
+   "tag": "glm-5.3",
+   "label": "GLM-5.3",
+   "endpoint": "cb",
+   "model": "rits/zai-org/glm-5-3",
+   "params": {
+    "reasoning_effort": "low"
+   },
+   "reasoning": "low",
+   "open": true,
+   "overlap": ""
+  },
+  {
+   "tag": "llama-3.3-70b",
+   "label": "Llama-3.3-70B-Instruct",
+   "endpoint": "rits",
+   "model": "llama-3.3-70b-instruct",
+   "params": {},
+   "reasoning": "off",
+   "open": true,
+   "overlap": ""
+  },
+  {
+   "tag": "gpt-oss-120b",
+   "label": "gpt-oss-120b",
+   "endpoint": "rits",
+   "model": "gpt-oss-120b",
+   "params": {},
+   "reasoning": "on",
+   "open": true,
+   "overlap": "committee vendor"
+  },
+  {
+   "tag": "gpt-6-sol",
+   "label": "GPT-6",
+   "endpoint": "reuse",
+   "model": "azure/gpt-6-sol",
+   "params": {},
+   "reasoning": "default",
+   "open": false,
+   "overlap": "committee vendor",
+   "tier": 0,
+   "note": "not run by the sweep: reuses the companion paper's GPT-6 runs (first run of each rating)"
+  },
+  {
+   "tag": "gpt-6-luna",
+   "label": "GPT-6 Luna",
+   "endpoint": "gateway",
+   "model": "azure/gpt-6-luna",
+   "params": {},
+   "reasoning": "default",
+   "open": false,
+   "overlap": "committee vendor",
+   "tier": 1
+  },
+  {
+   "tag": "claude-sonnet-5-5",
+   "label": "Claude Sonnet 5.5",
+   "endpoint": "gateway",
+   "model": "aws/claude-sonnet-5-5",
+   "params": {},
+   "reasoning": "default",
+   "open": false,
+   "overlap": "generator and committee vendor",
+   "tier": 2
+  },
+  {
+   "tag": "claude-haiku-5-5",
+   "label": "Claude Haiku 5.5",
+   "endpoint": "gateway",
+   "model": "aws/claude-haiku-5-5",
+   "params": {},
+   "reasoning": "default",
+   "open": false,
+   "overlap": "generator and committee vendor",
+   "tier": 1
+  },
+  {
+   "tag": "gemini-3.6-flash",
+   "label": "Gemini 3.6 Flash",
+   "endpoint": "gateway",
+   "model": "gcp/gemini-3.6-flash",
+   "params": {},
+   "reasoning": "default",
+   "open": false,
+   "overlap": "committee vendor",
+   "tier": 2
+  }
+ ]
+}

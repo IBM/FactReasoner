@@ -38,6 +38,7 @@ Intervals: 95% bootstrap over clusters of families sharing an exact question (2,
 from __future__ import annotations
 
 import argparse
+import glob
 import itertools
 import json
 import os
@@ -79,6 +80,17 @@ def sentences(text):
 def phrase_count(text, phrases):
     t = " " + text.lower() + " "
     return sum(len(re.findall(r"\b" + re.escape(p) + r"\b", t)) for p in phrases)
+
+
+def read_jsonl(path):
+    """Rows of a JSONL file; a partly written last line (a run still appending) is skipped."""
+    out = []
+    for line in open(path):
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            pass
+    return out
 
 
 def pair_keys(ladders):
@@ -128,32 +140,44 @@ def judge_means(name):
 
 
 def fair_absolute(path):
-    by = defaultdict(list)
+    """Mean and s.d. of the ratings per response over its runs (a later ok row for the same
+    (response, run) key replaces an earlier one)."""
+    rating = {}
     if os.path.exists(path):
-        for line in open(path):
-            r = json.loads(line)
+        for r in read_jsonl(path):
             if r.get("ok"):
-                by[r["key"][0]].append(r["rating"])
+                rating[tuple(r["key"])] = r["rating"]
+    by = defaultdict(list)
+    for (iid, _run), v in rating.items():
+        by[iid].append(v)
     return ({k: st.mean(v) for k, v in by.items()},
             {k: (st.pstdev(v) if len(v) > 1 else 0.0) for k, v in by.items()})
 
 
-def fair_pairwise(path, ladders):
-    votes, seen = defaultdict(int), defaultdict(int)
+def fair_pairwise(path, ladders, net=False):
+    """Net vote over both presentation orders: 'r' if it favours the later rung, 'f' the earlier,
+    't' if the two answers cancel or are both '='. With ``net``, also the net vote per pair
+    (-2..2), the pairwise analogue of a score difference."""
+    answer = {}  # (lid, i, j, order) -> +1 / 0 / -1; a later ok row for the same key wins
     if os.path.exists(path):
-        for line in open(path):
-            r = json.loads(line)
+        for r in read_jsonl(path):
             if not r.get("ok"):
                 continue
             lid, i, j, order = r["key"]
             later = "B" if order == "ij" else "A"
-            votes[(lid, i, j)] += 0 if r["choice"] == "=" else (1 if r["choice"] == later else -1)
-            seen[(lid, i, j)] += 1
+            answer[(lid, i, j, order)] = (0 if r["choice"] == "=" else
+                                          (1 if r["choice"] == later else -1))
+    votes, seen = defaultdict(int), defaultdict(int)
+    for (lid, i, j, _o), v in answer.items():
+        votes[(lid, i, j)] += v
+        seen[(lid, i, j)] += 1
     out = {}
     for lad, i, j in pair_keys(ladders):
         k = (lad["ladder_id"], i, j)
         if seen.get(k) == 2:
             out[k] = "r" if votes[k] > 0 else "f" if votes[k] < 0 else "t"
+    if net:
+        return out, {k: votes[k] for k in out}
     return out
 
 
@@ -189,58 +213,144 @@ def lcs_item(item, rels):
     return {"lambda": lam, "lcs": E.A.lcs_flat(lam, n), "graph": tup, "xv": xv, "n": n}
 
 
+#: The coherence paper's baselines (results/.../baselines and arr_slot3_eval), under the names its
+#: Table 15 uses: key -> (name in eval.json / the baseline files, label, what it reads).
+SHARED_CUES = {
+    "claims": ("control_claim_count", "claim count", "claims"),
+    "length": ("control_length", "response length", "text"),
+    "markers": ("control_markers", "marker count", "text"),
+    "markersfull": ("control_markers_full", r"marker count, full lexicon$^{\dagger}$", "text"),
+    "precision": ("control_precision", "factual precision", "claims, truth, stances"),
+    "discrc": ("discourse_rc", "DiscoScore RC", "text"),
+    "disceg": ("discourse_entity_graph", "entity graph", "text"),
+    "nlicontra": ("nli_contradiction", "NLI contradiction, claims", "claims"),
+    "roscoe": ("roscoe_sc", "ROSCOE SC, claims", "claims"),
+}
+#: The coherence paper's single-response judges (baselines/judge__*.jsonl, five runs each).
+SHARED_JUDGES = {
+    "geval": ("judge_geval@gpt-6-sol", "G-Eval, GPT-6", "text"),
+    "gevaloss": ("judge_geval@gpt-oss-120b", "G-Eval, gpt-oss-120b", "text"),
+    "direct": ("judge_direct@gpt-6-sol", "1--5 rating, GPT-6", "text"),
+    "directoss": ("judge_direct@gpt-oss-120b", "1--5 rating, gpt-oss-120b", "text"),
+}
+#: Graph arms, as in the coherence paper: key -> (arm directory, label).
+LCS_ARMS = {
+    "lcsgold": ("gold", "gold graphs (sanity check)"),
+    "lcsgpt": ("graph_gpt6", "graph miner, GPT-6"),
+    "lcsoss": ("graph_gptoss", "graph miner, gpt-oss-120b"),
+    "lcspaiross": ("pair_gptoss", "pair miner, gpt-oss-120b"),
+    "lcspairllama": ("pair_llama", "pair miner, Llama-3.3-70B"),
+}
+#: The judge sweep (Phase C): results/.../sweep/<protocol>__<tag>.jsonl in the fair-judge format.
+SWEEP = os.path.join(E.ROOT, "sweep")
+SWEEP_PROTOCOLS = ("direct", "absverd", "pairverd")
+#: Protocols added after the first sweep: G-Eval and the pairwise judge without the truth values.
+SWEEP_EXTRA = ("geval", "pair")
+SWEEP_PAIRWISE = ("pairverd", "pair")
+
+
 def build_systems(items, ladders):
-    resp = {i: it["response"] for i, it in items.items()}
-    prec = {i: E.precision_score(it) for i, it in items.items()}
-    length = {i: float(len(t.split())) for i, t in resp.items()}
-    sent = {i: float(len(sentences(t))) for i, t in resp.items()}
-    ph3 = {i: -float(phrase_count(t, PHRASES3)) for i, t in resp.items()}
-    mk = {i: E.marker_score(t, E.MARKERS_INF_FULL, E.MARKERS_INC_FULL) for i, t in resp.items()}
+    base = E.load_baselines()
+    base["control_markers"] = {i: {"score": E.marker_score(it["response"])}
+                               for i, it in items.items()}
+    base["control_markers_full"] = {
+        i: {"score": E.marker_score(it["response"], E.MARKERS_INF_FULL, E.MARKERS_INC_FULL)}
+        for i, it in items.items()}
+    base["control_precision"] = {i: {"score": E.precision_score(it)} for i, it in items.items()}
+    val = {k: {i: r["score"] for i, r in base.get(name, {}).items()}
+           for k, (name, _l, _s) in {**SHARED_CUES, **SHARED_JUDGES}.items()}
 
-    S, meta = {}, {}
+    S, meta, values = {}, {}, {}
 
-    def add(key, label, outcomes, group, note=""):
+    def add(key, label, outcomes, group, sees, note="", value=None):
         S[key] = outcomes
-        meta[key] = {"label": label, "group": group, "note": note}
+        meta[key] = {"label": label, "group": group, "sees": sees, "note": note}
+        if value is not None:
+            values[key] = value
 
-    add("length", "Length (words)", decide_single(length.get, ladders), "cue")
-    add("sentences", "Sentence count", decide_single(sent.get, ladders), "cue")
-    add("phrases3", "Three conflict phrases (fewer)", decide_single(ph3.get, ladders), "cue")
-    add("markers", r"Marker lexicon$^{\dagger}$", decide_single(mk.get, ladders), "cue")
-    add("precision", "Factual precision", decide_single(prec.get, ladders), "cue")
-    add("comp", "Composite: precision, phrases",
-        decide_single(lambda i: (prec[i], ph3[i]), ladders), "cue")
-    add("compplus", r"Composite$^{\dagger}$: precision, lexicon, length",
-        decide_single(lambda i: (prec[i], mk[i], length[i]), ladders), "cue")
+    for k, (_n, label, sees) in SHARED_CUES.items():
+        v = val[k]
+        add(k, label, decide_single(v.get, ladders), "cue", sees, value=v)
+    prec, mk, mkf, ln = val["precision"], val["markers"], val["markersfull"], val["length"]
+    add("comp", "shortcut composite", decide_single(lambda i: (prec[i], mk[i]), ladders), "cue",
+        "claims, truth, stances")
+    add("compplus", r"post-hoc composite$^{\dagger}$",
+        decide_single(lambda i: (prec[i], mkf[i], ln[i]), ladders), "cue",
+        "claims, truth, stances")
     nli = json.load(open(NLI)) if os.path.exists(NLI) else None
-    add("nli", "Response-level NLI",
-        decide_single(lambda i: nli.get(i) if nli else None, ladders), "cue",
-        note="" if nli else "not run")
+    add("nli", "NLI, response sentences",
+        decide_single(lambda i: nli.get(i) if nli else None, ladders), "cue", "text",
+        note="" if nli else "not run", value=nli)
 
     sd = {}
-    for key, name, label in (("geval", "judge_geval@gpt-6-sol", "G-Eval"),
-                             ("direct", "judge_direct@gpt-6-sol", "1--5 rating")):
-        mean, sd[key] = judge_means(name)
-        add(key, label, decide_single(mean.get, ladders), "judge")
+    for k, (name, label, sees) in SHARED_JUDGES.items():
+        mean, sd[k] = judge_means(name)
+        add(k, label, decide_single(mean.get, ladders), "judge", sees, value=mean)
     mean, sd["absverd"] = fair_absolute(os.path.join(FAIR, "absolute__gpt-6-sol.jsonl"))
-    add("absverd", r"1--5 rating, truth values", decide_single(mean.get, ladders), "judge")
-    add("pair", "Pairwise", fair_pairwise(os.path.join(FAIR, "pairwise__gpt-6-sol.jsonl"),
-                                          ladders), "judge")
-    add("pairverd", "Pairwise, truth values",
-        fair_pairwise(os.path.join(FAIR, "pairwise_verdicts__gpt-6-sol.jsonl"), ladders), "judge")
+    add("absverd", "1--5 rating, GPT-6", decide_single(mean.get, ladders), "judge", "text, truth",
+        value=mean)
+    for k, f, sees in (("pair", "pairwise__gpt-6-sol.jsonl", "two texts"),
+                       ("pairverd", "pairwise_verdicts__gpt-6-sol.jsonl", "two texts, truth")):
+        out, net = fair_pairwise(os.path.join(FAIR, f), ladders, net=True)
+        add(k, "pairwise judge, GPT-6", out, "judge", sees, value=net)
 
     arms = {"gold": {iid: E.gold_relations(it) for iid, it in items.items()}}
-    for arm in ("graph_gpt6", "graph_gptoss"):
-        arms[arm] = E.mined_relations(arm)
+    for _k, (arm, _l) in LCS_ARMS.items():
+        if arm != "gold":
+            arms[arm] = E.mined_relations(arm)
+    arms["graph_llama"] = E.mined_relations("graph_llama")
     scores = {arm: {iid: lcs_item(items[iid], rels) for iid, rels in g.items()
                     if iid in items} for arm, g in arms.items()}
-    for arm, key, label in (("gold", "lcsgold", "Gold graphs (sanity check)"),
-                            ("graph_gpt6", "lcsgpt", "GPT-6 graphs"),
-                            ("graph_gptoss", "lcsoss", "gpt-oss graphs")):
+    for k, (arm, label) in LCS_ARMS.items():
         sc = scores[arm]
-        add(key, label, decide_single(lambda i, sc=sc: sc[i]["lcs"] if i in sc else None,
-                                      ladders), "lcs")
-    return S, meta, scores, sd
+        v = {i: x["lcs"] for i, x in sc.items()}
+        add(k, label, decide_single(v.get, ladders), "lcs",
+            "gold, truth" if arm == "gold" else "text, truth", value=v)
+    # The Llama graph-level miner ran on a stratified subset of families only.
+    sc = scores["graph_llama"]
+    v = {i: x["lcs"] for i, x in sc.items()}
+    add("lcsllama", "graph miner, Llama-3.3-70B (subset)",
+        decide_single(v.get, ladders), "subset", "text, truth", value=v)
+
+    # The judge sweep's GPT-6 anchor reuses the companion paper's GPT-6 runs, first run only, so
+    # that it matches the frontier judges' single run (the main table keeps the run means).
+    rows0 = E.load_baselines().get("judge_direct@gpt-6-sol", {})
+    first = {i: ((r.get("diagnostics") or {}).get("ratings") or [None])[0] for i, r in rows0.items()}
+    first = {i: v for i, v in first.items() if v is not None}
+    add("sw:direct:gpt-6-sol", "gpt-6-sol", decide_single(first.get, ladders), "sweep", "text",
+        value=first)
+    first = {}
+    for r in read_jsonl(os.path.join(FAIR, "absolute__gpt-6-sol.jsonl")):
+        if r.get("ok"):
+            first.setdefault(r["key"][0], {})[r["key"][1]] = r["rating"]
+    first = {i: v[min(v)] for i, v in first.items()}
+    add("sw:absverd:gpt-6-sol", "gpt-6-sol", decide_single(first.get, ladders), "sweep",
+        "text, truth", value=first)
+    rows0 = E.load_baselines().get("judge_geval@gpt-6-sol", {})
+    first = {i: ((r.get("diagnostics") or {}).get("ratings") or [None])[0] for i, r in rows0.items()}
+    first = {i: v for i, v in first.items() if v is not None}
+    add("sw:geval:gpt-6-sol", "gpt-6-sol", decide_single(first.get, ladders), "sweep", "text",
+        value=first)
+    for proto in SWEEP_PAIRWISE:
+        S[f"sw:{proto}:gpt-6-sol"], meta[f"sw:{proto}:gpt-6-sol"] = S[proto], {
+            **meta[proto], "group": "sweep"}
+        values[f"sw:{proto}:gpt-6-sol"] = values[proto]
+
+    # The judge sweep, if run: one row per (protocol, model tag).
+    for path in sorted(glob.glob(os.path.join(SWEEP, "*.jsonl"))):
+        proto, tag = os.path.basename(path)[:-6].split("__", 1)
+        if proto not in SWEEP_PROTOCOLS + SWEEP_EXTRA:
+            continue
+        key = f"sw:{proto}:{tag}"
+        if proto in SWEEP_PAIRWISE:
+            out, net = fair_pairwise(path, ladders, net=True)
+            add(key, tag, out, "sweep", "two texts, truth" if proto == "pairverd" else "two texts",
+                value=net)
+        else:
+            mean, sd[key] = fair_absolute(path)
+            add(key, tag, decide_single(mean.get, ladders), "sweep",
+                "text, truth" if proto == "absverd" else "text", value=mean)
+    return S, meta, scores, sd, values
 
 
 # ---------------------------------------------------------------------------------------------
@@ -321,12 +431,124 @@ class Boot:
                 float(np.percentile(bs, 97.5)))
 
 
+def sep_deltas(value, ladders, pairwise=False):
+    """(family, score change) of every decided Increase and Invariance pair, as ``separation``
+    uses them."""
+    inc, inv = [], []
+    for lad, i, j in pair_keys(ladders):
+        if pairwise:
+            d = value.get((lad["ladder_id"], i, j))
+        else:
+            a, b = value.get(lad["item_ids"][i]), value.get(lad["item_ids"][j])
+            d = None if a is None or b is None else (
+                0.0 if abs(b - a) <= E._thr(a, b, E.REL_TIE, True) else b - a)
+        if d is not None:
+            (inc if lad["type"] in INC else inv).append((lad["family_id"], float(d)))
+    return inc, inv
+
+
+def boot_separation(boot, value, ladders, pairwise=False):
+    """Separation (x100) with a 95% cluster-bootstrap interval. The pair-of-pairs statistic is
+    aggregated to a family-by-family matrix, so each resample is a weighted quadratic form."""
+    inc, inv = sep_deltas(value, ladders, pairwise)
+    if not inc or not inv:
+        return float("nan"), float("nan"), float("nan")
+    fi = np.array([boot.fidx[f] for f, _ in inc])
+    fj = np.array([boot.fidx[f] for f, _ in inv])
+    di = np.array([d for _, d in inc])[:, None]
+    dj = np.abs(np.array([d for _, d in inv]))[None, :]
+    s = (di > dj) + 0.5 * (di == dj)
+    nf = len(boot.fams)
+    A = np.zeros((len(inc), nf)); A[np.arange(len(inc)), fi] = 1.0
+    B = np.zeros((len(inv), nf)); B[np.arange(len(inv)), fj] = 1.0
+    F = A.T @ s @ B
+    n_inc, n_inv = A.sum(0), B.sum(0)
+    W = boot.W
+    num = ((W @ F) * W).sum(1)
+    den = (W @ n_inc) * (W @ n_inv)
+    bs = 100.0 * num[den > 0] / den[den > 0]
+    point = 100.0 * F.sum() / (n_inc.sum() * n_inv.sum())
+    return float(point), float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))
+
+
+def inv_kept_ok(out):
+    def ok(lad, k):
+        if lad["type"] not in INV or k not in out:
+            return None
+        return out[k] == "t"
+    return ok
+
+
 def inc_rise(out, hard=None):
     def ok(lad, k):
         if lad["type"] not in INC or k not in out or (hard is not None and k not in hard):
             return None
         return out[k] == "r"
     return ok
+
+
+def separation(value, ladders, pairwise=False):
+    """Probability that a random Increase pair moves up by more than a random Invariance pair
+    moves at all, ties counted as half: P(d_inc > |d_inv|) + P(d_inc = |d_inv|) / 2.
+
+    ``value`` maps a response to its score, or, with ``pairwise``, a rung pair to the judge's net
+    vote over both orders. Rank-based, so it compares scores on any scale and needs no tolerance
+    or noise band: a perfect score gets 1, a constant 1/2, and a score that moves as much on
+    rewordings as on improvements about 1/4 to 1/2. Differences within the relative tie rule
+    count as 0."""
+    inc, inv = sep_deltas(value, ladders, pairwise)
+    inc, inv = [d for _, d in inc], [d for _, d in inv]
+    if not inc or not inv:
+        return float("nan")
+    inc, inv = np.array(inc), np.sort(np.abs(np.array(inv)))
+    below = np.searchsorted(inv, inc, side="left")
+    equal = np.searchsorted(inv, inc, side="right") - below
+    return float((below + 0.5 * equal).sum() / (len(inc) * len(inv)))
+
+
+def order_crossings(items, ladders):
+    """Coupled gold relations of the ORDER ladders' first rungs, and how many join claims in
+    different paragraphs (a claim is placed in the paragraph sharing most of its content words)."""
+    def words(t):
+        return {w for w in re.findall(r"[a-z]+", t.lower()) if len(w) > 3}
+    total = cross = 0
+    for lad in ladders:
+        if lad["type"] != "ORDER":
+            continue
+        it = items[lad["item_ids"][0]]
+        paras = [words(p) for p in it["response"].split("\n\n") if p.strip()]
+        where = {}
+        for a in it["atoms"]:
+            aw = words(a["text"])
+            where[a["id"]] = max(range(len(paras)), key=lambda k: len(aw & paras[k]))
+        for r in it["relations"]:
+            if r.get("level1_coupling") in (None, "none"):
+                continue
+            total += 1
+            cross += where[r["source_id"]] != where[r["target_id"]]
+    return total, cross
+
+
+def world_ladders(items, ladders):
+    """Increasing ladders whose edited slots join only world-verifiable claims (not claims
+    whose truth is stipulated by a hypothetical scenario)."""
+    keep = set()
+    for lad in ladders:
+        if lad["type"] not in INC:
+            continue
+        asg = [items[iid]["expected"].get("assignment") or {} for iid in lad["item_ids"]]
+        edited = {k for k in set().union(*asg) if len({a.get(k) for a in asg}) > 1}
+        ends = set()
+        for iid in lad["item_ids"]:
+            for r in items[iid]["relations"]:
+                if r.get("slot_id") in edited:
+                    ends.add((iid, r["source_id"]))
+                    ends.add((iid, r["target_id"]))
+        ver = {(iid, a["id"]): a.get("verifiable", "world") for iid in lad["item_ids"]
+               for a in items[iid]["atoms"]}
+        if ends and all(ver.get(e) == "world" for e in ends):
+            keep.add(lad["ladder_id"])
+    return keep
 
 
 def inv_kept(out):
@@ -361,12 +583,25 @@ def fmt(x, nd=0):
 def compute():
     items, fams, ladders = E.load()
     fam2c, dups = clusters(items, fams)
-    S, meta, scores, sd = build_systems(items, ladders)
+    S, meta, scores, sd, values = build_systems(items, ladders)
     hard = {k for k, o in S["comp"].items() if o != "r"
             and S["compplus"].get(k) != "r"
             and k[0] in {l["ladder_id"] for l in ladders if l["type"] in INC}}
     lad_type = {l["ladder_id"]: l["type"] for l in ladders}
     R = {k: rates(v, ladders, hard) for k, v in S.items()}
+    # Separation (rank-based, no tolerance) and the world-verifiable increasing ladders.
+    for k in S:
+        if k in values and values[k]:
+            R[k]["sep"] = 100.0 * separation(values[k], ladders,
+                                             pairwise=k in ("pair", "pairverd")
+                                             or k.split(":")[1:2] in (["pairverd"], ["pair"]))
+        else:
+            R[k]["sep"] = float("nan")
+    world = world_ladders(items, ladders)
+    wl = [l for l in ladders if l["ladder_id"] in world]
+    for k, v in S.items():
+        w = rates(v, wl, hard)
+        R[k]["world_inc"], R[k]["world_n"] = w["inc_rise"], w["inc_n"]
 
     # Coverage: pairs each system decides, against the full set.
     full_inc = sum(1 for l, i, j in pair_keys(ladders) if l["type"] in INC)
@@ -376,12 +611,25 @@ def compute():
     # Intervals for the headline rates and paired differences.
     boot = Boot(fam2c)
     ci = {}
-    for k in ("comp", "compplus", "pairverd", "pair", "geval", "absverd", "lcsgpt", "lcsoss",
-              "nli"):
-        if not S[k]:
+    for k in [k for k in S if meta[k]["group"] != "subset"]:
+        if not S[k] or meta[k]["group"] == "cue" and k not in ("comp", "compplus", "nli"):
             continue
         ci[f"{k}_inc"] = boot.share(ladders, inc_rise(S[k]))[1:]
         ci[f"{k}_hard"] = boot.share(ladders, inc_rise(S[k], hard))[1:]
+    # Intervals for every panel of the reference figure.
+    fig_ci = {}
+    for k in [k for _h, ks in MAIN_GROUPS for k in ks] + [k for k in S if k.startswith("sw:")]:
+        if True:
+            if not S.get(k):
+                continue
+            pw = k in ("pair", "pairverd") or k.split(":")[1:2] in (["pairverd"], ["pair"])
+            fig_ci[k] = {
+                "inc": boot.share(ladders, inc_rise(S[k])),
+                "inv": boot.share(ladders, inv_kept_ok(S[k])),
+                "hard": boot.share(ladders, inc_rise(S[k], hard)),
+                "sep": (boot_separation(boot, values[k], ladders, pairwise=pw)
+                        if values.get(k) else (float("nan"),) * 3),
+            }
     diffs = {}
     for name, a, b in (("lcsgpt_comp", "lcsgpt", "comp"),
                        ("lcsgpt_pairverd", "lcsgpt", "pairverd"),
@@ -391,7 +639,7 @@ def compute():
 
     # Dominance split per miner, and the split of GPT-6's misses.
     dom = {}
-    for arm in ("graph_gpt6", "graph_gptoss"):
+    for arm in ("graph_gpt6", "graph_gptoss", "pair_gptoss", "pair_llama"):
         rows = E.dominance_rows(ladders, scores[arm])
         dom[arm] = Counter(r["kind"] for r in rows)
         dom[arm + "_miss"] = Counter(r["kind"] for r in rows if not r["rises"])
@@ -444,10 +692,38 @@ def compute():
 
     hard_types = Counter(lad_type[k[0]] for k in hard)
     hard_pairs = Counter((lad_type[k[0]], k[1], k[2]) for k in hard)
-    return dict(items=items, ladders=ladders, S=S, meta=meta, R=R, hard=hard,
+    sub = {l["family_id"] for l in ladders
+           if all(i in scores["graph_llama"] for i in l["item_ids"])}
+    subset = {k: rates(S[k], [l for l in ladders if l["family_id"] in sub], hard)
+              for k in ("lcsllama", "lcsgpt", "lcsoss")}
+    return dict(items=items, ladders=ladders, S=S, meta=meta, R=R, hard=hard, world=world,
+                subset=subset, n_subset=len(sub),
                 hard_types=hard_types, hard_pairs=hard_pairs, cov=cov, full_inc=full_inc,
-                full_inv=full_inv, ci=ci, diffs=diffs, dom=dom, noise=noise, dups=dups,
+                full_inv=full_inv, ci=ci, fig_ci=fig_ci, diffs=diffs, dom=dom, noise=noise, dups=dups,
                 n_clusters=len(set(fam2c.values())), n_fams=len(fam2c))
+
+
+TAGS = {"claims": "Claims", "length": "Len", "markers": "Mark", "markersfull": "MarkFull",
+        "precision": "Prec", "discrc": "DiscRc", "disclc": "DiscLc", "disceg": "DiscEg",
+        "nlicontra": "NliContra", "roscoe": "Roscoe", "comp": "Comp", "compplus": "CompPlus",
+        "nli": "Nli", "geval": "Geval", "gevaloss": "GevalOss", "direct": "Direct",
+        "directoss": "DirectOss", "absverd": "AbsVerd", "pair": "Pair", "pairverd": "PairVerd",
+        "lcsgold": "LcsGold", "lcsgpt": "LcsGpt", "lcsoss": "LcsOss", "lcspaiross": "LcsPairOss",
+        "lcspairllama": "LcsPairLlama", "lcsllama": "LcsLlama"}
+DIGITS = dict(zip("0123456789", ("Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven",
+                                 "Eight", "Nine")))
+
+
+def tag_of(key):
+    """Macro tag (letters only): fixed for the shared systems; for a sweep row
+    ``sw:<protocol>:<model tag>``, 'Sw' + protocol + the model tag in CamelCase, digits spelled."""
+    if key in TAGS:
+        return TAGS[key]
+    _sw, proto, model = key.split(":", 2)
+    words = re.split(r"[^A-Za-z0-9]+", model)
+    name = "".join(w[:1].upper() + w[1:] for w in words if w)
+    name = "".join(DIGITS.get(c, c) for c in name)
+    return "Sw" + TAGS.get(proto, proto.title()) + name
 
 
 def write_macros(res, path=MACROS):
@@ -471,11 +747,7 @@ def write_macros(res, path=MACROS):
         m(f"Hard{t.title()}{'abc'[i]}{'abc'[j]}", n)
     m("IncN", res["full_inc"])
     m("InvN", res["full_inv"])
-    tags = {"comp": "Comp", "compplus": "CompPlus", "pairverd": "PairVerd", "pair": "Pair",
-            "geval": "Geval", "direct": "Direct", "absverd": "AbsVerd", "lcsgpt": "LcsGpt",
-            "lcsoss": "LcsOss", "lcsgold": "LcsGold", "length": "Len", "sentences": "Sent",
-            "phrases": "Phr", "phrases3": "Phr", "markers": "Mark", "precision": "Prec",
-            "nli": "Nli"}
+    tags = {k: tag_of(k) for k in R}
     for k, r in R.items():
         t = tags[k]
         if res["S"][k]:
@@ -491,10 +763,12 @@ def write_macros(res, path=MACROS):
                 m(f"{t}{ty.title()}Fall", fmt(r[f"{ty}_fall"]))
             for ty in INV:
                 m(f"{t}{ty.title()}", fmt(r[f"{ty}_kept"]))
+            m(f"{t}Sep", fmt(r["sep"]))
+            m(f"{t}World", fmt(r["world_inc"]))
             m(f"{t}IncN", r["inc_n"])
             m(f"{t}InvN", r["inv_n"])
         else:
-            for s in ("Inc", "Fall", "Ties", "Inv", "Hard", "Joint"):
+            for s in ("Inc", "Fall", "Ties", "Inv", "Hard", "Joint", "Sep"):
                 m(f"{t}{s}", "--")
     m("ShortConflict", fmt(R["length"]["CONFLICT_fall"]))
     # Share of the Increase misses that are ties, for the absolute judges.
@@ -502,7 +776,7 @@ def write_macros(res, path=MACROS):
         r = R[k]
         m(f"{tags[k]}MissTie", fmt(100 * r["inc_tie"] / (100 - r["inc_rise"])))
     for k, (lo, hi) in ci.items():
-        base, kind = k.split("_")
+        base, kind = k.rsplit("_", 1)
         m(f"{tags[base]}{kind.title()}Lo", fmt(lo))
         m(f"{tags[base]}{kind.title()}Hi", fmt(hi))
     for k, (pt, lo, hi) in d.items():
@@ -510,7 +784,79 @@ def write_macros(res, path=MACROS):
         m(f"Diff{name}", fmt(pt))
         m(f"Diff{name}Lo", fmt(lo))
         m(f"Diff{name}Hi", fmt(hi))
-    for arm, tag in (("graph_gpt6", "Gpt"), ("graph_gptoss", "Oss")):
+    # Placeholders for configured sweep judges without results yet, so the text always compiles.
+    cfg = json.load(open(SWEEP_CONFIG))["judges"] if os.path.exists(SWEEP_CONFIG) else []
+    for j in cfg:
+        for proto in SWEEP_PROTOCOLS + SWEEP_EXTRA:
+            k = f"sw:{proto}:{j['tag']}"
+            if k not in R:
+                for st_ in ("Inc", "Fall", "Ties", "Inv", "Hard", "Joint", "Sep"):
+                    m(f"{tag_of(k)}{st_}", "--")
+    # The judge sweep: ranges over the judge configurations with results, per protocol.
+    sw = sweep_judges(res)
+    m("SweepConfigs", len(sw))
+    m("SweepModels", len({j["label"] for j in sw}))
+    m("SweepOpen", len({j["label"] for j in sw if j["open"]}))
+    m("SweepFrontier", len({j["label"] for j in sw if not j["open"]}))
+    # Ranges are over the judges of Figure 4 (reasoning configuration where a model has one).
+    for proto in SWEEP_PROTOCOLS + SWEEP_EXTRA:
+        ks = [f"sw:{proto}:{j['tag']}" for j in figure_judges(res)
+              if res["S"].get(f"sw:{proto}:{j['tag']}")]
+        for stat, col in (("Inc", "inc_rise"), ("Inv", "inv_kept"), ("Sep", "sep"),
+                          ("Hard", "hard_rise"), ("Ties", "inc_tie"), ("Chain", "CHAIN_rise"),
+                          ("Conflict", "CONFLICT_rise"), ("Sign", "SIGN_rise")):
+            v = [R[k][col] for k in ks if R[k][col] == R[k][col]]
+            if v:
+                m(f"Sweep{TAGS.get(proto, proto.title())}{stat}Min", fmt(min(v)))
+                m(f"Sweep{TAGS.get(proto, proto.title())}{stat}Max", fmt(max(v)))
+    reason = [j for j in sw if j["reasoning"] != "off"]
+    for stat, col in (("Inc", "inc_rise"), ("Inv", "inv_kept")):
+        v = [R[f"sw:pairverd:{j['tag']}"][col] for j in reason
+             if res["S"].get(f"sw:pairverd:{j['tag']}")]
+        if v:
+            m(f"SweepReasonPairVerd{stat}Min", fmt(min(v)))
+            m(f"SweepReasonPairVerd{stat}Max", fmt(max(v)))
+    n_ok = n_fb = 0
+    cost = 0.0
+    tried, answered = set(), set()
+    for sweep_file in glob.glob(os.path.join(SWEEP, "*__*.jsonl")):
+        for r in read_jsonl(sweep_file):
+            n_ok += bool(r.get("ok"))
+            n_fb += r.get("parse") == "fallback"
+            cost += r.get("cost_usd") or 0.0
+            key = (sweep_file, json.dumps(r["key"]))
+            tried.add(key)
+            if r.get("ok"):
+                answered.add(key)
+    m("SweepUnanswered", f"{len(tried - answered):,}".replace(",", "{,}"))
+    m("SweepUnansweredPct", fmt(100.0 * len(tried - answered) / len(tried), 2) if tried else "--")
+    m("SweepCalls", f"{n_ok:,}".replace(",", "{,}"))
+    m("SweepFallback", f"{n_fb:,}".replace(",", "{,}"))
+    m("SweepFallbackPct", fmt(100.0 * n_fb / n_ok, 1) if n_ok else "--")
+    m("SweepCost", fmt(cost))
+    oc_total, oc_cross = order_crossings(res["items"], res["ladders"])
+    m("OrderCoupled", oc_total)
+    m("OrderCrossing", oc_cross)
+    audit = os.path.join(E.ROOT, "order_audit.json")
+    if os.path.exists(audit):
+        au = json.load(open(audit))
+        m("OrderBackref", len(au["back_reference_families"]))
+        m("OrderBorderline", len(au["borderline_families"]))
+    main_keys = [r["key"] for r in figure_rows(res) if "key" in r]
+    gaps = {k: R[k]["world_inc"] - R[k]["inc_rise"] for k in main_keys
+            if R[k]["world_inc"] == R[k]["world_inc"]}
+    worst = max(gaps, key=lambda k: abs(gaps[k]))
+    m("WorldMaxGap", fmt(abs(gaps[worst])))
+    m("WorldMaxGapSystem", res["meta"][worst]["label"])
+    m("WorldLadders", len(res["world"]))
+    m("WorldPairs", R["lcsgold"]["world_n"])
+    m("SubsetFamilies", res["n_subset"])
+    for k, r in res["subset"].items():
+        m(f"Subset{tags[k]}Inc", fmt(r["inc_rise"]))
+        m(f"Subset{tags[k]}Fall", fmt(r["inc_fall"]))
+        m(f"Subset{tags[k]}Inv", fmt(r["inv_kept"]))
+    for arm, tag in (("graph_gpt6", "Gpt"), ("graph_gptoss", "Oss"), ("pair_gptoss", "PairOss"),
+                     ("pair_llama", "PairLlama")):
         for kind in ("forward", "incomparable", "backward", "equal"):
             m(f"Dom{tag}{kind.title()}", res["dom"][arm].get(kind, 0))
             m(f"Dom{tag}Miss{kind.title()}", res["dom"][arm + "_miss"].get(kind, 0))
@@ -534,69 +880,336 @@ def write_macros(res, path=MACROS):
     open(path, "w").write("\n".join(L) + "\n")
 
 
-SEES = {"length": "text", "sentences": "text", "phrases3": "text", "markers": "text",
-        "precision": "claims, truth, stances", "comp": "claims, truth, stances",
-        "compplus": "claims, truth, stances",
-        "nli": "text", "geval": "text", "direct": "text", "absverd": "text, truth",
-        "pair": "two texts", "pairverd": "two texts, truth", "lcsgold": "gold, truth",
-        "lcsgpt": "text, truth", "lcsoss": "text, truth"}
-LABELS = {"length": "length (words)", "sentences": "sentence count",
-          "phrases3": "marker count (3 phrases)", "markers": r"marker lexicon$^{\dagger}$",
-          "precision": "factual precision", "comp": "shortcut composite",
-          "compplus": r"composite + lexicon + length$^{\dagger}$",
-          "nli": "NLI, response sentences", "geval": "G-Eval, GPT-6",
-          "direct": "1--5 rating, GPT-6", "absverd": "1--5 rating, GPT-6",
-          "pair": "pairwise judge, GPT-6", "pairverd": "pairwise judge, GPT-6",
-          "lcsgold": r"$\LCS$, gold graphs (sanity check)",
-          "lcsgpt": r"$\LCS$, graphs mined by GPT-6", "lcsoss": r"$\LCS$, graphs mined by gpt-oss"}
-GROUPS = [(r"\emph{Surface cues and factuality}",
-           ("length", "sentences", "phrases3", "markers", "precision", "comp", "compplus")),
-          (r"\emph{Response-level models}", ("nli", "geval", "direct", "absverd", "pair",
-                                              "pairverd") if os.path.exists(NLI) else
-           ("geval", "direct", "absverd", "pair", "pairverd")),
-          (r"\emph{Graph scores} ($\LCS$ at the verdict world)", ("lcsgold", "lcsgpt", "lcsoss"))]
+GROUPS = [
+    (r"\emph{Text baselines}",
+     ("claims", "length", "markers", "markersfull", "precision", "discrc", "disceg",
+      "nlicontra", "roscoe", "nli")),
+    (r"\emph{Shortcut composites}", ("comp", "compplus")),
+    (r"\emph{LLM judges}", ("geval", "gevaloss", "direct", "directoss", "absverd", "pair",
+                            "pairverd")),
+    (r"\emph{Graph scores} ($\LCS$ at the verdict world)",
+     ("lcsgold", "lcsgpt", "lcsoss", "lcspaiross", "lcspairllama")),
+]
+#: Main-text table: the same groups without the scores that never move on LoCoBench (claim
+#: count, entity graph and the two claim-list scores tie on every pair; they stay in App. G).
+CONSTANT = ("claims", "disceg", "nlicontra", "roscoe")
+MAIN_GROUPS = [(h, tuple(k for k in ks if k not in CONSTANT)) for h, ks in GROUPS]
+TYPES_TABLE = os.path.join(PAPER, "examples", "ref_types.tex")
+SWEEP_TABLE = os.path.join(PAPER, "examples", "ref_sweep.tex")
+SWEEP_TABLE_EXTRA = os.path.join(PAPER, "examples", "ref_sweep_extra.tex")
+SWEEP_CONFIG = os.path.join(REPO, "configs", "locobench_sweep.json")
+
+
+def _rows(res, keys):
+    R, S, meta = res["R"], res["S"], res["meta"]
+    for k in keys:
+        if k not in S:
+            continue
+        if not S[k]:
+            yield k, None
+        else:
+            yield k, R[k]
 
 
 def write_table(res, path=TABLE):
-    R, S = res["R"], res["S"]
+    """Main-text table: one row per system over all pairs."""
+    meta = res["meta"]
+    L = [r"% Generated by scripts/locobench_reference.py -- do not edit by hand.",
+         r"\begin{table}[!t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{1.8pt}",
+         r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
+         r"& \multicolumn{2}{c}{Increase} & Inv. & & & \\",
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-4}",
+         r"System & rise & fall & kept & Sep. & Joint & Hard \\"]
+    for head, keys in MAIN_GROUPS:
+        L += [r"\midrule", rf"\multicolumn{{7}}{{@{{}}l}}{{{head}}} \\"]
+        for k, r in _rows(res, keys):
+            lab = meta[k]["label"] + (r" $\circ$" if "truth" in meta[k]["sees"] else "")
+            if r is None:
+                L.append(rf"{lab} & \multicolumn{{6}}{{c}}{{\emph{{{meta[k]['note']}}}}} \\")
+                continue
+            L.append(rf"{lab} & " + " & ".join(
+                fmt(r[c]) for c in ("inc_rise", "inc_fall", "inv_kept", "sep", "joint",
+                                    "hard_rise")) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}",
+          r"\caption{\textbf{Reference results} of Figure~\ref{fig:ref-main} as numbers, on the "
+          r"\rfIncN{} Increase and \rfInvN{} Invariance pairs (\%). \emph{Rise}/\emph{fall}: share of Increase pairs on which the "
+          r"score strictly rises/falls (relative tie rule $10^{-10}$); \emph{kept}: share of "
+          r"Invariance pairs on which it does not move; \emph{Sep.}: separation, the probability "
+          r"that an Increase pair rises by more than an Invariance pair moves (ties half; 50 for "
+          r"a constant); \emph{Joint}: increasing ladders all three of whose pairs rise; "
+          r"\emph{Hard}: rise rate on the \rfHardN{} pairs on which neither composite rises. "
+          r"$\circ$: reads the factuality labels. Pairwise judges are asked in both orders and "
+          r"decided by their net vote. \emph{Graph}/\emph{pair miner}: $\LCS$ of the graph mined "
+          r"whole or one claim pair at a time. $^{\dagger}$Defined after the data were seen. Per-type "
+          r"results are in Table~\ref{tab:ref-types}.}",
+          r"\label{tab:ref-main}", r"\end{table}"]
+    open(path, "w").write("\n".join(L) + "\n")
+
+
+def figure_rows(res):
+    """Rows of the reference figure (drawn by ``locobench_figures.py``), each with its point value
+    and 95% cluster-bootstrap interval on every panel. Text baselines, composites and graph scores
+    are the main-table systems. The LLM judges are every sweep model, in its reasoning
+    configuration where it has one, with all five protocols, split into judges of one response
+    and judges of two rungs. The sweep's GPT-6 rows reuse the first run of the reference GPT-6
+    judges."""
+    meta, out = res["meta"], []
+
+    def row(k, kind, label=None, truth=None):
+        if res["S"].get(k) and k in res["fig_ci"]:
+            out.append({"key": k, "kind": kind,
+                        "label": (label or meta[k]["label"]).replace("--", "\u2013"),
+                        "truth": ("truth" in meta[k]["sees"]) if truth is None else truth,
+                        **res["fig_ci"][k]})
+
+    groups = dict((h, ks) for h, ks in MAIN_GROUPS)
+    heads = [h for h, _ in MAIN_GROUPS]
+    out.append({"header": "Text baselines"})
+    for k in groups[heads[0]]:
+        row(k, "text")
+    out.append({"header": "Shortcut composites"})
+    for k in groups[heads[1]]:
+        row(k, "composite")
+    models = figure_judges(res)
+    out.append({"header": "LLM judges of one response"})
+    out.append({"subheader": "G-Eval, from the text"})
+    for j in models:
+        row(f"sw:geval:{j['tag']}", "single", j["label"], False)
+    out.append({"subheader": "1\u20135 rating, from the text"})
+    for j in models:
+        row(f"sw:direct:{j['tag']}", "single", j["label"], False)
+    out.append({"subheader": "1\u20135 rating, given the truth values", "truth": True})
+    for j in models:
+        row(f"sw:absverd:{j['tag']}", "single", j["label"], False)
+    out.append({"header": "LLM judges of two rungs"})
+    out.append({"subheader": "pairwise, from the text"})
+    for j in models:
+        row(f"sw:pair:{j['tag']}", "pairwise", j["label"], False)
+    out.append({"subheader": "pairwise, given the truth values", "truth": True})
+    for j in models:
+        row(f"sw:pairverd:{j['tag']}", "pairwise", j["label"], False)
+    out.append({"header": "Graph scores (LCS at the verdict world)"})
+    for k in groups[heads[3]]:
+        row(k, "graph")
+    return out
+
+
+def write_types_table(res, path=TYPES_TABLE):
+    """Appendix table: rise/fall per increasing type and kept per invariant type."""
+    meta = res["meta"]
     L = [r"% Generated by scripts/locobench_reference.py -- do not edit by hand.",
          r"\begin{table*}[t]", r"\centering\small", r"\setlength{\tabcolsep}{3.6pt}",
-         r"\begin{tabular}{@{}llcccccccccc@{}}", r"\toprule",
+         r"\begin{tabular}{@{}llccccccccc@{}}", r"\toprule",
          r"& & \multicolumn{2}{c}{\cp{conflict}} & \multicolumn{2}{c}{\cp{chain}} & "
-         r"\multicolumn{2}{c}{\cp{sign}}", r"  & \cp{order} & \cp{control} & & Hard \\",
+         r"\multicolumn{2}{c}{\cp{sign}} & \cp{order} & \cp{control} & World \\",
          r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-9}"
-         r"\cmidrule(lr){10-10}\cmidrule(l){12-12}",
-         r"System & Sees & rise & fall & rise & fall & rise & fall & kept & kept & Joint & rise \\"]
-    for gi, (head, keys) in enumerate(GROUPS):
-        L.append(r"\midrule")
-        L.append(rf"\multicolumn{{12}}{{@{{}}l}}{{{head}}} \\")
-        for k in keys:
-            r = R[k]
-            if not S[k]:
-                L.append(rf"{LABELS[k]} & {SEES[k]} & \multicolumn{{10}}{{c}}"
-                         rf"{{\emph{{{res['meta'][k]['note']}}}}} \\")
+         r"\cmidrule(lr){10-10}\cmidrule(l){11-11}",
+         r"System & Sees & rise & fall & rise & fall & rise & fall & kept & kept & rise \\"]
+    for head, keys in GROUPS + [(r"\emph{Subset miner} (stratified \rfSubsetFamilies{} "
+                                  r"families)", ("lcsllama",))]:
+        L += [r"\midrule", rf"\multicolumn{{11}}{{@{{}}l}}{{{head}}} \\"]
+        for k, r in _rows(res, keys):
+            if r is None:
+                L.append(rf"{meta[k]['label']} & {meta[k]['sees']} & \multicolumn{{9}}{{c}}"
+                         rf"{{\emph{{{meta[k]['note']}}}}} \\")
                 continue
+            if k == "lcsllama":
+                r = res["subset"]["lcsllama"]
             cells = []
             for t in INC:
                 cells += [fmt(r[f"{t}_rise"]), fmt(r[f"{t}_fall"])]
             cells += [fmt(r[f"{t}_kept"]) for t in INV]
-            cells += [fmt(r["joint"]), fmt(r["hard_rise"])]
-            L.append(rf"{LABELS[k]} & {SEES[k]} & " + " & ".join(cells) + r" \\")
+            cells.append(fmt(res["R"][k]["world_inc"]) if k != "lcsllama" else "--")
+            L.append(rf"{meta[k]['label']} & {meta[k]['sees']} & " + " & ".join(cells) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}",
-          r"\caption{\textbf{Reference results} (\% of rung pairs). \emph{Rise} and \emph{fall}: "
-          r"share of a type's declared Increase pairs on which the score strictly rises or falls "
-          r"(a tie is neither); \emph{kept}: share of declared Invariance pairs on which it does "
-          r"not move (relative tie rule $10^{-10}$; a pairwise judge is asked in both orders, and "
-          r"its net vote decides: a pair is kept when the two answers cancel or are both "
-          r"``equal'');  \emph{Joint}: share of the \cp{conflict}, \cp{chain} and \cp{sign} ladders "
-          r"all three of whose pairs rise; \emph{Hard}: rise rate on the \rfHardN{} hard pairs, on "
-          r"which neither composite rises. \emph{Sees}: what the system reads besides the response "
-          r"(truth: the factuality labels; stances: the gold stances). The shortcut composite compares factual precision, "
-          r"then the 3-phrase count; the three phrases were also chosen after seeing the data. "
-          r"Response-only judges are averaged over five runs, the rating "
-          r"given truth values over three. $^{\dagger}$Defined after the data were seen. "
-          r"95\% intervals, clustered by question, are in App.~\ref{app:reference}.}",
-          r"\label{tab:ref-main}", r"\end{table*}"]
+          r"\caption{Reference results by ladder type (\% of rung pairs; a tie is neither a rise "
+          r"nor a fall). \emph{World}: rise rate on the Increase pairs of the \rfWorldLadders{} "
+          r"increasing ladders whose edited slots join only world-verifiable claims "
+          r"(\rfWorldPairs{} pairs). The subset miner is scored on its own families only.}",
+          r"\label{tab:ref-types}", r"\end{table*}"]
+    open(path, "w").write("\n".join(L) + "\n")
+
+
+def sweep_judges(res):
+    """Sweep configurations (configs/locobench_sweep.json order) that have any results."""
+    cfg = json.load(open(SWEEP_CONFIG))["judges"] if os.path.exists(SWEEP_CONFIG) else []
+    have = {k.split(":", 2)[2] for k in res["S"] if k.startswith("sw:") and res["S"][k]}
+    return [j for j in cfg if j["tag"] in have]
+
+
+def figure_judges(res):
+    """Sweep models as Figure 4 shows them: each in its reasoning configuration where it has one."""
+    sw = sweep_judges(res)
+    has_on = {j["label"] for j in sw if j["reasoning"] != "off"}
+    return [j for j in sw if not (j["reasoning"] == "off" and j["label"] in has_on)]
+
+
+def sweep_claims(res):
+    """Print whether each statement the paper makes about the sweep holds on the current data."""
+    R, S = res["R"], res["S"]
+    sw = sweep_judges(res)
+
+    def rise(proto, tag):
+        k = f"sw:{proto}:{tag}"
+        return R[k]["inc_rise"] if S.get(k) else None
+
+    out = []
+    # Sec. 6 names the judges for which pairwise-with-truth does not rise most: the two without
+    # reasoning and gpt-oss-120b, which reasons but calls many increases equal.
+    named = {"llama-3.3-70b", "nemotron-3-ultra-nothink", "gpt-oss-120b"}
+    not_most = set()
+    for j in sw:
+        d, a, p = (rise(x, j["tag"]) for x in SWEEP_PROTOCOLS)
+        if p is None or not all(x is None or p > x for x in (d, a)):
+            not_most.add(j["tag"])
+    out.append((not_most == named, f"pairwise+truth rises most except exactly {sorted(named)}: "
+                                   f"{sorted(not_most)}"))
+    # "Each of them misses more increases by a tie than by a fall" (judges of Figure 4).
+    worse = [f"{p}:{j['tag']}" for j in figure_judges(res) for p in ("geval", "direct", "absverd")
+             if S.get(f"sw:{p}:{j['tag']}")
+             and R[f"sw:{p}:{j['tag']}"]["inc_tie"] <= R[f"sw:{p}:{j['tag']}"]["inc_fall"]]
+    out.append((not worse, f"every sampled single-response judge ties more than it falls: {worse}"))
+    # "The truth values raise every model's pairwise rise rate" and "even from the text alone, every
+    # model separates better pairwise than with any of its single-response ratings".
+    lift, sep_bad = [], []
+    for j in figure_judges(res):
+        t = j["tag"]
+        if S.get(f"sw:pair:{t}") and S.get(f"sw:pairverd:{t}"):
+            if R[f"sw:pairverd:{t}"]["inc_rise"] <= R[f"sw:pair:{t}"]["inc_rise"]:
+                lift.append(t)
+            singles = [R[f"sw:{p}:{t}"]["sep"] for p in ("geval", "direct", "absverd")
+                       if S.get(f"sw:{p}:{t}")]
+            if singles and R[f"sw:pair:{t}"]["sep"] <= max(singles):
+                sep_bad.append(t)
+    out.append((not lift, f"truth values raise every model's pairwise rise: exceptions {lift}"))
+    out.append((not sep_bad, f"text pairwise separates better than the model's ratings: {sep_bad}"))
+    k_oss = "sw:pairverd:gpt-oss-120b"
+    if S.get(k_oss):
+        r = R[k_oss]
+        out.append((r["inc_tie"] > 40 and r["inc_fall"] < 3
+                    and r["sep"] > R["sw:absverd:gpt-oss-120b"]["sep"] + 10,
+                    f"gpt-oss pairwise ties often, rarely falls, separates better than its rating: "
+                    f"tie {r['inc_tie']:.0f} fall {r['inc_fall']:.0f} sep {r['sep']:.0f} vs "
+                    f"{R['sw:absverd:gpt-oss-120b']['sep']:.0f}"))
+    for on, off in (("deepseek-v4.1-flash-think", "deepseek-v4.1-flash-nothink"),
+                    ("nemotron-3-ultra-think", "nemotron-3-ultra-nothink")):
+        a, b = rise("pairverd", on), rise("pairverd", off)
+        if a is not None and b is not None:
+            out.append((a > b + 10, f"reasoning lifts pairwise rise by >10 points: {on} {a:.0f} vs {b:.0f}"))
+    best_rating = max((R[f"sw:{p}:{j['tag']}"]["inc_rise"] for j in sw for p in ("direct", "absverd")
+                       if S.get(f"sw:{p}:{j['tag']}")), default=None)
+    if best_rating is not None:
+        out.append((best_rating < R["compplus"]["inc_rise"],
+                    f"no rating judge rises as often as the post-hoc composite: best {best_rating:.0f}"
+                    f" vs {R['compplus']['inc_rise']:.0f}"))
+    gpt6 = rise("pairverd", "gpt-6-sol")
+    others = [rise("pairverd", j["tag"]) for j in sw if j["tag"] != "gpt-6-sol"]
+    others = [x for x in others if x is not None]
+    if gpt6 is not None and others:
+        out.append((gpt6 >= max(others), f"GPT-6 is the strongest pairwise judge: {gpt6:.0f} vs "
+                                         f"best other {max(others):.0f}"))
+    a, b = rise("pairverd", "llama-3.3-70b"), rise("absverd", "llama-3.3-70b")
+    if a is not None and b is not None:
+        out.append((a <= b + 2, f"Llama pairwise no better than its truth-aware rating: {a:.0f} vs {b:.0f}"))
+    kept = [R[f"sw:pairverd:{j['tag']}"]["inv_kept"] for j in sw if j["reasoning"] != "off"
+            and S.get(f"sw:pairverd:{j['tag']}")]
+    if kept:
+        out.append((min(kept) >= 90, f"reasoning pairwise judges keep >= 90% of invariances: min {min(kept):.0f}"))
+    fb = Counter()
+    for sweep_file in glob.glob(os.path.join(SWEEP, "*__*.jsonl")):
+        for r in read_jsonl(sweep_file):
+            if r.get("parse") == "fallback":
+                fb[os.path.basename(sweep_file)[:-6].split("__", 1)[1]] += 1
+    if fb:
+        two = fb["gpt-oss-120b"] + fb["claude-haiku-5-5"]
+        out.append((two >= 0.9 * sum(fb.values()),
+                    f"fallback parses mostly from gpt-oss-120b and Claude Haiku 5.5: {dict(fb)}"))
+    print("sweep claims (draft until the sweep completes):")
+    for ok, text in out:
+        print(f"  [{'ok' if ok else 'FAILS'}] {text}")
+
+
+def sweep_coverage(judge, proto, n_items, n_pair_calls):
+    """Planned calls of a sweep judge that have been made, with or without an answer:
+    (attempted, planned). A call that still has no answer after its retries counts as made."""
+    if judge.get("endpoint") == "reuse":
+        return 1, 1
+    path = os.path.join(SWEEP, f"{proto}__{judge['tag']}.jsonl")
+    tried = set()
+    if os.path.exists(path):
+        tried = {json.dumps(r["key"]) for r in read_jsonl(path)}
+    runs = 3 if judge["open"] else 1
+    planned = n_pair_calls if proto in SWEEP_PAIRWISE else n_items * runs
+    return len(tried), planned
+
+
+#: The two sweep tables: (protocol, column header, last column) per block.
+SWEEP_TABLES = [
+    (SWEEP_TABLE, "tab:ref-sweep", "the three prompts of the first sweep",
+     [("direct", "1--5 rating, response", "sep"), ("absverd", "1--5 rating, truth values", "sep"),
+      ("pairverd", "pairwise, truth values", "hard_rise")]),
+    (SWEEP_TABLE_EXTRA, "tab:ref-sweep-extra", "G-Eval and the pairwise judge without the truth "
+     "values", [("geval", "G-Eval, response", "sep"), ("pair", "pairwise, responses", "hard_rise")]),
+]
+
+
+def write_sweep_table(res, path, label, what, blocks):
+    """A judge-sweep table: one row per model configuration, the protocols side by side."""
+    cfg = json.load(open(SWEEP_CONFIG))["judges"] if os.path.exists(SWEEP_CONFIG) else []
+    R, S = res["R"], res["S"]
+    protos = [p for p, _h, _l in blocks]
+    have = {k.split(":", 2)[2] for k in S
+            if k.startswith("sw:") and k.split(":")[1] in protos and S[k]}
+    nc = 2 + 3 * len(blocks)
+    last_name = {"sep": "Sep.", "hard_rise": "Hard"}
+    rules = "".join(rf"\cmidrule({'l' if b == len(blocks) - 1 else 'lr'}){{{3 + 3 * b}-{5 + 3 * b}}}"
+                    for b in range(len(blocks)))
+    L = [r"% Generated by scripts/locobench_reference.py -- do not edit by hand.",
+         r"\begin{table*}[t]", r"\centering\small", r"\setlength{\tabcolsep}{3.4pt}",
+         rf"\begin{{tabular}}{{@{{}}ll{'c' * (3 * len(blocks))}@{{}}}}", r"\toprule",
+         "& & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{{h}}}" for _p, h, _l in blocks) + r" \\",
+         rules,
+         "Judge & Reasoning & " + " & ".join(f"rise & kept & {last_name[l]}" for _p, _h, l in blocks)
+         + r" \\"]
+
+    def cells(key, last):
+        if key not in S or not S[key]:
+            return ["--"] * 3
+        r = R[key]
+        return [fmt(r["inc_rise"]), fmt(r["inv_kept"]), fmt(r[last])]
+
+    n_items = len(res["items"])
+    n_pair_calls = 2 * (res["full_inc"] + res["full_inv"])
+    partial = []
+    for group, is_open in ((r"\emph{Open-weight} (three runs per rating)", True),
+                           (r"\emph{Frontier} (one run, provider defaults)", False)):
+        rows_ = [j for j in cfg if j["open"] == is_open and j["tag"] in have]
+        if not rows_:
+            continue
+        L += [r"\midrule", rf"\multicolumn{{{nc}}}{{@{{}}l}}{{{group}}} \\"]
+        for j in rows_:
+            t = j["tag"]
+            mark = r"$^{\ast}$" if j["overlap"] else ""
+            cov = [sweep_coverage(j, p, n_items, n_pair_calls) for p in protos]
+            done, planned = sum(c[0] for c in cov), sum(c[1] for c in cov)
+            if done < planned:
+                mark += r"$^{\ddagger}$"
+                partial.append((j["label"], j["reasoning"], 100.0 * done / planned))
+            cs = []
+            for p, _h, last in blocks:
+                cs += cells(f"sw:{p}:{t}", last)
+            L.append(rf"{j['label']}{mark} & {j['reasoning']} & " + " & ".join(cs) + r" \\")
+    res.setdefault("sweep_partial", []).extend(partial)
+    L += [r"\bottomrule", r"\end{tabular}",
+          rf"\caption{{The judge sweep, {what} (\% of rung pairs; columns as in "
+          r"Figure~\ref{fig:ref-main}). Ratings are means over runs; pairwise judges are asked in "
+          r"both orders. GPT-6 reuses the companion paper's GPT-6 runs, first run only. "
+          r"$^{\ast}$Shares a vendor with the generator or the committee."
+          + ((r" $^{\ddagger}$Run in progress (draft): rates over the pairs scored so far; "
+              + "; ".join(f"{lab} ({rs}) {min(pc, 99.9) if pc > 99 else pc:.{1 if pc > 99 else 0}f}\\%"
+                          for lab, rs, pc in partial)
+              + " of calls done.") if partial else "")
+          + "}", rf"\label{{{label}}}", r"\end{table*}"]
     open(path, "w").write("\n".join(L) + "\n")
 
 
@@ -640,22 +1253,50 @@ def check(res):
     assert res["full_inc"] == 540 and res["full_inv"] == 888, (res["full_inc"], res["full_inv"])
     for k in ("comp", "compplus"):
         assert all(res["S"][k][p] != "r" for p in res["hard"])
+    # Text claims about separation (Sec. 6): single-response judges are near or below a constant;
+    # the pair miners are near a constant; the GPT-6 miner is well above both.
+    assert max(R[k]["sep"] for k in ("geval", "gevaloss", "direct", "directoss", "absverd")) < 55
+    assert max(R[k]["sep"] for k in ("lcspaiross", "lcspairllama")) < 60
+    assert R["lcsgpt"]["sep"] > 85 and R["lcsoss"]["sep"] < R["lcsgpt"]["sep"]
     # Monotonicity on mined graphs: no miss on a pair whose graphs are ordered as declared.
     for arm in ("graph_gpt6", "graph_gptoss"):
         assert res["dom"][arm + "_miss"].get("forward", 0) == 0, arm
-    # The composite agrees with the counts of arr_slot3_eval's own baselines where they overlap.
+    # Every system shared with the companion paper takes exactly its decisions: per ladder type,
+    # the same number of satisfied pairs as arr_slot3_eval (eval.json) and run_fair_judges
+    # (fair_judges/eval.json) report.
     evp = os.path.join(E.ROOT, "eval.json")
     if os.path.getmtime(evp) < os.path.getmtime(os.path.join(E.DATA, "items.jsonl")):
-        print("check: eval.json is older than the data; skipping the cross-check")
-        print("check: ok")
-        return
+        sys.exit("check: eval.json is older than the data; re-run arr_slot3_eval.py first")
     ev = json.load(open(evp))
-    pb = ev.get("pairs_baseline", {}).get("control_precision")
-    if pb:
-        n_ok = sum(r["ok"] for r in pb if r["type"] in INC)
-        assert n_ok == sum(o == "r" for (l, i, j), o in res["S"]["precision"].items()
-                           if l in {x["ladder_id"] for x in res["ladders"] if x["type"] in INC}), \
-            "precision counts differ from arr_slot3_eval"
+    fj = json.load(open(os.path.join(FAIR, "eval.json")))["counts"]
+    lt = {l["ladder_id"]: l["type"] for l in res["ladders"]}
+
+    def mine(k, t):
+        want = "r" if t in INC else "t"
+        return sum(o == want for (l, _i, _j), o in res["S"][k].items() if lt[l] == t)
+
+    bad = []
+    for k, (name, _l, _s) in {**SHARED_CUES, **SHARED_JUDGES}.items():
+        for t in INC + INV:
+            theirs = ev["baselines"][name][f"pair_{t}"][0]
+            if mine(k, t) != theirs:
+                bad.append((k, t, mine(k, t), theirs))
+    for k, (arm, _l) in LCS_ARMS.items():
+        for t in INC + INV:
+            theirs = ev["arms"][arm]["lambda"][f"pair_{t}"][0]
+            if mine(k, t) != theirs:
+                bad.append((k, t, mine(k, t), theirs))
+    for k, f in (("absverd", "absolute__gpt-6-sol"), ("pair", "pairwise__gpt-6-sol"),
+                 ("pairverd", "pairwise_verdicts__gpt-6-sol")):
+        for t in INC + INV:
+            c = fj[f][t]
+            theirs = c[0] if t in INC else c[2]
+            if mine(k, t) != theirs:
+                bad.append((k, t, mine(k, t), theirs))
+    if bad:
+        for row in bad:
+            print("check: differs from the companion paper:", row)
+        sys.exit("check: FAILED")
     print("check: ok")
 
 
@@ -698,14 +1339,20 @@ def main():
     res = compute()
     report(res)
     check(res)
+    sweep_claims(res)
     if args.cmd == "all":
         write_macros(res)
         write_table(res)
+        write_types_table(res)
+        res["sweep_partial"] = []
+        for spec in SWEEP_TABLES:
+            write_sweep_table(res, *spec)
         json.dump({"rates": res["R"], "ci": res["ci"], "diffs": res["diffs"],
                    "dominance": {k: dict(v) for k, v in res["dom"].items()},
                    "noise": res["noise"], "hard": sorted(map(list, res["hard"])),
-                   "duplicates": res["dups"]}, open(JSON_OUT, "w"), indent=1)
-        print("wrote", MACROS, TABLE, JSON_OUT)
+                   "duplicates": res["dups"], "figure": figure_rows(res)},
+                  open(JSON_OUT, "w"), indent=1)
+        print("wrote", MACROS, TABLE, TYPES_TABLE, SWEEP_TABLE, JSON_OUT)
 
 
 if __name__ == "__main__":
