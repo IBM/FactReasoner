@@ -65,12 +65,52 @@ MINER_KIND = {"entailment": "support", "equivalence": "support", "contradiction"
 SIDE = {o: s for opts in (B.PREFERENCE_OPTIONS, B.NAIVE_OPTIONS) for o, s in zip(opts, "A=B")}
 
 
+ADDENDUM = os.path.join(B.KEY_DIR, "key_annotator5.json")
+#: Valid reading per block (a screen whose required answer is missing does not count).
+VALID = {"blockA0": "preference", "blockA": "preference", "blockB1": "rating", "blockB2": "asserted"}
+
+
 def load_key():
     key = json.load(open(KEY))
     want = open(os.path.join(B.OUT, "key.sha256")).read().split()[0]
     if B.canonical_digest(key) != want:
         raise SystemExit(f"key {KEY} does not match docs/arr2027/coherence/study/key.sha256")
+    key["registered"] = list(key["annotators"])
+    if os.path.exists(ADDENDUM):  # deviation 16: annotator 5, an addendum to the frozen key
+        add = json.load(open(ADDENDUM))
+        add_want = open(os.path.join(B.OUT, "key_annotator5.sha256")).read().split()[0]
+        if B.canonical_digest(add) != add_want or add["base_key_digest"] != want:
+            raise SystemExit(f"{ADDENDUM} does not match key_annotator5.sha256 or the key")
+        key["annotators"] = key["registered"] + add["annotators"]
+        key["annotator_status"].update(add["annotator_status"])
+        key["assignment"].update(add["assignment"])
     return key
+
+
+def registered_view(key, E, excluded):
+    """Deviation 16: the primary rater set. Registered raters' readings are kept; an extra
+    rater's reading of an item is kept only where the item has fewer valid readings from its
+    registered, non-excluded raters than it was assigned (``annotators`` of the item, or
+    ``b2_annotators`` for relation checks)."""
+    reg = set(key["registered"])
+    out = {a: {blk: dict(v) for blk, v in E[a].items()} for a in E}
+    n_sub = Counter()
+    for x in E:
+        if x in reg:
+            continue
+        for blk in BLOCKS:
+            for tid in list(out[x][blk]):
+                rec = key[blk].get(tid)
+                if rec is None:
+                    continue
+                assigned = [a for a in rec["annotators"] if a in reg]
+                have = sum(1 for a in assigned if a not in excluded and a in E
+                           and VALID[blk] in E[a][blk].get(tid, {}))
+                if have >= len(assigned):
+                    del out[x][blk][tid]
+                elif VALID[blk] in out[x][blk][tid]:
+                    n_sub[blk] += 1
+    return out, dict(n_sub)
 
 
 def statuses(key, exports=None):
@@ -581,10 +621,19 @@ def cmd_analyze(args):
     who = [a for a in ann if a not in excluded]
     geval = X.baselines("coh-blocka").get(GEVAL, {})
     extras = (mined_scores(), judge_votes(), geval)
+    # primary: the registered raters, annotator 5 only where a registered reading is missing
+    Ep, n_sub = registered_view(key, E, excluded)
     res = {"attention_fails": fails, "excluded": sorted(excluded), "status": st,
-           **analyze_blocks(key, E, who, rng, extras),
-           "blockB": block_b(key, E, who, rng), "blockB2": block_b2(key, E, who),
+           "substituted": n_sub,
+           **analyze_blocks(key, Ep, who, rng, extras),
+           "blockB": block_b(key, Ep, who, rng), "blockB2": block_b2(key, Ep, who),
            "timing_median_s": timing(E)}
+    if set(ann) != set(key["registered"]):
+        # secondary (deviation 16): every non-excluded rater, annotator 5 included
+        r = analyze_blocks(key, E, who, rng, extras)
+        res["all_raters"] = {"annotators": who, "hypotheses": r["hypotheses"],
+                             "blockA_alpha": r["blockA_alpha"], "blockA0_alpha": r["blockA0_alpha"],
+                             "blockB": block_b(key, E, who, rng), "blockB2": block_b2(key, E, who)}
     # per status group (shares and tests only), and the primary analysis on non-authors
     groups = defaultdict(list)
     for a in who:
@@ -675,6 +724,14 @@ def write_macros(path, res):
     for k, v in res["blockB2"].items():
         pct = k.startswith(("precision", "distractor", "type", "sign_agree"))
         m(f"K{camel(k)}", fmt(v, pct=pct) if isinstance(v, float) else v)
+    al = res.get("all_raters")
+    if al:  # deviation 16: every rater, annotator 5 included
+        m("AllAlphaA", fmt(al["blockA_alpha"]))
+        for h, r in al["hypotheses"].items():
+            m(f"All{NUM[h]}P", fmt_p(r["p"]))
+            m(f"All{NUM[h]}PHolm", fmt_p(r["p_holm"]))
+        if al.get("blockB"):
+            m("AllBIncLcsV", fmt(al["blockB"]["inc_lcs_v"], signed=True))
     na = res.get("non_authors")
     m("NonAuthors", len(na["annotators"]) if na else 0)
     for h, r in (na or {}).get("hypotheses", {}).items():

@@ -69,5 +69,16 @@ unpaid, with no external budget.
   are at least 3 of them.
 - **Authors:** they do not annotate study items; they pilot the study and check the edits.
 
+**A fifth annotator (deviation 16 in `../HUMAN_STUDY.md` §8).** Annotator 5, a non-author,
+joined after annotators 1–4 had started.
+- **Bundle:** an addendum built from the existing screens (`scripts/study_annotator5.py`), so
+  nothing annotators 1–4 have, and nothing in the key, changed.
+- **Load:** the same as everyone's: all 24 A0 items, 96 Block A items, 36 B1 answers and 36 B2
+  checks.
+- **Use:**
+  - The primary analysis stays on the registered raters. Annotator 5 replaces a missing reading.
+  - A secondary analysis uses all five.
+  - Annotator 5 counts toward the 3 non-authors that the non-author analysis needs.
+
 **Statistical power.** The sign tests over 12–20 items detect only a strong shared preference,
 about 75% or more. Block B detects a correlation of 0.35 or more with 80% power.

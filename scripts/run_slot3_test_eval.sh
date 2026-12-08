@@ -39,8 +39,23 @@ if [[ $what == all || $what == mined || $what == arm ]]; then
   # Review Phase 3.5: a graph-level miner from a vendor outside LoCoBench's generator and
   # committee (run only on request: `arm graph_llama N`).
   ARMS[graph_llama]="mined:llama-3.3-70b-instruct:graph:k5-tv2"; SHARDS[graph_llama]=4
+  # Open-weight miners on CurveBender (configs/rits_models.json, key from CB_AUTH_TOKEN), for
+  # the coherence paper (run only on request). Graph arms reason (GLM-5.3 at
+  # reasoning_effort low, DeepSeek thinking on) at temperature 0.7; pairwise arms do not
+  # (DeepSeek thinking off; GLM-5.3 at its lowest effort) at the backend default 0.0.
+  ARMS[graph_glm]="mined:glm-5.3-low:graph:k5-tv2";                       SHARDS[graph_glm]=6
+  ARMS[graph_deepseek]="mined:deepseek-v4.1-flash-think:graph:k5-tv2";    SHARDS[graph_deepseek]=6
+  ARMS[pair_glm]="mined:glm-5.3-low-pair:windowed:slot3";                 SHARDS[pair_glm]=4
+  ARMS[pair_deepseek]="mined:deepseek-v4.1-flash-nothink:windowed:slot3"; SHARDS[pair_deepseek]=4
+  # 2026-12-07: Nemotron-3-Ultra (thinking on) and Muse-Spark-Open (always reasons), graph only.
+  ARMS[graph_nemotron]="mined:nemotron-3-ultra-think:graph:k5-tv2";       SHARDS[graph_nemotron]=3
+  ARMS[graph_muse]="mined:muse-spark-open:graph:k5-tv2";                  SHARDS[graph_muse]=3
+  # Pairwise with reasoning off: Nemotron thinking off; Muse at reasoning_effort none (cannot be disabled).
+  ARMS[pair_nemotron]="mined:nemotron-3-ultra-nothink:windowed:slot3";     SHARDS[pair_nemotron]=4
+  ARMS[pair_muse]="mined:muse-spark-open-pair:windowed:slot3";             SHARDS[pair_muse]=4
+  ON_REQUEST=(graph_llama graph_glm graph_deepseek pair_glm pair_deepseek graph_nemotron graph_muse pair_nemotron pair_muse)
   for g in ${(k)ARMS}; do
-    [[ $g == graph_llama && $what != arm ]] && continue
+    (( ${ON_REQUEST[(Ie)$g]} )) && [[ $what != arm ]] && continue
     if [[ $what == arm ]]; then [[ $g == $2 ]] || continue; SHARDS[$g]=${3:-${SHARDS[$g]}}; fi
     d=$ROOT/arms/$g; mkdir -p $d
     for ((k=0; k<${SHARDS[$g]}; k++)); do

@@ -1,0 +1,198 @@
+% Subsection of App. "Natural Text in Detail": LCS on argumentative text with human labels of
+% argument quality (Webis-ArgQuality-20) and of fallacies (Touché 2026). Exploratory.
+% Summarized in Sec. 3.2 ("Essay and argument quality") and in the Limitations ("Modeling").
+% Numbers: numbers_argq.tex (prefix \aq; \aqW Webis, \aqT Touché), tables tab_argq_*.tex and
+% figures/fig_argq.pdf, all from scripts/arg_paper.py, which reads the evaluations written by
+% scripts/arg_lcs.py (plan: .claude/plans/ext-webis-touche.md). Suffixes Gpt / Ds: the two miners.
+
+%% ----------------------------------------------------------------------------
+\subsection{Argument Quality and Fallacies}
+\label{app:argq}
+
+These two analyses are exploratory, like the essay analysis: they were designed after the tests of
+Table~\ref{tab:ext-plan} were fixed, and a pilot on held-out data informed each. Both use
+human-written argumentative text from online debates and discussions, and both ask what $\LCS$
+tracks when the labels concern the quality of an argument rather than its logical coherence.
+Webis-ArgQuality-20 asks whether $\LCS$ follows human judgments of an argument's logical quality.
+The Touché fallacy corpus asks whether it separates fallacious arguments from similar valid ones. The
+definition predicts a positive answer to the first, through the support an argument draws, and a
+largely negative one to the second, since $\LCS$ checks relations against truth values and not
+whether an inference is valid or relevant.
+
+\paragraph{Pipeline.} As for the essays (App.~\ref{app:asap}), GPT-6 atomizes each text, told to
+state the writer's claims directly and to use a context line (the debate topic or the thread title)
+only to resolve references. The graph-level miner then mines relations, with GPT-6 and, as a second
+miner, DeepSeek-V4.1-Flash with its reasoning on. The three-model committee labels every claim, with
+general knowledge and the full text in view, as \emph{true}, \emph{false}, \emph{unverifiable} or
+\emph{opinion}; the majority label decides. The \emph{all-true world} sets every claim to 1, and the
+\emph{verdict world} sets the claims labelled false to 0; opinions stay 1 in both. The committee's
+prompt was revised once, on the pilot, and then frozen. The first version labelled generalizations
+worded with loaded language as opinions, so only \aqTPilotHastyBefore{} of the
+\aqTPilotHastyN{} pilot hasty generalizations had a false claim; the revision states that a
+generalization stated as fact is factual (\aqTPilotHastyAfter{} of \aqTPilotHastyN{}). The baselines
+are word count, the number of mined relations, factual precision (the share of factual claims not
+labelled false), G-Eval, and one judge per dataset: for Webis, GPT-6 rating logical quality 1--5
+with the annotators' own definition; for Touché, GPT-6 giving the probability that the comment
+commits a fallacy, as an upper reference for detection. Each judge runs three times and the mean is
+its score. The provider's content filter refused every run on \aqWUnjudged{} Webis arguments and
+\aqTUnjudged{} Touché comments, which drop out of that judge's numbers only.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_argq.pdf}
+\caption{\textbf{Argument quality and fallacies} (GPT-6 miner). \textbf{(a)}~Webis: partial
+Spearman $\rho$ of each score with the logical-quality score given word count, within topic, with
+95\% bootstrap intervals; the open marker also removes both LLM judges. \textbf{(b)}~Webis: the
+share of the \aqWPairs{} human preferences of logical quality that each score orders the same way,
+on all pairs (filled) and on the \aqWMatched{} pairs of similar length (open); the dashed line is
+the share the fitted quality scores themselves reach. \textbf{(c)}~Touché: AUC with which each score
+places fallacious comments below the comments that resemble the same fallacy, within type, with 95\%
+intervals; 0.5 is no separation, and below 0.5 the score is \emph{higher} on the fallacies. Tables~\ref{tab:argq-webis}
+and~\ref{tab:argq-touche} give every value and the second miner.}
+\label{fig:argq}
+\end{figure*}
+
+\subsubsection{Argument Quality: Webis-ArgQuality-20}
+\label{app:webis}
+
+\paragraph{Data and measures.} Webis-ArgQuality-20 \citep{gienapp2020} has arguments from debate
+portals (the args.me corpus) on 20 topics, with crowd judgments of which of two arguments on the
+same topic has the better \emph{logical} quality (``a clearly stated claim that is supported by
+relevant and sufficient evidence combined in a plausible way''), the better rhetorical quality, and
+the better dialectical quality, one worker per pair, and Bradley--Terry scores fitted to the
+judgments. We use \aqWTopics{} whole topics drawn at random (the pilot used a fifth): \aqWArgs{}
+arguments and \aqWPairs{} logical-quality preferences without ties. Two measures follow the
+judgments directly: the share of preferences a score orders the same way, on all pairs and on the
+\aqWMatched{} pairs whose lengths differ by less than 20\%. A third follows the fitted scores: the
+partial Spearman correlation with word count removed, within each topic and averaged. Bootstrap
+intervals resample arguments within topic. The labels set a low ceiling: the fitted scores
+themselves order only \aqWCeiling{} of the individual preferences the same way, and word count alone
+orders \aqWAccWords.
+
+\paragraph{Results.} Table~\ref{tab:argq-webis} and Figure~\ref{fig:argq}a--b. With the GPT-6 miner,
+$\LCS$ at the all-true world orders \aqWAccLcsGpt{} \asapCI{\aqWAccLcsGptLo}{\aqWAccLcsGptHi} of
+the preferences, below word count, and its partial correlation with logical quality given length is
+\aqWParLcsGpt{} \asapCI{\aqWParLcsGptLo}{\aqWParLcsGptHi}, about half its value on ASAP's essays
+(\asapParLcsAsserted). It is partly independent of the LLM judges: with G-Eval also removed it keeps
+\aqWParLcsGevalGpt{} \asapCI{\aqWParLcsGevalGptLo}{\aqWParLcsGevalGptHi}, with the definition judge
+removed \aqWParLcsDefGpt{} \asapCI{\aqWParLcsDefGptLo}{\aqWParLcsDefGptHi}, and with both
+\aqWParLcsBothGpt{} \asapCI{\aqWParLcsBothGptLo}{\aqWParLcsBothGptHi}; the judges in turn keep
+\aqWParGevalGivenLcsGpt{} and \aqWParDefGivenLcsGpt{} with $\LCS$ removed, and on their own they
+match $\LCS$ (\aqWParGeval{} and \aqWParDef). The evidence is weaker on the judgments themselves:
+within pairs of similar length $\LCS$ orders \aqWMatchedLcsGpt{}
+\asapCI{\aqWMatchedLcsGptLo}{\aqWMatchedLcsGptHi}, no better than chance, and in a logistic model of
+each preference on the differences in $\LCS$ and log length its slope is \aqWBetaLcsGpt{}
+\asapCI{\aqWBetaLcsGptLo}{\aqWBetaLcsGptHi} per standard deviation. As on ASAP, the verdict world
+does not help (\aqWParVerdictGpt), and the signal is mostly the density of mined support: the
+number of relations keeps \aqWParRelGpt. Nor is the association specific to logical quality: the
+partial correlation with logical quality exceeds that with rhetorical quality by only
+\aqWDiscLcsGpt{} \asapCI{\aqWDiscLcsGptLo}{\aqWDiscLcsGptHi}, as expected when the three dimensions
+correlate at about 0.6 \citep{gienapp2020}. On the \aqWMinThreeArgs{} arguments with at least three
+claims the partial correlation is \aqWParMinThreeGpt{} \asapCI{\aqWParMinThreeGptLo}{\aqWParMinThreeGptHi}.
+With DeepSeek-V4.1-Flash as the miner it is \aqWParLcsDs{} \asapCI{\aqWParLcsDsLo}{\aqWParLcsDsHi},
+and within pairs of similar length $\LCS$ is again at chance (\aqWMatchedLcsDs).
+In short, the essay result carries over to a second genre with a modest effect, partly independent
+of LLM judges but not ahead of them, and with no detectable effect within pairs of similar length.
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\input{tab_argq_webis}
+\caption{\textbf{Webis-ArgQuality-20} (\aqWArgs{} arguments, \aqWTopics{} topics). ``Pairs'': the
+share of the \aqWPairs{} crowd preferences of logical quality a score orders the same way (a tie
+counts one half); ``matched'': the same on the \aqWMatched{} pairs whose lengths differ by less than
+20\%; ``partial $\rho$'': Spearman correlation with the logical-quality score, word count removed,
+within topic. 95\% bootstrap intervals resample arguments within topic. Words, factual precision and
+the judges do not depend on the miner and are shown once. The last row is the share the fitted
+quality scores themselves reach, a ceiling for any score.}
+\label{tab:argq-webis}
+\end{table*}
+
+\subsubsection{Fallacies: Touché 2026}
+\label{app:touche}
+
+\paragraph{Data and measures.} The fallacy detection task of Touché~2026 \citep{touche2026}
+distributes Reddit comments labelled by \citet{sahai2021}: each is either fallacious, of one of eight
+types, or was accused by another user of committing a particular type and judged by the annotators
+not to commit it. The second group gives every type matched negatives that resemble it. We use all
+comments outside the pilot, train and test alike since nothing is trained: \aqTComments{} comments,
+\aqTCellMin--\aqTCellMax{} per type and label. The input is the original comment, with its thread
+title as context; the task's rewritten versions are not used, since one was written with the gold
+label in view. The measure is the AUC of each score for placing fallacious comments below the
+negatives of the same type, pooled over types by their number of pairs; 0.5 is no separation, and
+below 0.5 the score is higher on the fallacies. Bootstrap intervals resample comments within type and
+label. The types fall into groups by what the definition predicts. A \emph{hasty generalization}
+supports a false general claim with a true instance, a violated support at the verdict world, so
+$\LCS$ should be lower there. In the five \emph{relevance} fallacies (appeals to authority,
+popularity, nature, tradition and worse problems) the premise is usually true and only the inference
+is irrelevant, so $\LCS$ should not separate them. \emph{False dilemma} and \emph{slippery slope} have
+no clear prediction.
+
+\paragraph{Results.} Table~\ref{tab:argq-touche} and Figure~\ref{fig:argq}c. $\LCS$ does not detect
+these fallacies. At the verdict world its AUC is \aqTAucLcsVHastyGpt{}
+\asapCI{\aqTAucLcsVHastyGptLo}{\aqTAucLcsVHastyGptHi} on hasty generalizations, where factual
+precision alone reaches \aqTAucPrecHastyGpt{} \asapCI{\aqTAucPrecHastyGptLo}{\aqTAucPrecHastyGptHi},
+and \aqTAucLcsVRelevanceGpt{} \asapCI{\aqTAucLcsVRelevanceGptLo}{\aqTAucLcsVRelevanceGptHi} on the
+relevance fallacies, where precision reaches \aqTAucPrecRelevanceGpt; on both groups $\LCS$ is below
+precision (differences \aqTDiffHastyGpt{} \asapCI{\aqTDiffHastyGptLo}{\aqTDiffHastyGptHi} and
+\aqTDiffRelevanceGpt{} \asapCI{\aqTDiffRelevanceGptLo}{\aqTDiffRelevanceGptHi}). At the all-true world
+it is slightly \emph{higher} on the fallacies: \aqTAucLcsARelevanceGpt{}
+\asapCI{\aqTAucLcsARelevanceGptLo}{\aqTAucLcsARelevanceGptHi} on the relevance fallacies and
+\aqTAucLcsASlopeGpt{} \asapCI{\aqTAucLcsASlopeGptLo}{\aqTAucLcsASlopeGptHi} on slippery slopes, with
+the relation count moving alike (\aqTAucRelRelevanceGpt{} and \aqTAucRelSlopeGpt). Fallacious comments
+draw explicit support (``experts say so, therefore'', a chain of consequences), and $\LCS$ credits a
+drawn support whose endpoints are true whether or not the inference is valid. False dilemmas are the
+one group where $\LCS$ is lower on the fallacy (\aqTAucLcsVDilemmaGpt{}
+\asapCI{\aqTAucLcsVDilemmaGptLo}{\aqTAucLcsVDilemmaGptHi}), and the fallacy judge separates every
+group (\aqTAucJudgeAll{} overall). Table~\ref{tab:argq-mech} shows why the prediction for hasty
+generalizations fails: the committee does find a false claim in \aqTFalseHastyFal\% of the fallacious
+comments against \aqTFalseHastyNeg\% of their negatives, which precision rewards, but the miner
+rarely links it to a true instance (a violated support in \aqTViolHastyFal\% of them, with
+\aqTRelHastyFal{} relations per comment), since the generalization is often implicit or stands
+alone. Where the generalization is explicit, the mechanism does work: with the claim and supports
+that come with the dataset as the claims, the generalization is the claim itself, and $\LCS$ at the
+verdict world separates hasty generalizations (\aqTAucStructLcsVHastyGpt{}
+\asapCI{\aqTAucStructLcsVHastyGptLo}{\aqTAucStructLcsVHastyGptHi}), but no better than precision
+(difference \aqTDiffStructHastyGpt{} \asapCI{\aqTDiffStructHastyGptLo}{\aqTDiffStructHastyGptHi}; with
+DeepSeek-V4.1-Flash, \aqTAucStructLcsVHastyDs{} and \aqTDiffStructHastyDs): the separation comes
+from the false claim, not from the relations. With that input the relevance
+fallacies and slippery slopes behave as before (Table~\ref{tab:argq-touche}).
+With DeepSeek-V4.1-Flash as the miner the pattern is the same. The verdict-world AUC is
+\aqTAucLcsVHastyDs{} on hasty generalizations and \aqTAucLcsVRelevanceDs{} on the relevance
+fallacies, again below factual precision (differences \aqTDiffHastyDs{}
+\asapCI{\aqTDiffHastyDsLo}{\aqTDiffHastyDsHi} and \aqTDiffRelevanceDs{}
+\asapCI{\aqTDiffRelevanceDsLo}{\aqTDiffRelevanceDsHi}).
+
+\paragraph{What this shows.} $\LCS$ is not a fallacy detector, and the reason is the definition:
+it asks whether the relations an argument draws agree with the truth values of its claims, not
+whether an inference is relevant or sufficient. The non-sequitur check (App.~\ref{app:nonseq})
+shows the same on controlled pairs. Logical coherence in this sense is a necessary condition for a
+good argument, not a sufficient one, and a score of argument quality would need, besides $\LCS$, a
+weight on each drawn support that reflects how strongly its premises bear on its conclusion.
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\input{tab_argq_touche}
+\caption{\textbf{Touché 2026 fallacies} (\aqTComments{} comments). AUC with which each score places
+fallacious comments below the comments that resemble the same type (within type, pooled by the number
+of pairs; ties count one half): 0.5 is no separation, below 0.5 the score is higher on the fallacies.
+95\% bootstrap intervals resample comments within type and label. ``Relevance'': appeals to
+authority, popularity, nature, tradition and worse problems. The last row of each block is the
+difference between $\LCS$ at the verdict world and factual precision. The fallacy judge is a
+detection reference, not a coherence score. The last two blocks use the claim and supports that
+come with the dataset as the claims instead of atomizing the comment; factual precision does not
+depend on the miner and is shown once.}
+\label{tab:argq-touche}
+\end{table*}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{\input{tab_argq_mech}}
+\caption{\textbf{Touché by fallacy type} (GPT-6 miner): comments, the share with at least one claim
+the committee labels false, mined relations per comment, and the share with a violated support at
+the verdict world (a true claim supporting a false one), for fallacious comments (fall.) and their
+negatives (neg.). Below the line: the relevance fallacies.}
+\label{tab:argq-mech}
+\end{table}

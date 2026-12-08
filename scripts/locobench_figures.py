@@ -1,8 +1,8 @@
 """Reference-results figure of the LoCoBench paper, from ``locobench_reference.py all`` output.
 
 Four bar panels sharing the rows (the systems of the main-text reference table): Increase pairs
-on which the score rises, Invariance pairs it keeps, separation, and the rise rate on the hard
-subset. Whiskers are 95% cluster-bootstrap intervals (``Boot`` in ``locobench_reference.py``).
+on which the score rises, Invariance pairs it keeps, separation, and the joint pass rate of the
+increasing ladders (all three pairs rise). Whiskers are 95% cluster-bootstrap intervals (``Boot`` in ``locobench_reference.py``).
 Colour follows the kind of system: text baselines in the de-emphasis gray, shortcut composites
 orange, LLM judges of one response aqua, LLM judges of two rungs purple, graph scores (LCS) blue
 -- the coherence paper's palette plus a purple, validated with the dataviz skill on all pairs
@@ -47,7 +47,7 @@ plt.rcParams.update({
 PANELS = [("inc", "(a) Increases: rise", 50, "coin flip"),
           ("inv", "(b) Invariances: kept", None, None),
           ("sep", "(c) Separation", 50, "constant"),
-          ("hard", "(d) Hard subset: rise", 50, "coin flip")]
+          ("joint", "(d) Increasing ladders: joint pass", None, None)]
 
 
 def fig_reference(rows, out):
@@ -61,7 +61,7 @@ def fig_reference(rows, out):
                 continue
             p, lo, hi = r[field]
             note = ("n/a" if p is None or math.isnan(p) else
-                    "0 by definition" if field == "hard" and r["kind"] == "composite" else None)
+                    None)
             if note:
                 ax.text(1.5, y, note, va="center", ha="left", fontsize=6.4, color=INK2,
                         style="italic")

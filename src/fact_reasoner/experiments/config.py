@@ -21,8 +21,9 @@
 # carries its OWN backend/endpoint, because the two default models are not served
 # on the same backend (granite-4-1-30b is vLLM, gpt-oss-120b is RITS).
 
+import os
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from fact_reasoner.lcs.lcs_scorer import LCS_METHODS
 from fact_reasoner.lcs.relation_miner import STRENGTH_METHODS
@@ -55,6 +56,15 @@ class ModelSpec:
             and conditional-strength methods available to the model).
         base_url: Optional API endpoint (vLLM client URL / custom RITS endpoint).
         api_key: Optional API key (else read from the backend's env fallback).
+        api_key_env: Optional name of the environment variable holding the key, for
+            an endpoint whose key is not the backend's default (e.g. a second
+            OpenAI-compatible gateway). Read when the key is needed; never serialized.
+        params: Optional extra request-body fields sent on every call (e.g.
+            ``{"reasoning_effort": "low"}`` or ``{"chat_template_kwargs": {...}}``).
+        max_tokens: Optional output-token cap overriding the caller's default.
+        temperature: Optional sampling temperature overriding the caller's default.
+        logprobs: Optional override of :attr:`has_logprobs`, for an endpoint whose
+            backend kind does not say whether it returns token logprobs.
     """
 
     name: str
@@ -62,19 +72,50 @@ class ModelSpec:
     backend: str
     base_url: Optional[str] = None
     api_key: Optional[str] = None
+    api_key_env: Optional[str] = None
+    params: Optional[Dict[str, Any]] = None
+    max_tokens: Optional[int] = None
+    temperature: Optional[float] = None
+    logprobs: Optional[bool] = None
 
     @property
     def has_logprobs(self) -> bool:
         """Whether this model's backend can return token logprobs."""
+        if self.logprobs is not None:
+            return self.logprobs
         return self.backend in LOGPROB_BACKENDS
 
+    def resolved_api_key(self) -> Optional[str]:
+        """The explicit key, else the one in ``api_key_env``, else None.
+
+        Raises:
+            ValueError: If ``api_key_env`` names a variable that is not set (falling
+                back to the backend's default key would send it to the wrong endpoint).
+        """
+        if self.api_key:
+            return self.api_key
+        if self.api_key_env:
+            key = os.environ.get(self.api_key_env)
+            if not key:
+                raise ValueError(
+                    f"Model {self.name!r} reads its key from ${self.api_key_env}, "
+                    "which is not set."
+                )
+            return key
+        return None
+
     def to_dict(self) -> dict:
-        return {
+        d = {
             "name": self.name,
             "model_id": self.model_id,
             "backend": self.backend,
             "base_url": self.base_url,
         }
+        # Optional knobs only when set, so specs without them serialize as before.
+        for k in ("params", "max_tokens", "temperature", "logprobs"):
+            if getattr(self, k) is not None:
+                d[k] = getattr(self, k)
+        return d
 
     @classmethod
     def from_dict(cls, d: dict) -> "ModelSpec":
@@ -84,6 +125,11 @@ class ModelSpec:
             backend=d["backend"],
             base_url=d.get("base_url"),
             api_key=d.get("api_key"),
+            api_key_env=d.get("api_key_env"),
+            params=d.get("params"),
+            max_tokens=d.get("max_tokens"),
+            temperature=d.get("temperature"),
+            logprobs=d.get("logprobs"),
         )
 
     @classmethod

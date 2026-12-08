@@ -10,6 +10,9 @@ LCS is the score, and its rises, falls and ties are decided on LCS itself, with 
 tie tolerance of ``arr_slot3_eval.REL_TIE``; ``rows["dlcs"]`` is the LCS step and
 ``rows["dl"]`` the same step in nats (descriptive only).
 
+* ``fig_ladders_miners.pdf`` -- the same figure with every miner arm (the appendix version):
+  the open-weight graph-level and pairwise miners on CurveBender and RITS added to the LCS rows,
+  same colours, same variant and baseline rows.
 * ``fig_dominance.pdf`` -- per mined arm, its Increase pairs split by how the two extracted
   graphs compare in the coherence order: no error falls on a correctly ordered pair.
 * ``fig_sign.pdf``     -- the SIGN ladder rung by rung on gold graphs, under the two
@@ -39,6 +42,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 BLUE, AQUA, ORANGE = "#2a78d6", "#1baf7a", "#eb6834"   # categorical slots 1, 3, 2
 LBLUE_DOM = "#9cc3ee"  # dominance figure: incomparable rises (light blue, not the variant green)
 GRAY = "#898781"                                       # de-emphasis / muted ink
+PINK = "#f5b0cc"   # a light tint of categorical slot 5 (magenta #ee7fac): the truth-aware pairwise judge, a
+                   # control like the gold graphs (validated with blue/green: CVD 7.7 vs green,
+                   # legal with the direct value labels every bar carries; never adjacent to green)
 INK, INK2 = "#0b0b0b", "#52514e"
 GRID, AXIS = "#e1e0d9", "#c3c2b7"
 
@@ -53,7 +59,9 @@ plt.rcParams.update({
 })
 
 #: (key, label, kind): kind 'ours' rows are drawn in the accent hue, 'variant' rows (LCS's simpler
-#: variants) in green, 'other' rows (baselines) in the de-emphasis gray.
+#: variants) in green, 'control' rows in light pink (the pairwise judge given the verdicts: it sees
+#: what the gold relations encode, so it is a control, like the gold graphs, not a baseline) and
+#: 'other' rows (baselines) in the de-emphasis gray.
 ROWS = [
     ("header", "Our score: LCS at the verdict world", None),
     ("arm:gold:lambda", "gold graphs", "ours"),
@@ -69,13 +77,31 @@ ROWS = [
     ("base:judge_geval@gpt-6-sol", "LLM judge, G-Eval, GPT-6", "other"),
     ("base:judge_direct@gpt-6-sol", "LLM judge, 1–5 rating, GPT-6", "other"),
     ("fair:absolute__gpt-6-sol", "LLM judge, 1–5 rating with verdicts, GPT-6", "other"),
-    ("fair:pairwise_verdicts__gpt-6-sol", "LLM judge, pairwise with verdicts, GPT-6", "other"),
+    ("fair:pairwise_verdicts__gpt-6-sol", "LLM judge, pairwise with verdicts, GPT-6", "control"),
     ("base:discourse_rc", "DiscoScore RC", "other"),
     ("base:control_markers_full", "discourse-marker count", "other"),
     ("base:control_precision", "factual precision (stance-aware)", "other"),
     ("base:discourse_entity_graph", "entity graph (DiscoScore)", "other"),
     ("base:control_length", "response length", "other"),
 ]
+#: The appendix version (Figure 5; the user's selection, 2026-12-07): five graph-level and five
+#: pairwise miners, GLM-5.3 taking GPT-6's place among the pairwise ones (pair_nemotron, graph_glm
+#: and graph_nemotron are left out). An arm is drawn only once it has scored the full split. Graph-level arms reason; pairwise arms do not, except that
+#: GLM-5.3 and Muse-Spark-Open run at their lowest reasoning effort.
+_MINERS = [
+    ("arm:graph_gpt6:lambda", "graph-level miner, GPT-6"),
+    ("arm:graph_deepseek:lambda", "graph-level miner, DeepSeek-V4.1-Flash"),
+    ("arm:graph_muse:lambda", "graph-level miner, Muse-Spark-Open"),
+    ("arm:graph_gptoss:lambda", "graph-level miner, gpt-oss-120b"),
+    ("arm:graph_llama:lambda", "graph-level miner, Llama-3.3-70B"),
+    ("arm:pair_deepseek:lambda", "pairwise miner, DeepSeek-V4.1-Flash"),
+    ("arm:pair_muse:lambda", "pairwise miner, Muse-Spark-Open"),
+    ("arm:pair_glm:lambda", "pairwise miner, GLM-5.3"),
+    ("arm:pair_gptoss:lambda", "pairwise miner, gpt-oss-120b"),
+    ("arm:pair_llama:lambda", "pairwise miner, Llama-3.3-70B"),
+]
+_FIRST_VARIANT = next(i for i, r in enumerate(ROWS) if r[0] == "header" and i > 0)
+ROWS_MINERS = ROWS[:2] + [(k, lab, "ours") for k, lab in _MINERS] + ROWS[_FIRST_VARIANT:]
 # NLI contradiction and ROSCOE read only the claims, which every rung shares, so they tie on
 # every pair by construction (review M8); they stay in the appendix table, not in the figure.
 
@@ -139,10 +165,24 @@ def partial(d, arm, label):
     return label if n >= d["n_items"] else f"{label} (partial: {n} of {d['n_items']})"
 
 
+def complete_rows(d, spec):
+    """The rows whose arm has scored every response: the appendix figure shows only completed
+    miners (an arm still running, or stopped early, is left out until it finishes)."""
+    keep = []
+    for k, lab, kind in spec:
+        if k.startswith("arm:"):
+            arm = k.split(":")[1]
+            if d["arms"].get(arm, {}).get("n_items", 0) < d["n_items"]:
+                print(f"fig_ladders_miners: leaving out {arm} (not complete)")
+                continue
+        keep.append((k, lab, kind))
+    return keep
+
+
 LIGHT_BLUE = "#9dc8f7"  # sequential blue, step 200: the rises that stay within tau
 
 
-def fig_ladders(d, out):
+def fig_ladders(d, out, spec=None, name="fig_ladders.pdf"):
     """Three bar panels sharing the rows: increases risen, increases fallen, invariances kept.
 
     Every bar starts at zero. In the first panel an LCS bar is split in two: the dark part is the
@@ -150,7 +190,7 @@ def fig_ladders(d, out):
     rises by at most tau. Whiskers are 95% family-bootstrap intervals of the full share.
     """
     rows = [(k, partial(d, k.split(":")[1], lab) if k.startswith("arm:") else lab, kind)
-            for k, lab, kind in ROWS]
+            for k, lab, kind in (spec or ROWS)]
     n = len(rows)
     fig, axes = plt.subplots(1, 3, figsize=(6.3, 0.172 * n + 0.75), sharey=True,
                              gridspec_kw={"wspace": 0.12, "width_ratios": [1.0, 0.6, 1.0]})
@@ -180,7 +220,8 @@ def fig_ladders(d, out):
                     ax.text(pt - 1.5, y, f"{pt:.0f}", va="center", ha="right", fontsize=6.6,
                             color="white", fontweight="bold", zorder=4)
             else:
-                fill = col if ours else AQUA if kind == "variant" else "#c6c5be"
+                fill = (col if ours else AQUA if kind == "variant" else PINK if kind == "control"
+                        else "#c6c5be")
                 ax.barh(y, p, height=H, color=fill, linewidth=0, zorder=2)
             ax.plot([lo, hi], [y, y], color=INK2, lw=0.8, zorder=3, solid_capstyle="butt")
             ax.text(max(hi, p) + 0.02 * span, y, f"{p:.0f}", va="center", ha="left",
@@ -212,7 +253,7 @@ def fig_ladders(d, out):
             tick.set_color(INK)
         else:
             tick.set_color(INK if kind in ("ours", "variant") else INK2)
-    fig.savefig(os.path.join(out, "fig_ladders.pdf"))
+    fig.savefig(os.path.join(out, name))
     plt.close(fig)
 
 
@@ -314,16 +355,23 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--only", nargs="*", default=None,
+                    choices=["ladders", "ladders_miners", "dominance", "sign"],
+                    help="draw only these figures (default: all)")
     args = ap.parse_args()
     d = json.load(open(args.json))
     fair = os.path.join(os.path.dirname(args.json), "fair_judges", "eval.json")
     if os.path.exists(fair):
         d["fair_pairs"] = json.load(open(fair))["pairs"]
     os.makedirs(args.out, exist_ok=True)
-    fig_ladders(d, args.out)
-    fig_dominance(d, args.out)
-    fig_sign(d, args.out)
-    print(f"wrote fig_ladders.pdf, fig_dominance.pdf, fig_sign.pdf to {args.out}")
+    todo = {"ladders": lambda: fig_ladders(d, args.out),
+            "ladders_miners": lambda: fig_ladders(d, args.out, complete_rows(d, ROWS_MINERS),
+                                                  "fig_ladders_miners.pdf"),
+            "dominance": lambda: fig_dominance(d, args.out),
+            "sign": lambda: fig_sign(d, args.out)}
+    for k in args.only or todo:
+        todo[k]()
+    print(f"wrote {', '.join(args.only or todo)} to {args.out}")
     return 0
 
 

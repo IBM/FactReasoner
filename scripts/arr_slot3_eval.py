@@ -91,6 +91,19 @@ MINED = {
     "pair_llama": ("PairLlama", "llama-3.3-70b", "pairwise", "llama-3.3-70b"),
     # Review Phase 3.5: graph-level miner from a vendor outside the generator and committee.
     "graph_llama": ("GraphLlama", "llama-3.3-70b", "graph", "llama-3.3-70b"),
+    # Open-weight miners on CurveBender (2026-12-06): graph arms reasoning, pair arms not.
+    # Stopped 2026-12-07 (too slow; partial records kept, resumable):
+    # "graph_glm": ("GraphGlm", "GLM-5.3", "graph", "glm-5.3"),
+    "graph_deepseek": ("GraphDeepseek", "DeepSeek-V4.1-Flash", "graph", "deepseek-v4.1-flash"),
+    "pair_glm": ("PairGlm", "GLM-5.3", "pairwise", "glm-5.3"),
+    "pair_deepseek": ("PairDeepseek", "DeepSeek-V4.1-Flash", "pairwise", "deepseek-v4.1-flash"),
+    # 2026-12-07: two more CurveBender graph miners, both reasoning.
+    # Stopped 2026-12-07 (too slow; partial records kept, resumable):
+    # "graph_nemotron": ("GraphNemotron", "Nemotron-3-Ultra", "graph", "nemotron-3-ultra"),
+    "graph_muse": ("GraphMuse", "Muse-Spark-Open", "graph", "muse-spark-open"),
+    # Pairwise, reasoning off (Muse-Spark-Open cannot disable it: lowest effort, as GLM-5.3).
+    "pair_nemotron": ("PairNemotron", "Nemotron-3-Ultra", "pairwise", "nemotron-3-ultra"),
+    "pair_muse": ("PairMuse", "Muse-Spark-Open", "pairwise", "muse-spark-open"),
 }
 #: Baselines: name in the jsonl -> (macro tag, display name).
 BASELINES = {
@@ -616,6 +629,11 @@ def write_macros(path, out):
                 kk = {"inc": "Inc", "inv": "Inv", "lad_inc": "LadInc",
                       "lad_inv": "LadInv"}.get(key, key.replace("pair_", "").title())
                 m(f"sThree{tg}{st}{kk}", _frac(c.get(key)))
+        # 2026-12-08: falls on increases (neither a rise nor a tie), per arm, for LCS and Sigma+-.
+        for ro, rt in (("lambda", "Lam"), ("wsum", "Wsum")):
+            prs = [x for x in out["pairs"].get(arm, {}).get(ro, []) if x["type"] in INCREASE]
+            if prs:
+                m(f"sThree{tg}{rt}IncFalls", f"{sum(not x['ok'] and not x['tie'] for x in prs)}/{len(prs)}")
         for dk, dt in (("dominance_wsum", "DomW"), ("dominance_tol3", "DomT"),
                        ("dominance_tol3_wsum", "DomTW")):
             for kind in ("forward", "incomparable", "backward", "equal"):

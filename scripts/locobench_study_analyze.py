@@ -24,6 +24,13 @@ Outputs: a Markdown report, LaTeX macros (prefix ``\\hs``) and a JSON file with 
 
 ``--simulate`` writes synthetic exports from the key (for testing this script end to end).
 
+Annotator 5 (deviation D8) is an addendum: their assignment is in ``key/key_annotator5.json``,
+checked against ``key_annotator5.sha256`` and merged into the key. The **primary** analysis scores
+every item on its registered raters (annotators 1-4); annotator 5's reading of an item enters only
+where the item has fewer than three valid readings from non-excluded registered raters. The
+**secondary** analysis (``all_raters``) uses every non-excluded rater. Attention checks and
+exclusions apply to annotator 5 as to everyone.
+
     .venv/bin/python scripts/locobench_study_analyze.py --exports docs/arr2027/locobench/study/locobench-study/exports
 """
 
@@ -209,7 +216,33 @@ def rater_ok(k, ans):
     return link_ok and status_ok, ans.get("other") == "Yes", got
 
 
-def analyze(key, ex, excluded):
+RATERS = 3   # registered raters per item (D6)
+
+
+def registered_view(key, ex, excluded, registered):
+    """D8: the primary rater set. Readings of registered raters are kept; an extra rater's reading
+    of an item is kept only where the item has fewer than RATERS valid readings from registered,
+    non-excluded raters."""
+    def unit(task, t):
+        k = key[task].get(t)
+        if not k or k["check"]:
+            return None
+        return t if task == "task1" else (k["ladder"], tuple(k["rungs"]))
+
+    def valid(task, ans):
+        return ans.get("link") is not None if task == "task1" else PREF.get(ans.get("preference")) is not None
+
+    out = {}
+    for task in ("task1", "task2"):
+        n = collections.Counter(unit(task, t) for a, t, ans, _ in ex[task]
+                                if a in registered and a not in excluded and valid(task, ans))
+        out[task] = [r for r in ex[task] if r[0] in registered
+                     or (unit(task, r[1]) is not None and n[unit(task, r[1])] < RATERS)]
+    return out
+
+
+def analyze(key, ex, excluded, registered=None):
+    """``registered``: the primary analysis on these raters (D8); None: every rater."""
     R = {}
     # ---- attention checks and exclusions -----------------------------------------------
     fails = collections.Counter()
@@ -225,6 +258,12 @@ def analyze(key, ex, excluded):
     excluded = set(excluded) | {a for a, f in fails.items() if f >= 2}
     R["check_fails"] = dict(fails)
     R["excluded"] = sorted(excluded)
+    timing_ex = ex
+    if registered is not None:
+        ex = registered_view(key, ex, excluded, set(registered))
+        R["substituted"] = {task: sum(1 for r in ex[task] if r[0] not in registered
+                                      and not key[task].get(r[1], {"check": True})["check"])
+                            for task in ("task1", "task2")}
     # ---- Task 1 ------------------------------------------------------------------------
     per = collections.defaultdict(list)
     links = collections.defaultdict(list)
@@ -349,7 +388,7 @@ def analyze(key, ex, excluded):
     # ---- timing --------------------------------------------------------------------------
     tm = collections.defaultdict(float)
     for task in ("task1", "task2"):
-        for a, _t, _ans, lt in ex[task]:
+        for a, _t, _ans, lt in timing_ex[task]:
             tm[(a, task)] += lt / 60
     R["minutes"] = {f"{a}/{task}": round(v, 1) for (a, task), v in sorted(tm.items())}
     R["_inc"] = {f"{u[0]}:{u[1][0]}-{u[1][1]}": sum(v) for u, v in inc.items()}
@@ -389,6 +428,9 @@ def report(R, M):
     L = ["# LoCoBench human validation study: results", ""]
     L.append(f"Excluded annotators: {R['excluded'] or 'none'}; attention-check failures "
              f"{R['check_fails']}.")
+    if R.get("substituted"):
+        L.append(f"Readings of annotator 5 substituted for missing registered readings (D8): "
+                 f"{R['substituted']}.")
     h1 = R["H1"]
     L += ["", f"**H1** admitted fillers read as intended: {h1['pass']}/{h1['n']} = "
           f"{pct(h1['rate_ci'])}; one-sided exact test against {100 * h1['null']:.0f}%: "
@@ -419,6 +461,15 @@ def report(R, M):
     L += ["", f"Reliability: Krippendorff alpha, link {R['alpha_link']:.2f} (coupling level "
           f"{R['alpha_link_coupling']:.2f}); preference (ordinal) {R['alpha_pref']:.2f}.",
           "", f"Minutes per annotator and task: {R['minutes']}"]
+    A = R.get("all_raters")
+    if A:
+        h2 = A["H2"]["all"]
+        L += ["", "**All raters** (D8, secondary: annotator 5 as a fourth rater where assigned): "
+              f"H1 {A['H1']['pass']}/{A['H1']['n']} ({'PASS' if A['H1']['passes'] else 'FAIL'}); "
+              f"H2 agree {h2['agree']}/{h2['n']}, permutation p = {h2['p_perm']:.2g} "
+              f"({'PASS' if h2['passes'] else 'FAIL'}); H3 {pct(A['H3']['equal_majority_ci'])} "
+              f"({'PASS' if A['H3']['passes'] else 'FAIL'}); H4 kappa {A['H4']['kappa']:.2f}; "
+              f"alpha link {A['alpha_link']:.2f}, preference {A['alpha_pref']:.2f}."]
     if M:
         L += ["", "**Secondary**: metric direction vs human majority on non-tied increase pairs:",
               "", "| metric | agree |", "|---|---|"]
@@ -449,6 +500,15 @@ def macros(R):
     m("HFourAgree", f"{100 * p:.0f}")
     m("AlphaLink", f"{R['alpha_link']:.2f}")
     m("AlphaPref", f"{R['alpha_pref']:.2f}")
+    A = R.get("all_raters")
+    if A:  # D8: every rater, annotator 5 included
+        m("AllHOneRate", f"{100 * A['H1']['rate_ci'][0]:.0f}")
+        m("AllHTwoAgree", f"{A['H2']['all']['agree']}/{A['H2']['all']['n']}")
+        m("AllHTwoP", f"{A['H2']['all']['p_perm']:.2g}")
+        m("AllHThreeEqual", f"{100 * A['H3']['equal_majority_ci'][0]:.0f}")
+        m("AllHFourKappa", f"{A['H4']['kappa']:.2f}")
+        m("AllAlphaLink", f"{A['alpha_link']:.2f}")
+        m("AllAlphaPref", f"{A['alpha_pref']:.2f}")
     return "\n".join(L) + "\n"
 
 
@@ -460,7 +520,7 @@ def simulate(key, bundles, out, seed=1):
     rng = random.Random(seed)
     inv_link = {v: k for k, v in B.LINK_OPTIONS}
     inv_st = {v: k for k, v in B.STANCE_OPTIONS}
-    for a in B.ANNOTATORS:
+    for a in sorted(int(x.split("_")[1]) for x in os.listdir(bundles) if x.startswith("annotator_")):
         d = os.path.join(out, f"annotator_{a}")
         os.makedirs(d, exist_ok=True)
         for task, fname in (("task1", "task1_fillers.json"), ("task2", "task2_pairs.json")):
@@ -508,9 +568,24 @@ def main() -> int:
     want = open(os.path.join(os.path.dirname(args.key), "key.sha256")).read().split()[0]
     assert hashlib.sha256(raw).hexdigest() == want, "the key does not match its committed hash"
     key = json.loads(raw)
+    add_p = os.path.join(os.path.dirname(args.key), "key_annotator5.json")
+    if os.path.exists(add_p):  # D8: annotator 5's key addendum
+        add_raw = open(add_p, "rb").read()
+        add_want = open(add_p.replace(".json", ".sha256")).read().split()[0]
+        assert hashlib.sha256(add_raw).hexdigest() == add_want, "the addendum does not match its hash"
+        add = json.loads(add_raw)
+        assert add["base_key_sha256"] == want, "the addendum belongs to another key"
+        assert not (set(add["task1"]) | set(add["task2"])) & (set(key["task1"]) | set(key["task2"]))
+        key["task1"].update(add["task1"])
+        key["task2"].update(add["task2"])
     if args.simulate:
         simulate(key, args.bundles, args.exports)
-    R = analyze(key, load_exports(args.exports), args.exclude)
+    ex = load_exports(args.exports)
+    R = analyze(key, ex, args.exclude, registered=B.ANNOTATORS)
+    if any(a not in B.ANNOTATORS for task in ex.values() for a, *_ in task):
+        R["all_raters"] = {k: v for k, v in analyze(key, ex, args.exclude).items()
+                           if k in ("H1", "H2", "H3", "H4", "alpha_link", "alpha_link_coupling",
+                                    "alpha_pref", "excluded")}
     M = rescore_metrics(R, EVAL)
     os.makedirs(args.out, exist_ok=True)
     open(os.path.join(args.out, "report.md"), "w").write(report(R, M))

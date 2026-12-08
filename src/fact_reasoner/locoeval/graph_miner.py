@@ -366,34 +366,53 @@ class ChatClient:
             # RITS chat endpoints default to greedy-ish decoding for some models;
             # an explicit temperature makes K samples genuinely independent.
             self.temperature = 0.7 if temperature is None else temperature
-        elif spec.backend == "openai":
-            key = (
-                spec.api_key
-                or os.environ.get("OPENAI_API_KEY")
-                or os.environ.get("ANTHROPIC_AUTH_TOKEN")
-            )
+        elif spec.backend in ("openai", "vllm"):
+            # An OpenAI-compatible endpoint. A spec with `api_key_env` reads only that
+            # variable: falling back to the gateway token would send it elsewhere.
+            if spec.api_key_env:
+                try:
+                    key = spec.resolved_api_key()
+                except ValueError as e:
+                    raise GraphMinerError(str(e)) from e
+            else:
+                key = (
+                    spec.api_key
+                    or os.environ.get("OPENAI_API_KEY")
+                    or os.environ.get("ANTHROPIC_AUTH_TOKEN")
+                )
             if not key:
                 raise GraphMinerError("Set OPENAI_API_KEY (the gateway token).")
             self.client = AsyncOpenAI(
-                base_url=spec.base_url, api_key=key, timeout=600, max_retries=0
+                base_url=spec.base_url, api_key=key, timeout=1800, max_retries=0
             )
             # Reasoning models on the gateway reject a non-default temperature, so
-            # leave the provider default (sampling) in place.
+            # leave the provider default (sampling) in place unless the spec sets one.
             self.temperature = temperature
         else:
             raise GraphMinerError(
-                f"Graph mining supports 'rits' and 'openai' backends, not "
+                f"Graph mining supports 'rits', 'openai' and 'vllm' backends, not "
                 f"{spec.backend!r}."
             )
+        if getattr(spec, "temperature", None) is not None:
+            self.temperature = spec.temperature
+        self.max_tokens = getattr(spec, "max_tokens", None) or MAX_TOKENS
+        # Extra request-body fields (reasoning switches), plus LiteLLM's no-cache flag
+        # when LOCOBENCH_NO_CACHE is set: K samples must be K completions.
+        extra = dict(getattr(spec, "params", None) or {})
+        if os.environ.get("LOCOBENCH_NO_CACHE") and spec.backend != "rits":
+            extra["cache"] = {"no-cache": True}
+        self.extra_body = extra or None
 
     async def complete(self, prompt: str) -> dict[str, Any]:
         kwargs: dict[str, Any] = {
             "model": self.spec.model_id,
             "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": MAX_TOKENS,
+            "max_tokens": self.max_tokens,
         }
         if self.temperature is not None:
             kwargs["temperature"] = self.temperature
+        if self.extra_body:
+            kwargs["extra_body"] = self.extra_body
         resp = await self.client.chat.completions.create(**kwargs)
         choice = resp.choices[0]
         usage = resp.usage.model_dump() if resp.usage else {}

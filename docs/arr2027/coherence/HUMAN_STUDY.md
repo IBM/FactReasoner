@@ -398,6 +398,45 @@ stream.
     the setup did not. The edit review must be done on the v3 sheets
     (`artifacts/coherence_study/edit_review_{1,2}.md`).
 
+**Deviation decided after annotators 1–4 had started:**
+
+16. *A fifth annotator, as an addendum (2026-12-07).*
+    - **Who.** A graduate student who is an author of neither paper (status `non-author`).
+    - **Why not `--annotators 5`.** Annotators 1–4 were already working on their bundles. The
+      builder's `--annotators 5` would redeal Block A and Block B over the ten triples of five, so
+      it is not used. Instead, `scripts/study_annotator5.py coherence` assembles annotator 5's
+      bundle from the screens of the committed bundles (same task ids and screens) and writes the
+      assignment to a separate addendum:
+      - `artifacts/coherence_study/key_annotator5.json` (git-ignored);
+      - its canonical digest, in `study/key_annotator5.sha256`:
+        `cee20c7fbc225e909378474403a37ea76b576aa505efe8f3e8fb7039f38086df`.
+
+      The script checks that the key and every file of bundles 1–4 are byte-identical before and
+      after it runs, and re-running it reproduces the bundle.
+    - **Load.** The same as each other annotator's, with the same practice items, brief and
+      configs:
+      - Block A0: all 24 items, as for everyone.
+      - Block A: 96 of the 128 items, stratified by type (5 of the 6 `attention` items); 72 shared
+        with each of annotators 1–4.
+      - Block B1: 36 of the 48 answers, 9 per LCS quartile; 27 shared with each of annotators
+        1–4.
+      - Block B2: the 36 checks of 12 of the B1 answers that have checks.
+
+      The screen order is annotator 5's own: `Random(seed * 10 + 5)`, the builder's rule. The
+      selection generator is seeded `"20261129:annotator-5"`.
+    - **Analysis**, fixed before annotator 5 starts, in `scripts/coherence_study_analyze.py`:
+      - *Primary.* The registered raters (`annotators` in the key) are kept. Annotator 5's
+        reading of an item enters only where the item has fewer valid readings from its
+        registered, non-excluded raters than it was assigned (an exclusion or a missing screen).
+        Without either, the primary results are those of the four-annotator design.
+      - *Secondary* (`all_raters`). H1–H5, α and Block B on every non-excluded rater.
+      - *Status groups and the non-author analysis* use all of each group's readings,
+        annotator 5's included. With annotator 5, the non-author analysis (§9.2) runs as soon as
+        two of annotators 1–4 are non-authors.
+      - The exclusion rule applies to annotator 5 as to everyone.
+      - Tested with `simulate` → `analyze`, including a run without annotator 2's exports, where
+        annotator 5 fills exactly their overlap (24 A0, 72 A, 27 B1, 21 B2 readings).
+
 **Still to do before annotation:**
 - the edit review of the 112 template items (`artifacts/coherence_study/edit_review_{1,2}.md`);
 - the timing pilot (§9.7.6);

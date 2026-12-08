@@ -76,5 +76,109 @@
     "model_id": "azure/gpt-6-sol",
     "backend": "openai",
     "base_url": "https://ete-litellm.ai-models.vpc.res.ibm.com/v1"
+  },
+  {
+    "name": "glm-5.3-low",
+    "model_id": "rits/zai-org/glm-5-3",
+    "backend": "openai",
+    "base_url": "https://litellm.cb.ete.res.ibm.com",
+    "api_key_env": "CB_AUTH_TOKEN",
+    "logprobs": true,
+    "params": {
+      "reasoning_effort": "low"
+    },
+    "temperature": 0.7,
+    "max_tokens": 64000,
+    "_doc": "CurveBender. Graph-level miner: reasoning_effort low (GLM-5.3 cannot disable reasoning), temperature 0.7 as the RITS graph arms."
+  },
+  {
+    "name": "deepseek-v4.1-flash-think",
+    "model_id": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "backend": "openai",
+    "base_url": "https://litellm.cb.ete.res.ibm.com",
+    "api_key_env": "CB_AUTH_TOKEN",
+    "logprobs": true,
+    "temperature": 0.7,
+    "max_tokens": 64000,
+    "_doc": "CurveBender. Graph-level miner: thinking on (model default), temperature 0.7."
+  },
+  {
+    "name": "glm-5.3-low-pair",
+    "model_id": "rits/zai-org/glm-5-3",
+    "backend": "openai",
+    "base_url": "https://litellm.cb.ete.res.ibm.com",
+    "api_key_env": "CB_AUTH_TOKEN",
+    "logprobs": true,
+    "params": {
+      "reasoning_effort": "low"
+    },
+    "_doc": "CurveBender. Windowed pairwise miner: lowest reasoning GLM-5.3 allows; backend-default temperature (0.0) as the RITS pair arms."
+  },
+  {
+    "name": "deepseek-v4.1-flash-nothink",
+    "model_id": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "backend": "openai",
+    "base_url": "https://litellm.cb.ete.res.ibm.com",
+    "api_key_env": "CB_AUTH_TOKEN",
+    "logprobs": true,
+    "params": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "_doc": "CurveBender. Windowed pairwise miner: thinking off; backend-default temperature (0.0)."
+  },
+  {
+    "name": "nemotron-3-ultra-think",
+    "model_id": "rits/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+    "params": {
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      }
+    },
+    "backend": "openai",
+    "base_url": "https://litellm.cb.ete.res.ibm.com",
+    "api_key_env": "CB_AUTH_TOKEN",
+    "logprobs": true,
+    "temperature": 0.7,
+    "max_tokens": 64000,
+    "_doc": "CurveBender. Graph-level miner: thinking on (off by default), temperature 0.7 as the RITS graph arms."
+  },
+  {
+    "name": "muse-spark-open",
+    "model_id": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+    "backend": "openai",
+    "base_url": "https://litellm.cb.ete.res.ibm.com",
+    "api_key_env": "CB_AUTH_TOKEN",
+    "logprobs": true,
+    "temperature": 0.7,
+    "max_tokens": 64000,
+    "_doc": "CurveBender. Graph-level miner: always reasons (cannot be disabled), temperature 0.7 as the RITS graph arms."
+  },
+  {
+    "name": "nemotron-3-ultra-nothink",
+    "model_id": "rits/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+    "params": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "backend": "openai",
+    "base_url": "https://litellm.cb.ete.res.ibm.com",
+    "api_key_env": "CB_AUTH_TOKEN",
+    "logprobs": true,
+    "_doc": "CurveBender. Windowed pairwise miner: thinking off; backend-default temperature (0.0) as the RITS pair arms."
+  },
+  {
+    "name": "muse-spark-open-pair",
+    "model_id": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+    "params": {
+      "reasoning_effort": "none"
+    },
+    "backend": "openai",
+    "base_url": "https://litellm.cb.ete.res.ibm.com",
+    "api_key_env": "CB_AUTH_TOKEN",
+    "logprobs": true,
+    "_doc": "CurveBender. Windowed pairwise miner: Muse-Spark-Open cannot disable reasoning; reasoning_effort none is its lowest (~60-300 reasoning tokens per call). Backend-default temperature (0.0)."
   }
 ]

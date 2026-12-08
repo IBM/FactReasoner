@@ -83,7 +83,8 @@ select for what that miner recovers. Two dependencies remain. The gold graphs ar
 read, so mined results measure agreement with that reading. And the models share vendors: the
 committee includes GPT-6.1, while GPT-6 and gpt-oss-120b are among the miners, and it includes
 Claude Opus~5.5, while Claude Opus~5 generated the responses; no model is both a miner and a
-committee member. Because the fillers are written to be explicit, the ladders test whether a score
+committee member. Two of the three graph-level miners from other vendors, which the pipeline never uses,
+extract as well as GPT-6 (App.~\ref{app:loco-mined}). Because the fillers are written to be explicit, the ladders test whether a score
 orders responses whose relations differ, not how often such differences arise in practice.
 
 \subsection{Setup and Decision Rule}
@@ -93,7 +94,8 @@ orders responses whose relations differ, not how often such differences arise in
 annotated strength band ($0.925$, $0.72$ or $0.47$), as the graph-level miner does
 (App.~\ref{app:miner-graph}). The four mining configurations are the graph-level miner with GPT-6
 and with gpt-oss-120b, and the pairwise miner (window size $4$) with gpt-oss-120b and with
-Llama-3.3-70B. Every arm is read at the verdict world, and at the asserted world (App.~\ref{app:committed}) where
+Llama-3.3-70B. App.~\ref{app:loco-mined} adds three graph-level miners and three pairwise
+miners with open-weight models from other vendors (Figure~\ref{fig:ladders-miners}). Every arm is read at the verdict world, and at the asserted world (App.~\ref{app:committed}) where
 stated.
 
 \paragraph{The tie rule.} Every decision in \S\ref{sec:experiments} is taken on $\LCS$
@@ -374,24 +376,65 @@ misses on the rest (orange). Colours here mark outcomes, not score families.}
 \label{fig:dominance}
 \end{figure}
 
-\paragraph{A miner from outside the generator's and committee's vendors.} LoCoBench's committee
+\paragraph{Miners from outside the generator's and committee's vendors.} LoCoBench's committee
 (GPT-6.1, Gemini~3.1 Pro, Claude Opus~5.5) includes GPT-6.1, which shares a vendor with GPT-6 and
-gpt-oss-120b, and Claude Opus~5.5, which shares one with the generator (Claude Opus~5).
-The graph-level miner with Llama-3.3-70B, a vendor outside both, ran on a stratified subset with the
-same number of families of each primary ladder type (\subFamilies{} families, \subLadders{}
-ladders), because it is too slow for the full split. On the same ladders:
+gpt-oss-120b, and Claude Opus~5.5, which shares one with the generator (Claude Opus~5). Three
+graph-level miners come from other vendors and are used nowhere in the generation pipeline:
+DeepSeek-V4.1-Flash, and Muse-Spark-Open and Llama-3.3-70B from Meta. On the full split:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item extraction: pair-level F1 against gold \subLlamaPairF{} (coupling-level \subLlamaCoupF), against
-  \subGptPairF{} for GPT-6;
-\item $\LCS$ rises on \subLlamaLcsInc\% of the \subLlamaLcsNInc{} increases and falls on
-  \subLlamaLcsFalls\% (GPT-6: \subGptLcsInc\% and \subGptLcsFalls\%); on \cp{chain}, \subLlamaLcsChain\%
-  (GPT-6: \subGptLcsChain\%); it keeps \subLlamaLcsInv\% of the invariances (GPT-6: \subGptLcsInv\%);
-\item the signed sum: \subLlamaWsumInc\% of the increases (GPT-6: \subGptWsumInc\%).
+\item extraction: pair-level F1 against gold \sThreeGraphDeepseekPairF, \sThreeGraphMusePairF{} and
+  \sThreeGraphLlamaPairF{} (coupling-level \sThreeGraphDeepseekCoupF, \sThreeGraphMuseCoupF{} and
+  \sThreeGraphLlamaCoupF), against \sThreeGraphGptPairF{} for GPT-6;
+\item $\LCS$ rises on \sThreeGraphDeepseekLamIncPct\%, \sThreeGraphMuseLamIncPct\% and
+  \sThreeGraphLlamaLamIncPct\% of the \sThreeNIncPairs{} increases and falls on
+  \sThreeGraphDeepseekLamIncFallsPct\%, \sThreeGraphMuseLamIncFallsPct\% and
+  \sThreeGraphLlamaLamIncFallsPct\% (GPT-6: \sThreeGraphGptLamIncPct\% and
+  \sThreeGraphGptLamIncFallsPct\%). On \cp{chain} it rises on \sThreeGraphDeepseekLamChainPct\%,
+  \sThreeGraphMuseLamChainPct\% and \sThreeGraphLlamaLamChainPct\% (GPT-6:
+  \sThreeGraphGptLamChainPct\%). It keeps \sThreeGraphDeepseekLamInvPct\%,
+  \sThreeGraphMuseLamInvPct\% and \sThreeGraphLlamaLamInvPct\% of the invariances (GPT-6:
+  \sThreeGraphGptLamInvPct\%);
+\item the signed sum: \sThreeGraphDeepseekWsumIncPct\%, \sThreeGraphMuseWsumIncPct\% and
+  \sThreeGraphLlamaWsumIncPct\% of the increases (GPT-6: \sThreeGraphGptWsumIncPct\%).
 \end{itemize}
-Part of GPT-6's near-perfect extraction on LoCoBench is therefore likely shared with the committee
-that wrote the gold relations, and the mined-graph results are an upper bound. As
+Two of the three extract as well as GPT-6. So GPT-6's near-perfect extraction does not come from
+sharing a vendor with the committee that wrote the gold relations, and Llama-3.3-70B's weaker
+graphs reflect that model. The explicit markers still favor any extractor that reads connectives,
+so the mined-graph results remain an upper bound on extraction from natural text. As
 Theorem~\ref{thm:mono} requires, every fall is again on a pair whose graphs are not ordered as
 declared.
+
+\paragraph{Open-weight miners.} Figure~\ref{fig:ladders-miners} repeats Figure~\ref{fig:ladders}
+with five graph-level and five pairwise miners, all on the full split. The graph-level miners are
+GPT-6, DeepSeek-V4.1-Flash, Muse-Spark-Open, gpt-oss-120b and Llama-3.3-70B. The pairwise miners
+are DeepSeek-V4.1-Flash, Muse-Spark-Open, GLM-5.3, gpt-oss-120b and Llama-3.3-70B. DeepSeek,
+Muse-Spark-Open, GLM-5.3 and Llama-3.3-70B come from vendors outside the generator's and the
+committee's; none of them is used anywhere in the generation pipeline.
+The graph-level miners reason, at temperature $0.7$, as in \S\ref{sec:experiments}. The pairwise
+miners do not, except that GLM-5.3 and Muse-Spark-Open run at their lowest reasoning effort, since
+neither can turn reasoning off. The
+pattern of Figure~\ref{fig:ladders} holds across vendors:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item The graph-level miners with DeepSeek-V4.1-Flash and Muse-Spark-Open match GPT-6's on all
+  three panels; Muse-Spark-Open keeps slightly more invariances.
+\item The weaker graph-level miners, and every pairwise miner, let $\LCS$ fall on more increases
+  and keep almost no invariances. Neither is a property of the score: a fall needs graphs that
+  are not ordered as declared (Theorem~\ref{thm:mono}), and an invariance needs the miner to
+  return the same graph.
+\item The pairwise miners resolve fewer increases (the dark segments), because their near-certain
+  weights pin $\LCS$ near $0$, as described above.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=1\textwidth]{figures/fig_ladders_miners.pdf}
+\caption{\textbf{Figure~\ref{fig:ladders} with more miners.} The same panels, scores and colours.
+The $\LCS$ rows (blue) are five graph-level miners (GPT-6, DeepSeek-V4.1-Flash, Muse-Spark-Open,
+gpt-oss-120b, Llama-3.3-70B) and five pairwise miners (DeepSeek-V4.1-Flash, Muse-Spark-Open,
+GLM-5.3, gpt-oss-120b, Llama-3.3-70B), all on the full split. The variant (green), control (pink) and baseline (gray) rows are
+those of Figure~\ref{fig:ladders}. Whiskers are 95\% bootstrap intervals over families.}
+\label{fig:ladders-miners}
+\end{figure*}
 
 \subsection{LCS and Its Variants on LoCoBench}
 \label{app:loco-variants}

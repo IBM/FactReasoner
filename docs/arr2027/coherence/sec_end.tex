@@ -11,7 +11,7 @@ text baselines, and its failures come from extraction rather than from the score
 variants perform alike, and we recommend the closed-form clause evidence by default and $\LCS$
 for comparing versions of one argument. On natural
 text, $\LCS$ falls under detected contradictions, is distinct from discourse coherence, moves
-little more under paragraph reordering than under re-mining, and tracks essay quality beyond length, mostly through the density of
+little more under paragraph reordering than under re-mining, and tracks essay and argument quality beyond length, mostly through the density of
 mined support. Future work should validate the score against human judgments of logical coherence,
 which no existing corpus provides, and extend the model to the relevance of premises to conclusions
 and to calibrated relation weights.
@@ -27,12 +27,13 @@ rather than extracted. A ladder is admitted only if its gold graphs are ordered 
 minimum step in $\Lambda$, so the gold-graph results hold by construction and favor any score that
 is monotone in the coherence order; they check the implementation, not accuracy. The committee
 shares a vendor with the miner (GPT-6.1 on the committee, GPT-6 mining) and with the generator
-(Claude Opus~5.5 on the committee, Claude Opus~5 generating), and explicit markers favor any
+(Claude Opus~5.5 on the committee, Claude Opus~5 generating). Explicit markers favor any
 extractor that reads connectives, so the mined-graph results on LoCoBench are optimistic, an upper
-bound on extraction from natural text. A graph-level miner from outside these vendors
-(Llama-3.3-70B, on a stratified subset of \subLadders{} ladders) reaches a pair-level F1 of
-\subLlamaPairF{} against \subGptPairF{} for GPT-6, and $\LCS$ on its graphs rises on
-\subLlamaLcsInc\% of the increases and falls on \subLlamaLcsFalls\% (App.~\ref{app:loco-mined}).
+bound on extraction from natural text. The vendor overlap is not what makes extraction easy:
+graph-level miners from outside these vendors, DeepSeek-V4.1-Flash and Muse-Spark-Open, reach a
+pair-level F1 of \sThreeGraphDeepseekPairF{} and \sThreeGraphMusePairF{} (GPT-6:
+\sThreeGraphGptPairF), while Llama-3.3-70B reaches \sThreeGraphLlamaPairF, and $\LCS$ on its graphs
+falls on \sThreeGraphLlamaLamIncFallsPct\% of the increases (App.~\ref{app:loco-mined}).
 
 \paragraph{External evaluation.} The natural-text datasets carry human labels (rated coherence,
 contradictions, discourse and argument relations, essay scores), but none rates logical coherence,
@@ -82,7 +83,9 @@ so an incompatibility conveyed without being asserted should produce no factor, 
 flags such incompatibilities on natural text (App.~\ref{app:ext-further}). Couplings are material
 constraints, so the relevance of a premise to its conclusion is not modeled: a non-sequitur between
 two true claims, stated explicitly, raises $\LCS$ about as often as a valid inference does
-(App.~\ref{app:nonseq}). The interaction term ignores the verdicts, so a relation that refutes a
+(App.~\ref{app:nonseq}). Nor is $\LCS$ a fallacy detector: on Touch\'e's Reddit comments it does not
+separate fallacious ones from similar valid ones, and claim truth alone does better, because a drawn
+support counts whether or not the inference is valid (App.~\ref{app:touche}). The interaction term ignores the verdicts, so a relation that refutes a
 falsehood by citing a claim discounts the other inferences drawn from that claim, as one that
 contests the claim would (App.~\ref{app:decomp}); we have no argument that this is desirable. Only
 $\LCS$ saturates redundant support, through the interaction term; its variants count a repeated

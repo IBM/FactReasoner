@@ -431,6 +431,80 @@ class Boot:
                 float(np.percentile(bs, 97.5)))
 
 
+#: Cue-reliance contrasts (paper App. G, "Surface cues"): within one ladder type, Increase pairs
+#: are split by how a surface cue moves; the contrast is rise(cell a) - rise(cell b).
+#: CONFLICT has no contrast: every increase there shortens the response and drops a marker.
+#: Strata are the rung step crossed with the direction of the other cue (``adjust``), because on
+#: SIGN length and marker count move together.
+CUE_CONTRASTS = (
+    ("chainmark", "CHAIN", "markers", {"r"}, {"t", "f"}, "length"),   # link carries a marker
+    ("signlen", "SIGN", "length", {"r"}, {"t", "f"}, "markers"),      # edit lengthens
+    ("signmark", "SIGN", "markers", {"f"}, {"r", "t"}, "length"),     # marker count falls
+)
+CUE_TAGS = {"chainmark": "ChainMark", "signlen": "SignLen", "signmark": "SignMark"}
+#: Systems whose cue reliance the appendix table lists (the cue baselines and composites are
+#: left out: they define the cells). Sweep judges are summarized per protocol group.
+CUE_SYSTEMS = ("discrc", "nli", "geval", "gevaloss", "direct", "directoss", "absverd", "pair",
+               "pairverd", "lcsgpt", "lcsoss", "lcspaiross", "lcspairllama")
+CUE_GROUPS = (("Single", ("geval", "direct", "absverd"), "judges of one response"),
+              ("Pair", ("pair",), "pairwise, from the text"),
+              ("PairVerd", ("pairverd",), "pairwise, given the truth values"))
+CUE_TABLE = os.path.join(PAPER, "examples", "ref_cues.tex")
+
+
+def cue_reliance(boot, S, ladders, keys):
+    """Per system and contrast: rise rate in each cue cell and their difference, pooled over the
+    strata (rung step x direction of the other cue) with Mantel-Haenszel weights
+    n_a n_b / (n_a + n_b), so the contrast compares pairs of the same type and step on which the
+    other cue moves the same way. Intervals: the shared cluster bootstrap."""
+    fam = {l["ladder_id"]: boot.fidx[l["family_id"]] for l in ladders}
+    lt = {l["ladder_id"]: l["type"] for l in ladders}
+    nf = len(boot.fams)
+    out = {}
+    for name, typ, cue, cell_a, cell_b, adj in CUE_CONTRASTS:
+        pairs = [k for k in S[cue] if lt[k[0]] == typ]
+        for sk in keys:
+            o = S.get(sk)
+            if not o:
+                continue
+            tot = {"a": [0, 0], "b": [0, 0]}
+            num_pt = den_pt = 0.0
+            bnum = np.zeros(boot.W.shape[0])
+            bden = np.zeros(boot.W.shape[0])
+            for step, ao in itertools.product(((0, 1), (0, 2), (1, 2)), "rtf"):
+                vec = {}
+                for c, cells in (("a", cell_a), ("b", cell_b)):
+                    a, n = np.zeros(nf), np.zeros(nf)
+                    for k in pairs:
+                        if (k[1:] == step and S[adj][k] == ao and S[cue][k] in cells
+                                and k in o):
+                            a[fam[k[0]]] += o[k] == "r"
+                            n[fam[k[0]]] += 1
+                    vec[c] = (a, n)
+                    tot[c][0] += a.sum()
+                    tot[c][1] += n.sum()
+                (aa, na), (ab, nb) = vec["a"], vec["b"]
+                if na.sum() and nb.sum():
+                    w = na.sum() * nb.sum() / (na.sum() + nb.sum())
+                    num_pt += w * (aa.sum() / na.sum() - ab.sum() / nb.sum())
+                    den_pt += w
+                    Na, Nb = boot.W @ na, boot.W @ nb
+                    ok = (Na > 0) & (Nb > 0)
+                    wb = np.where(ok, Na * Nb / np.where(ok, Na + Nb, 1), 0.0)
+                    diff = np.where(ok, (boot.W @ aa) / np.where(ok, Na, 1)
+                                    - (boot.W @ ab) / np.where(ok, Nb, 1), 0.0)
+                    bnum += wb * diff
+                    bden += wb
+            pct = lambda x: 100.0 * x[0] / x[1] if x[1] else float("nan")  # noqa: E731
+            bs = 100.0 * bnum[bden > 0] / bden[bden > 0]
+            out[(name, sk)] = {
+                "a": pct(tot["a"]), "b": pct(tot["b"]), "na": tot["a"][1], "nb": tot["b"][1],
+                "d": 100.0 * num_pt / den_pt if den_pt else float("nan"),
+                "lo": float(np.percentile(bs, 2.5)) if len(bs) else float("nan"),
+                "hi": float(np.percentile(bs, 97.5)) if len(bs) else float("nan")}
+    return out
+
+
 def sep_deltas(value, ladders, pairwise=False):
     """(family, score change) of every decided Increase and Invariance pair, as ``separation``
     uses them."""
@@ -484,6 +558,20 @@ def inc_rise(out, hard=None):
         if lad["type"] not in INC or k not in out or (hard is not None and k not in hard):
             return None
         return out[k] == "r"
+    return ok
+
+
+def joint_pass(out):
+    """Joint ladder pass as a per-pair statistic for ``Boot.share``: each increasing ladder
+    whose three pairs are all decided contributes once (on its (0, 1) pair), 1 if all three rise.
+    Matches ``rates(...)["joint"]``."""
+    def ok(lad, k):
+        if lad["type"] not in INC or k[1:] != (0, 1):
+            return None
+        os_ = [out.get((lad["ladder_id"], i, j)) for i, j in itertools.combinations(range(3), 2)]
+        if any(o is None for o in os_):
+            return None
+        return all(o == "r" for o in os_)
     return ok
 
 
@@ -574,6 +662,13 @@ def paired_diff(a, b, ladders, hard=None):
 # Output
 # ---------------------------------------------------------------------------------------------
 
+def sfmt(x):
+    """Signed integer points for the cue analysis, with no '-0'."""
+    if x is None or (isinstance(x, float) and np.isnan(x)):
+        return "--"
+    return "0" if round(x) == 0 else f"{x:.0f}"
+
+
 def fmt(x, nd=0):
     if x is None or (isinstance(x, float) and np.isnan(x)):
         return "--"
@@ -627,6 +722,7 @@ def compute():
                 "inc": boot.share(ladders, inc_rise(S[k])),
                 "inv": boot.share(ladders, inv_kept_ok(S[k])),
                 "hard": boot.share(ladders, inc_rise(S[k], hard)),
+                "joint": boot.share(ladders, joint_pass(S[k])),
                 "sep": (boot_separation(boot, values[k], ladders, pairwise=pw)
                         if values.get(k) else (float("nan"),) * 3),
             }
@@ -700,7 +796,107 @@ def compute():
                 subset=subset, n_subset=len(sub),
                 hard_types=hard_types, hard_pairs=hard_pairs, cov=cov, full_inc=full_inc,
                 full_inv=full_inv, ci=ci, fig_ci=fig_ci, diffs=diffs, dom=dom, noise=noise, dups=dups,
-                n_clusters=len(set(fam2c.values())), n_fams=len(fam2c))
+                n_clusters=len(set(fam2c.values())), n_fams=len(fam2c), boot=boot)
+
+
+def add_cues(res):
+    """Cue reliance (App. G "Surface cues") for the listed systems and every Figure 4 judge."""
+    S = res["S"]
+    sweep = [f"sw:{p}:{j['tag']}" for _g, ps, _l in CUE_GROUPS for p in ps
+             for j in figure_judges(res) if S.get(f"sw:{p}:{j['tag']}")]
+    res["cue"] = cue_reliance(res["boot"], S, res["ladders"], list(CUE_SYSTEMS) + sweep)
+    groups = {}
+    for name, *_ in CUE_CONTRASTS:
+        for g, ps, _l in CUE_GROUPS:
+            rs = [res["cue"][(name, k)] for k in sweep
+                  if k.split(":")[1] in ps and (name, k) in res["cue"]]
+            groups[(name, g)] = {
+                "n": len(rs), "med": float(np.median([r["d"] for r in rs])),
+                "min": min(r["d"] for r in rs), "max": max(r["d"] for r in rs),
+                "pos": sum(r["lo"] > 0 for r in rs), "neg": sum(r["hi"] < 0 for r in rs)}
+    res["cue_groups"] = groups
+    res["cue_n"] = {name: (res["cue"][(name, "pairverd")]["na"], res["cue"][(name, "pairverd")]["nb"])
+                    for name, *_ in CUE_CONTRASTS}
+
+
+def cue_macros(res):
+    """Macro lines for the cue analysis (signed values; ``Abs`` variants for running text)."""
+    out = []
+
+    def m(name, val):
+        assert re.fullmatch(r"[A-Za-z]+", name), name
+        out.append(f"\\newcommand{{\\rf{name}}}{{{val}}}")
+
+    for name, *_ in CUE_CONTRASTS:
+        t = CUE_TAGS[name]
+        na, nb = res["cue_n"][name]
+        m(f"Cue{t}Na", int(na))
+        m(f"Cue{t}Nb", int(nb))
+        for k in CUE_SYSTEMS:
+            r = res["cue"].get((name, k))
+            if not r:
+                continue
+            tg = tag_of(k)
+            for suf, v in (("D", r["d"]), ("Lo", r["lo"]), ("Hi", r["hi"])):
+                m(f"Cue{t}{tg}{suf}", sfmt(v))
+            m(f"Cue{t}{tg}DAbs", fmt(abs(r["d"])))
+        for g, _ps, _l in CUE_GROUPS:
+            r = res["cue_groups"][(name, g)]
+            for suf in ("med", "min", "max"):
+                m(f"Cue{t}{g}{suf.title()}", sfmt(r[suf]))
+                m(f"Cue{t}{g}{suf.title()}Abs", fmt(abs(r[suf])))
+            for suf in ("n", "pos", "neg"):
+                m(f"Cue{t}{g}{suf.title()}", r[suf])
+    return out
+
+
+def write_cue_table(res, path=CUE_TABLE):
+    """Appendix table: cue reliance per system, then the sweep judges per protocol group."""
+    meta = res["meta"]
+
+    def cell(r):
+        if r is None:
+            return "--"
+        sig = r["lo"] > 0 or r["hi"] < 0
+        v = f"${sfmt(r['d'])}$ [${sfmt(r['lo'])}$, ${sfmt(r['hi'])}$]"
+        return rf"{{\bfseries\boldmath {v}}}" if sig else v
+
+    L = [r"% Generated by scripts/locobench_reference.py -- do not edit by hand.",
+         r"\begin{table*}[t]", r"\centering\small", r"\setlength{\tabcolsep}{4pt}",
+         r"\begin{tabular}{@{}lccc@{}}", r"\toprule",
+         r"& \cp{chain}: link has a marker & \cp{sign}: edit lengthens & "
+         r"\cp{sign}: marker count falls \\",
+         rf"& ({res['cue_n']['chainmark'][0]:.0f} vs.\ {res['cue_n']['chainmark'][1]:.0f} pairs) "
+         rf"& ({res['cue_n']['signlen'][0]:.0f} vs.\ {res['cue_n']['signlen'][1]:.0f}) "
+         rf"& ({res['cue_n']['signmark'][0]:.0f} vs.\ {res['cue_n']['signmark'][1]:.0f}) \\",
+         r"\midrule"]
+    for k in CUE_SYSTEMS:
+        lab = meta[k]["label"] + (r" $\circ$" if "truth" in meta[k]["sees"] else "")
+        L.append(lab + " & " + " & ".join(cell(res["cue"].get((n, k))) for n, *_ in CUE_CONTRASTS)
+                 + r" \\")
+    L += [r"\midrule",
+          r"\multicolumn{4}{@{}l}{\emph{Judge sweep} (the models of Figure~\ref{fig:ref-main}): "
+          r"median [min, max]; judges whose interval excludes 0, below/above} \\"]
+    for g, _ps, lab in CUE_GROUPS:
+        cs = []
+        for n, *_ in CUE_CONTRASTS:
+            r = res["cue_groups"][(n, g)]
+            cs.append(f"${sfmt(r['med'])}$ [${sfmt(r['min'])}$, ${sfmt(r['max'])}$]; "
+                      f"{r['neg']}/{r['pos']} of {r['n']}")
+        L.append(f"{lab} & " + " & ".join(cs) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}",
+          r"\caption{\textbf{Surface cues.} Difference in rise rate (points) between Increase "
+          r"pairs on which a cue moves one way and pairs on which it does not, within one ladder "
+          r"type, pooled over strata of the same rung step and the same direction of the other cue "
+          r"(Mantel--Haenszel weights), with 95\% cluster-bootstrap intervals; bold: the interval "
+          r"excludes 0. \emph{Link has a marker}: the added link's filler raises the marker count "
+          r"(an inference marker) against fillers that do not. \emph{Edit lengthens}: the higher "
+          r"rung is longer. \emph{Marker count falls}: the edited filler drops an inference marker "
+          r"or adds an incompatibility marker. \cp{conflict} has no contrast: every increase there "
+          r"shortens the response and drops a marker. The cue baselines and composites define the "
+          r"cells and are not listed. $\circ$: reads the factuality labels.}",
+          r"\label{tab:ref-cues}", r"\end{table*}"]
+    open(path, "w").write("\n".join(L) + "\n")
 
 
 TAGS = {"claims": "Claims", "length": "Len", "markers": "Mark", "markersfull": "MarkFull",
@@ -803,14 +999,23 @@ def write_macros(res, path=MACROS):
         ks = [f"sw:{proto}:{j['tag']}" for j in figure_judges(res)
               if res["S"].get(f"sw:{proto}:{j['tag']}")]
         for stat, col in (("Inc", "inc_rise"), ("Inv", "inv_kept"), ("Sep", "sep"),
-                          ("Hard", "hard_rise"), ("Ties", "inc_tie"), ("Chain", "CHAIN_rise"),
+                          ("Hard", "hard_rise"), ("Joint", "joint"), ("Ties", "inc_tie"),
+                          ("Chain", "CHAIN_rise"),
                           ("Conflict", "CONFLICT_rise"), ("Sign", "SIGN_rise")):
             v = [R[k][col] for k in ks if R[k][col] == R[k][col]]
             if v:
                 m(f"Sweep{TAGS.get(proto, proto.title())}{stat}Min", fmt(min(v)))
                 m(f"Sweep{TAGS.get(proto, proto.title())}{stat}Max", fmt(max(v)))
+    # Judges of one response, all three protocols together (Figure 4): the range that has room.
+    ks = [f"sw:{p}:{j['tag']}" for p in ("geval", "direct", "absverd") for j in figure_judges(res)
+          if res["S"].get(f"sw:{p}:{j['tag']}")]
+    for stat, col in (("Joint", "joint"), ("Sep", "sep")):
+        v = [R[k][col] for k in ks if R[k][col] == R[k][col]]
+        if v:
+            m(f"SweepSingle{stat}Min", fmt(min(v)))
+            m(f"SweepSingle{stat}Max", fmt(max(v)))
     reason = [j for j in sw if j["reasoning"] != "off"]
-    for stat, col in (("Inc", "inc_rise"), ("Inv", "inv_kept")):
+    for stat, col in (("Inc", "inc_rise"), ("Inv", "inv_kept"), ("Joint", "joint")):
         v = [R[f"sw:pairverd:{j['tag']}"][col] for j in reason
              if res["S"].get(f"sw:pairverd:{j['tag']}")]
         if v:
@@ -915,11 +1120,11 @@ def write_table(res, path=TABLE):
     """Main-text table: one row per system over all pairs."""
     meta = res["meta"]
     L = [r"% Generated by scripts/locobench_reference.py -- do not edit by hand.",
-         r"\begin{table}[!t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{1.8pt}",
+         r"\begin{table}[!t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{1.1pt}",
          r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
          r"& \multicolumn{2}{c}{Increase} & Inv. & & & \\",
          r"\cmidrule(lr){2-3}\cmidrule(lr){4-4}",
-         r"System & rise & fall & kept & Sep. & Joint & Hard \\"]
+         r"System & rise & fall & kept & Sep. & Joint & S-open \\"]
     for head, keys in MAIN_GROUPS:
         L += [r"\midrule", rf"\multicolumn{{7}}{{@{{}}l}}{{{head}}} \\"]
         for k, r in _rows(res, keys):
@@ -937,7 +1142,8 @@ def write_table(res, path=TABLE):
           r"Invariance pairs on which it does not move; \emph{Sep.}: separation, the probability "
           r"that an Increase pair rises by more than an Invariance pair moves (ties half; 50 for "
           r"a constant); \emph{Joint}: increasing ladders all three of whose pairs rise; "
-          r"\emph{Hard}: rise rate on the \rfHardN{} pairs on which neither composite rises. "
+          r"\emph{S-open}: rise rate on the \rfHardN{} shortcut-open pairs, the increases on "
+          r"which neither composite rises. "
           r"$\circ$: reads the factuality labels. Pairwise judges are asked in both orders and "
           r"decided by their net vote. \emph{Graph}/\emph{pair miner}: $\LCS$ of the graph mined "
           r"whole or one claim pair at a time. $^{\dagger}$Defined after the data were seen. Per-type "
@@ -1044,6 +1250,37 @@ def figure_judges(res):
     return [j for j in sw if not (j["reasoning"] == "off" and j["label"] in has_on)]
 
 
+def cue_claims(res):
+    """Print whether each statement the paper makes about the surface cues holds."""
+    G, C = res["cue_groups"], res["cue"]
+    out = [
+        (all(G[("chainmark", g)]["pos"] == G[("chainmark", g)]["neg"] == 0
+             for g, *_ in CUE_GROUPS),
+         "no sweep judge's CHAIN marker interval excludes 0"),
+        (G[("signlen", "Pair")]["max"] < 0,
+         f"every text pairwise judge rises less when the SIGN edit lengthens: max "
+         f"{G[('signlen', 'Pair')]['max']:.1f}"),
+        (G[("signlen", "Single")]["med"] < 0 and G[("signlen", "Single")]["pos"] == 0,
+         f"single-response judges: SIGN length median {G[('signlen', 'Single')]['med']:.1f}, "
+         f"none above 0"),
+        (G[("signmark", "Pair")]["min"] > 0,
+         f"every text pairwise judge rises more when the SIGN marker count falls: min "
+         f"{G[('signmark', 'Pair')]['min']:.1f}"),
+        (C[("signmark", "pair")]["lo"] > 0, "GPT-6 text pairwise: SIGN marker interval above 0"),
+        (all(G[(n, "PairVerd")]["pos"] == G[(n, "PairVerd")]["neg"] == 0
+             for n, *_ in CUE_CONTRASTS)
+         and all(C[(n, "pairverd")]["lo"] <= 0 <= C[(n, "pairverd")]["hi"]
+                 for n, *_ in CUE_CONTRASTS),
+         "no pairwise-with-truth judge's interval excludes 0 on any contrast"),
+        (all(C[(n, "lcsgpt")]["lo"] <= 0 <= C[(n, "lcsgpt")]["hi"]
+             for n in ("chainmark", "signmark")) and C[("signlen", "lcsgpt")]["lo"] > 0,
+         "LCS on GPT-6 graphs: markers ~0, SIGN length above 0"),
+    ]
+    print("cue claims:")
+    for ok, msg in out:
+        print(f"  [{'ok' if ok else 'FAIL'}] {msg}")
+
+
 def sweep_claims(res):
     """Print whether each statement the paper makes about the sweep holds on the current data."""
     R, S = res["R"], res["S"]
@@ -1069,6 +1306,19 @@ def sweep_claims(res):
              if S.get(f"sw:{p}:{j['tag']}")
              and R[f"sw:{p}:{j['tag']}"]["inc_tie"] <= R[f"sw:{p}:{j['tag']}"]["inc_fall"]]
     out.append((not worse, f"every sampled single-response judge ties more than it falls: {worse}"))
+    # Sec. 6 / abstract: "no judge of one response passes as many increasing ladders as the
+    # post-hoc composite", and only GPT-6 pairwise-with-truth and LCS on GPT-6 graphs pass >= 80%.
+    single = {f"{p}:{j['tag']}": R[f"sw:{p}:{j['tag']}"]["joint"] for j in figure_judges(res)
+              for p in ("geval", "direct", "absverd") if S.get(f"sw:{p}:{j['tag']}")}
+    above = {k: v for k, v in single.items() if v >= R["compplus"]["joint"]}
+    out.append((not above, f"no single-response judge reaches the post-hoc composite's joint "
+                           f"{R['compplus']['joint']:.0f}: {above}"))
+    figk = [f"sw:{p}:{j['tag']}" for j in figure_judges(res)
+            for p in ("geval", "direct", "absverd", "pair", "pairverd") if S.get(f"sw:{p}:{j['tag']}")]
+    figk += [k for _h, ks_ in MAIN_GROUPS for k in ks_ if S.get(k) and k != "lcsgold"]
+    high = sorted(k for k in figk if R[k]["joint"] >= 80)
+    out.append((set(high) <= {"pairverd", "sw:pairverd:gpt-6-sol", "lcsgpt"},
+                f"joint >= 80 only for GPT-6 pairwise+truth and LCS on GPT-6 graphs: {high}"))
     # "The truth values raise every model's pairwise rise rate" and "even from the text alone, every
     # model separates better pairwise than with any of its single-response ratings".
     lift, sep_bad = [], []
@@ -1161,7 +1411,7 @@ def write_sweep_table(res, path, label, what, blocks):
     have = {k.split(":", 2)[2] for k in S
             if k.startswith("sw:") and k.split(":")[1] in protos and S[k]}
     nc = 2 + 3 * len(blocks)
-    last_name = {"sep": "Sep.", "hard_rise": "Hard"}
+    last_name = {"sep": "Sep.", "hard_rise": "S-open"}
     rules = "".join(rf"\cmidrule({'l' if b == len(blocks) - 1 else 'lr'}){{{3 + 3 * b}-{5 + 3 * b}}}"
                     for b in range(len(blocks)))
     L = [r"% Generated by scripts/locobench_reference.py -- do not edit by hand.",
@@ -1202,7 +1452,7 @@ def write_sweep_table(res, path, label, what, blocks):
     res.setdefault("sweep_partial", []).extend(partial)
     L += [r"\bottomrule", r"\end{tabular}",
           rf"\caption{{The judge sweep, {what} (\% of rung pairs; columns as in "
-          r"Figure~\ref{fig:ref-main}). Ratings are means over runs; pairwise judges are asked in "
+          r"Table~\ref{tab:ref-main}, \emph{S-open}: rise on the shortcut-open pairs). Ratings are means over runs; pairwise judges are asked in "
           r"both orders. GPT-6 reuses the companion paper's GPT-6 runs, first run only. "
           r"$^{\ast}$Shares a vendor with the generator or the committee."
           + ((r" $^{\ddagger}$Run in progress (draft): rates over the pairs scored so far; "
@@ -1337,12 +1587,18 @@ def main():
         harness(args.scores)
         return
     res = compute()
+    add_cues(res)
     report(res)
     check(res)
     sweep_claims(res)
+    cue_claims(res)
     if args.cmd == "all":
         write_macros(res)
+        with open(MACROS, "a") as fh:
+            fh.write("% Surface cues (App. G): rise(cell a) - rise(cell b), points.\n"
+                     + "\n".join(cue_macros(res)) + "\n")
         write_table(res)
+        write_cue_table(res)
         write_types_table(res)
         res["sweep_partial"] = []
         for spec in SWEEP_TABLES:
@@ -1352,7 +1608,7 @@ def main():
                    "noise": res["noise"], "hard": sorted(map(list, res["hard"])),
                    "duplicates": res["dups"], "figure": figure_rows(res)},
                   open(JSON_OUT, "w"), indent=1)
-        print("wrote", MACROS, TABLE, TYPES_TABLE, SWEEP_TABLE, JSON_OUT)
+        print("wrote", MACROS, TABLE, TYPES_TABLE, SWEEP_TABLE, CUE_TABLE, JSON_OUT)
 
 
 if __name__ == "__main__":

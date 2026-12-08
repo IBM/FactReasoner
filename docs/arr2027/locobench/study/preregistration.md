@@ -28,7 +28,8 @@ remains open, and what this study tests, is:
 
 ## 2. Annotators
 
-*Amended by D4 and D6 (before any annotation).* Four annotators, each item judged by three of
+*Amended by D4 and D6 (before any annotation), and by D8 (a fifth annotator, added after
+annotators 1-4 had started).* Four registered annotators, each item judged by three of
 them, all trained and not involved in building the benchmark (graduate students outside the
 project), naive to the ladder design. The authors run the pilot only and do not annotate study
 items.
@@ -75,6 +76,12 @@ rejected fillers per combination are kept.
   `6868c424428a3b03705428163b0a80eff45cec486c5ee608cd4be1e868d726aa` (D6; it replaces the
   five-annotator key `c60bb4d4…`). The analysis refuses to run on a key that does not match this
   hash.
+- **Annotator 5 (D8).** A key addendum, `key/key_annotator5.json`, holds annotator 5's
+  assignment and their own attention-check and Task 2 screen ids. It leaves `key.json` untouched
+  and is committed by its own hash: **SHA-256**
+  `84f3c4216ab034a772a9cf9e9442c3c005f2c424c62b264a9d22562b4cf0bce7`
+  (`key/key_annotator5.sha256`). The analysis checks both hashes, and checks that the addendum
+  names the key above as its base.
 
 ## 4. Procedure
 
@@ -139,6 +146,9 @@ tests for H2, as before).
 - A pair or filler with fewer than two remaining raters is dropped. With two raters, ties are
   scored as such and a filler passes only if both are OK.
 - Exclusions are reported with counts.
+- *D8.* Annotator 5's readings enter the primary analysis only as substitutes. Where a filler or
+  pair has fewer than three valid readings from its registered, non-excluded raters, annotator
+  5's reading, if any, is added. Annotator 5 is subject to the same attention-check rule.
 
 ## 8. Consequences, fixed in advance
 
@@ -268,3 +278,35 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
     attention-check answer was printed, and no annotator saw the key. The key was not changed, so
     its hash is still the one in §3.
   - **Fix.** Searches over the study folder exclude `key/`.
+- **D8 (2026-12-07, after annotators 1-4 had started): a fifth annotator, as an addendum.**
+  - **Why.** A fifth annotator became available: a graduate student outside the project, naive to
+    the ladder design, and so eligible under §2. Annotators 1-4 had already started on their
+    bundles, so nothing they received, and nothing in `key.json`, may change.
+  - **What annotator 5 receives.** The load of each other annotator, assembled by
+    `scripts/study_annotator5.py` from the screens of the committed bundles, verbatim:
+    - **Task 1:** 75 of the 100 fillers (52 admitted), stratified by role/kind and committee
+      verdict, plus the same 4 attention fillers under new ids.
+    - **Task 2:** 18 of the 24 families (6 per type, 108 screens), sides re-randomized and exactly
+      balanced, plus the 2 identical-pair checks under new ids.
+    - **Practice, brief, configs and calibration:** the same as everyone's.
+    - **Overlap.** The fillers are dropped evenly over the four triples, so annotator 5 shares 56–57
+      fillers and 13–14 families with each of annotators 1-4. The generator is seeded
+      `"20261120:annotator-5"`.
+  - **How annotator 5 is used.** These rules are fixed here, before annotator 5 starts.
+    - **Primary analysis (§6).** It stays on the registered raters. Annotator 5 substitutes only
+      for a missing registered reading (§7). If no one is excluded and no screen is missing, the
+      primary results are exactly those of the four-annotator design.
+    - **Secondary analysis.** H1–H4 and the α values are also reported on every non-excluded
+      rater, with annotator 5 as a fourth rater on the items they share.
+    - **Power.** The power figures of §6 are unchanged, because they depend on the number of items,
+      not raters.
+  - **What did not change.** Bundles 1-4, `key.json` and its hash, the sample, the hypotheses,
+    the pass criteria and the exclusion rule. The script checks that every file of bundles 1-4
+    and the key are byte-identical before and after it runs. Re-running it reproduces annotator 5's
+    bundle exactly.
+  - **Timing fallback.** If the timing fallback of §4 were ever invoked, the addendum would be
+    rebuilt from the reduced bundles and its hash re-committed.
+  - **Analysis code.** `scripts/locobench_study_analyze.py` merges the addendum and implements
+    the substitution and the all-rater analysis. It was tested end to end with `--simulate`,
+    including a run that excludes one annotator, where annotator 5 restores the third rater on
+    the 56 fillers and 78 pairs they share with that annotator.

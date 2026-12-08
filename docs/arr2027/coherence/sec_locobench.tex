@@ -24,8 +24,9 @@ source: the \cp{gold} relations or one of four mining configurations, read at th
 every arm we also score three simpler variants of $\LCS$ (\S\ref{sec:decomp}). Baselines are factual
 precision, length, a discourse-marker count (App.~\ref{app:baselines-def}), DiscoScore and its entity graph
 \citep{discoscore}, and LLM judges: G-Eval \citep{geval} and a direct 1--5 rating that see the
-response only (five runs, with GPT-6 and gpt-oss-120b), a 1--5 rating given the claims and their
-verdicts, and a pairwise judge (App.~\ref{app:judges},~\ref{app:loco-baselines}). Error bars are 95\% bootstrap intervals over
+response only (five runs, with GPT-6 and gpt-oss-120b) and a 1--5 rating given the claims and their
+verdicts. A pairwise judge given the verdicts is a control, like the gold graphs
+(App.~\ref{app:judges},~\ref{app:loco-baselines}). Error bars are 95\% bootstrap intervals over
 families.
 
 \begin{figure*}[t]
@@ -37,7 +38,8 @@ and falls (b; the rest tie), and of Invariance pairs it keeps (c); a random scor
 (a) and (b). \emph{Blue:} $\LCS$ at the verdict world, one row per graph source; in (a) the dark part
 of a bar is the share that rises by more than $\tau=\sThreeTol$ on the $\LCS$ scale, and the light
 part the further share that rises by less. \emph{Green:} its simpler variants on GPT-6 graphs
-(\S\ref{sec:decomp}; all arms in Table~\ref{tab:signed}). \emph{Gray:} the baselines. In the $\LCS$
+(\S\ref{sec:decomp}; all arms in Table~\ref{tab:signed}). \emph{Pink:} the pairwise judge given
+the verdicts, a control like the gold graphs. \emph{Gray:} the baselines. In the $\LCS$
 rows GPT-6 only extracts relations; in the judge rows it judges coherence itself. Whiskers are 95\%
 bootstrap intervals over families. Judge scores are means over five runs (three for the 1--5 judge
 given verdicts); the pairwise judge is run once in each order.}
@@ -78,10 +80,6 @@ measures the miner directly: $\LCS$ keeps an invariance pair exactly almost only
 same graph for the reworded or reordered response, which the GPT-6 based miner does on \sThreeGraphGptLamInvPct\% of
 the pairs and the other miners on at most \sThreeGraphOssLamInvPct\%.
 
-% A graph-level miner from
-% outside the generator's and committee's vendors (Llama-3.3-70B, \subLadders{} ladders, not in the
-% figure) reaches F1 \subLlamaPairF{} against \subGptPairF{} for GPT-6, and $\LCS$ rises on
-% \subLlamaLcsInc\% of its increases against \subGptLcsInc\% (App.~\ref{app:loco-mined}).
 
 \begin{figure*}[t]
 \centering
@@ -118,8 +116,8 @@ count solves \cp{conflict} and \cp{chain} by surface cues but falls on
 (\sThreeBCtlPrecisionInv{} and \sThreeBDiscEGInv) only because they rarely move. \emph{LLM judges (gray).} For $\LCS$, GPT-6 only extracts relations; a judge asks it
 for the judgment itself. Rating one response at a time, GPT-6 judges rise on
 \sThreeBGevalGptIncPct--\fjAbsIncRise\% of the increases and fall on
-\sThreeBDirectGptIncFallsPct--\fjAbsIncFall\%, even given the verdicts. A pairwise judge, shown two
-rungs and the verdicts in both orders, comes closest: it prefers the declared rung on
+\sThreeBDirectGptIncFallsPct--\fjAbsIncFall\%, even given the verdicts. \emph{Control (pink).} A pairwise
+judge, shown two rungs and the verdicts in both orders, sees the edit directly: it prefers the declared rung on
 \fjPairVIncRise\% of the increases ($\pcLcsPairVInc$ points behind $\LCS$,
 \asapCI{\pcLcsPairVIncLo}{\pcLcsPairVIncHi}) and calls \fjPairVInvTie\% of the invariance pairs
 equal ($\LCS$: \sThreeGraphGptLamInvPct\% exactly, \sThreeGraphGptLamInvTolPct\% within $\tau$).

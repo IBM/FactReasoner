@@ -85,6 +85,16 @@ ladder design; the authors run the pilot only.
 - **H2 (per type):** 0.79 at those rates, which is why per-type results are reported rather than
   used as pass criteria.
 
+**A fifth annotator (deviation D8).** Annotator 5 joined after annotators 1–4 had started, so
+their bundle is an addendum built from the existing screens (`scripts/study_annotator5.py`).
+Nothing annotators 1–4 have, and nothing in the key, changed.
+- **Load:** the same as everyone's: 75 fillers, 18 families, 6 attention checks.
+- **Overlap:** spread evenly, 56–57 fillers and 13–14 families with each of annotators 1–4.
+- **Use:**
+  - The primary analysis stays on the registered raters. Annotator 5 replaces a missing reading
+    (an exclusion or a skipped screen).
+  - A secondary analysis uses all five, as do the reliability figures.
+
 **Why four and not five (deviation D6).** With four annotators and three raters per item, each
 person would see 3/4 of the items instead of 3/5, about 25% more work. The sample was cut instead,
 to a seeded subsample of the five-annotator sample (100 fillers and 24 families, against 120 and

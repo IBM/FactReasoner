@@ -34,7 +34,7 @@ The generator's full state is released, including every rejected filler and ever
 reading.
 
 \paragraph{Uses.} \emph{Intended}: evaluating metrics, judges and relation miners for logical
-coherence, per ladder type and on the hard subset, following \S\ref{sec:use}; diagnosing whether a
+coherence, by separation and joint pass rate per ladder type, following \S\ref{sec:use}; diagnosing whether a
 score uses the facts (\cp{sign} at the two worlds); and separating relation extraction from scoring.
 \emph{Out of scope}: using the responses as sources of fact; training on them without their
 factuality labels; estimating how often coherence errors occur in natural text, since the edits are
@@ -436,14 +436,14 @@ graphs. Intervals are 95\% bootstrap intervals over \rfClusters{} clusters of fa
 question (\rfBoot{} resamples): on all increases, the composite rises on \rfCompInc\%
 [\rfCompIncLo, \rfCompIncHi], the pairwise judge given truth values on \rfPairVerdInc\%
 [\rfPairVerdIncLo, \rfPairVerdIncHi], and $\LCS$ on GPT-6 graphs on \rfLcsGptInc\%
-[\rfLcsGptIncLo, \rfLcsGptIncHi]; on the hard pairs, \rfPairVerdHard\% [\rfPairVerdHardLo,
+[\rfLcsGptIncLo, \rfLcsGptIncHi]; on the shortcut-open pairs, \rfPairVerdHard\% [\rfPairVerdHardLo,
 \rfPairVerdHardHi] and \rfLcsGptHard\% [\rfLcsGptHardLo, \rfLcsGptHardHi]. Comparisons are paired
 over the same pairs: $\LCS$ on GPT-6 graphs minus the composite is $\rfDiffLcsgptCompAll$ points
 [$\rfDiffLcsgptCompAllLo$, $\rfDiffLcsgptCompAllHi$], minus the truth-aware rater
 $\rfDiffLcsgptAbsverdAll$ [$\rfDiffLcsgptAbsverdAllLo$, $\rfDiffLcsgptAbsverdAllHi$], and minus the
 pairwise judge given truth values $\rfDiffLcsgptPairverdAll$ [$\rfDiffLcsgptPairverdAllLo$,
 $\rfDiffLcsgptPairverdAllHi$] on all increases and $\rfDiffLcsgptPairverdHard$
-[$\rfDiffLcsgptPairverdHardLo$, $\rfDiffLcsgptPairverdHardHi$] on the hard pairs, although $\LCS$
+[$\rfDiffLcsgptPairverdHardLo$, $\rfDiffLcsgptPairverdHardHi$] on the shortcut-open pairs, although $\LCS$
 scores each response on its own.
 
 \paragraph{Mined graphs.} Since $\LCS$ is monotone, it rises on every Increase pair whose two mined
@@ -455,6 +455,40 @@ gpt-oss-120b's on \rfDomOssForward, \rfDomOssIncomparable, \rfDomOssBackward{} a
 \rfDomOssEqual. $\LCS$ misses \rfDomGptMiss{} increases on GPT-6 graphs and \rfDomOssMiss{} on gpt-oss
 graphs, none of them on a pair ordered as declared: the results of the weaker miner are
 dominated by extraction.
+
+\paragraph{Surface cues.}
+\label{app:cues}
+The rungs of a ladder differ in length and in marker phrases as well as in their relations
+(\S\ref{sec:construction}). Comparing a system's rise rate where a cue moves with the edit against
+where it does not would confound the cue with the ladder type and the rung step, because the cues
+move with both: on \cp{conflict} every increase shortens the response and drops a marker, and on
+\cp{sign} factual precision rises on almost exactly the steps to the refuting rung. We therefore
+compare pairs of one type, in strata of the same rung step and the same direction of the other cue,
+and pool the strata with Mantel--Haenszel weights (Table~\ref{tab:ref-cues}). Three contrasts have
+pairs in both cells: on \cp{chain}, whether the added link's filler carries an inference marker
+(\rfCueChainMarkNa{} against \rfCueChainMarkNb{} pairs); on \cp{sign}, whether the edit lengthens
+the response (\rfCueSignLenNa{} against \rfCueSignLenNb); and on \cp{sign}, whether the marker count
+falls (\rfCueSignMarkNa{} against \rfCueSignMarkNb), which happens when the edited filler drops an
+inference marker or adds an incompatibility marker. Factual precision hardly varies within a step,
+and on \cp{conflict} no cue varies at all, so neither can be tested.
+
+An inference marker in a \cp{chain} link changes no judge's rise rate: no interval of any sweep
+judge excludes 0. On \cp{sign}, the judges that read only the text rise less often when the edit
+lengthens the response, by a median of \rfCueSignLenSingleMedAbs{} points for the judges of one
+response (\rfCueSignLenSingleNeg{} of \rfCueSignLenSingleN{} intervals below 0, none above) and
+\rfCueSignLenPairMedAbs{} for the pairwise judges from the text (all \rfCueSignLenPairN{} below 0,
+\rfCueSignLenPairNeg{} of them significantly). The pairwise judges from the text also rise more
+often when the marker count falls, all \rfCueSignMarkPairN{} of them (median
+\rfCueSignMarkPairMed{} points; GPT-6 \rfCueSignMarkPairD{} [\rfCueSignMarkPairLo,
+\rfCueSignMarkPairHi]). Given the truth values, no pairwise judge's interval excludes 0 on any of
+the three contrasts. $\LCS$ on GPT-6 graphs does not respond to the markers, but rises
+\rfCueSignLenLcsGptD{} points [\rfCueSignLenLcsGptLo, \rfCueSignLenLcsGptHi] more often when the
+\cp{sign} edit lengthens the response, so a longer filler's link is mined more reliably. The text
+judges' preference for the shorter rung works against the edit on \cp{sign} and with it on
+\cp{conflict}, where every increase shortens the response; their \cp{conflict} rise rates may
+therefore overstate what they read from the argument, which this design cannot test.
+
+\input{examples/ref_cues}
 
 \paragraph{Judge sweep.}
 \label{app:sweep}
@@ -553,7 +587,13 @@ of \cp{conflict}, \cp{chain} and \cp{sign}, drawn round-robin over domains; ever
 primary and \cp{control} ladders gives 72 Increase and 72 Invariance pairs. Each item is judged by
 three of four annotators, dealt over the four possible triples so that every pair of annotators
 overlaps equally and every triple has the same mix of ladder types; each annotator judges 75
-fillers and 108 pairs. Practice items and attention checks come from the development pilot. None
+fillers and 108 pairs. A fifth annotator, who joined after the others had started, has the same
+load, drawn from the same screens, stratified the same way, and overlapping evenly with each of the
+other four. A separate key addendum, committed by its own hash, holds this assignment, so nothing
+the first four received changed. The primary analysis stays on the three registered raters of
+each item. The fifth annotator's reading enters it only in place of a missing one, after an
+exclusion or a skipped screen. A secondary analysis uses all five. Practice items and attention
+checks come from the development pilot. None
 of the items shows a factuality label that the release's label repair would change.
 
 \paragraph{Annotators and blinding.} The annotators are trained annotators not involved in building

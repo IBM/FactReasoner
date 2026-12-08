@@ -32,3 +32,9 @@ Pre-registered fallback if the practice timing projects more than 5 hours per an
 `--reduced` (Task 1 with 80 fillers), logged as a deviation.
 
 Four annotators (D6): `bundles/annotator_1` to `annotator_4`. Each item goes to three of them.
+
+Annotator 5 (D8): `bundles/annotator_5` and `key/key_annotator5.json` (git-ignored; hash in
+`key/key_annotator5.sha256` and the pre-registration §3) are an addendum, written by
+`.venv/bin/python scripts/study_annotator5.py locobench` from the committed bundles and key. They
+never change bundles 1-4 or `key.json`, and the script checks this byte for byte. Exports go to
+`exports/annotator_5/` like everyone else's; the analysis picks up the addendum automatically.

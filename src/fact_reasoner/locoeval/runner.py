@@ -595,11 +595,27 @@ class GoldEvalRunner:
         else:
             from fact_reasoner.backends import build_backend
 
+            # Extra request-body fields (reasoning switches) and, under
+            # LOCOBENCH_NO_CACHE, LiteLLM's no-cache flag for OpenAI-compatible
+            # gateways; specs without either build exactly as before.
+            extra = dict(spec.params or {})
+            if os.environ.get("LOCOBENCH_NO_CACHE") and spec.backend in ("openai", "vllm"):
+                extra["cache"] = {"no-cache": True}
+            options: dict[str, Any] = {"extra_body": extra} if extra else {}
+            if spec.temperature is not None:
+                from mellea.backends.model_options import ModelOption
+
+                options[ModelOption.TEMPERATURE] = spec.temperature
+            if spec.max_tokens is not None:
+                from mellea.backends.model_options import ModelOption
+
+                options[ModelOption.MAX_NEW_TOKENS] = spec.max_tokens
             backend = build_backend(
                 spec.backend,
                 model_id=spec.model_id,
                 base_url=spec.base_url,
-                api_key=spec.api_key,
+                api_key=spec.resolved_api_key(),
+                model_options=options or None,
             )
         self._backends[spec.name] = backend
         return backend
@@ -1023,7 +1039,12 @@ class GoldEvalRunner:
                     "resolved_rule": "conflict_coupling",
                     "recipe": parse_recipe(spec.variant).to_dict(),
                     "prompt": "V1",
-                    "max_tokens": GRAPH_MAX_TOKENS,
+                    # A spec's own cap (reasoning models) or the miner default; specs
+                    # without one hash exactly as before, so their records resume.
+                    "max_tokens": (
+                        getattr(self.model_specs.get(spec.model), "max_tokens", None)
+                        or GRAPH_MAX_TOKENS
+                    ),
                 }
             )
             if spec.pair_policy == "verify":
