@@ -1,0 +1,252 @@
+{
+  "analysis_spec": "EXPERIMENTS_7_12_ANALYSIS_SPEC_20261211.md",
+  "collection": {
+    "bootstrap_draws": 5000,
+    "cache": "disabled",
+    "complete_unit_generation_attempts": 3,
+    "generator_max_tokens": 16384,
+    "graph_max_tokens": 16000,
+    "graph_samples": 5,
+    "max_global_workers": 64,
+    "max_workers_per_endpoint": 24,
+    "provider_attempts_per_evaluator_key": 3,
+    "provider_attempts_per_generation_key": 1,
+    "provider_attempts_per_validator_key": 3,
+    "rating_max_tokens": 4096,
+    "rating_samples": 5,
+    "rating_scale": [
+      0,
+      100
+    ],
+    "validator_max_tokens": 8192
+  },
+  "construction_maxima": {
+    "E11b": {
+      "generation_keys": 90,
+      "validation_keys": 1080
+    },
+    "E7": {
+      "generation_keys": 180,
+      "validation_keys": 1080
+    },
+    "E9": {
+      "generation_keys": 270,
+      "validation_keys": 1890
+    }
+  },
+  "core_nominal_evaluator_requests": 43680,
+  "development_evaluator_requests": {
+    "claim_order_smoke": 12,
+    "rating_prompt_smoke": 324
+  },
+  "evaluation_resource_projection": {
+    "gpt6": {
+      "accounted_gateway_usd": 208.9,
+      "accounted_tokens": 41284768,
+      "graph_calls": 9800,
+      "rating_calls": 11000
+    },
+    "gptoss": {
+      "accounted_gateway_usd": null,
+      "accounted_tokens": 59985369,
+      "graph_calls": 9800,
+      "rating_calls": 11000
+    },
+    "muse_none": {
+      "accounted_gateway_usd": null,
+      "accounted_tokens": 59625229,
+      "graph_calls": 9800,
+      "rating_calls": 11000
+    }
+  },
+  "evaluator_models": [
+    {
+      "endpoint": "gateway",
+      "full_name": "GPT-6-Sol",
+      "key": "gpt6",
+      "params": {},
+      "request_model": "azure/gpt-6-sol",
+      "short_name": "GPT-6"
+    },
+    {
+      "endpoint": "rits",
+      "full_name": "gpt-oss-120b",
+      "key": "gptoss",
+      "params": {
+        "temperature": 0.7
+      },
+      "request_model": "gpt-oss-120b",
+      "short_name": "gpt-oss"
+    },
+    {
+      "endpoint": "cb",
+      "full_name": "Muse-Spark-Open-816B-A42B-NVFP4",
+      "key": "muse_none",
+      "observed_caveat": "Minimum requested effort; reasoning can remain.",
+      "params": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "reasoning_effort": "none"
+      },
+      "request_model": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+      "short_name": "Muse"
+    }
+  ],
+  "extension_nominal_evaluator_requests": 18720,
+  "implementation_state": "Design and deterministic selection only. No runner, candidate response, new analysis result, model call or manuscript numerical revision is produced.",
+  "inference": "See analysis specification: question clustering, complete paired units, fixed strata, within-experiment Holm families, independent complete repeats, and no missing-sample substitution.",
+  "max_all_provider_attempts": 200922,
+  "max_generation_keys": 540,
+  "max_neutral_probe_requests": 24,
+  "max_validation_keys": 4050,
+  "nominal_evaluator_requests": {
+    "E10b_four_additional_repeats": 19200,
+    "E11a_two_local_views": 4320,
+    "E11b_distance": 2880,
+    "E12_contemporaneous_graph_rating_anchor": 3600,
+    "E12_two_rating_prompts": 3600,
+    "E7_semantic_pairs": 2880,
+    "E8_canonical_shared": 7200,
+    "E8_two_permutations": 14400,
+    "E9_transfer": 4320
+  },
+  "planned_output_paths": {
+    "controls": "data/locobench-arr-controls-v3",
+    "results": "results/locobench_arr_experiments_7_12_20261211"
+  },
+  "primary_estimands": {
+    "E10a": "Separation and distributions of improving/invariant score changes from saved E6 aggregates",
+    "E10b": "Cross-text minus same-text absolute score change on CONTROL; ORDER descriptive because only eight families",
+    "E11a": "Automatic-minus-oracle local-view LCS joint pass; rating secondary; full view is a shared descriptive anchor",
+    "E11b": "Far-minus-near LCS strict rise on a complete four-text semantic unit; rating secondary",
+    "E12": "Alternative-minus-baseline rating joint pass, separately for each of two fixed prompts",
+    "E7": "Strict rise on admitted semantic pairs, within model; pooled equal-family and assigned-generator descriptions",
+    "E8": "Mean LCS joint pass over two fixed permutations minus canonical LCS joint pass, on 36 increasing families, within model; rating secondary",
+    "E9": "LCS-minus-baseline-rating rise on new improving pairs, averaged over two writers on common complete plans, within model"
+  },
+  "priority_order": [
+    "E10a_offline",
+    "development_and_freeze",
+    "E8_claim_order",
+    "E10b_repeats",
+    "E7_admitted_semantic_pairs",
+    "E9_independent_transfer",
+    "E11a_localization",
+    "E11b_admitted_distance",
+    "E12_prompt_robustness"
+  ],
+  "protocol": "EXPERIMENTS_7_12_PROTOCOL_20261211.md",
+  "rating_prompt_templates": {
+    "baseline": "Exact E6 rating_prompt(item, truth, 101)",
+    "paraphrased": "prompts/E12_PARAPHRASED_RATING_PROPOSED.txt",
+    "structured": "prompts/E12_STRUCTURED_RATING_PROPOSED.txt"
+  },
+  "resource_caveat": "E6 per-successful-key accounted usage extrapolation, including its observed failure overhead. Excludes development, construction and probes; structured ratings and new lengths may cost more. CB/RITS dollar prices are unknown, not zero.",
+  "seed": 20261211,
+  "selection_file": "experiments_7_12_selection.json",
+  "selection_sha256": "3f46a42ef085ae2e638defe7035009aac902ae2be2ab70788c02c45da867291f",
+  "semantic_generators": [
+    {
+      "endpoint": "gateway",
+      "model": "azure/gpt-6.1-sol",
+      "name": "gpt61",
+      "params": {}
+    },
+    {
+      "endpoint": "cb",
+      "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "name": "deepseek_off",
+      "params": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    }
+  ],
+  "specification_sha256": {
+    "docs/arr2027/locobench/EXPERIMENTS_7_12_ANALYSIS_SPEC_20261211.md": "23119caf4ef7c39ab167450f57b1b740c76dd7b5fb5f8487af5934cc6113e135",
+    "docs/arr2027/locobench/EXPERIMENTS_7_12_PROTOCOL_20261211.md": "dfd04330cdb884379e784cbdae40dc36f7e371a3af48587f6c0ad39b8f291cc6",
+    "docs/arr2027/locobench/prompts/E12_PARAPHRASED_RATING_PROPOSED.txt": "6451d1e7a5c37cb7682b9d7ccdc8226552322d630e1b961a57a181e62e3239a2",
+    "docs/arr2027/locobench/prompts/E12_STRUCTURED_RATING_PROPOSED.txt": "03f21e213d01dbc4a62175f1984db010297c3bbc83f946895b6ab9f8d54d6ed7",
+    "docs/arr2027/locobench/prompts/EXPERIMENT_RUBRIC.txt": "a6c8964560c18d82e0c9c3e0ebf0ff62aa90348d79498dff0461fcd3b41a0433",
+    "scripts/arr_slot3_eval.py": "7e07178e7ccdfac123d2245cb39279f63d2ccc635e6202ab24caa475d0e82ba6",
+    "scripts/locobench_design_experiments_7_12.py": "2d9596480398110f662986107701eebc5b691cd987072e9f721fe4e69be13a0b",
+    "scripts/locobench_experiments.py": "241c31c7308ff47e06b3b2d796573e76512070ddef6ec59ff99a75693235eb52",
+    "scripts/locobench_next_common.py": "7f84d4f2650d969ecb226b9a9d4837895313f9e2d6d4c929cae3cbbbcabb44d0",
+    "scripts/locobench_reference.py": "c05b3f9377e3727ae552ea388ab05a6f78c1c80593a7d7849041c16c2917c499",
+    "src/fact_reasoner/locoeval/graph_miner.py": "f809337d938321e350d8f5761cfe6963d1ca97b033ec7898b9653244d333a1e1"
+  },
+  "stages": {
+    "core": [
+      "E10a",
+      "E7",
+      "E8",
+      "E10b"
+    ],
+    "extension": [
+      "E9",
+      "E11a",
+      "E11b",
+      "E12"
+    ]
+  },
+  "status": "design_only_no_calls",
+  "technical_ceilings": {
+    "accounted_and_reserved_all_endpoint_tokens": 350000000,
+    "accounted_and_reserved_gateway_usd": 400,
+    "note": "Proposed package limits, not a user-specified spending budget. Include failures, probes, development, construction and in-flight reservations. Stop without raising limits."
+  },
+  "total_nominal_evaluator_requests": 62400,
+  "transfer_planner": {
+    "endpoint": "gateway",
+    "model": "azure/gpt-6.1-sol",
+    "name": "gpt61",
+    "params": {}
+  },
+  "transfer_writers": [
+    {
+      "endpoint": "cb",
+      "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "name": "deepseek_off",
+      "params": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    },
+    {
+      "endpoint": "cb",
+      "model": "rits/zai-org/glm-5-3",
+      "name": "glm",
+      "params": {
+        "reasoning_effort": "low"
+      }
+    }
+  ],
+  "validators": [
+    {
+      "endpoint": "gateway",
+      "model": "azure/gpt-6-luna",
+      "name": "luna",
+      "params": {}
+    },
+    {
+      "endpoint": "gateway",
+      "model": "gcp/gemini-3.1-pro-preview",
+      "name": "gemini31",
+      "params": {
+        "reasoning_effort": "low"
+      }
+    },
+    {
+      "endpoint": "rits",
+      "model": "llama-3.3-70b-instruct",
+      "name": "llama",
+      "params": {
+        "temperature": 0.7
+      }
+    }
+  ],
+  "version": "locobench-E7-E12-design-v1-20261211"
+}
