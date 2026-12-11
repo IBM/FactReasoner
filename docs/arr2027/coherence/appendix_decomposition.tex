@@ -1,0 +1,36 @@
+% Included within the variants subsection of the framework appendix.
+\subsubsection{Proof of the Decomposition}
+\label{app:proof-decomp}
+
+\paragraph{Proposition~\ref{prop:decomp}.} (i) For one relation, $\psi_r=1-p_r\ind{x_{e_r}\in V(\kappa_r)}$,
+so $Z_{\{r\}}=\E_\pi[\psi_r]=1-p_rv_r$ and $\lambda_r=\log\psi_r(\xs_{e_r})-\log Z_{\{r\}}$, which is
+the case split stated. By \eqref{eq:lambda}, $\Lambda(\R)=\sum_r\log\psi_r(\xs_{e_r})-\log Z_\R$, and
+subtracting $\sum_r\lambda_r$ leaves $-\log Z_\R+\sum_r\log Z_{\{r\}}=-I_\R$.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Components.} The prior is a product, so $Z_\R$ factorizes over the connected components
+  of the graph whose vertices are the claims and whose edges are the relations' scopes; claims in
+  no scope sum to $1$. Hence $I_\R$ is a sum over components, and a component with a single
+  relation contributes $0$.
+\item \emph{The sequential form.} Order the relations $r_1,\dots,r_m$ and let $\R_k=\{r_1,\dots,r_k\}$.
+  Then $\Lambda(\R)=\sum_k\delta_k$ with $\delta_k=\Lambda(\R_k)-\Lambda(\R_{k-1})$, which is
+  Lemma~\ref{lem:edit} at $q_k=P_{\R_{k-1}}(x_{e_{r_k}}\in V(\kappa_{r_k}))$, while $\lambda_{r_k}$ is
+  the same expression at $q=v_{r_k}$. So $I_\R=\sum_k(\lambda_{r_k}-\delta_k)$, and each term is
+  $\log\frac{1-p q_k}{1-p v_{r_k}}$ with $p=p_{r_k}$, for a support and for a conflict alike. It is
+  positive exactly when $p>0$ and $q_k<v_{r_k}$, that is, when the relations before $r_k$ have made the
+  assignments $r_k$ forbids less probable. The terms depend on the order, their sum does not.
+\item \emph{Two relations.} Write $E_i$ for the event $x_{e_i}\in V(\kappa_i)$. With $\psi_i=1-p_i\ind{E_i}$, $\E_\pi[\psi_1\psi_2]=1-p_1v_1-p_2v_2+p_1p_2\,\pi(E_1\cap E_2)$
+  and $\E_\pi[\psi_1]\E_\pi[\psi_2]=1-p_1v_1-p_2v_2+p_1p_2v_1v_2$, so, for $p_1p_2>0$, $I_\R>0$ exactly when
+  $\pi(E_1\cap E_2)>v_1v_2$. $\xs$ does not appear, and nor does it for any $\R$:
+  $Z_\R$ and the $Z_{\{r\}}$ are prior expectations.
+\item \emph{The KL identity, (ii).} $\log\frac{\PR(x)}{\pi(x)}=\sum_r\log\psi_r(x_{e_r})-\log Z_\R$
+  for every world $x$, so its prior expectation is
+  $\E_\pi\bigl[\log\frac{\PR}{\pi}\bigr]=\sum_rv_r\log(1-p_r)-\log Z_\R=-\mathrm{KL}(\pi\,\|\,\PR)$.
+  Subtracting it from its value at $\xs$, $\Lambda$, cancels $Z_\R$ and leaves
+  $\sum_r\bigl(\log\psi_r(\xs_{e_r})-v_r\log(1-p_r)\bigr)=\sum_rw_r\bigl(v_r-\ind{\xs_{e_r}\in V(\kappa_r)}\bigr)=\Lambda^{\mathrm{cl}}$.
+  Rearranging gives (ii). The functional form also establishes R2 for the clause evidence;
+  its other properties are proved below.
+  For one relation, (ii) reads $\lambda_r=w_r(v_r-\ind{\cdot})-\mathrm{KL}(\pi\,\|\,P_{\{r\}})$, so
+  $\Lambda^{\perp}=\Lambda^{\mathrm{cl}}-\sum_r\mathrm{KL}(\pi\,\|\,P_{\{r\}})$: the independent evidence
+  subtracts the information of each relation alone, $\Lambda$ that of the whole graph.
+\end{itemize}
+\hfill$\square$

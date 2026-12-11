@@ -6,21 +6,6 @@
 This section expands App.~\ref{app:framework} of the paper with discussion that the paper's
 results do not depend on.
 
-\subsection{Estimating Relations (\S\ref{sec:mining})}
-\label{supp:estimating}
-
-The product of Eq.~\ref{eq:decomp} keeps a confidently identified weak link apart from a doubtfully
-identified strong one. It is also what the check reading gives: if the relation is drawn with
-probability $c_r$ and then catches a violation with probability $g_r$, its table is the mixture
-$c_r\psi_{g_r}+(1-c_r)\cdot1$, which is $1-c_rg_r$ on $V(\kappa_r)$ and $1$ elsewhere, the two-valued
-table of weight $c_rg_r$. A relation whose type is uncertain could instead
-enter as a mixture of tables, but when the mixed couplings disagree in sign at $\xs$, the mixture
-can place the committed cell strictly between its extremes (an entailment--contradiction mixture
-whose support is the likelier reading does). For the log-ratio readout this loses the guarantee of
-Theorem~\ref{thm:necessity}, whereas the product keeps every factor two-valued; under the clause
-evidence the effect of any positive table has a fixed sign (App.~\ref{app:variants}).
-App.~\ref{app:estimation} details both miners.
-
 \subsection{The Coherence MRF by Example}
 \label{supp:mrf-example}
 
@@ -44,18 +29,8 @@ conflicts.
 \subsection{Why Monotonicity Needs Sign-Definite Tables}
 \label{supp:signdef}
 
-The definition of sign-definiteness is in App.~\ref{app:signdef}.
-
-Monotonicity needs this property because of Lemma~\ref{lem:edit}: adding $r$ changes $\Lambda$ by
-$\log\psi_r(\xs_{e_r})-\log\E_{\PR}[\psi_r]$. The second term is the factor's average under the
-current model, which depends on the priors and on every other relation in the graph, and an
-average lies between the table's minimum and maximum. If $\psi_r(\xs_{e_r})$ is the maximum, the
-change is non-negative whatever the rest of the graph is; if it is the minimum, it is
-non-positive. It is strict when $p_r>0$ and the cells the relation rules out carry a share
-$q_r\in(0,1)$ of the mass, which positive priors and weights below $1$ guarantee
-(App.~\ref{app:weights}). The context sets how much a relation counts, through $q_r$, but never
-the direction, and that is what Theorem~\ref{thm:mono} needs, since an elementary improvement may
-sit anywhere in an arbitrary graph.
+App.~\ref{app:why} gives the theorem and proof. The following example illustrates a table
+whose effect changes with the priors.
 
 A table whose committed cell lies strictly between its extremes has no fixed direction. At
 $\xs=(1,1)$, take $\psi=1$ at $(0,0)$, $0.1$ at $(0,1)$ and $(1,0)$, and $0.5$ at $(1,1)$. With
@@ -70,17 +45,6 @@ committed cell is its maximum or its minimum. The row-stochastic tables discusse
 \S\ref{app:rowstoch} fail for this reason. The two-valued tables of Eq.~\ref{eq:psi} meet the
 condition at every $\xs$, by construction.
 
-\subsection{The Order}
-\label{supp:order}
-
-Given the committed world, the order is deliberately minimal. It ranks only
-edits that add or strengthen relations $\xs$ satisfies or remove or weaken relations $\xs$
-violates, and it leaves edits that improve one part of an argument and degrade another unordered.
-Arbitrary rewiring is covered whenever each step improves, and retyping a conflict as a support is
-an improvement. The order is canonical relative to $\xs$, not independent of it: under verdict
-polarity, adding an entailment between two false claims is an improvement, because it holds in the
-committed world.
-
 \subsection{The Range of the Score}
 \label{supp:range}
 
@@ -91,7 +55,7 @@ approaching $1$ that a single other world satisfies all of. A response whose rel
 confirm nor disconfirm $\xs$, including one with no relations, has $\PR(\xs)=\pi(\xs)$ and
 $\LCS=\frac12$. A \emph{completely coherent} response, whose relations force the committed world,
 has $\LCS\to1$, which requires relations that rule out every other world. Entailments, equivalences
-and contradictions never rule out the world in which every claim is false, so forcing $\xs$ also
+and contradictions never rule out the world in which every claim is false, so forcing a nonzero $\xs$ also
 needs co-necessity or exclusion relations. Without them, the all-false world violates no relation, so with flat priors
 $\PR(\xs)\le\PR(\mathbf{0})$; when $\xs$ is not that world, $\PR(\xs)+\PR(\mathbf{0})<1$ gives
 $\PR(\xs)<\frac12$, and $n\ge2$ claims stay below $\LCS=1-2^{-n}$, which is $31/32\approx0.97$ for
@@ -114,8 +78,8 @@ respect. $\LCS$ depends on $\pi(\xs)$ and so on the whole claim set: adding a
 claim that no relation touches leaves $\Lambda$ unchanged but moves $\LCS$ slightly towards
 $\sigma(\Lambda)$. The additivity and bounds of Prop.~\ref{prop:props} are therefore properties of
 $\Lambda$, not of $\LCS$. We report $\LCS$ as the paper's main reading on LoCoBench: it is bounded,
-it reads as a probability, with $\frac12$ as the uninformative point, and it stays informative when
-a pipeline's posteriors are confident, where $\Lambda$ tends to $0$ for every graph
+it reads as a probability, with $\frac12$ as the uninformative point, and it can retain a non-neutral value under confident priors, where $\Lambda$ tends to $0$
+for every fixed graph
 (App.~\ref{app:twostage}). By default we recommend the clause evidence (App.~\ref{app:which}).
 
 \subsection{Relation to Argumentation}

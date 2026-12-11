@@ -4,7 +4,7 @@
 \usepackage[review]{acl}
 \input{preamble}
 
-\title{Probabilistic Logical Coherence for Long-Form LLM Evaluation}
+\title{Beyond Individual Claims: Probabilistic Logical Coherence\\ for Long-Form LLM Evaluation}
 
 \author{Anonymous ACL submission}
 
@@ -12,18 +12,21 @@
 \maketitle
 
 \begin{abstract}
-  Factuality metrics verify claims one at a time, so they cannot tell whether a response derives a
-  falsehood from a truth or sets two truths against each other. We introduce \emph{logical
-  coherence}, the extent to which the relations an argument draws among its claims agree with the
-  verdicts of a factuality pipeline, and the \emph{Logical Coherence Score} (LCS), the logistic of
-  the weight of evidence that a Markov random field over the claims lends to the verdicts. We prove
-  that LCS increases under every coherence-improving edit of the relation graph, for any graph structure and
-  priors. On LoCoBench, a synthetic benchmark whose ladders edit only argument structure, LCS on GPT-6-mined graphs increases
-  on \sThreeGraphGptLamIncPct\% of the declared increases, while GPT-6 judges rating one response at a time reach 
-  at most \fjAbsIncRise\%, and text baselines \sThreeBCtlMarkersFullIncPct\%.
-  We also show that simpler monotone LCS variants score within a few points of it. On natural text, LCS decreases under detected
-  contradictions, and reordering paragraphs moves it little more than re-mining the same text,
-  unlike an LLM judge.
+  Claim-level factuality verdicts alone do not distinguish responses that connect the same
+  claims differently. We formalize \emph{logical coherence} as agreement of a response's drawn
+  truth-functional relations with a committed truth assignment. A coherence order specifies
+  improving edits, and a Markov random field yields a family of scores: the Logical Coherence
+  Score (LCS), a bounded transform of weight of evidence, and three additive alternatives.
+  We prove monotonicity for fixed claims and verdicts, with arbitrary graph structure and
+  full-support product priors. A decomposition identifies which properties require interaction;
+  the linear-time clause evidence already meets monotonicity and presentation invariance.
+  On synthetic LoCoBench, LCS on GPT-6-mined graphs rises on \sThreeGraphGptLamIncPct\% of declared
+  increases, versus \fjAbsIncRise\% for a single-response judge given verdicts and
+  \fjPairVIncRise\% for a pairwise judge. The pairwise judge keeps more invariances
+  (\fjPairVInvTie\% versus \sThreeGraphGptLamInvPct\%). Clause evidence performs comparably to LCS.
+  Natural-text stress tests show score decreases under detected contradictions, but low detection
+  recall and substantial re-mining variability limit the full pipeline. The framework measures
+  agreement with truth assignments; it does not establish inferential validity.
 \end{abstract}
 
 \input{sec_intro}
@@ -37,11 +40,10 @@
 \appendix
 
 \input{appendix_framework}
-\input{appendix_props}
-\input{appendix_variants}
-\input{appendix_proofs}
 \input{appendix_mining}
 \input{appendix_locobench}
 \input{appendix_external}
+\FloatBarrier
+\input{appendix_human}
 
 \end{document}

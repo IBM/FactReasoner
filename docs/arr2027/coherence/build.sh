@@ -12,8 +12,18 @@ TEXINPUTS="$OUT:${TEXINPUTS:-}" latexmk -pdf -interaction=nonstopmode -outdir="$
   supplement.tex >"$OUT/supplement.build.log" 2>&1 \
   || { echo "supplement.tex failed; see $OUT/supplement.log"; exit 1; }
 for d in main supplement; do
-  pages=$(grep -o 'Output written on .*(\([0-9]*\) pages' "$OUT/$d.log" | grep -o '[0-9]* pages')
-  undef=$(grep -c 'LaTeX Warning: Reference .* undefined' "$OUT/$d.log" || true)
-  multi=$(grep -c 'Label .* multiply defined' "$OUT/$d.log" || true)
+  # TeX wraps long output paths, sometimes inside the word "pages".
+  pages=$(tr -d '[:space:]' <"$OUT/$d.log" | sed -nE 's/.*Outputwrittenon.*\(([0-9]+)pages.*/\1 pages/p')
+  undef=$(rg -c 'LaTeX Warning: Reference .* undefined' "$OUT/$d.log" || true)
+  multi=$(rg -c 'Label .* multiply defined' "$OUT/$d.log" || true)
+  undef=${undef:-0}
+  multi=${multi:-0}
+  if [[ -z "$pages" ]]; then
+    echo "$d: could not read page count; see $OUT/$d.log"
+    exit 1
+  fi
   echo "$d: $pages, undefined refs: $undef, multiply defined: $multi"
+  if [[ "$undef" != 0 || "$multi" != 0 ]]; then
+    exit 1
+  fi
 done

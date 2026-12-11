@@ -1,19 +1,17 @@
 %% ============================================================================
-\section{LCS and Its Variants}
+\subsection{LCS and Its Variants (\S\ref{sec:decomp})}
 \label{app:variants}
 %% ============================================================================
-% Owner: variants agent (APPENDIX_PLAN.md §2). Every number below is a macro of
-% scripts/arr_variants.py (numbers_variants.tex, prefix va) or of an existing script.
+% Numerical examples: scripts/arr_variants.py (numbers_variants.tex, prefix va).
 
 \providecommand{\KL}{\mathrm{KL}}
 
 This appendix states, for $\LCS$ and its three variants of \S\ref{sec:decomp}, which requirements
 each meets, its bounds and how it treats repeated and contested support (with proofs), how the
-variants nest, how each extends to uncertain verdicts, and which to use when. The statements of the
-main text are proved in App.~\ref{app:proofs}. Derivations, worked examples and an exact-enumeration
-check of every formula below are in the supplementary material.
+variants nest, how each extends to uncertain verdicts, and which to use when. The decomposition is proved in App.~\ref{app:proof-decomp}; each additional result is proved
+below its statement. Worked examples and numerical verification are in the supplementary material.
 
-\subsection{Setup and Notation}
+\subsubsection{Setup and Notation}
 \label{app:var-setup}
 
 Fix the claims, the priors $\pi\in(0,1)^n$ and the committed world $\xs$. For a relation
@@ -56,15 +54,17 @@ and \exc{} two.}
 \end{table}
 
 \paragraph{Cost.} $Z_\R$ factorizes over the connected components of the relation graph
-(App.~\ref{app:proof-score}), and each component's factor is a sum over its worlds that variable
+(App.~\ref{app:proof-decomp}), and each component's factor is a sum over its worlds that variable
 elimination computes exactly in time exponential in the component's induced width; in general the
 problem is \#P-hard. The variants need no $Z_\R$ and take time $O(|\R|)$.
 
-\subsection{The Clause Evidence \texorpdfstring{$\Llin$}{}}
+\input{appendix_decomposition}
+
+\subsubsection{The Clause Evidence \texorpdfstring{$\Llin$}{}}
 \label{app:var-cl}
 
 The clause evidence $\Llin=\sum_rw_r\bigl(v_r-\ind{\xs\in E_r}\bigr)$ is $\Lambda+\KL(\pi\,\|\,\PR)$
-(Prop.~\ref{prop:decomp}(ii), proved in App.~\ref{app:proof-score}): it reads the MRF at $\xs$
+(Prop.~\ref{prop:decomp}(ii), proved in App.~\ref{app:proof-decomp}): it reads the MRF at $\xs$
 relative to the average world, where $\Lambda$ reads it relative to the prior of $\xs$. In Markov
 logic \citep{mln} it is the weighted number of clauses $\xs$ satisfies, minus its prior expectation.
 
@@ -72,11 +72,12 @@ logic \citep{mln} it is the weighted number of clauses $\xs$ satisfies, minus it
 \label{prop:clause}
 For any $\R$, priors and $\xs$:
 \begin{enumerate}[label=(\roman*),leftmargin=1.6em,itemsep=1pt,topsep=2pt]
-\item A support contributes $w_rv_r>0$ and a conflict $-w_r(1-v_r)<0$; violating a relation costs
-  exactly $\frac{1-v_r}{v_r}$ times what satisfying it earns, at every weight.
+\item A support contributes $w_rv_r\ge0$ and a conflict $-w_r(1-v_r)\le0$, strictly when
+  $p_r>0$. At positive weight, violating a relation costs exactly $\frac{1-v_r}{v_r}$ times
+  what satisfying it earns; at weight $0$ both contributions vanish.
 \item $\Llin$ meets R1 strictly and R2, and is normalized.
-\item $-\sum_{r\in\Rcon}w_r(1-v_r)\le\Llin$, and $\Llin$ has no upper bound: $m$ copies of a
-  support contribute $m\,w_rv_r$.
+\item $-\sum_{r\in\Rcon}w_r(1-v_r)\le\Llin$. For $n\ge2$, $\Llin$ has no upper bound over relation graphs:
+  $m$ copies of a positive-weight support contribute $m\,w_rv_r$.
 \item $\Llin(\R_1\uplus\R_2)=\Llin(\R_1)+\Llin(\R_2)$ for any $\R_1,\R_2$, whether or not they share
   claims.
 \item Adding any positive table $\psi$ on a scope $e$ to the MRF changes the functional
@@ -87,19 +88,19 @@ For any $\R$, priors and $\xs$:
 \end{proposition}
 
 \begin{proof}
-(i) The term is $w_r(v_r-\ind{\xs\in E_r})$, with $0<v_r<1$ (App.~\ref{app:var-setup}); the ratio of
-$w_r(1-v_r)$ to $w_rv_r$ does not depend on $w_r$. (ii) R1: $w_r$ is strictly increasing in $p_r$ and
+(i) The term is $w_r(v_r-\ind{\xs\in E_r})$, with $0<v_r<1$ (App.~\ref{app:var-setup}).
+It vanishes at $p_r=0$; otherwise $w_r>0$, so the stated signs and ratio follow. (ii) R1: $w_r$ is strictly increasing in $p_r$ and
 $0$ at $p_r=0$, so adding or strengthening a support adds a strictly positive amount, and deleting
 or weakening a conflict removes a strictly negative one; strictness needs $0<v_r<1$, which positive
 priors give. R2: Prop.~\ref{prop:decomp}(ii) writes $\Llin$ as a function of $\PR$ and $\pi$. Normalized:
 $\Llin(\varnothing)=0$. (iii) Supports contribute positive terms; $m$ copies contribute $m$ equal
 terms. (iv) $\Llin$ is a sum over relations. (v) The functional is
-$\sum_\phi\bigl(\log\phi(\xs)-\E_\pi\log\phi\bigr)$ over all factors $\phi$ of the MRF, because
+$\sum_\phi\bigl(\log\phi(\xs)-\E_\pi\log\phi\bigr)$ over the relation factors $\phi$, because
 $\log Z$ cancels as in the proof of Prop.~\ref{prop:decomp}(ii); adding $\psi$ adds its own term. (vi) $v_r=\pi(E_r)\to\ind{\xs\in
 E_r}$, so every term tends to $0$.
 \end{proof}
 
-\subsection{The Independent Evidence \texorpdfstring{$\Lambda^{\perp}$}{}}
+\subsubsection{The Independent Evidence \texorpdfstring{$\Lambda^{\perp}$}{}}
 \label{app:var-indep}
 
 $\Lambda^{\perp}=\sum_r\lambda_r$ scores each relation as if it were the only one:
@@ -132,15 +133,15 @@ $\frac{d}{dp}\log\frac wg=\frac{1}{(1-p)w}-\frac{v}{(1-pv)g}$, which is positive
 $-(1-pv)\log(1-pv)>-v(1-p)\log(1-p)$, that is, iff $k(pv)>k(p)$, which holds since $pv<p$. The limits
 follow from $c\approx p(1-v)$ and $g\approx pv$ near $0$, and from $c\to\infty$ while
 $g\to-\log(1-v)$. (iii) Each $\lambda_r$ is strictly increasing in $p_r$ for a support and strictly
-decreasing for a conflict, positive and negative respectively, and $\Lambda^{\perp}(\varnothing)=0$.
-For R2, the two \ent{}s $a\Rightarrow b$ and $b\Rightarrow a$ of weight $p$ multiply to the table of
+decreasing for a conflict, nonnegative and nonpositive respectively (strict at $p_r>0$), and $\Lambda^{\perp}(\varnothing)=0$.
+For R2, take $p>0$: the two \ent{}s $a\Rightarrow b$ and $b\Rightarrow a$ of weight $p$ multiply to the table of
 one \eqv{} of weight $p$, so they define the same $\PR$; at $\xs=\one$ with flat priors they give
 $-2\log(1-\frac p4)$ against $-\log(1-\frac p2)$, which differ since
 $(1-\frac p4)^2=1-\frac p2+\frac{p^2}{16}$. (iv) Supports contribute positive terms and each is below
 its limit $-\log(1-v_r)$ at $p_r\to1$; the sum has one term per copy.
 \end{proof}
 
-\subsection{The Signed Sum \texorpdfstring{$\Ssum$}{}}
+\subsubsection{The Signed Sum \texorpdfstring{$\Ssum$}{}}
 \label{app:var-sum}
 
 $\Ssum=\sum_{r\in\Rsup}p_r-\sum_{r\in\Rcon}p_r=\sum_rp_r\bigl(1-2\ind{\xs\in E_r}\bigr)$.
@@ -149,7 +150,7 @@ $\Ssum=\sum_{r\in\Rsup}p_r-\sum_{r\in\Rcon}p_r=\sum_rp_r\bigl(1-2\ind{\xs\in E_r
 \label{prop:ssum}
 (i) $\Ssum=2\Llin$ when every $v_r$ is replaced by $\frac12$ and every $w_r$ by $p_r$. (ii) It
 does not depend on the priors; it meets R1 and is normalized. (iii) It fails R2 in both directions: two
-\ent{}s $a\Rightarrow b$, $b\Rightarrow a$ of weight $p$ and one \eqv{} of weight $p$ define the same
+\ent{}s $a\Rightarrow b$, $b\Rightarrow a$ of weight $p>0$ and one \eqv{} of weight $p$ define the same
 $\PR$, but score $2p$ against $p$ when $\xs$ satisfies the constraint, and $0$ against $-p$ when it
 violates it. (iv) $-\sum_{r\in\Rcon}p_r\le\Ssum\le\sum_{r\in\Rsup}p_r$, and a violation costs what a
 satisfaction earns.
@@ -167,12 +168,12 @@ weights, which grow without bound as $p_r\to1$), and so without the priors, so i
 relation as forbidding half of the prior mass of its pair.
 
 
-\subsection{How the Variants Nest}
+\subsubsection{How the Variants Nest}
 \label{app:nesting}
 
 \begin{proposition}[Nesting]
 \label{prop:nesting}
-For any $\R$, priors and $\xs$:
+For a fixed finite $\R$, priors and $\xs$:
 \begin{enumerate}[label=(\alph*),leftmargin=1.6em,itemsep=1pt,topsep=2pt]
 \item $\Lambda=\Llin-\KL(\pi\,\|\,\PR)$;
 \item $\Lambda^{\perp}=\Llin-\sum_r\KL_r$;
@@ -185,13 +186,13 @@ For any $\R$, priors and $\xs$:
 \end{proposition}
 
 \begin{proof}
-(a) is Prop.~\ref{prop:decomp}(ii), proved in App.~\ref{app:proof-score}; (b) is
+(a) is Prop.~\ref{prop:decomp}(ii), proved in App.~\ref{app:proof-decomp}; (b) is
 Prop.~\ref{prop:indep}(i); (c) subtracts (a) from (b); (d) is Prop.~\ref{prop:ssum}(i). (e) With
 $w_r=p_r+O(p_r^2)$, $-\log(1-pv)=pv+O(p^2)$ and $\log\frac{1-p}{1-pv}=-p(1-v)+O(p^2)$, $\Llin$ and
-$\Lambda^{\perp}$ equal $F$ up to second order. $\KL(\pi\,\|\,\PR)$ is smooth in the weights,
-non-negative, and $0$ when all weights vanish, so its gradient there is $0$ and it is of second
-order; by (a), so is $\Lambda-\Llin$. $F$'s terms are $p_rv_r>0$ for a support and $-p_r(1-v_r)<0$ for
-a conflict, which gives R1 and the normalization. Two \ent{}s on one scope of weight $p$ are equivalent to one
+$\Lambda^{\perp}$ equal $F$ up to second order. Also $Z_\R=1-\sum_rp_rv_r+O(\|p\|^2)$ for a fixed finite graph, so
+$\KL(\pi\,\|\,\PR)=\log Z_\R+\sum_rw_rv_r=O(\|p\|^2)$: the linear terms cancel.
+By (a), $\Lambda-\Llin$ is of second order too. $F$'s terms are $p_rv_r\ge0$ for a support and $-p_r(1-v_r)\le0$ for
+a conflict, strictly at positive weight, which gives R1 and the normalization. Two \ent{}s on one scope of weight $p$ are equivalent to one
 of weight $1-(1-p)^2$, but $F$ gives them $2pv$ against $(2p-p^2)v$.
 \end{proof}
 
@@ -220,18 +221,25 @@ of $\R\uplus\{r'\}$, (i) applies there with $A'$ in place of $A$. If $E_{r'}\sub
 $A'=\frac{A}{1-p'e}>A$.
 \end{proof}
 
-The lemma proves the claim of \S\ref{sec:decomp} that only $\Lambda$ credits an inference less
-when another relation contests its premise. Take three
+The lemma gives sufficient conditions for the context-dependent inference gain in
+\S\ref{sec:decomp}. The conclusion must be otherwise unconnected, and the added relation's
+violation event must lie on the stated side of the premise. It is a result about gains in
+$\Lambda$; these conditions should not be dropped when interpreting an arbitrary graph. Take three
 claims under flat priors with $\xs=\one$. $a\Rightarrow b$ at $p=\vaConP$ earns $\vaConAlone$ nats
 alone. After a contradiction between $a$ and $c$ at the same weight, a conflict that contests $a$,
 $\PR(a{=}1)$ falls from $\frac12$ to $\vaConPa$ and the inference earns $\vaConAfter$. The same
 contradiction with $c$ false, $\xs=(1,1,0)$, is a support that refutes $c$; it has the same violation
 event and the same effect ($\vaConAfterRef$). This is the \emph{refutation discount}: a satisfied
-\con{} between a true $a$ and a false $f$ also penalizes the worlds with $a=1$, so it discounts every
-inference drawn from $a$, as the Limitations note. Conversely, support for the premise ($c\Rightarrow
+\con{} between a true $a$ and a false $f$ also penalizes the worlds with $a=1$, so it discounts an inference from $a$ to an otherwise unconnected conclusion, as the Limitations note. Conversely, support for the premise ($c\Rightarrow
 a$) raises $\PR(a{=}1)$ to $\vaConPaSup$ and the inference's gain to $\vaConAfterSup$. Only $\Lambda$
 has these effects; under $\Llin$, $\Lambda^{\perp}$ and $\Ssum$ a relation's term ignores the rest of the
 graph.
+
+The isolated-conclusion condition matters. With flat priors, first put an \eqv{} of weight
+$0.9$ between $b$ and $c$. Adding a \con{} of weight $0.9$ between $a$ and $c$ then lowers
+$P(a=1)$ from $1/2$ to $11/31$, but raises $P(a=1,b=0)$ from $1/4$ to $101/341$.
+Thus the gain of a satisfied $a\Rightarrow b$ increases in this example. A fall in the
+premise marginal alone does not establish the discount when the conclusion is already connected.
 
 % Soft Lambda-perp cell: filled from numbers_priors.tex when scripts/arr_priors.py emits it.
 \newcommand{\vaWhichSoftIndep}{\ifcsname prGptVerSoftIndepHalf\endcsname
@@ -249,10 +257,10 @@ graph.
 Monotone (R1) and normalized & \checkmark & \checkmark & \checkmark & \checkmark \\
 Same score when one constraint is split in two (R2) & \checkmark & \checkmark & -- & -- \\
 Bounded above, whatever the number of relations & \checkmark & -- & -- & -- \\
-Repeats and contested premises count less & \checkmark & -- & -- & -- \\
+Diminishing gains for copies; premise effect of Lemma~\ref{lem:contested} & $\Lambda$ only & -- & -- & -- \\
 Closed form, $O(|\R|)$, exact per-relation attribution & -- & \checkmark & \checkmark & \checkmark \\
 Closed-form soft score (Prop.~\ref{prop:soft}) & needs $Z_\R$ & \checkmark & \checkmark & \checkmark \\
-Under confident priors & informative$^{\ast}$ & $\to0$ & $\to0$ & unaffected \\
+Under confident priors & path-dependent$^{\ast}$ & $\to0$ & $\to0$ & unaffected \\
 Unaffected by claims no relation touches & $\Lambda$ only & \checkmark & \checkmark & \checkmark \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{LoCoBench increases satisfied} (\%)}\\
@@ -264,16 +272,16 @@ GPT-6 graphs, verifier's verdicts: hard\,$\to$\,soft & \prGptVerFlatLcsHalf\,$\t
 \end{tabular}
 \caption{\textbf{The four scores side by side.} The first column covers $\LCS$ and $\Lambda$, which
 order the graphs of a fixed claim set alike; a cell that holds for only one of them names it (``$\Lambda$
-only'': true of $\Lambda$, not of $\LCS$; $^{\ast}$: $\LCS$ stays informative while $\Lambda\to0$). Upper rows hold by construction (App.~\ref{app:variants},
+only'': true of $\Lambda$, not of $\LCS$; $^{\ast}$: $\Lambda\to0$, while the limit of $\LCS$, if it exists, depends on the path). Upper rows hold by construction (App.~\ref{app:variants},
 App.~\ref{app:why}; checked on the gold graphs, App.~\ref{app:zstress}). Lower rows: LoCoBench at
-the verdict world, with flat priors (Table~\ref{tab:three}, Table~\ref{tab:signed},
+the verdict world, with flat priors (Table~\ref{tab:signed},
 Table~\ref{tab:noise}, Table~\ref{tab:priors}). A pair whose two scores agree to within the relative
 tolerance $\sThreeRelTie$ is a tie; ties count as half a success. The soft entries take the expectation over verdicts drawn from the
-verifier's answers (App.~\ref{app:twostage}); for $\LCS$ the soft column reads $\sigma(\E_\rho\Lambda)$.}
+verifier's answers (App.~\ref{app:twostage}); the soft entry in the $\LCS$ column is the surrogate $\sigma(\E_\rho\Lambda)$, not an expectation of $\LCS$.}
 \label{tab:which}
 \end{table*}
 
-\subsection{Priors and Uncertain Verdicts}
+\subsubsection{Priors and Uncertain Verdicts}
 \label{app:twostage}
 
 A probabilistic factuality pipeline returns a posterior $\rho_i$ for each claim. It can enter the score
@@ -298,8 +306,9 @@ flat priors; what changes is how much each relation counts.
 The posteriors should be computed without the response's claim--claim relations, as they are when the
 factuality model relates claims only to retrieved evidence; otherwise those relations are counted
 twice, once in the posteriors and once in the MRF. As the priors approach $\xs$, $\Lambda$, $\Llin$
-and every $\lambda_r$ tend to $0$ for every graph, $\Ssum$ does not move, and $\LCS$ stays
-informative (supplementary material).
+and every $\lambda_r$ tend to $0$ for every fixed graph, while $\Ssum$ does not move. The limit
+of $\LCS$, when it exists, can remain non-neutral and depends on how the priors approach certainty
+(supplementary material).
 
 \paragraph{Soft verdicts.} Keep the priors and draw the committed world from the posteriors,
 $\xs\sim\rho$, independently across claims. Write $\rho(E_r)$ for the probability that the drawn world
@@ -327,88 +336,55 @@ Prop.~\ref{prop:nesting}(a) and (b), whose KL terms do not depend on $\xs$. At $
 $\rho(E_r)=v_r$.
 \end{proof}
 
-With $\rho$ a point mass the formulas give the hard scores back. A relation added to the graph changes
-$\E_\rho[\Llin]$ by $w_r(v_r-\rho(E_r))$, positive exactly when the soft verdicts make its violation
-less likely than the prior does.
+These are expectations of the four scores in nats or signed-weight units, not of $\LCS$.
+For clarity, the experimental surrogate in Table~\ref{tab:priors} is
+$S_{\mathrm{soft}}=\sigma(\E_\rho\Lambda)$; in general it is neither
+$\E_\rho[\LCS]$ nor $\sigma(\E_\rho W)$. No monotonicity claim for a fixed committed world
+extends automatically to these expectations. With $\rho$ a point mass the formulas give the hard scores back. A relation added to the graph changes
+$\E_\rho[\Llin]$ by $w_r(v_r-\rho(E_r))$, positive when $p_r>0$ and the soft verdicts make its violation
+less likely than the prior does, and zero at $p_r=0$.
 
-\subsection{Which Variant to Use, and When}
+\subsubsection{Which Variant to Use, and When}
 \label{app:which}
 
-Table~\ref{tab:which} puts the four scores side by side: what each has by construction, and what
-our data show. The guidance below follows from it. It rests on LoCoBench and on natural text read
-with every claim true; human judgments of logical coherence, which no existing corpus provides, may
-revise it.
+Table~\ref{tab:which} separates mathematical properties from observed performance.
+On GPT-6-mined LoCoBench graphs the half-credit success rates of all three variants are within
+$\pm\rvEqMargin$ percentage points of LCS; other arms give a more mixed comparison
+(App.~\ref{app:equiv}). These results do not establish that interaction effects better match
+human judgments. The unfinished study in App.~\ref{app:human} addresses that question.
 
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Reading & Use and boundary \\
+\midrule
+$\Llin$ & Default when R1, R2, linear cost and additive attribution are wanted.
+Ignores unlinked claims; additional support still accumulates. \\
+$\Lambda$ & Use nats to inspect graph interactions and edit gains. Requires exact or approximate
+inference; ignores unlinked claims. \\
+$\LCS$ & Use a bounded weight-of-evidence reading on fixed claims, priors and verdicts.
+Requires inference; increments and thresholds depend on the transform and claim set. \\
+\bottomrule
+\end{tabularx}
+\caption{\textbf{Choosing a score.} All three meet R1 and R2. None establishes inference validity,
+calibrated real-world correctness, or an ordering guarantee across different claim sets.
+Local costs are in App.~\ref{app:cost}; weight sensitivity is in App.~\ref{app:weight-sensitivity}.}
+\label{tab:score-choice}
+\end{table}
 
-\paragraph{What the table shows.} The upper rows separate the scores, and the lower rows barely do.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Only $\LCS$ bounds support.} Its KL term caps $\Lambda$ at $-\log\pi(\xs)$, and the
-  interaction part of that term makes a repeated or redundant support earn less each time and an
-  inference from a contested premise earn less (Prop.~\ref{prop:props}(vii) and
-  Lemma~\ref{lem:contested}, App.~\ref{app:nesting}). No other score has these properties, and nothing in our data rewards
-  them: no LoCoBench graph repeats a relation (App.~\ref{app:signed}).
-\item \emph{$\Llin$ is never measurably worse than $\LCS$.} On GPT-6 graphs every score is within a
-  $\pm\rvEqMargin$-point equivalence margin of $\LCS$, with $\LCS$ slightly behind
-  ($\LCS-\Llin=\rvEqGptLin$, 90\% interval [$\rvEqGptLinLo$, $\rvEqGptLinHi$]). On gpt-oss graphs
-  $\Llin$ is equivalent to $\LCS$ ($\rvEqOssLin$) and the signed sum is ahead ($\rvEqOssWsum$;
-  App.~\ref{app:equiv}). On pairwise Llama graphs $\Lambda^{\perp}$ is ahead of $\Llin$
-  ($\pcIndepLinIncPairLlama$ points, 95\% interval [$\pcIndepLinIncPairLlamaLo$,
-  $\pcIndepLinIncPairLlamaHi$]), though no exact test survives Holm correction.
-\item \emph{The asymmetry trades ladder types.} Under verdict errors, the three asymmetric scores
-  decide identically. They keep more \cp{conflict} increases than $\Ssum$ and fewer \cp{chain}
-  ones, so the net depends on the mix of edits.
-\item \emph{Uncertain verdicts separate $\Llin$ from $\LCS$ and $\Lambda^{\perp}$.} Taking the
-  expectation over uncertain verdicts helps $\Llin$ and hurts the other two: the soft $\Lambda$ pays
-  the graph's information in full and the soft $\Lambda^{\perp}$ each relation's, whatever the
-  verdicts, so a likely support can lower them (Prop.~\ref{prop:soft}).
-\end{itemize}
+Table~\ref{tab:score-choice} makes the recommended use explicit. Clause evidence is the default
+because the completed comparisons do not establish a benefit from the interaction term.
+LCS's bounded evidence reading is a modeling choice, and $\Lambda$ exposes its interactions
+without compression. The diminishing-copy and premise results concern $\Lambda$ under
+Proposition~\ref{prop:props} and Lemma~\ref{lem:contested}. On LoCoBench, LCS differs from
+$\sigma(\Lambda)$ by at most $\lclMaxDevSigma$; this sample agreement is not a bound for other texts.
 
-\paragraph{Recommendations.}
-\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item \textbf{Default: the clause evidence $\Llin$,} for scoring and ranking responses or systems.
-  \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
-  \item It meets R1 and R2 in closed form, and its terms $w_r(v_r-\ind{\xs\in E_r})$ attribute
-    the score exactly to relations (Prop.~\ref{prop:clause}).
-  \item It is unaffected by claims no relation touches. $\LCS$ depends on $\pi(\xs)$: on
-    ChatProtect, adding a sentence lowers $\LCS$ alone on \extCpMcAllOnlyLcsGpt{} pairs, against
-    \extCpMcAllOnlySumGpt{} for $\Ssum$, which, like $\Llin$, ignores claims that no relation
-    touches (App.~\ref{app:ext-contra}).
-  \item Report it beside factual precision, which charges asserted falsehoods, and the number of
-    mined relations. On natural text read with every claim true, any of these scores mostly tracks
-    how much support was mined: $\LCS$ correlates with the count at \rvAsapRhoLcsRel{} on the
-    essays.
-  \end{itemize}
-\item \textbf{Versions of one argument: $\LCS$.} Use it when edits are compared over fixed claims
-  and verdicts, as on LoCoBench, and $Z_\R$ is tractable. There Theorem~\ref{thm:mono} applies
-  directly, the probability reading on $(0,1)$ is easy to interpret, saturation makes repeated
-  support count less, and an inference from a contested premise earns less. Every ordered edit is ranked alike by $\Llin$, so the two disagree only
-  on unranked edits, and there by design.
-\item \textbf{Different claim sets: $\Lambda$ or $\Llin$, in nats.} Both are additive over
-  independent parts and ignore unrelated claims. $\LCS$ is a monotone transform of $\Lambda$ only
-  for a fixed claim set; with \lclNMin{} or more claims it differs from $\sigma(\Lambda)$ by at most
-  $\lclMaxDevSigma$ on LoCoBench, so the dependence matters only for
-  short responses or at very fine tie tolerances.
-\item \textbf{Uncertain verdicts: soft $\Llin$.} For a probabilistic pipeline's posteriors $\rho$, use
-  $\E_\rho[\Llin]=\sum_rw_r\bigl(v_r-\rho(E_r)\bigr)$, which is closed-form (Prop.~\ref{prop:soft}).
-  With flat priors and the verifier's answers it moves from \prGptVerFlatLinHalf\% to
-  \prGptVerSoftLinHalf\% of the increases on GPT-6 graphs, and from \prGoldVerFlatLinHalf\% to
-  \prGoldVerSoftLinHalf\% on gold graphs. Do not use the soft $\LCS$, which falls from
-  \prGptVerFlatLcsHalf\% to \prGptVerSoftLcsHalf\% on GPT-6 graphs (Table~\ref{tab:priors}).
-\item \textbf{Large graphs: $\Llin$.} Exact $\Lambda$ needs variable elimination on each connected
-  component, whose cost grows exponentially with the component's induced width. It is cheap for our
-  graphs, but approximate inference keeps the guarantees only up to the approximation
-  (App.~\ref{app:further}).
-\item \textbf{Near-certain weights: compare in nats.} The pairwise miners' weights drive $\LCS$ below
-  $0.01$ on \sThreePairOssSat{} and \sThreePairLlamaSat{} of their responses, and deciding ties then
-  needs a relative tolerance of $\sThreeRelTie$. Compare $\Lambda$ or $\Llin$ instead.
-\item \textbf{$\Ssum$ and $\Lambda^{\perp}$ are robustness checks, not headline scores.}
-  \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
-  \item $\Ssum$ counts a satisfied constraint stated as two relations twice, and it weighs a broken
-    inference no more than a kept one (Prop.~\ref{prop:ssum}). It is less sensitive to
-    restatements: on SummEval with a relation it correlates with rated coherence at
-    $\extSeWsumNonEmptyRhoCohGpt$, against $\extSeLinNonEmptyRhoCohGpt$ for $\Llin$.
-  \item $\Lambda^{\perp}$ meets neither R2 nor bounded support (Prop.~\ref{prop:indep}). Use it
-    to measure the interaction, $I_\R=\Lambda^{\perp}-\Lambda$.
-  \end{itemize}
-\end{enumerate}
-
+For uncertain verdicts, expected clause evidence is closed-form. In the verifier experiment it
+raises half-credit success from \prGptVerFlatLinHalf\% to \prGptVerSoftLinHalf\% on GPT-6 graphs,
+without a significance test (App.~\ref{app:priors}). The surrogate $\sigma(\E_\rho\Lambda)$ falls
+from \prGptVerFlatLcsHalf\% to \prGptVerSoftLcsHalf\%; this does not test $\E_\rho[\LCS]$.
+Report factual precision, the verdict convention and relation counts alongside any score.
+Use $\Ssum$ and $\Lambda^{\perp}$ as comparisons that isolate weighting and interaction choices.
+They are monotone but fail R2. The detailed empirical comparisons belong to
+Apps.~\ref{app:loco-variants} and~\ref{app:external}.

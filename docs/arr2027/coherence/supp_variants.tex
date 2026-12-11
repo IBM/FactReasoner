@@ -29,52 +29,10 @@ $\Lambda$, edit & $-\log(1-p_rq_r)$ & $\log\frac{1-p_r}{1-p_rq_r}$ & depends on 
 are sums of per-relation terms; $\Lambda$ is not, and its row gives the change from adding $r$ to a
 graph (Lemma~\ref{lem:edit}). Under flat priors $v_r=\frac14$ for \ent{}, \cnc{} and \con{} and
 $\frac12$ for \eqv{} and \exc{}. ``Cost\,/\,gain'': what violating a relation costs over what
-satisfying it earns; exact at every weight for $\Llin$ ($3$ or $1$ under flat priors), rising with
+satisfying it earns; exact at every positive weight for $\Llin$ ($3$ or $1$ under flat priors), rising with
 $p_r$ from $\frac{1-v_r}{v_r}$ for $\lambda_r$ (Prop.~\ref{prop:indep}).}
 \label{tab:terms}
 \end{table}
-
-\subsection{\texorpdfstring{$\LCS$ and $\Lambda$}{LCS and Lambda}}
-\label{app:var-lcs}
-
-\paragraph{From the MRF.} By Eq.~\ref{eq:mrf},
-$\PR(\xs)=\pi(\xs)\prod_r\psi_r(\xs)/Z_\R$, and $\psi_r(\xs)$ is $1$ for a support and $1-p_r$ for a
-conflict, so
-\begin{equation*}
-\Lambda=\log\frac{\PR(\xs)}{\pi(\xs)}=\sum_{r\in\Rcon}\log(1-p_r)-\log Z_\R,
-\end{equation*}
-which is Eq.~\ref{eq:lambda}. Supports enter only through $Z_\R$: they remove mass from worlds
-other than $\xs$.
-
-\paragraph{The weight of evidence.} App.~\ref{app:woe} derives $\LCS=\sigma(W)$, with
-$W=\operatorname{logit}\PR(\xs)-\operatorname{logit}\pi(\xs)$ Good's weight of evidence for $\xs$ in the
-check reading. The reader it describes has a prior that gives $\xs$ even odds against the other
-worlds, which keep the proportions of $\pi$: $\tilde\pi(\xs)=\frac12$ and
-$\tilde\pi(x)=\pi(x)/\bigl(2(1-\pi(\xs))\bigr)$ for $x\ne\xs$. Both likelihoods are the same under
-$\tilde\pi$ as under $\pi$, because they condition on $\xs$ or on $\neg\xs$, so the reader's posterior
-odds are $e^{W}$ and the posterior is $\sigma(W)=\LCS$.
-
-\paragraph{The edit identity.} Adding $r$ to $\R$ changes $\Lambda$ by
-$\log\psi_r(\xs)-\log\E_{\PR}[\psi_r]$, which is $-\log(1-p_rq_r)$ for a support and
-$\log\frac{1-p_r}{1-p_rq_r}$ for a conflict (Lemma~\ref{lem:edit}; proof in
-App.~\ref{app:proof-score}). It is the only place where the rest of the graph enters, through
-$q_r=\PR(E_r)$, and it has the sign of the relation whatever $q_r$ is, which gives
-Theorem~\ref{thm:mono}.
-
-\paragraph{Attribution.} $\Lambda$ is not a sum of per-relation terms, and two attributions are
-available.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Leave-one-out}, $\Delta_r=\Lambda(\R)-\Lambda(\R\setminus\{r\})$ (the bars of
-  Figure~\ref{fig:voyager}). It is Lemma~\ref{lem:edit} applied to $\R\setminus\{r\}$, so it has a
-  guaranteed sign: positive for a support and negative for a conflict when $p_r>0$. It is not
-  additive: on Response~A the $\Delta_r$ sum to $\vaALooSum$, against $\Lambda=\vaALam$
-  (Table~\ref{tab:var-examples}).
-\item \emph{Sequential}, $\Delta_k=\Lambda(\R_k)-\Lambda(\R_{k-1})$ for an ordering
-  $r_1,\dots,r_m$ with $\R_k=\{r_1,\dots,r_k\}$. It is additive, $\sum_k\Delta_k=\Lambda(\R)$, and each
-  term has the relation's sign, but the terms depend on the order.
-\end{itemize}
-The three variants ($\Llin$, $\Lambda^{\perp}$, $\Ssum$) are sums of per-relation terms, so their attribution is exact and
-order-free.
 
 \subsection{\texorpdfstring{$\LCS$ as a Function of $\Lambda$, in Practice}{LCS as a Function of Lambda, in Practice}}
 \label{supp:lcs-lambda}
@@ -114,12 +72,12 @@ $\tau$ therefore takes a step of about $\tau/[\LCS(1-\LCS)]$ nats:
 \item $\vaTauHalf$ nats at $\LCS=\frac12$;
 \item $\vaTauEnd$ nats at $\LCS=0.01$ or $0.99$;
 \item far more than any single relation can supply when $\LCS$ is pinned near $0$, as on the
-  pairwise arms (App.~\ref{app:which}, recommendation~6).
+  pairwise arms (App.~\ref{app:which}).
 \end{itemize}
 This is why the gold increases that fall below $\tau$ all lie near the ends of the scale, and why
 the LoCoBench evaluation decides ties on $\LCS$ with a relative rather than an absolute tolerance
 (``The tie rule'', App.~\ref{app:setup-details}). Since the map is strictly increasing,
-the two scales never disagree on the direction of a change.
+the two scales never disagree on the direction of a change at fixed claims, priors and world.
 
 \paragraph{Additivity and the claim set.} For relations on disjoint sets of claims, $\Lambda$ adds
 (Prop.~\ref{prop:props}(iii)), and $u_0$ multiplies. The $\LCS$ of the union is the map (ii) at
@@ -131,23 +89,7 @@ $\sigma(\Lambda)$. Statements about sums and bounds are therefore made for $\Lam
 \subsection{The Clause Evidence: Derivation}
 \label{supp:var-cl}
 
-\paragraph{Derivation.} For every world $x$,
-\begin{align*}
-\log\frac{\PR(x)}{\pi(x)}&=\sum_r\log\psi_r(x)-\log Z_\R\\
-&=-\sum_rw_r\ind{x\in E_r}-\log Z_\R.
-\end{align*}
-Its value at $\xs$ is $\Lambda$, and its prior expectation is
-\begin{align*}
-\E_\pi\Bigl[\log\frac{\PR}{\pi}\Bigr]&=-\sum_rw_rv_r-\log Z_\R\\
-&=-\KL(\pi\,\|\,\PR).
-\end{align*}
-Subtracting the two cancels $Z_\R$:
-\begin{align*}
-\Llin&=\log\frac{\PR(\xs)}{\pi(\xs)}-\E_\pi\Bigl[\log\frac{\PR}{\pi}\Bigr]\\
-&=\sum_rw_r\bigl(v_r-\ind{\xs\in E_r}\bigr),
-\end{align*}
-so $\Lambda=\Llin-\KL(\pi\,\|\,\PR)$ (Prop.~\ref{prop:decomp}(ii)). $\Llin$ reads the MRF at $\xs$
-relative to the average world, where $\Lambda$ reads it relative to the prior of $\xs$.
+The clause-evidence identity is proved in App.~\ref{app:proof-decomp}.
 
 \paragraph{The Markov-logic reading.} Let $f_r(x)=\ind{x\notin E_r}$ indicate that $x$ satisfies $r$.
 Then $\PR(x)\propto\pi(x)\exp\bigl(\sum_rw_rf_r(x)\bigr)$, a Markov logic network with clauses $f_r$ and
@@ -160,7 +102,7 @@ the weighted number of clauses $\xs$ satisfies, minus its prior expectation.
 \paragraph{What (i) and (v) mean.} Under flat priors a violated \ent{}, \cnc{} or \con{} costs
 exactly three times what a satisfied one earns, and an \eqv{} or \exc{} exactly as much; the main
 text calls this the asymmetry. By (v), the effect of a table on $\Llin$ is graph-free: it raises
-$\Llin$ when its committed cell exceeds its prior average and lowers it otherwise, in every graph.
+$\Llin$ when its committed log-potential exceeds the prior mean log-potential and lowers it otherwise, in every graph.
 So under $\Llin$ any positive table has a fixed direction, and the necessity of two-valued tables
 (Theorem~\ref{thm:necessity}) is specific to the log-ratio readout $\Lambda$: on random graphs and
 tables, $\Lambda$ moves against the direction of (v) in \vaTabLamDisagree{} of \vaTabTrials{} cases
@@ -187,7 +129,8 @@ a violated relation, the term of $\Lambda^{\perp}$ and $\Lambda$ for a lone rela
 clause-evidence terms $w_rv_r$ and $-w_r(1-v_r)$. The gap is the relation's own information,
 $\lambda_r=\Llin_r-\KL_r$: a support's $\lambda_r$ is capped at $-\log(1-v_r)$ while $w_rv_r$ grows
 without bound, and a violation costs more under $\lambda_r$. Dotted: $\pm p_r/2$, the terms of
-$\Ssum/2$. All share the tangent at $p_r=0$, the first-order term.}
+$\Ssum/2$. The clause and independent evidence share a tangent at $p_r=0$. The dotted $\pm p_r/2$
+lines share it only for the two-cell couplings ($v_r=1/2$).}
 \label{fig:terms}
 \end{figure}
 
@@ -223,12 +166,12 @@ compose multiplicatively break it; splitting a relation into disjoint cells, suc
   step loses R2, and it neither saturates copies nor discounts contested premises, since each term
   still ignores the rest of the graph.
 \item \emph{$\Lambda^{\perp}\to\Lambda$: the interaction.} $-I_\R$ adds what the relations' violation
-  events have in common. It restores R2, bounds the score, and yields three effects: \emph{saturation}
+  events have in common. It restores R2, bounds accumulated support, and yields three effects: \emph{saturation}
   (a repeated support counts less), the \emph{contested-premise discount} and the \emph{refutation
-  discount} (Lemma~\ref{lem:contested}).
+  discount} under the isolated-conclusion conditions of Lemma~\ref{lem:contested}.
 \end{itemize}
 $I_\R$ depends on the priors and the graph, not on $\xs$, and it has either sign. For two relations,
-$I_\R>0$ exactly when $\pi(E_1\cap E_2)>v_1v_2$ (App.~\ref{app:proof-score}): violation events that
+when both weights are positive, $I_\R>0$ exactly when $\pi(E_1\cap E_2)>v_1v_2$ (App.~\ref{app:proof-decomp}): violation events that
 overlap (copies, two inferences from one premise, an inference and a contradiction aimed at its
 premise) make the relations redundant, and disjoint ones (the links $a\Rightarrow b$, $b\Rightarrow c$
 of a chain, which need $b=0$ and $b=1$) make them reinforce. $I_\R<0$ on \vaINegPct\% of the random
@@ -251,10 +194,10 @@ copies' violation events, not from a sign of $I_\R$ that holds in general.
 \paragraph{Confident priors.} As the priors approach $\xs$, every $v_r\to\ind{\xs\in E_r}$, so
 $\Llin\to0$ and every $\lambda_r\to0$. $Z_\R\to\prod_r\psi_r(\xs)$ and $\pi(\xs)\to1$, so $\Lambda\to0$
 for every graph: the relations have no probability left to add to $\xs$. $\Ssum$ does not move.
-$\LCS$ does not tend to $\frac12$: $P(\mathrm{pass}\mid\xs)=\prod_{\Rcon}(1-p_r)$ does not depend on the
+$\LCS$ need not tend to $\frac12$: $P(\mathrm{pass}\mid\xs)=\prod_{\Rcon}(1-p_r)$ does not depend on the
 priors, and $P(\mathrm{pass}\mid\neg\xs)$ is dominated, as the priors sharpen, by the worlds that
-differ from $\xs$ in one claim, weighted by how fast each claim's prior approaches certainty. The
-limit therefore depends on the relative rates, and the least confident claims dominate it.
+differ from $\xs$ in one claim, weighted by how fast each claim's prior approaches certainty. If those relative rates converge, the limit depends on them; a limit need not exist for an
+oscillating path. A constant product of factors gives $\LCS=1/2$ throughout.
 Table~\ref{tab:confident} shows all of this on the Voyager pair: the scale of $\LCS$ moves with the
 priors, but A stays far above B. In the scorer's optional \texttt{auto} mode, which uses a value
 strictly inside $(0,1)$ as a prior and gives an exact $0$ or $1$ the flat prior, the score jumps
@@ -288,11 +231,11 @@ and $\LCS$ stays informative.}
 \label{tab:confident}
 \end{table}
 
-\paragraph{Why the soft $\Lambda$ is worse.} The KL term of Prop.~\ref{prop:soft} does not depend on
+\paragraph{The information penalty under soft verdicts.} The KL term of Prop.~\ref{prop:soft} does not depend on
 $\rho$. As a relation's sign becomes uncertain, its expected clause term $w_r(v_r-\rho(E_r))$ shrinks
 towards $0$, but the soft $\Lambda$ still pays the graph's full information. At $\rho=\pi$, where the
-verdicts say nothing, the soft $\Llin$ is $0$ and the soft $\Lambda$ is $-\KL(\pi\,\|\,\PR)<0$ for every
-non-empty graph. For one \ent{} at $p=\vaSoftP$ between two claims at $\rho$, flat priors:
+verdicts say nothing, the soft $\Llin$ is $0$ and the soft $\Lambda$ is $-\KL(\pi\,\|\,\PR)\le0$, strictly only when $\PR\ne\pi$. A nonempty graph can
+have a constant product of factors and hence zero KL. For one \ent{} at $p=\vaSoftP$ between two claims at $\rho$, flat priors:
 
 \smallskip
 \centerline{\small
@@ -374,13 +317,15 @@ $\Lambda$.
 \subsection{What Would Change the Recommendation}
 \label{supp:change}
 
-A planned human study tests the two properties only $\LCS$ has.
+The unfinished human study (App.~\ref{app:human}) tests preferences associated with the
+interaction effects in $\Lambda$.
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \emph{Repetition:} a restated inference against a new, distinct one.
 \item \emph{Premise doubt:} the same conflict, aimed at the premise of an inference or at an idle
   claim (Lemma~\ref{lem:contested}).
 \end{itemize}
-If people side with $\LCS$ on these, it should be the default wherever $Z_\R$ is tractable, with
-$\Llin$ as its closed form. If they are indifferent, $\Llin$ remains the default and $\LCS$ is its
-bounded reading. If people penalize the padded response more than any score does, every variant
-over-credits restatement, and capping repeated support becomes the next step.
+Evidence of these preferences could motivate LCS for the tested edit types, subject to
+uncertainty and generalization beyond the sample. Indifference would provide no additional
+reason to pay for the partition function. No such finding is available in this draft, and the
+study does not make clause evidence a closed-form expression for LCS: the two remain distinct
+scores. The current recommendation is in App.~\ref{app:which}.

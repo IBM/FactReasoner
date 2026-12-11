@@ -1,14 +1,10 @@
-%% ============================================================================
 \section{Introduction}
 \label{sec:intro}
 \label{sec:voyager}
-%% ============================================================================
 
-The dominant approach to factuality evaluation in long-form generation follows a \emph{decompose-then-verify} pipeline: 
-responses are decomposed into atomic claims, each claim is verified against retrieved evidence, 
-and the resulting verdicts are aggregated into an overall score
-\citep{factscore,safe,veriscore,factreasoner}. This claim-centric view gnores the relations among claims and therefore misses 
-the argument structure they jointly express.
+Factuality pipelines decompose long-form responses into atomic claims, verify them against
+retrieved evidence, and aggregate the verdicts \citep{factscore,safe,veriscore,factreasoner}.
+The verdicts alone do not capture how the response relates its claims.
 
 For example, Figure~\ref{fig:voyager} shows two answers about Voyager~1 that state the
 same five claims with the same stance, so they receive the same verdicts. Response A derives its conclusion
@@ -16,47 +12,40 @@ from its evidence and uses both to refute two misconceptions. Response B sets tw
 each other and derives a falsehood from a truth. No per-claim check separates them, and
 \citet{lorefact} show that factuality pipelines miss such errors.
 
-Discourse coherence does not capture this distinction: it concerns the organization of a text rather 
-than the truth of its claims and can be altered by reordering sentences \citep{grosz1995,barzilay}. 
-\emph{Logical coherence}, by contrast, is a property of an argument: the degree to which the truth-functional 
-relations it asserts among a fixed set of claims are satisfied by their truth values. Consequently, it is 
-invariant to reordering, and an argument can be discourse-coherent while remaining logically incoherent.
+Discourse coherence does not capture this distinction: it concerns the organization of a text rather
+than the truth of its claims and can be altered by reordering sentences \citep{grosz1995,barzilay}.
+\emph{Logical coherence}, by contrast, is a property of an argument: the degree to which the truth-functional
+relations it asserts among a fixed set of claims are satisfied by their truth values. Holding those relations and truth values fixed, it is
+invariant to reordering. This definition measures truth-functional agreement: an asserted
+inference between two true claims is satisfied even if its premise is irrelevant. Inferential
+validity and premise relevance require separate checks (App.~\ref{app:nonseq}).
 
 \input{figures/voyager-pair}
 
-We represent an argument as a Markov random field (MRF) over claims, with factors encoding logical 
-relations among them. Given the verdicts of a factuality pipeline, we define a \emph{committed world} and 
-compute the \emph{Logical Coherence Score} (LCS) as the logistic transform of the weight of evidence \citep{good1950} 
-that the argument's relations provide for that world. LCS has a key monotonicity property: every relation 
-satisfied by the committed world increases the score, and every violated relation decreases it. Consequently, 
-coherence rises when a falsehood is refuted and falls when a falsehood is entailed by truths. Because LCS 
-evaluates the consistency of an argument's relational structure rather than the truth of its individual claims, it 
-complements rather than duplicates factuality metrics. In summary, our contributions are:
+We represent an argument as a Markov random field (MRF) over claims, with factors encoding logical
+relations among them. Given the verdicts of a factuality pipeline, we define a \emph{committed world} and
+compute the \emph{Logical Coherence Score} (LCS) as the logistic transform of the weight of evidence \citep{good1950}
+that the argument's relations provide for that world. LCS has a key monotonicity property: adding a relation of positive weight
+satisfied by the committed world increases the score, and adding a violated one decreases it. Consequently,
+the score rises when a falsehood is refuted and falls when a falsehood is entailed by truths.
+The resulting decomposition also yields \emph{clause evidence}, which retains monotonicity and
+presentation invariance without probabilistic inference. Our contribution is this order and
+score family; the experiments do not establish a general advantage for LCS's interaction term.
+The scores complement claim-level factuality. Our contributions are:
 
 \begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
-\item \textbf{A framework, a score and its variants} (\S\ref{sec:framework}). 
-We prove that LCS is monotone, namely every coherence-improving edit to the relation 
-graph increases the score, regardless of the prior or relation structure. We also derive simpler 
-variants of the score that retain the monotone behavior while being cheaper to compute and easier to read.
-%improving computational 
-%efficiency and interpretability (\S\ref{sec:decomp}).
-% LCS rises under every
-% coherence-improving edit of the relation graph, whatever the priors and relation structure, and
-% simpler variants (\S\ref{sec:decomp}) keep this guarantee while being cheaper to compute and easier
-% to read.
+\item \textbf{A coherence order and a family of scores} (\S\ref{sec:framework}).
+We prove strict monotonicity under nonzero improving edits for fixed claims and verdicts,
+and characterize presentation invariance, additive evidence and graph interactions.
 \item \textbf{A controlled evaluation on LoCoBench} (\S\ref{sec:experiments}), a synthetic benchmark
-whose ladders edit only argument structure. On gold relation graphs LCS orders every ladder as
-declared; on GPT-6-mined graphs it rises on \sThreeGraphGptLamIncPct\% of the declared increases,
-against at most \fjAbsIncRise\% for GPT-6 judges rating one response at a time and
-\sThreeBCtlMarkersFullIncPct\% for text baselines.
+whose ladders edit argument structure over fixed claims. Gold graphs check the guarantees;
+mined graphs expose extraction errors. We compare additive scores and judges, including the
+pairwise judge's stronger invariance and LCS's higher increase rate.
 \item \textbf{An evaluation on natural text} (\S\ref{sec:exp-external}), on human-labeled datasets
 \emph{not} annotated for logical coherence: ContraDoc \citep{contradoc} and ChatProtect
 \citep{mundler2024}, which insert contradictions, SummEval \citep{summeval} coherence ratings,
 ASAP~2.0 \citep{crossley2025asap} essay scores, and paragraph-permuted LoCoBench and ContraDoc
-texts. LCS falls when the miner finds an added contradiction, is not a proxy for rated discourse
-coherence, moves under reordering little more than under re-mining, unlike G-Eval \citep{geval},
-and tracks essay quality beyond length about as well as a relation count.
+texts. These stress tests separate aggregation from detection and re-mining variability.
+Essay-quality associations are largely shared with the relation count; the contradiction
+experiments expose a mismatch between drawn relations and detected incompatibilities.
 \end{itemize}
-
-% Together, these results show that logical coherence captures a dimension of response quality that is 
-% complementary to factual accuracy and largely orthogonal to discourse structure.

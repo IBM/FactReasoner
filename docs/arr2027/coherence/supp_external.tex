@@ -5,23 +5,18 @@
 
 This section complements App.~\ref{app:external} of the paper.
 
-\subsection{The Natural-Text Results at a Glance}
-\label{supp:ext-figure}
+\subsection{ContraDoc, Paired}
+\label{supp:contradoc-paired}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_external.pdf}
-\caption{\textbf{Natural text, GPT-6 miner} (\S\ref{sec:exp-external}). (a) Contradictions: how
-$\LCS$ at the all-true world moves when a contradicting sentence is added, split by whether the
-miner found the contradiction; a change of at most $\tau$ counts as a tie (counts in the bars;
-Tables~\ref{tab:ext-contradoc} and~\ref{tab:ext-chatprotect}). (b) Order, matched designs (each
-text mined, and judged, twice in one run; ContraDoc permuted by whole sections): share of
-permutations that keep a score within $\tau$, next to the share an unchanged text keeps when mined
-or judged again (Table~\ref{tab:ext-order-matched}). The mined $\LCS$ moves slightly more under
-permutation than under re-mining; the judge moves far more under permutation than under
-re-judging. The essays are in Figure~\ref{fig:asap}.}
-\label{fig:external}
-\end{figure*}
+A check of the sign rule only. Holding the clean document's mined
+graph fixed (its claims are the inserted document's minus the inserted one, so it maps into the
+inserted document's indices) and adding only the inserted document's relations on the inserted
+claim, a found contradiction raises $\LCS$ at the verdict world on \extCdPvEdgeIncGpt{} of
+\extCdPvEdgeNGpt{} pairs and lowers it at the all-true world on \extCdPaEdgeDecGpt; over all
+\extCdPvAllNGpt{} pairs, the verdict world gives \extCdPvAllIncGpt{} rises and \extCdPvAllDecGpt{}
+falls ($p<\extCdPvAllPGpt$). This controls changes among the original claims, but adding a claim and possibly several
+relations is not the single-relation edit of Lemma~\ref{lem:edit}. It isolates the new claim's
+contribution without validating the verdict-world interpretation.
 
 \subsection{SummEval with gpt-oss-120b}
 \label{supp:summeval-oss}
@@ -50,9 +45,9 @@ $\LCS$, GPT-6 & \extLocoPermInvGpt & \extLocoSentInvGpt & \extCdPermInvGpt \\
 $\LCS$, gpt-oss & \extLocoPermInvOss & \extLocoSentInvOss & \extCdPermInvOss \\
 \quad re-mined & \extLocoNoiseInvOss & & \extCdNoiseInvOss \\
 \midrule
-DiscoScore RC$^\dagger$ & \extLocoPermInvRc & \extLocoSentInvRc & \extCdPermInvRc \\
-DiscoScore LC$^\dagger$ & \extLocoPermInvLc & \extLocoSentInvLc & \extCdPermInvLc \\
-entity graph & \extLocoPermInvEntity & \extLocoSentInvEntity & \extCdPermInvEntity \\
+RC proxy$^\dagger$ & \extLocoPermInvRc & \extLocoSentInvRc & \extCdPermInvRc \\
+LC proxy$^\dagger$ & \extLocoPermInvLc & \extLocoSentInvLc & \extCdPermInvLc \\
+entity proxy & \extLocoPermInvEntity & \extLocoSentInvEntity & \extCdPermInvEntity \\
 G-Eval, GPT-6 & \extLocoPermInvJudge & \extLocoSentInvJudge & \extCdPermInvJudge \\
 \bottomrule
 \end{tabular}
@@ -69,7 +64,7 @@ regardless of sentence order; the ContraDoc changes presumably come from sentenc
 gives the design the tests were fixed on, which the matched designs replace. Gold-graph $\LCS$ is
 identical across every permutation, as it must be, since the claims and relations do not change:
 \testname{order-gold} holds. The two mined-graph tests, \testname{order-LoCoBench} and
-\testname{order-ContraDoc}, fail, because the entity graph is more stable than the mined $\LCS$: it
+\testname{order-ContraDoc}, fail, because the entity proxy is more stable than the mined $\LCS$: it
 scores only nouns shared by nearby sentences and barely reacts to anything, rising on \sThreeBDiscEGInc{} of
 LoCoBench's declared increases (Figure~\ref{fig:ladders}). In this design, with the GPT-6 miner:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
@@ -117,18 +112,6 @@ documents are therefore partly degraded, not reordered, and both the extra movem
 the judge's falls may reflect the damage rather than order. With clean permutations the ContraDoc
 effect shrinks (from [\extMtEqLoGpt, \extMtEqHiGpt] to [\extSecEqLoGpt, \extSecEqHiGpt]) and loses
 its direction, which is why the set was rebuilt.
-
-\subsection{ContraDoc, Paired}
-\label{supp:contradoc-paired}
-
-A check of the sign rule only. Holding the clean document's mined
-graph fixed (its claims are the inserted document's minus the inserted one, so it maps into the
-inserted document's indices) and adding only the inserted document's relations on the inserted
-claim, a found contradiction raises $\LCS$ at the verdict world on \extCdPvEdgeIncGpt{} of
-\extCdPvEdgeNGpt{} pairs and lowers it at the all-true world on \extCdPaEdgeDecGpt; over all
-\extCdPvAllNGpt{} pairs, the verdict world gives \extCdPvAllIncGpt{} rises and \extCdPvAllDecGpt{}
-falls ($p<\extCdPvAllPGpt$). With the rest of the graph fixed this is Lemma~\ref{lem:edit} at work,
-not a validation of the verdict world.
 
 \subsection{Essays: Further Analyses}
 \label{supp:asap}

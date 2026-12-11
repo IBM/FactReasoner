@@ -34,13 +34,13 @@ network without conflicts;
 \prod_{\Rsup}(1+p_r\ind{\text{credited}})]\bigr)$, where a support is credited when its endpoints are
 both true (\ent{}, \eqv{}) or exactly one is true (\cnc{});
 (f) the \emph{mean posterior marginal} $\frac1n\sum_i\PR(a_i{=}1)$, which combines all worlds.
-(a), (b) and (c) fail R1: (a) and (b) when weakening a contradiction \emph{raises} the
+At $\xs=\one$, the setting of these checks, (a), (b) and (c) fail R1: (a) and (b) when weakening a contradiction \emph{raises} the
 probability that it is active, and (c) because its floor moves with the edit. (d) is monotone in
 conflict edits but not support edits, since supports shape $P_0$. (e) is monotone in every edit, but it credits a support by a factor $1+p_r$ that is not a function
 of the factor tables, so two graphs with the same $\PR$ can score differently and it violates R2: an
 exclusion and an equivalence of equal weight $p$ on one pair
 have tables whose product is the constant $1-p$, so $\PR=P_\varnothing$ and $\Lambda=0$, while (e)
-moves away from $\frac12$ ($0.364$ at $p=0.9$ and uniform priors). Like the clause evidence, (e) does not saturate: $m$ copies of one equivalence at $0.9$ on two
+moves away from $\frac12$ ($0.364$ at $p=0.9$ and uniform priors). Unlike $\Lambda$, (e) does not bound accumulated log evidence, although its logistic output is bounded: $m$ copies of one equivalence at $0.9$ on two
 fair claims give $\padBalOne,\padBalTwo,\padBalThree,\padBalFour,\padBalFive,\padBalSix$ for
 $m=1,\dots,6$, against $\padLCSOne,\padLCSTwo,\padLCSThree,\padLCSFour,\padLCSFive,\padLCSSix$ for
 $\LCS$. (f) is not monotone: deleting a contradiction that holds down a hub claim, which itself
@@ -76,7 +76,7 @@ $\operatorname{logit}\PR(\xs)<0$ and $-\operatorname{logit}2^{-n}=\log(2^n-1)$, 
 $W<\log(2^n-1)$ and $\LCS<\sigma(\log(2^n-1))=1-2^{-n}$. For the supremum, \eqv{}s at weights tending
 to $1$ leave only $\one$ and $\mathbf0$, each with mass tending to $\frac12$.
 \end{proof}
-The all-false world is never penalized by \ent{}, \eqv{} or \con{}, so forcing $\xs$ needs \cnc{}
+The all-false world is never penalized by \ent{}, \eqv{} or \con{}, so forcing a nonzero $\xs$ needs \cnc{}
 or \exc{}. \S\ref{app:verify} checks it on \vaCeilTrials{} random graphs; for $n=5$ the largest
 $\LCS$ is $\vaCeilMaxFive$, against the bound $\vaCeilBoundFive$.
 
@@ -125,9 +125,10 @@ and under the prior-expectation readout.
 % Numbers: scripts/arr_coherence_eval.py (numbers.tex: thm*, falls*, kary*, xs*, uniq*, nec*) and
 % scripts/arr_variants.py (numbers_variants.tex, prefix va). Both assert what they report.
 
-Every statement of \S\ref{sec:framework} and App.~\ref{app:variants} is checked by exact enumeration
-over all $2^n$ worlds of random networks, with assertions in the scripts that produce the numbers
-below.
+The following checks evaluate the identities and consequences of \S\ref{sec:framework} and
+App.~\ref{app:variants} by exact enumeration over all $2^n$ worlds of sampled small networks.
+They check formulas and implementation on these cases; the general claims rest on the proofs
+in the appendix.
 
 \begin{table}[h]
 \centering\small

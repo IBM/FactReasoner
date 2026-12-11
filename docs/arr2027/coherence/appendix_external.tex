@@ -1,9 +1,9 @@
-% App. I, Natural Text in Detail (main text: Sec. 3.2, "Evaluation on Natural Text").
+% Natural Text in Detail (main text: Sec. 3.2, "Evaluation on Natural Text").
 % Numbers: numbers_ext.tex (scripts/ext_eval.py; suffixes Gpt and Oss for the two graph miners),
 % numbers_appext.tex (scripts/arr_appendix_ext.py, prefix \ae), numbers_review7.tex
 % (scripts/arr_review7.py, prefix \rv), numbers_decomp.tex (scripts/arr_decomp.py, \dcCount...) and
 % asap_numbers.tex (scripts/asap_lcs.py). Figure fig_external: scripts/ext_figures.py (command in
-% its docstring). I.1-I.4 follow the four properties of Sec. 3.2; I.5 the verdict world; I.6 the
+% its docstring). The subsections follow the main-text properties, then examine verdict worlds and the
 % miner's recovery of annotated relations and the sign checks.
 \providecommand{\FloatBarrier}{}% from placeins; a no-op if the package is not loaded
 \providecommand{\testname}[1]{\texttt{#1}}
@@ -84,8 +84,8 @@ graph links it by a contradiction; ``missed'': it does not. The graph scores cou
 $\tau$, as Figure~\ref{fig:natural}a does (exact signs are in Tables~\ref{tab:ext-contradoc}
 and~\ref{tab:ext-chatprotect}); G-Eval counts any change. ``Kept'': the share of paragraph (on ContraDoc, section) permutations that move a score by at most $\tau$;
 in parentheses, the same share when the unchanged text is mined, or judged, again in the same run. In the earlier order design
-(App.~\ref{app:ext-order}), the entity graph and DiscoScore kept \extLocoPermInvEntity--\extLocoPermInvRc\% of LoCoBench
-permutations: the entity graph barely reacts to any edit (Figure~\ref{fig:ladders}), and DiscoScore's RC and LC count noun repetitions whatever their order. Ties, intervals and gpt-oss-120b are in the sections below.}
+(App.~\ref{app:ext-order}), the entity proxy and the RC proxy kept \extLocoPermInvEntity--\extLocoPermInvRc\% of LoCoBench
+permutations: the entity proxy barely reacts to any edit (Figure~\ref{fig:ladders}), and the RC and LC proxies count repeated content words whatever their order. Ties, intervals and gpt-oss-120b are in the sections below.}
 \label{tab:external}
 \end{table}
 
@@ -93,7 +93,7 @@ permutations: the entity graph barely reacts to any edit (Figure~\ref{fig:ladder
 Table~\ref{tab:external} collects the numbers behind Figure~\ref{fig:natural}. The settings are:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \textbf{Claims.} Sentences for ContraDoc, ChatProtect and SummEval, LoCoBench's given claims
-  for its permuted responses, ExpertQA's sentence-level claims, the gold propositions or arguments for QT30 and GDTB, and atomized claims for the essays.
+  for its permuted responses, ExpertQA's sentence-level claims, the gold propositions or arguments for QT30 and GDTB, and atomized claims for the essays, Webis arguments and Touché comments.
 \item \textbf{Miners.} The graph-level miner with GPT-6 and with gpt-oss-120b ($k=5$, the taxonomy
   of Table~\ref{tab:couplings}, response caching disabled). The main text reports GPT-6.
 \item \textbf{Scores.} $\LCS$ and its variants $\Lambda^{\perp}$, $\Llin$ (the clause evidence) and
@@ -105,8 +105,8 @@ Table~\ref{tab:external} collects the numbers behind Figure~\ref{fig:natural}. T
   the verdict world, which App.~\ref{app:ext-further} reads where verdicts exist.
 \item \textbf{Ties and $\tau$.} A change of at most $10^{-9}$ is an exact tie. ``At $\tau$'' and
   ``within $\tau$'' count a change of at most $\tau=\aeTau$ on the score's own scale as a tie.
-\item \textbf{Baselines.} Those of \S\ref{sec:exp-baselines} that read a single text: DiscoScore RC
-  and LC, the entity graph, and G-Eval with GPT-6, the mean of three runs (five on the ASAP essays,
+\item \textbf{Baselines.} Those of \S\ref{sec:exp-baselines} that read a single text: RC and LC
+  proxies, the entity proxy, and G-Eval with GPT-6, the mean of three runs (five on the ASAP essays,
   as on LoCoBench).
 \item \textbf{Noise floor.} The matched designs of App.~\ref{app:ext-order}, behind
   Figure~\ref{fig:natural}c, mine every text twice in one run. In the earlier design (deviation~(ii)
@@ -121,12 +121,11 @@ would follow a $\mathrm{Binomial}(n,\frac12)$ distribution. The $p$-value is the
 that null, of a split at least as lopsided as the one observed. It is \emph{two-sided}: it counts
 lopsidedness in either direction, the more conservative choice for a directional prediction
 (roughly doubling $p$). The test uses only the direction of each change, not its size, so it needs
-no assumption about how the changes are distributed, which matters because changes in $\LCS$ range
-from tiny to several nats. When $p$ is very small, it is reported as an upper bound, a power of ten.
+no assumption about how the changes are distributed, which matters because changes in the bounded $\LCS$ can differ greatly in magnitude. When $p$ is very small, it is reported as an upper bound, a power of ten.
 \emph{Clustering}: pairs that share a source document or topic are not independent, so every main
 effect is also tested with each cluster's mean change counted once, and the cluster counts are
-reported with the result they qualify. A small $p$ says that the direction of the effect is not a
-sampling accident. It says nothing about the effect's size, which the split itself conveys, and it
+reported with the result they qualify. A small $p$ is evidence against equal probabilities of rises and falls under the test's
+independence assumptions. It does not measure the size of the score changes, and it
 does not cover systematic errors such as a biased miner, which the design and the Limitations
 address.
 
@@ -140,8 +139,8 @@ address.
 Test & Prediction, with its threshold & Result (GPT-6) & GPT-6 & gpt-oss \\
 \midrule
 \testname{order-gold} & LoCoBench: gold-graph $\LCS$ is identical across a response and its two permutations & identical on every permutation & held & held \\
-\testname{order-LoCoBench} & LoCoBench: mined $\LCS$ stays within $\tau$ under permutation more often than every discourse baseline and the judge & $\LCS$ \extLocoPermInvGpt\%, entity graph \extLocoPermInvEntity\%, G-Eval \extLocoPermInvJudge\% & \extHOneAGpt & \extHOneAOss \\
-\testname{order-ContraDoc} & ContraDoc, clean documents: the same & $\LCS$ \extCdPermInvGpt\%, entity graph \extCdPermInvEntity\%, G-Eval \extCdPermInvJudge\% & \extHOneCGpt & \extHOneCOss \\
+\testname{order-LoCoBench} & LoCoBench: mined $\LCS$ stays within $\tau$ under permutation more often than every discourse baseline and the judge & $\LCS$ \extLocoPermInvGpt\%, entity proxy \extLocoPermInvEntity\%, G-Eval \extLocoPermInvJudge\% & \extHOneAGpt & \extHOneAOss \\
+\testname{order-ContraDoc} & ContraDoc, clean documents: the same & $\LCS$ \extCdPermInvGpt\%, entity proxy \extCdPermInvEntity\%, G-Eval \extCdPermInvJudge\% & \extHOneCGpt & \extHOneCOss \\
 \testname{SummEval-null} & SummEval: $|\rho(\LCS,\text{expert coherence})|<0.1$ & $\rho=\extSeRhoCohGpt$ & \extHOneDGpt & \extHOneDOss \\
 \testname{contradiction-ContraDoc} & ContraDoc, all true: inserting a contradiction lowers $\LCS$ more often than it raises it & falls \extCdAssertDecGpt, rises \extCdAssertIncGpt{} ($p<\extCdAssertPGpt$) & \extHTwoAAssertGpt & \extHTwoAAssertOss \\
 \testname{verdict-world-ContraDoc} & ContraDoc, inserted sentence false, contradiction found: $\LCS$ rises more often than it falls & rises \extCdVerdEdgeIncGpt, falls \extCdVerdEdgeDecGpt{} ($p=\extCdVerdEdgePGpt$) & \extHTwoAVerdGpt & \extHTwoAVerdOss \\
@@ -157,7 +156,7 @@ Test & Prediction, with its threshold & Result (GPT-6) & GPT-6 & gpt-oss \\
 tests are exact, two-sided, at $\alpha=0.05$; ``within $\tau$'': a change of at most $\tau$ on each
 score's own scale. \testname{SummEval-null} is judged by its point estimate, as fixed; its 95\%
 interval [\extSeRhoCohGptLo, \extSeRhoCohGptHi] crosses $-0.1$, so equivalence to zero is not
-shown. The two mined-graph order tests also fail with DiscoScore RC and LC excluded
+shown. The two mined-graph order tests also fail with RC and LC proxies excluded
 (\extHOneAExclGpt{} and \extHOneCExclGpt{} with GPT-6). The order tests were fixed on an earlier
 design, which drew the noise floor from a separate run and whose ContraDoc permutations split
 Wikipedia section headers from their sections, so their numbers differ from the matched designs of
@@ -174,13 +173,13 @@ H2a-asserted, \testname{verdict-world-ContraDoc} = H2a-verdict, \testname{recall
 \testname{sign-sweep} = H3a, \testname{detection-ChatProtect} = H3-miner,
 \testname{contradiction-ChatProtect} = H3c, \testname{GDTB-none} = H4b-none, \testname{GDTB-explicit} =
 H4b-explicit.} Four of the twelve fail with GPT-6: the two mined-graph order tests, because the
-entity graph, which barely reacts to any edit (Figure~\ref{fig:ladders}), is more stable than the
+entity proxy, which barely reacts to any edit (Figure~\ref{fig:ladders}), is more stable than the
 mined $\LCS$ (App.~\ref{app:ext-order}); \testname{verdict-world-ContraDoc} (App.~\ref{app:ext-further}); and
 \testname{recall-by-scope}. With gpt-oss-120b \testname{contradiction-ChatProtect} fails as well. The
 gold-graph order test holds.
 
 \emph{Deviations.} Two were logged after the first results were read, and each adds an analysis
-without removing one: (i) DiscoScore RC and LC count noun repetitions regardless of order, so the
+without removing one: (i) RC and LC proxies count repeated content words regardless of order, so the
 two order tests are also reported without them, and they still fail; (ii) ContraDoc's permuted
 originals were mined a second time to give a noise floor.
 
@@ -283,6 +282,31 @@ baseline was run on ChatProtect.}
 \label{tab:ext-chatprotect}
 \end{table*}
 
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Measure (GPT-6 miner, all-true world) & ContraDoc & ChatProtect \\
+\midrule
+Annotated contradiction found, insertion pairs & \aeCdFoundNGpt/\aeCdAllNGpt & \aeCpFoundNGpt/\aeCpAllNGpt \\
+LCS falls beyond $\tau$, all insertion pairs & \aeCdAllLcsTauDecGpt/\aeCdAllNGpt & \aeCpAllLcsTauDecGpt/\aeCpAllNGpt \\
+LCS falls beyond $\tau$, found subset & \aeCdFoundLcsTauDecGpt/\aeCdFoundNGpt & \aeCpFoundLcsTauDecGpt/\aeCpFoundNGpt \\
+LCS falls beyond $\tau$, missed subset & \aeCdMissedLcsTauDecGpt/\aeCdMissedNGpt & \aeCpMissedLcsTauDecGpt/\aeCpMissedNGpt \\
+Miner flags a clean document / consistent pair & \extCdFpGpt\% of \aeCdClean & \extCpConfNoneGpt\% of \aeCpCtlNGpt \\
+LCS falls beyond $\tau$, consistent insertion control & not available & \aeCpCtlLcsTauDecGpt/\aeCpCtlNGpt \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Detection and score response, with their denominators.} The first four rows use
+annotated insertion pairs; ``found'' means a mined contradiction touches the inserted claim
+(ContraDoc) or joins the annotated pair (ChatProtect). The false-alarm row uses the separate
+clean-document set on ContraDoc and the consistent-pair controls on ChatProtect. A miner false
+alarm and a score decrease are different events. The score threshold is $\tau=\aeTau$.
+These are incompatibility stress tests under the miner's broader semantics, not a measure of
+recovery of explicitly drawn refutations (App.~\ref{app:ext-further}).}
+\label{tab:pipeline}
+\end{table*}
+
 \paragraph{ContraDoc insertion pairs.} Inserting the contradicting sentence lowers $\LCS$ on
 \extCdAssertDecGpt{} and raises it on \extCdAssertIncGpt{} of the \extCdPairs{} pairs
 ($p<\extCdAssertPGpt$), and by source document in \extCdClAssertDecGpt{} against
@@ -304,8 +328,8 @@ need comment:
   \extCdSpotContradicted{} of the \extCdPairs{} inserted sentences contradicted by the rest of their
   document, so the inserted sentence is treated as false at the verdict world
   (App.~\ref{app:ext-further}).
-\item \textbf{DiscoScore RC and LC rise when a contradiction is inserted} (RC \extCdRcInc{} rises
-  and \extCdRcDec{} falls, LC \extCdLcInc{} and \extCdLcDec{}; the entity graph \extCdEntityInc{}
+\item \textbf{RC and LC proxies rise when a contradiction is inserted} (RC \extCdRcInc{} rises
+  and \extCdRcDec{} falls, LC \extCdLcInc{} and \extCdLcDec{}; the entity proxy \extCdEntityInc{}
   and \extCdEntityDec). This is presumably because the inserted sentence repeats the nouns of the
   sentence it contradicts, which these scores reward as cohesion.
 \item \textbf{G-Eval falls too.} It falls on \extCdJudgeDec{} pairs and never rises. Sensitivity to
@@ -315,10 +339,10 @@ need comment:
 \paragraph{ChatProtect.} Adding the second sentence lowers $\LCS$ on \extCpAssertDecGpt{} and
 raises it on \extCpAssertIncGpt{} of \extCpAssertNGpt{} contradictory pairs ($p<\extCpAssertPGpt$),
 and by topic in \extCpClAssertDecGpt{} against \extCpClAssertIncGpt{} of \extCpClAssertNGpt{}
-($p=\extCpClAssertPGpt$; Table~\ref{tab:ext-chatprotect}). The \extCpAssertTieGpt{} exact ties come
-from prefixes whose graph is unchanged. Split by whether the contradiction was found:
+($p=\extCpClAssertPGpt$; Table~\ref{tab:ext-chatprotect}). The \extCpAssertTieGpt{} numerical ties include unchanged neutral graphs; an unchanged
+non-neutral graph need not keep $\LCS$ unchanged when the claim set grows. Split by whether the contradiction was found:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{Found contradictions never move the score the wrong way.} $\LCS$ falls on all
+\item \textbf{Every found contradiction lowers the score in this sample.} $\LCS$ falls on all
   \extCpFoundFallGpt{} pairs, with exact ties and at $\tau$ (median change
   $\extCpEffFoundMedianGpt$).
 \item \textbf{Missed contradictions act as added sentences.} With exact ties they split
@@ -347,12 +371,13 @@ $\LCS$ and $\Ssum$ fall: pairs where only $\LCS$ falls against pairs where only 
   ($p<\extCpMcNotFoundPGpt$); consistent control: \extCpMcCtlOnlyLcsGpt{} of \extCpCtlNGpt{} against
   \extCpMcCtlOnlySumGpt{} ($p=\extCpMcCtlPGpt$).
 \end{itemize}
+These pair-level tests do not account for shared documents or topics and are descriptive.
 Holm-adjusted over the six, the ContraDoc found-pair difference gives $p=\extCdMcFoundPHolmGpt$,
 and only the two ChatProtect differences that the missed pairs carry survive
 ($p<\extCpMcAllPHolmGpt$ and $p<\extCpMcNotFoundPHolmGpt$). These are pairs with no detected
-contradiction, and on the control $\LCS$ falls alone at a similar rate. The difference is
-therefore not sensitivity to contradictions: the added sentence is a new claim, which moves $\LCS$
-slightly through $\pi(\xs)$ and leaves $\Ssum$ unchanged. Because the versions compared here differ
+contradiction, and on the control $\LCS$ falls alone at a similar rate. These differences do not by themselves establish sensitivity to the annotated contradiction.
+One mechanism is claim-set dependence: even an unlinked new claim changes $\pi(\xs)$ and can
+move a non-neutral $\LCS$, while it leaves $\Lambda$, $\Llin$ and $\Ssum$ unchanged. Because the versions compared here differ
 in their claims, $\Lambda$ or the clause evidence, which ignore claims that no relation touches, are
 the recommended readings for such comparisons (App.~\ref{app:which}); $\LCS$ is reported because
 it is the score of \S\ref{sec:exp-external}.
@@ -509,10 +534,13 @@ are excluded, since their paragraphs are not self-contained. Results:
   permutations lean down by family (\extLmClPermDecGpt{} falls, \extLmClPermIncGpt{} rises,
   $p=\extLmClPermPGpt$); on ContraDoc they have no direction (\extSecClPermDecGpt{} and
   \extSecClPermIncGpt, $p=\extSecClPermPGpt$). A small order effect on extraction remains.
-\item \textbf{The mined score is reliable across mines}: ICC(A,1) of the two mines of each text is
+\item \textbf{Between-text reliability and absolute variability differ.} ICC(A,1) of the two mines of each text is
   \extLmIccLcsAllGpt{} on LoCoBench and \extSecIccLcsAllGpt{} on ContraDoc, where it rises with
   length (\extSecIccLcsShortGpt, \extSecIccLcsMidGpt{} and \extSecIccLcsLongGpt{} by tercile of the
-  number of claims).
+  number of claims). A high ICC can coexist with substantial within-text changes when texts
+  differ widely: on ContraDoc only \extSecNoiseInvGpt\% of unchanged texts remain within $\tau$,
+  and the mean absolute change is \extSecNoiseMeanGpt. The small added permutation effect
+  therefore does not establish absolute stability.
 \item \textbf{G-Eval responds to reordering, not to its own noise.} It keeps far fewer permutations
   within $\tau$ than re-judgements and falls on most permutations, although its two judgements of
   one text agree closely (ICC \extLmIccJudgeAll{} and \extSecIccJudgeAll).
@@ -520,18 +548,18 @@ are excluded, since their paragraphs are not self-contained. Results:
 On ContraDoc, re-mining moves the score more than on LoCoBench, whose documents are much shorter
 (median \aeSecClaimsMedian{} claims in the rebuilt set and \aeCdPermClaimsMedian{} in the original
 permuted set, against \aeLocoClaimsMedian), presumably because five sampled graphs over many claims
-agree less often; more samples per document would lower it.
+agree less often. Whether more samples per document reduce this variability remains untested.
 
 \paragraph{The tests fixed before mining.} The order tests of Table~\ref{tab:ext-plan} were fixed on
 an earlier design that drew the noise floor from a separate run and, on ContraDoc, permuted
 paragraphs that split Wikipedia section headers from their sections; the matched designs above
 replace it. Gold-graph $\LCS$ is identical across every permutation, as it must be, since the claims
 and relations do not change (\testname{order-gold} holds). The two mined-graph tests,
-\testname{order-LoCoBench} and \testname{order-ContraDoc}, fail, because the entity graph, which
+\testname{order-LoCoBench} and \testname{order-ContraDoc}, fail, because the entity proxy, which
 scores only nouns shared by nearby sentences and barely reacts to any edit (it rises on
 \sThreeBDiscEGInc{} of LoCoBench's declared increases), is more stable than the mined $\LCS$
 (\extLocoPermInvGpt\% of LoCoBench permutations within $\tau$ for $\LCS$ against
-\extLocoPermInvEntity\% for the entity graph). The supplementary material reports that design in
+\extLocoPermInvEntity\% for the entity proxy). The supplementary material reports that design in
 full, with its equivalence tests and the first matched ContraDoc design.
 
 \FloatBarrier
@@ -547,7 +575,7 @@ full, with its equivalence tests and the first matched ContraDoc design.
 
 Three of the datasets record which claims are false: ContraDoc by construction (its inserted
 sentence), ChatProtect on a subset, and ExpertQA through its experts' labels. There the scores can be
-read at the verdict world. In short, it brought no measurable benefit over the all-true world: the
+read at the verdict world. These analyses do not establish a benefit over the all-true world: the
 ContraDoc test fixed before mining fails; ChatProtect's rise on every found pair with a false side
 comes mostly from pairs whose two sentences are both false, where a contradiction counts as a
 support; and on ExpertQA the verdict world changes what the score reads, with no rating to show
@@ -679,9 +707,8 @@ whose senses compile to none.}
 \end{table}
 
 \paragraph{GDTB.} Each item gives the miner one relation's two arguments in their sentences. The
-upper block of Table~\ref{tab:ext-gdtb} measures recall of the coupling; the lower block measures
-the compile map's central claim, that contrast, concession and temporal sequence constrain
-nothing. The difference between the two rates, \extGdCorrectGpt\% against \extGdNoneGpt\%
+upper block of Table~\ref{tab:ext-gdtb} measures recall of the coupling; the lower block measures how often the miner respects the compile map's decision to assign
+no truth-functional factor to contrast, concession and temporal sequence. The difference between the two rates, \extGdCorrectGpt\% against \extGdNoneGpt\%
 (\testname{GDTB-none}), has a 95\% interval well above zero, and recall is higher for explicit than
 for implicit relations (\extGdExplicitGpt\% against \extGdImplicitGpt\%, \testname{GDTB-explicit}).
 The weakest categories are those the miner most often maps to a neighboring coupling: disjunction
@@ -702,4 +729,4 @@ gpt-oss-120b reaches \extQtPairFOss{} and \extQtCoupFOss, with inference recall
 \end{itemize}
 Inference Anchoring Theory annotates the inferences and conflicts that speakers' moves imply,
 including across speakers' turns. Our miners are instructed to emit only relations the text draws,
-which caps recall on this corpus by design.
+which can limit recall against these broader annotations.

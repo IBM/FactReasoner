@@ -9,8 +9,8 @@
 This appendix follows \S\ref{sec:experiments}: the data (\ref{app:loco-data}), the setup and
 decision rule (\ref{app:setup-details}), the results by arm and ladder type (\ref{app:loco-bytype}),
 gold graphs and the verdict world (\ref{app:loco-gold}), mined graphs (\ref{app:loco-mined}), $\LCS$
-and its variants (\ref{app:loco-variants}), verdict errors (\ref{app:loco-verdicts}), claim priors
-and soft verdicts (\ref{app:priors}), text baselines and judges (\ref{app:loco-baselines}) and a
+and its variants (\ref{app:loco-variants}), text baselines and judges (\ref{app:loco-baselines}),
+verdict errors (\ref{app:loco-verdicts}), claim priors and soft verdicts (\ref{app:priors}), and a
 non-sequitur control (\ref{app:nonseq}).
 
 \subsection{Data}
@@ -78,8 +78,8 @@ graphs. The datasets derived from the release (the non-sequitur control of App.~
 and the matched and shuffled sets of App.~\ref{app:external}) carry the same labels and stances.
 
 \paragraph{What admission selects.} The committee confirms relations with a blind pair-by-pair
-verification, not with the open recovery prompt our graph-level miner uses, so admission does not
-select for what that miner recovers. Two dependencies remain. The gold graphs are what the committee
+verification, not with the open recovery prompt our graph-level miner uses, so admission does not directly use that miner's output. It can still select relations that
+similar models find easy to read. Two dependencies remain. The gold graphs are what the committee
 read, so mined results measure agreement with that reading. And the models share vendors: the
 committee includes GPT-6.1, while GPT-6 and gpt-oss-120b are among the miners, and it includes
 Claude Opus~5.5, while Claude Opus~5 generated the responses; no model is both a miner and a
@@ -98,11 +98,11 @@ Llama-3.3-70B. App.~\ref{app:loco-mined} adds three graph-level miners and three
 miners with open-weight models from other vendors (Figure~\ref{fig:ladders-miners}). Every arm is read at the verdict world, and at the asserted world (App.~\ref{app:committed}) where
 stated.
 
-\paragraph{The tie rule.} Every decision in \S\ref{sec:experiments} is taken on $\LCS$
+\paragraph{The tie rule.} Decisions for the $\LCS$ arms in \S\ref{sec:experiments} use $\LCS$
 (Def.~\ref{def:score}), and ``LCS'' in every figure and table is that score. An Increase pair needs
 $\LCS$ to rise and an Invariance pair needs it to stay equal, up to a tie tolerance that absorbs the
 floating-point noise of exact inference. The tolerance is relative: two values tie when
-$|a-b|\le\sThreeRelTie\cdot\max(a,b)$, that is, when they agree to ten significant digits. An
+$|a-b|\le\sThreeRelTie\cdot\max(|a|,|b|)$, that is, when they agree to ten significant digits. An
 absolute tolerance would not do. Near-certain mined weights pin $\LCS$ near $0$, where real steps
 are tiny in absolute terms. Of the pairwise arms' increases that an absolute tolerance would call
 ties, the one with the largest step (on the pairwise \alPinArm{} arm) has $\LCS\approx\alPinLcsLow$ on the
@@ -400,7 +400,7 @@ DeepSeek-V4.1-Flash, and Muse-Spark-Open and Llama-3.3-70B from Meta. On the ful
 Two of the three extract as well as GPT-6. So GPT-6's near-perfect extraction does not come from
 sharing a vendor with the committee that wrote the gold relations, and Llama-3.3-70B's weaker
 graphs reflect that model. The explicit markers still favor any extractor that reads connectives,
-so the mined-graph results remain an upper bound on extraction from natural text. As
+so these results do not establish extraction accuracy on natural text. As
 Theorem~\ref{thm:mono} requires, every fall is again on a pair whose graphs are not ordered as
 declared.
 
@@ -419,8 +419,8 @@ pattern of Figure~\ref{fig:ladders} holds across vendors:
   three panels; Muse-Spark-Open keeps slightly more invariances.
 \item The weaker graph-level miners, and every pairwise miner, let $\LCS$ fall on more increases
   and keep almost no invariances. Neither is a property of the score: a fall needs graphs that
-  are not ordered as declared (Theorem~\ref{thm:mono}), and an invariance needs the miner to
-  return the same graph.
+  are not ordered as declared (Theorem~\ref{thm:mono}), and a broken invariance requires a
+  changed graph. Identical graphs guarantee a tie; different graphs can also score equally.
 \item The pairwise miners resolve fewer increases (the dark segments), because their near-certain
   weights pin $\LCS$ near $0$, as described above.
 \end{itemize}
@@ -431,7 +431,7 @@ pattern of Figure~\ref{fig:ladders} holds across vendors:
 \caption{\textbf{Figure~\ref{fig:ladders} with more miners.} The same panels, scores and colours.
 The $\LCS$ rows (blue) are five graph-level miners (GPT-6, DeepSeek-V4.1-Flash, Muse-Spark-Open,
 gpt-oss-120b, Llama-3.3-70B) and five pairwise miners (DeepSeek-V4.1-Flash, Muse-Spark-Open,
-GLM-5.3, gpt-oss-120b, Llama-3.3-70B), all on the full split. The variant (green), control (pink) and baseline (gray) rows are
+GLM-5.3, gpt-oss-120b, Llama-3.3-70B), all on the full split. The variant (green), pairwise-judge (pink) and baseline (gray) rows are
 those of Figure~\ref{fig:ladders}. Whiskers are 95\% bootstrap intervals over families.}
 \label{fig:ladders-miners}
 \end{figure*}
@@ -450,42 +450,15 @@ $\Llin$ on gpt-oss graphs, where $\Lambda^{\perp}$ is slightly behind), includin
 incomparable pairs, where only the scoring function decides; on the two pairwise arms $\Ssum$
 trails $\LCS$ (App.~\ref{app:equiv} tests both). The count is coarser on increases, but as an integer it ignores
 the drift of the weights and keeps more invariances. The ladders change one or two relations between
-rungs, and no graph on any arm repeats a relation (two of the same coupling on one pair), so the discount of repeated support, which separates $\LCS$ from the clause evidence, is never
-exercised. The scores still differ on incomparable pairs through the magnitude each assigns a
-relation and, for $\LCS$, the interaction, which includes the contested-premise and refutation
-discounts (App.~\ref{app:decomp} attributes each disagreement to a step);
-App.~\ref{app:zstress} constructs edits that exercise each property. Table~\ref{tab:three} summarizes what each variant
-encodes by construction and how it fares on the main conditions.
+rungs, and no graph on any arm repeats a relation (two of the same coupling on one pair), so
+diminishing repeated-support gains in $\Lambda$ are never exercised. The scores still differ on
+incomparable pairs through the magnitude each assigns a relation and, for $\LCS$, the interaction.
+That term can discount an inference under the conditions of Lemma~\ref{lem:contested}
+(App.~\ref{app:decomp} attributes each disagreement to a step);
+App.~\ref{app:zstress} constructs edits that exercise each property. Table~\ref{tab:which} collects the mathematical properties;
+Tables~\ref{tab:signed}, \ref{tab:noise} and~\ref{tab:priors} report the empirical comparisons.
 
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.1pt}
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
-\toprule
-& $\LCS$ & $\Lambda^{\perp}$ & $\Llin$ & $\Ssum$ \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{By construction} (\S\ref{sec:decomp}; App.~\ref{app:zstress})}\\
-Asymmetry & \checkmark & \checkmark & \checkmark & -- \\
-Halves = whole (R2) & \checkmark & -- & \checkmark & -- \\
-Repeats count less & \checkmark & -- & -- & -- \\
-Contested premise less & \checkmark & -- & -- & -- \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{Increases satisfied} (\%; ties as half in parentheses)}\\
-Gold graphs & \sThreeGoldLamIncPct & \sThreeGoldIndepIncPct & \sThreeGoldLinIncPct & \sThreeGoldWsumIncPct \\
-Gold, 20\% flipped & \vnLcsIncTwenty{} (\vnLcsHalfIncTwenty) & \vnIndepIncTwenty{} (\vnIndepHalfIncTwenty) & \vnLinIncTwenty{} (\vnLinHalfIncTwenty) & \vnWsumIncTwenty{} (\vnWsumHalfIncTwenty) \\
-GPT-6 graphs & \dcAttrLcs{} (\dcAttrLcsHalf) & \dcAttrIndep{} (\dcAttrIndepHalf) & \dcAttrLin{} (\dcAttrLinHalf) & \dcAttrWsum{} (\dcAttrWsumHalf) \\
-GPT-6, verifier & \vfGptMinedLcsInc{} (\vfGptMinedLcshalfInc) & \vfGptMinedIndepInc{} (\vfGptMinedIndephalfInc) & \vfGptMinedLinInc{} (\vfGptMinedLinhalfInc) & \vfGptMinedWsumInc{} (\vfGptMinedWsumhalfInc) \\
-gpt-oss graphs & \sThreeGraphOssLamIncPct{} (\alHalfOssLcs) & \sThreeGraphOssIndepIncPct{} (\alHalfOssIndep) & \sThreeGraphOssLinIncPct{} (\alHalfOssLin) & \sThreeGraphOssWsumIncPct{} (\alHalfOssWsum) \\
-\bottomrule
-\end{tabularx}
-\caption{\textbf{$\LCS$ beside its simpler variants on LoCoBench} (Prop.~\ref{prop:decomp}): the
-independent evidence $\Lambda^{\perp}$ (no interaction), the clause evidence $\Llin$ (no KL term) and
-the signed sum $\Ssum$ (no asymmetry). All four are monotone (R1). The upper rows hold or fail
-by definition and say what each score encodes, not how accurate it is (checked on the \zsEqvN{} gold
-graphs, \zsDoubtN{} for the contested premise). Lower rows: the verdict world, with the labels, 20\% of them flipped, or a closed-book GPT-6
-verifier's verdicts; the GPT-6 row has one decimal to separate close values.}
-\label{tab:three}
-\end{table}
+
 
 \begin{table*}[t]
 \centering\footnotesize
@@ -544,7 +517,8 @@ pair, Llama & $\rvEqPairLlamaWsum$ [$\rvEqPairLlamaWsumLo$, $\rvEqPairLlamaWsumH
 points, ties as half, with 90\% family-bootstrap intervals; \checkmark: equivalent within
 $\pm\rvEqMargin$ points (TOST at 5\%). Right: discordant increases ($\LCS$ right and $\Ssum$ wrong :
 the reverse, ties as failures) with the exact two-sided McNemar $p$, by pair, and families whose
-net discordance favors $\LCS$ : $\Ssum$, with the exact sign test.}
+net discordance favors $\LCS$ : $\Ssum$, with the exact sign test. The pair-level test assumes
+independence of pairs; the family-level test accounts for their grouping.}
 \label{tab:equiv}
 \end{table*}
 
@@ -552,8 +526,11 @@ net discordance favors $\LCS$ : $\Ssum$, with the exact sign test.}
 \label{app:zstress}
 
 The four scores agree in direction on every pair the coherence order ranks, so they can differ only
-on unranked edits. Three such edits, built on the gold graphs at the verdict world with weight
-\zsP{} and flat priors, test what each variant encodes:
+on unranked edits. Three diagnostics, built on the gold graphs at the verdict world with weight
+\zsP{} and flat priors, compare the scores. All gains below are measured in $\Lambda$, in nats.
+For the first two diagnostics, the final-score ordering transfers to $\LCS$ because the claims,
+world and priors are fixed. The premise-doubt diagnostic compares increments from different
+background graphs; that comparison does not transfer through a nonlinear transform.
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \textbf{Presentation invariance (R2).} A constraint stated as one relation or as its two
   halves puts the same penalty on every assignment: an equivalence between two unrelated true claims against the two
@@ -562,29 +539,29 @@ on unranked edits. Three such edits, built on the gold graphs at the verdict wor
   score the two forms equally (\zsEqvLcs\% and \zsExcLcs\%; \zsEqvLin\% and \zsExcLin\%), since both
   meet R2; $\Ssum$ counts the split form twice and $\Lambda^{\perp}$ scores the halves separately
   (\zsEqvSum\% and \zsEqvIndep\% on both tests).
-\item \textbf{Repetition.} Three distinct new inferences between unrelated true claims against one
-  of them repeated three times: $\LCS$ prefers the distinct ones on \zsRepLcs\% of the \zsRepN{}
+\item \textbf{Repetition.} Three distinct new inferences on disjoint pairs of true claims with no
+  direct gold relation, against one of them repeated three times: $\LCS$ prefers the distinct ones on \zsRepLcs\% of the \zsRepN{}
   graphs (a median gain of \zsRepGainNew{} against \zsRepGainRep{} nats), and the three variants tie
   them on every graph (\zsRepLin\%, \zsRepIndep\% and \zsRepSum\% prefer the distinct ones).
 \item \textbf{Premise doubt.} The same new inference from a true claim, without and with a conflict
-  that sets the premise against another true claim: $\LCS$ credits it less when the premise is
+  that sets the premise against another true claim: the inference gains less in $\Lambda$ when the premise is
   contested on \zsDoubtLcs\% of the \zsDoubtN{} graphs (\zsDoubtGainDoubt{} against
   \zsDoubtGainPlain{} nats), and the three variants credit it equally. The edit needs a true premise
   and two further true claims, no two of the three joined by a gold relation; the other
   \alZsDoubtExcluded{} of the \alZsItems{} graphs offer no such triple among the candidates the
-  construction tries (the first two unjoined true claims of each premise).
+  construction tries (the first two unjoined true claims of each premise). This rule does not
+  require the conclusion to be isolated from the rest of the graph, so Lemma~\ref{lem:contested}
+  does not guarantee the observed rate.
 \end{itemize}
-Repetition and premise doubt come from the interaction: $\Lambda^{\perp}$ keeps each relation's own
-KL term and fails both, as $\Llin$ does, so only $I_\R$, which couples relations whose forbidden
-assignments overlap, separates $\LCS$ from the variants here. These outcomes are consequences of R2
-and of the interaction rather than findings, and they are deterministic, so 100\% against 0\% says
-nothing about accuracy. They show what the simpler variants give up: $\Ssum$ can be raised by
-restating one constraint as two, and $\Ssum$, $\Lambda^{\perp}$ and $\Llin$ by repeating an inference.
-A sum over deduplicated constraints (one support and one conflict term per pair of claims, the
-largest weight of each) would pass the first two tests; only the third, which depends on how the
-rest of the graph bears on the premise, needs the model. On the ladders the first two edits never
-occur, and the third occurs only incidentally, through the interaction term, which includes the
-refutation discount (App.~\ref{app:decomp}).
+R2 guarantees equality in the first diagnostic. The repetition preference and premise-doubt
+rate are observed outcomes on these constructed graphs, not universal consequences of the
+selection rule. They differ from the additive scores through the interaction term; the
+theorems establish diminishing repeated-support gains in $\Lambda$ and the premise effect
+only under their stated conditions. These calculations do not measure preference accuracy.
+A sum deduplicated by unordered claim pair and sign passes the first two diagnostics, but loses
+strict monotonicity when an added support is discarded as a duplicate. On the original ladders,
+repetition and splitting never occur; premise interactions occur only incidentally, including
+the refutation discount (App.~\ref{app:decomp}).
 
 \subsubsection{Equivalence and Direct Tests}
 \label{app:equiv}
@@ -595,9 +572,9 @@ are equivalent to $\LCS$ within $\pm\rvEqMargin$ points, with $\LCS$ slightly be
 graphs $\Llin$ and $\Lambda^{\perp}$ are equivalent and $\Ssum$ is ahead. On the pairwise gpt-oss
 arm $\Llin$ and $\Lambda^{\perp}$ are equivalent, and $\Ssum$, nominally behind, is undecided; on the
 pairwise Llama arm no equivalence is decided ($\Lambda^{\perp}$ is nominally ahead, its interval
-excluding 0). The direct exact tests of $\LCS$ against $\Ssum$, by
-pair and by family, agree: only gpt-oss graphs favor the sum at the 5\% level, by pair, and no
-test favors $\LCS$ at that level. With ties as failures and 95\% intervals, $\LCS-\Ssum$ is \pcLcsWsumIncGpt{} points
+excluding 0). The direct tests of $\LCS$ against $\Ssum$ favor neither score at the 5\% level
+when grouped by family. The pair-level test favors the sum on gpt-oss graphs, but ignores dependence
+within families and is diagnostic only. With ties as failures and 95\% intervals, $\LCS-\Ssum$ is \pcLcsWsumIncGpt{} points
 \asapCI{\pcLcsWsumIncGptLo}{\pcLcsWsumIncGptHi} on GPT-6 graphs, \pcLcsWsumIncOss{}
 \asapCI{\pcLcsWsumIncOssLo}{\pcLcsWsumIncOssHi} on gpt-oss graphs, \pcLcsWsumIncPairOss{}
 \asapCI{\pcLcsWsumIncPairOssLo}{\pcLcsWsumIncPairOssHi} on the pairwise gpt-oss arm and
@@ -606,7 +583,7 @@ Llama arm; with ties as half and 95\% intervals, \rvEqGptWsum{}
 \asapCI{\rvEqGptWsumLoNf}{\rvEqGptWsumHiNf}, \rvEqOssWsum{} \asapCI{\rvEqOssWsumLoNf}{\rvEqOssWsumHiNf},
 \rvEqPairOssWsum{} \asapCI{\rvEqPairOssWsumLoNf}{\rvEqPairOssWsumHiNf} and \rvEqPairLlamaWsum{}
 \asapCI{\rvEqPairLlamaWsumLoNf}{\rvEqPairLlamaWsumHiNf}. So on the strongest miner the variants are
-interchangeable to within $\pm\rvEqMargin$ points; on gpt-oss graphs the sum is ahead, and on the pairwise
+equivalent in half-credit success to within $\pm\rvEqMargin$ points; on gpt-oss graphs the sum is ahead, and on the pairwise
 arms the data cannot separate $\LCS$ from the sum.
 
 A sum with one support and one conflict term per pair of claims (the largest weight of each) takes
@@ -628,8 +605,9 @@ increases), since the ladders neither repeat a relation nor split one.
   \end{tabular}
 \caption{\textbf{Exact tests of each step of the sequence} $\Ssum\to\Llin\to\Lambda^{\perp}\to\LCS$ on
 the mined arms' increases: discordant pairs (the richer score right and the simpler wrong : the
-reverse), exact two-sided McNemar $p$ and, in parentheses, Holm-adjusted over the \mcFamily{}
-tests.}
+reverse), two-sided McNemar $p$ and, in parentheses, Holm-adjusted over the \mcFamily{}
+tests. These pair-level $p$-values assume independent pairs and do not account for clustering
+within ladders.}
 \label{tab:mcnemar}
 \end{table*}
 
@@ -637,7 +615,7 @@ tests.}
 \label{app:decomp}
 
 Proposition~\ref{prop:decomp} splits $\Lambda$ into per-relation evidence and an interaction term
-$I_\R$ (proof in App.~\ref{app:proof-score}).
+$I_\R$ (proof in App.~\ref{app:proof-decomp}).
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \textbf{The size of $I_\R$.} At the verdict world, $|I_\R|$ has a median of
   \dcIGoldAbsMedian{} nats over the \dcIGoldN{} gold graphs (90th percentile \dcIGoldAbsPninety),
@@ -655,16 +633,19 @@ $I_\R$ (proof in App.~\ref{app:proof-score}).
   and \dcAttrLcsWinsAsym{} of the \dcAttrLcsWins{} that $\LCS$ gets right turns at the asymmetry.
 \item \textbf{Exact tests of each step.} Discordant increases (the richer score right and the
   simpler wrong, against the reverse), exact two-sided McNemar $p$, and Holm over the Holm set of
-  \mcFamily{} tests (Table~\ref{tab:mcnemar}). The family-cluster bootstrap intervals elsewhere are
-  anti-conservative when discordant pairs are this few; the exact tests are the ones to read. No
-  step survives Holm. The direct comparison of $\LCS$ with $\Ssum$, outside that Holm set, is in
+  \mcFamily{} tests (Table~\ref{tab:mcnemar}). These pair-level tests assume independent pairs,
+  which the three pairs of a ladder are not, so their $p$-values are diagnostic. Use the
+  family-level comparisons and family-bootstrap intervals for inference; sparse discordances
+  limit their precision. No pair-level comparison survives Holm adjustment. The direct comparison of $\LCS$ with $\Ssum$, outside that Holm set, is in
   Table~\ref{tab:equiv}.
 \item \textbf{The refutation discount.} $I_\R$ does not depend on $\xs$. A refutation $a\con b$ of
   a falsehood $b$ by a true claim $a$ is satisfied at the verdict world, yet in the MRF it forbids
   $a=b=1$ and so lowers $\PR(a=1)$, as a relation that contested $a$ would. An inference $a\Rightarrow
-  c$ drawn from the same premise then earns less: by Lemma~\ref{lem:edit} its gain is
-  $-\log(1-p_rq_r)$ with $q_r=\PR(a=1,c=0)$, which falls with $\PR(a=1)$. So a refutation can cost
-  $\LCS$ some of the credit for the inferences around it, and itself earns less among them. Most of
+  c$ drawn from the same premise gains less in $\Lambda$ when $c$ is otherwise isolated:
+  then $q_r=\PR(a=1)(1-\pi_c)$ and Lemma~\ref{lem:contested} applies. If $c$ is already connected,
+  $q_r=\PR(a=1,c=0)$ need not fall with the premise marginal (App.~\ref{app:nesting}).
+  A refutation can therefore discount another inference under those conditions; its effect in
+  a general mined graph must be calculated. Most of
   the pairs that $\Ssum$ gets right and $\LCS$ does not on GPT-6 graphs turn at the interaction
   (\dcAttrSumWinsInter{} of \dcAttrSumWins); the supplementary material gives one such refutation,
   with an example of each kind of disagreement.
@@ -703,6 +684,153 @@ the sequence. With ties as half only the asymmetry step is shown: $\LCS$, $\Lamb
 $\Llin$ decide alike, so it is the whole difference.}
 \label{tab:noise}
 \end{table*}
+
+\subsubsection{Sensitivity to Relation Weights}
+\label{app:weight-sensitivity}
+
+Weights are uncalibrated, so we rescale the saved graphs' log penalties by
+$\beta\in\{0.5,1,1.5\}$: $p_r^{(\beta)}=1-(1-p_r)^\beta$, equivalently
+$w_r^{(\beta)}=\beta w_r$. Claims, verdicts, couplings and graph topology remain fixed.
+This strictly increasing reweighting preserves the coherence order; every gold increase must
+remain an increase. Clause evidence is multiplied by $\beta$, so its rankings and relative-tie
+decisions are unchanged. LCS can change decisions on incomparable graphs.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{LCS increases (\%)} & \multicolumn{2}{c}{Changed pairs} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Arm & $0.5$ & $1$ & $1.5$ & $0.5$ & $1.5$ \\
+\midrule
+\input{tab_weight_sensitivity}
+\end{tabular}
+\caption{\textbf{Uniform log-weight sensitivity.} Percentage of \sThreeNIncPairs{} declared
+increases with a strict rise, using the relative tie rule of App.~\ref{app:setup-details}.
+Changed pairs: rise/tie/fall decisions that differ from $\beta=1$, including offsetting changes.
+These are descriptive results on fixed saved graphs; no weights were selected using this check.}
+\label{tab:weight-sensitivity}
+\end{table}
+
+All gold increases remain satisfied (Table~\ref{tab:weight-sensitivity}). The GPT-6 rate ranges
+from 96.9\% to 97.8\%, with at most four changed decisions; on gpt-oss graphs up to 24 decisions
+change despite a smaller change in the aggregate rate. The baseline reproduces every saved
+pair decision for LCS and clause evidence. Scores for the sensitivity check are enumerated in
+log space to avoid loss of precision near weight one, with the baseline also checked against
+variable elimination. This check tests a uniform strength change, not calibration or arbitrary
+relation-specific errors. Claim-verdict sensitivity remains a separate issue (App.~\ref{app:loco-verdicts}).
+
+\subsection{Text Baselines and Judges}
+\label{app:loco-baselines}
+
+Table~\ref{tab:baselines} gives every text baseline and judge by ladder type; App.~\ref{app:estimation}
+defines them.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{4}{c}{Increase satisfied (\%)} & Inv. & Inv.$_\tau$ \\
+\cmidrule(lr){2-5}
+Score & all & \cp{conf.} & \cp{chain} & \cp{sign} & (\%) & (\%) \\
+\midrule
+claim count & \sThreeBCtlClaimsIncPct & \sThreeBCtlClaimsConflictPct & \sThreeBCtlClaimsChainPct & \sThreeBCtlClaimsSignPct & \sThreeBCtlClaimsInvPct & \sThreeBCtlClaimsInvTolUPct \\
+length & \sThreeBCtlLengthIncPct & \sThreeBCtlLengthConflictPct & \sThreeBCtlLengthChainPct & \sThreeBCtlLengthSignPct & \sThreeBCtlLengthInvPct & \sThreeBCtlLengthInvTolUPct \\
+marker count & \sThreeBCtlMarkersIncPct & \sThreeBCtlMarkersConflictPct & \sThreeBCtlMarkersChainPct & \sThreeBCtlMarkersSignPct & \sThreeBCtlMarkersInvPct & \sThreeBCtlMarkersInvTolUPct \\
+markers, full & \sThreeBCtlMarkersFullIncPct & \sThreeBCtlMarkersFullConflictPct & \sThreeBCtlMarkersFullChainPct & \sThreeBCtlMarkersFullSignPct & \sThreeBCtlMarkersFullInvPct & \sThreeBCtlMarkersFullInvTolUPct \\
+factual precision & \sThreeBCtlPrecisionIncPct & \sThreeBCtlPrecisionConflictPct & \sThreeBCtlPrecisionChainPct & \sThreeBCtlPrecisionSignPct & \sThreeBCtlPrecisionInvPct & \sThreeBCtlPrecisionInvTolUPct \\
+RC proxy & \sThreeBDiscRCIncPct & \sThreeBDiscRCConflictPct & \sThreeBDiscRCChainPct & \sThreeBDiscRCSignPct & \sThreeBDiscRCInvPct & \sThreeBDiscRCInvTolUPct \\
+LC proxy & \sThreeBDiscLCIncPct & \sThreeBDiscLCConflictPct & \sThreeBDiscLCChainPct & \sThreeBDiscLCSignPct & \sThreeBDiscLCInvPct & \sThreeBDiscLCInvTolUPct \\
+entity proxy & \sThreeBDiscEGIncPct & \sThreeBDiscEGConflictPct & \sThreeBDiscEGChainPct & \sThreeBDiscEGSignPct & \sThreeBDiscEGInvPct & \sThreeBDiscEGInvTolUPct \\
+NLI contradiction & \sThreeBNliContraIncPct & \sThreeBNliContraConflictPct & \sThreeBNliContraChainPct & \sThreeBNliContraSignPct & \sThreeBNliContraInvPct & \sThreeBNliContraInvTolUPct \\
+ROSCOE SC & \sThreeBRoscoeMaxIncPct & \sThreeBRoscoeMaxConflictPct & \sThreeBRoscoeMaxChainPct & \sThreeBRoscoeMaxSignPct & \sThreeBRoscoeMaxInvPct & \sThreeBRoscoeMaxInvTolUPct \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Judges, response only}}\\
+G-Eval, GPT-6 & \sThreeBGevalGptIncPct & \sThreeBGevalGptConflictPct & \sThreeBGevalGptChainPct & \sThreeBGevalGptSignPct & \sThreeBGevalGptInvPct & \sThreeBGevalGptInvTolUPct \\
+G-Eval, gpt-oss & \sThreeBGevalOssIncPct & \sThreeBGevalOssConflictPct & \sThreeBGevalOssChainPct & \sThreeBGevalOssSignPct & \sThreeBGevalOssInvPct & \sThreeBGevalOssInvTolUPct \\
+1--5, GPT-6 & \sThreeBDirectGptIncPct & \sThreeBDirectGptConflictPct & \sThreeBDirectGptChainPct & \sThreeBDirectGptSignPct & \sThreeBDirectGptInvPct & \sThreeBDirectGptInvTolUPct \\
+1--5, gpt-oss & \sThreeBDirectOssIncPct & \sThreeBDirectOssConflictPct & \sThreeBDirectOssChainPct & \sThreeBDirectOssSignPct & \sThreeBDirectOssInvPct & \sThreeBDirectOssInvTolUPct \\
+pairwise, GPT-6 & \fjPairIncRise & \fjPairConflictRise & \fjPairChainRise & \fjPairSignRise & \fjPairInvTie & -- \\
+\multicolumn{7}{@{}l}{\emph{GPT-6 judges given claims and verdicts}}\\
+1--5 & \fjAbsIncRise & \fjAbsConflictRise & \fjAbsChainRise & \fjAbsSignRise & \fjAbsInvTie & -- \\
+pairwise & \fjPairVIncRise & \fjPairVConflictRise & \fjPairVChainRise & \fjPairVSignRise & \fjPairVInvTie & -- \\
+\midrule
+$\LCS$, gold & \sThreeGoldLamIncPct & \sThreeGoldLamConflictPct & \sThreeGoldLamChainPct & \sThreeGoldLamSignPct & \sThreeGoldLamInvPct & \sThreeGoldLamInvTolPct \\
+$\LCS$, graph GPT-6 & \sThreeGraphGptLamIncPct & \sThreeGraphGptLamConflictPct & \sThreeGraphGptLamChainPct & \sThreeGraphGptLamSignPct & \sThreeGraphGptLamInvPct & \sThreeGraphGptLamInvTolPct \\
+\bottomrule
+\end{tabular}
+\caption{Baselines and judges on LoCoBench: Increase pairs satisfied, in \% of
+\sThreeNIncPairs{} (\sThreeNConflict{} ladders, \alPairsPerType{} pairs, per type), and Invariance
+pairs kept, in \% of \sThreeNInvPairs: exactly (Inv., up to the common tie tolerance, as in
+Figure~\ref{fig:ladders}) and, as an effect-size view, within $\tau=\sThreeTol$ on each
+score's $[0,1]$ scale (Inv.$_\tau$). Single-response judges are averaged over five runs, the 1--5
+judge given verdicts over three; a pairwise judge rises when its net preference over both orders
+favors the declared rung. Percentages are rounded: factual precision keeps
+\sThreeBCtlPrecisionInv{} invariance pairs and the entity proxy \sThreeBDiscEGInv.}
+\label{tab:baselines}
+\end{table}
+
+\paragraph{Surface cues solve \cp{conflict} and \cp{chain}.} Three baselines read only the claims
+(claim count, NLI contradiction and ROSCOE), which are identical across a family's rungs, so they tie
+on every pair: every invariance is kept and no increase is satisfied. The entity proxy reads the
+entities the text mentions, which an edit almost never changes: it rises on \sThreeBDiscEGInc{}
+increases and keeps \sThreeBDiscEGInv{} invariances. Length and the cohesion proxies move with the surface of
+the edit and fall about as often as they rise (Figure~\ref{fig:ladders}b). Length rises with
+each added link and so passes \sThreeBCtlLengthChain{} \cp{chain} pairs without reading any logic,
+the confound a length control exists to expose; it falls on \sThreeBCtlLengthConflictFalls{}
+\cp{conflict} pairs, because a filler that sets two claims against each other is longer than one
+that does not. A marker count with the short lexicon rises on \sThreeBCtlMarkersConflict{}
+\cp{conflict} pairs, \sThreeBCtlMarkersChain{} \cp{chain} pairs and \sThreeBCtlMarkersSign{} \cp{sign}
+pairs; with the full lexicon on \sThreeBCtlMarkersFullConflict, \sThreeBCtlMarkersFullChain{} and
+\sThreeBCtlMarkersFullSign, and it falls on \sThreeBCtlMarkersFullSignFalls{} \cp{sign} pairs, where
+the derivation's inference marker and the refutation's incompatibility marker both push the count
+the wrong way. So surface
+cues solve \cp{conflict} and \cp{chain}. What they do not solve is \cp{sign} and the invariances
+together: factual precision solves most of two of \cp{sign}'s three rung pairs
+(App.~\ref{app:sign-steps}) but not the derive step, the marker counts keep only \sThreeBCtlMarkersFullInvPct\% of the
+invariances, and the baselines that keep them all read only the claims and satisfy no \cp{conflict}
+or \cp{chain} increase.
+
+\paragraph{Single-response judges.} With GPT-6, G-Eval rises on \sThreeBGevalGptConflict{}
+\cp{conflict} pairs, where a contradiction between two true claims is removed; on \cp{chain}, where a
+valid inference is added, it rises on \sThreeBGevalGptChain{} pairs and falls on
+\sThreeBGevalGptChainFalls; on \cp{sign}, where a falsehood is refuted instead of derived, it rises on
+\sThreeBGevalGptSign{} and falls on \sThreeBGevalGptSignFalls. $\LCS$ on GPT-6 graphs of the same
+texts rises on \sThreeGraphGptLamConflict, \sThreeGraphGptLamChain{} and \sThreeGraphGptLamSign{} of
+these pairs. The gpt-oss-120b judges rise more often than the GPT-6 ones (\sThreeBGevalOssIncPct\%
+for G-Eval and \sThreeBDirectOssIncPct\% for the rating) but also fall more often
+(\sThreeBGevalOssIncFallsPct\% and \sThreeBDirectOssIncFallsPct\%): their probability-weighted
+ratings move on almost every pair, so they are closer to a coin flip. On invariances, the GPT-6
+judges stay equal on only \sThreeBGevalGptInvPct\% and \sThreeBDirectGptInvPct\% of the pairs.
+Counting an invariance pair as kept when the two means differ by no more than the larger of their
+five-run standard deviations, the judges reach \sThreeBGevalGptInvTol{} (G-Eval, GPT-6),
+\sThreeBGevalOssInvTol{} (G-Eval, gpt-oss-120b), \sThreeBDirectGptInvTol{} (rating, GPT-6) and
+\sThreeBDirectOssInvTol{} (rating, gpt-oss-120b). The five runs are independent samples.
+
+\paragraph{Judges given more information.} Rise\,/\,fall\,/\,tie counts on the \alPairsPerType{} pairs
+per increasing type, and kept invariance pairs (ties), for the judges of App.~\ref{app:judges}:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item 1--5 rating, with verdicts: \cp{conflict} \fjAbsConflictCounts, \cp{chain} \fjAbsChainCounts,
+  \cp{sign} \fjAbsSignCounts; invariances kept \fjAbsInvTie\% (within the judge's own spread:
+  \fjAbsInvSpreadRise\%);
+\item pairwise, with verdicts: \cp{conflict} \fjPairVConflictCounts, \cp{chain} \fjPairVChainCounts,
+  \cp{sign} \fjPairVSignCounts; invariances kept \fjPairVInvTie\%;
+\item pairwise, response only: \cp{conflict} \fjPairConflictCounts, \cp{chain} \fjPairChainCounts,
+  \cp{sign} \fjPairSignCounts; invariances kept \fjPairInvTie\%.
+\end{itemize}
+Given the verdicts, the 1--5 judge still does not rank \cp{chain} rungs as declared (it rises and
+falls about equally often there). The pairwise judge with verdicts is the strongest comparison in the
+paper, close to $\LCS$ on GPT-6 graphs on increases (\fjPairVIncRise\% against
+\sThreeGraphGptLamIncPct\%) and above it on invariances (\fjPairVInvTie\% against
+\sThreeGraphGptLamInvPct\%). It costs two calls per compared pair and gives a preference, not a
+score.
+
+\paragraph{Intervals against the pairwise judge.} Paired family-cluster bootstrap intervals for
+$\LCS$ on GPT-6 graphs minus the pairwise judge with verdicts: \pcLcsPairVInc{} points
+\asapCI{\pcLcsPairVIncLo}{\pcLcsPairVIncHi} on increases and \pcLcsPairVInv{}
+\asapCI{\pcLcsPairVInvLo}{\pcLcsPairVInvHi} on invariances.
 
 \subsection{Verdict Errors}
 \label{app:loco-verdicts}
@@ -783,12 +911,12 @@ Calibrated, soft & \prGoldCalSoftLcsHalf & \prGoldCalSoftIndepHalf & \prGoldCalS
 LoCoBench's test ladders. ``Agreeing'': 0.9 for true and 0.1 for false claims; ``verifier'': the
 GPT-6 closed-book verifier's answers as verdicts and, in the next rows, as posteriors $\rho$;
 ``calibrated'': simulated calibrated verdict errors (20 draws per ladder). Soft rows keep flat priors
-and take the exact expectation over verdicts $\xs\sim\rho$; soft $\LCS$ is $\sigma$ of the expected
-$\Lambda$.}
+and take expectations over verdicts $\xs\sim\rho$. In the $\LCS$ columns only, the soft rows
+report the surrogate $\sigma(\E_\rho\Lambda)$, not $\E_\rho[\LCS]$.}
 \label{tab:priors}
 \end{table*}
 
-Every result uses flat priors, $\pi_i=\frac12$. App.~\ref{app:variants} gives the theory for any
+The main evaluations use flat priors, $\pi_i=\frac12$. App.~\ref{app:variants} gives the theory for any
 priors and for uncertain verdicts; this section reports what they do on LoCoBench. A factuality
 pipeline such as FactReasoner supplies a posterior $\rho_i$ for each claim, the natural candidate
 for the MRF's prior. No FactReasoner run exists for LoCoBench's claims, so three stand-ins are
@@ -807,7 +935,8 @@ UNSURE 0.5, FALSE 0.15). Table~\ref{tab:priors} gives the results.
   $\prGoldFlatMedLam$ nats).
 \item \textbf{What priors measure.} With posteriors as priors, a score measures what the argument's
   relations add to the pipeline's beliefs, a different construct from accordance with the verdicts,
-  and it softens the penalty for deriving a known falsehood from a known truth. If the posteriors
+  and can soften the penalty for deriving a falsehood from a truth when the priors already
+  place most mass on that violated assignment. If the posteriors
   already reflect the response's claim-to-claim relations, using them as priors counts those
   relations twice.
 \item \textbf{On LoCoBench they do not help.} With correct verdicts every prior satisfies every gold
@@ -818,8 +947,7 @@ UNSURE 0.5, FALSE 0.15). Table~\ref{tab:priors} gives the results.
   uncertainty about $\xs$, scoring each variant's exact expectation over $\xs\sim\rho$
   (App.~\ref{app:variants}). The soft expectation improves $\Llin$ by one to two points, with the
   verifier's answers and under the simulated calibrated errors (untested for significance). It
-  hurts $\LCS$ and $\Lambda^{\perp}$ (the soft $\LCS$ column reads $\sigma$ of the expected
-  $\Lambda$): the expected log-cost of a possible violation makes a support between uncertain
+  lowers the observed success rates for $\sigma(\E_\rho\Lambda)$ and soft $\Lambda^{\perp}$: the expected log-cost of a possible violation makes a support between uncertain
   claims negative ($\prSoftLamHalf$ nats at $\rho=\frac12$, $\prSoftLamEight$ at $0.8$ and
   $\prSoftLamNinetyFive$ at $0.95$ for a single relation, where $\Lambda=\Lambda^{\perp}$, against
   $\prSoftLinHalf$, $\prSoftLinEight$ and $\prSoftLinNinetyFive$ for $\Llin$), so a likely support
@@ -829,117 +957,6 @@ The main text therefore keeps flat priors and reads every variant at the committ
 verdicts are uncertain, the soft $\Llin$ is the better-behaved option; a test with real posteriors is
 future work.
 
-
-\subsection{Text Baselines and Judges}
-\label{app:loco-baselines}
-
-Table~\ref{tab:baselines} gives every text baseline and judge by ladder type; App.~\ref{app:estimation}
-defines them.
-
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-& \multicolumn{4}{c}{Increase satisfied (\%)} & Inv. & Inv.$_\tau$ \\
-\cmidrule(lr){2-5}
-Score & all & \cp{conf.} & \cp{chain} & \cp{sign} & (\%) & (\%) \\
-\midrule
-claim count & \sThreeBCtlClaimsIncPct & \sThreeBCtlClaimsConflictPct & \sThreeBCtlClaimsChainPct & \sThreeBCtlClaimsSignPct & \sThreeBCtlClaimsInvPct & \sThreeBCtlClaimsInvTolUPct \\
-length & \sThreeBCtlLengthIncPct & \sThreeBCtlLengthConflictPct & \sThreeBCtlLengthChainPct & \sThreeBCtlLengthSignPct & \sThreeBCtlLengthInvPct & \sThreeBCtlLengthInvTolUPct \\
-marker count & \sThreeBCtlMarkersIncPct & \sThreeBCtlMarkersConflictPct & \sThreeBCtlMarkersChainPct & \sThreeBCtlMarkersSignPct & \sThreeBCtlMarkersInvPct & \sThreeBCtlMarkersInvTolUPct \\
-marker count, full lexicon & \sThreeBCtlMarkersFullIncPct & \sThreeBCtlMarkersFullConflictPct & \sThreeBCtlMarkersFullChainPct & \sThreeBCtlMarkersFullSignPct & \sThreeBCtlMarkersFullInvPct & \sThreeBCtlMarkersFullInvTolUPct \\
-factual precision & \sThreeBCtlPrecisionIncPct & \sThreeBCtlPrecisionConflictPct & \sThreeBCtlPrecisionChainPct & \sThreeBCtlPrecisionSignPct & \sThreeBCtlPrecisionInvPct & \sThreeBCtlPrecisionInvTolUPct \\
-DiscoScore RC & \sThreeBDiscRCIncPct & \sThreeBDiscRCConflictPct & \sThreeBDiscRCChainPct & \sThreeBDiscRCSignPct & \sThreeBDiscRCInvPct & \sThreeBDiscRCInvTolUPct \\
-DiscoScore LC & \sThreeBDiscLCIncPct & \sThreeBDiscLCConflictPct & \sThreeBDiscLCChainPct & \sThreeBDiscLCSignPct & \sThreeBDiscLCInvPct & \sThreeBDiscLCInvTolUPct \\
-entity graph & \sThreeBDiscEGIncPct & \sThreeBDiscEGConflictPct & \sThreeBDiscEGChainPct & \sThreeBDiscEGSignPct & \sThreeBDiscEGInvPct & \sThreeBDiscEGInvTolUPct \\
-NLI contradiction & \sThreeBNliContraIncPct & \sThreeBNliContraConflictPct & \sThreeBNliContraChainPct & \sThreeBNliContraSignPct & \sThreeBNliContraInvPct & \sThreeBNliContraInvTolUPct \\
-ROSCOE SC & \sThreeBRoscoeMaxIncPct & \sThreeBRoscoeMaxConflictPct & \sThreeBRoscoeMaxChainPct & \sThreeBRoscoeMaxSignPct & \sThreeBRoscoeMaxInvPct & \sThreeBRoscoeMaxInvTolUPct \\
-\midrule
-\multicolumn{7}{@{}l}{\emph{Judges, response only}}\\
-G-Eval, GPT-6 & \sThreeBGevalGptIncPct & \sThreeBGevalGptConflictPct & \sThreeBGevalGptChainPct & \sThreeBGevalGptSignPct & \sThreeBGevalGptInvPct & \sThreeBGevalGptInvTolUPct \\
-G-Eval, gpt-oss & \sThreeBGevalOssIncPct & \sThreeBGevalOssConflictPct & \sThreeBGevalOssChainPct & \sThreeBGevalOssSignPct & \sThreeBGevalOssInvPct & \sThreeBGevalOssInvTolUPct \\
-1--5, GPT-6 & \sThreeBDirectGptIncPct & \sThreeBDirectGptConflictPct & \sThreeBDirectGptChainPct & \sThreeBDirectGptSignPct & \sThreeBDirectGptInvPct & \sThreeBDirectGptInvTolUPct \\
-1--5, gpt-oss & \sThreeBDirectOssIncPct & \sThreeBDirectOssConflictPct & \sThreeBDirectOssChainPct & \sThreeBDirectOssSignPct & \sThreeBDirectOssInvPct & \sThreeBDirectOssInvTolUPct \\
-pairwise, GPT-6 & \fjPairIncRise & \fjPairConflictRise & \fjPairChainRise & \fjPairSignRise & \fjPairInvTie & -- \\
-\multicolumn{7}{@{}l}{\emph{Judges given claims, verdicts and definition (GPT-6)}}\\
-1--5 & \fjAbsIncRise & \fjAbsConflictRise & \fjAbsChainRise & \fjAbsSignRise & \fjAbsInvTie & -- \\
-pairwise & \fjPairVIncRise & \fjPairVConflictRise & \fjPairVChainRise & \fjPairVSignRise & \fjPairVInvTie & -- \\
-\midrule
-$\LCS$, gold & \sThreeGoldLamIncPct & \sThreeGoldLamConflictPct & \sThreeGoldLamChainPct & \sThreeGoldLamSignPct & \sThreeGoldLamInvPct & \sThreeGoldLamInvTolPct \\
-$\LCS$, graph GPT-6 & \sThreeGraphGptLamIncPct & \sThreeGraphGptLamConflictPct & \sThreeGraphGptLamChainPct & \sThreeGraphGptLamSignPct & \sThreeGraphGptLamInvPct & \sThreeGraphGptLamInvTolPct \\
-\bottomrule
-\end{tabular}
-\caption{Baselines and judges on LoCoBench: Increase pairs satisfied, in \% of
-\sThreeNIncPairs{} (\sThreeNConflict{} ladders, \alPairsPerType{} pairs, per type), and Invariance
-pairs kept, in \% of \sThreeNInvPairs: exactly (Inv., up to the common tie tolerance, as in
-Figure~\ref{fig:ladders}) and, as an effect-size view, within $\tau=\sThreeTol$ on each
-score's $[0,1]$ scale (Inv.$_\tau$). Single-response judges are averaged over five runs, the 1--5
-judge given verdicts over three; a pairwise judge rises when its net preference over both orders
-favors the declared rung. Percentages are rounded: factual precision keeps
-\sThreeBCtlPrecisionInv{} invariance pairs and the entity graph \sThreeBDiscEGInv.}
-\label{tab:baselines}
-\end{table}
-
-\paragraph{Surface cues solve \cp{conflict} and \cp{chain}.} Three baselines read only the claims
-(claim count, NLI contradiction and ROSCOE), which are identical across a family's rungs, so they tie
-on every pair: every invariance is kept and no increase is satisfied. The entity graph reads the
-entities the text mentions, which an edit almost never changes: it rises on \sThreeBDiscEGInc{}
-increases and keeps \sThreeBDiscEGInv{} invariances. Length and DiscoScore move with the surface of
-the edit and fall about as often as they rise (Figure~\ref{fig:ladders}b). Length rises with
-each added link and so passes \sThreeBCtlLengthChain{} \cp{chain} pairs without reading any logic,
-the confound a length control exists to expose; it falls on \sThreeBCtlLengthConflictFalls{}
-\cp{conflict} pairs, because a filler that sets two claims against each other is longer than one
-that does not. A marker count with the short lexicon rises on \sThreeBCtlMarkersConflict{}
-\cp{conflict} pairs, \sThreeBCtlMarkersChain{} \cp{chain} pairs and \sThreeBCtlMarkersSign{} \cp{sign}
-pairs; with the full lexicon on \sThreeBCtlMarkersFullConflict, \sThreeBCtlMarkersFullChain{} and
-\sThreeBCtlMarkersFullSign, and it falls on \sThreeBCtlMarkersFullSignFalls{} \cp{sign} pairs, where
-the derivation's inference marker and the refutation's incompatibility marker both push the count
-the wrong way. So surface
-cues solve \cp{conflict} and \cp{chain}. What they do not solve is \cp{sign} and the invariances
-together: factual precision solves most of two of \cp{sign}'s three rung pairs
-(App.~\ref{app:sign-steps}) but not the derive step, the marker counts keep only \sThreeBCtlMarkersFullInvPct\% of the
-invariances, and the baselines that keep them all read only the claims and satisfy no \cp{conflict}
-or \cp{chain} increase.
-
-\paragraph{Single-response judges.} With GPT-6, G-Eval rises on \sThreeBGevalGptConflict{}
-\cp{conflict} pairs, where a contradiction between two true claims is removed; on \cp{chain}, where a
-valid inference is added, it rises on \sThreeBGevalGptChain{} pairs and falls on
-\sThreeBGevalGptChainFalls; on \cp{sign}, where a falsehood is refuted instead of derived, it rises on
-\sThreeBGevalGptSign{} and falls on \sThreeBGevalGptSignFalls. $\LCS$ on GPT-6 graphs of the same
-texts rises on \sThreeGraphGptLamConflict, \sThreeGraphGptLamChain{} and \sThreeGraphGptLamSign{} of
-these pairs. The gpt-oss-120b judges rise more often than the GPT-6 ones (\sThreeBGevalOssIncPct\%
-for G-Eval and \sThreeBDirectOssIncPct\% for the rating) but also fall more often
-(\sThreeBGevalOssIncFallsPct\% and \sThreeBDirectOssIncFallsPct\%): their probability-weighted
-ratings move on almost every pair, so they are closer to a coin flip. On invariances, the GPT-6
-judges stay equal on only \sThreeBGevalGptInvPct\% and \sThreeBDirectGptInvPct\% of the pairs.
-Counting an invariance pair as kept when the two means differ by no more than the larger of their
-five-run standard deviations, the judges reach \sThreeBGevalGptInvTol{} (G-Eval, GPT-6),
-\sThreeBGevalOssInvTol{} (G-Eval, gpt-oss-120b), \sThreeBDirectGptInvTol{} (rating, GPT-6) and
-\sThreeBDirectOssInvTol{} (rating, gpt-oss-120b). The five runs are independent samples.
-
-\paragraph{Judges given more information.} Rise\,/\,fall\,/\,tie counts on the \alPairsPerType{} pairs
-per increasing type, and kept invariance pairs (ties), for the judges of App.~\ref{app:judges}:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item 1--5 rating, with verdicts: \cp{conflict} \fjAbsConflictCounts, \cp{chain} \fjAbsChainCounts,
-  \cp{sign} \fjAbsSignCounts; invariances kept \fjAbsInvTie\% (within the judge's own spread:
-  \fjAbsInvSpreadRise\%);
-\item pairwise, with verdicts: \cp{conflict} \fjPairVConflictCounts, \cp{chain} \fjPairVChainCounts,
-  \cp{sign} \fjPairVSignCounts; invariances kept \fjPairVInvTie\%;
-\item pairwise, response only: \cp{conflict} \fjPairConflictCounts, \cp{chain} \fjPairChainCounts,
-  \cp{sign} \fjPairSignCounts; invariances kept \fjPairInvTie\%.
-\end{itemize}
-Given the verdicts, the 1--5 judge still does not rank \cp{chain} rungs as declared (it rises and
-falls about equally often there). The pairwise judge with verdicts is the strongest comparison in the
-paper, close to $\LCS$ on GPT-6 graphs on increases (\fjPairVIncRise\% against
-\sThreeGraphGptLamIncPct\%) and above it on invariances (\fjPairVInvTie\% against
-\sThreeGraphGptLamInvPct\%). It costs two calls per compared pair and gives a preference, not a
-score.
-
-\paragraph{Intervals against the pairwise judge.} Paired family-cluster bootstrap intervals for
-$\LCS$ on GPT-6 graphs minus the pairwise judge with verdicts: \pcLcsPairVInc{} points
-\asapCI{\pcLcsPairVIncLo}{\pcLcsPairVIncHi} on increases and \pcLcsPairVInv{}
-\asapCI{\pcLcsPairVInvLo}{\pcLcsPairVInvHi} on invariances.
 
 \subsection{A Non-sequitur Control}
 \label{app:nonseq}

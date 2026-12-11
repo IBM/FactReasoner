@@ -1,49 +1,58 @@
-% External evaluation on data others built and labeled. Numbers: numbers_ext.tex (scripts/ext_eval.py),
-% numbers_appext.tex (scripts/arr_appendix_ext.py), asap_numbers.tex (scripts/asap_lcs.py) and
-% numbers_review7.tex (scripts/arr_review7.py). Figure fig_natural: scripts/arr_natural_figure.py,
-% which reads the same macro files. Table tab:external (every number, with the variants) is in
-% appendix_external.tex.
 
 \subsection{Evaluation on Natural Text}
 \label{sec:exp-external}
 
-LoCoBench controls the relations but is synthetic, and no natural text corpus is labeled for logical
-coherence. We therefore test the four properties listed in \S\ref{sec:eval} with labels that
-existing datasets do provide, one per panel of Figure~\ref{fig:natural}. Claims are the sentences
-of each text (atomized claims for the essays; LoCoBench's own claims in panel~c). Most of these datasets have no per-claim verdicts
-(App.~\ref{app:ext-further} reads the three that do), so every claim is taken as true (the \emph{all-true world} $\xs=\one$): each mined inference is then a
-support and each mined contradiction a conflict, and the tests probe how $\LCS$ aggregates mined
-relations, not how it reads verdicts. They also lie outside Theorem~\ref{thm:mono}, which compares
-graphs over the same claims: an inserted sentence adds a claim (panel~a), the SummEval and ASAP
-correlations rank different texts (b, d), and reordering paragraphs keeps the claims, so any change
-comes from the miner (c). They thus test the score beyond its guarantee (more details in
-App.~\ref{app:external}).
+The natural-text datasets carry labels for other properties, so we use them as stress tests
+of the score family (Figure~\ref{fig:natural}). Claims are sentences, except atomized claims in
+ASAP and LoCoBench's supplied claims. Most datasets lack per-claim verdicts; we take all claims
+as true, making entailments supports and contradictions conflicts. Sentence insertion changes
+the claim set, and correlations compare different texts, so neither invokes Theorem~\ref{thm:mono}.
+Reordering keeps the claims but can change the extracted graph.
 
+\paragraph{Relation semantics.} The contradiction tests measure detected incompatibility.
+The miner labels juxtaposed contradictory claims as \sense{Refutation}, although our taxonomy
+requires the response to assert their incompatibility (App.~\ref{app:ext-further}). These results
+therefore test conflict aggregation under the miner's broader reading, not recovery of the
+specified drawn-relation semantics. At the verdict world, that mismatch can credit an asserted
+falsehood as if it were refuted. We retain the all-true results as stress tests and keep these
+interpretations separate.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_natural.pdf}
+\caption{\textbf{\boldmath$\LCS$ on natural text} (GPT-6 graph-level miner, every claim read as
+true). In (b)--(d) $\LCS$ is blue, its simpler variant $\Llin$ green and other scores gray.
+(a)~Pairs to which a sentence is added, grouped by whether the miner found the contradiction (pair
+counts in parentheses), by how $\LCS$ moves: falls (blue), changes by at most $\tau=\aeTau$ (gray)
+or rises (orange); the control adds a sentence annotated as consistent. (b)~Spearman correlation
+with SummEval's expert coherence ratings. (c)~Share of texts whose score moves by at most $\tau$
+when the same text is mined (or judged) again (open circle) and when its paragraphs (on ContraDoc, sections) are
+permuted (filled); the gap is the order effect. (d)~Partial Spearman correlation with the ASAP essay score,
+length removed (length alone: $\rho=\asapRhoWords$); the last row also removes the relation count.
+Whiskers are 95\% bootstrap intervals (none for G-Eval in (b)).}
+\label{fig:natural}
+\end{figure*}
 
 \paragraph{Detected contradictions lower the score (Fig.~\ref{fig:natural}a).}
-ContraDoc \citep{contradoc} inserts a sentence that contradicts the document, and ChatProtect
-\citep{mundler2024} adds one that contradicts an earlier sentence; each pair compares the text before
-and after the addition. When the miner finds the contradiction, $\LCS$ falls by more than $\tau$ on
-\the\numexpr\aeCdFoundLcsTauDecGpt*100/\aeCdFoundNGpt\relax\% of the ContraDoc pairs and on all
-\aeCpFoundNGpt{} ChatProtect pairs, as Lemma~\ref{lem:edit} predicts for an added conflict. When it
-misses it, $\LCS$ falls on \the\numexpr\aeCpMissedLcsTauDecGpt*100/\aeCpMissedNGpt\relax\% of the
-ChatProtect pairs, about as often as on the control, which adds a sentence annotated as consistent
-(\the\numexpr\aeCpCtlLcsTauDecGpt*100/\aeCpCtlNGpt\relax\%; it rises on
-\the\numexpr\aeCpCtlLcsTauIncGpt*100/\aeCpCtlNGpt\relax\% as the new sentence earns supports). On
-ContraDoc's long documents it moves beyond $\tau$ on
-\the\numexpr(\aeCdMissedLcsTauDecGpt+\aeCdMissedLcsTauIncGpt)*100/\aeCdMissedNGpt\relax\% of the
-missed pairs, about as often as re-mining moves an unchanged ContraDoc text
-(\the\numexpr100-\extSecNoiseInvGpt\relax\%, panel~c). The miner finds the contradiction in
-\extCdRecallInsertGpt\% of the ContraDoc pairs and \extCpConfStrongGpt\% of the ChatProtect pairs,
-which bounds how often $\LCS$ detects it (App.~\ref{app:ext-contra}).
+Across all insertion pairs, $\LCS$ falls by more than $\tau=\aeTau$ on
+\aeCdAllLcsTauDecGpt/\aeCdAllNGpt{} ContraDoc pairs and
+\aeCpAllLcsTauDecGpt/\aeCpAllNGpt{} ChatProtect pairs. Conditional on a found contradiction,
+the counts are \aeCdFoundLcsTauDecGpt/\aeCdFoundNGpt{} and
+\aeCpFoundLcsTauDecGpt/\aeCpFoundNGpt{}; the miner finds only
+\extCdRecallInsertGpt\% and \extCpConfStrongGpt\% of the respective contradictions.
+Detection and aggregation must therefore be assessed separately. On ChatProtect's
+consistent controls the score falls on \aeCpCtlLcsTauDecGpt/\aeCpCtlNGpt{} pairs;
+on missed contradictions it falls on \aeCpMissedLcsTauDecGpt/\aeCpMissedNGpt{} and rises on
+\aeCpMissedLcsTauIncGpt/\aeCpMissedNGpt{}. Table~\ref{tab:pipeline} puts overall sensitivity,
+conditional sensitivity and false alarms together. These changing-claim comparisons can also
+move LCS through its dependence on $\pi(\xs)$; $\Lambda$ and clause evidence ignore unlinked
+claims (App.~\ref{app:which}).
 
 \paragraph{Not a proxy for discourse coherence (Fig.~\ref{fig:natural}b).} SummEval
 \citep{summeval} experts rate the coherence of \extSeN{} summaries: how well structured and
 organized they are. $\LCS$ reads only relations that constrain truth values (App.~\ref{sec:notions}),
-so it should not track these ratings; this check, which a constant would pass, shows only what the
-score is not. The panel gives Spearman's $\rho$ between each score and the ratings: positive when
-summaries rated more coherent score higher, near zero when the two rankings are unrelated, and
-negative when they score lower. G-Eval, a discourse-coherence judge, agrees with the experts
+so agreement with these ratings is not its target. Low correlation alone would also be achieved by
+an uninformative score. The panel reports Spearman correlations with the ratings. G-Eval, a discourse-coherence judge, agrees with the experts
 ($\rho=\extSeJudgeRhoCoh$). $\LCS$ does not: $\rho=\extSeRhoCohGpt$ on all summaries and
 $\extSeNonEmptyRhoCohGpt$ on the \extSeNonEmptyNGpt{} with a relation (the other \extSeEmptyGpt\%
 have none and score $\frac12$). Restatements explain the slight negative sign: experts
@@ -57,13 +66,13 @@ of its paragraphs (whole sections on ContraDoc) are mined twice. The panel shows
 whose score moves by at most $\tau$ when the same text is mined again (open circle, the noise floor)
 and when it is permuted (filled); the gap is the order effect. For $\LCS$ the gap is small:
 \extLmPermInvGpt\% against \extLmNoiseInvGpt\% on LoCoBench responses, and \extSecPermInvGpt\%
-against \extSecNoiseInvGpt\% on ContraDoc's long documents, where re-mining alone moves most scores.
+against \extSecNoiseInvGpt\% on ContraDoc's long documents. Thus re-mining alone moves
+\the\numexpr100-\extSecNoiseInvGpt\relax\% of ContraDoc scores beyond $\tau$; a small additional
+order effect does not mean absolute stability. Mean absolute changes are
+\extSecNoiseMeanGpt{} for re-mining and \extSecPermMeanGpt{} for permutation (App.~\ref{app:ext-order}).
 For G-Eval, which judges each text twice, it is large: \extLmJudgePermInv\% against
 \extLmJudgeNoiseInv\% and \extSecJudgePermInv\% against \extSecJudgeNoiseInv\%, so the judge reacts
-to the order itself. 
-% A small order effect on extraction remains: on both corpora the mean change of
-% $\LCS$ is larger under permutation than under re-mining (90\% intervals above zero;
-% App.~\ref{app:ext-order}).
+to the order itself.
 
 \paragraph{Essay and argument quality (Fig.~\ref{fig:natural}d).} ASAP~2.0 \citep{crossley2025asap} has
 \asapEssays{} persuasive essays scored 1--6 by trained raters. Longer essays score higher (word
@@ -74,30 +83,17 @@ its variant $\Llin$ \asapParLinAsserted, and the number of mined relations and G
 the signal is not how much an essay asserts. $\LCS$ correlates with the relation count at
 \rvAsapRhoLcsRel{} and the essays have almost no conflicts: most of the signal is the density of
 mined support, as argument-structure features predict essay scores
-\citep{ghosh2016,wachsmuth2016,nguyen2018}, rather than how $\LCS$ combines relations. $\LCS$ is not only
-the count, however: with the count removed as well as length (last row), the part of $\LCS$ that
-the number of relations does not predict still correlates with the score at
+\citep{ghosh2016,wachsmuth2016,nguyen2018}, rather than how $\LCS$ combines relations. With both count and length removed (last row), $\LCS$ retains a small residual correlation of
 \asapRobWordsRelations{} \asapCI{\asapRobWordsRelationsLo}{\asapRobWordsRelationsHi}, although $\LCS$
 is not resolvably ahead of the count itself (App.~\ref{app:asap}). On debate arguments with crowd judgments of logical
 quality (App.~\ref{app:webis}), $\LCS$ again tracks them beyond length (partial
 $\rho=\aqWParLcsGpt$), partly independently of LLM judges, but not within pairs of similar length.
-%  \asapCI{\asapRobWordsRelationsLo}{\asapRobWordsRelationsHi}. This residual
-% is small and its source untested, and $\LCS$ is not resolvably ahead of the count (difference
-% \asapRobDiffRelations{} \asapCI{\asapRobDiffRelationsLo}{\asapRobDiffRelationsHi};
-% App.~\ref{app:asap}).
 
-% \paragraph{Variants and the verdict world.} The three simpler variants behave like $\LCS$ on every
-% test (Table~\ref{tab:external}). Three datasets record which claims are false (ContraDoc's inserted
-% sentence, a ChatProtect subset and ExpertQA's expert labels); reading the score there at the
-% verdict world brought no measurable benefit, and ContraDoc's test fixed before mining failed
-% (App.~\ref{app:ext-further}). It also credits a text that merely sets a falsehood against a truth
-% as refuting it, since the miner labels such juxtapositions \sense{Refutation}.
 
 
 \subsection{Human Study}
 \label{sec:exp-human}
 
-A human study asks whether people agree with $\LCS$ where it and its simpler variants disagree:
-annotators compare two versions of a LoCoBench answer that differ in one edit, with the truth
-values shown, and rate natural ExpertQA answers for logical coherence and for organization.
-\tbd{results pending}
+The human study is unfinished. Its design compares edited LoCoBench answers with truth values
+shown and rates ExpertQA answers for logical coherence and organization
+(App.~\ref{app:human}). \tbd{Results pending; no human-study findings are reported.}

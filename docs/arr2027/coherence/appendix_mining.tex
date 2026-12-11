@@ -1,9 +1,9 @@
 %% ============================================================================
-\section{Miners, Judges and Baselines}
+\section{Experimental Methods}
 \label{app:estimation}
 %% ============================================================================
 
-This appendix defines every relation source, judge and baseline of \S\ref{sec:eval}. Both miners
+This appendix defines every relation source, judge and baseline of \S\ref{sec:eval}. Both miners are instructed to
 recover only relations the response asserts, and both write each relation's weight as
 $p_r=c_r\cdot g_r$ (Eq.~\ref{eq:decomp}), clipped to at most $1-10^{-6}$. Every prompt of this appendix is
 reproduced verbatim in the supplementary material.
@@ -107,20 +107,21 @@ with the tie rule of App.~\ref{app:setup-details}.
 \item \textbf{Length}: the number of word tokens, divided by $1{,}024$.
 \item \textbf{Claim count}: the number of claims, divided by $64$. LoCoBench's rungs share their
   claims, so it ties on every pair.
-\item \textbf{DiscoScore} \citep{discoscore}: the two single-document metrics, RC (repeated noun
-  mentions over distinct nouns) and LC (the share of nouns that occur in more than one sentence).
-\item \textbf{Entity graph}: DiscoScore's EntityGraph, the entity grid \citep{barzilay} projected onto
-  a sentence graph with an edge of weight $1/(j-i)$ wherever sentences $i<j$ share a noun,
-  averaged over sentences. All three are computed by a local reimplementation of DiscoScore's
-  formulas that approximates nouns by content words of four or more letters, with plurals folded,
-  and splits sentences at final punctuation.
+\item \textbf{RC and LC proxies}: lexical-repetition baselines inspired by discourse-cohesion
+  measures \citep{discoscore}. RC counts repeated content-word mentions relative to distinct words;
+  LC counts the share that occur in more than one sentence.
+\item \textbf{Entity proxy}: a sentence graph inspired by entity-cohesion models \citep{barzilay,discoscore},
+  with weight $1/(j-i)$ where sentences $i<j$ share a content word, averaged over sentences.
+  All three use content words of four or more letters as noun proxies, fold plurals, and split
+  sentences at final punctuation. They are local approximations, not evaluations of the published
+  DiscoScore implementation. Results and conclusions concern these proxies only.
 \item \textbf{NLI contradiction}: one minus the share of claim pairs that an NLI model
   (gpt-oss-120b) labels contradictory.
 \item \textbf{ROSCOE self-consistency} \citep{roscoe}: one minus the largest contradiction
   probability over claim pairs $(a_j,a_i)$, $j<i$, from the same NLI model. This and the previous
   baseline read only the claims, not the response, so both tie on every LoCoBench pair by
-  construction. They are omitted from Figure~\ref{fig:ladders}, as are the claim count, DiscoScore
-  LC and the signed count (Tables~\ref{tab:baselines} and~\ref{tab:signed}).
+  construction. They are omitted from Figure~\ref{fig:ladders}, as are the claim count, LC
+  proxy and the signed count (Tables~\ref{tab:baselines} and~\ref{tab:signed}).
 \item \textbf{Marker counts}: inference markers minus incompatibility markers, counted as whole
   words, case-insensitively, in the response text. The \emph{short} lexicon has the inference
   markers \emph{because, therefore, thus, hence, as a result, in consequence, consequently, which
@@ -133,7 +134,7 @@ with the tie rule of App.~\ref{app:setup-details}.
   in turn, on that basis, it is that, which is what} and the incompatibility markers \emph{cannot
   be, cannot, rule out, ruled out, at odds, contradict, contradicted, not both, cannot both hold,
   squared with, excludes, precludes, denies, untenable}. Both were written after reading
-  LoCoBench's fillers, so they are an upper bound for a lexical cue.
+  LoCoBench's fillers, so their performance may be optimistic for unseen text.
 \item \textbf{Factual precision}, stance-aware: the share of the claims the response asserts (rather
   than denies) that are true. It is the score a decompose-then-verify pipeline reports, and it
   reads the verdicts but no relation.
@@ -143,3 +144,49 @@ with the tie rule of App.~\ref{app:setup-details}.
 \end{itemize}
 
 \FloatBarrier
+
+\subsection{Scoring Cost and Model Calls}
+\label{app:cost}
+
+\paragraph{Local scoring.} Table~\ref{tab:scoring-cost} times the saved LoCoBench graphs at flat
+priors and the verdict world: \sThreeItems{} graphs per arm, \alClaimsMin--\alClaimsMax{} claims.
+Exact variable elimination computes $\Lambda$ and its LCS transform; clause evidence sums its
+relation terms. Each graph is timed three times after warming the inference path, with the median
+retained; the table summarizes those per-graph medians. Loading, claim extraction, verification
+and model calls are excluded. The host was macOS on arm64, Python 3.14.7, NumPy 2.4.4;
+these are local measurements, not hardware-independent complexity claims. The maximum induced
+width is at most four here; these sparse graphs do not test dense-graph scalability.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{LCS (ms)} & \multicolumn{2}{c}{$\Llin$ (ms)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Arm & width & med. & p95 & med. & p95 \\
+\midrule
+\input{tab_scoring_cost}
+\end{tabular}
+\caption{\textbf{Local scoring time on saved graphs.} Width is the maximum induced width in the
+arm. Times are per graph and include factor construction and normalization for LCS. All graphs
+were scored successfully; zero-weight or empty components are handled by the same scorer.}
+\label{tab:scoring-cost}
+\end{table}
+
+\paragraph{Extraction and judging.} A graph-level consensus uses five model calls per response,
+after claims and verdicts are available. All variants reuse that graph. Single-response judges
+use five calls per response (three for the judge given verdicts); the pairwise judge uses two
+calls per compared pair. Thus scoring $N$ responses costs $5N$ graph-mining calls, while judging
+$M$ pairs costs $2M$ pairwise calls, before retries. Neither count is uniformly smaller; a reusable
+score becomes useful when many pairs share responses. Claim extraction and verification, when
+needed, add their own calls.
+
+For the \sThreeItems{} saved records per graph-level arm with fresh usage, median total input/output
+tokens per response are \rfGptInput/\rfGptOutput{} for GPT-6 and
+\rfOssInput/\rfOssOutput{} for gpt-oss-120b. Median elapsed time per recorded evaluation item is
+\rfGptMineMedian{} and \rfOssMineMedian{} seconds, respectively. Those timings include mining and
+the evaluation wrapper, come from different backend runs, and do not provide a controlled
+latency comparison with the judges. They place local scoring cost in context; we make no
+monetary-cost claim. The new profiling and sensitivity checks use only saved graphs and make
+no model calls.

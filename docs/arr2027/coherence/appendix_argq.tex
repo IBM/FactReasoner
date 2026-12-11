@@ -14,9 +14,8 @@ Table~\ref{tab:ext-plan} were fixed, and a pilot on held-out data informed each.
 human-written argumentative text from online debates and discussions, and both ask what $\LCS$
 tracks when the labels concern the quality of an argument rather than its logical coherence.
 Webis-ArgQuality-20 asks whether $\LCS$ follows human judgments of an argument's logical quality.
-The Touché fallacy corpus asks whether it separates fallacious arguments from similar valid ones. The
-definition predicts a positive answer to the first, through the support an argument draws, and a
-largely negative one to the second, since $\LCS$ checks relations against truth values and not
+The Touché fallacy corpus asks whether it separates fallacious arguments from similar valid ones. The first tests whether mined support is associated with quality; the second probes a known
+scope limitation, since $\LCS$ checks relations against truth values and not
 whether an inference is valid or relevant.
 
 \paragraph{Pipeline.} As for the essays (App.~\ref{app:asap}), GPT-6 atomizes each text, told to
@@ -25,7 +24,8 @@ only to resolve references. The graph-level miner then mines relations, with GPT
 miner, DeepSeek-V4.1-Flash with its reasoning on. The three-model committee labels every claim, with
 general knowledge and the full text in view, as \emph{true}, \emph{false}, \emph{unverifiable} or
 \emph{opinion}; the majority label decides. The \emph{all-true world} sets every claim to 1, and the
-\emph{verdict world} sets the claims labelled false to 0; opinions stay 1 in both. The committee's
+\emph{verdict world} sets the claims labelled false to 0; opinions and unverifiable claims stay 1 in both. This exploratory convention differs from
+the binary-verifier convention in Section~\ref{sec:setup}; it is not evidence that those claims are true. The committee's
 prompt was revised once, on the pilot, and then frozen. The first version labelled generalizations
 worded with loaded language as opinions, so only \aqTPilotHastyBefore{} of the
 \aqTPilotHastyN{} pilot hasty generalizations had a false claim; the revision states that a
@@ -65,8 +65,8 @@ arguments and \aqWPairs{} logical-quality preferences without ties. Two measures
 judgments directly: the share of preferences a score orders the same way, on all pairs and on the
 \aqWMatched{} pairs whose lengths differ by less than 20\%. A third follows the fitted scores: the
 partial Spearman correlation with word count removed, within each topic and averaged. Bootstrap
-intervals resample arguments within topic. The labels set a low ceiling: the fitted scores
-themselves order only \aqWCeiling{} of the individual preferences the same way, and word count alone
+intervals resample arguments within topic. As an in-sample reference, the fitted scores
+themselves order \aqWCeiling{} of the individual preferences the same way, and word count alone
 orders \aqWAccWords.
 
 \paragraph{Results.} Table~\ref{tab:argq-webis} and Figure~\ref{fig:argq}a--b. With the GPT-6 miner,
@@ -104,7 +104,7 @@ counts one half); ``matched'': the same on the \aqWMatched{} pairs whose lengths
 20\%; ``partial $\rho$'': Spearman correlation with the logical-quality score, word count removed,
 within topic. 95\% bootstrap intervals resample arguments within topic. Words, factual precision and
 the judges do not depend on the miner and are shown once. The last row is the share the fitted
-quality scores themselves reach, a ceiling for any score.}
+quality scores themselves reach; this fitted reference is not an upper bound for every possible score.}
 \label{tab:argq-webis}
 \end{table*}
 
@@ -166,9 +166,9 @@ fallacies, again below factual precision (differences \aqTDiffHastyDs{}
 \paragraph{What this shows.} $\LCS$ is not a fallacy detector, and the reason is the definition:
 it asks whether the relations an argument draws agree with the truth values of its claims, not
 whether an inference is relevant or sufficient. The non-sequitur check (App.~\ref{app:nonseq})
-shows the same on controlled pairs. Logical coherence in this sense is a necessary condition for a
-good argument, not a sufficient one, and a score of argument quality would need, besides $\LCS$, a
-weight on each drawn support that reflects how strongly its premises bear on its conclusion.
+shows the same on controlled pairs. A broader assessment of argument quality would also need to evaluate how relevant and
+sufficient the premises are for their conclusions; these experiments do not establish a necessary
+or sufficient score threshold for a good argument.
 
 \begin{table*}[t]
 \centering\footnotesize

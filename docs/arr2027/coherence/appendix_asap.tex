@@ -54,10 +54,11 @@ words. The \asapPilotN{} essays of an earlier pilot are excluded.
 \end{itemize}
 
 \paragraph{Worlds.} An essay's opinions and reasoning cannot be checked against the article, so they
-are true in every world. Setting them to $0$ would turn every reason the student gives for an
-opinion into a conflict. We read $\LCS$ at three worlds:
+are assigned 1 in each evaluated committed world. This is a scoring convention, not a claim
+that all opinions are true. Assigning an opinion 0 can make an entailment to it from a true
+premise a conflict. We read $\LCS$ at three worlds:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{all true}: every claim true ($\xs=\one$), the internal-coherence reading;
+\item \emph{all true}: every claim true ($\xs=\one$), the reading without source verdicts;
 \item \emph{source}: a claim is false when the article contradicts it;
 \item \emph{strict}: a claim is also false when it is factual but not in the article, the binary
   verdict convention of \S\ref{sec:setup} applied to factual claims only.
@@ -84,9 +85,9 @@ $\Lambda$ per claim, all true & \asapRhoLpcAsserted\asapCI{\asapRhoLpcAssertedLo
 conflicts, all true & \asapRhoConflictsAsserted\asapCI{\asapRhoConflictsAssertedLo}{\asapRhoConflictsAssertedHi} & \asapParConflictsAsserted\asapCI{\asapParConflictsAssertedLo}{\asapParConflictsAssertedHi} & & \aeAsapIpwConflictsAsserted \\
 conflicts, strict & \asapRhoConflictsStrict\asapCI{\asapRhoConflictsStrictLo}{\asapRhoConflictsStrictHi} & \asapParConflictsStrict\asapCI{\asapParConflictsStrictLo}{\asapParConflictsStrictHi} & & \aeAsapIpwConflictsStrict \\
 \midrule
-DiscoScore RC & \asapRhoDiscourseRc\asapCI{\asapRhoDiscourseRcLo}{\asapRhoDiscourseRcHi} & \asapParDiscourseRc\asapCI{\asapParDiscourseRcLo}{\asapParDiscourseRcHi} & & \aeAsapIpwDiscourseRc \\
-DiscoScore LC & \asapRhoDiscourseLc\asapCI{\asapRhoDiscourseLcLo}{\asapRhoDiscourseLcHi} & \asapParDiscourseLc\asapCI{\asapParDiscourseLcLo}{\asapParDiscourseLcHi} & & \aeAsapIpwDiscourseLc \\
-entity graph & \asapRhoDiscourseEntityGraph\asapCI{\asapRhoDiscourseEntityGraphLo}{\asapRhoDiscourseEntityGraphHi} & \asapParDiscourseEntityGraph\asapCI{\asapParDiscourseEntityGraphLo}{\asapParDiscourseEntityGraphHi} & & \aeAsapIpwDiscourseEntityGraph \\
+RC proxy & \asapRhoDiscourseRc\asapCI{\asapRhoDiscourseRcLo}{\asapRhoDiscourseRcHi} & \asapParDiscourseRc\asapCI{\asapParDiscourseRcLo}{\asapParDiscourseRcHi} & & \aeAsapIpwDiscourseRc \\
+LC proxy & \asapRhoDiscourseLc\asapCI{\asapRhoDiscourseLcLo}{\asapRhoDiscourseLcHi} & \asapParDiscourseLc\asapCI{\asapParDiscourseLcLo}{\asapParDiscourseLcHi} & & \aeAsapIpwDiscourseLc \\
+entity proxy & \asapRhoDiscourseEntityGraph\asapCI{\asapRhoDiscourseEntityGraphLo}{\asapRhoDiscourseEntityGraphHi} & \asapParDiscourseEntityGraph\asapCI{\asapParDiscourseEntityGraphLo}{\asapParDiscourseEntityGraphHi} & & \aeAsapIpwDiscourseEntityGraph \\
 G-Eval, GPT-6 & \asapRhoJudgeGevalGptSixSol\asapCI{\asapRhoJudgeGevalGptSixSolLo}{\asapRhoJudgeGevalGptSixSolHi} & \asapParJudgeGevalGptSixSol\asapCI{\asapParJudgeGevalGptSixSolLo}{\asapParJudgeGevalGptSixSolHi} & & \aeAsapIpwGeval \\
 \bottomrule
 \end{tabular}
@@ -132,16 +133,17 @@ on $r(L)$ and an intercept, and keep the residuals
 \]
 the part of each ranking that a linear function of the length ranking does not explain. The
 partial correlation after length is the Pearson correlation of the two residuals,
-$\rho_{ms\cdot L}=\operatorname{corr}(e_m,e_s)$: it is positive when, at a given length, the
-essays ranked higher by $m$ are also ranked higher by the raters. To remove the G-Eval judge as
+$\rho_{ms\cdot L}=\operatorname{corr}(e_m,e_s)$: it measures association after removing rank-linear dependence on length, not a comparison
+at exactly equal lengths. To remove the G-Eval judge as
 well, the regression has two predictors, $r(L)$ and the rank of the judge's score. The 95\% intervals are
 percentile bootstraps over 2{,}000 resamples of essays, drawn with replacement within each score
 level so that every resample keeps \asapPerLevel{} essays per level; each resample recomputes the
 ranks, the regressions and the correlation. Two features of the method bear on how to read the
 result:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{It is conservative.} Part of why good essays are long is that they argue more, so
-  removing length also removes some genuine quality signal.
+\item \textbf{It changes the question.} Length can reflect argument development as well as
+  verbosity. Removing its association may remove quality-related variation; this does not make
+  the remaining estimate generally conservative or causal.
 \item \textbf{It removes only the rank-linear part of the length effect.} A dependence on length
   that is not linear in rank, or that interacts with the score, can survive it. Nonlinear length
   controls (cubic, binned) leave the picture unchanged (supplementary material); the within-tertile
@@ -157,7 +159,7 @@ correlation after length is \rvAsapIpwLcs{} \asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwL
 $\Ssum$ and \rvAsapIpwGeval{} for G-Eval; the last column of Table~\ref{tab:asap-corr} gives every
 row. Reweighting lowers the partial correlations of the mined scores and of G-Eval ($\LCS$ from
 \asapParLcsAsserted{} to \rvAsapIpwLcs) and leaves them as close to one another as before; those of
-DiscoScore and the entity graph change little.
+the cohesion proxies change little.
 
 \paragraph{Robustness.} Three further checks:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
@@ -172,8 +174,7 @@ DiscoScore and the entity graph change little.
   difference between the partial correlations of $\LCS$ and $\Ssum$ is \aeAsapDiffWsum{}
   \asapCI{\aeAsapDiffWsumLo}{\aeAsapDiffWsumHi}, of $\LCS$ and $\Llin$ \aeAsapDiffLin{}
   \asapCI{\aeAsapDiffLinLo}{\aeAsapDiffLinHi}, and of $\LCS$ and $\Lambda^{\perp}$ \aeAsapDiffIndep{}
-  \asapCI{\aeAsapDiffIndepLo}{\aeAsapDiffIndepHi}: how the scores combine relations does not matter
-  here.
+  \asapCI{\aeAsapDiffIndepLo}{\aeAsapDiffIndepHi}: these intervals do not resolve a difference in this sample.
 \item \textbf{The judges.} The difference between the partial correlations of $\LCS$ and of G-Eval
   is \asapRobDiffGeval{} \asapCI{\asapRobDiffGevalLo}{\asapRobDiffGevalHi}, so the two cannot be told
   apart. A grader prompted with the six-point holistic rubric (GPT-6, three runs averaged) correlates
@@ -195,27 +196,13 @@ DiscoScore and the entity graph change little.
   carry information the grader does not, and $\LCS$ carries no more than their count.
 \end{itemize}
 
-\paragraph{Findings.} Table~\ref{tab:asap-corr} gives the correlations and Table~\ref{tab:asap-levels}
-the levels.
+\paragraph{Additional findings.}
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{Most of the association runs through length.} At the all-true world $\LCS$ rises
-  with the score ($\rho=\asapRhoLcsAsserted$), but word count alone does slightly better
-  ($\asapRhoWords$). Once length is removed, $\asapParLcsAsserted$ remains, and
-  $\asapPwjLcsAsserted$ remains once the G-Eval judge is removed as well. Within thirds of the length
-  range, $\LCS$ still orders essays by score ($\asapTertShortRhoLcsAsserted$,
-  $\asapTertMediumRhoLcsAsserted$, $\asapTertLongRhoLcsAsserted$ for short, medium and long essays),
-  but so does word count ($\asapTertShortRhoWords$, $\asapTertMediumRhoWords$,
-  $\asapTertLongRhoWords$), better in two of the three, so this check is weak. Removing length
-  means removing much of what the raters reward, so the partial correlations are conservative. The
-  number of claims carries nothing beyond length ($\asapParClaims$).
-\item \textbf{The signal is support density, not conflict.} $\LCS$ correlates with the number of
-  mined relations at \rvAsapRhoLcsRel, and the count carries most of the same signal
-  ($\asapParRelations$ after length), as does $\Lambda$ per claim ($\asapParLpcAsserted$). The miner
-  finds almost no conflicts: \asapConfAsserted{} in all \asapEssays{} essays at the all-true world,
-  in \asapConfEssaysAsserted{} of them. The signal is the density of mined support, which
-  argument-structure features are known to predict \citep{ghosh2016,wachsmuth2016,nguyen2018}.
-  $\LCS$ treats an unsupported claim as neutral, so a weak essay scores lower only because it earns
-  fewer supports, never because it is penalized.
+\item \textbf{Support dominates the signal.} $\LCS$ correlates with the relation count at
+  \rvAsapRhoLcsRel, with only \asapConfAsserted{} conflicts in \asapConfEssaysAsserted{} of the
+  \asapEssays{} essays. This is consistent with the predictive value of argument-structure
+  features in essay scoring \citep{ghosh2016,wachsmuth2016,nguyen2018}; it does not isolate a
+  benefit of the interaction term.
 \item \textbf{Checking claims against the article does not help.} Contradicting the article is
   rare (\asapLabContradicted{} of \asapClaims{} claims), and the source world changes the
   correlations little ($\asapParLcsSource$ after length). The strict world lowers them
@@ -232,13 +219,10 @@ the levels.
   replicate.
 \item \textbf{$\LCS$ nears its ceiling on good essays.} From level 4 up the median $\LCS$ is at
   least $\asapLvlFourLcsAsserted$, and the ordering there rests on small differences. $\Lambda$,
-  the log-odds behind it and far from its bound, gives the same correlations
+  the log probability ratio, far from its bound, gives the same correlations
   ($\rho=\asapRhoLambdaAsserted$ and $\asapParLambdaAsserted$ after length, against
   $\asapRhoLcsAsserted$ and $\asapParLcsAsserted$); the essays have different claim sets, so this is
   an empirical agreement rather than a consequence of the map between the two.
-\item \textbf{Baselines.} The G-Eval coherence judge (GPT-6) agrees with the raters less overall
-  ($\asapRhoJudgeGevalGptSixSol$) and about as much once length is removed
-  ($\asapParJudgeGevalGptSixSol$). The discourse-coherence baselines are weaker on both counts.
 \end{itemize}
 
 \paragraph{What this shows, and what it does not.} On natural essays, with claims and relations

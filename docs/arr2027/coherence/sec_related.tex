@@ -1,12 +1,10 @@
-%% ============================================================================
 \section{Related Work}
 \label{sec:related}
-%% ============================================================================
 
-Claim-level factuality metrics aggregate independent per-claim verdicts
+Claim-level factuality metrics aggregate per-claim verdicts
 \citep{factscore,safe,veriscore,factreasoner}. LoReFact \citep{lorefact} also checks each link
-between claims for validity (unreleased); we aggregate the links under a committed world, with a
-guarantee. Consistency metrics compare a text with a source or other samples
+between claims for validity (unreleased); we aggregate truth-functional links under a committed world with a monotonicity
+guarantee, without verifying their relevance or inferential validity. Consistency metrics compare a text with a source or other samples
 \citep{summac,alignscore,minicheck,selfcheckgpt}, reasoning-chain metrics score explicit
 derivations \citep{roscoe,receval}, and discourse coherence metrics \citep{barzilay,discoscore,geval}
 ignore whether the claims are true. Argument mining recovers support and attack graphs
@@ -19,40 +17,3 @@ monotony, not accordance with a committed truth assignment; inconsistency measur
 a response. Bayesian coherence measures \citep{shogenji1999,fitelson2003} grade a set of
 propositions; $\LCS$ is the logistic of the weight of evidence \citep{good1950,crupi2007} for the
 committed world (App.~\ref{app:woe}).
-
-
-%%%%%%%%%%%%%% Long version of the related work, for the supplementary material: %%%%%%%%%%%%%%%%%%%%%%%
-% \paragraph{Factuality and consistency.} Claim-level metrics aggregate independent per-claim verdicts
-% \citep{factscore,safe,veriscore}, over decompositions whose choice matters \citep{wanner2024};
-% FactReasoner \citep{factreasoner} reasons over claims and evidence. LoReFact \citep{lorefact} shows that
-% such pipelines miss errors in the logic connecting claims and checks each link's validity, which we
-% do not model; we aggregate links under a committed world with a guarantee. Its release was not
-% available for a comparison. Consistency metrics check a text against a source
-% or across samples, generations, dialogues and beliefs
-% \citep{summac,alignscore,minicheck,selfcheckgpt,mundler2024,decode,elazar2021},
-% and reasoning-chain metrics score explicit derivations \citep{roscoe,receval}.
-% None says how supports and conflicts combine into one score under a committed world in which refuting
-% a falsehood counts as support.
-
-% \paragraph{Discourse coherence} rests on cohesive ties, entity continuity or inferred relations
-% \citep{grosz1995,hobbs1979,mann,pdtb} and is scored by entity grids, neural models,
-% DiscoScore, entity graphs and LLM judges \citep{barzilay,lin2011,discoscore,geval}
-% against human ratings \citep{gcdc}, without regard to the truth of the claims.
-
-% \paragraph{Argumentation, constraints and confirmation.} Argument mining recovers support and attack
-% relations \citep{stab2017}, quality is rated for cogency \citep{wachsmuth2017,habernal2016,persing2015},
-% and gradual semantics for bipolar argumentation grade arguments under axioms such as neutrality and
-% monotony \citep{cayrol2005,amgoud2016,amgoud2018,baroni2019}, our closest precedent, though they grade
-% acceptability rather than accordance with a committed truth assignment; inconsistency measures grade
-% a knowledge base under similar postulates \citep{grant2006,hunter2010,thimm2013}, but over formulas
-% taken as given rather than relations read against verdicts. Coherence as constraint
-% satisfaction \citep{thagard1989,thagard1998} scores a partition into accepted and rejected elements by
-% the weight of the constraints it satisfies; read at the verdicts this is close to our signed sum,
-% which our clause evidence corrects for presentation and asymmetry, and on our data the richer
-% variants do not improve on it by any exact test that survives Holm correction. Probabilistic
-% argumentation constrains beliefs \citep{thimm2012,hunter2013}, and BeliefBank, ConCoRD and Maieutic
-% prompting repair them with weighted MAX-SAT or factor graphs \citep{beliefbank,concord,maieutic,kassner2023,berant2011},
-% as in Markov logic and PSL \citep{mln,psl}; we use such a model to \emph{measure} a response. Bayesian
-% coherence measures \citep{shogenji1999,olsson2002,fitelson2003} grade a set of propositions rather
-% than relations against truth values; $\LCS$ is the logistic of the weight of evidence
-% \citep{good1950,crupi2007} for the committed world (App.~\ref{app:woe}).

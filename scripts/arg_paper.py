@@ -214,7 +214,7 @@ def write_webis_table(W):
         L.append(" & ".join(row) + r" \\")
     a0 = next((W[a]["all"] for a in ARMS if a in W), None)
     L += [r"\midrule",
-          f"Fitted BT score (ceiling) & {pl(a0['ceiling']) if a0 else '--'} & & & & & \\\\",
+          f"Fitted BT reference & {pl(a0['ceiling']) if a0 else '--'} & & & & & \\\\",
           r"\bottomrule", r"\end{tabular}"]
     open(os.path.join(OUT, "tab_argq_webis.tex"), "w").write("\n".join(L) + "\n")
 

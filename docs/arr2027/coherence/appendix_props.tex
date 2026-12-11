@@ -1,225 +1,7 @@
-%% ============================================================================
-\section{Properties of the Score}
+% Included within A.5, in proof dependency order.
 \label{app:props}
-%% ============================================================================
 
-Theorem~\ref{thm:mono} is the main result, and nothing in this section beyond
-Prop.~\ref{prop:lcs-lambda}(iii) is needed to state or prove it. The section collects what else is true of the score: which of its choices the guarantee depends
-on (App.~\ref{app:why}), when a score difference can be read back as the coherence order
-(App.~\ref{app:converse}), the properties that make $\Lambda$ read as an amount of evidence
-(App.~\ref{app:further}), and the map from $\Lambda$ to $\LCS$ (App.~\ref{app:lcs-lambda}). The
-variants are treated in App.~\ref{app:variants}; proofs not given inline are in
-App.~\ref{app:proof-why} and App.~\ref{app:proof-props}.
-
-\subsection{Why This Score}
-\label{app:why}
-
-Given the log-ratio readout $\Lambda$, Theorem~\ref{thm:mono} rests on two choices, the relation
-tables and the world at which the MRF is read, and neither can be changed. Other readouts can relax
-the first: under the clause evidence (Prop.~\ref{prop:decomp}(ii)) the effect of any positive table
-$\psi$ is $\log\psi(\xs_e)-\E_\pi[\log\psi]$, the same in every graph.
-
-\begin{theorem}[Sign-definiteness is necessary and sufficient]
-\label{thm:necessity}
-Fix the priors and $\xs$. Adding a positive table $\psi$ over a pair of claims $e$ never decreases
-(resp.\ increases) $\Lambda$, for every relation graph, if and only if $\psi(\xs_e)=\max\psi$
-(resp.\ $\min\psi$).
-\end{theorem}
-
-The tables of Eq.~\ref{eq:psi} take only the values $1$ and $1-p_r$, so they meet the condition at
-every $\xs$ (App.~\ref{app:signdef}); a table whose committed cell lies strictly between its
-extremes helps in some graphs and hurts in others. Required at every committed world, the condition puts every cell at the table's
-maximum or minimum, so the table takes at most two values: a two-valued table.
-
-\begin{proposition}[No other readout world]
-\label{prop:unique}
-For $n\ge2$ and any world $x\neq\xs$, some elementary improvement strictly lowers
-$\log\PR(x)-\log\pi(x)$, for any priors and any $\R$.
-\end{proposition}
-
-Over \thmSteps{}
-random improving edits, Shogenji's measure, which ignores $\xs$, falls on
-\fallsPctShogenjiSigndef\% and $\Lambda$ on none, and the mean posterior marginal, which combines all
-worlds, falls on \fallsPctMmSigndef\% (supplementary material).
-The three variants of \S\ref{sec:decomp} fix each relation's sign at the readout world by
-construction, so they need no analogue of this condition.
-
-\paragraph{The readout world.} Proposition~\ref{prop:unique} does not say that $\xs$ is the right
-world; choosing it is the factuality pipeline's job. It says that the order and the readout must
-use the same world. It also does not exclude readouts that combine several worlds; of six such
-readouts examined in the supplementary material, five are not monotone and the sixth is not
-presentation-invariant (R2). Row-stochastic tables, under which a false premise leaves its
-conclusion at the prior, fail Theorem~\ref{thm:necessity}'s test below weight $\frac12$.
-
-\paragraph{Why not count relations?} Monotonicity (R1) alone admits the signed sum $\Ssum$, the
-simplest variant, which is monotone by construction. But a count credits every relation in
-full, whether or not it rules out anything plausible, so it depends on how an argument is presented
-rather than on what it rules out. Two entailments $a\Rightarrow b$ and $b\Rightarrow a$ of weight
-$p$ multiply to exactly the table of one equivalence of weight $p$, so they induce the same $\PR$
-and the same $\Lambda$, but they count $2p$ against $p$, which violates R2. Averaging removes the
-dependence on the number of relations but breaks monotonicity, since a weak support lowers an
-average; normalizing the sum to $[-1,1]$ bounds it but breaks R1, since a further satisfied support
-leaves a fully satisfied graph unchanged.
-
-\paragraph{What R2 does and does not buy.} R2 makes a score invariant to how a constraint is split
-into relations, but it does not force the relations to interact. The clause evidence
-$\Lambda^{\mathrm{cl}}=\Lambda+\mathrm{KL}(\pi\,\|\,\PR)$ (Prop.~\ref{prop:decomp}(ii)) meets R1 and R2, and is normalized, in
-time linear in $|\R|$: it weighs each relation by its clause weight $w_r$ and the prior mass it rules
-out, so it is the signed sum corrected for presentation and for the asymmetry between what a
-violation costs and what a satisfaction earns. It does not
-saturate: $m$ copies of a support count $m$ times. What separates $\Lambda$ from it is the KL term,
-the information the whole graph carries, which bounds support ($\Lambda<-\log\pi(\xs)$,
-Prop.~\ref{prop:props}(v)). Of that term, each relation's own information caps what a single support
-can earn ($\lambda_r<-\log(1-v_r)$, whereas $w_rv_r$ grows without bound), and the interaction among
-relations gives the saturation (vii) and the contested-premise discount (App.~\ref{app:variants}). These
-are modeling choices that the requirements do not decide; App.~\ref{app:zstress} shows what each variant
-encodes on constructed edits.
-
-\paragraph{What is not forced.} These results fix the class of tables and the readout world for the
-log-ratio readout; they do not make $\Lambda$ the unique score meeting R1 and R2, as
-$\Lambda^{\mathrm{cl}}$ shows. Any score that is strictly increasing in $\Lambda$ for a fixed prior and
-takes a prior-independent value at $\Lambda=0$ meets them too and is normalized, which is how
-$\LCS$ does. And any
-reweighting $p\mapsto1-(1-p)^\beta$ with $\beta>0$ gives another monotone score of the same form,
-where different $\beta$ can rank incomparable graphs differently. We take $\beta=1$ because it makes
-$p_r$ the probability that a check catches a violation, so the check reading holds with the weights
-as estimated.
-
-\subsection{When Does a Higher Score Mean a More Coherent Argument?}
-\label{app:converse}
-
-Theorem~\ref{thm:mono} goes from the order to the score: $\R\scoh\R'$ implies
-$\LCS(\R)>\LCS(\R')$. This section asks when a score difference can be read back as the order.
-Throughout, the claims, the priors and $\xs$ are fixed, and weights lie in $[0,1)$.
-
-\begin{proposition}[Converse on comparable graphs]
-\label{prop:converse}
-If $\R\coh\R'$ or $\R'\coh\R$, then $\LCS(\R)>\LCS(\R')$ if and only if $\R\scoh\R'$. In particular,
-if $\R'$ differs from $\R$ by adding, deleting or reweighting one relation, the two are comparable,
-and the sign of $\LCS(\R)-\LCS(\R')$ gives the direction of the edit. The same holds for $\Lambda$
-and, with the same proof, for each variant of \S\ref{sec:decomp}.
-\end{proposition}
-
-\begin{proof}
-($\Leftarrow$) is Theorem~\ref{thm:mono}. ($\Rightarrow$) Let $\LCS(\R)>\LCS(\R')$. If
-$\R'\coh\R$, Theorem~\ref{thm:mono} would give $\LCS(\R')\ge\LCS(\R)$, a contradiction;
-so $\R\coh\R'$ by comparability. If no step from $\R'$ to $\R$ changed a weight by a non-zero amount, the two graphs
-would differ only in relations of weight $0$, whose factors are $1$, and would score alike; hence
-$\R\scoh\R'$. For a single edit of a relation $r$: raising the weight of a support or adding one,
-and lowering the weight of a conflict or deleting one, are elementary improvements, and the
-opposite edits are their reverses, so one graph is always reached from the other.
-\end{proof}
-
-\begin{proposition}[No score reflects the order]
-\label{prop:noreflect}
-On four or more claims, no score $S$ with $\R\scoh\R'\Rightarrow S(\R)>S(\R')$ also satisfies
-$S(\R)>S(\R')\Rightarrow\R\scoh\R'$ for all relation graphs $\R,\R'$.
-\end{proposition}
-
-\begin{proof}
-Let $\xs_a=\xs_b=\xs_c=\xs_d=1$, so that the entailments $a\Rightarrow b$ and $c\Rightarrow d$ are
-supports, and let $\R_1=\{(a\Rightarrow b,\,0.9)\}$, $\R_3=\{(a\Rightarrow b,\,0.1)\}$ and
-$\R_2=\{(c\Rightarrow d,\,0.5)\}$. Raising a weight is an elementary improvement, so
-$\R_1\scoh\R_3$. Supports can only be added or raised, never deleted or lowered, so no sequence of
-improvements removes the support of $\R_2$ or of $\R_1$: $\R_2$ is incomparable to $\R_1$ and, likewise,
-to $\R_3$. If $S$ reflected the order, $S(\R_1)>S(\R_2)$ would give $\R_1\scoh\R_2$, which is false,
-and so would $S(\R_2)>S(\R_1)$; hence $S(\R_1)=S(\R_2)$, and in the same way $S(\R_3)=S(\R_2)$.
-Then $S(\R_1)=S(\R_3)$, against $S(\R_1)>S(\R_3)$.
-\end{proof}
-
-The second result is a property of the order, not of $\LCS$: a real-valued score ranks every pair of
-graphs, while $\coh$ leaves pairs unranked.
-
-\paragraph{What the score adds on incomparable graphs.} A strictly monotone score extends $\coh$ to
-a ranking of all graphs that agrees with $\coh$ wherever $\coh$ ranks. Different such scores are
-different extensions, and they can disagree only on incomparable pairs. Take one \eqv{} or one \ent{}
-$a\Rightarrow b$, of the same weight $p$, between two claims with $\xs_a=\xs_b=1$. Elementary
-improvements never change a relation's coupling, so neither graph is reached from the other. Under
-flat priors $\Ssum$ gives both $p$; $\Lambda^{\mathrm{cl}}$ gives $\frac12w$ against $\frac14w$, with
-$w=-\log(1-p)$; and $\Lambda$ gives $-\log(1-\frac p2)$ against $-\log(1-\frac p4)$. So $\LCS$ ranks
-the \eqv{} higher: it rules out more of the worlds other than $\xs$. On such pairs, ``$\R$ is more
-coherent than $\R'$'' is the reading of the score, that $\R$ lends $\xs$ more weight of evidence,
-not a consequence of the order. What recommends this reading over the others are the properties of
-App.~\ref{app:why} and \S\ref{sec:decomp}: presentation invariance, bounded support and the
-discount of contested premises.
-
-\paragraph{Deciding comparability.} Parallel relations, with the same scope and coupling, multiply
-into one factor of weight $1-\prod_r(1-p_r)$, so merging them leaves $\PR$ and $\LCS$ unchanged. After
-merging, each scope--coupling pair carries at most one relation, a support or a conflict according to
-$\xs$, and an absent relation has weight $0$. For the scores that meet R2 we compare graphs after
-merging, which identifies graphs that define the same factors. Then $\R\coh\R'$ if and only if, on every pair, the
-weight in $\R$ is at least that in $\R'$ for a support and at most that in $\R'$ for a conflict, and
-$\R\scoh\R'$ if, in addition, some weight differs. The check takes time linear in $|\R|+|\R'|$.
-Merging decides the order for the scores that meet R2 ($\Lambda$, $\LCS$ and $\Llin$), which merging
-leaves unchanged; $\Lambda^{\perp}$ and $\Ssum$ do not meet R2, and for them the order compares the
-relations as given (Definition~\ref{def:order}). The two coincide on our data: no graph on any arm has
-parallel relations, so a pair comparable for one score is comparable for all four, and the three
-variants rise on every pair ordered as declared. We
-use it to split LoCoBench's increase pairs by how their mined graphs compare
-(Figure~\ref{fig:dominance}, \S\ref{sec:experiments}): only on the comparable pairs does a rise follow
-from Theorem~\ref{thm:mono}.
-
-For two graphs over the same claims, then, one first decides comparability. If they are comparable,
-a higher $\LCS$ means a more coherent graph in the sense of $\coh$; if not, it means that the
-relations lend the committed world more weight of evidence, a reading that $\coh$ does not imply.
-
-\subsection{Further Properties}
-\label{app:further}
-
-\begin{proposition}[Further properties]
-\label{prop:props}
-\label{prop:basic}
-\label{prop:neg}
-\label{prop:sat}
-(i) $\Lambda(\varnothing)=0$ for every $\pi$. (ii) $\Lambda\ge0$ if $\R$ has only supports and
-$\Lambda\le0$ if only conflicts. (iii) If $\R_1$ and $\R_2$ have scopes in disjoint sets of claims,
-$\Lambda(\R_1\uplus\R_2)=\Lambda(\R_1)+\Lambda(\R_2)$. (iv) Replacing a claim by its negation,
-together with its verdict, its prior and every coupling at it, preserves every sign, $\Lambda$ and
-$\LCS$. (v) $\sum_{r\in\Rcon}\log(1-p_r)\le\Lambda(\R)<-\log\pi(\xs)$. (vi) A support's gain is
-at most $-\log\bigl(1-p_r(1-\PR(\xs))\bigr)$. (vii) For $p_r>0$, each further copy of a support adds
-strictly less than the previous one.
-\end{proposition}
-
-(i), (ii) and (iv) hold for every variant, and (iii) holds for the three closed-form variants over
-any split of the relations, not only disjoint scopes. The upper bound of (v), the bounded gain (vi)
-and the saturation (vii) hold for $\Lambda$ only (App.~\ref{app:variants}).
-
-$\Lambda$ is thus evidence, in nats, that adds across independent sub-arguments, and redundant
-support saturates. Item by item:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Neutrality} (i). With no relations $\PR=\pi$, so $\Lambda=0$ and $\LCS=\frac12$ whatever
-  the priors; this is the normalization of App.~\ref{app:normalized}.
-\item \emph{Pure graphs} (ii). An argument that draws only relations its committed world upholds
-  cannot score below neutral, and one that draws only relations it breaks cannot score above it.
-\item \emph{Additivity} (iii). Sub-arguments over disjoint claims contribute independently, so
-  $\Lambda$ is an amount of evidence in \emph{nats} (natural-log units: a change of $\Delta$ nats
-  multiplies $\PR(\xs)$ by $e^{\Delta}$) that adds across independent parts of an argument. $\LCS$ is
-  not additive, since it depends on the whole claim set through $\pi(\xs)$
-  (App.~\ref{app:lcs-lambda}).
-\item \emph{Negation invariance} (iv). Whether a decomposition records a denied claim as itself or
-  as its asserted negation does not matter, provided the verdict, the prior and the couplings are
-  rewritten consistently (App.~\ref{app:framework}, \emph{Claims and their negations}).
-\item \emph{Bounds} (v). Since every factor is at most $1$, $Z_\R\le1$ and $-\log Z_\R\ge0$, so the
-  conflicts alone set a floor: $\Lambda$ cannot fall below the sum of their $\log(1-p_r)$, whatever
-  the supports do. The ceiling comes from $\PR(\xs)<1$, which holds because with weights below $1$ every world keeps
-  positive probability; it is approached
-  only as the relations come close to forcing $\xs$. The floor tends to $-\infty$ as a conflict's
-  weight tends to $1$ (App.~\ref{app:weights}).
-\item \emph{Bounded gain} (vi). A support earns credit only for the probability it removes from
-  worlds other than $\xs$: in Lemma~\ref{lem:edit}, $q_r\le1-\PR(\xs)$. Once the relations nearly
-  force $\xs$, further support earns almost nothing.
-\item \emph{Saturation} (vii). A repeated support earns less each time, and by the ceiling (v)
-  repeated copies converge rather than accumulate (App.~\ref{app:proof-props}), unlike a count. A repeated \emph{conflict} does the opposite: each further copy costs more than the first (at
-$p=\dcP$, a violated \con{} costs $\dcCostOne$ nats alone), its marginal cost rising to
-$-\log(1-p)$, so the total cost grows without bound. Both directions come from the interaction: the copies'
-violation events coincide, so their joint prior mass $v$ exceeds $v^2$ and $I_\R>0$
-(App.~\ref{app:proof-score}), which lowers $\Lambda$ whatever the signs.
-\end{itemize}
-The leave-one-out and sequential attributions of $\Lambda$ (the bars of Figure~\ref{fig:voyager})
-are in the supplementary material. Weighted mini-bucket elimination \citep{wmb}, for graphs beyond exact inference, preserves the
-guarantees only up to the approximation.
-
-\subsection{\texorpdfstring{$\LCS$ as a Function of $\Lambda$}{LCS as a Function of Lambda}}
+\subsubsection{\texorpdfstring{$\LCS$ as a Function of $\Lambda$}{LCS as a Function of Lambda}}
 \label{app:lcs-lambda}
 
 The results are stated for $\Lambda$ (Eq.~\ref{eq:lambda}), and $\LCS$ (Eq.~\ref{eq:lcs}) is
@@ -270,3 +52,291 @@ For a fixed $u_0\in(0,1)$:
   does; so $|c|$ shrinks strictly as $u_0$ falls, and $c\to0$ as $u_0\to0$, because then
   $u=u_0e^{\Lambda}\to0$. $\square$
 \end{itemize}
+
+\input{appendix_proofs}
+
+\subsubsection{Why This Score}
+\label{app:why}
+\label{app:proof-why}
+
+Given the log-ratio readout $\Lambda$, Theorem~\ref{thm:mono} rests on two choices, the relation
+tables and the world at which the MRF is read, which the following results characterize. Other readouts can relax
+the first: under the clause evidence (Prop.~\ref{prop:decomp}(ii)) the effect of any positive table
+$\psi$ is $\log\psi(\xs_e)-\E_\pi[\log\psi]$, the same in every graph.
+
+\begin{theorem}[Sign-definiteness is necessary and sufficient]
+\label{thm:necessity}
+Fix the priors and $\xs$. Adding a positive table $\psi$ over a pair of claims $e$ never decreases
+(resp.\ increases) $\Lambda$, for every relation graph, if and only if $\psi(\xs_e)=\max\psi$
+(resp.\ $\min\psi$).
+\end{theorem}
+
+\paragraph{Theorem~\ref{thm:necessity}.} Let $c^\ast=\xs_e$. By Lemma~\ref{lem:edit}, adding
+$\psi$ changes $\Lambda$ by $\log\psi(c^\ast)-\log\E_{\PR}[\psi]$, and $\E_{\PR}[\psi]$ is a
+convex combination of the values of $\psi$ with weights $\PR(x_e=c)$.
+\emph{(If.)} If $\psi(c^\ast)=\max\psi$ the expectation is at most $\psi(c^\ast)$ and the change is
+$\ge0$; symmetrically for the minimum.
+\emph{(Only if.)} Suppose $\psi(c)>\psi(c^\ast)$ for some cell $c$; we build a relation graph,
+with the priors untouched, under which adding $\psi$ lowers $\Lambda$. For every cell $d\ne c$ of
+the scope $e=(s,t)$, some coupling has violated set exactly $\{d\}$: $\{(1,0)\}$ is
+$a_s\Rightarrow a_t$, $\{(0,1)\}$ is $a_t\Rightarrow a_s$, $\{(1,1)\}$ is \con{} and $\{(0,0)\}$ is
+\cnc{}. Let $\R_\epsilon$ contain one such relation for each $d\ne c$, all of weight $\epsilon$. Every world with
+$x_e\ne c$ is multiplied by $1-\epsilon$, so $\PR(x_e=c)\to1$ as $\epsilon\to1$, whatever the priors. Hence
+$\E_{P_{\R_\epsilon}}[\psi]\to\psi(c)>\psi(c^\ast)$, and for $\epsilon$ close enough to $1$ the change is
+negative. The monotone-down case is symmetric. The argument needs a singleton-violation relation for
+every cell of the scope, which the pairwise couplings provide; for scopes of higher arity the
+theorem holds under the same assumption. \emph{Weight changes.} For a table $\psi_p$ indexed by its weight $p$, added to a graph $\R_0$, the change in $\Lambda$ is exactly
+$-\log\E_{P_{\R_0}}[\psi_p/\psi_p(c^\ast)]$, so it is monotone in $p$ in every context if each likelihood ratio $\psi_p(c)/\psi_p(c^\ast)$ is
+non-increasing in $p$ for supports and non-decreasing for conflicts. This condition is sufficient;
+we do not claim it is necessary. The potentials of Eq.~\ref{eq:psi} satisfy it, since the ratios
+are $1$, $1-p$ or $1/(1-p)$. $\square$
+
+
+The tables of Eq.~\ref{eq:psi} take only the values $1$ and $1-p_r$, so they meet the condition at
+every $\xs$ (App.~\ref{app:signdef}); a table whose committed cell lies strictly between its
+extremes helps in some graphs and hurts in others. Required at every committed world, the condition puts every cell at the table's
+maximum or minimum, so the table takes at most two values: a two-valued table.
+
+\begin{proposition}[No other readout world]
+\label{prop:unique}
+For $n\ge2$ and any world $x\neq\xs$, some elementary improvement strictly lowers
+$\log\PR(x)-\log\pi(x)$, for any priors and any $\R$.
+\end{proposition}
+
+\paragraph{Proposition~\ref{prop:unique}.} Let $x\ne\xs$, pick $i$ with $x_i\ne\xs_i$ and any
+$j\ne i$. As above, every singleton $\{(x_i,x_j)\}$ is the violated set of some coupling on
+$(a_i,a_j)$; let $r$ be that relation. Since $(\xs_i,\xs_j)\ne(x_i,x_j)$, $r$ is a support
+relative to $\xs$, so adding it with weight $p>0$ is an elementary improvement. It multiplies
+$\PR(x)$ by $\psi_r(x)/\E_{\PR}[\psi_r]=(1-p)/(1-pq)$ with $q=\PR(x_e\in V)<1$, which is less
+than $1$.
+$\square$
+
+
+
+Over \thmSteps{}
+random improving edits, Shogenji's measure, which ignores $\xs$, falls on
+\fallsPctShogenjiSigndef\% and $\Lambda$ on none, and the mean posterior marginal, which combines all
+worlds, falls on \fallsPctMmSigndef\% (supplementary material).
+The three variants of \S\ref{sec:decomp} fix each relation's sign at the readout world by
+construction, so they need no analogue of this condition.
+
+\paragraph{The readout world.} Proposition~\ref{prop:unique} does not say that $\xs$ is the right
+world; choosing it is the factuality pipeline's job. It says that the order and the readout must
+use the same world. It also does not exclude readouts that combine several worlds; of six such
+readouts examined in the supplementary material, five are not monotone and the sixth is not
+presentation-invariant (R2). Row-stochastic tables, under which a false premise leaves its
+conclusion at the prior, fail Theorem~\ref{thm:necessity}'s test below weight $\frac12$.
+
+\paragraph{Why not count relations?} Monotonicity (R1) alone admits the signed sum $\Ssum$, the
+simplest variant, which is monotone by construction. But a count credits every relation in
+full, whether or not it rules out anything plausible, so it depends on how an argument is presented
+rather than on what it rules out. Two entailments $a\Rightarrow b$ and $b\Rightarrow a$ of weight
+$p$ multiply to exactly the table of one equivalence of weight $p$, so they induce the same $\PR$
+and the same $\Lambda$, but they count $2p$ against $p$, which violates R2. Averaging removes the
+dependence on the number of relations but breaks monotonicity, since a weak support lowers an
+average; normalizing the sum to $[-1,1]$ bounds it but breaks R1, since a further satisfied support
+leaves a fully satisfied graph unchanged.
+
+\paragraph{What R2 does and does not imply.} Presentation invariance does not force
+interaction: $\Llin=\Lambda+\KL(\pi\,\|\,\PR)$ meets R1 and R2 in linear time
+(Prop.~\ref{prop:clause}). Its terms add even over repeated relations. The bounds and
+context-dependent gains of $\Lambda$ are additional modeling choices, derived in
+Apps.~\ref{app:further} and~\ref{app:nesting} and tested on constructed edits in App.~\ref{app:zstress}.
+
+\paragraph{What is not forced.} These results fix the class of tables and the readout world for the
+log-ratio readout; they do not make $\Lambda$ the unique score meeting R1 and R2, as
+$\Lambda^{\mathrm{cl}}$ shows. Any score that is strictly increasing in $\Lambda$ for a fixed prior and
+takes a prior-independent value at $\Lambda=0$ meets them too and is normalized, which is how
+$\LCS$ does. And any
+reweighting $p\mapsto1-(1-p)^\beta$ with $\beta>0$ gives another monotone score of the same form,
+where different $\beta$ can rank incomparable graphs differently. We take $\beta=1$ because it makes
+$p_r$ the probability that a check catches a violation, so the check reading holds with the weights
+as estimated.
+
+\subsubsection{When Does a Higher Score Mean a More Coherent Argument?}
+\label{app:converse}
+
+Theorem~\ref{thm:mono} goes from the order to the score: $\R\scoh\R'$ implies
+$\LCS(\R)>\LCS(\R')$. This section asks when a score difference can be read back as the order.
+Throughout, the claims, the priors and $\xs$ are fixed, and weights lie in $[0,1)$.
+
+\begin{proposition}[Converse on comparable graphs]
+\label{prop:converse}
+If $\R\coh\R'$ or $\R'\coh\R$, then $\LCS(\R)>\LCS(\R')$ if and only if $\R\scoh\R'$. In particular,
+if $\R'$ differs from $\R$ by adding, deleting or reweighting one relation, the two are comparable,
+and the sign of $\LCS(\R)-\LCS(\R')$ gives the direction of the edit. The same holds for $\Lambda$
+and, with the same proof, for each variant of \S\ref{sec:decomp}.
+\end{proposition}
+
+\begin{proof}
+($\Leftarrow$) is Theorem~\ref{thm:mono}. ($\Rightarrow$) Let $\LCS(\R)>\LCS(\R')$. If
+$\R'\coh\R$, Theorem~\ref{thm:mono} would give $\LCS(\R')\ge\LCS(\R)$, a contradiction;
+so $\R\coh\R'$ by comparability. If no step from $\R'$ to $\R$ changed a weight by a non-zero amount, the two graphs
+would differ only in relations of weight $0$, whose factors are $1$, and would score alike; hence
+$\R\scoh\R'$. For a single edit of a relation $r$: raising the weight of a support or adding one,
+and lowering the weight of a conflict or deleting one, are elementary improvements, and the
+opposite edits are their reverses, so one graph is always reached from the other.
+\end{proof}
+
+\begin{proposition}[No score reflects the order]
+\label{prop:noreflect}
+On four or more claims, no score $S$ with $\R\scoh\R'\Rightarrow S(\R)>S(\R')$ also satisfies
+$S(\R)>S(\R')\Rightarrow\R\scoh\R'$ for all relation graphs $\R,\R'$.
+\end{proposition}
+
+\begin{proof}
+For any $\xs$, choose a nontrivial support $r$ on $(a,b)$ and a support $t$ on a disjoint
+pair $(c,d)$; singleton-violation couplings allow this at every committed world.
+Let $\R_1=\{r_{0.9}\}$, $\R_3=\{r_{0.1}\}$ and $\R_2=\{t_{0.5}\}$,
+where the subscript is the weight. Raising a weight is an elementary improvement, so
+$\R_1\scoh\R_3$. Supports can only be added or raised, never deleted or lowered, so no sequence of
+improvements removes the support of $\R_2$ or of $\R_1$: $\R_2$ is incomparable to $\R_1$ and, likewise,
+to $\R_3$. If $S$ reflected the order, $S(\R_1)>S(\R_2)$ would give $\R_1\scoh\R_2$, which is false,
+and so would $S(\R_2)>S(\R_1)$; hence $S(\R_1)=S(\R_2)$, and in the same way $S(\R_3)=S(\R_2)$.
+Then $S(\R_1)=S(\R_3)$, against $S(\R_1)>S(\R_3)$.
+\end{proof}
+
+The second result is a property of the order, not of $\LCS$: a real-valued score ranks every pair of
+graphs, while $\coh$ leaves pairs unranked.
+
+\paragraph{What the score adds on incomparable graphs.} A strictly monotone score extends $\coh$ to
+a ranking of all graphs that agrees with $\coh$ wherever $\coh$ ranks. Different such scores are
+different extensions, and they can disagree only on incomparable pairs. Take one \eqv{} or one \ent{}
+$a\Rightarrow b$, of the same weight $p$, between two claims with $\xs_a=\xs_b=1$. Elementary
+improvements never change a relation's coupling, so neither graph is reached from the other. Under
+flat priors $\Ssum$ gives both $p$; $\Lambda^{\mathrm{cl}}$ gives $\frac12w$ against $\frac14w$, with
+$w=-\log(1-p)$; and $\Lambda$ gives $-\log(1-\frac p2)$ against $-\log(1-\frac p4)$. So $\LCS$ ranks
+the \eqv{} higher: it rules out more of the worlds other than $\xs$. On such pairs, ``$\R$ is more
+coherent than $\R'$'' is the reading of the score, that $\R$ lends $\xs$ more weight of evidence,
+not a consequence of the order. What recommends this reading over the others are the properties of
+App.~\ref{app:why} and \S\ref{sec:decomp}: presentation invariance, bounded support and the
+discount of contested premises.
+
+\paragraph{Deciding comparability.} Definition~\ref{def:order} compares relations as a multiset.
+For positive-weight graphs with at most one relation per scope--coupling pair, treat absence as weight $0$:
+a coordinatewise increase of support weights and decrease of conflict weights witnesses an
+improvement. A strict change in a coordinate gives the
+strict ordering. This is the case in all evaluated graphs, which have no parallel relations.
+
+For general multisets, parallel factors can be merged into weight
+$\bar p=1-\prod_r(1-p_r)$ without changing $\PR$, $\Lambda$, $\LCS$ or $\Llin$.
+Comparing the merged graphs defines a separate sufficient certificate for these R2 scores:
+if the merged graphs are strictly ordered, Theorem~\ref{thm:mono} and R2 give the same strict
+score ordering for the original graphs. This does not decide the original multiset order.
+For example, two supports of weight $0.5$ merge to one of weight $0.75$; replacing the two by
+one of weight $0.8$ improves the merged graph but cannot delete a support under
+Definition~\ref{def:order}. Nor does merging identify every pair of R2-equivalent encodings:
+one equivalence and two opposite entailments remain different merged graphs.
+The independent evidence and signed sum are not invariant to merging, so this certificate
+does not apply to them. On the evaluated graphs no merging is needed, and the coordinate
+check takes time linear in $|\R|+|\R'|$. Figure~\ref{fig:dominance} uses it to separate
+LoCoBench's increase pairs by the order of their mined graphs.
+
+For two graphs over the same claims, then, one first decides comparability. If they are comparable,
+a higher $\LCS$ means a more coherent graph in the sense of $\coh$; if not, it means that the
+relations lend the committed world more weight of evidence, a reading that $\coh$ does not imply.
+
+\subsubsection{Further Properties}
+\label{app:further}
+\label{app:proof-props}
+
+\begin{proposition}[Further properties]
+\label{prop:props}
+\label{prop:basic}
+\label{prop:neg}
+\label{prop:sat}
+(i) $\Lambda(\varnothing)=0$ for every $\pi$. (ii) $\Lambda\ge0$ if $\R$ has only supports and
+$\Lambda\le0$ if only conflicts. (iii) If $\R_1$ and $\R_2$ have scopes in disjoint sets of claims,
+$\Lambda(\R_1\uplus\R_2)=\Lambda(\R_1)+\Lambda(\R_2)$. (iv) Replacing a claim by its negation,
+together with its verdict, its prior and every coupling at it, preserves every sign, $\Lambda$ and
+$\LCS$. (v) $\sum_{r\in\Rcon}\log(1-p_r)\le\Lambda(\R)<-\log\pi(\xs)$. (vi) A support's gain is
+at most $-\log\bigl(1-p_r(1-\PR(\xs))\bigr)$. (vii) For $p_r>0$, each further copy of a support adds
+strictly less than the previous one.
+\end{proposition}
+
+\paragraph{Proposition~\ref{prop:props}, (i)--(iii).} (i) $P_\varnothing=\pi$. (ii) Build $\R$ by adding its
+relations one at a time to $\varnothing$. Each addition of a support raises $\Lambda$ and each
+addition of a conflict lowers it (Lemma~\ref{lem:edit}). (iii) With disjoint scopes the
+unnormalized measure factorizes as
+$\bigl[\pi^{(1)}\prod_{\R_1}\psi\bigr]\bigl[\pi^{(2)}\prod_{\R_2}\psi\bigr]\pi^{(0)}$ over the
+claims touched by $\R_1$, those touched by $\R_2$ and the rest. Hence $Z_\R=Z_{\R_1}Z_{\R_2}$, and
+the conflict sum in Eq.~\ref{eq:lambda} splits. $\square$
+
+\paragraph{Proposition~\ref{prop:props}(iv).} The map $x\mapsto x'$ that flips coordinate $i$ is a
+bijection of $\{0,1\}^n$. It sends $\xs$ to the new committed world, $\pi(x)$ to the new prior of
+$x'$, since $\pi_i^{x_i}(1-\pi_i)^{1-x_i}=(1-\pi_i)^{x'_i}\pi_i^{1-x'_i}$, and each $\psi_r(x)$ to
+the rewritten relation's $\psi_{r'}(x')$, since negating an endpoint maps the violated set
+cell-wise. Hence $Z_\R$, $\PR(\xs)$ and $\pi(\xs)$ are preserved, and so are $\Lambda$ and $\LCS$;
+$\xs_{e_r}\in V(\kappa_r)$ iff ${\xs}'_{e_{r'}}\in V(\kappa_{r'})$, so signs are preserved. The rewritten
+violated set is again a coupling of Def.~\ref{def:coupling} (App.~\ref{app:framework}). $\square$
+
+\paragraph{Proposition~\ref{prop:props}, (v)--(vii).} (v) The upper bound is $\PR(\xs)<1$, which holds because every world keeps positive mass when the
+priors lie in $(0,1)$ and the weights in $[0,1)$. The lower bound
+follows from $Z_\R=\E_\pi[\prod\psi]\le1$, since every potential is at most $1$. (vi) For a
+support, $V\not\ni\xs_e$, so $q_r=\PR(x_e\in V)\le1-\PR(\xs)$, and $-\log(1-p_rq_r)$ is
+increasing in $q_r$. (vii) After adding a support $r$ with violation probability $q$, the new
+violation probability is $q'=q(1-p)/(1-pq)<q$ for $p>0$ and $q<1$, so a second copy gains
+$-\log(1-pq')<-\log(1-pq)$. Applied to each copy in turn, the violation probability falls at every
+step, so each further copy gains strictly less than the previous one; since the gains are positive
+and $\Lambda$ is bounded above by (v), their sum converges. $\square$
+
+
+
+(i), (ii) and (iv) hold for every variant, and (iii) holds for the three closed-form variants over
+any split of the relations, not only disjoint scopes. The upper bound of (v), the bounded gain (vi)
+and the diminishing gains (vii) are statements on the $\Lambda$ scale
+(App.~\ref{app:variants}). Repeated support also makes $\LCS$ converge, but a nonlinear
+monotone transform need not preserve diminishing increments. For example, take two fair claims,
+$\xs=(1,1)$, a \con{} and a \cnc{} each of weight $0.99$, then add copies of an \eqv{} of
+weight $0.5$. With zero, one and two copies, $\LCS$ is $1/68$, $3/104$ and $1/18$:
+the second increase is larger than the first, although the increases in $\Lambda$ diminish.
+
+$\Lambda$ is thus evidence, in nats, that adds across independent sub-arguments, and redundant
+support saturates. Item by item:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Neutrality} (i). With no relations $\PR=\pi$, so $\Lambda=0$ and $\LCS=\frac12$ whatever
+  the priors; this is the normalization of App.~\ref{app:normalized}.
+\item \emph{Pure graphs} (ii). An argument that draws only relations its committed world upholds
+  cannot score below neutral, and one that draws only relations it breaks cannot score above it.
+\item \emph{Additivity} (iii). Sub-arguments over disjoint claims contribute independently, so
+  $\Lambda$ is an amount of evidence in \emph{nats} (natural-log units: a change of $\Delta$ nats
+  multiplies $\PR(\xs)$ by $e^{\Delta}$) that adds across independent parts of an argument. $\LCS$ is
+  not additive, since it depends on the whole claim set through $\pi(\xs)$
+  (App.~\ref{app:lcs-lambda}).
+\item \emph{Negation invariance} (iv). Whether a decomposition records a denied claim as itself or
+  as its asserted negation does not matter, provided the verdict, the prior and the couplings are
+  rewritten consistently (App.~\ref{app:framework}, \emph{Claims and their negations}).
+\item \emph{Bounds} (v). Since every factor is at most $1$, $Z_\R\le1$ and $-\log Z_\R\ge0$, so the
+  conflicts alone set a floor: $\Lambda$ cannot fall below the sum of their $\log(1-p_r)$, whatever
+  the supports do. The ceiling comes from $\PR(\xs)<1$, which holds because with weights below $1$ every world keeps
+  positive probability; it is approached
+  only as the relations come close to forcing $\xs$. The floor tends to $-\infty$ as a conflict's
+  weight tends to $1$ (App.~\ref{app:weights}).
+\item \emph{Bounded gain} (vi). A support earns credit only for the probability it removes from
+  worlds other than $\xs$: in Lemma~\ref{lem:edit}, $q_r\le1-\PR(\xs)$. Once the relations nearly
+  force $\xs$, further support earns almost nothing.
+\item \emph{Saturation} (vii). A repeated support earns less each time, and by the ceiling (v)
+  repeated copies converge rather than accumulate (App.~\ref{app:proof-props}), unlike a count. A repeated \emph{conflict} does the opposite: each further copy costs more than the first (at
+$p=\dcP$, a violated \con{} costs $\dcCostOne$ nats alone), its marginal cost rising to
+$-\log(1-p)$, so the total cost grows without bound. Both directions come from the interaction: the copies'
+violation events coincide, so their joint prior mass $v$ exceeds $v^2$ and $I_\R>0$
+(App.~\ref{app:proof-decomp}), which lowers $\Lambda$ whatever the signs.
+\end{itemize}
+\paragraph{Attribution.}\label{app:attribution} $\Lambda$ is not a sum of per-relation terms, and two attributions are
+available.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Leave-one-out}, $\Delta_r=\Lambda(\R)-\Lambda(\R\setminus\{r\})$ (the bars of
+  Figure~\ref{fig:voyager}). It is Lemma~\ref{lem:edit} applied to $\R\setminus\{r\}$, so it has a
+  guaranteed sign: positive for a support and negative for a conflict when $p_r>0$. It is not
+  additive: on Response~A the $\Delta_r$ sum to $\vaALooSum$, against $\Lambda=\vaALam$
+  (the supplementary worked example).
+\item \emph{Sequential}, $\Delta_k=\Lambda(\R_k)-\Lambda(\R_{k-1})$ for an ordering
+  $r_1,\dots,r_m$ with $\R_k=\{r_1,\dots,r_k\}$. It is additive, $\sum_k\Delta_k=\Lambda(\R)$, and each
+  term has the relation's sign, but the terms depend on the order.
+\end{itemize}
+The three variants ($\Llin$, $\Lambda^{\perp}$, $\Ssum$) are sums of per-relation terms, so their attribution is exact and
+order-free.
+
+
+Weighted mini-bucket elimination \citep{wmb}, for graphs beyond exact inference, preserves the
+guarantees only up to the approximation.

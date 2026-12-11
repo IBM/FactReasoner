@@ -6,7 +6,7 @@
 \paragraph{Data.} LoCoBench \citep{anonlocobench} builds \emph{coherence ladders}: responses over
 fixed claims that differ only in argument structure, with gold relation graphs. Each of its
 \sThreeFamilies{} families is an expert answer written as a template with \emph{slots}; a slot
-joins two claims, and its fillers draw no link, a support or a conflict between them. 
+joins two claims, and its fillers draw no link, a support or a conflict between them.
 A ladder's three rungs splice different fillers into the template, sharing every other word, claim and
 verdict. Three ladder types are declared increasing: \cp{conflict}
 removes conflicts between true claims, \cp{chain} adds entailments between them, and \cp{sign} goes
@@ -14,7 +14,7 @@ from deriving a false claim, through no link, to refuting it. Two are declared i
 permutes paragraphs and \cp{control} rewords one entailment. A three-vendor model committee reads
 the gold relations pair by pair, and a ladder is admitted only if its gold graphs are ordered as
 declared, by at least $0.05$ nats in $\Lambda$. The \sThreeLadders{} ladders have \sThreeItems{}
-distinct responses (ladders share rungs) of \alClaimsMin--\alClaimsMax{} claims, 
+distinct responses (ladders share rungs) of \alClaimsMin--\alClaimsMax{} claims,
 \alFalseMin--\alFalseMax{} of them false; factuality labels give the verdict world. Each ladder gives three rung pairs (App.~\ref{app:loco-data}).
 
 \paragraph{Setup.} The ladders induce \sThreeNIncPairs{} \emph{Increase} and \sThreeNInvPairs{}
@@ -22,10 +22,10 @@ distinct responses (ladders share rungs) of \alClaimsMin--\alClaimsMax{} claims,
 relative tie tolerance of $\sThreeRelTie$ (App.~\ref{app:setup-details}). An \emph{arm} fixes the graph
 source: the \cp{gold} relations or one of four mining configurations, read at the verdict world. On
 every arm we also score three simpler variants of $\LCS$ (\S\ref{sec:decomp}). Baselines are factual
-precision, length, a discourse-marker count (App.~\ref{app:baselines-def}), DiscoScore and its entity graph
+precision, length, a discourse-marker count (App.~\ref{app:baselines-def}), lexical-cohesion proxies inspired by discourse metrics
 \citep{discoscore}, and LLM judges: G-Eval \citep{geval} and a direct 1--5 rating that see the
 response only (five runs, with GPT-6 and gpt-oss-120b) and a 1--5 rating given the claims and their
-verdicts. A pairwise judge given the verdicts is a control, like the gold graphs
+verdicts. A pairwise judge given the verdicts is the strongest judge comparison
 (App.~\ref{app:judges},~\ref{app:loco-baselines}). Error bars are 95\% bootstrap intervals over
 families.
 
@@ -39,7 +39,7 @@ and falls (b; the rest tie), and of Invariance pairs it keeps (c); a random scor
 of a bar is the share that rises by more than $\tau=\sThreeTol$ on the $\LCS$ scale, and the light
 part the further share that rises by less. \emph{Green:} its simpler variants on GPT-6 graphs
 (\S\ref{sec:decomp}; all arms in Table~\ref{tab:signed}). \emph{Pink:} the pairwise judge given
-the verdicts, a control like the gold graphs. \emph{Gray:} the baselines. In the $\LCS$
+the verdicts, which returns a preference for the presented pair. \emph{Gray:} the baselines. In the $\LCS$
 rows GPT-6 only extracts relations; in the judge rows it judges coherence itself. Whiskers are 95\%
 bootstrap intervals over families. Judge scores are means over five runs (three for the 1--5 judge
 given verdicts); the pairwise judge is run once in each order.}
@@ -76,89 +76,38 @@ with GPT-6, but only \sThreeGraphOssDomForward, \sThreePairOssDomForward{} and
 \sThreePairLlamaDomForward{} with the other miners. On the incomparable pairs $\LCS$ still rises on
 \sThreeGraphGptDomIncomparableOk{} of \sThreeGraphGptDomIncomparable{} (GPT-6) to
 \sThreePairLlamaDomIncomparableOk{} of \sThreePairLlamaDomIncomparable{} (pairwise Llama). Panel~(c)
-measures the miner directly: $\LCS$ keeps an invariance pair exactly almost only when the miner returns the
-same graph for the reworded or reordered response, which the GPT-6 based miner does on \sThreeGraphGptLamInvPct\% of
-the pairs and the other miners on at most \sThreeGraphOssLamInvPct\%.
+measures pipeline stability: identical extracted graphs guarantee equal scores, although different
+graphs can also tie. $\LCS$ keeps \sThreeGraphGptLamInvPct\% of the invariance pairs with the GPT-6
+miner and at most \sThreeGraphOssLamInvPct\% with the other miners.
 
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_natural.pdf}
-\caption{\textbf{\boldmath$\LCS$ on natural text} (GPT-6 graph-level miner, every claim read as
-true). In (b)--(d) $\LCS$ is blue, its simpler variant $\Llin$ green and other scores gray.
-(a)~Pairs to which a sentence is added, grouped by whether the miner found the contradiction (pair
-counts in parentheses), by how $\LCS$ moves: falls (blue), changes by at most $\tau=\aeTau$ (gray)
-or rises (orange); the control adds a sentence annotated as consistent. (b)~Spearman correlation
-with SummEval's expert coherence ratings. (c)~Share of texts whose score moves by at most $\tau$
-when the same text is mined (or judged) again (open circle) and when its paragraphs (on ContraDoc, sections) are
-permuted (filled); the gap is the order effect. (d)~Partial Spearman correlation with the ASAP essay score,
-length removed (length alone: $\rho=\asapRhoWords$); the last row also removes the relation count.
-Whiskers are 95\% bootstrap intervals (none for G-Eval in (b)).}
-\label{fig:natural}
-\end{figure*}
+
 
 \paragraph{Variants and baselines.} \emph{Variants (green).} On GPT-6 graphs $\Lambda^{\perp}$,
-$\Llin$ and $\Ssum$ rise on \sThreeGraphGptLinIncPct\% of the increases, equivalent to $\LCS$'s
-\sThreeGraphGptLamIncPct\% within $\pm\rvEqMargin$ points (App.~\ref{app:equiv}), and keep
+$\Llin$ and $\Ssum$ rise on \sThreeGraphGptLinIncPct\% of the increases ($\LCS$: \sThreeGraphGptLamIncPct\%).
+With ties counted as half, each is equivalent to $\LCS$ within $\pm\rvEqMargin$ percentage points
+(App.~\ref{app:equiv}). They keep
 \sThreeGraphGptLinInvPct--\sThreeGraphGptWsumInvPct\% of the invariances ($\LCS$:
 \sThreeGraphGptLamInvPct\%). All four rank the
 \the\numexpr\sThreeGraphGptDomForward+\sThreeGraphGptDomBackward+\sThreeGraphGptDomEqual\relax{}
 comparable pairs alike and can differ only on the \sThreeGraphGptDomIncomparable{} incomparable
 ones ($\LCS$ rises on \sThreeGraphGptDomIncomparableOk, $\Ssum$ on \sThreeGraphGptDomWIncomparableOk),
-where no relation is repeated and they differ only in the magnitude each assigns a relation and,
-for $\LCS$, the interaction (App.~\ref{app:decomp}).
-\emph{Text scores (gray).} Without relations, no score rises on more than
-\sThreeBCtlMarkersFullIncPct\% of the increases. Length and DiscoScore are at chance; the marker
+where their different weights for satisfaction and violation, and $\LCS$'s interaction term,
+can affect the ordering (App.~\ref{app:decomp}).
+\emph{Text scores (gray).} Among the evaluated text baselines, none rises on more than
+\sThreeBCtlMarkersFullIncPct\% of the increases. Length and the cohesion proxies are at chance; the marker
 count solves \cp{conflict} and \cp{chain} by surface cues but falls on
 \sThreeBCtlMarkersFullSignFalls{} \cp{sign} pairs; factual precision ties on all
 \rvSignDeriveN{} \cp{sign} steps that change only a relation, where $\LCS$ rises on every one
-(App.~\ref{app:sign-steps}). Precision and the entity graph keep nearly every invariance
+(App.~\ref{app:sign-steps}). Precision and the entity proxy keep nearly every invariance
 (\sThreeBCtlPrecisionInv{} and \sThreeBDiscEGInv) only because they rarely move. \emph{LLM judges (gray).} For $\LCS$, GPT-6 only extracts relations; a judge asks it
 for the judgment itself. Rating one response at a time, GPT-6 judges rise on
 \sThreeBGevalGptIncPct--\fjAbsIncRise\% of the increases and fall on
-\sThreeBDirectGptIncFallsPct--\fjAbsIncFall\%, even given the verdicts. \emph{Control (pink).} A pairwise
+\sThreeBDirectGptIncFallsPct--\fjAbsIncFall\%, even given the verdicts. \emph{Pairwise judge (pink).} A pairwise
 judge, shown two rungs and the verdicts in both orders, sees the edit directly: it prefers the declared rung on
 \fjPairVIncRise\% of the increases ($\pcLcsPairVInc$ points behind $\LCS$,
 \asapCI{\pcLcsPairVIncLo}{\pcLcsPairVIncHi}) and calls \fjPairVInvTie\% of the invariance pairs
 equal ($\LCS$: \sThreeGraphGptLamInvPct\% exactly, \sThreeGraphGptLamInvTolPct\% within $\tau$).
-But it returns a preference rather than a score, costs two calls per pair and has no guarantee
-(App.~\ref{app:judges}).
-
-
-%%%%%%%%%%%%%%%%%%%% Long detailed version (keep it for rebuttal) %%%%%%%%%%%%%%%%%%%%
-% \paragraph{Variants and baselines.} The green and gray rows of Figure~\ref{fig:ladders} compare
-% $\LCS$ on GPT-6 graphs (\sThreeGraphGptLamIncPct\% of the increases risen, \sThreeGraphGptLamInvPct\%
-% of the invariances kept) with scores that use less of the model or none of it. \emph{Simpler
-% variants (green).} On the same graphs $\Lambda^{\perp}$, $\Llin$ and $\Ssum$ rise on
-% \sThreeGraphGptLinIncPct\% of the increases and keep
-% \sThreeGraphGptLinInvPct--\sThreeGraphGptWsumInvPct\% of the invariances, equivalent to $\LCS$
-% within $\pm\rvEqMargin$ points (App.~\ref{app:equiv}; on gpt-oss graphs the signed sum is ahead).
-% This is expected: the four scores rank the
-% \the\numexpr\sThreeGraphGptDomForward+\sThreeGraphGptDomBackward+\sThreeGraphGptDomEqual\relax{}
-% comparable increase pairs alike (\S\ref{sec:decomp}) and can differ only on the
-% \sThreeGraphGptDomIncomparable{} incomparable ones, and the ladders contain none of the repeated or
-% contested support that separates them (App.~\ref{app:zstress}). \emph{Text scores (gray).} Scores
-% that read no relation rise on at most \sThreeBCtlMarkersFullIncPct\% of the increases. Length
-% (rising on \sThreeBCtlLengthIncPct\%, falling on \sThreeBCtlLengthIncFallsPct\%) and DiscoScore RC
-% (\sThreeBDiscRCIncPct\%, \sThreeBDiscRCIncFallsPct\%) are at chance. Surface cues solve some ladder
-% types, not \cp{sign}: length rises on \sThreeBCtlLengthChain{} \cp{chain} pairs and the marker count
-% on \sThreeBCtlMarkersFullConflict{} \cp{conflict} and \sThreeBCtlMarkersFullChain{} \cp{chain}
-% pairs, but falls on \sThreeBCtlMarkersFullSignFalls{} \cp{sign} pairs. Factual precision rises on
-% \sThreeBCtlPrecisionIncPct\%: on \rvSignRefutePrec{} of the \rvSignRefuteN{} \cp{sign} ladders it
-% rises on each of the two pairs that end in the refutation, which denies the falsehood, but it ties
-% on all \rvSignDeriveN{} steps from deriving the falsehood to not linking it, where only the
-% relations decide and $\LCS$ rises on every one (App.~\ref{app:loco-gold}). Precision and the entity
-% graph keep every invariance only because they rarely or never move, as a constant would.
-% \emph{LLM judges (gray).} For $\LCS$, GPT-6 only extracts the relations, and the score is computed
-% from them with the guarantee of Theorem~\ref{thm:mono}; a judge asks GPT-6 for the coherence
-% judgment itself. Judges rating one response at a time rise on
-% \sThreeBGevalGptIncPct--\fjAbsIncRise\% of the increases and fall on
-% \sThreeBDirectGptIncFallsPct--\fjAbsIncFall\%, even given the claims, their verdicts and our
-% definition of logical coherence; G-Eval rises on only \sThreeBGevalGptChainPct\% of the \cp{chain}
-% pairs. The strongest baseline is a \emph{pairwise} judge: shown two rungs side by side, with the
-% claims marked true or false and the definition, GPT-6 says which is more coherent, in both orders
-% (App.~\ref{app:judges}). It prefers the declared rung on \fjPairVIncRise\% of the increases (paired
-% difference to $\LCS$ $\pcLcsPairVInc$ points \asapCI{\pcLcsPairVIncLo}{\pcLcsPairVIncHi}) and calls
-% \fjPairVInvTie\% of the invariance pairs equal, against \sThreeGraphGptLamInvPct\% exactly and
-% \sThreeGraphGptLamInvTolPct\% within $\tau$ for $\LCS$. But it gives a preference between two
-% versions rather than a score for one, costs two calls per compared pair and has no guarantee.
+This is a tradeoff: LCS detects more increases, while the pairwise judge preserves more
+invariances. It returns a preference, with two calls per pair; the graph pipeline uses five
+calls per response to produce reusable scores (Apps.~\ref{app:judges},~\ref{app:cost}).

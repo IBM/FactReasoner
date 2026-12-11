@@ -10,14 +10,15 @@ A. Presentation invariance (R2). The same constraint, stated as one relation or 
    halves, defines the same MRF and should get the same score:
      A1. an equivalence a<=>b versus the two entailments a=>b and b=>a (two true claims);
      A2. an exclusion versus a contradiction plus a co-necessity (a true and a false claim).
-B. Repetition. Repeating one inference k=3 times should count for less than three distinct
-   inferences (three new entailments between true claims that no relation joins).
-C. Premise doubt. An inference from a premise that the argument itself contests (a conflict
-   between the premise and another true claim) should count for less than the same inference
-   from an uncontested premise.
+B. Repetition. Compare three copies with three distinct inferences on new disjoint pairs.
+C. Premise doubt. Compare the Lambda increment of an inference before and after adding a
+   conflict on its premise. No direct edge among the selected claims does not establish an
+   isolated conclusion, so the lemma does not guarantee the result on these background graphs.
 
-The signed sum fails A and B by construction and is indifferent in C; the point is to measure
-how far LCS separates the cases on realistic graphs, not to discover that it does.
+All increments are in Lambda (nats). The historical output key and macro suffix "Lcs" are
+retained for compatibility. Final-score rankings in A/B transfer to LCS at fixed claims and
+priors; C compares increments and does not transfer automatically. B/C report constructed
+outcomes, not universal guarantees or human preference accuracy.
 
     .venv/bin/python scripts/arr_z_stress.py --macros docs/arr2027/coherence/numbers_zstress.tex
 """

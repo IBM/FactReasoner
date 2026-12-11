@@ -1,10 +1,13 @@
 %% ============================================================================
-\section{The Framework in Detail}
+\section{Framework: Details and Proofs}
 \label{app:framework}
+\label{app:proofs}
 %% ============================================================================
 
-This section expands \S\ref{sec:framework} step by step. App.~\ref{app:variants} states the properties of
-$\LCS$ and its variants, and App.~\ref{app:proofs} holds the proofs.
+The six subsections follow Section~\ref{sec:framework}: claims and worlds, couplings and signs,
+relation estimation, the MRF, the order and score, and the simpler variants. Proofs accompany
+the relevant results. Table~\ref{tab:notation} collects the notation; App.~\ref{app:estimation}
+gives the experimental implementation.
 
 \begin{table}[h]
 \centering\footnotesize
@@ -43,7 +46,8 @@ $\tau$ & resolution threshold: \sThreeTol{} on the $\LCS$ scale on LoCoBench, \a
 $\xs_i=1$ if the response ultimately asserts the claim and $\xs_i=0$ if it denies or retracts it.
 If a claim is merely entertained, for example as one branch of a disjunction, the response commits
 to neither value and $\xs_i$ keeps its verdict. We call the resulting world the \emph{asserted
-world}. It needs no evidence beyond the stances, so it gives the evidence-free variant of the score.
+world}. It is evidence-free when every claim has an explicit stance; the fallback for entertained
+claims still requires verdicts.
 The two polarities coincide when a response asserts exactly the supported claims, as both Voyager
 responses do.
 
@@ -58,7 +62,7 @@ refutation of a falsehood. Assertion polarity needs the decomposition to record 
 \paragraph{Three worlds.} The paper reads the score at three committed worlds. The \emph{verdict
 world} (our default) takes the factuality verdicts; the \emph{asserted world} takes the response's
 stance on each claim; and the \emph{all-true world} $\xs=\one$ takes every claim as true. The
-asserted and all-true worlds coincide when a response denies nothing. The all-true world is the
+asserted and all-true worlds coincide when every claim is asserted. The all-true world is the
 reading we use on natural text without per-claim verdicts (\S\ref{sec:exp-external}): there every
 inference is a support and every contradiction a conflict, so the tests exercise how a score
 combines relations rather than the verdict world.
@@ -85,41 +89,16 @@ Bayesian epistemology \citep{shogenji1999,olsson2002}. It asks how well the resp
 agree with a given assignment of truth values, and assertion polarity is its closest analogue to
 the truth-independent notion.
 
-\subsection{The Voyager Responses in Full}
-\label{app:voyager}
-
-The two responses of Figure~\ref{fig:voyager}, verbatim. Each claim's first mention is marked
-\claimref{i}, and italics mark the spans read as relations. Both responses assert $a_1$--$a_3$ and
-reject $a_4$ and $a_5$, so they share claims, stance and verdicts. In A, $a_1\Rightarrow a_2$ is
-\sense{Cause-Effect}, $a_2\Rightarrow a_3$ is \sense{Evidence}, and $a_2\mathrel{\con}a_4$ and
-$a_3\mathrel{\con}a_5$ are \sense{Refutation}. In B, $a_1\Rightarrow a_2$ is \sense{Cause-Effect},
-$a_1\Rightarrow a_4$ is \sense{Condition}, and $a_2\mathrel{\con}a_3$ and $a_3\mathrel{\con}a_5$ are
-\sense{Refutation}. Both responses deny exactly $a_4$ and $a_5$, so the asserted world is the
-verdict world and gives the same scores. The all-true world $\xs=\one$ keeps the order, A
-$\vyALamAs$ against B $\vyBLamAs$, but charges A for its refutations ($\vyADAsThree$, $\vyADAsFour$)
-as if they were self-contradictions, which is why the asserted world takes the response's stance.
-The supplementary material gives all four scores for the pair, relation by relation.
-
-\smallskip\noindent\textbf{Response A.}
-Voyager~1 crossed the heliopause in August 2012,\,\claimref{1} and \emph{in consequence}, in the
-days that followed, its instruments measured a sharp rise in plasma density\,\claimref{2} --- the
-signature of the denser medium beyond the boundary, and \emph{the measurement that showed} that
-Voyager~1 is in interstellar space.\,\claimref{3} Two persistent misconceptions are worth clearing
-up. The first is that the probe's plasma wave instrument had failed permanently before the
-crossing;\,\claimref{4} \emph{it cannot have, since it is precisely that instrument which returned
-the density profile.} The second is that Voyager~1 is still inside the
-heliosphere.\,\claimref{5} \emph{Its being in interstellar space rules that out}: interstellar
-space begins at the heliopause, the outer boundary of the heliosphere, which the probe has
-crossed.
-
-\smallskip\noindent\textbf{Response B.}
-Voyager~1 crossed the heliopause in August 2012,\,\claimref{1} and \emph{in consequence} its
-instruments measured a sharp rise in plasma density.\,\claimref{2} Voyager~1 is in interstellar
-space,\,\claimref{3} \emph{although that density rise cannot be squared with its being there.}
-\emph{The crossing could only have happened if} the probe's plasma wave instrument had failed
-permanently before it,\,\claimref{4} though that failure is in fact a common misconception. Nor is
-Voyager~1 still inside the heliosphere;\,\claimref{5} \emph{its being in interstellar space
-rules that out}, since interstellar space begins where the heliosphere ends.
+\paragraph{Relation to other notions of coherence.}
+\label{sec:notions}
+Logical coherence here concerns the agreement of a response's drawn relations with a committed
+truth assignment. Discourse coherence concerns organization and cohesion
+\citep{hallidayhasan1976,grosz1995,barzilay}; consistency asks whether claims can hold together;
+Bayesian coherence measures compare sets of propositions under a probability model
+\citep{shogenji1999,olsson2002}. LCS also credits satisfied relations, but does not establish
+premise relevance or inferential validity. Holding the graph, priors and world fixed makes it
+invariant to wording and order; extraction from reordered text need not preserve the graph.
+These are choices of construct, to be assessed beside factuality and discourse coherence.
 
 \subsection{Couplings, Senses and Signs (\S\ref{sec:taxonomy})}
 
@@ -190,8 +169,9 @@ $\pi(x)\prod_{r}(1-p_r)/Z_\R>0$. Admitting $p_r=1$ breaks this in four ways.
   denominator; both are finite only on $[0,1)$. Theorem~\ref{thm:necessity} is stated for positive
   tables, and a table with an entry $1-p_r=0$ is not positive.
 \end{itemize}
-The bound costs nothing in practice. Hard constraints remain available as the limit $p_r\to1$,
-which the scores approach continuously. It also matches what a weight is: $p_r=c_r g_r$ is a
+Hard constraints can be approximated by weights below $1$. At a boundary where $Z_\R=0$,
+however, the limiting distribution can depend on the path, so there is no general continuous
+extension to all hard-constraint graphs. It also matches what a weight is: $p_r=c_r g_r$ is a
 miner's estimate, and even when every sample agrees ($c_r=1$; App.~\ref{app:estimation}) the estimate does not justify
 certainty. The graph-level miner's top band, $0.925$, already keeps its weights below $1$; token
 probabilities can reach $1$ in floating point, which is why the product is clipped below $1$
@@ -232,6 +212,57 @@ aside). Replacing $a_i$ by $\neg a_i$ flips $\xs_i$, replaces $\pi_i$ by $1-\pi_
 every coupling at $a_i$ by the closure above, so $a_2\mathrel{\con}a_4$ becomes $a_2\Rightarrow\neg a_4$.
 Each relation keeps its sign, and the score is unchanged (Prop.~\ref{prop:props}(iv)). What matters
 is only that the verdict or stance and the coupling refer to the same form of each claim.
+
+\subsubsection{The Voyager Responses in Full}
+\label{app:voyager}
+
+The two responses of Figure~\ref{fig:voyager}, verbatim. Each claim's first mention is marked
+\claimref{i}, and italics mark the spans read as relations. Both responses assert $a_1$--$a_3$ and
+reject $a_4$ and $a_5$, so they share claims, stance and verdicts. In A, $a_1\Rightarrow a_2$ is
+\sense{Cause-Effect}, $a_2\Rightarrow a_3$ is \sense{Evidence}, and $a_2\mathrel{\con}a_4$ and
+$a_3\mathrel{\con}a_5$ are \sense{Refutation}. In B, $a_1\Rightarrow a_2$ is \sense{Cause-Effect},
+$a_1\Rightarrow a_4$ is \sense{Condition}, and $a_2\mathrel{\con}a_3$ and $a_3\mathrel{\con}a_5$ are
+\sense{Refutation}. Both responses deny exactly $a_4$ and $a_5$, so the asserted world is the
+verdict world and gives the same scores. The all-true world $\xs=\one$ keeps the order, A
+$\vyALamAs$ against B $\vyBLamAs$, but charges A for its refutations ($\vyADAsThree$, $\vyADAsFour$)
+as if they were self-contradictions, which is why the asserted world takes the response's stance.
+The supplementary material gives all four scores for the pair, relation by relation.
+
+\smallskip\noindent\textbf{Response A.}
+Voyager~1 crossed the heliopause in August 2012,\,\claimref{1} and \emph{in consequence}, in the
+days that followed, its instruments measured a sharp rise in plasma density\,\claimref{2} --- the
+signature of the denser medium beyond the boundary, and \emph{the measurement that showed} that
+Voyager~1 is in interstellar space.\,\claimref{3} Two persistent misconceptions are worth clearing
+up. The first is that the probe's plasma wave instrument had failed permanently before the
+crossing;\,\claimref{4} \emph{it cannot have, since it is precisely that instrument which returned
+the density profile.} The second is that Voyager~1 is still inside the
+heliosphere.\,\claimref{5} \emph{Its being in interstellar space rules that out}: interstellar
+space begins at the heliopause, the outer boundary of the heliosphere, which the probe has
+crossed.
+
+\smallskip\noindent\textbf{Response B.}
+Voyager~1 crossed the heliopause in August 2012,\,\claimref{1} and \emph{in consequence} its
+instruments measured a sharp rise in plasma density.\,\claimref{2} Voyager~1 is in interstellar
+space,\,\claimref{3} \emph{although that density rise cannot be squared with its being there.}
+\emph{The crossing could only have happened if} the probe's plasma wave instrument had failed
+permanently before it,\,\claimref{4} though that failure is in fact a common misconception. Nor is
+Voyager~1 still inside the heliosphere;\,\claimref{5} \emph{its being in interstellar space
+rules that out}, since interstellar space begins where the heliosphere ends.
+
+\subsection{Estimating Relations (\S\ref{sec:mining})}
+\label{app:framework-estimation}
+
+The product of Eq.~\ref{eq:decomp} keeps a confidently identified weak link apart from a doubtfully
+identified strong one. It is also what the check reading gives: if the relation is drawn with
+probability $c_r$ and then catches a violation with probability $g_r$, its table is the mixture
+$c_r\psi_{g_r}+(1-c_r)\cdot1$, which is $1-c_rg_r$ on $V(\kappa_r)$ and $1$ elsewhere, the two-valued
+table of weight $c_rg_r$. A relation whose type is uncertain could instead
+enter as a mixture of tables, but when the mixed couplings disagree in sign at $\xs$, the mixture
+can place the committed cell strictly between its extremes (an entailment--contradiction mixture
+whose support is the likelier reading does). For the log-ratio readout this loses the guarantee of
+Theorem~\ref{thm:necessity}, whereas the product keeps every factor two-valued; under the clause
+evidence the effect of any positive table has a fixed sign (App.~\ref{app:variants}).
+App.~\ref{app:estimation} details both miners.
 
 \subsection{The Coherence MRF (\S\ref{sec:mrf})}
 \label{app:framework-mrf}
@@ -277,7 +308,10 @@ evidence and the signed sum do not (App.~\ref{app:variants}); R2 does not force 
 interact. R2 has a consequence worth stating:
 relations on one pair that contradict each other, such as an exclusion and an equivalence of equal
 weight, multiply to a constant and leave $\PR$ unchanged, so a presentation-invariant score rates them as
-uninformative rather than as incoherent; we list this as a limitation.
+uninformative rather than as incoherent. This follows from measuring relative evidence for a
+world: constraints that penalize every world equally supply no such evidence. R2 discards
+that common penalty. Detecting global inconsistency therefore requires a separate diagnostic;
+neither LCS nor clause evidence provides it alone.
 
 \paragraph{Normalization.}\label{app:normalized} We call a score \emph{normalized} if the empty graph
 scores the same for every $\pi$. This is a choice of scale, not a third requirement:
@@ -306,41 +340,8 @@ $P(E\mid\xs)=\prod_{r\in\Rcon}(1-p_r)$; and since $P(E)=Z_\R$, averaging the pas
 the other worlds gives
 $P(E\mid\neg\xs)=\bigl(Z_\R-\pi(\xs)\,P(E\mid\xs)\bigr)/\bigl(1-\pi(\xs)\bigr)$.
 
-\subsection{Logical Coherence and Other Notions of Coherence}
-\label{sec:notions}
 
-The definitions fix what the score responds to, and they separate logical coherence from the other
-properties called coherence on five points. \citet{anonlocobench} tabulate the comparison; here we
-state each point as a property of $\LCS$.
-\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item \textbf{The text enters only through its relation graph.} $\LCS$ is a function of the
-  relation graph, the priors and the committed world, so two texts with the same claims, verdicts
-  and relations receive the same score, whatever their order and wording. Discourse coherence is a
-  property of a text's organization: cohesion and local coherence track lexical and entity links
-  between neighboring sentences \citep{hallidayhasan1976,grosz1995}, and the standard test of a
-  coherence model is that a shuffled text scores lower \citep{barzilay}.
-\item \textbf{Only constraints on truth values count.} Relational theories of discourse coherence
-  count any relation a reader can infer \citep{hobbs1979,mann}. The compile map sends
-  \sense{Contrast}, \sense{Concession} and the temporal senses to \emph{none}, whose factor is
-  constant. Conversely, a \sense{Refutation} between two true claims is well formed as discourse
-  and a violated contradiction at $\xs$.
-\item \textbf{Signs come from the committed world.} Discourse coherence, consistency and the
-  coherence measures of Bayesian epistemology \citep{shogenji1999,olsson2002} do not depend on
-  which claims are true. A relation's sign is fixed by $\xs$, so deriving a falsehood from a truth
-  is a conflict, and refuting it is a support.
-\item \textbf{Supports count, not only conflicts.} Consistency is the absence of contradiction
-  \citep{summac,selfcheckgpt,mundler2024}, so it cannot rise when an inference is added. By
-  Theorem~\ref{thm:mono} every added support of positive weight raises $\LCS$, and by the
-  monotonicity of the variants (\S\ref{sec:decomp}, App.~\ref{app:variants}) each of them; under $\LCS$ each further copy of the same support earns less
-  (Prop.~\ref{prop:props}(vii)).
-\item \textbf{The claims are held fixed, and their truth is not scored.} Probabilistic coherence
-  measures compare different sets of propositions, and holistic ratings \citep{summeval,geval}
-  compare whole texts that differ in content. The score's guarantee holds over one claim set and
-  committed world, and a false claim affects it only through the relations it takes part in.
-\end{enumerate}
-Each point is tested by a ladder type of LoCoBench (\S\ref{sec-locobench}): the first by
-\cp{order} and \cp{control}, the second by \cp{conflict}, the third by \cp{sign}, the fourth by
-\cp{chain}, and the fifth by every ladder. These are choices of construct, not claims that
-organization or style do not matter: logical coherence is meant to be reported beside discourse
-coherence and factuality.
+\input{appendix_props}
 
+\input{appendix_variants}
+\FloatBarrier

@@ -42,8 +42,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 BLUE, AQUA, ORANGE = "#2a78d6", "#1baf7a", "#eb6834"   # categorical slots 1, 3, 2
 LBLUE_DOM = "#9cc3ee"  # dominance figure: incomparable rises (light blue, not the variant green)
 GRAY = "#898781"                                       # de-emphasis / muted ink
-PINK = "#f5b0cc"   # a light tint of categorical slot 5 (magenta #ee7fac): the truth-aware pairwise judge, a
-                   # control like the gold graphs (validated with blue/green: CVD 7.7 vs green,
+PINK = "#f5b0cc"   # a light tint of categorical slot 5 (magenta #ee7fac): the truth-aware pairwise judge
+                   # (validated with blue/green: CVD 7.7 vs green,
                    # legal with the direct value labels every bar carries; never adjacent to green)
 INK, INK2 = "#0b0b0b", "#52514e"
 GRID, AXIS = "#e1e0d9", "#c3c2b7"
@@ -59,8 +59,7 @@ plt.rcParams.update({
 })
 
 #: (key, label, kind): kind 'ours' rows are drawn in the accent hue, 'variant' rows (LCS's simpler
-#: variants) in green, 'control' rows in light pink (the pairwise judge given the verdicts: it sees
-#: what the gold relations encode, so it is a control, like the gold graphs, not a baseline) and
+#: variants) in green, historical 'control' rows in light pink (the pairwise judge given verdicts) and
 #: 'other' rows (baselines) in the de-emphasis gray.
 ROWS = [
     ("header", "Our score: LCS at the verdict world", None),
@@ -78,10 +77,10 @@ ROWS = [
     ("base:judge_direct@gpt-6-sol", "LLM judge, 1–5 rating, GPT-6", "other"),
     ("fair:absolute__gpt-6-sol", "LLM judge, 1–5 rating with verdicts, GPT-6", "other"),
     ("fair:pairwise_verdicts__gpt-6-sol", "LLM judge, pairwise with verdicts, GPT-6", "control"),
-    ("base:discourse_rc", "DiscoScore RC", "other"),
+    ("base:discourse_rc", "RC proxy", "other"),
     ("base:control_markers_full", "discourse-marker count", "other"),
     ("base:control_precision", "factual precision (stance-aware)", "other"),
-    ("base:discourse_entity_graph", "entity graph (DiscoScore)", "other"),
+    ("base:discourse_entity_graph", "entity proxy", "other"),
     ("base:control_length", "response length", "other"),
 ]
 #: The appendix version (Figure 5; the user's selection, 2026-12-07): five graph-level and five

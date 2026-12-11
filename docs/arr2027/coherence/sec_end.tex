@@ -3,18 +3,15 @@
 \label{sec:discussion}
 %% ============================================================================
 
-We defined logical coherence as the agreement between the relations an argument draws among its
-claims and the verdicts on those claims, and proposed $\LCS$, a score that provably rises under
-every coherence-improving edit of the relation graph. On LoCoBench, $\LCS$ on mined graphs follows
-the declared ladders far more closely than LLM judges rating one response, factual precision or
-text baselines, and its failures come from extraction rather than from the score; its simpler
-variants perform alike, and we recommend the closed-form clause evidence by default and $\LCS$
-for comparing versions of one argument. On natural
-text, $\LCS$ falls under detected contradictions, is distinct from discourse coherence, moves
-little more under paragraph reordering than under re-mining, and tracks essay and argument quality beyond length, mostly through the density of
-mined support. Future work should validate the score against human judgments of logical coherence,
-which no existing corpus provides, and extend the model to the relevance of premises to conclusions
-and to calibrated relation weights.
+The coherence order formalizes improvements in the agreement of drawn relations with a
+committed truth assignment. The probabilistic model yields LCS and an interpretable
+decomposition into additive alternatives. Clause evidence meets both monotonicity and
+presentation invariance in linear time and is the practical default supported by the completed
+comparisons. LCS offers a bounded weight-of-evidence reading for fixed-claim comparisons;
+its interaction term has no established accuracy advantage here. LoCoBench exposes the
+tradeoff between increase detection and invariance, while natural-text stress tests reveal
+limits from extraction semantics, recall and re-mining noise. These scores complement
+factuality and do not establish inferential validity. The human study remains pending.
 
 \section*{Limitations}\label{sec:limitations}
 
@@ -28,8 +25,7 @@ minimum step in $\Lambda$, so the gold-graph results hold by construction and fa
 is monotone in the coherence order; they check the implementation, not accuracy. The committee
 shares a vendor with the miner (GPT-6.1 on the committee, GPT-6 mining) and with the generator
 (Claude Opus~5.5 on the committee, Claude Opus~5 generating). Explicit markers favor any
-extractor that reads connectives, so the mined-graph results on LoCoBench are optimistic, an upper
-bound on extraction from natural text. The vendor overlap is not what makes extraction easy:
+extractor that reads connectives, so the mined-graph results on LoCoBench are optimistic, and do not establish extraction accuracy on natural text. High extraction accuracy is not confined to those vendors:
 graph-level miners from outside these vendors, DeepSeek-V4.1-Flash and Muse-Spark-Open, reach a
 pair-level F1 of \sThreeGraphDeepseekPairF{} and \sThreeGraphMusePairF{} (GPT-6:
 \sThreeGraphGptPairF), while Llama-3.3-70B reaches \sThreeGraphLlamaPairF, and $\LCS$ on its graphs
@@ -43,13 +39,13 @@ mining, four fail with GPT-6 (the two mined-graph order tests, \testname{verdict
 \testname{recall-by-scope}), and \testname{contradiction-ChatProtect} also fails with gpt-oss-120b
 (Table~\ref{tab:ext-plan}); every other natural-text analysis was designed afterwards. Most
 natural-text tests read the all-true world. Where verdicts exist (ContraDoc, a ChatProtect subset,
-ExpertQA), reading the verdict world brought no measurable benefit (App.~\ref{app:ext-further}).
+ExpertQA), the analyses do not establish a benefit from reading the verdict world (App.~\ref{app:ext-further}).
 The contradiction results rest on the miner labelling juxtaposed claims \sense{Refutation}, which
 the taxonomy reserves for asserted incompatibilities; at the verdict world the same label credits a
 text that sets a falsehood against a truth as if it refuted the falsehood. The ExpertQA analysis
 (App.~\ref{app:expertqa}) uses one expert's labels per answer, counts unsure and unlabelled claims as
 false, and uses answers selected to contain an incorrect claim. Restating a claim earns support,
-which SummEval's raters penalize. The score is order-free, but its extraction is only nearly so.
+which SummEval's raters penalize. The score is order-free at a fixed graph; the extracted score can vary substantially between runs.
 The essay analysis uses one prompt and one miner and is correlational; its sample of
 \asapPerLevel{} essays per score level inflates the correlations (reweighted to the prompt's own
 score distribution, $\LCS$ keeps \rvAsapIpwLcs), and its signal is mostly the
@@ -58,14 +54,14 @@ density of mined support, about as well captured by a relation count (App.~\ref{
 \paragraph{Scope of the guarantee.} Monotonicity holds with respect to the relation graph, for a
 fixed committed world. When an extractor changes relations in both directions, the graphs can be
 incomparable, the score nets the changes, and no ordering is guaranteed; on such graphs no strictly
-monotone score can reflect the coherence order, so a higher score is not evidence of a more coherent argument
+monotone score can reflect the coherence order, so a higher score does not establish an improvement under that order
 (App.~\ref{app:converse}). The guarantee does not cover responses with different claim sets: there,
 as in \S\ref{sec:exp-external}, $\LCS$ is a reading on a common scale rather than a guaranteed
-order. Every result uses flat claim priors and takes the verdicts as given; App.~\ref{app:priors}
+order. The main evaluations use flat claim priors and take the committed world as given; App.~\ref{app:priors}
 examines non-flat priors and soft verdicts. The necessity results (App.~\ref{app:why}) fix the
 relation tables and the world at which the model is read, but not the functional form of the score.
-Relations on one pair that contradict each other cancel, so they score as uninformative rather than
-as incoherent.
+Complementary constraints of equal weight, such as an equivalence and an exclusion on one pair,
+cancel and score as uninformative rather than as incoherent.
 
 \paragraph{Verdicts.} At the verdict world the score inherits the factuality pipeline's errors: a
 wrong verdict can flip the sign of the relations at that claim. On LoCoBench's gold graphs, flipping
@@ -77,7 +73,8 @@ each exhaustive alternative); no person has validated them (App.~\ref{app:loco-d
 
 \paragraph{Modeling.} Relations join two claims, so a contradiction within a single claim cannot be
 represented; on ContraDoc, recall is lowest for contradictions within a sentence
-(App.~\ref{app:ext-contra}). No relation weight is calibrated, and the pairwise miner's near-certain
+(App.~\ref{app:ext-contra}). Relation weights remain uncalibrated; App.~\ref{app:weight-sensitivity}
+tests uniform changes in their log penalties. The pairwise miner's near-certain
 weights pin $\LCS$ near $0$ (App.~\ref{app:loco-mined}). Only \sense{Refutation} compiles to \con{},
 so an incompatibility conveyed without being asserted should produce no factor, though the miner
 flags such incompatibilities on natural text (App.~\ref{app:ext-further}). Couplings are material
@@ -86,15 +83,15 @@ two true claims, stated explicitly, raises $\LCS$ about as often as a valid infe
 (App.~\ref{app:nonseq}). Nor is $\LCS$ a fallacy detector: on Touch\'e's Reddit comments it does not
 separate fallacious ones from similar valid ones, and claim truth alone does better, because a drawn
 support counts whether or not the inference is valid (App.~\ref{app:touche}). The interaction term ignores the verdicts, so a relation that refutes a
-falsehood by citing a claim discounts the other inferences drawn from that claim, as one that
-contests the claim would (App.~\ref{app:decomp}); we have no argument that this is desirable. Only
-$\LCS$ saturates redundant support, through the interaction term; its variants count a repeated
-support in full (App.~\ref{app:zstress}), and no score can stop a miner from hallucinating support.
+falsehood by citing a claim can discount an inference drawn from that claim under the conditions of Lemma~\ref{lem:contested},
+as a relation that contests the claim would (App.~\ref{app:decomp}); we have no argument that this is desirable. The interaction term gives $\Lambda$ diminishing gains for repeated support and makes $\LCS$
+converge; the three additive variants count each copy in full (App.~\ref{app:zstress}), and no score can stop a miner from hallucinating support.
 
 \paragraph{Computation and reproducibility.} $\LCS$ needs the partition function $Z_\R$, which is
 \#P-hard in general; it is exact here because the graphs are small, and approximate inference
 preserves the guarantees only up to the approximation (App.~\ref{app:further}). The clause evidence
 needs no $Z_\R$, costs $O(|\R|)$ and meets both requirements (R1, R2), but does not bound support.
+Local scoring times and call counts are reported in App.~\ref{app:cost}; they do not establish API latency or monetary cost.
 The strongest miner and judge, GPT-6, and the committee models are proprietary and served through
 APIs, so their outputs may not be reproducible over time.
 
@@ -105,7 +102,8 @@ writing. A high coherence score is not evidence of truth and should not be used 
 certify content; we report it beside factual precision for that reason. LoCoBench is synthetic and
 contains no personal data. By design it contains plausible false claims written as expert prose,
 and every item carries per-claim factuality labels, which released copies should keep attached.
-This paper collects no new human data. The external evaluation uses public datasets under their
+The completed evaluations use existing datasets; the human study is unfinished and contributes
+no results to this draft (App.~\ref{app:human}). The external evaluation uses public datasets under their
 licenses (Table~\ref{tab:ext-data}); the licenses cover the datasets as released, and the underlying
 texts (news, Wikipedia, model outputs) keep their own terms. We do not redistribute the raw files of
 datasets whose licenses restrict or do not state redistribution: GDTB is released under CC BY-NC-SA
