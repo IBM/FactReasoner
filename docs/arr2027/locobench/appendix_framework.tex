@@ -1,0 +1,141 @@
+\section{LCS Definitions and Guarantees}
+\subsection{Factor Model and the Elementary-Edit Guarantee}
+\label{app:score}
+
+Let $\pi(x)=\prod_i\pi_i(x_i)$ with $0<\pi_i(1)<1$ and $n\ge2$. For a relation $r$ on two
+ distinct claims, let $E_r$ be its nonempty, proper set of violating assignments
+(Table~\ref{tab:compile}). With $0<p_r<1$ and $w_r=-\log(1-p_r)$, define
+\begin{align*}
+\psi_r(x)&=1-p_r\mathbf{1}\{x\in E_r\},\\
+Z_{\mathcal R}&=\sum_x\pi(x)\prod_{r\in\mathcal R}\psi_r(x),\\
+\PR(x)&=\frac{\pi(x)\prod_r\psi_r(x)}{Z_{\mathcal R}}.
+\end{align*}
+Every world has positive probability. A sense with no coupling contributes no factor. Gold
+weights are the midpoints of the labeled bands: weak $[0.35,0.59]$ gives $p=0.47$; moderate
+$[0.60,0.84]$ gives $0.72$; strong $[0.85,1]$ gives $0.925$. The interval endpoint one is not used
+as a gold weight. All reported graph scores use flat priors, $\pi_i(1)=\frac12$; reference scoring
+enumerates the assignments of the 12--14 claims exactly. Mined weights are defined in
+App.~\ref{app:miners}. The probabilistic interpretation does not assert weight calibration.
+
+The probability-ratio reading is $\Lambda=\log(\PR(\xs)/\pi(\xs))$; weight of evidence is
+$W=\operatorname{logit}\PR(\xs)-\operatorname{logit}\pi(\xs)$, and $\LCS=\sigma(W)$.
+At fixed $u=\pi(\xs)$, both $W$ and LCS strictly increase with $\Lambda$, since
+$\PR(\xs)=u e^\Lambda$. This is an ordering equivalence, not equality of score increments.
+
+\paragraph{Proposition (elementary-edit guarantee).} For fixed claims, world and full-support
+prior, with finite positive relation penalties and nontrivial couplings, adding a satisfied
+relation or removing a violated one strictly raises $\Lambda$, $W$ and LCS, provided all other
+relation weights remain fixed. An unchanged graph leaves these scores unchanged.
+
+\paragraph{Proof.} Add a relation of weight $p$ to a
+fixed background graph, and write $q=\PR(E_r)$. Full support and a nontrivial coupling give
+$0<q<1$. The new normalizer is $Z_{\mathcal R}(1-pq)$, hence
+\[
+\Delta\Lambda=\log\psi_r(\xs)-\log(1-pq).
+\]
+For a satisfied relation this is $-\log(1-pq)>0$. For a violated relation it is
+$\log(1-p)-\log(1-pq)<0$. Removing a violated relation reverses the latter change and increases
+the score. Holding claims, world, priors and unchanged relation weights fixed, every step of an
+increasing gold ladder is such an improvement, and the unchanged graph of an invariance ladder
+keeps its score. This proves the guarantee needed for admission; \citet{anoncoherence} give the
+more general coherence order. The $0.05$-nat admission margin is a requirement on $\Lambda$;
+compression near the ends of the LCS scale can make a strict increase small numerically.
+
+The verdict world stays fixed across every ladder. On SIGN the asserted world can change when
+the falsehood is denied, so the fixed-world proof does not order those readings. Entertained
+claims retain their verdict, and retractions depend on the stated stance convention: the asserted
+world is not an evidence-free estimate of internal consistency. If the falsehood is already
+retracted by a fixed relation, it stays false in both worlds and SIGN's improving order is
+retained (\rfSignRetract{} ladders). Otherwise its derivation is satisfied at the asserted world,
+as the worked example shows.
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.75cm}lr@{}}
+\toprule
+Sense & Coupling (violated when) & Rel. \\
+\midrule
+\sense{Evidence}, \sense{Cause-Effect} & entailment ($a=1,b=0$) & \lbCoupEntailment \\
+\sense{Refutation} & contradiction ($a=b=1$) & \lbCoupContradiction \\
+\sense{Restatement} & equivalence ($a\ne b$) & \lbCoupEquivalence \\
+\sense{Disjunction} & co-necessity ($a=b=0$) & \lbCoupConecessity \\
+\sense{Alternative} & exclusion ($a=b$) & \lbCoupExclusive \\
+\sense{Contrast}, \sense{Concession}, \sense{Precedence}, \sense{Succession} & none & \lbCoupNone \\
+\bottomrule
+\end{tabular}
+\caption{The compile map from discourse sense to coupling, and the number of gold relations of each
+coupling, counted per response over all \lbItems{} responses (\lbUniqueRels{} unique relations
+with a coupling).}
+\label{tab:compile}
+\end{table}
+
+\subsection{Truth Labels and Stance}
+\label{app:worlds}
+A \emph{committed world} $\xs\in\{0,1\}^n$ assigns each claim a truth value; a relation is a
+\emph{support} at $\xs$ if $\xs$ satisfies its coupling and a \emph{conflict} if $\xs$ violates
+it. Every response carries two committed worlds, fixed by the data:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item The \textbf{verdict world} sets each claim to its \emph{factuality label}. Each response
+  states \lbFalseMin--\lbFalseMax{} plausible but false claims. Each claim is also tagged
+  \texttt{verifiable}: \texttt{world} if its truth can be checked against world knowledge, or
+  \texttt{stipulated} if it is a fact of a hypothetical case that the question sets up
+  (\lbStipClaimPct\% of distinct claims, in \lbStipFam{} families). On world-verifiable claims the labels stand in for an error-free
+  factuality pipeline; on stipulated ones they are the scenario's truth.
+\item The \textbf{asserted world} sets each claim to the response's \emph{final commitment}, its
+  \emph{stance}: $1$ if \texttt{asserted}; $0$ if \texttt{denied}, or \texttt{retracted} (a false
+  claim that a fixed contradiction or exclusion sets against a true claim of the response, so that
+  the response refutes it or leaves the conflict open). A claim that occurs only inside a disjunction or as
+  one of the alternatives the response weighs is \texttt{entertained}: the response commits only to
+  the disjunction, so the asserted world keeps the claim's verdict (it neither asserts nor denies it).
+\end{itemize}
+No true claim is denied or retracted, so the worlds differ only on the \lbAssertedFalse{}
+asserted false claim instances (\lbRetractedInst{} more are retracted). Over all
+responses, \lbRelVerdictSup{} relations are supports and \lbRelVerdictCon{} conflicts at the
+verdict world, against \lbRelAssertSup{} and \lbRelAssertCon{} at the asserted world. The verdict
+reading evaluates \emph{coherence given the facts}; the asserted reading evaluates the response's
+commitments under this convention, which uses labels and fixed relations to identify retractions.
+
+\subsection{Scope and Related Constructs}
+\label{app:notions}
+%% ============================================================================
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Notion & What is rated & Supplied claim verdicts & Order of the text & What makes a text more coherent \\
+\midrule
+Cohesion and local coherence \citep{hallidayhasan1976,grosz1995,barzilay} & lexical and entity
+  links between neighbouring sentences & not used & matters & continuing entities and cohesive
+  ties \\ \addlinespace
+Relational discourse coherence \citep{hobbs1979,mann,pdtb} & whether text segments are joined by
+  discourse relations & not required & matters & appropriate discourse relations, \sense{Contrast} and
+  \sense{Concession} included \\ \addlinespace
+Holistic coherence \citep{gcdc,summeval,geval,cohesentia} & how well a text is organized and reads,
+  as rated by people or LLMs & not required & matters & structure and flow, as judged \\ \addlinespace
+Consistency \citep{summac,selfcheckgpt,mundler2024,contradoc} & contradictions within a text,
+  against a source or across samples & not required & usually ignored & fewer contradictions \\ \addlinespace
+Probabilistic and explanatory coherence \citep{shogenji1999,olsson2002,thagard1989} & mutual
+  support among a set of propositions & not required & not used & more mutual support,
+  over a set that may change \\
+\midrule
+\textbf{Logical coherence} (this work, \citealp{anoncoherence}) & truth-functional relations
+  among a \emph{fixed} set of claims & read at the committed world & invariant & adding a
+  support or removing a conflict at that world \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Notions of coherence.} These are representative evaluation targets, not an exhaustive classification. Our construct
+rates drawn material relations at supplied truth values, with invariance conditional on preserving
+the claims, relations and committed world.}
+\label{tab:notions}
+\end{table*}
+
+
+The distinction is the evaluation target. We assess drawn material relations at a supplied world;
+we do not test whether premises are relevant, whether an inference is valid, or whether the
+whole set of relations is satisfiable. In CHAIN, the added slot relations are satisfied and the
+background remains fixed; the response may still contain other conflicts. ORDER and CONTROL
+hold the gold graph fixed, rather than declaring all changes of order or wording harmless.
+
+

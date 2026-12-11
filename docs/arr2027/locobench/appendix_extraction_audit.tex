@@ -1,0 +1,75 @@
+\FloatBarrier
+\subsection{X1: Which Extraction Differences Accompany Failures?}
+\label{app:extraction-audit}
+The offline analysis uses \nxXGraphs{} retained saved graphs. Historical
+full-release outputs, E1--E3 core repeats and rewritten-response outputs
+remain separate populations. It excludes \nxXExcluded{} historical records
+with recorded errors or incomplete sampling. Recomputed LCS matches the
+reference calculation to within $8.4\times10^{-16}$. This analysis makes no
+new model calls and does not use the pending human study.
+
+\paragraph{What counts as an assessed pair?}
+Positive pairs have a released material relation. Negative pairs require an
+explicit non-relation, discourse-only annotation, unlinked slot state or
+documented committee correction. A missing annotation alone does not imply
+a negative label. Published corrections take precedence over the earlier plan;
+there are no contradictory annotated pairs in this snapshot. Other predicted
+pairs remain unassessed, rather than being counted as false positives.
+
+Edited pairs are identified by the ladder's changed slots; background pairs
+are the other assessed pairs. Exact recovery requires the released coupling
+and its direction, treating symmetric relations as unordered. It does not
+require matching the weight. Remaining positive-pair categories are missed,
+wrong coupling, wrong direction and multiple predicted relations. Repeats
+are averaged before response-level rates, then responses within each family;
+the reported recovery rates give families equal weight. Intervals use 5,000
+question-cluster draws with seed 20261210.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_next_extraction.pdf}
+\caption{\textbf{X1: agreement with annotated edited and background relations.}
+Historical single-response graph extractors, with separate model legends in
+each panel and dark 95\% question-cluster whiskers. GPT-6, gpt-oss and Llama~3.3
+retain \nxXGptResponses, \nxXOssResponses{} and \nxXLlamaResponses{} responses,
+respectively. Their edited/background positive-pair observation counts are
+\nxXGptEditedPairs/\nxXGptBackgroundPairs, \nxXOssEditedPairs/\nxXOssBackgroundPairs{}
+and \nxXLlamaEditedPairs/\nxXLlamaBackgroundPairs;
+the plotted percentages are family balanced. ``Ambiguous'' means multiple
+predicted relations for an assessed pair. This is agreement with released
+model-derived annotations, not human accuracy; unassessed predictions are
+outside these denominators.}
+\label{fig:next-extraction}
+\end{figure*}
+
+\paragraph{Recovery is not complete-graph stability.}
+Edited/background exact recovery is \nxXGptEdited/\nxXGptBackground\% for
+GPT-6, \nxXOssEdited/\nxXOssBackground\% for gpt-oss and
+\nxXLlamaEdited/\nxXLlamaBackground\% for Llama~3.3
+(Figure~\ref{fig:next-extraction}). High edited-pair recovery can coexist with
+changes in background structure, relation weights or unassessed predictions.
+We record these changes separately on pairs whose released background
+annotations remain stable, rather than attributing annotation changes to
+the extractor. The analysis retains same-text graph drift from the E1--E3
+repeats separately from drift under rewriting.
+
+\paragraph{Diagnostic replacements.}
+We recompute scores after replacing assessed edited pairs, background pairs,
+or both with released relations and weights; explicitly negative pairs lose
+their predicted factors. Unassessed predictions stay in the graph. A separate
+weight-only replacement changes weights only on structurally correct positive
+pairs. All comparisons use common complete ladders and report rescued passes
+as well as newly introduced failures. These are joint changes to structure
+and weights, not causal attribution of a failure to a single extraction error.
+\input{tab_next_oracle}
+
+Replacing all assessed pairs increases whole-ladder CONTROL stability for all
+three historical graph extractors (Table~\ref{tab:next-oracle}), but leaves
+many failures because unassessed predictions remain. This does not show that
+those predictions are incorrect. Nor must every replacement improve ordering:
+graph interactions can introduce failures on improving ladders. The saved
+per-pair records, paired replacement results and deterministically selected
+examples support inspection beyond aggregate recovery rates. Earlier
+closed-world whole-graph F1 values remain archived with their different
+denominator; they are not interchangeable with this assessed-pair analysis.
+\FloatBarrier

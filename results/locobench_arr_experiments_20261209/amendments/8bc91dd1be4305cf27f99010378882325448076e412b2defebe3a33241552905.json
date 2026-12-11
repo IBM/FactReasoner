@@ -1,0 +1,36 @@
+{
+  "additional_models": [
+    {
+      "endpoint": "cb",
+      "model": "rits/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+      "name": "nemotron_off",
+      "params": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    },
+    {
+      "endpoint": "cb",
+      "model": "rits/thinkingmachines/Inkling-2-Small",
+      "name": "inkling_off",
+      "params": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "reasoning_effort": "none"
+      }
+    }
+  ],
+  "created_utc": "2026-12-10T09:38:45.375794+00:00",
+  "discontinued_models": [
+    "deepseek"
+  ],
+  "nonreasoning_configuration_status": "Nemotron enable_thinking=false and Inkling reasoning_effort=none plus enable_thinking=false returned zero reasoning content/tokens in neutral probes. Muse still returned 55 reasoning tokens with both controls; user clarification requested before its full batch.",
+  "reason": "User explicitly requested stopping DeepSeek with reasoning and replacing it with Inkling, Muse Spark and Nemotron, all without reasoning.",
+  "requested_models_pending_configuration": [
+    "muse"
+  ],
+  "scheduling": "The original collector interleaved DeepSeek and GLM in one process. It was stopped; GLM resumes alone with all successful keys retained. In-flight calls in the shared collector may have reached the provider without a saved response; their CB usage/cost is unknown. Raw completed records are preserved. The completed DeepSeek reasoning-off setting remains.",
+  "stopped_valid_calls": 883
+}

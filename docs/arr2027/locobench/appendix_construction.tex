@@ -1,0 +1,117 @@
+\subsection{Construction and Validation}
+\label{app:checks}
+%% ============================================================================
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_gates.pdf}
+\caption{\textbf{How selective validation is.} (a) Pass rate of every gate over all its
+evaluations, retries included; gate IDs are the stage aliases of App.~\ref{app:prompts}. (b) The committee's \emph{first} reading of each filler kind, before
+any regeneration: the refuting filler of \cp{sign} is the hardest to write so that blind readers
+read a denial and nothing more (\lbReadSigntfSupport{} on the first try); regeneration repaired
+almost all of them.}
+\label{fig:gates}
+\end{figure*}
+
+\begin{table*}[p]
+\centering\scriptsize
+\rdTable
+\caption{\textbf{A filler the committee rejected and the one that replaced it} (family
+\rdFamily, \cp{conflict} slot joining $a_{\rdXPos}$: ``\rdX'' and $a_{\rdYPos}$: ``\rdY''). Raters
+see the response with the filler in place and the two claims, not the intended link. The first
+filler draws the intended incompatibility, but two raters also read a link to a third statement
+(the ``since \ldots'' clause), so it is rejected and regenerated; the second is read as intended
+by a majority. Readings are the committee's verbatim outputs.}
+\label{tab:readings}
+\end{table*}
+
+\paragraph{The plan check.}
+The check rejects a plan if any of the following fails:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item Claims must be copied from the pool and assigned consecutive, distinct positions.
+\item Fixed relations and non-relations must join claims at most five positions apart;
+  no two may use the same pair.
+\item Each ladder must have the required slots. Slot endpoints must be consecutive and
+  have the required truth labels: two true claims for CONFLICT, CHAIN and CONTROL;
+  a true claim followed by a false one for SIGN.
+\item Required rare senses must appear, and the gold graphs must have the declared order
+  under Table~\ref{tab:compile}. Each improving step must gain at least $0.05$ nats in
+  $\Lambda$, with band-midpoint weights and the pool's truth labels.
+\end{itemize}
+A rejected plan receives the specific failure as feedback. Labels are read from the
+claim pool, not inferred from the planner's output.
+
+\paragraph{Structure.} The base splice must have every slot marker, 3--5 paragraphs (4--5 for
+\cp{order}) and 380--650 words; the prompt asks for 420--520 words. The check applies to the base
+splice only, so other rungs can be shorter: the shortest response has \lbWordsMin{} words. One
+template has six paragraphs.
+
+\paragraph{Specification drift.} The released data depart from the prompts' specifications in
+small ways, which we report rather than repair: a few claim pools have 27--28 claims rather than
+26; fillers are asked to be one or two sentences, and a few have three or four; and the length
+bounds differ slightly between the template prompt, the filler prompt and the structure check.
+
+\paragraph{Deterministic filler checks.} A filler is rejected before the committee reads it if it
+matches the \emph{announcing} pattern (``separately'', ``independently'', ``in a separate'',
+``unrelated'', ``on a different note'', ``it is (also) documented / established / recorded / noted
+that''), which would mark an unlinked filler for any reader; the \emph{meta} pattern, which catches
+fillers that talk about ``these claims'', ``these propositions'' or ``these statements''; or if it states
+one of its claims twice (detected by a run of six of the claim's words occurring twice, so
+paraphrased restatements pass). The meta pattern does not catch phrasings such as ``the two
+cannot both hold'' (Limitations).
+
+\paragraph{Committee thresholds.}
+Each check uses a majority of the three committee models:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Fluency:} each of fluency, formality and organization must score at least 4/5.
+  A majority flag for leakage, hedging or artifacts rejects the template. The check covers
+  the base response and enough additional versions to include every filler.
+\item \emph{Claims:} every claim must be present, with false claims stated as written.
+\item \emph{Fixed relations:} at least 75\% must be confirmed. Disagreements can lead to
+  the graph corrections described below.
+\item \emph{Fillers:} a majority must recover the intended link and stances. No majority
+  may read an added link to a third claim.
+\end{itemize}
+A failed filler can be rewritten twice before a spare slot is tried. An ORDER rung can
+try up to four paragraph permutations, each read again by the committee.
+
+\paragraph{Admission and replacement.} Admission is per ladder. A family whose primary ladder could
+not be admitted was replaced by a new family, generated from a fresh question on the same topic and
+type; \lbReplacedFamilies{} families, which had kept only their \cp{control} ladder, were replaced
+in this way. \lbMissingControl{} released families have no \cp{control} ladder, because no filler of
+their \cp{control} slot passed.
+
+\paragraph{Gold corrections.} Where the relation check's majority reading of a planned fixed
+relation or declared non-relation departs from the plan, gold follows the reading: a relation read
+as unlinked is dropped, one read with a different link is replaced by it, and a declared
+non-relation read as linked becomes a relation. This changed \lbGoldCorr{} relations in
+\lbGoldCorrFamilies{} families: \lbGoldCorrDropped{} dropped, \lbGoldCorrReplaced{} replaced and
+\lbGoldCorrAdded{} added. Each correction is recorded in the family file with the raters' labels,
+and the plan gate is re-run on the corrected graphs.
+
+\paragraph{Exhaustive alternatives.}
+\label{app:alt}
+The pool tags two claims as exhaustive alternatives, a claim and its negation, without saying which
+is true. Once the responses exist, each committee model reads the family's question, the response
+and the two alternatives and names the true one (prompt in App.~\ref{app:prompts}). Of the
+\lbAltPairs{} pairs, \lbAltUnanimous{} were unanimous, \lbAltAgreed{} agreed with one model unsure
+or failing, and \lbAltManual{} were decided by hand. The false member is labelled false in every
+response of the family, and the plan gate is re-run on the labelled gold graphs.
+
+\paragraph{Label and stance repairs.} An audit of the data found claims labelled true that the
+response itself rules out, \sense{Refutation} relations between two compatible true claims (mostly
+attributions such as ``X argued that \ldots''), and stances that recorded mention rather than
+commitment. These were repaired before this version: ruled-out members were relabelled from the
+response's own text, attribution refutations were re-atomized or re-sensed, disjunction-only
+mentions were marked \texttt{entertained} and asserted-then-refuted falsehoods \texttt{retracted},
+by a deterministic detector and a committee vote with manual checks, and the plan gate was re-run.
+Every change is in the corrections log.
+
+\paragraph{Committee agreement.} Fleiss' $\kappa$ over the three raters is \lbKappaRel{} on the
+relation readings and \lbKappaFill{} on the filler readings. Each rater's filler readings match the
+intended reading at similar rates (GPT-6.1 \lbAccGpt, Gemini~3.1 Pro \lbAccGemini, Claude Opus~5.5
+\lbAccOpus), a descriptive comparison that does not establish absence of shared-vendor bias. \lbFillersAdmitted{}
+fillers were admitted; on its first reading, the committee admitted \lbFirstReadPct\% of fillers,
+and \lbGateSVFivePct\% of all readings, retries included, were passes.
+
+%% ============================================================================

@@ -44,18 +44,27 @@ plt.rcParams.update({
 })
 
 #: (field, title, reference line or None, its label)
-PANELS = [("inc", "(a) Increases: rise", 50, "coin flip"),
+PANELS = [("inc", "(a) Increases: rise", None, None),
           ("inv", "(b) Invariances: kept", None, None),
           ("sep", "(c) Separation", 50, "constant"),
-          ("joint", "(d) Increasing ladders: joint pass", None, None)]
+          ("joint", "(d) Joint pass", None, None)]
 
 
-def fig_reference(rows, out):
+def fig_reference(rows, out, name="fig_reference.pdf", compact=False):
     n = len(rows)
-    fig, axes = plt.subplots(1, 4, figsize=(6.3, 0.126 * n + 0.6), sharey=True,
-                             gridspec_kw={"wspace": 0.1})
+    sweep = name.startswith("fig_sweep")
+    size = (7.0, 0.17 * n + 0.6) if sweep else (6.3, 0.126 * n + 0.6)
+    fig, axes = plt.subplots(1, 4, figsize=size, sharey=True,
+                             gridspec_kw={"wspace": 0.13 if sweep else 0.1})
+    if sweep:
+        # Reserve label space inside the figure, avoiding tiny text after TeX scaling.
+        fig.subplots_adjust(left=0.30, right=0.995)
     H = 0.66
-    for ax, (field, title, ref, ref_label) in zip(axes, PANELS):
+    panels = ([ ("sep", "(a) Separation", 50, "constant"),
+                ("joint", "(b) Joint pass", None, None),
+                ("inc", "(c) Increase: rise", None, None),
+                ("inv", "(d) Invariance: kept", None, None)] if compact else PANELS)
+    for ax, (field, title, ref, ref_label) in zip(axes, panels):
         for y, r in enumerate(rows):
             if "header" in r or "subheader" in r:
                 continue
@@ -78,7 +87,7 @@ def fig_reference(rows, out):
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         ax.tick_params(axis="x", labelsize=6.6)
-        ax.set_title(title, fontsize=7.4, color=INK, loc="left", pad=4, fontweight="bold")
+        ax.set_title(title, fontsize=7.0 if sweep else 7.4, color=INK, loc="left", pad=4, fontweight="bold")
         if ref is not None:
             ax.axvline(ref, color=INK2, lw=0.7, ls=(0, (3, 2)), zorder=1)
             ax.text(ref + 1.5, 0, ref_label, ha="left", va="center", fontsize=6.2, color=INK2)
@@ -100,7 +109,7 @@ def fig_reference(rows, out):
         else:
             tick.set_color(INK2 if r["kind"] == "text" else INK)
     os.makedirs(out, exist_ok=True)
-    fig.savefig(os.path.join(out, "fig_reference.pdf"))
+    fig.savefig(os.path.join(out, name))
     plt.close(fig)
 
 
@@ -109,8 +118,22 @@ def main():
     ap.add_argument("--json", default=JSON_IN)
     ap.add_argument("--out", default=OUT)
     args = ap.parse_args()
-    fig_reference(json.load(open(args.json))["figure"], args.out)
-    print("wrote", os.path.join(args.out, "fig_reference.pdf"))
+    report = json.load(open(args.json))
+    fig_reference(report["figure"], args.out)
+    if "compact_figure" in report:
+        fig_reference(report["compact_figure"], args.out, "fig_reference_compact.pdf", compact=True)
+    # Split the dense sweep into independently legible protocol blocks.
+    for protocols, name in [(('geval','direct','absverd'), 'fig_sweep_single.pdf'),
+                            (('pair','pairverd'), 'fig_sweep_pairwise.pdf')]:
+        rows=[]
+        for proto in protocols:
+            label={'geval':'G-Eval / text', 'direct':'Direct rating / text',
+                   'absverd':'Truth-aware rating', 'pair':'Pairwise / text',
+                   'pairverd':'Pairwise / truth-aware'}[proto]
+            rows.append({'header':label})
+            rows.extend(r for r in report['figure'] if r.get('key','').startswith('sw:'+proto+':'))
+        fig_reference(rows, args.out, name)
+    print("wrote reference figures to", args.out)
 
 
 if __name__ == "__main__":

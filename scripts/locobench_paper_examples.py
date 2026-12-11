@@ -5,9 +5,9 @@ and score below is read from ``data/locobench-slot3-test`` (families.json, items
 generator's stored state, state.json) and written as LaTeX snippets to
 ``docs/arr2027/locobench/examples/``:
 
-* ``family_<fid>.tex``   -- one family end to end (appendix): question, claims, template with
-  slot markers, fillers, rungs with their assignments and gold LCS at both worlds, one response
-  in full with its slot sentences marked, and the base response's gold relations.
+* ``family_<fid>.tex``   -- question, claims, fillers, rung assignments and gold LCS at both
+  worlds. The canonical f009 example also includes its template, a complete reconstructed
+  response with slot sentences marked, and the base response's gold relations.
 * ``teaser_<fid>.tex``   -- the primary ladder's slot sentences per rung, with mini relation
   graphs and gold LCS (main-text Figure 1).
 * ``worlds_<fid>.tex``   -- a SIGN ladder's slot under the verdict and the asserted world.
@@ -168,13 +168,15 @@ def fillers_table(art, slot_list, width="0.66\\linewidth", used=None):
     return "\n".join(L)
 
 
-def family_block(fid, fams, items, state):
+def family_block(fid, fams, items, state, compact=False):
     fam, art = fams[fid], state[fid]["artifacts"]
     primary = fam["primary"]
     pl = lad(fam, primary)
     ctl = next((l for l in fam["ladders"] if l["type"] == "CONTROL"), None)
     pslots = primary_slots(art, primary, items, pl)
     cslot = [s for s in art["plan"]["slots"] if s["role"] == "control"]
+    used_slots = {s["id"] for s in pslots + cslot}
+    shown_slots = [s for s in art["plan"]["slots"] if not compact or s["id"] in used_slots]
     slot_pos = {p for s in pslots + cslot for p in (s["source_pos"], s["target_pos"])}
     atoms = sorted(art["plan"]["atoms"], key=lambda a: a["pos"])
     base = items[pl["item_ids"][1]]
@@ -186,10 +188,10 @@ def family_block(fid, fams, items, state):
          "\\begin{center}\\scriptsize", claims_table(atoms, slot_pos), "\\end{center}", "",
          "\\paragraph{Template.} The answer as written once, with its slot markers.", "",
          "\\begin{quote}\\small", render_template(art["template"]), "\\end{quote}", "",
-         "\\paragraph{Fillers.} Each slot's fillers, as admitted by the committee.", "",
+         ("\\paragraph{Fillers.} Fillers used in the released ladders." if compact else
+          "\\paragraph{Fillers.} Generated fillers; unused spare slots are marked."), "",
          "\\begin{center}\\scriptsize",
-         fillers_table(art, art["plan"]["slots"], width="0.80\\linewidth",
-                       used={x["id"] for x in pslots + cslot}),
+         fillers_table(art, shown_slots, width="0.80\\linewidth", used=used_slots),
          "\\end{center}", ""]
     # Rungs.
     L += ["\\paragraph{Rungs.} The five responses of the family, which filler each carries in "
@@ -248,7 +250,15 @@ def family_block(fid, fams, items, state):
                  f"{r['level1_coupling'].replace('_', '-')} & {r['intended_strength_band']} & "
                  f"{sg[r['sign_verdict']]} & {sg[r['sign_assertion']]} \\\\")
     L += ["\\bottomrule", "\\end{tabular}", "\\end{center}"]
-    return "\n".join(L) + "\n"
+    text = "\n".join(L) + "\n"
+    if compact:
+        # Keep the claims, fillers and rung scores; f009 supplies the full reconstruction.
+        start = text.index("\\paragraph{Template.}")
+        end = text.index("\\paragraph{Fillers.}", start)
+        text = text[:start] + text[end:]
+        text = text[:text.index("\\paragraph{Response ")]
+        text += "The full template, response texts and gold graphs are in the released family record.\n"
+    return text
 
 
 def teaser(fid, fams, items, state):
@@ -377,7 +387,7 @@ def main() -> int:
     fams, items, state = load()
     for _t, fid in FAMILIES.items():
         open(os.path.join(args.out, f"family_{fid}.tex"), "w").write(
-            family_block(fid, fams, items, state))
+            family_block(fid, fams, items, state, compact=fid != TEASER))
         art = state[fid]["artifacts"]
         open(os.path.join(args.out, f"template_{fid}.tex"), "w").write(
             render_template(art["template"]) + "\n")

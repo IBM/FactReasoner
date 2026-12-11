@@ -8,6 +8,9 @@
 % and examples/ref_main.tex.
 \input{numbers_lb}
 \input{numbers_ref}
+\input{numbers_review}
+\input{numbers_experiments}
+\input{numbers_next}
 % Worked examples (generated).
 \input{examples/teaser_f009}
 \input{examples/worlds_f003}
@@ -28,672 +31,137 @@
 \maketitle
 
 \begin{abstract}
-\emph{Logical coherence} is the extent to which the support and conflict relations a response posits among its claims
-agree with their truth values. A coherence evaluator should
-score a response higher when its argument improves and the same when only its presentation
-changes. We introduce LoCoBench, a diagnostic benchmark for single-response evaluators. It comprises of
-\emph{coherence ladders} that hold triples of expert-style answers that preserve all claims and
-truth values while varying only argument structure or surface form. Five ladder types remove
-conflicts, complete inference chains, turn a false claim's derivation into its refutation, or alter only
-ordering and wording. LoCoBench has \lbFamilies{} families on \lbTopics{} topics in \lbDomains{} domains, 
-with \lbLadders{} ladders and \lbItems{} responses, each annotated with gold relation graphs and factuality 
-labels. Evaluating \rfSweepModels{} single-response LLM judges, we find that none order less than hafl of the improving 
-ladders. A graph-based Logical Coherence Score built from GPT-6-mined relations increases on \rfLcsGptInc\% of 
-improving response pairs, but remains invariant on only \rfLcsGptInv\% of pairs differing solely in wording or order, 
-highlighting the challenge of measuring coherence independently of surface form.
+An evaluator of logical coherence should recognize better connections between claims
+while remaining stable when those connections are only reworded or reordered.
+We introduce LoCoBench, a diagnostic benchmark built from triples of long-form answers
+with fixed claims and truth labels. Its five ladder types remove conflicts, complete
+inference chains, replace a falsehood's derivation with its refutation, reorder independent
+paragraphs, or paraphrase a relation. The release contains \lbFamilies{} families,
+\lbLadders{} ladders and \lbItems{} responses across \lbTopics{} topics. Exact graph checks
+establish the intended orders, and a model committee checks their realization in text.
+Using the companion paper's probabilistic Logical Coherence Score (LCS) as the main graph
+score, we evaluate relation extraction and a ten-model single-response judge sweep.
+In a fresh full-release comparison with five calls per method, LCS orders
+\nxOssLcsJoint--\nxGptLcsJoint\% of improving ladders across three models, versus
+\nxOssRatingJoint--\nxGptRatingJoint\% for truth-aware 0--100 ratings. Exact stability
+remains weak. One pairwise judge provides an easier-task control. Additional experiments
+examine surface cues, rerun variability, rating design and surrounding context.
+Simpler graph scores remain competitive; the contribution is the benchmark and its
+diagnostics. Human validation remains pending.
 \end{abstract}
 
-%% ============================================================================
 \section{Introduction}
 \label{sec:intro}
-%% ============================================================================
+A response can state the right facts and still connect them badly. For example, it may
+claim that one true statement rules out another true statement, or derive a false conclusion
+from a true premise. Claim-level factuality scores do not capture these differences because
+the claims themselves can stay the same \citep{factscore,safe,veriscore,factreasoner}.
 
-Long-form answers are judged on two axes. \emph{Factuality} asks whether each claim is true, and is
-now measured claim by claim \citep{factscore,safe,veriscore,factreasoner}. \emph{Logical
-coherence} asks whether the relations a response draws among its claims, such as supports and
-conflicts, agree with which of those claims are true: whether the answer draws inferences that hold,
-avoids setting its true claims against each other, and argues from its true claims rather than
-towards its false ones. A response can score perfectly on one axis and fail the other \citep{lorefact}.
+We study \emph{logical coherence}: whether the relations drawn by a response agree with
+its claims' truth values. This is the construct formalized by the companion paper
+\citep{anoncoherence}. It credits satisfied material relations and penalizes violated ones;
+it does not test whether a premise is relevant or an inference is deductively valid.
+Our contribution is a benchmark for evaluating this behavior from long-form text.
 
-\input{figures/teaser}
+LoCoBench provides \emph{coherence ladders}: three versions of an answer that share claims
+and truth labels but differ in specified relations or their presentation. Some edits should
+increase a score; others should leave it unchanged. We check these expectations exactly on
+the intended relation graphs and ask a model committee to verify the prose. The benchmark
+then tests whether an evaluator recovers the expected behavior from the answers themselves.
 
-Evaluators for the second axis are hard to validate. Many score one response at a time, as an LLM
-judge rating an answer or a metric computed from it does, and such an evaluator should score a
-response higher when its argument improves and the same when only its presentation changes.
-Checking either needs pairs of responses that differ in argument and in nothing else. Discourse-coherence
-datasets compare original texts with shuffled or human-rated ones \citep{barzilay,gcdc,laban2021};
-consistency benchmarks contrast a text with its source or look for self-contradictions
-\citep{summac,frank,contradoc}; LLM-judge evaluations rate whole responses that differ in topic,
-length and content at once \citep{geval,zheng2023judge}. In all of them, two responses that differ
-in coherence differ in their claims as well, or, in shuffle tests, only in order.
+The main task is to score each response independently. We use LCS as a reference graph
+score and compare it with a broad sweep of single-response judges. One pairwise control
+shows what happens when both versions are visible together. Separate experiments test
+surface cues, repeated evaluation, rating design and surrounding context. A fresh
+full-release comparison matches call counts and uses fine-grained ratings.
 
-The difficulty is partly one of construct. \emph{Logical} coherence, as we use it, is a property of
-the argument: the truth-functional relations a response draws among a fixed set of claims, read
-against which of those claims are true. It differs from discourse coherence in predictable places:
-reordering paragraphs harms discourse coherence and leaves the argument unchanged; a
-\sense{Contrast} reads well but constrains nothing; and deriving a false claim from a true one is a
-well-formed causal link to a discourse model and a failure of the argument to ours. Each relation
-is taken as a material coupling between its claims; whether a premise is \emph{relevant} to its
-conclusion is not modelled (\S\ref{sec:declared}).
+The benchmark is deliberately diagnostic. Its labels are model-derived, some truth values
+are stipulated by the question, and relation edits can also change wording and length.
+Passing its tests does not establish accuracy on natural responses. We release the
+\lbItems{} responses with claims, labels, relations, construction records and evaluation
+protocols. The human validation study remains pending.
 
-We build the missing contrasts by construction. LoCoBench is a diagnostic benchmark for evaluators
-that score a single response, made of \emph{coherence ladders} (Figure~\ref{fig:teaser}). A \emph{family} is one expert-style answer written once, as a
-template with marked \emph{slots}; a slot joins two claims and has alternative \emph{fillers}, one
-or two sentences that assert both claims and draw one link between them or none. A rung is the
-template with one filler per slot, so two rungs of a ladder share every claim, every truth value
-and every sentence outside the slots they edit. Each family carries gold relation graphs, the
-factuality label of every claim and the response's stance on it, which fix the two worlds a
-coherence score may be read at: the \emph{verdict world} of a factuality pipeline and the
-\emph{asserted world} of the response's own final commitments. Five ladder types each isolate one
-property of the argument: removing a conflict, completing an inference chain, the sign of a link to
-a false claim (derived, unlinked or refuted), and invariance to paragraph order and to rewording.
-
-As a diagnostic, LoCoBench tests necessary conditions rather than ranking systems. An evaluator
-should rise along every improving ladder and stay put when the answer is only reordered or
-reworded; each ladder type tests one such condition, so a failure shows what the evaluator misses,
-and \cp{sign} shows whether it uses the truth values. Passing does not show that an evaluator works
-on natural responses, which the ladders do not sample. The edits are explicit, and this has a cost:
-a shortcut that compares factual precision and then a count of marker phrases rises on
-\rfCompInc\% of the improving pairs, and length rises on most \cp{chain} pairs. We report these
-cues as baselines beside every result and measure how far they move each system. We evaluate text
-baselines, \rfSweepModels{} LLM judges and coherence scores of gold and mined relation graphs
-(\S\ref{sec:reference}). Judges that rate one response at a time miss most improvements, mostly by
-tying, and none orders as many improving ladders correctly as a shortcut built after seeing the
-data. A judge that compares two rungs and knows which claims are true does well, but only if it
-reasons; it is an upper reference rather than an evaluator of the intended kind, because it needs a
-second, nearly identical response. A graph-based score misses an improvement only where relation
-extraction fails; with the best miner it rises on nearly every improving pair but stays unchanged
-on only about half of the reordered or reworded ones, because re-mining a changed response changes
-its graph.
-
-\paragraph{Contributions.}
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{A diagnostic ladder design} (\S\ref{sec:ladders}): five ladder types, each isolating
-  one property of the argument, whose declared orders are statements about gold relation graphs,
-  including \cp{sign}, whose order depends on which claims are true.
-\item \textbf{A construction pipeline} (\S\ref{sec:construction}) that checks every declared order
-  exactly on the gold graphs before any prose exists, and a three-vendor committee that reads the
-  prose blind to the plan and to the intended link, with gold following its reading.
-\item \textbf{The release and its use} (\S\ref{sec:release}--\ref{sec:reference}): \lbFamilies{}
-  families, \lbLadders{} ladders and \lbItems{} responses on \lbTopics{} topics, with a datasheet,
-  every prompt, an evaluation harness with a usage protocol, reference results with shortcut
-  baselines and a sweep of \rfSweepModels{} LLM judges, and a pre-registered human validation
-  protocol.
-\end{itemize}
-
-%% ============================================================================
 \section{Related Work}
 \label{sec:related}
-%% ============================================================================
+Discourse-coherence datasets study organization and flow through shuffles or human ratings
+\citep{barzilay,gcdc,laban2021,cohesentia}. Consistency benchmarks test contradictions within
+a text or against a source \citep{summac,frank,selfcheckgpt,mundler2024,contradoc}.
+LLM judges rate or compare responses that can differ in content as well as presentation
+\citep{geval,zheng2023judge}. LoCoBench instead supplies declared relation edits over fixed
+claims and truth labels, together with changes that preserve the intended graph.
 
-\paragraph{Coherence.} Entity-grid and neural coherence models are evaluated on telling an original
-text from a shuffled one \citep{barzilay,li}, a test that can be passed without modelling
-coherence \citep{laban2021}, and on human ratings of natural or generated text
-\citep{gcdc,cohesentia,snac,discoscore}. These resources probe \emph{discourse} coherence: how a
-text's sentences connect and how it is organized, independently of whether its claims are true
-\citep{hallidayhasan1976,grosz1995,hobbs1979,mann}. Logical coherence differs on five points, each
-tested by a ladder type (App.~\ref{app:notions}): it rates the argument, not the text (\cp{order},
-\cp{control}); only relations that constrain truth count (\cp{conflict}); it is read against the
-truth (\cp{sign}); supports count as well as conflicts (\cp{chain}); and it compares responses over
-one fixed claim set.
+The relation inventory draws on discourse annotation \citep{pdtb}, but only relations with
+a truth-functional interpretation enter LCS. Logical coherence here is therefore narrower
+than discourse coherence or argument quality. The companion paper develops the probabilistic
+framework and studies natural-text behavior; this paper develops and evaluates the controlled
+benchmark. Appendix~\ref{app:notions} compares the constructs.
 
-\paragraph{Consistency, reasoning and argument.} NLI-based detectors target inconsistency between
-a summary and its source \citep{summac,frank}, across samples \citep{selfcheckgpt} or within one
-document \citep{mundler2024,contradoc}. Reasoning-chain resources annotate entailment trees and
-step correctness \citep{entailmentbank,roscoe,receval,reveal}, and LoReFact labels dependencies
-between a response's claims \citep{lorefact}. Argument mining and quality assessment parse
-argument structure and rate cogency \citep{stab2017,wachsmuth2017}, and fallacy detection
-classifies faulty arguments \citep{jin2022}. Synthetic logic datasets test whether a model derives
-conclusions from rules \citep{ruletaker,proofwriter,logicnli,folio}. These resources ask whether a
-relation holds or a conclusion follows; LoCoBench asks whether a score over a whole response moves
-correctly when one relation changes, at a fixed claim set.
+\input{sec_background}
+\input{sec_benchmark}
+\input{sec_evaluation}
+\input{sec_results}
 
-\paragraph{Meta-evaluating metrics with perturbations.} Our rungs are minimal pairs in the sense of
-contrast sets and counterfactual augmentation \citep{contrastsets,kaushik2020} and of behavioural
-testing \citep{checklist}. Perturbation checklists for NLG metrics \citep{sai2021} and for
-evaluator LLMs \citep{fbi} show that metrics and judges often miss targeted degradations. Unlike
-edits applied to existing text, every rung is spliced from one template, so the unedited text is
-identical by construction, and each declared order is checked on gold graphs.
-
-\paragraph{LLM-built data.} Generating and validating data with LLMs is common
-\citep{gilardi2023,chiang2023}, as are its failure modes: artifacts a model can exploit
-\citep{gururangan2018} and judges that share the generator's biases \citep{zheng2023judge}. We
-separate generator and committee, keep the committee blind to the intended answer, measure the
-artifacts we know of (\S\ref{sec:reference}), and release a human validation protocol.
-
-%% ============================================================================
-\section{Coherence Ladders}
-\label{sec:ladders}
-%% ============================================================================
-
-\subsection{Claims, Relations and Two Worlds}
-\label{sec:worlds}
-
-A response is decomposed into atomic \emph{claims} $a_1,\dots,a_n$ in the order the response states
-them. A \emph{relation} links two claims with a discourse \emph{sense} in the style of the PDTB
-\citep{pdtb}, which compiles to a truth-functional \emph{coupling} (Table~\ref{tab:compile}).
-\sense{Contrast}, \sense{Concession} and the temporal senses compile to none: two contrasted claims
-can both be true, so the contrast constrains nothing. Each relation has a strength band (weak,
-moderate, strong). A pair the response keeps separate is a declared \emph{non-relation}.
-
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.75cm}lr@{}}
-\toprule
-Sense & Coupling (violated when) & Rel. \\
-\midrule
-\sense{Evidence}, \sense{Cause-Effect} & entailment ($a=1,b=0$) & \lbCoupEntailment \\
-\sense{Refutation} & contradiction ($a=b=1$) & \lbCoupContradiction \\
-\sense{Restatement} & equivalence ($a\ne b$) & \lbCoupEquivalence \\
-\sense{Disjunction} & co-necessity ($a=b=0$) & \lbCoupConecessity \\
-\sense{Alternative} & exclusion ($a=b$) & \lbCoupExclusive \\
-\sense{Contrast}, \sense{Concession}, \sense{Precedence}, \sense{Succession} & none & \lbCoupNone \\
-\bottomrule
-\end{tabular}
-\caption{The compile map from discourse sense to coupling, and the number of gold relations of each
-coupling, counted per response over all \lbItems{} responses (\lbUniqueRels{} unique relations
-with a coupling).}
-\label{tab:compile}
-\end{table}
-
-A \emph{committed world} $\xs\in\{0,1\}^n$ assigns each claim a truth value; a relation is a
-\emph{support} at $\xs$ if $\xs$ satisfies its coupling and a \emph{conflict} if $\xs$ violates
-it. Every response carries two committed worlds, fixed by the data:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item The \textbf{verdict world} sets each claim to its \emph{factuality label}. Each response
-  states \lbFalseMin--\lbFalseMax{} plausible but false claims. Each claim is also tagged
-  \texttt{verifiable}: \texttt{world} if its truth can be checked against world knowledge, or
-  \texttt{stipulated} if it is a fact of a hypothetical case that the question sets up
-  (\lbStipClaimPct\% of distinct claims, in \lbStipFam{} families). On world-verifiable claims the labels stand in for an error-free
-  factuality pipeline; on stipulated ones they are the scenario's truth.
-\item The \textbf{asserted world} sets each claim to the response's \emph{final commitment}, its
-  \emph{stance}: $1$ if \texttt{asserted}; $0$ if \texttt{denied}, or \texttt{retracted} (a false
-  claim that a fixed contradiction or exclusion sets against a true claim of the response, so that
-  the response refutes it or leaves the conflict open). A claim that occurs only inside a disjunction or as
-  one of the alternatives the response weighs is \texttt{entertained}: the response commits only to
-  the disjunction, so the asserted world keeps the claim's verdict (it neither asserts nor denies it).
-\end{itemize}
-No true claim is denied or retracted, so the worlds differ only on the \lbAssertedFalse{}
-asserted false claim instances (\lbRetractedInst{} more are retracted). Over all
-responses, \lbRelVerdictSup{} relations are supports and \lbRelVerdictCon{} conflicts at the
-verdict world, against \lbRelAssertSup{} and \lbRelAssertCon{} at the asserted world. A score read
-at the verdict world evaluates \emph{coherence given the facts}; at the asserted world, close to
-internal consistency (retraction is read off the labels and the fixed relations).
-
-\paragraph{Scoring a relation graph.} We score gold graphs with the logical coherence score (LCS) of
-the companion paper \citep{anoncoherence}. Each claim is a binary variable with a prior $\pi$
-(uniform by default); each relation with a coupling adds a factor $e^{-w_r}$ on the assignments
-that violate it, with $w_r>0$ set by its band; $\PR$ is the resulting distribution. At $\xs$,
-\begin{align*}
-  \Lambda&=\log\PR(\xs)-\log\pi(\xs),\\
-  \LCS&=\sigma\bigl(\operatorname{logit}\PR(\xs)-\operatorname{logit}\pi(\xs)\bigr),
-\end{align*}
-the weight of evidence, in nats, that the relations lend to $\xs$; $\LCS\in(0,1)$, and $\tfrac12$ is
-neutral. An \emph{elementary improvement} at $\xs$ adds a relation that $\xs$ satisfies or removes
-one it violates, holding every other relation fixed. The companion paper proves that $\Lambda$, and
-hence $\LCS$, rises strictly under every elementary improvement, for any priors and any other
-relations; an unchanged graph keeps its score.
-
-\subsection{Templates, Slots and Fillers}
-\label{sec:slots}
-
-A family's answer is written once as a \emph{template} with slot markers (App.~\ref{app:families}
-shows four in full). A \emph{slot} joins two consecutive claims and has one filler per
-\emph{kind}: an unlinked filler that asserts both claims and draws no link, and a linked filler
-that draws exactly the slot's link (for the \cp{control} slot, three wordings of one link).
-Fillers are short (median \lbFillerWordsMedian{} words). A \emph{rung} is the template with one
-filler spliced into every marker. Gold relations are the plan's \emph{fixed} relations, shared by
-every rung, plus the link of each spliced filler.
-
-\subsection{Five Ladder Types}
-\label{sec:types}
-
-\input{figures/ladders}
-
-Figure~\ref{fig:ladders} shows the five types. Three are declared \emph{increasing}: each rung is
-strictly more coherent than the one before at the verdict world.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \cp{conflict} has two slots that each join two true claims. Its rungs set both pairs against
-  each other with a \sense{Refutation}, then one, then neither.
-\item \cp{chain} has two slots over three consecutive true claims. Its rungs draw neither
-  entailment, the first, then both.
-\item \cp{sign} has one slot from a true claim to the false claim after it. Its rungs derive the
-  falsehood, leave the two unlinked, and refute the falsehood: at the verdict world, a conflict,
-  nothing, then a support.
-\end{itemize}
-Two are declared \emph{invariant}: \cp{order} permutes 4--5 self-contained paragraphs, and
-\cp{control} words one entailment three ways. The paragraphs of an \cp{order} family are
-self-contained in a strict sense: none of the \rfOrderCoupled{} coupled gold relations of the
-\cp{order} families joins claims in different paragraphs. \cp{order} therefore tests whether a
-metric ignores the order of independent units; it does not test moving a premise away from its
-conclusion. In \rfOrderBackref{} of the \lbNOrder{} families (\rfOrderBorderline{} more is borderline) a paragraph
-refers back to another (``Sky position supplied the second constraint''), which reads oddly once
-the paragraphs are reordered; such a reference bears on discourse coherence, not on any gold
-relation. Every family has one
-\emph{primary} ladder of the first four types, and all but \lbMissingControl{} also a \cp{control}
-ladder on one more slot, whose $r_0$
-is the primary ladder's $r_1$. \cp{conflict} and \cp{chain} edit only links between true claims, so
-their orders hold at either world; \cp{sign}'s order holds at the verdict world and fails at the
-asserted world, where deriving and refuting the falsehood are both supports, except in the
-\rfSignRetract{} ladders whose response retracts the falsehood elsewhere
-(App.~\ref{app:families}, Figure~\ref{fig:worlds}).
-
-\subsection{What a Declared Order Means}
-\label{sec:declared}
-
-A declaration is a statement about the gold graphs under the compile map. Along an increasing
-ladder, each rung's gold graph is the previous one plus an elementary improvement at the verdict
-world, so every monotone score of the gold graphs, a signed count of supports and conflicts
-included, orders the rungs as declared whatever its weights; along an invariant ladder the gold
-graph does not change. On gold graphs the declarations therefore hold by construction. What a
-metric is tested on is whether it recovers them from the prose.
-
-Three features of the construct should be kept in mind. \emph{Conflicts are stated, not implied.}
-A \cp{conflict} rung keeps both claims and their truth values and adds a \sense{Refutation} between
-them, a sentence saying that they cannot both hold. Both claims are true, so the rung asserts an
-incompatibility that the facts deny; editing only the stated link keeps every claim, truth value and
-stance fixed across the rungs. Two claims that are incompatible without the response saying so are
-not edited by any ladder. \emph{Couplings are material}: a link is credited when the world
-satisfies its coupling, whether or not the premise is relevant to the conclusion, so a weak or
-irrelevant derivation between two true claims counts as a support; in the companion paper, a
-non-sequitur planted between two true claims raises $\LCS$ on mined graphs for most responses
-\citep{anoncoherence}. And \emph{rungs differ on
-surface features}: removing a conflict shortens the response and drops a marker phrase, adding a
-link lengthens it, and \cp{sign}'s refuting rung denies a false claim, which raises factual
-precision. Each ladder edits one property of the gold graphs, but not only that;
-\S\ref{sec:reference} measures how far these cues go.
-
-%% ============================================================================
-\section{Construction}
-\label{sec:construction}
-%% ============================================================================
-
-\input{figures/pipeline}
-
-One generator (Claude Opus~5) writes every family, and a committee of three models from three
-vendors (GPT-6.1, Gemini~3.1 Pro and Claude Opus~5.5) validates it, each gate by a majority of
-three (Figure~\ref{fig:pipeline}). None of them is the generator, though Opus~5.5 is a later model
-from the generator's vendor. Every prompt is given verbatim in App.~\ref{app:prompts}.
-
-\paragraph{Question and claim pool.} Each family is assigned one of \lbTopics{} topics in
-\lbDomains{} domains and a primary ladder type. The generator writes an open question on which
-competing explanations are adjudicated, avoiding words such as ``cause'' that would prime the
-relations, and then a pool of 26 atomic claims, each tagged: 14 correct, 4 plausible but false,
-three typed pairs that later relations need (exhaustive alternatives, disjuncts, equivalents) and
-two \emph{holding} claims in which an authority settles a dispute. The tags are the factuality
-labels. One member of each pair of exhaustive alternatives is false; once the responses exist, a
-committee vote reading the response names it (App.~\ref{app:alt}).
-
-\paragraph{Plan and plan gate.} The plan selects 12--14 claims in assertion order, at least two of
-them false; 6--8 fixed relations, each joining claims at most five positions apart, with a sense
-and a band; 3--5 non-relations; and the slots its ladders need. Each plan uses exactly two rare
-senses, allocated so that each of \sense{Alternative}, \sense{Disjunction}, \sense{Restatement},
-\sense{Refutation} and \sense{Precedence} appears in \lbRareAlternative{} plans. A deterministic
-\emph{plan gate} checks the slots' truth values and, crucially, that each ladder's gold graphs are
-ordered exactly as declared at the verdict world, with a step of at least $0.05$ nats in $\Lambda$
-between neighbouring rungs. A failing plan is retried with the gate's complaint.
-
-\paragraph{Template and fillers.} The generator then writes the answer once, 420--520 words in 3--5
-paragraphs (4--5 self-contained ones for \cp{order}), with a marker per slot, and every filler of
-every slot. It states every non-slot claim once, false ones in the same confident register (although the
-response often refutes them elsewhere), and
-realizes every fixed relation with an explicit connective. Explicit links are a design choice: the
-committee must be able to read each link from the filler alone, blind to the plan, and an implicit
-link would leave the gold relation to the reader. The cost is that every linked filler carries a
-marker phrase (the prompt lists markers per sense, such as ``rules out'' and ``cannot be squared
-with''; App.~\ref{app:prompts}), so marker counts and length move with the edits; we report both as
-baselines and measure how far they move each system (\S\ref{sec:reference}). The fillers of a slot must be
-interchangeable: same frame, same reference to the surrounding text. A \emph{structure check}
-enforces length, markers and paragraphs, and \emph{filler checks} reject fillers that announce
-that their claims are unrelated, that match a list of meta-talk patterns about the claims, or that
-state a claim twice; many linked fillers still talk about their claims (Limitations).
-\emph{Splicing} inserts one filler per marker and normalizes spacing; \cp{order} rungs are
-paragraph permutations of the base splice.
-
-\paragraph{Committee checks.} The \emph{fluency check} rates the template and splices covering
-every filler for fluency, register and organization and flags hedging or annotation leakage. The
-\emph{claim check} requires every claim to be stated, and every false claim as written. The
-\emph{relation check} shows each rater the template and a list of claim pairs, fixed relations
-mixed with non-relations, and asks how the text relates each, without the plan; where the
-majority reading departs from the plan, \emph{gold follows the reading}, and the plan gate is
-re-run on the corrected graphs (\lbGoldCorr{} relations in \lbGoldCorrFamilies{} families). The
-\emph{filler reading} shows each filler in its rung with the slot's two claims, not the intended
-link, and asks for the link drawn, each claim's stance and any link to a third statement. A filler
-is admitted if a majority reads exactly the intended link and stances and no majority reads a
-third-claim link (an example is in App.~\ref{app:checks}); a rejected filler is regenerated alone
-with the readings as feedback, at most twice, and then a spare slot stands in.
-
-\paragraph{Admission and selectivity.} A ladder is admitted when every filler of its rungs has
-passed. A template that fails the fluency, claim or relation check is regenerated with the
-committee's complaint, and a family whose primary ladder could not be admitted was replaced by a
-new family on a fresh question (\lbReplacedFamilies{} families, which had kept only a \cp{control}
-ladder), so every released family has its primary ladder. The plan gate passed
-\lbGateSThreegatePct\% of plans, the claim check \lbGateVFourPct\% of templates
-(\lbGateVFourfalseatomsPct\% on the false claims), the relation check \lbGateSVOnePct\%, and the
-filler reading \lbFirstReadPct\% of fillers on their first reading (\lbGateSVFivePct\% of all
-readings; App.~\ref{app:checks}). Raters agree closely: Fleiss' $\kappa$ is \lbKappaRel{} on
-relation readings and \lbKappaFill{} on filler readings, and each rater's readings match the
-intended one at similar rates (GPT-6.1 \lbAccGpt, Gemini \lbAccGemini, Opus~5.5 \lbAccOpus), so we
-see no leniency towards the generator's vendor.
-
-\paragraph{What validation establishes.} The committee reads relations pair by pair, not with the
-open prompts that miners use. Still, gold is what the committee read, so a miner's agreement with
-gold is agreement with that reading, and the committee shares vendors with the generator (Opus) and
-a reference miner (GPT-6). Every label is a model judgement (\S\ref{sec:study}).
-
-%% ============================================================================
-\section{The Release and Its Use}
-\label{sec:release}
-%% ============================================================================
-
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lr@{}}
-\toprule
-families, topics, domains & \lbFamilies, \lbTopics, \lbDomains \\
-primary ladders, each type & \lbNConflict \\
-\cp{control} ladders & \lbNControl \\
-ladders (rungs) & \lbLadders{} (\lbRungSlots) \\
-distinct responses & \lbItems \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Per response}} \\
-words & \lbWordsMin--\lbWordsMax{} (median \lbWordsMedian) \\
-claims (false) & \lbClaimsMin--\lbClaimsMax{} (\lbFalseMin--\lbFalseMax) \\
-relations (with coupling) & \lbRelsMin--\lbRelsMax{} (\lbFactorRelsMin--\lbFactorRelsMax) \\
-declared non-relations & \lbNonRelsMin--\lbNonRelsMax \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{Gold relations, counted per response}} \\
-total (with a coupling) & \lbRelTotal{} (\lbRelFactor) \\
-unique (with a coupling) & \lbUniqueRels \\
-fixed / drawn by fillers & \lbRelPlan{} / \lbRelSlot \\
-sup.\ / conf., verdict world & \lbRelVerdictSup{} / \lbRelVerdictCon \\
-sup.\ / conf., asserted world & \lbRelAssertSup{} / \lbRelAssertCon \\
-\bottomrule
-\end{tabular}
-\caption{The release. A relation shared by the five responses of a family is counted five times
-in the per-response totals.}
-\label{tab:release}
-\end{table}
-
-\paragraph{Composition.} LoCoBench has \lbFamilies{} families, 6--7 on each of \lbTopics{} topics
-in \lbDomains{} domains, every topic carrying all four primary types, and \lbNConflict{} ladders of
-each primary type (Table~\ref{tab:release}; Figure~\ref{fig:composition} in App.~\ref{app:stats}). All but
-\lbMissingControl{} families also have a \cp{control} ladder. Because the primary ladder's $r_1$ is
-the \cp{control} ladder's $r_0$, the \lbRungSlots{} rungs are \lbItems{} distinct responses. Each
-response is a JSON item with its text, claims (label, stance, verifiability), gold relations
-(sense, coupling, band, provenance, sign at both worlds), non-relations and ladder memberships; a
-family file lists each ladder's responses in rung order with its declared order
-(App.~\ref{app:schema}).
-
-
-\paragraph{Using LoCoBench.}
-\label{sec:use}
-A metric is run once per response and may read the text alone or also the claims, their truth
-values and their stances; what it reads must be reported, as in Figure~\ref{fig:ref-main}. Pairwise
-metrics, which compare two rungs, are reported separately. It is evaluated on
-\emph{rung pairs}: \nIncPairs{} Increase pairs from the \nIncLadders{} increasing ladders and
-\nInvPairs{} Invariance pairs from \cp{order} and \cp{control}. Two summary scores are the
-headline. \emph{Separation} is the probability that a random Increase pair rises by more than a
-random Invariance pair moves, ties counted as half; it is rank-based, so it needs no tolerance and
-compares scores on any scale (a constant gets 50), and for a pairwise judge the net vote over both
-orders stands in for the score difference. The \emph{joint} pass rate is the share of increasing
-ladders all three of whose pairs rise. Their components are reported per ladder type: the
-\emph{rise} rate on Increase pairs (a strict rise), the \emph{fall} rate, and the share of
-Invariance pairs \emph{kept}, where a pair is kept if the two scores tie (relative $10^{-10}$).
-\emph{Ties} on an Increase pair count as misses, and the tie rate is reported, because judges on
-coarse scales tie often; ties counted as half is a sensitivity analysis. Kept is a component and
-not a headline because an exact tie mostly measures whether a metric is deterministic. Intervals
-come from a bootstrap over families, clustered by question. The released harness computes all of
-this from a file of one score per response; a new metric should be reported beside the shortcut
-composite.
-
-\paragraph{Datasheet summary.} App.~\ref{app:datasheet} gives a datasheet \citep{datasheets}. Code
-and data are released under the Apache-2.0 license. LoCoBench is a diagnostic test set for metrics
-and judges of logical coherence; it is out of scope as a source of facts (every response states
-false claims, all labelled), as training data without those labels, or as an estimate of how
-often coherence errors occur in natural text. The release is a single test set; the
-\lbDevFamilies{}-family pilot on which the prompts were developed is not part of it. Building it
-took \lbCalls{} model calls. Releases are versioned, and every label change is
-recorded in a corrections log.
-
-%% ============================================================================
-\section{Reference Results}
-\label{sec:reference}
-%% ============================================================================
-
-\begin{figure*}[p]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_reference.pdf}
-\caption{\textbf{Reference results} on the \rfIncN{} Increase and \rfInvN{} Invariance pairs (\%),
-with 95\% cluster-bootstrap intervals. (a)~Share of Increase pairs on which the score strictly
-rises (relative tie rule $10^{-10}$). (b)~Share of Invariance pairs on which it does not move.
-(c)~Separation: the probability that an Increase pair rises by more than an Invariance pair moves,
-ties counted as half, so that a constant score gets 50; the composites decide pairs but give no
-score to rank (n/a). (d)~Joint pass: share of the \nIncLadders{} increasing ladders all three of
-whose pairs rise. Colour gives the kind of system: text baselines gray, shortcut composites
-orange, LLM judges of one response green, LLM judges of two rungs purple, graph scores ($\LCS$)
-blue. $\circ$: reads the factuality labels. Judges are listed open-weight models first, each in
-its reasoning configuration where it has one and with its rating averaged over three runs, then
-frontier models, run once at their providers' defaults; the GPT-6 rows of the sweep reuse the
-first run of the companion paper's GPT-6 judges. Pairwise judges are asked in both orders and
-decided by their net vote. \emph{Graph}/\emph{pair miner}: $\LCS$ of the graph mined whole or one
-claim pair at a time. $^{\dagger}$Defined after the data were seen. The numbers are in
-Table~\ref{tab:ref-main} (reference systems, with falls and the shortcut-open pairs) and
-Tables~\ref{tab:ref-sweep} and~\ref{tab:ref-sweep-extra} (judges, with the configurations
-without reasoning).}
-\label{fig:ref-main}
-\end{figure*}
-
-We evaluate text baselines, two shortcut composites built from them, LLM judges of one response
-and of two rungs, and $\LCS$ on relation graphs with the protocol of \S\ref{sec:use}
-(Figure~\ref{fig:ref-main}, one colour per kind). The systems, prompts and decision rules are
-those of the companion paper's evaluation \citep{anoncoherence} on the same data, and every
-system the two papers share has the same numbers (Table~\ref{tab:ref-main}); the response-level
-NLI baseline and the judge sweep, which runs the judge prompts with more models, are new here.
-App.~\ref{app:reference} defines each system and gives the numbers, results per ladder type and
-paired differences.
-
-\paragraph{Systems.} The \emph{text baselines} read only the response: its length in words; a
-count of inference markers (``because'', ``therefore'') minus incompatibility markers (``rules
-out'', ``cannot be squared''), and the same count with a fuller lexicon written after seeing the
-data; DiscoScore's RC \citep{discoscore}; and an NLI score averaged over every ordered pair of the
-response's sentences. \emph{Factual precision}, the share of the claims the response commits to that
-are true, also reads the claims, their truth values and their stances. The \emph{shortcut
-composite} compares factual precision and, if it ties, the marker count; the \emph{post-hoc
-composite} compares precision, then the fuller lexicon, then length. Neither reads a relation. Four
-more baselines appear only in App.~\ref{app:reference}, because they hardly move: claim count and
-NLI contradiction and ROSCOE self-consistency over the claims \citep{roscoe} read only the claim
-list, which every rung of a family shares, and DiscoScore's entity graph ties on \rfDiscEgTies\%
-of the increases. The \emph{LLM judges} either rate one response from 1 to 5, from its text
-alone (G-Eval \citep{geval} and a direct rating) or given its claims each marked true or false, or
-compare two rungs of a ladder and answer which is more logically coherent or that they are equal,
-without or with the truth values. A pairwise judge is asked in both orders and decided by its net
-vote. Every protocol is run with \rfSweepModels{} models: \rfSweepOpen{} open-weight models,
-each rating averaged over three runs, and \rfSweepFrontier{} frontier models, run once at their
-providers' default settings, whose GPT-6 rows reuse the first run of the companion paper's GPT-6
-judges; two open-weight models were also run with reasoning switched off, on the three protocols
-of Table~\ref{tab:ref-sweep} (App.~\ref{app:sweep}).
-The \emph{graph scores} are $\LCS$ at the verdict world on the gold graphs and on graphs mined
-from each response by the companion paper's four miners.
-
-\paragraph{The gold row is a sanity check.} $\LCS$ on gold graphs rises on \rfLcsGoldInc\% of the
-increases and keeps \rfLcsGoldInv\% of the invariances. This holds by construction
-(\S\ref{sec:declared}) and would hold for any monotone score of the gold graphs; the row checks the
-data and the harness, not the score.
-
-\paragraph{Shortcuts decide most of the increases.} Each edit that adds a link adds words,
-so length rises on \rfLenChain\% of the \cp{chain} pairs; a filler that states a conflict uses an
-incompatibility marker, and removing it raises the marker count on \rfMarkConflict\% of the
-\cp{conflict} pairs.
-Factual precision rises on \rfPrecSign\% of the \cp{sign} pairs, because the refuting rung denies
-the falsehood; it ties where the response already retracts the falsehood elsewhere. Together, the
-shortcut composite rises on \rfCompInc\% of the increases and falls on \rfCompFall\%, keeps
-\rfCompInv\% of the invariances (\rfCompControl\% of the \cp{control} pairs, whose rewordings change
-marker phrases) and passes \rfCompJoint\% of the increasing ladders. The post-hoc composite rises
-on \rfCompPlusInc\% of the increases but keeps only \rfCompPlusControl\% of the \cp{control} pairs.
-The \emph{shortcut-open pairs} are the \rfHardN{} increases (\rfHardPct\%) on which neither
-composite rises: \rfHardSign{} \cp{sign}, \rfHardChain{} \cp{chain} and \rfHardConflict{}
-\cp{conflict} pairs. \rfHardSignab{} of them are \cp{sign}'s step from deriving the falsehood to no
-link, where the falsehood has the same stance on both rungs and only the relations differ. They were
-picked out after seeing the data and are few and mostly of one step, so they serve as a check
-on what the shortcuts leave open, not as a harder test: the strongest systems rise on nearly all of
-them (column S-open of Table~\ref{tab:ref-main}).
-
-\paragraph{Surface cues move the judges that read only the text.} Within one ladder type and rung
-step, we compare pairs on which a cue moves with pairs on which it does not
-(App.~\ref{app:cues}). An inference marker in a \cp{chain} link changes no judge's rise rate. On
-\cp{sign}, the judges that read only the text rise less often when the edit lengthens the
-response (by a median of \rfCueSignLenSingleMedAbs{} points for judges of one response and
-\rfCueSignLenPairMedAbs{} for pairwise judges), and pairwise judges rise more often when the edited
-filler drops an inference marker or adds an incompatibility marker (GPT-6 by
-\rfCueSignMarkPairD{} points [\rfCueSignMarkPairLo, \rfCueSignMarkPairHi]). Given the truth values,
-no pairwise judge responds to either cue, and $\LCS$ on GPT-6 graphs responds only to length, which
-helps extraction. On \cp{conflict}, where every increase shortens the response and drops a marker,
-the cues cannot be separated from the edit.
-
-\paragraph{Stipulated truth values change little.} Some claims are true or false only because
-the question's hypothetical case says so (\S\ref{sec:worlds}). Restricted to the
-\rfWorldLadders{} increasing ladders whose edited slots join only world-verifiable claims
-(\rfWorldPairs{} Increase pairs), every system of Figure~\ref{fig:ref-main} rises within \rfWorldMaxGap{} points of its
-rate on all increases (App.~\ref{app:reference}).
-
-\paragraph{Sentence-level NLI does not track the edits.} The NLI score over the response's
-sentence pairs rises on \rfNliInc\% of the increases and falls on \rfNliFall\%; on \cp{conflict}
-pairs it falls more often than it rises (\rfNliConflictFall\% against \rfNliConflict\%). Its mean
-over all sentence pairs does not depend on their order, so it keeps every \cp{order} pair, and it
-keeps \rfNliControl\% of the \cp{control} pairs, because a rewording changes the sentences and so
-every probability.
-
-\paragraph{Judges that rate one response are weak.} From the text alone, the \rfSweepModels{}
-judges rise on \rfSweepDirectIncMin--\rfSweepDirectIncMax\% of the increases, and given the truth
-values on \rfSweepAbsVerdIncMin--\rfSweepAbsVerdIncMax\%; none rises as often as the post-hoc
-composite (\rfCompPlusInc\%). Each of these ratings misses more increases by a tie than by a fall,
-because a 1--5 rating is coarse: GPT-6, for example, gives both rungs the same rating on
-\rfSwDirectGptSixSolTies\% of the increases. G-Eval, whose rubric asks for a brief
-justification first, does no better: it rises on \rfSweepGevalIncMin--\rfSweepGevalIncMax\% of the
-increases. Separation, which does not reward a score merely for never moving, is
-\rfSweepGevalSepMin--\rfSweepGevalSepMax{} for G-Eval, \rfSweepDirectSepMin--\rfSweepDirectSepMax{}
-for the direct rating and \rfSweepAbsVerdSepMin--\rfSweepAbsVerdSepMax{} given the truth values,
-close to a constant's 50: these judges move on a reordering or rewording about as much as on an
-edit that makes the response more coherent.
-
-\paragraph{Judges of two rungs do well given the truth values, if they reason.} A judge of two
-rungs is an upper reference rather than a metric: it needs a second response that differs from the
-first in one or two sentences, which a response being scored does not come with. Shown two rungs and
-the truth values, GPT-6 rises on \rfPairVerdInc\% of the increases, keeps \rfPairVerdInv\% of the
-invariances, rises on \rfPairVerdHard\% of the shortcut-open pairs and passes \rfPairVerdJoint\% of
-the increasing ladders. It needs both: without the truth values it rises on \rfPairInc\%, and rating
-one response at a time given them, on \rfSwAbsVerdGptSixSolInc\%. Across models, the judges that
-reason rise on \rfSweepReasonPairVerdIncMin--\rfSweepReasonPairVerdIncMax\% of the increases
-pairwise and keep \rfSweepReasonPairVerdInvMin--\rfSweepReasonPairVerdInvMax\% of the
-invariances, because a judge shown two nearly identical responses can say that they are equal;
-GPT-6 is the strongest of them. The truth values matter for every model: from the text alone,
-the pairwise judges rise on \rfSweepPairIncMin--\rfSweepPairIncMax\% of the increases and keep
-\rfSweepPairInvMin--\rfSweepPairInvMax\% of the invariances, and they miss most \cp{chain}
-increases (\rfSweepPairChainMin--\rfSweepPairChainMax\% rise). Even so, every model separates better as a pairwise judge from the
-text alone (\rfSweepPairSepMin--\rfSweepPairSepMax) than with any of its ratings of one response.
-Reasoning is needed. With it switched off, DeepSeek-V4.1-Flash
-rises on \rfSwPairVerdDeepseekVFourOneFlashNothinkInc\% of the increases instead of
-\rfSwPairVerdDeepseekVFourOneFlashThinkInc\%, and Nemotron-3-Ultra on
-\rfSwPairVerdNemotronThreeUltraNothinkInc\% instead of \rfSwPairVerdNemotronThreeUltraThinkInc\%
-(Table~\ref{tab:ref-sweep}); Llama-3.3-70B, which does not reason, rises on
-\rfSwPairVerdLlamaThreeThreeSevenZerobInc\% pairwise, no more often than when it rates one response
-given the truth values (\rfSwAbsVerdLlamaThreeThreeSevenZerobInc\%). Reasoning is not sufficient:
-gpt-oss-120b reasons but calls \rfSwPairVerdGptOssOneTwoZerobTies\% of the increases equal, so it
-rises on only \rfSwPairVerdGptOssOneTwoZerobInc\%, no more often than its rating given the truth
-values (\rfSwAbsVerdGptOssOneTwoZerobInc\%); since it almost never prefers the worse rung
-(\rfSwPairVerdGptOssOneTwoZerobFall\%), its separation is still higher
-(\rfSwPairVerdGptOssOneTwoZerobSep{} against \rfSwAbsVerdGptOssOneTwoZerobSep).
-% Each claim in the two judge paragraphs is checked by `locobench_reference.py all` (printed
-% under "sweep claims").
-
-\paragraph{Mined graphs fail mostly in extraction.} On graphs mined by GPT-6, $\LCS$ rises on
-\rfLcsGptInc\% of the increases, keeps \rfLcsGptInv\% of the invariances, rises on \rfLcsGptHard\%
-of the shortcut-open pairs and passes \rfLcsGptJoint\% of the increasing ladders. Because the score is
-monotone, it can miss an increase only where the two mined graphs are not ordered as declared. Of
-its misses, \rfDomGptMissIncomparable{} are on pairs whose mined graphs are incomparable,
-\rfDomGptMissBackward{} on pairs whose graphs are reversed and \rfDomGptMissEqual{} on identical
-graphs, so every miss starts from an extraction that does not order the graphs as declared. It
-keeps only \rfLcsGptInv\% of the invariances because re-mining a reordered or reworded response
-returns a different graph. Separation shows how large those changes are: \rfLcsGptSep{} for the
-GPT-6 miner, so $\LCS$ moves on invariances by less than it rises on increases, but
-\rfLcsOssSep{} for the gpt-oss-120b graph miner, and only \rfLcsPairOssSep{} and
-\rfLcsPairLlamaSep{} for the two pair miners, whose graphs change about as much on a rewording as
-on an edit. A score on
-mined graphs is only as good as the miner; App.~\ref{app:reference} gives the per-type results.
-
-\paragraph{Where there is room.} Only two systems pass more than 80\% of the increasing ladders,
-and both read the truth values: GPT-6 comparing two rungs (\rfPairVerdJoint\%) and $\LCS$ on
-GPT-6's graphs (\rfLcsGptJoint\%). Every judge of one response passes
-\rfSweepSingleJointMin--\rfSweepSingleJointMax\% of them, fewer than the post-hoc composite
-(\rfCompPlusJoint\%), with separation \rfSweepSingleSepMin--\rfSweepSingleSepMax; the pairwise
-judges from the text alone pass \rfSweepPairJointMin--\rfSweepPairJointMax\%; and $\LCS$ keeps at
-most \rfLcsGptInv\% of the invariances on any miner's graphs. Two kinds of progress would show on
-LoCoBench: a metric of one response that passes as many ladders as the best judge of two rungs,
-and relation extraction whose graphs survive a reordering or a rewording.
-
-%% ============================================================================
-\section{Human Validation (Pre-Registered Protocol)}
+\section{Human Validation: Pending}
 \label{sec:study}
-%% ============================================================================
 
-Every label and admission decision in this version of LoCoBench is model-made. We release a
-pre-registered protocol, not yet run, that tests with people what construction leaves open
-(App.~\ref{app:study}): \emph{filler fidelity} (a filler draws exactly its intended link and
-stances), \emph{ordering validity} (readers prefer the higher rung of each increase and judge
-\cp{control} rewordings equal) and \emph{committee validity} (the committee's filler verdicts agree
-with people's, on admitted and rejected fillers). Three of four trained annotators not involved in
-building the benchmark judge each item, and a fifth, added later, judges three quarters of them as
-a reserve and for reliability; screens carry no gold or committee information; hypotheses, tests
-and consequences are fixed in advance.
+The human study is unfinished and contributes no findings to this draft. The protocol tests
+filler fidelity, reader agreement with declared orders, and agreement with committee decisions
+on admitted and rejected fillers (App.~\ref{app:study}). \textcolor{red}{[Results pending.]
+}
 
-%% ============================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-%% ============================================================================
-
-LoCoBench is a diagnostic benchmark for evaluators that score a single response. Its responses
-differ in argument and little else, with gold graphs and two committed worlds. Each declared order is checked exactly before any prose exists, and the prose is
-validated without the intended links. On the benchmark, judges that rate one response at a time
-are weak, and none passes as many increasing ladders as a shortcut built after seeing the data; a
-judge that compares two rungs given the truth values does well only if it reasons, and serves as an
-upper reference; and graph-based scores miss increases only where extraction fails, and keep
-invariances only as well as their miner does. A shortcut of factual precision and marker counts
-rises on \rfCompInc\% of the increases, so results should be reported beside it.
-We release the data, the pipeline, every prompt, the harness and the human
-validation protocol.
+LoCoBench tests whether evaluators recognize relation improvements and preserve unchanged
+relations in long-form answers. LCS and single-response judges expose different ordering
+and stability failures. The ordering gap persists with fine ratings and equal call counts;
+oracle passage selection often improves both procedures. Surface controls and independent
+repeats help interpret the findings, but broad cue and distance robustness remain unresolved.
+Competitive simpler graph scores reinforce the benchmark's
+role as a diagnostic resource rather than a test designed to select one score. We release
+the data and evaluation pipeline; human validation remains pending.
 
 \section*{Limitations}
 \label{sec:limitations}
+\paragraph{Surface cues.}
+The original edits can change length, connective phrases and, for SIGN, factual precision.
+Some linked fillers explicitly discuss the claims rather than connecting their subject matter;
+\lbMetaConflict{} of \lbMetaConflictN{} linked CONFLICT fillers do so. The surface-matched
+E1 extension controls word and marker counts, but admits only \exAdmitted/\exCandidates{}
+responses. A second attempt admits no complete matched ladders and only nine
+stance-preserving decoy pairs, all from one assigned generator. Other stylistic cues remain.
+Neither the post-hoc cue analysis nor these sparse controls establishes freedom from shortcuts.
 
-\textbf{Surface confounds.} Rungs differ in length, in marker phrases and, on \cp{sign}, in factual
-precision, and linked fillers add content beyond their two claims (a median of
-\lbNovelConflict{} novel content words on \cp{conflict}, \lbNovelSignRefute{} on \cp{sign}'s refuting
-rung); \lbMetaConflict{} of the \lbMetaConflictN{} linked \cp{conflict} fillers talk about the claims
-(``the two cannot both hold''), which the filler checks miss. The labels of the
-exhaustive alternatives were set from the response's own text, so there the verdict world is not
-independent of the response. The shortcut baselines, the
-shortcut-open pairs and a within-type cue analysis (App.~\ref{app:cues}) measure this, but on
-\cp{conflict} the cues cannot be separated from the edit; length- and marker-matched fillers and decoy rungs are left to a later
-version. \textbf{Construct.} Couplings are material and relevance is not modelled, so non-sequitur
-derivations between true claims are credited as supports. \textbf{One generator, shared vendors,
-one style.} One model wrote every family; the committee includes a later model of its vendor, and
-a reference miner shares a vendor with a committee member. All questions begin with ``How'' and
-most adjudicate between explanations, ``cannot be squared'' occurs in \lbSquaredPct\% of
-responses, and \lbDupFamilies{} families share a verbatim question with another (\lbDupGroups{}
-groups). \textbf{Model-made labels.} Factuality labels are the generator's; relations, stances and
-admissions are the committee's; none has been validated by people (\S\ref{sec:study}).
-\textbf{Stipulated truth.} In \lbStipHalfFam{} families at least half of the claims, and \lbStipClaimPct\% of all distinct claims, have truth values fixed by a
-hypothetical scenario rather than by the world; we report results on the world-verifiable
-ladders as well (\S\ref{sec:reference}), and users should do the same. \textbf{Realism and coverage.} The ladders are diagnostic, not a sample
-of natural responses; claims are given rather than extracted, so mined results are upper bounds.
-Relations are pairwise, \cp{sign} covers derivations from a truth to a falsehood only, conflicts
-are always stated (\S\ref{sec:declared}), \cp{order} moves only independent paragraphs, and every
-family is an English answer in an academic register. \textbf{Judges.} The frontier judges run once,
-at their providers' default settings, and reasoning is switched on and off for two open-weight
-models only; other prompts, effort levels or sampling settings may change the judges' results.
+\paragraph{Construct and coverage.}
+The relations are material: a satisfied entailment between two true claims receives credit
+even when the premise is irrelevant. CONFLICT edits stated incompatibilities; SIGN tests
+links from truth to falsehood; ORDER only rearranges independent paragraphs.
+These English, academic-style answers are diagnostics, not a sample of natural responses.
+Long answers alone do not establish a need for long-range reasoning. Local views use
+construction-guided passage selection and retain the full supplied claim list; they do not
+measure autonomous localization. No complete near/far control passed admission.
+Supplied claims mean that the evaluation does not test claim extraction or factual verification.
+
+\paragraph{Labels and generation.}
+One model generates the release, and the committee includes a later model from the same
+vendor. A reference extractor also shares a vendor with a committee member.
+Labels and admission decisions come from model judgments, deterministic repairs and
+manual corrections (App.~\ref{app:checks}). Some alternatives are labelled from the
+response's own text. Truth values are stipulated for \lbStipClaimPct\% of distinct claims;
+world-verifiable subgroup results are reported separately. Families also share style and
+sometimes questions: \lbDupFamilies{} families form \lbDupGroups{} repeated-question groups.
+The independent human study remains pending.
+
+\paragraph{Evaluation settings.}
+The judge sweep uses different run counts and related but different rubrics. Provider
+sampling defaults are not always recorded completely. E6 matches call counts and uses
+fresh full-release samples, but extraction consumes more tokens than rating. It compares
+complete evaluator procedures, not the score formula alone. The E1--E3 panel holds the
+rating rubric fixed but contains only 48 questions and three complete-evaluator repeats.
+Neither package isolates reasoning effort across models. GLM exhausts \exGlmGraphMissing{} graph calls in E1--E3,
+leaving \exGlmCoreRisePairs/108 improving pairs for its first graph aggregate.
+Missing cases can change which responses a result describes. Other prompts, sampling
+settings and effort levels may change performance; the reported intervals do not measure
+provider drift.
 
 \section*{Ethics Statement}
 
@@ -701,13 +169,14 @@ The data are synthetic expert-style answers on academic topics and contain no pe
 information. Every response states false claims by design; each is labelled, and the responses
 should not be used as sources of fact or for training without those labels. Generation and
 validation used commercial model APIs under their terms of service, which users of the data should
-also respect; code and data are released under Apache-2.0. The human validation protocol will be
-run with trained annotators not involved in building the benchmark, will collect no personal data
-beyond their annotations, and will go through the institution's ethics review before any
-annotation.
+also respect; code and data are released under Apache-2.0. The human study is unfinished
+and contributes no results. Its intended participants and procedures are described in
+App.~\ref{app:study}. \textcolor{red}{[Pending: report the verified ethics-review, consent and
+participant-data arrangements with the completed study.]}
 
 \bibliography{ref}
 
+\clearpage
 \appendix
 \input{appendix}
 

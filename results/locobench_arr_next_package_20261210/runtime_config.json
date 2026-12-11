@@ -1,0 +1,371 @@
+{
+  "version": "locobench-next-package-design-v1-20261210",
+  "status": "design_only_no_calls",
+  "seed": 20261210,
+  "protocol": "NEXT_EXPERIMENTS_PROTOCOL_20261210.md",
+  "extraction_spec": "EXTRACTION_ANALYSIS_SPEC_20261210.md",
+  "selection_file": "next_experiments_selection.json",
+  "selection_sha256": "bc7a789023005364c884551b8ebc7837ff72323d1caf3bb51d005199d5a0934a",
+  "models": [
+    {
+      "short_name": "GPT-6",
+      "full_name": "GPT-6-Sol",
+      "key": "gpt6",
+      "endpoint": "gateway",
+      "request_model": "azure/gpt-6-sol",
+      "params": {}
+    },
+    {
+      "short_name": "gpt-oss",
+      "full_name": "gpt-oss-120b",
+      "key": "gptoss",
+      "endpoint": "rits",
+      "request_model": "gpt-oss-120b",
+      "params": {
+        "temperature": 0.7
+      }
+    },
+    {
+      "short_name": "Muse",
+      "full_name": "Muse-Spark-Open-816B-A42B-NVFP4",
+      "key": "muse_none",
+      "endpoint": "cb",
+      "request_model": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+      "params": {
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "observed_caveat": "Minimum requested effort; reasoning can remain."
+    }
+  ],
+  "construction": {
+    "generators": [
+      {
+        "name": "gpt61",
+        "model": "azure/gpt-6.1-sol",
+        "endpoint": "gateway",
+        "params": {}
+      },
+      {
+        "endpoint": "cb",
+        "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "name": "deepseek_off",
+        "params": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        }
+      }
+    ],
+    "validators": [
+      {
+        "name": "luna",
+        "model": "azure/gpt-6-luna",
+        "endpoint": "gateway",
+        "params": {}
+      },
+      {
+        "name": "gemini31",
+        "model": "gcp/gemini-3.1-pro-preview",
+        "endpoint": "gateway",
+        "params": {
+          "reasoning_effort": "low"
+        }
+      },
+      {
+        "name": "llama",
+        "model": "llama-3.3-70b-instruct",
+        "endpoint": "rits",
+        "params": {
+          "temperature": 0.7
+        }
+      }
+    ],
+    "generator_max_tokens": 16384,
+    "validator_max_tokens": 8192,
+    "selection": "Alternating within type/domain cells; retain assignment on all unit retries.",
+    "unit_attempts": 3,
+    "short_target": "max(longest original slot filler word count, combined endpoint-claim word count + 8)",
+    "long_extra_words_per_slot": 12,
+    "admission": "All six cells for matched/distance ladders; both cells for decoys, assessed separately."
+  },
+  "collection": {
+    "rating_scale": [
+      0,
+      100
+    ],
+    "rating_samples": 5,
+    "graph_samples": 5,
+    "prefix_budgets": [
+      1,
+      3,
+      5
+    ],
+    "rating_max_tokens": 4096,
+    "graph_max_tokens": 16000,
+    "max_attempts_per_key": 3,
+    "workers": 64,
+    "bootstrap_draws": 5000,
+    "primary": "fresh_5_graph_vs_5_rating_calls_on_common_complete_families",
+    "cache": "disabled; completed request keys reused only for restart and declared overlapping conditions",
+    "prior_outputs": "offline extraction and planning only; no mixing historical calls into the new primary estimates"
+  },
+  "populations": {
+    "E4_families": 48,
+    "E4_ladder_cells_per_family": 6,
+    "E4_decoy_cells_per_family": 2,
+    "E4_repeat_families": 12,
+    "E5_local_families": 48,
+    "E5_local_rungs": 3,
+    "E5_new_input_conditions": 2,
+    "E5_distance_families": 24,
+    "E5_distance_cells_per_family": 6,
+    "E6_full_release_items": 1192,
+    "E6_full_release_families": 240
+  },
+  "outcomes": {
+    "E4": [
+      "family-balanced strict rise on complete short/long ladders",
+      "rise on stance-preserving decoy pairs"
+    ],
+    "E5": [
+      "full minus local joint pass on matched families",
+      "far minus near joint pass on validated distance families"
+    ],
+    "E6": [
+      "LCS minus fine-rating joint pass at five calls",
+      "LCS minus fine-rating ORDER/CONTROL exact kept"
+    ],
+    "extraction": [
+      "edited relation exact recovery",
+      "unchanged relation drift",
+      "factor false positives on annotated negatives",
+      "oracle recomputation sensitivity"
+    ]
+  },
+  "nominal_evaluator_requests": {
+    "E6_full_release": 35760,
+    "E4_matched_ladders": 8640,
+    "E4_decoy_pairs": 2880,
+    "E4_second_aggregates": 2880,
+    "E5_local_inputs": 8640,
+    "E5_distance": 4320
+  },
+  "total_nominal_evaluator_requests": 63120,
+  "maximum_evaluator_attempts": 189360,
+  "resource_projection": {
+    "gpt6": {
+      "graph_requests": 10520,
+      "rating_requests": 10520,
+      "projected_input_tokens": 27643010,
+      "projected_output_tokens": 14543532,
+      "projected_reported_usd": 171.34
+    },
+    "gptoss": {
+      "graph_requests": 10520,
+      "rating_requests": 10520,
+      "projected_input_tokens": 28982460,
+      "projected_output_tokens": 31205952,
+      "projected_reported_usd": null
+    },
+    "muse_none": {
+      "graph_requests": 10520,
+      "rating_requests": 10520,
+      "projected_input_tokens": 30449044,
+      "projected_output_tokens": 27749460,
+      "projected_reported_usd": null
+    }
+  },
+  "resource_notes": "Planning estimate extrapolated from prior per-valid-key totals, including observed prior failure overhead. New lengths, reasoning and provider prices can change it. CB/RITS dollar costs are unknown, not zero. Construction and validators are additional.",
+  "proposed_limits": {
+    "priced_gateway_total_usd": 400,
+    "all_endpoint_total_tokens": 350000000,
+    "generation_attempts_per_construction_unit": 3,
+    "construction_generation_requests_max": 468,
+    "construction_validation_requests_max": 6264,
+    "neutral_probes_max": 24,
+    "note": "Technical execution ceilings for the designed package, not a claim that the user requested a particular monetary budget. Include in-flight reservations; stop at the ceiling, retain incomplete data, never silently expand."
+  },
+  "saved_input_inventory": {
+    "historical_records": {
+      "graph_gpt6": 1192,
+      "graph_gptoss": 1192,
+      "graph_llama": 1192,
+      "pair_gptoss": 1192,
+      "pair_llama": 1192
+    },
+    "fresh_aggregate_counts": [
+      {
+        "model": "deepseek_off",
+        "repeat": 0,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "deepseek_off",
+        "repeat": 0,
+        "population": "extension",
+        "count": 170
+      },
+      {
+        "model": "deepseek_off",
+        "repeat": 1,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "deepseek_off",
+        "repeat": 2,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "glm",
+        "repeat": 0,
+        "population": "core",
+        "count": 168
+      },
+      {
+        "model": "glm",
+        "repeat": 0,
+        "population": "extension",
+        "count": 127
+      },
+      {
+        "model": "glm",
+        "repeat": 1,
+        "population": "core",
+        "count": 162
+      },
+      {
+        "model": "glm",
+        "repeat": 2,
+        "population": "core",
+        "count": 164
+      },
+      {
+        "model": "gpt6",
+        "repeat": 0,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "gpt6",
+        "repeat": 0,
+        "population": "extension",
+        "count": 170
+      },
+      {
+        "model": "gpt6",
+        "repeat": 1,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "gpt6",
+        "repeat": 2,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "gptoss",
+        "repeat": 0,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "gptoss",
+        "repeat": 0,
+        "population": "extension",
+        "count": 170
+      },
+      {
+        "model": "gptoss",
+        "repeat": 1,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "gptoss",
+        "repeat": 2,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "inkling_off",
+        "repeat": 0,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "inkling_off",
+        "repeat": 0,
+        "population": "extension",
+        "count": 170
+      },
+      {
+        "model": "inkling_off",
+        "repeat": 1,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "inkling_off",
+        "repeat": 2,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "muse_none",
+        "repeat": 0,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "muse_none",
+        "repeat": 0,
+        "population": "extension",
+        "count": 170
+      },
+      {
+        "model": "muse_none",
+        "repeat": 1,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "muse_none",
+        "repeat": 2,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "nemotron_off",
+        "repeat": 0,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "nemotron_off",
+        "repeat": 0,
+        "population": "extension",
+        "count": 170
+      },
+      {
+        "model": "nemotron_off",
+        "repeat": 1,
+        "population": "core",
+        "count": 240
+      },
+      {
+        "model": "nemotron_off",
+        "repeat": 2,
+        "population": "core",
+        "count": 240
+      }
+    ]
+  },
+  "implementation_state": "Protocol, selection and planning metadata only. No runner or new result is implemented by this design task."
+}

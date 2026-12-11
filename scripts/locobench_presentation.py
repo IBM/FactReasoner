@@ -1,0 +1,301 @@
+"""Render the benchmark paper's focused figures and tables from saved results.
+
+No model calls or score recomputation. Run with a Python environment containing
+matplotlib, e.g. /private/tmp/coherence-figure-env/bin/python.
+"""
+from __future__ import annotations
+import hashlib
+import json
+import os
+from pathlib import Path
+
+os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/locobench-matplotlib")
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+
+from locobench_model_names import MODEL_NAMES, PANEL_NAMES, SWEEP_NAMES
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER = ROOT / "docs/arr2027/locobench"
+RESULTS = ROOT / "results/locobench_arr_experiments_20261209"
+FIGURES = PAPER / "figures"
+MODELS = list(PANEL_NAMES)
+LABELS = list(PANEL_NAMES.values())
+BLUE, ORANGE, GREEN, PURPLE, GRAY = "#2166ac", "#c65b1b", "#16826b", "#784594", "#737373"
+SOURCES = [PAPER / "reference_results.json", PAPER / "review_followup.json", RESULTS / "analysis.json"]
+REF, REVIEW, EX = [json.loads(p.read_text()) for p in SOURCES]
+AUDIT = {"sources": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in SOURCES},
+         "figures": {}}
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8,
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.spines.left": False, "axes.edgecolor": "#bbbbbb",
+                     "axes.labelsize": 8, "axes.titlesize": 9,
+                     "xtick.labelsize": 7, "ytick.labelsize": 8,
+                     "ytick.major.size": 0, "pdf.fonttype": 42, "ps.fonttype": 42})
+
+
+def point(ax, x, y, color, marker="o", label=None):
+    """Plot a saved estimate; never derive an interval from displayed percentages."""
+    if isinstance(x, dict):
+        value, lo, hi = (x.get(k) for k in ("value", "lo", "hi"))
+    else:
+        value, lo, hi = x
+    assert value is not None
+    if lo is not None and hi is not None:
+        assert lo <= hi
+        ax.hlines(y, lo, hi, color=color, linewidth=1.1, alpha=.8)
+    ax.plot(value, y, marker, color=color, markersize=4, label=label)
+
+
+def axis(ax, title, labels=LABELS, limit=None, zero=False):
+    ax.set_title(title, loc="left", pad=10)
+    ax.set_yticks(range(len(labels)), labels)
+    ax.set_ylim(len(labels)-.45, -.65)
+    ax.grid(axis="x", color="#e5e5e5", linewidth=.6)
+    ax.set_axisbelow(True)
+    if limit is not None:
+        ax.set_xlim(*limit)
+    if zero:
+        ax.axvline(0, color=GRAY, linewidth=.8, linestyle="--")
+
+
+def save(fig, name, data):
+    FIGURES.mkdir(exist_ok=True)
+    fig.savefig(FIGURES / (name+".pdf"), bbox_inches="tight", pad_inches=.07)
+    plt.close(fig)
+    AUDIT["figures"][name] = data
+
+
+def panel_legend(ax, items, columns=None, title_pad=25):
+    """Explain each panel's colors and markers; optional fourth item sets the fill."""
+    ax.set_title(ax.get_title(loc="left"), loc="left", pad=title_pad)
+    handles = [Line2D([0], [0], color=c, marker=m, linewidth=1, markersize=4,
+                      markerfacecolor=face[0] if face else c, markeredgecolor=c)
+               for label, c, m, *face in items]
+    ax.legend(handles, [item[0] for item in items],
+              loc="lower left", bbox_to_anchor=(0, 1.005), ncol=columns or len(items),
+              frameon=False, fontsize=7, borderaxespad=0, handlelength=1.6,
+              columnspacing=1.2, handletextpad=.5)
+
+
+def main_comparison():
+    rows = {r["key"]: r for r in REF["figure"] if "key" in r}
+    rows.update({r["key"]: r for r in REF["compact_figure"] if "key" in r})
+    models = list(SWEEP_NAMES.items())
+    labels = ["LCS / GPT-6", "LCS / gpt-oss"] + [n for _, n in models] + ["GPT-6 pair control"]
+    data = []
+    fig, axes = plt.subplots(1, 3, figsize=(7.1, 4.7), layout="constrained")
+    light_blue, light_purple = "#c5dcf0", "#e0d0eb"
+    protocols = [("geval", "#dedede", -.25), ("direct", "#f6d6bc", 0),
+                 ("absverd", "#c5e5d9", .25)]
+
+    def bar(ax, estimate, y, color, height=.21):
+        """Keep saved asymmetric endpoints, including collapsed intervals at zero."""
+        value, lo, hi = estimate
+        assert 0 <= lo <= value <= hi <= 100
+        ax.barh(y, value, left=0, height=height, color=color,
+                edgecolor="#a5a5a5", linewidth=.35, zorder=2)
+        # Draw intervals above the fills; caps also show zero-length intervals.
+        ax.hlines(y, lo, hi, color="#252525", linewidth=.8, zorder=4)
+        ax.vlines([lo, hi], y-.065, y+.065, color="#252525", linewidth=.8, zorder=4)
+
+    for a, metric, title in zip(axes, ["joint", "inv", "sep"],
+                               ["All three ordered (%)", "Unchanged pairs kept (%)", "Separation (%)"]):
+        axis(a, title, labels if a is axes[0] else [""]*len(labels), (-3, 103))
+        for y, key in enumerate(["lcsgpt", "lcsoss"]):
+            bar(a, rows[key][metric], y, light_blue, height=.48)
+        for y, (model, _) in enumerate(models, 2):
+            for protocol, color, offset in protocols:
+                key = f"sw:{protocol}:{model}"
+                bar(a, rows[key][metric], y+offset, color)
+                if a is axes[0]:
+                    data.append(rows[key])
+        bar(a, rows["pairverd"][metric], 12, light_purple, height=.48)
+        for boundary in [1.5, 11.5]:
+            a.axhline(boundary, color="#cccccc", linewidth=.7)
+        a.set_xticks([0, 25, 50, 75, 100])
+        if metric == "sep":
+            a.axvline(50, color=GRAY, linewidth=.7, linestyle=":")
+    swatches = [("LCS", light_blue), ("G-Eval", protocols[0][1]),
+                ("Direct", protocols[1][1]), ("Truth-aware", protocols[2][1]),
+                ("Pairwise control", light_purple)]
+    fig.legend([Patch(facecolor=color, edgecolor="#a5a5a5", linewidth=.35)
+                for _, color in swatches], [label for label, _ in swatches],
+               loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(.55, 1.07),
+               handlelength=1.3, columnspacing=1.3)
+    save(fig, "fig_benchmark_evaluators", [rows["lcsgpt"], rows["lcsoss"], *data, rows["pairverd"]])
+
+
+def surface():
+    fig, axes = plt.subplots(2, 2, figsize=(7.1, 5.4), layout="constrained")
+    specs = [("matched_short", "matched_long", "Matched pairs: ordering (%)", "increase", "r"),
+             ("length_invariance", "marker_paraphrase", "Same graph: exact kept (%)", "invariant", "t")]
+    data = {}
+    for ax, (left, right, title, group, outcome) in zip(axes[0], specs):
+        labels = []
+        for i, (model, name) in enumerate(zip(MODELS, LABELS)):
+            s = EX["e1"]["systems"][model+"/lcs"]
+            a, b = s[left][group][outcome], s[right][group][outcome]
+            labels.append(f"{name} ({a['n']}/{b['n']})")
+            point(ax, a, i-.12, BLUE, "o"); point(ax, b, i+.12, ORANGE, "s")
+            data[model+"/"+left] = a; data[model+"/"+right] = b
+        axis(ax, title, labels, (-3, 103))
+        names = ("Matched short", "Matched long") if group=="increase" else ("Length change", "Paraphrase")
+        panel_legend(ax, [(names[0], BLUE, "o"), (names[1], ORANGE, "s")])
+    for ax, key, title in zip(axes[1],
+            ["matched_long-minus-matched_short", "length_favors_later-minus-length_favors_earlier"],
+            ["Long minus short: rise difference", "Later-long minus earlier-long: rise difference"]):
+        labels = []
+        for i, (model, name) in enumerate(zip(MODELS, LABELS)):
+            x = EX["e1"]["paired_crossings"][model+"/lcs"][key]
+            labels.append(f"{name} (N={x['n']})")
+            point(ax, x, i, BLUE)
+            data[model+"/"+key] = x
+        axis(ax, title, labels, (-45, 45), True); ax.set_xlabel("Percentage points; shared pairs only")
+        panel_legend(ax, [("Paired difference", BLUE, "o")])
+    save(fig, "fig_controls_surface", data)
+
+
+def repeats():
+    fig, axes = plt.subplots(2, 2, figsize=(7.1, 5.5), layout="constrained")
+    data = {}
+    for row, score, title in [(0, "lcs", "LCS"), (1, "rating_truth_5", "Truth-aware rating")]:
+        left, right = axes[row]
+        counts = []
+        for i, (model, name) in enumerate(zip(MODELS, LABELS)):
+            ts = EX["e2"][model+"/"+score]["transformations"]
+            counts.append(f"{name} ({ts['ORDER']['complete_pairs']}/{ts['CONTROL']['complete_pairs']})")
+            for typ, offset, color in [("ORDER", -.12, BLUE), ("CONTROL", .12, ORANGE)]:
+                x = ts[typ]; y=i+offset
+                same, edit = x["same_mad"]["value"], x["transformed_mad"]["value"]
+                left.plot([same,edit],[y,y], color=color, linewidth=1)
+                left.plot(same,y,"o",mfc="white",mec=color,markersize=4)
+                left.plot(edit,y,"s",color=color,markersize=3.5)
+                v=x["excess_mad"]
+                point(right, [v["value"], v["nested_lo"], v["nested_hi"]], y, color)
+                data[model+"/"+score+"/"+typ] = x
+        axis(left,title+": same text / edited text", counts, (-.008,.18))
+        axis(right,title+": excess change", [""]*7, (-.06,.12), True)
+        panel_legend(left, [("ORDER: identical", BLUE, "o", "white"),
+                            ("ORDER: edited", BLUE, "s"),
+                            ("CONTROL: identical", ORANGE, "o", "white"),
+                            ("CONTROL: edited", ORANGE, "s")], columns=2, title_pad=37)
+        panel_legend(right, [("ORDER", BLUE, "o"), ("CONTROL", ORANGE, "o")], title_pad=37)
+        left.set_xlabel("Mean absolute score change")
+        right.set_xlabel("Edited minus same; nested intervals")
+    save(fig,"fig_controls_repeats",data)
+
+
+def resolution():
+    fig, axes = plt.subplots(1,3,figsize=(7.1,2.8),layout="constrained")
+    data={}
+    for ax, group, title in zip(axes, ["increase","ORDER","CONTROL"],
+            ["Improving pairs: rise", "ORDER: exact kept", "CONTROL: exact kept"]):
+        for i, model in enumerate(MODELS):
+            d=EX["e3"]["paired_differences"][model]["rating_truth_101-minus-rating_truth_5"][group]
+            point(ax,d,i,BLUE if group=="increase" else ORANGE)
+            data[model+"/"+group]=d
+        axis(ax,title,LABELS if ax is axes[0] else [""]*7,(-80,45),True)
+        panel_legend(ax, [("Change in rise", BLUE, "o")] if group=="increase"
+                     else [("Change in exact kept", ORANGE, "o")])
+        ax.set_xlabel("0–100 minus 1–5 (points)")
+    save(fig,"fig_controls_resolution",data)
+
+
+def information():
+    fig, axes=plt.subplots(2,2,figsize=(7.1,5),layout="constrained")
+    data={}
+    for row, scale in enumerate(["5","101"]):
+        for col, (new,old,title) in enumerate([("claims","text","Add claims"),("truth","claims","Add truth labels")]):
+            ax=axes[row,col]
+            for i, model in enumerate(MODELS):
+                key=f"rating_{new}_{scale}-minus-rating_{old}_{scale}"
+                d=EX["e3"]["paired_differences"][model][key]["increase"]
+                point(ax,d,i,BLUE if col==0 else GREEN);data[model+"/"+key]=d
+            axis(ax,f"{title} / "+("1–5" if scale=="5" else "0–100"),
+                 LABELS if col==0 else [""]*7,(-30,32),True)
+            panel_legend(ax, [("Text + claims − text only", BLUE, "o")] if col==0
+                         else [("Labelled − unlabelled claims", GREEN, "o")])
+            ax.set_xlabel("Change in rise (percentage points)")
+    save(fig,"fig_controls_information",data)
+
+
+def table(filename, label, caption, headers, rows, spec):
+    lines = ["% Generated by scripts/locobench_presentation.py.", r"\begin{table*}[t]",
+             r"\centering\small", r"\setlength{\tabcolsep}{4pt}",
+             r"\begin{tabular}{@{}"+spec+r"@{}}", r"\toprule", " & ".join(headers)+r" \\",
+             r"\midrule"]
+    lines += [" & ".join(map(str,row))+r" \\" for row in rows]
+    lines += [r"\bottomrule",r"\end{tabular}",r"\caption{"+caption+"}",r"\label{"+label+"}",r"\end{table*}"]
+    (PAPER/filename).write_text("\n".join(lines)+"\n")
+
+
+def tables():
+    rows=[]
+    for m,n in zip(MODELS,LABELS):
+        def rate(sc,g,o):
+            x=EX["e3"]["systems"][m+"/"+sc][g][o]
+            return f"{x['value']:.1f} ({x['n']})"
+        rows.append([n,rate("lcs","increase","r"),rate("lcs","ORDER","t"),rate("lcs","CONTROL","t"),
+                     rate("rating_truth_5","increase","r"),rate("rating_truth_101","increase","r")])
+    table("tab_presentation_panel.tex","tab:panel-results",
+          r"Fresh-panel results (\%, available pairs in parentheses). LCS uses the first five-call graph aggregate; ratings use three-call means. Eligible counts are 108 improving, 36 ORDER and 144 CONTROL pairs. GLM's graph results use a selected subset; comparisons of scores use shared pairs. Exact differences and intervals are in the released analysis.",
+          ["Model","LCS rise","LCS ORDER","LCS CONTROL","Rating 1--5 rise","Rating 0--100 rise"],rows,"lrrrrr")
+    rows=[]
+    for m,n in zip(MODELS,LABELS):
+        gs=[(k,v) for k,v in EX["coverage"]["groups"].items() if k.split("/")[0]==m]
+        valid=sum(v["valid"] for k,v in gs);planned=sum(v["expected"] for k,v in gs)
+        def graph(pop):
+            g=[v for k,v in gs if k.split("/")[1:3]==[pop,"graph"]]
+            return f"{sum(v['valid'] for v in g)}/{sum(v['expected'] for v in g)}"
+        rows.append([n,f"{valid}/{planned}",graph("core"),graph("extension"),
+                     EX["e2"][m+"/lcs"]["complete_responses"]])
+    table("tab_presentation_coverage.tex","tab:ex-coverage",
+          r"Completed collection and graph coverage. Total valid/planned includes all recorded evaluator conditions, including archived pairwise comparisons. Graph columns count individual calls; the last column counts responses with all 15 calls needed for three complete graph repeats (240 eligible). Exhausted calls remain missing.",
+          ["Model","All valid/planned","Core graph","Surface graph","Complete repeats"],rows,"lrrrr")
+    rows=[]
+    for key,name in [("lcs","LCS"),("weighted","Signed sum"),("count","Unweighted count")]:
+        d=REVIEW["graphs"]["graph_gpt6"][key]
+        rows.append([name,*[f"{d[k]:.1f}" for k in ["inc_rise","joint","inv_kept"]]])
+    table("tab_presentation_variants.tex","tab:variants-brief",
+          r"Brief scoring comparison on the same GPT-6 graphs from the full release (\%; 540 improving pairs, 180 increasing ladders, 888 invariance pairs). The signed sum is the companion paper's weighted variant; the unweighted count is an additional baseline. This table does not evaluate clause or independent evidence anew.",
+          ["Score","Rise","Joint pass","Kept"],rows,"lrrr")
+    rows=[]
+    keys=[("length","Length"),("markersfull","Full marker count"),("compplus","Post-hoc composite"),
+          ("nli","Response-sentence NLI"),("lcsgpt","LCS / graph GPT-6"),("lcsoss","LCS / graph gpt-oss"),
+          ("lcspaiross","LCS / claim-pair gpt-oss"),("lcspairllama","LCS / claim-pair Llama 3.3"),
+          ("pairverd","GPT-6 pairwise control")]
+    for k,n in keys:
+        d=REF["rates"][k]
+        rows.append([n,*[f"{d[t]:.1f}" for t in ["CONFLICT_rise","CHAIN_rise","SIGN_rise","ORDER_kept","CONTROL_kept"]]])
+    table("tab_presentation_types.tex","tab:ref-types",
+          r"Selected reference results by ladder type (\%). Increasing types report rise; ORDER and CONTROL report exact kept. Each primary type contributes 180 pairs; CONTROL contributes 708. The single pairwise control reports net ties. Gold results are 100 throughout by construction; full score and sweep tables remain in the released records.",
+          ["Evaluator","CONFLICT","CHAIN","SIGN","ORDER","CONTROL"],rows,"lrrrrr")
+
+
+def model_key():
+    lines = ["% Generated by scripts/locobench_presentation.py.",
+             r"\begingroup\centering\small",
+             r"\captionsetup{type=table}",
+             r"\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}",
+             r"\toprule", r"Short name & Full model name \\", r"\midrule"]
+    lines += [short+" & "+full+r" \\" for short, full in MODEL_NAMES.items()]
+    lines += [r"\bottomrule", r"\end{tabularx}",
+              r"\caption{Judge model names used throughout the paper and appendix. "
+              r"Reasoning and sampling settings are specified separately for the full-release "
+              r"sweep (Appendix~\ref{app:sweep}) and fresh panel (Appendix~\ref{app:collection}).}",
+              r"\label{tab:model-ids}", r"\endgroup"]
+    (PAPER/"tab_model_names.tex").write_text("\n".join(lines)+"\n")
+
+
+def main():
+    main_comparison();surface();repeats();resolution();information();tables();model_key()
+    (PAPER/"presentation_data.json").write_text(json.dumps(AUDIT,indent=2)+"\n")
+    print("Rendered five figures, four result tables and the model-name key from saved results.")
+
+
+if __name__=="__main__":
+    main()

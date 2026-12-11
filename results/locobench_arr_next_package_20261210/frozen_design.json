@@ -1,0 +1,369 @@
+{
+  "collection": {
+    "bootstrap_draws": 5000,
+    "cache": "disabled; completed request keys reused only for restart and declared overlapping conditions",
+    "graph_max_tokens": 16000,
+    "graph_samples": 5,
+    "max_attempts_per_key": 3,
+    "prefix_budgets": [
+      1,
+      3,
+      5
+    ],
+    "primary": "fresh_5_graph_vs_5_rating_calls_on_common_complete_families",
+    "prior_outputs": "offline extraction and planning only; no mixing historical calls into the new primary estimates",
+    "rating_max_tokens": 4096,
+    "rating_samples": 5,
+    "rating_scale": [
+      0,
+      100
+    ],
+    "workers": 24
+  },
+  "construction": {
+    "admission": "All six cells for matched/distance ladders; both cells for decoys, assessed separately.",
+    "generator_max_tokens": 16384,
+    "generators": [
+      {
+        "endpoint": "gateway",
+        "model": "azure/gpt-6.1-sol",
+        "name": "gpt61",
+        "params": {}
+      },
+      {
+        "endpoint": "cb",
+        "model": "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "name": "deepseek_off",
+        "params": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        }
+      }
+    ],
+    "long_extra_words_per_slot": 12,
+    "selection": "Alternating within type/domain cells; retain assignment on all unit retries.",
+    "short_target": "max(longest original slot filler word count, combined endpoint-claim word count + 8)",
+    "unit_attempts": 3,
+    "validator_max_tokens": 8192,
+    "validators": [
+      {
+        "endpoint": "gateway",
+        "model": "azure/gpt-6-luna",
+        "name": "luna",
+        "params": {}
+      },
+      {
+        "endpoint": "gateway",
+        "model": "gcp/gemini-3.1-pro-preview",
+        "name": "gemini31",
+        "params": {}
+      },
+      {
+        "endpoint": "rits",
+        "model": "llama-3.3-70b-instruct",
+        "name": "llama",
+        "params": {
+          "temperature": 0.7
+        }
+      }
+    ]
+  },
+  "extraction_spec": "EXTRACTION_ANALYSIS_SPEC_20261210.md",
+  "implementation_state": "Protocol, selection and planning metadata only. No runner or new result is implemented by this design task.",
+  "maximum_evaluator_attempts": 189360,
+  "models": [
+    {
+      "endpoint": "gateway",
+      "full_name": "GPT-6-Sol",
+      "key": "gpt6",
+      "params": {},
+      "request_model": "azure/gpt-6-sol",
+      "short_name": "GPT-6"
+    },
+    {
+      "endpoint": "rits",
+      "full_name": "gpt-oss-120b",
+      "key": "gptoss",
+      "params": {
+        "temperature": 0.7
+      },
+      "request_model": "gpt-oss-120b",
+      "short_name": "gpt-oss"
+    },
+    {
+      "endpoint": "cb",
+      "full_name": "Muse-Spark-Open-816B-A42B-NVFP4",
+      "key": "muse_none",
+      "observed_caveat": "Minimum requested effort; reasoning can remain.",
+      "params": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "reasoning_effort": "none"
+      },
+      "request_model": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+      "short_name": "Muse"
+    }
+  ],
+  "nominal_evaluator_requests": {
+    "E4_decoy_pairs": 2880,
+    "E4_matched_ladders": 8640,
+    "E4_second_aggregates": 2880,
+    "E5_distance": 4320,
+    "E5_local_inputs": 8640,
+    "E6_full_release": 35760
+  },
+  "outcomes": {
+    "E4": [
+      "family-balanced strict rise on complete short/long ladders",
+      "rise on stance-preserving decoy pairs"
+    ],
+    "E5": [
+      "full minus local joint pass on matched families",
+      "far minus near joint pass on validated distance families"
+    ],
+    "E6": [
+      "LCS minus fine-rating joint pass at five calls",
+      "LCS minus fine-rating ORDER/CONTROL exact kept"
+    ],
+    "extraction": [
+      "edited relation exact recovery",
+      "unchanged relation drift",
+      "factor false positives on annotated negatives",
+      "oracle recomputation sensitivity"
+    ]
+  },
+  "populations": {
+    "E4_decoy_cells_per_family": 2,
+    "E4_families": 48,
+    "E4_ladder_cells_per_family": 6,
+    "E4_repeat_families": 12,
+    "E5_distance_cells_per_family": 6,
+    "E5_distance_families": 24,
+    "E5_local_families": 48,
+    "E5_local_rungs": 3,
+    "E5_new_input_conditions": 2,
+    "E6_full_release_families": 240,
+    "E6_full_release_items": 1192
+  },
+  "proposed_limits": {
+    "all_endpoint_total_tokens": 350000000,
+    "construction_generation_requests_max": 468,
+    "construction_validation_requests_max": 6264,
+    "generation_attempts_per_construction_unit": 3,
+    "neutral_probes_max": 24,
+    "note": "Technical execution ceilings for the designed package, not a claim that the user requested a particular monetary budget. Include in-flight reservations; stop at the ceiling, retain incomplete data, never silently expand.",
+    "priced_gateway_total_usd": 400
+  },
+  "protocol": "NEXT_EXPERIMENTS_PROTOCOL_20261210.md",
+  "resource_notes": "Planning estimate extrapolated from prior per-valid-key totals, including observed prior failure overhead. New lengths, reasoning and provider prices can change it. CB/RITS dollar costs are unknown, not zero. Construction and validators are additional.",
+  "resource_projection": {
+    "gpt6": {
+      "graph_requests": 10520,
+      "projected_input_tokens": 27643010,
+      "projected_output_tokens": 14543532,
+      "projected_reported_usd": 171.34,
+      "rating_requests": 10520
+    },
+    "gptoss": {
+      "graph_requests": 10520,
+      "projected_input_tokens": 28982460,
+      "projected_output_tokens": 31205952,
+      "projected_reported_usd": null,
+      "rating_requests": 10520
+    },
+    "muse_none": {
+      "graph_requests": 10520,
+      "projected_input_tokens": 30449044,
+      "projected_output_tokens": 27749460,
+      "projected_reported_usd": null,
+      "rating_requests": 10520
+    }
+  },
+  "saved_input_inventory": {
+    "fresh_aggregate_counts": [
+      {
+        "count": 240,
+        "model": "deepseek_off",
+        "population": "core",
+        "repeat": 0
+      },
+      {
+        "count": 170,
+        "model": "deepseek_off",
+        "population": "extension",
+        "repeat": 0
+      },
+      {
+        "count": 240,
+        "model": "deepseek_off",
+        "population": "core",
+        "repeat": 1
+      },
+      {
+        "count": 240,
+        "model": "deepseek_off",
+        "population": "core",
+        "repeat": 2
+      },
+      {
+        "count": 168,
+        "model": "glm",
+        "population": "core",
+        "repeat": 0
+      },
+      {
+        "count": 127,
+        "model": "glm",
+        "population": "extension",
+        "repeat": 0
+      },
+      {
+        "count": 162,
+        "model": "glm",
+        "population": "core",
+        "repeat": 1
+      },
+      {
+        "count": 164,
+        "model": "glm",
+        "population": "core",
+        "repeat": 2
+      },
+      {
+        "count": 240,
+        "model": "gpt6",
+        "population": "core",
+        "repeat": 0
+      },
+      {
+        "count": 170,
+        "model": "gpt6",
+        "population": "extension",
+        "repeat": 0
+      },
+      {
+        "count": 240,
+        "model": "gpt6",
+        "population": "core",
+        "repeat": 1
+      },
+      {
+        "count": 240,
+        "model": "gpt6",
+        "population": "core",
+        "repeat": 2
+      },
+      {
+        "count": 240,
+        "model": "gptoss",
+        "population": "core",
+        "repeat": 0
+      },
+      {
+        "count": 170,
+        "model": "gptoss",
+        "population": "extension",
+        "repeat": 0
+      },
+      {
+        "count": 240,
+        "model": "gptoss",
+        "population": "core",
+        "repeat": 1
+      },
+      {
+        "count": 240,
+        "model": "gptoss",
+        "population": "core",
+        "repeat": 2
+      },
+      {
+        "count": 240,
+        "model": "inkling_off",
+        "population": "core",
+        "repeat": 0
+      },
+      {
+        "count": 170,
+        "model": "inkling_off",
+        "population": "extension",
+        "repeat": 0
+      },
+      {
+        "count": 240,
+        "model": "inkling_off",
+        "population": "core",
+        "repeat": 1
+      },
+      {
+        "count": 240,
+        "model": "inkling_off",
+        "population": "core",
+        "repeat": 2
+      },
+      {
+        "count": 240,
+        "model": "muse_none",
+        "population": "core",
+        "repeat": 0
+      },
+      {
+        "count": 170,
+        "model": "muse_none",
+        "population": "extension",
+        "repeat": 0
+      },
+      {
+        "count": 240,
+        "model": "muse_none",
+        "population": "core",
+        "repeat": 1
+      },
+      {
+        "count": 240,
+        "model": "muse_none",
+        "population": "core",
+        "repeat": 2
+      },
+      {
+        "count": 240,
+        "model": "nemotron_off",
+        "population": "core",
+        "repeat": 0
+      },
+      {
+        "count": 170,
+        "model": "nemotron_off",
+        "population": "extension",
+        "repeat": 0
+      },
+      {
+        "count": 240,
+        "model": "nemotron_off",
+        "population": "core",
+        "repeat": 1
+      },
+      {
+        "count": 240,
+        "model": "nemotron_off",
+        "population": "core",
+        "repeat": 2
+      }
+    ],
+    "historical_records": {
+      "graph_gpt6": 1192,
+      "graph_gptoss": 1192,
+      "graph_llama": 1192,
+      "pair_gptoss": 1192,
+      "pair_llama": 1192
+    }
+  },
+  "seed": 20261210,
+  "selection_file": "next_experiments_selection.json",
+  "selection_sha256": "bc7a789023005364c884551b8ebc7837ff72323d1caf3bb51d005199d5a0934a",
+  "status": "design_only_no_calls",
+  "total_nominal_evaluator_requests": 63120,
+  "version": "locobench-next-package-design-v1-20261210"
+}

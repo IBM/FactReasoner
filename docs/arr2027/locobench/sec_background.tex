@@ -1,0 +1,59 @@
+\section{Background: Probabilistic Logical Coherence}
+\label{sec:background}
+\label{sec:worlds}
+
+We use the Logical Coherence Score (LCS) from the companion paper
+\citep{anoncoherence} as our main graph-based evaluator. This section gives the
+background needed to understand the benchmark; the scoring framework is not a new
+contribution of this paper.
+
+\paragraph{Claims and relations.}
+Let $a_1,\ldots,a_n$ be the claims in a response. Their truth labels define a
+fixed assignment $\xs\in\{0,1\}^n$, called the \emph{verdict world}.
+The response also draws relations between claims. For example, \emph{$a$ therefore
+$b$} expresses an entailment, violated when $a$ is true and $b$ is false.
+\emph{$a$ rules out $b$} expresses an incompatibility, violated when both are true.
+A relation is a \emph{support} when the supplied labels satisfy it, and a
+\emph{conflict} when they violate it. These names describe agreement with the
+labels, not whether the premise is relevant or the inference is valid.
+Appendix~\ref{app:score} gives the full relation map.
+
+\paragraph{A probability model over truth assignments.}
+Start with a product prior $\pi(x)=\prod_i\pi_i(x_i)$ that gives positive
+probability to every assignment. Each relation $r$ has strength $0<p_r<1$ and
+a factor $\psi_r(x)$ equal to $1$ when satisfied and $1-p_r$ when violated.
+Multiplying these factors and normalizing gives
+\begin{equation}
+\PR(x)=\frac{\pi(x)\prod_{r\in\mathcal R}\psi_r(x)}
+ {\sum_{x'}\pi(x')\prod_{r\in\mathcal R}\psi_r(x')}.
+\label{eq:model}
+\end{equation}
+This Markov random field assigns less weight to assignments that violate
+stronger relations. Our evaluations use flat priors, $\pi_i(1)=1/2$, and exact
+normalization over the 12--14 supplied claims.
+
+\paragraph{The score.}
+LCS measures how much the relations change the odds of the supplied assignment:
+\begin{equation}
+\LCS=\sigma\!\left(\operatorname{logit}\PR(\xs)
+                  -\operatorname{logit}\pi(\xs)\right).
+\label{eq:lcs}
+\end{equation}
+Here $\sigma(z)=1/(1+e^{-z})$ and $\operatorname{logit}(u)=\log(u/(1-u))$.
+The score lies between zero and one, with $0.5$ neutral: the relations leave the
+assignment's probability unchanged. It is a bounded measure of evidence,
+not a calibrated probability that the response is coherent.
+
+With claims, truth assignment, prior and other relation weights fixed, adding
+a satisfied relation or removing a violated one strictly raises LCS. An
+unchanged graph leaves it unchanged. These statements require nontrivial
+relations and positive finite penalties; Appendix~\ref{app:score} gives the
+short proof. They concern the graph supplied to the scorer. Extracting
+relations again from edited prose can change other edges and weights, so the
+whole evaluation pipeline need not preserve the guarantee.
+
+The companion paper also defines three simpler variants: \emph{clause
+evidence}, \emph{independent evidence} and the \emph{signed sum}. They can be
+competitive with LCS on these ladders. We use LCS to keep the evaluation focused,
+and give a brief same-graph comparison in Appendix~\ref{app:matched-graphs}.
+The purpose here is to assess the benchmark, not to select a winning score.

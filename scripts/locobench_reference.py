@@ -16,7 +16,7 @@ Surface cues (no relations; computed here from the text and the claim labels):
   ``markers``    the full connective lexicon of ``arr_slot3_eval`` (inferential minus
                  incompatibility markers), written after the data were seen;
   ``precision``  stance-aware factual precision (share of asserted claims that are true);
-  ``comp``       the shortcut composite: precision, then ``phrases3`` (lexicographic: the first cue
+    ``comp``       the shortcut composite: precision, then the short marker count (the first cue
                  that differs decides);
   ``compplus``   the post-hoc composite: precision, then ``markers``, then ``length``.
 Response-level NLI (optional): ``nli`` is read from results/.../nli_response/scores.json when it
@@ -221,17 +221,17 @@ SHARED_CUES = {
     "markers": ("control_markers", "marker count", "text"),
     "markersfull": ("control_markers_full", r"marker count, full lexicon$^{\dagger}$", "text"),
     "precision": ("control_precision", "factual precision", "claims, truth, stances"),
-    "discrc": ("discourse_rc", "DiscoScore RC", "text"),
-    "disceg": ("discourse_entity_graph", "entity graph", "text"),
+    "discrc": ("discourse_rc", "RC proxy", "text"),
+    "disceg": ("discourse_entity_graph", "entity proxy", "text"),
     "nlicontra": ("nli_contradiction", "NLI contradiction, claims", "claims"),
     "roscoe": ("roscoe_sc", "ROSCOE SC, claims", "claims"),
 }
 #: The coherence paper's single-response judges (baselines/judge__*.jsonl, five runs each).
 SHARED_JUDGES = {
-    "geval": ("judge_geval@gpt-6-sol", "G-Eval, GPT-6", "text"),
-    "gevaloss": ("judge_geval@gpt-oss-120b", "G-Eval, gpt-oss-120b", "text"),
-    "direct": ("judge_direct@gpt-6-sol", "1--5 rating, GPT-6", "text"),
-    "directoss": ("judge_direct@gpt-oss-120b", "1--5 rating, gpt-oss-120b", "text"),
+    "geval": ("judge_geval@gpt-6-sol", "G-Eval/text, GPT-6 (5)", "text"),
+    "gevaloss": ("judge_geval@gpt-oss-120b", "G-Eval/text, gpt-oss (5w)", "text"),
+    "direct": ("judge_direct@gpt-6-sol", "Direct/text, GPT-6 (5)", "text"),
+    "directoss": ("judge_direct@gpt-oss-120b", "Direct/text, gpt-oss (5w)", "text"),
 }
 #: Graph arms, as in the coherence paper: key -> (arm directory, label).
 LCS_ARMS = {
@@ -287,12 +287,12 @@ def build_systems(items, ladders):
         mean, sd[k] = judge_means(name)
         add(k, label, decide_single(mean.get, ladders), "judge", sees, value=mean)
     mean, sd["absverd"] = fair_absolute(os.path.join(FAIR, "absolute__gpt-6-sol.jsonl"))
-    add("absverd", "1--5 rating, GPT-6", decide_single(mean.get, ladders), "judge", "text, truth",
+    add("absverd", "Truth-aware, GPT-6 (3)", decide_single(mean.get, ladders), "judge", "text, truth",
         value=mean)
     for k, f, sees in (("pair", "pairwise__gpt-6-sol.jsonl", "two texts"),
                        ("pairverd", "pairwise_verdicts__gpt-6-sol.jsonl", "two texts, truth")):
         out, net = fair_pairwise(os.path.join(FAIR, f), ladders, net=True)
-        add(k, "pairwise judge, GPT-6", out, "judge", sees, value=net)
+        add(k, "Pairwise/" + ("truth" if k == "pairverd" else "text") + ", GPT-6", out, "judge", sees, value=net)
 
     arms = {"gold": {iid: E.gold_relations(it) for iid, it in items.items()}}
     for _k, (arm, _l) in LCS_ARMS.items():
@@ -306,10 +306,10 @@ def build_systems(items, ladders):
         v = {i: x["lcs"] for i, x in sc.items()}
         add(k, label, decide_single(v.get, ladders), "lcs",
             "gold, truth" if arm == "gold" else "text, truth", value=v)
-    # The Llama graph-level miner ran on a stratified subset of families only.
+    # Additional graph miner; coverage may grow beyond the original 48-family snapshot.
     sc = scores["graph_llama"]
     v = {i: x["lcs"] for i, x in sc.items()}
-    add("lcsllama", "graph miner, Llama-3.3-70B (subset)",
+    add("lcsllama", "graph miner, Llama-3.3-70B",
         decide_single(v.get, ladders), "subset", "text, truth", value=v)
 
     # The judge sweep's GPT-6 anchor reuses the companion paper's GPT-6 runs, first run only, so
@@ -580,10 +580,10 @@ def separation(value, ladders, pairwise=False):
     moves at all, ties counted as half: P(d_inc > |d_inv|) + P(d_inc = |d_inv|) / 2.
 
     ``value`` maps a response to its score, or, with ``pairwise``, a rung pair to the judge's net
-    vote over both orders. Rank-based, so it compares scores on any scale and needs no tolerance
-    or noise band: a perfect score gets 1, a constant 1/2, and a score that moves as much on
-    rewordings as on improvements about 1/4 to 1/2. Differences within the relative tie rule
-    count as 0."""
+    vote over both orders. This ranks differences, not scores: nonlinear monotone transforms
+    can change it. Positive rescaling preserves it, including the relative tie rule. A shift
+    preserves the unthresholded statistic but can alter the relative tie threshold. Differences
+    within that rule count as 0; a constant gets 1/2. No additional noise band is used."""
     inc, inv = sep_deltas(value, ladders, pairwise)
     inc, inv = [d for _, d in inc], [d for _, d in inv]
     if not inc or not inv:
@@ -684,7 +684,7 @@ def compute():
             and k[0] in {l["ladder_id"] for l in ladders if l["type"] in INC}}
     lad_type = {l["ladder_id"]: l["type"] for l in ladders}
     R = {k: rates(v, ladders, hard) for k, v in S.items()}
-    # Separation (rank-based, no tolerance) and the world-verifiable increasing ladders.
+    # Separation (relative ties, no extra noise band) and world-verifiable edited slots.
     for k in S:
         if k in values and values[k]:
             R[k]["sep"] = 100.0 * separation(values[k], ladders,
@@ -875,7 +875,7 @@ def write_cue_table(res, path=CUE_TABLE):
         L.append(lab + " & " + " & ".join(cell(res["cue"].get((n, k))) for n, *_ in CUE_CONTRASTS)
                  + r" \\")
     L += [r"\midrule",
-          r"\multicolumn{4}{@{}l}{\emph{Judge sweep} (the models of Figure~\ref{fig:ref-main}): "
+          r"\multicolumn{4}{@{}l}{\emph{Judge sweep} (the models of Figures~\ref{fig:ref-full}--\ref{fig:ref-pairwise}): "
           r"median [min, max]; judges whose interval excludes 0, below/above} \\"]
     for g, _ps, lab in CUE_GROUPS:
         cs = []
@@ -888,7 +888,7 @@ def write_cue_table(res, path=CUE_TABLE):
           r"\caption{\textbf{Surface cues.} Difference in rise rate (points) between Increase "
           r"pairs on which a cue moves one way and pairs on which it does not, within one ladder "
           r"type, pooled over strata of the same rung step and the same direction of the other cue "
-          r"(Mantel--Haenszel weights), with 95\% cluster-bootstrap intervals; bold: the interval "
+          r"(Mantel--Haenszel weights), with 95\% cluster-bootstrap intervals (exploratory, unadjusted); bold: the interval "
           r"excludes 0. \emph{Link has a marker}: the added link's filler raises the marker count "
           r"(an inference marker) against fillers that do not. \emph{Edit lengthens}: the higher "
           r"rung is longer. \emph{Marker count falls}: the edited filler drops an inference marker "
@@ -1120,7 +1120,7 @@ def write_table(res, path=TABLE):
     """Main-text table: one row per system over all pairs."""
     meta = res["meta"]
     L = [r"% Generated by scripts/locobench_reference.py -- do not edit by hand.",
-         r"\begin{table}[!t]", r"\centering\footnotesize", r"\setlength{\tabcolsep}{1.1pt}",
+         r"\begin{table*}[t]", r"\centering\small", r"\setlength{\tabcolsep}{5pt}",
          r"\begin{tabular}{@{}lcccccc@{}}", r"\toprule",
          r"& \multicolumn{2}{c}{Increase} & Inv. & & & \\",
          r"\cmidrule(lr){2-3}\cmidrule(lr){4-4}",
@@ -1146,13 +1146,13 @@ def write_table(res, path=TABLE):
           r"which neither composite rises. "
           r"$\circ$: reads the factuality labels. Pairwise judges are asked in both orders and "
           r"decided by their net vote. \emph{Graph}/\emph{pair miner}: $\LCS$ of the graph mined "
-          r"whole or one claim pair at a time. $^{\dagger}$Defined after the data were seen. Per-type "
+          r"whole or one claim pair at a time. Both marker lexicons and their composites were defined after reading the fillers; $^{\dagger}$marks the expanded variants. Parentheses: call count; 5w: five weighted ratings. Per-type "
           r"results are in Table~\ref{tab:ref-types}.}",
-          r"\label{tab:ref-main}", r"\end{table}"]
+          r"\label{tab:ref-main}", r"\end{table*}"]
     open(path, "w").write("\n".join(L) + "\n")
 
 
-def figure_rows(res):
+def figure_rows(res, compact=False):
     """Rows of the reference figure (drawn by ``locobench_figures.py``), each with its point value
     and 95% cluster-bootstrap interval on every panel. Text baselines, composites and graph scores
     are the main-table systems. The LLM judges are every sweep model, in its reasoning
@@ -1170,6 +1170,17 @@ def figure_rows(res):
 
     groups = dict((h, ks) for h, ks in MAIN_GROUPS)
     heads = [h for h, _ in MAIN_GROUPS]
+    if compact:
+        for h, kind, ks in [
+            ("Text baselines", "text", MAIN_GROUPS[0][1]),
+            ("Shortcut composites (post-hoc)", "composite", MAIN_GROUPS[1][1]),
+            ("Single-response ratings", "single", ("geval","gevaloss","direct","directoss","absverd")),
+            ("Pairwise judgments (one call/order)", "pairwise", ("pair","pairverd")),
+            ("Graph scores (LCS)", "graph", MAIN_GROUPS[3][1])]:
+            out.append({"header": h})
+            for k in ks:
+                row(k, kind)
+        return out
     out.append({"header": "Text baselines"})
     for k in groups[heads[0]]:
         row(k, "text")
@@ -1211,7 +1222,7 @@ def write_types_table(res, path=TYPES_TABLE):
          r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-9}"
          r"\cmidrule(lr){10-10}\cmidrule(l){11-11}",
          r"System & Sees & rise & fall & rise & fall & rise & fall & kept & kept & rise \\"]
-    for head, keys in GROUPS + [(r"\emph{Subset miner} (stratified \rfSubsetFamilies{} "
+    for head, keys in GROUPS + [(r"\emph{Additional graph miner} (\rfSubsetFamilies{} "
                                   r"families)", ("lcsllama",))]:
         L += [r"\midrule", rf"\multicolumn{{11}}{{@{{}}l}}{{{head}}} \\"]
         for k, r in _rows(res, keys):
@@ -1225,13 +1236,13 @@ def write_types_table(res, path=TYPES_TABLE):
             for t in INC:
                 cells += [fmt(r[f"{t}_rise"]), fmt(r[f"{t}_fall"])]
             cells += [fmt(r[f"{t}_kept"]) for t in INV]
-            cells.append(fmt(res["R"][k]["world_inc"]) if k != "lcsllama" else "--")
+            cells.append(fmt(res["R"][k]["world_inc"]))
             L.append(rf"{meta[k]['label']} & {meta[k]['sees']} & " + " & ".join(cells) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}",
           r"\caption{Reference results by ladder type (\% of rung pairs; a tie is neither a rise "
           r"nor a fall). \emph{World}: rise rate on the Increase pairs of the \rfWorldLadders{} "
           r"increasing ladders whose edited slots join only world-verifiable claims "
-          r"(\rfWorldPairs{} pairs). The subset miner is scored on its own families only.}",
+          r"(\rfWorldPairs{} pairs). The additional graph miner uses its available families.}",
           r"\label{tab:ref-types}", r"\end{table*}"]
     open(path, "w").write("\n".join(L) + "\n")
 
@@ -1395,11 +1406,13 @@ def sweep_coverage(judge, proto, n_items, n_pair_calls):
 
 #: The two sweep tables: (protocol, column header, last column) per block.
 SWEEP_TABLES = [
-    (SWEEP_TABLE, "tab:ref-sweep", "the three prompts of the first sweep",
-     [("direct", "1--5 rating, response", "sep"), ("absverd", "1--5 rating, truth values", "sep"),
-      ("pairverd", "pairwise, truth values", "hard_rise")]),
-    (SWEEP_TABLE_EXTRA, "tab:ref-sweep-extra", "G-Eval and the pairwise judge without the truth "
-     "values", [("geval", "G-Eval, response", "sep"), ("pair", "pairwise, responses", "hard_rise")]),
+    (SWEEP_TABLE, "tab:ref-sweep", "direct and truth-aware response ratings",
+     [("direct", "Direct, text", "sep"), ("absverd", "Truth-aware rating", "sep")]),
+    (SWEEP_TABLE_EXTRA, "tab:ref-sweep-extra", "G-Eval response ratings",
+     [("geval", "G-Eval, text", "sep")]),
+    (os.path.join(PAPER, "examples", "ref_sweep_pairwise.tex"), "tab:ref-sweep-pairwise",
+     "pairwise judgments (kept denotes a net tie; separation uses net votes)",
+     [("pair", "Pairwise, text", "sep"), ("pairverd", "Pairwise, truth-aware", "sep")]),
 ]
 
 
@@ -1410,23 +1423,23 @@ def write_sweep_table(res, path, label, what, blocks):
     protos = [p for p, _h, _l in blocks]
     have = {k.split(":", 2)[2] for k in S
             if k.startswith("sw:") and k.split(":")[1] in protos and S[k]}
-    nc = 2 + 3 * len(blocks)
+    nc = 2 + 4 * len(blocks)
     last_name = {"sep": "Sep.", "hard_rise": "S-open"}
-    rules = "".join(rf"\cmidrule({'l' if b == len(blocks) - 1 else 'lr'}){{{3 + 3 * b}-{5 + 3 * b}}}"
+    rules = "".join(rf"\cmidrule({'l' if b == len(blocks) - 1 else 'lr'}){{{3 + 4 * b}-{6 + 4 * b}}}"
                     for b in range(len(blocks)))
     L = [r"% Generated by scripts/locobench_reference.py -- do not edit by hand.",
          r"\begin{table*}[t]", r"\centering\small", r"\setlength{\tabcolsep}{3.4pt}",
-         rf"\begin{{tabular}}{{@{{}}ll{'c' * (3 * len(blocks))}@{{}}}}", r"\toprule",
-         "& & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{{h}}}" for _p, h, _l in blocks) + r" \\",
+         rf"\begin{{tabular}}{{@{{}}ll{'c' * (4 * len(blocks))}@{{}}}}", r"\toprule",
+         "& & " + " & ".join(rf"\multicolumn{{4}}{{c}}{{{h}}}" for _p, h, _l in blocks) + r" \\",
          rules,
-         "Judge & Reasoning & " + " & ".join(f"rise & kept & {last_name[l]}" for _p, _h, l in blocks)
+         "Judge & Reasoning & " + " & ".join(f"rise & kept & {last_name[l]} & Joint" for _p, _h, l in blocks)
          + r" \\"]
 
     def cells(key, last):
         if key not in S or not S[key]:
-            return ["--"] * 3
+            return ["--"] * 4
         r = R[key]
-        return [fmt(r["inc_rise"]), fmt(r["inv_kept"]), fmt(r[last])]
+        return [fmt(r["inc_rise"]), fmt(r["inv_kept"]), fmt(r[last]), fmt(r["joint"])]
 
     n_items = len(res["items"])
     n_pair_calls = 2 * (res["full_inc"] + res["full_inv"])
@@ -1452,13 +1465,13 @@ def write_sweep_table(res, path, label, what, blocks):
     res.setdefault("sweep_partial", []).extend(partial)
     L += [r"\bottomrule", r"\end{tabular}",
           rf"\caption{{The judge sweep, {what} (\% of rung pairs; columns as in "
-          r"Table~\ref{tab:ref-main}, \emph{S-open}: rise on the shortcut-open pairs). Ratings are means over runs; pairwise judges are asked in "
+          r"Table~\ref{tab:ref-main}; Joint is a percentage of complete increasing ladders). Ratings are means over runs; pairwise judges are asked in "
           r"both orders. GPT-6 reuses the companion paper's GPT-6 runs, first run only. "
           r"$^{\ast}$Shares a vendor with the generator or the committee."
-          + ((r" $^{\ddagger}$Run in progress (draft): rates over the pairs scored so far; "
+          + ((r" $^{\ddagger}$Incomplete stored coverage: rates exclude unanswered pairs; "
               + "; ".join(f"{lab} ({rs}) {min(pc, 99.9) if pc > 99 else pc:.{1 if pc > 99 else 0}f}\\%"
                           for lab, rs, pc in partial)
-              + " of calls done.") if partial else "")
+              + " of calls retained. Pair/ladder denominators are in Table~\ref{tab:review-coverage}.") if partial else "")
           + "}", rf"\label{{{label}}}", r"\end{table*}"]
     open(path, "w").write("\n".join(L) + "\n")
 
@@ -1582,6 +1595,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("all", "report", "check", "harness"))
     ap.add_argument("--scores", help="harness: JSONL of item_id, score[, sd]")
+    ap.add_argument("--out", help="Write all generated artifacts to this directory instead of the paper/results")
     args = ap.parse_args()
     if args.cmd == "harness":
         harness(args.scores)
@@ -1593,22 +1607,30 @@ def main():
     sweep_claims(res)
     cue_claims(res)
     if args.cmd == "all":
-        write_macros(res)
-        with open(MACROS, "a") as fh:
-            fh.write("% Surface cues (App. G): rise(cell a) - rise(cell b), points.\n"
+        def output(path):
+            if not args.out:
+                return path
+            rel = os.path.relpath(path, PAPER) if path.startswith(PAPER + os.sep) else os.path.basename(path)
+            target = os.path.join(args.out, rel)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            return target
+        write_macros(res, output(MACROS))
+        with open(output(MACROS), "a") as fh:
+            fh.write("% Surface cues: rise(cell a) - rise(cell b), points.\n"
                      + "\n".join(cue_macros(res)) + "\n")
-        write_table(res)
-        write_cue_table(res)
-        write_types_table(res)
+        write_table(res, output(TABLE))
+        write_cue_table(res, output(CUE_TABLE))
+        write_types_table(res, output(TYPES_TABLE))
         res["sweep_partial"] = []
         for spec in SWEEP_TABLES:
-            write_sweep_table(res, *spec)
+            write_sweep_table(res, output(spec[0]), *spec[1:])
         json.dump({"rates": res["R"], "ci": res["ci"], "diffs": res["diffs"],
                    "dominance": {k: dict(v) for k, v in res["dom"].items()},
                    "noise": res["noise"], "hard": sorted(map(list, res["hard"])),
-                   "duplicates": res["dups"], "figure": figure_rows(res)},
-                  open(JSON_OUT, "w"), indent=1)
-        print("wrote", MACROS, TABLE, TYPES_TABLE, SWEEP_TABLE, CUE_TABLE, JSON_OUT)
+                   "duplicates": res["dups"], "figure": figure_rows(res),
+                   "compact_figure": figure_rows(res, compact=True)},
+                  open(output(JSON_OUT), "w"), indent=1)
+        print("wrote artifacts to", args.out or PAPER)
 
 
 if __name__ == "__main__":

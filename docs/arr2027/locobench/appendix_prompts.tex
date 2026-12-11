@@ -1,0 +1,158 @@
+\section{Reproducibility and Verbatim Prompts}
+\label{app:prompts}
+%% ============================================================================
+
+\subsection{Saved Results and Reproduction}
+\label{app:reproduction}
+The historical and E1--E3 figures are generated from saved results by
+\path{scripts/locobench_presentation.py}. The accompanying
+\path{presentation_data.json} records every plotted value and source-file hash.
+The full-release files \path{reference_results.json} and
+\path{review_followup.json} retain all evaluator configurations and historical
+diagnostics, including pairwise results not displayed in this paper.
+The fresh package's \path{analysis.json} and \path{REPORT.md}, under
+\path{results/locobench_arr_experiments_20261209/}, retain all conditions,
+paired intervals, per-type counts, repeat outcomes and resource accounting.
+The E4--E6 and X1 records are under
+\path{results/locobench_arr_next_package_20261210/}. Its checked
+\path{analysis.json}, \path{extraction/analysis.json} and
+\path{final_verification.json} support the new tables and figures, generated
+by \path{scripts/locobench_next_paper.py}. The manuscript's
+\path{next_presentation_data.json} records their source hashes, exact values
+and the sign reversal used to display local-view gains. X1 per-pair records
+and diagnostic examples are in the run's \path{extraction/} directory.
+Full numerical TeX tables are also supplied with the sources. None of these
+records was deleted when narrowing the paper to single-response evaluation.
+
+The fresh analysis is reproduced by \path{scripts/locobench_experiments_analysis.py};
+\path{scripts/locobench_experiments_paper.py} regenerates numerical macros and
+archival tables. Run the presentation script afterward to regenerate the
+figures and compact tables used here. All three steps are offline.
+The second package's analysis is reproduced by
+\path{scripts/locobench_next_analysis.py}; its manuscript renderer reads the
+checked outputs without new inference or model calls. Exact E4--E6 request
+prompts, construction candidates, admissions and frozen sample keys accompany
+the run, including failed attempts. The pre-collection design documents retain
+their original wording; dated execution and analysis amendments record repairs.
+The original reference aggregation, parsing rules and exploratory diagnostics
+are implemented in \path{scripts/locobench_reference.py} and
+\path{scripts/locobench_review_followup.py}. Dataset schemas and indexing are
+in Appendix~\ref{app:schema}.
+
+\input{appendix_model_details}
+\input{appendix_collection}
+
+\subsection{Reading the Prompts}
+Every prompt below is exported from the pipeline's code, so it is the text that was sent.
+\texttt{[\ldots\_PLACEHOLDER]} marks where the pipeline substitutes a value. Each heading gives the
+stage's name in the paper and, in parentheses, the internal identifier the code and some prompts
+use. Committee prompts follow the function-call format of LoReFact \citep{lorefact}: the model is
+asked to evaluate a Python call and return JSON.
+
+\subsection{Generation}
+
+\paragraph{Question (P1).}
+\promptfile{prompts/PROMPT_P1.txt}
+
+\paragraph{Claim pool (P2).}
+\promptfile{prompts/PROMPT_P2.txt}
+
+\paragraph{Plan (S3).} \texttt{[SENSES\_PLACEHOLDER]} receives the family's two rare senses;
+\texttt{[SLOTS\_PLACEHOLDER]} receives the slot requirement of its primary ladder type, given after
+the prompt.
+\promptfile{prompts/PROMPT_S3.txt}
+
+\noindent Slot requirement, \cp{conflict}:
+\promptfile{prompts/INSERT_S3_SLOTS_CONFLICT.txt}
+\noindent Slot requirement, \cp{chain}:
+\promptfile{prompts/INSERT_S3_SLOTS_CHAIN.txt}
+\noindent Slot requirement, \cp{sign}:
+\promptfile{prompts/INSERT_S3_SLOTS_SIGN.txt}
+\noindent Slot requirement, \cp{order}:
+\promptfile{prompts/INSERT_S3_SLOTS_ORDER.txt}
+
+\paragraph{Template and fillers (S4).} \texttt{[LAYOUT\_PLACEHOLDER]} receives ``Organize the
+answer into 3-5 paragraphs.'' for \cp{conflict}, \cp{chain} and \cp{sign}, and for \cp{order}:
+\promptfile{prompts/INSERT_S4_LAYOUT_ORDER.txt}
+\promptfile{prompts/PROMPT_S4.txt}
+
+\paragraph{Filler repair (SF): regenerating one filler.}
+\promptfile{prompts/PROMPT_SF.txt}
+
+\paragraph{Retry notes.} Appended to a prompt whose output failed to parse, or failed a
+deterministic check, together with the reason:
+\promptfile{prompts/RETRY_PARSE.txt}
+\promptfile{prompts/RETRY_SEMANTIC.txt}
+
+\subsection{Committee}
+
+\paragraph{Fluency check (V3): fluency, leakage, hedging, artifacts.}
+\promptfile{prompts/PROMPT_V3.txt}
+
+\paragraph{Claim check (V4).}
+\promptfile{prompts/PROMPT_V4.txt}
+
+\paragraph{Relation check (SV1): blind pair-by-pair relation reading.}
+\promptfile{prompts/PROMPT_SV1.txt}
+
+\paragraph{Filler reading (SV5): blind.}
+\promptfile{prompts/PROMPT_SV5.txt}
+
+\paragraph{Exhaustive alternatives: naming the true member (first pass).}
+\promptfile{prompts/PROMPT_ALT.txt}
+
+\paragraph{Label repair: exhaustive alternatives, from the response only.}
+\promptfile{prompts/REPAIR_ALT.txt}
+
+\paragraph{Label repair: does the response rule out a true claim?}
+\promptfile{prompts/REPAIR_RULED.txt}
+
+\paragraph{Label repair: attribution or incompatibility?}
+\promptfile{prompts/REPAIR_ATTR.txt}
+
+\paragraph{Verifiability tag.}
+\promptfile{prompts/REPAIR_VERIF.txt}
+
+\subsection{Reference Evaluation}
+
+\paragraph{Graph-level miner.}
+\promptfile{prompts/EVAL_GRAPH_MINER.txt}
+
+\paragraph{Claim-pair relation extractor, Prompt A (sense and coupling).}
+\promptfile{prompts/EVAL_PAIR_A.txt}
+
+\paragraph{Claim-pair relation extractor, Prompt B (strength).}
+\promptfile{prompts/EVAL_PAIR_B.txt}
+
+\paragraph{G-Eval coherence judge.}
+\promptfile{prompts/EVAL_JUDGE_GEVAL.txt}
+
+\paragraph{Direct 1--5 coherence rating.}
+\promptfile{prompts/EVAL_JUDGE_DIRECT.txt}
+
+\paragraph{1--5 rating given the truth values.}
+\promptfile{prompts/EVAL_JUDGE_ABS_TRUTH.txt}
+
+\paragraph{Selected GPT-6 pairwise control, given truth values.}
+\promptfile{prompts/EVAL_JUDGE_PAIR_TRUTH.txt}
+
+\subsection{Fresh Controlled Experiments}
+The graph prompt above is reused unchanged. The following shared rubric is identical for
+every E3 information block and both rating scales; the question and response are identical.
+The claims block is absent, unlabelled, or marked TRUE/FALSE. Rating outputs use anchors
+1/3/5 or 0/50/100; pairwise outputs are A, B, or equality. Full instantiated prompts are
+archived by their SHA-256 hashes with the experiment results.
+
+\paragraph{Shared rating/pairwise rubric.}
+\promptfile{prompts/EXPERIMENT_RUBRIC.txt}
+
+\paragraph{Surface-control generator.}
+The request appends the frozen forbidden lexicon, full response context, original passage,
+two claims, intended relation/local stances, and version-specific word targets. Later
+attempts append only previous structural failures, never evaluator scores.
+\promptfile{prompts/EXPERIMENT_GENERATION.txt}
+
+\paragraph{Blind edited-span validator.}
+The request appends numbered claims, the full candidate response and edited spans with
+source/target positions. Intended labels and rung order are withheld.
+\promptfile{prompts/EXPERIMENT_VALIDATION.txt}

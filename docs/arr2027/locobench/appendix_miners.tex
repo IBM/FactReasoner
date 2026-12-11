@@ -1,0 +1,38 @@
+\subsection{Relation Extraction}
+\label{app:miners}
+Both miners are instructed to recover only relations drawn by the response. Each weight is
+$p_r=c_r g_r$, clipped at $1-10^{-6}$, and enters the factor model of App.~\ref{app:score}.
+Gold uses the band midpoint directly; a mined weight also reflects extraction confidence.
+
+The graph-level miner reads the response and numbered claims, returning a JSON list of pairs,
+senses, directions and bands. Five samples vote on the unordered pair; a strict majority keeps
+it. Relabeling or reversing the relation still votes for that pair. The modal sense/direction
+among pair-voting samples wins, with the modal band among samples with that label. Ties choose
+the first encountered label/band in stored sample order. Confidence is the vote share
+($3/5$, $4/5$ or $1$); strength is the band midpoint. GPT-6 uses the provider's default temperature,
+gpt-oss and Llama~3.3 use $0.7$. This yields nine possible weights, all at most $0.925$.
+The committee used different pair-classification prompts when admitting the benchmark.
+
+The claim-pair miner starts from forward pairs within four claim positions. It keeps a pair if
+claim-token Jaccard is at least $0.2$, their aligned response sentences have forward distance
+0--2, or the target claim opens with a connective within the four-position window. The first
+two rules also promote out-of-window pairs. Claims align to the first sentence attaining the
+largest positive content-token Jaccard; no overlap leaves them unaligned. Tokens are lowercase
+alphanumerics of length greater than one after the released stopword list is removed; sentences
+split at final punctuation followed by whitespace. Connective matching uses the target claim's
+first token and the released 35-word list (e.g., ``therefore'', ``however'', ``because''). This
+forward-only policy can miss relations directed backward in claim order. Prompt A returns the
+sense/coupling and a verbatim evidence span. An admissibility filter restricts answers to the
+benchmark's ten senses and their compile map; a span absent from the response is rejected.
+Type confidence is the geometric mean probability of the label tokens. Prompt B asks whether
+the source makes the target at least plausible under the coupling; the renormalized
+$P(\texttt{Yes})$ is its strength. The evaluated claim-pair miners use token probabilities, with
+reasoning disabled, on gpt-oss and Llama~3.3. Their near-certain weights can approach
+the clipping threshold.
+
+The four primary mined arms are graph-level GPT-6/gpt-oss and claim-pair gpt-oss/Llama~3.3.
+An additional graph-level Llama~3.3 result, archived under \texttt{lcsllama} in
+\path{reference_results.json}, uses all \rfSubsetFamilies{} families.
+These claims are supplied, so the experiment isolates relation
+extraction and scoring from claim extraction.
+

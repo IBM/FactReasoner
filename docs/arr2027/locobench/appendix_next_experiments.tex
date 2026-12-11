@@ -1,0 +1,211 @@
+\FloatBarrier
+\subsection{E4--E6: Shared Design and Complete Coverage}
+\label{app:next-design}
+The second package asks whether the ordering gap survives a stronger full-release
+rating baseline, whether surrounding prose helps, and whether more complete
+surface controls can be constructed. It uses GPT-6, gpt-oss and Muse, chosen
+before collection as reference, open-weight and additional model-family anchors.
+It does not repeat the judge-model search or add a pairwise response-judge sweep.
+
+\paragraph{Populations.}
+E6 covers all 1,192 released responses in 240 families, using fresh calls.
+E4/E5 select 48 increasing families: four per primary-type/domain cell,
+16 each of CHAIN, CONFLICT and SIGN. A fixed SHA-256 ordering with seed
+20261210 excludes the E1--E3 questions and selects distinct questions without
+using evaluator scores. The first two selected families per cell form the
+24-family distance panel; a fixed 12-family subpanel supplies repeat attempts.
+These are new manipulations of released families, not an untouched test set.
+
+Every response receives five graph-extraction calls and five truth-aware
+integer 0--100 ratings per model. The rating is their mean. Graph voting uses
+the reference taxonomy and band midpoints, with confidence equal to vote share,
+the recorded 0.55 discount for resolved conflict relations, clipping, flat
+priors and verdict-world LCS. The full-response graph and rating prompts are
+unchanged across E4--E6; only the text field changes for E5a. No request reveals
+another rung or its expected order. E5a full views reuse E6 keys exactly once.
+
+\paragraph{Coverage and inference.}
+All 45,000 planned evaluator keys succeed: 35,760 full-release calls,
+8,640 local-view calls, 540 admitted-decoy calls and 60 decoy-repeat calls.
+All 4,500 model/response/repeat groups have complete five-call graph and rating
+aggregates. We retain 171 failed evaluator attempts and their resource usage.
+There are no missing fixed-index samples; no later sample replaces a failure.
+Missing-outcome worst/best bounds thus coincide with the observed E6 rates.
+
+Intervals use 5,000 paired question-cluster bootstrap draws, seed 20261210.
+E4/E5 resample questions within the admitted or eligible primary-type/domain
+cells; E6 uses ordinary question-cluster resampling over the full release.
+The reported rates give each family equal weight. Intervals are pointwise
+and condition on the saved calls, not provider drift or construction acceptance.
+For formal comparisons, question-cluster sign flips preserve the same
+family-balanced estimand. Holm correction covers the nine E6 model/endpoint
+tests (joint pass, ORDER kept and CONTROL kept), and separately the six
+E5a LCS model/view tests. Secondary analyses are descriptive. Zero-admission
+arms have no estimate or hypothesis test. Small admitted cells can produce
+collapsed bootstrap intervals without establishing population certainty.
+
+\subsection{E4: Complete Surface Controls and Stance-Preserving Decoys}
+\label{app:next-surface}
+\paragraph{Manipulations.}
+E4a requires a complete three-rung ladder at each of two lengths, six responses
+per family. Within each length, all rungs have equal word and marker counts.
+Each rewritten slot has a common short target based on its longest original
+filler and endpoint claims; the long target adds twelve words per slot.
+Unchanged relation states reuse the same wording. Claims, labels, stance and
+intended graphs remain fixed, and exact graph scoring verifies the order.
+
+E4b instead requires a two-response decoy pair with equal word and marker
+counts and unchanged stance. CHAIN contrasts a discourse-only presentation
+with an endorsed inference; CONFLICT contrasts a discourse contrast with
+an incompatibility. SIGN contrasts bare denial of a false claim with its
+refutation using a true claim, denying the false claim in both texts.
+Thus factual precision cannot explain the intended SIGN difference.
+
+\paragraph{Construction and admission.}
+GPT-6.1 and DeepSeek receive alternating family assignments within cells,
+retained across at most three attempts per complete unit. Construction is
+developed on the separate 12-family pilot and frozen before test generation.
+GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3 read complete candidate responses
+without the intended relation, rung or generator labels. At least two must
+pass every required edited relation, direction and endpoint stance, two
+deterministic unchanged background relations, claim preservation, absence
+of added links, scope and reference checks, and fluency of at least 4/5.
+New-content checks apply to the rewritten spans. Mechanical checks enforce
+the word/marker constraints. Admission requires all six E4a cells or both
+E4b texts; partial units are not scored as complete controls. Development
+amendments are recorded in Appendix~\ref{app:next-collection}.
+\input{tab_next_admission}
+
+\paragraph{Result and scope.}
+No complete E4a ladder passes. E4b admits nine pairs: two CHAIN, four CONFLICT
+and three SIGN, all from the assigned GPT-6.1 generator. LCS correctly orders
+\nxGptLcsDecoy/9, \nxOssLcsDecoy/9 and \nxMuseLcsDecoy/9 pairs for GPT-6,
+gpt-oss and Muse; ratings order \nxGptRatingDecoy/9, \nxOssRatingDecoy/9 and
+\nxMuseRatingDecoy/9. Exact recovery of the annotated positive target relation
+is \nxGptDecoyTarget/9, \nxOssDecoyTarget/9 and \nxMuseDecoyTarget/9.
+Only one admitted family belongs to the fixed repeat subpanel, so its two
+disjoint aggregates provide an individual diagnostic, not a reliable noise
+estimate. These results are feasibility-limited: they cannot establish broad
+cue robustness or generalization across generators. We retain rejected units
+and do not relax gates or replace families after inspecting scores.
+
+\FloatBarrier
+\subsection{E5: Surrounding Text and Relation Distance}
+\label{app:next-context}
+\paragraph{E5a: local views.}
+All 48 selected families align exactly to the released templates and remain
+eligible independently of E4 admission. We compare the original three rungs
+in three views: the full response, concatenated edited passages, and local
+windows containing each passage's sentences plus one sentence on either side.
+Overlapping windows are merged in original order. All views retain the same
+question, full claim list and claim order; the rating prompt also retains
+the truth labels. Local views canonicalize whitespace, whereas full views
+retain released formatting. This is therefore an oracle localization
+diagnostic given supplied claims, with a formatting change as well as truncation.
+\input{tab_next_local}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_next_context.pdf}
+\caption{\textbf{E5a: ordering with less surrounding text.} Positive bars mean
+higher joint pass on the shorter view than on full responses, on the same
+48 families. Light blue is LCS; light orange is the fine rating, with a legend
+in each panel. Dark whiskers are paired 95\% question-cluster intervals,
+stratified by type/domain. The plot reverses the sign of the prespecified
+full-minus-local contrast for readability. Passage selection is supplied by
+construction, and the full claim list remains visible.}
+\label{fig:next-context}
+\end{figure*}
+
+\paragraph{Result and interpretation.}
+Both shorter views increase observed joint pass for all three models and both
+methods (Table~\ref{tab:next-local}). All 48 families lose words in each local
+condition, so the prespecified nontrivial-view subgroup is the full panel.
+The largest change is GPT-6's fine rating on edited passages; the LCS changes
+are smaller. None of the six primary LCS full-versus-local tests passes Holm
+correction at 0.05, despite several pointwise intervals excluding zero.
+Rating differences are secondary descriptive comparisons.
+
+The result does not establish that context is unnecessary, or that local and
+full procedures are equivalent. The supplied claims retain content omitted
+from the text, and the localization uses the known construction. Shorter views
+also remove background relations. We therefore compare ordering within each
+view, not raw LCS values across views. Per-type rise, reversal and tie rates,
+retained word counts and target-recovery diagnostics remain in the saved analysis.
+
+\paragraph{E5b: near versus far.}
+The 24-family distance panel attempts three-rung ladders in near and far
+layouts, using an identical inventory of text blocks and the same
+relation-bearing clause. Endpoint mentions must be separated by 0--30 versus
+120--180 intervening words, without a local restatement of the distant endpoint.
+Near-layout placement is counterbalanced; a far layout can also shift the
+endpoints' position. The manipulation thus changes discourse organization
+as well as distance. Whole-response validation and complete-six-cell admission
+reject all 24 units (Table~\ref{tab:next-admission}). There is no distance-effect
+estimate, and these attempts supply no evidence for or against distance robustness.
+
+\subsection{E6: Fine Ratings and Equal Call Counts on the Full Release}
+\label{app:next-full}
+E3 showed that coarse ratings can hide improvements. E6 therefore compares
+five-call LCS with the mean of five truth-aware integer 0--100 ratings on
+all 180 improving families (175 distinct questions), using only fresh samples.
+Table~\ref{tab:next-main} gives the paired joint-pass differences. All three
+are positive after Holm correction across the nine E6 tests
+(adjusted $p<0.01$). The comparison establishes a gap between the stated
+evaluator procedures under equal call counts. It does not isolate probabilistic
+scoring from graph extraction, input use or reasoning effort.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_next_full.pdf}
+\caption{\textbf{E6: correct ordering and exact stability remain distinct.}
+Five fresh calls per method and response. Left: joint pass on 180 improving
+families (175 question clusters). Middle: ORDER kept on 60 families (58
+clusters). Right: CONTROL kept on 236 families (227 clusters). Kept averages
+the within-ladder proportion of tied pairs over families under the fixed
+relative $10^{-10}$ rule. Each panel identifies LCS (light blue) and direct
+0--100 ratings (light orange); dark whiskers are pointwise 95\% question-cluster
+intervals. These results are separate from the earlier sweep in
+Figure~\ref{fig:ref-main}.}
+\label{fig:next-full}
+\end{figure*}
+
+\paragraph{Stability and graph-score variants.}
+Neither procedure is exactly invariant (Figure~\ref{fig:next-full}). LCS
+preserves more ORDER and CONTROL pairs than ratings for GPT-6 and Muse;
+the smaller gpt-oss differences do not survive the corrected tests.
+The strict tie rule also treats tiny score movements as failures.
+The signed sum on the same graphs remains competitive with LCS
+(Table~\ref{tab:next-variants}); no paired joint-pass interval distinguishes
+them. Clause and independent evidence are not newly evaluated in this package.
+
+\paragraph{Sampling and resources.}
+Fixed first-1, first-3 and first-5 prefixes recompute the graph vote with the
+appropriate denominator, using the same complete families. More samples
+generally help both procedures, although GPT-6 LCS is not monotone across
+prefixes. These nested curves are not independent repetitions and do not
+measure temporal drift. Graph extraction uses more accounted tokens than
+ratings for every model. Equal calls therefore do not imply equal tokens or
+cost; we do not interpolate hypothetical equal-token outcomes.
+\input{tab_next_resources}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_next_budget.pdf}
+\caption{\textbf{E6: observed sampling-budget curves.} Labels 1, 3 and 5 give
+calls per response, using nested prefixes of the same fresh sequences.
+The horizontal axis counts tokens across the full 1,192-response release,
+including failed attempts and conservative allowances for missing usage;
+the vertical axis measures joint pass on its 180 improving families.
+Each panel identifies LCS extraction and direct 0--100 ratings.
+Dark whiskers are pointwise 95\% question-cluster intervals conditional on
+the saved outputs; connecting segments guide the eye.}
+\label{fig:next-budget}
+\end{figure*}
+
+The whole package, including construction, validation, probes and failed
+attempts, accounts for \nxTokens{} tokens and \$\nxGatewayCost{} in gateway
+spending and conservative allowances. This is not the total monetary cost:
+CB/RITS prices are unknown, not zero. No requests remain in flight. Exact
+prompt hashes, sample indices, attempt histories, returned model metadata
+and per-prefix usage are retained with the released records.

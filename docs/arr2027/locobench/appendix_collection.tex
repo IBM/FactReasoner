@@ -1,0 +1,71 @@
+\subsection{Fresh-Panel Collection and Amendments}
+\label{app:collection}
+The original evaluators are GPT-6 and gpt-oss. DeepSeek and GLM were
+added by a protocol amendment, with the same cells, before extension admission or inspection
+of evaluator decisions. Their API identifiers are \texttt{azure/gpt-6-sol},
+\texttt{gpt-oss-120b}, \texttt{rits/deepseek-ai/}\allowbreak\texttt{DeepSeek-V4.1-Flash-1017}, and
+\texttt{rits/zai-org/glm-5-3}. GPT-6 and DeepSeek use provider defaults; gpt-oss uses
+temperature 0.7; GLM uses \texttt{reasoning\_effort=low}. Other unreturned defaults remain
+unknown. Token caps are 4,096 for ratings and pairwise calls and 16,000 for graph recovery.
+After early DeepSeek attempts with default reasoning frequently exhausted those caps, we added a separately
+logged full-panel setting with \texttt{enable\_thinking=false}; the default run continued.
+Both settings retain identical caps and prompts, and are never pooled. This supplemental
+resource diagnostic was motivated by completion counts, not favorable ranking results.
+A subsequent scheduling amendment stopped the default-reasoning run after
+\exStoppedDeepseekCalls{} valid calls; its partial records remain archived and are excluded
+from active-configuration comparisons. GLM resumed from its saved successful calls.
+
+That amendment added Nemotron, Inkling and Muse on the same full
+panel and extension. Nemotron uses \texttt{enable\_thinking=false}. Inkling and Muse request
+\texttt{reasoning\_effort=none} and \texttt{enable\_thinking=false}, but their endpoints still
+return reasoning; we describe this as minimum requested effort, with reasoning still active. Short Inkling probes
+initially returned no reasoning, whereas full graph requests did. The batch was paused to
+check additional disable controls, then resumed at the same minimum setting after the
+limitation was accepted. The separate four-call disable-control probe is retained and excluded.
+Configuration choices used provider behavior and completion telemetry, not benchmark scores.
+Model identifiers, exact request parameters and dated amendments accompany the raw records.
+The collector restart may have left in-flight CB calls without saved usage; their cost is unknown.
+
+Each request records its prompt hash, sample index, timestamps, request/response identifiers,
+requested settings, served model, finish reason, usage and available cost. Response caching
+is bypassed. Up to three attempts may fill a fixed request key; retries do not create new
+replicate indices. Table~\ref{tab:ex-coverage} includes unsuccessful provider calls. Local
+sandbox DNS failures in the first supplemental launch never reached CB, are logged separately,
+and do not consume model-call attempts. The gateway accounting includes a conservative
+\$21.60 reserve for interrupted calls during the initial infrastructure restart; its current
+total is \$\exGatewayCost. RITS and CB costs are reported only where returned.
+
+\subsection{E4--E6 Collection and Offline Verification}
+\label{app:next-collection}
+The second package uses the same GPT-6, gpt-oss and Muse request models identified
+above. GPT-6 retains provider defaults, gpt-oss uses temperature 0.7, and Muse
+requests minimum effort with \texttt{reasoning\_effort=none} and
+\texttt{enable\_thinking=false}; returned reasoning can remain. Graph and rating
+output caps are 16,000 and 4,096 tokens. Five fixed sample indices per task are
+collected independently, with at most three provider attempts each. Response
+caching is disabled; nonempty returned model/response identifiers contain no
+duplicates. Equal call counts do not establish equal reasoning effort.
+
+Construction assigns GPT-6.1-Sol or DeepSeek with reasoning disabled to each
+family before generation, preserving the assignment on retries. The validator
+committee is GPT-6 Luna, Gemini~3.1 Pro at low effort and Llama~3.3 at temperature
+0.7. Generator and validator output caps are 16,384 and 8,192 tokens.
+Development initially gated every unchanged background stance and annotation.
+It was corrected before test construction to check the edited endpoints and
+two deterministic positive background relations, while preserving all-claim,
+extra-link, scope and fluency checks. New-content checks were restricted to
+rewritten spans for E4; distance rewrites retain global checks. Gemini's low
+effort request addressed development truncations. All earlier attempts remain
+in the raw logs and accounting. No evaluator score informed these decisions.
+
+Construction prompts and settings, complete-unit admission and exact evaluator
+keys were frozen before scoring. A network interruption resumed from the same
+saved keys, attempt counts and resource ceilings. Collection completed without
+missing samples. Offline checks verified all 45,000 keys, 2,996 unique prompt
+files and 4,500 five-call graph scores against the independent reference to
+within $7.8\times10^{-16}$. The initial automatic E4/E5 intervals were corrected
+to implement the predeclared type/domain stratification, and formal tests were
+aligned with the reported family-balanced estimand. Original analysis is
+archived; E6 point estimates and intervals are unchanged. No correction changed
+the collected outputs, selected families or admission decisions.
+

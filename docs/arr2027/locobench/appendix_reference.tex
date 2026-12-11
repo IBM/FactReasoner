@@ -1,0 +1,85 @@
+\section{Main Evaluation Details}
+\label{app:reference}
+\subsection{Inputs, Models and Runs}
+\label{app:systems}
+The main figure compares scores on the full release. LCS, the single-response
+ratings and the pairwise control have different inputs and call budgets
+(Table~\ref{tab:config}). Their differences describe complete evaluation
+procedures rather than isolated changes to a scoring formula.
+Table~\ref{tab:model-ids} defines the model names; Appendix~\ref{app:reproduction}
+records request identifiers and reproducibility limits.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+Evaluator & Input and task & Calls and combination\\
+\midrule
+LCS / graph extraction & Text and supplied claims; labels used afterward in scoring &
+Five graph samples; majority vote, then exact scoring.\\
+Sweep G-Eval & Text; discourse coherence & Three ratings for open-weight models, one for frontier models.\\
+Sweep direct & Text; generic argument rating & Same run counts; mean integer rating.\\
+Sweep truth-aware & Text and labelled claims; material relations & Same run counts; mean integer rating.\\
+Reference GPT-6 rating & Text and labelled claims; material relations & Three integer ratings; mean.\\
+GPT-6 pairwise control & Two texts and labelled claims; material relations & One call in each order; net preference.\\
+\bottomrule
+\end{tabularx}
+\caption{Inputs and aggregation for the displayed evaluations. Retries are excluded from
+call counts. Historical G-Eval/direct reference runs use five calls; they are retained in
+the data, while the main figure shows the sweep settings.}
+\label{tab:config}
+\end{table*}
+
+\subsection{Single-Response Judge Sweep}
+\label{app:sweep}
+The ten models in Figure~\ref{fig:ref-main} each receive three prompts:
+G-Eval, direct rating and truth-aware rating. The first two rate discourse
+coherence and generic argument quality; the third uses our material-relation
+construct. Comparing those protocols changes both rubric and supplied
+information. Appendix~\ref{app:ex-factorial} holds the rubric fixed.
+
+Open-weight judges average three integer ratings. Frontier judges use one;
+GPT-6 reuses the first saved reference call. Historical probability-weighted
+gpt-oss reference means are not mixed into the sweep.
+The plotted DeepSeek and Nemotron configurations enable reasoning.
+GLM uses low effort; Muse, Inkling and gpt-oss use their recorded default
+reasoning settings; Llama~3.3 does not reason. The frontier models use provider
+defaults. Additional reasoning-off sweep records are retained in the release.
+These settings differ from some fresh-panel settings
+(App.~\ref{app:collection}); results are not pooled across them.
+
+Prompts are sent as one user message, with no response caching and a
+16,000-token output limit. The parser takes the last bracketed answer,
+then an explicit final answer or answer-only last line as fallbacks.
+Calls without a valid answer receive at most three attempts.
+All displayed configurations have 540 improving pairs, 888 invariance pairs
+and 180 increasing ladders except Haiku~5.5: its G-Eval/direct/truth-aware
+conditions retain 535/537/537 improving pairs, 874/874/885 invariance pairs,
+and 178/179/179 complete ladders. We report available cases, not imputed scores.
+Full values, intervals and the additional settings remain in
+\path{reference_results.json} and the accompanying numerical tables.
+
+\input{appendix_miners}
+\input{tab_presentation_types}
+\input{appendix_extraction_audit}
+
+\subsection{The Pairwise Control}
+\label{app:pairwise-diagnostics}
+We report one pairwise response judge, truth-aware GPT-6. The same model
+underlies the reference single-response rating and LCS extraction.
+It compares two responses once in each presentation order. Each preference
+is mapped back to the same rung order; the net vote determines rise, fall
+or tie. An explicit equality in both orders is distinguished from opposing
+preferences that cancel.
+
+On the full release, all 808 net ties among 888 invariance pairs are explicit
+equalities: 179 ORDER and 629 CONTROL pairs. On improving pairs, the two
+orders produce 504 consistent preferences, two explicit equalities,
+22 cancellations and 12 mixed equality/preference answers.
+This control sees the two texts together and does not produce reusable
+response scores. Its separation statistic compares net votes, so it should
+not be read as the same measurement scale as LCS.
+Other collected pairwise models and input conditions remain in the released
+reports; they are not a second benchmark task in this paper.
+
+\input{appendix_diagnostics}

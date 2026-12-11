@@ -1,0 +1,131 @@
+\section{Human Validation: Pending}
+\label{app:study}
+%% ============================================================================
+
+The study is unfinished. This section records the released protocol and planned analyses;
+no human findings are reported or used to support the paper's claims.
+\textcolor{red}{[Results pending: final participation, exclusions, deviations, agreement,
+estimates and uncertainty will be reported here.]}
+
+\paragraph{Why these three aspects.} A declared order is a statement about gold graphs, which the
+plan gate checks exactly (\S\ref{sec:declared}). What remains open is whether the text realizes the
+graphs, whether people see the orders, and whether the committee that admitted the data can be
+trusted.
+\begin{description}[leftmargin=1.1em,itemsep=1pt,topsep=2pt,font=\normalfont\bfseries]
+\item[Filler fidelity.] Rungs differ only in their fillers, and by the monotonicity theorem a
+  declared order depends only on the links the fillers draw. Does a filler draw exactly its intended
+  link between the slot's claims, with the intended stances, and nothing else?
+\item[Ordering validity.] Do readers prefer the higher rung of every declared increase, and judge
+  the \cp{control} rewordings equal?
+\item[Committee validity.] Does the committee's filler verdict agree with people's on both sides of
+  the gate? The pipeline kept every filler it rejected, with its readings.
+\end{description}
+Fixed background relations are not tested: they cannot reverse the elementary gold edits
+under the conditions of App.~\ref{app:score}; nor are factuality
+labels, because the benchmark is defined given the verdicts (annotators are told which claims are
+false); nor is \cp{order}, which asks whether paragraph order is part of coherence, a question about
+the construct rather than the labels.
+
+\paragraph{Tasks.} \emph{Task 1} (filler fidelity and committee validity) shows a filler
+highlighted in its paragraph, with the slot's two claims X and Y, and asks what connection the
+highlighted text draws between them (eight plain-language options that map onto the committee's
+labels), whether it asserts, denies or does not state each claim, and whether it links either claim
+to any other statement: the committee's filler-reading question, put to people. \emph{Task 2}
+(ordering validity) shows two complete responses of one family side by side, with the sentences in
+which they differ highlighted and the family's false claims listed as given, and asks which is more
+logically coherent, or whether they are about equal. Both are Label Studio projects that each
+annotator runs locally (Figures~\ref{fig:study-ui} and~\ref{fig:study-ui2}).
+
+\begin{figure*}[t]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth,trim=0 755 325 45,clip]{figures/study_task1.png}}
+\caption{\textbf{Task 1 in Label Studio}: a filler highlighted in its paragraph, the slot's two
+claims, and the questions. Nothing on the screen says which link was intended or whether the
+committee admitted the filler.}
+\label{fig:study-ui}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\fbox{\includegraphics[width=0.9\textwidth,trim=0 520 325 45,clip]{figures/study_task2.png}}
+\caption{\textbf{Task 2 in Label Studio} (top of the screen; the responses continue below, followed
+by the preference, confidence and reason questions): the question, the claims identified as false,
+and two responses that differ only in the highlighted sentences.}
+\label{fig:study-ui2}
+\end{figure*}
+
+\paragraph{Sample and assignment.} Task 1 plans 100 fillers: 70 that the committee admitted, 7 for
+each of the 10 combinations of slot role and filler kind, and 30 that it rejected, 3 per
+combination; at most one per family, and none from a Task 2 family. Task 2 plans 24 families, 8 each
+of \cp{conflict}, \cp{chain} and \cp{sign}, drawn round-robin over domains; every rung pair of their
+primary and \cp{control} ladders gives 72 Increase and 72 Invariance pairs. Each item is judged by
+three of four annotators, dealt over the four possible triples so that every pair of annotators
+overlaps equally and every triple has the same mix of ladder types; each annotator judges 75
+fillers and 108 pairs. A protocol addendum specifies a fifth annotator with the same planned
+load, using the same screens and stratification and balancing overlap with the other four. A separate key addendum, committed by its own hash, holds this assignment, so nothing
+the first four received changed. The primary analysis stays on the three registered raters of
+each item. The fifth annotator's reading enters it only in place of a missing one, after an
+exclusion or a skipped screen. A secondary analysis uses all five. Practice items and attention
+checks come from the development pilot. None
+of the items shows a factuality label that the release's label repair would change.
+
+\paragraph{Annotators and blinding.} The protocol calls for trained annotators not involved in building
+the benchmark; final participation remains to be reported. Task screens carry no gold, ladder, rung, slot or committee information, and a
+build-time check asserts this on every exported task. Task 1 mixes rejected with admitted fillers,
+so ``read as intended'' is not always right, and half of Task 2's pairs are \cp{control} pairs,
+whose right answer is ``about equal'', with sides balanced. Each annotator's screens include six
+attention checks; failing two excludes the annotator. A 20-minute practice and a calibration
+discussion use practice items only. The gold key is committed by its hash in the pre-registration,
+and the analysis refuses a key that does not match. The pre-registration logs its deviations,
+including that the key file was opened before annotation to list the practice families, without
+reading any test item.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}p{3.4cm}p{3.9cm}@{}}
+\toprule
+Hypothesis & Test \\
+\midrule
+H1. Admitted fillers read as intended & reweighted rate, lower bound $>0.80$, $n=70$ \\
+H2. Readers agree with declared increases & ladder-clustered permutation test and agreement rate $>0.5$, $n=72$ over 24 ladders (per type, Holm) \\
+H3. \cp{control} pairs read as equal & majority-equal share, lower bound $>0.5$; side sign test \\
+H4. People agree with the committee & agreement, $\kappa$, reweighted pass and fail rates, $n=100$ \\
+\bottomrule
+\end{tabular}
+\caption{Pre-registered hypotheses ($\alpha=0.05$). H1 and pooled H2 are confirmatory; per-type
+H2, H3 and H4 are reported with 95\% intervals.}
+\label{tab:study}
+\end{table}
+
+\paragraph{Scoring and analysis.} A person's reading of a filler is scored by the committee's own
+rule: the connection must match the intended link (exactly, including direction, for links that
+constrain truth; any no-dependence answer for an unlinked filler), every claim the filler asserts
+must have the intended stance, and a filler passes when a majority of its readers are correct and no
+majority reports a link to another statement. In Task 2 each reader scores a pair $+1$, $0$ or $-1$
+for preferring the declared-higher rung, equal, or the lower one, and the sum over readers decides
+agree, tie or disagree. Table~\ref{tab:study} lists the hypotheses. The protocol's planned H1 power is $0.89$ at a true rate of $0.92$. Reliability is reported as Krippendorff's $\alpha$ \citep{krippendorff}, nominal
+for the connection and ordinal for the preference. As secondary analyses, ladder strengths are
+fitted with a Bradley--Terry model \citep{bradleyterry}, and every system of \S\ref{sec:reference}
+is rescored against the human majority. Consequences are fixed in advance: a filler that fails with
+people is flagged in a release update and every result is re-run without its family, and a ladder
+type that fails H2 is reported as not validated by readers.
+
+\paragraph{Materials and budget.} Everything the study needs is built from the release with a fixed
+seed and released: one bundle per annotator (task files, practice files, the Label Studio
+configurations, the annotator brief with worked examples, setup instructions and the practice
+answers for the calibration discussion); the gold key, never imported into Label Studio; the
+pre-registration; and an analysis script that checks the key against its hash, scores the Label
+Studio exports and writes the report. The analysis was tested end to end on simulated exports and
+on a real Label Studio instance. The projected load is 3.5--4 hours per annotator, in sessions of
+at most 90 minutes, against a five-hour cap; a pre-registered fallback shrinks Task 1 to 80
+fillers if the timed practice projects more.
+
+\paragraph{Task 1 options and their mapping.} The eight connection options map onto the
+committee's labels: \emph{X is given as a reason, cause or evidence for Y} (and the reverse) to the
+two directions of entailment; \emph{X and Y cannot both be true} to incompatibility; \emph{say the
+same thing}, \emph{exactly one holds} and \emph{at least one holds} to equivalence, exclusion and
+co-necessity; \emph{only contrasted, conceded, or ordered in time} and \emph{no connection} to the
+no-coupling readings, which score alike.
+
+%% ============================================================================

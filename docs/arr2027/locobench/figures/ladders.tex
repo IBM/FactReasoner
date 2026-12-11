@@ -32,40 +32,36 @@
 
 \begin{figure*}[t]
 \centering\small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.8pt}
 \renewcommand{\arraystretch}{1.55}
-\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{2.45cm} c c c c c@{}}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{2.45cm} c c c c@{}}
 \toprule
-& & & & & \multicolumn{2}{c}{Declared order} \\
-\cmidrule(l){6-7}
-Ladder & What its slots join & $r_0$ & $r_1$ & $r_2$ & verdict world & asserted world \\
+Ladder & Claims or text edited & Version 1 & Version 2 & Version 3 & Expected score \\
 \midrule
 \cp{conflict} & two pairs of true claims
   & \gConflict{gcnf}{gcnf} & \gConflict{gcnf}{draw=none} & \gConflict{draw=none}{draw=none}
-  & increasing & increasing \\
+  & increases \\
 \cp{chain} & three true claims in a chain $p\to p{+}1\to p{+}2$
   & \gChain{draw=none}{draw=none} & \gChain{gsup}{draw=none} & \gChain{gsup}{gsup}
-  & increasing & increasing \\
+  & increases \\
 \cp{sign} & a true claim and a false one
   & \gSign{gcnfa}{derives} & \gSign{draw=none}{} & \gSign{gsupu}{refutes}
-  & increasing & \emph{not} increasing \\
+  & increases \\
+\midrule
 \cp{order} & no slot; 4--5 self-contained paragraphs
   & \gOrder{4}{3}{2}{1} & \gOrder{1}{2}{3}{4} & \gOrder{2}{3}{4}{1}
-  & invariant & invariant \\
+  & unchanged \\
 \cp{control} & two true claims joined by an entailment
   & \gControl{wording 1} & \gControl{wording 2} & \gControl{wording 3}
-  & invariant & invariant \\
+  & unchanged \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{The five ladder types}, as the relation each rung draws between the claims its
-slots join (white: true claim, gray: false claim). Edge colour is the relation's sign at the
-\emph{verdict world}, where each claim takes its factuality label: \textcolor{lbsupport}{blue}
-supports it, \textcolor{lbconflict}{orange (dashed)} conflicts with it. Deriving a falsehood from a
-truth is a conflict at the verdict world, because the entailment is violated there; refuting it
-is a support. At the \emph{asserted world}, where every claim the response asserts is true, the
-derivation is an upheld entailment instead, so only \cp{sign}'s order changes with the world, except
-where the response retracts the falsehood elsewhere (\S\ref{sec:worlds}). Every family has one
-primary ladder, and all but \lbMissingControl{} a \cp{control} ladder on one extra slot, whose $r_0$ is the primary ladder's $r_1$; \cp{order}'s permutations shown are those of
-family f055.}
+\caption{\textbf{The five ladder types.} The first three improve the intended graph;
+the last two preserve it. White nodes are true claims and gray nodes are false.
+Blue edges are satisfied relations; dashed orange edges are violated relations,
+all evaluated at the supplied truth labels. SIGN first derives a falsehood from
+a truth, then removes that link, then refutes the falsehood. ORDER shows the
+paragraph permutations of family f055. The response's stance is a separate
+annotation (App.~\ref{app:worlds}).}
 \label{fig:ladders}
 \end{figure*}

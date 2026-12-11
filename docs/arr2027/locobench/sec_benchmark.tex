@@ -1,0 +1,131 @@
+\section{The LoCoBench Benchmark}
+\label{sec:ladders}
+
+\subsection{One Answer, Three Versions}
+\label{sec:slots}
+A \emph{coherence ladder} consists of three versions of an answer, called
+\emph{rungs}. The versions contain the same claims with the same truth labels.
+They differ in a few passages that connect those claims, or in how unchanged
+relations are presented.
+
+Figure~\ref{fig:teaser} shows a running example. Two passages each claim that
+two true statements cannot both hold. The first version includes both
+incompatibilities; the second removes one; the third removes both. The claims
+and labels stay fixed, but each step removes a violated relation. LCS on the
+intended graphs must therefore increase. An evaluator receives the prose,
+and we test whether its scores recover that order.
+
+\input{figures/teaser}
+
+Each \emph{family} starts from one answer template. Marked passages, or
+\emph{slots}, can receive alternative \emph{fillers}. Inserting a filler into
+each slot produces a response. Relations outside the edited slots are shared
+by every version. The intended, or \emph{gold}, graph contains these fixed
+relations and the links drawn by the chosen fillers. A family supplies one
+primary ladder and, where available, a second ladder that paraphrases a link.
+Shared versions mean that a response can belong to more than one ladder.
+
+\subsection{Five Types of Edit}
+\label{sec:types}
+\input{figures/ladders}
+Three ladder types should increase the score:
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
+\item \cp{conflict} removes two stated incompatibilities between true claims,
+  one at a time, as in the running example.
+\item \cp{chain} connects three true claims: first no links, then one
+  entailment, then both links in the chain.
+\item \cp{sign} changes how a true claim relates to a false one: derive the
+  falsehood, leave the pair unlinked, then refute the falsehood.
+\end{itemize}
+Two types should preserve the score:
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
+\item \cp{order} rearranges 4--5 self-contained paragraphs. No gold relation
+  connects claims in different paragraphs.
+\item \cp{control} expresses the same entailment in three different ways.
+\end{itemize}
+These are precise interventions. ORDER does not test moving a premise away
+from its conclusion, and CONTROL does not declare arbitrary paraphrases harmless.
+Some reordered paragraphs have awkward backward references; this affects
+discourse flow even when the gold relations stay fixed.
+
+\paragraph{Truth labels and stance.}
+The main evaluation uses the verdict world. Labels can describe facts about
+the world or facts stipulated by a hypothetical question; the release marks
+which is which. A separate \emph{asserted world} follows the response's
+commitments, treating asserted claims as true and denied or retracted claims
+as false. This distinction matters for SIGN: deriving a false claim is a
+conflict under its truth label, even if the response asserts it confidently.
+The stance convention and examples are in Appendix~\ref{app:worlds}.
+
+\subsection{What the Expected Order Establishes}
+\label{sec:declared}
+The expected order follows from the gold-graph edits. It holds for LCS and
+other scores that increase when a satisfied relation is added or a violated
+one is removed. Gold-graph success is therefore a construction check, not
+evidence that one scoring rule is better. The empirical question is whether
+an evaluator recovers the order from the response text.
+
+Two qualifications matter. First, CONFLICT edits an incompatibility
+\emph{stated by the response}; it does not introduce a pair of inherently
+incompatible claims. Both endpoint claims are true, so the stated
+incompatibility is the error. Second, a text edit can also change length,
+connective phrases or stance. SIGN's final step denies a falsehood and can
+improve factual precision. We measure these cues and test a separate extension
+with matched surface counts rather than treating the original edits as free
+of such cues.
+
+\subsection{Construction and Validation}
+\label{sec:construction}
+Construction has four stages.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+\item \textbf{Plan the claims and relations.} Claude Opus~5 writes a question,
+  selects 12--14 claims including false ones, and specifies the fixed relations
+  and editable slots.
+\item \textbf{Check the intended graphs.} A deterministic check verifies every
+  ladder's order. Adjacent improving versions must differ by at least $0.05$
+  nats in the log probability ratio
+  $\Lambda=\log(\PR(\xs)/\pi(\xs))$, which is monotone in LCS at fixed claims
+  and prior. An invariant ladder must keep the graph unchanged.
+\item \textbf{Write the answers.} The generator writes one template and its
+  alternative fillers. Structural checks verify the slots and formatting.
+\item \textbf{Read the text independently of the plan.} GPT-6.1, Gemini~3.1 Pro
+  and Claude Opus~5.5 check fluency, claim coverage, relations and stance.
+  Relation and filler checks hide the intended labels. Admission requires a
+  majority reading that supports the required edit.
+\end{enumerate}
+
+When the committee reads a fixed relation differently, the gold graph is
+corrected and its order checked again. Rejected fillers can be rewritten;
+failed primary families are replaced. Appendix~\ref{app:checks} records
+thresholds, repairs and admission rates. The first filler reading accepts
+\lbFirstReadPct\%; Fleiss' $\kappa$ is \lbKappaRel{} for relation readings and
+\lbKappaFill{} for filler readings. These figures describe model agreement,
+not human validation. The generator and one committee member share a vendor,
+and the labels include documented manual corrections.
+
+\subsection{The Release}
+\label{sec:release}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Families / topics / domains & \lbFamilies{} / \lbTopics{} / \lbDomains{}\\
+Ladders / distinct responses & \lbLadders{} / \lbItems{}\\
+Ladders per primary type & \lbNConflict{}\\
+CONTROL ladders & \lbNControl{}\\
+Words per response (median) & \lbWordsMin--\lbWordsMax{} (\lbWordsMedian)\\
+Claims per response & \lbClaimsMin--\lbClaimsMax{}\\
+\bottomrule
+\end{tabular}
+\caption{LoCoBench at a glance. Rungs shared by two ladders are counted once
+among distinct responses. Full statistics are in Appendix~\ref{app:stats}.}
+\label{tab:release}
+\end{table}
+
+The release contains \lbFamilies{} families across \lbTopics{} topics in
+\lbDomains{} domains (Table~\ref{tab:release}). Each response includes its
+claims, truth labels, stances, relations and ladder memberships. Family
+records specify the expected orders and how each response was assembled.
+The \lbDevFamilies{}-family development pilot is excluded. This is a diagnostic
+test set, not a source of factual statements or a sample of natural error
+prevalence. Appendix~\ref{app:datasheet} provides the datasheet and schema.

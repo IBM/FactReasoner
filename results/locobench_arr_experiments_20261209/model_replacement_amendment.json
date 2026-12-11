@@ -1,0 +1,52 @@
+{
+  "additional_models": [
+    {
+      "endpoint": "cb",
+      "model": "rits/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+      "name": "nemotron_off",
+      "params": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      }
+    },
+    {
+      "endpoint": "cb",
+      "model": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+      "name": "muse_none",
+      "params": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "reasoning_effort": "none"
+      }
+    },
+    {
+      "endpoint": "cb",
+      "model": "rits/thinkingmachines/Inkling-2-Small",
+      "name": "inkling_off",
+      "params": {
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        },
+        "reasoning_effort": "none"
+      }
+    }
+  ],
+  "created_utc": "2026-12-10T09:38:45.375794+00:00",
+  "discontinued_models": [
+    "deepseek",
+    "inkling_disabled"
+  ],
+  "inkling_correction": {
+    "reason": "The short arithmetic probe returned no reasoning, but actual graph jobs returned reasoning despite reasoning_effort=none. Stop that partial configuration and retain it separately. A stronger explicit thinking-disabled request passed neutral extraction; verify its telemetry on fixed first-index jobs before full launch. Do not inspect task decisions or pool configurations.",
+    "utc": "2026-12-10T09:45:40.985666+00:00"
+  },
+  "inkling_minimum_effort_authorized_utc": "2026-12-10T09:47:23.226048+00:00",
+  "muse_lowest_effort_authorized_utc": "2026-12-10T09:43:22.334330+00:00",
+  "nonreasoning_configuration_status": "Nemotron enable_thinking=false returned no reasoning on neutral and experiment calls. Muse and Inkling retain reasoning at reasoning_effort=none; user explicitly authorized both minimum-effort modes after their limitations were explained. Inkling resumes its original none-setting keys and completed calls; its legacy internal key inkling_off does not imply actual reasoning is off. Label Inkling and Muse as minimum reasoning. The four-call stronger Inkling disable probe is retained separately and excluded.",
+  "reason": "User explicitly requested stopping DeepSeek with reasoning and replacing it with Inkling, Muse Spark and Nemotron, all without reasoning.",
+  "requested_models_pending_configuration": [],
+  "scheduling": "The original collector interleaved DeepSeek and GLM in one process. It was stopped; GLM resumes alone with all successful keys retained. In-flight calls in the shared collector may have reached the provider without a saved response; their CB usage/cost is unknown. Raw completed records are preserved. The completed DeepSeek reasoning-off setting remains.",
+  "stopped_valid_calls": 883
+}
