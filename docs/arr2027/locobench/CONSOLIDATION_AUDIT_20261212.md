@@ -128,3 +128,15 @@ page 7. The full PDF has 59 pages. The revised main pages, appendix input table
 and baseline discussion were inspected for readability. Figure assets, saved
 results and the companion manuscript are unchanged. No experiments or experiment
 tests were rerun for this prose-only change.
+
+## Section 6 findings summary
+
+Section 6 now closes with a short summary of the ordering advantage, competitive
+graph-score variants, surface-baseline results, weak exact stability, input and
+context sensitivity, and the limits of the construction controls. Its numerical
+range reuses the verified five-call comparison macros. No new findings are added.
+Only the results section changes in the manuscript source; human-study placeholders
+remain unchanged. The PDF builds without warnings and the summary fits on page 7;
+the conclusion now ends on page 8. The full document remains 59 pages. The summary
+and following page were visually inspected. No experiments or experiment tests
+were rerun for this addition.
