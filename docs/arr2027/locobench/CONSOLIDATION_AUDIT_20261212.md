@@ -78,3 +78,14 @@ The [completed-experiment checkpoint](../EXPERIMENT_CHECKPOINT_20261212.md)
 defines which final analyses are saved in Git. Rebuilding the PDF needs only
 the paper assets; reproducing the raw-data analysis requires the local archives.
 Private annotations and keys are excluded.
+
+## Editorial follow-up: abstract and introduction
+
+The abstract was shortened to 147 words. The introduction now states the
+benchmark and evaluation-protocol contribution explicitly and places it alongside
+factuality, discourse coherence, consistency, behavioral testing and metric
+perturbation studies. The two newly used citations were already verified in the
+reference audit; no bibliography entries were added. Other manuscript sections,
+including the human-study placeholders, are unchanged. The PDF rebuild is clean,
+with the main narrative ending on page 7; the full document is now 58 pages.
+No experiments or experiment tests were rerun for this editorial change.

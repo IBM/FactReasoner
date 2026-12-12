@@ -32,57 +32,65 @@
 \maketitle
 
 \begin{abstract}
-An evaluator of logical coherence should recognize better connections between claims
-while remaining stable when those connections are only reworded or reordered.
-We introduce LoCoBench, a diagnostic benchmark built from triples of long-form answers
-with fixed claims and truth labels. Its five ladder types remove conflicts, complete
-inference chains, replace a falsehood's derivation with its refutation, reorder independent
-paragraphs, or paraphrase a relation. The release contains \lbFamilies{} families,
-\lbLadders{} ladders and \lbItems{} responses across \lbTopics{} topics. Exact graph checks
-establish the intended orders, and a model committee checks their realization in text.
-Using the companion paper's probabilistic Logical Coherence Score (LCS) as the main graph
-score, we evaluate relation extraction and a ten-model single-response judge sweep.
-In a fresh full-release comparison with five calls per method, LCS orders
-\nxOssLcsJoint--\nxGptLcsJoint\% of improving ladders across three models, versus
-\nxOssRatingJoint--\nxGptRatingJoint\% for truth-aware 0--100 ratings. Exact stability
-remains weak. One pairwise judge provides an easier-task control. Controlled experiments distinguish repeat variability, input sensitivity and
-passage selection. A fixed automatic selector substantially underperforms oracle
-passage selection; broader surface, distance and transfer controls remain unresolved.
-Simpler graph scores remain competitive; the contribution is the benchmark and its
-diagnostics. Human validation remains pending.
+Evaluators of long-form responses should recognize improvements in the relations
+between claims and remain stable when those relations are unchanged.
+We introduce LoCoBench, a diagnostic benchmark of \lbItems{} responses arranged
+into three-version coherence ladders with fixed claims and truth labels.
+Edits remove conflicts, complete inference chains, or preserve relations through
+rewording and reordering. Exact graph checks establish the intended score changes,
+and a model committee checks their realization in prose.
+We evaluate the companion paper's probabilistic Logical Coherence Score (LCS)
+and a ten-model sweep of single-response judges.
+With five calls per method, LCS correctly orders
+\nxOssLcsJoint--\nxGptLcsJoint\% of improving ladders across three models,
+compared with \nxOssRatingJoint--\nxGptRatingJoint\% for ratings given the truth labels.
+Exact stability remains weak. Controlled experiments examine repeat variability,
+evaluator inputs, and passage selection. Simpler graph scores remain competitive.
+We release the benchmark and protocols to support controlled evaluation of logical
+coherence; human validation remains pending.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
-A response can state the right facts and still connect them badly. For example, it may
-claim that one true statement rules out another true statement, or derive a false conclusion
-from a true premise. Claim-level factuality scores do not capture these differences because
-the claims themselves can stay the same \citep{factscore,safe,veriscore,factreasoner}.
+A response can state correct facts and still connect them badly. It may claim
+that one true statement rules out another, or use a true premise to support a
+false conclusion. Factuality metrics assess claims against evidence
+\citep{factscore,safe,veriscore,factreasoner}; evaluating those claims individually
+does not determine whether the relations between them agree with their truth values.
 
-We study \emph{logical coherence}: whether the relations drawn by a response agree with
-its claims' truth values. This is the construct formalized by the companion paper
-\citep{anoncoherence}. It credits satisfied material relations and penalizes violated ones;
-it does not test whether a premise is relevant or an inference is deductively valid.
-Our contribution is a benchmark for evaluating this behavior from long-form text.
+Discourse-coherence and consistency benchmarks examine organization, flow and
+contradictions \citep{gcdc,contradoc}, while LLM judges offer general response
+ratings \citep{geval,zheng2023judge}. We build on behavioral testing and
+perturbation-based metric evaluation \citep{checklist,sai2021} to test a specific
+requirement: scores should rise when specified relations improve and remain
+stable when edits preserve them.
 
-LoCoBench provides \emph{coherence ladders}: three versions of an answer that share claims
-and truth labels but differ in specified relations or their presentation. Some edits should
-increase a score; others should leave it unchanged. We check these expectations exactly on
-the intended relation graphs and ask a model committee to verify the prose. The benchmark
-then tests whether an evaluator recovers the expected behavior from the answers themselves.
+We adopt the companion paper's definition of \emph{logical coherence}: agreement
+between relations expressed in a response and its claims' truth values
+\citep{anoncoherence}. This concerns satisfied or violated material relations,
+not premise relevance or deductive validity. The companion paper supplies the
+probabilistic framework and Logical Coherence Score (LCS); our contribution is
+the benchmark and its evaluation protocol.
 
-The main task is to score each response independently. We use LCS as a reference graph
-score and compare it with a broad sweep of single-response judges. One pairwise control
-shows what happens when both versions are visible together. Controlled comparisons examine stability, rating design, claim-list order and
-passage selection, while recording which surface and transfer controls could
-not be validated. A fresh full-release comparison matches call counts and uses
-fine-grained ratings.
+\textbf{LoCoBench provides controlled coherence ladders.} Each ladder contains
+three answer versions with fixed supplied claims and truth labels. Five edit
+types test ordering improvements and preserving invariances. The release contains
+\lbItems{} responses in \lbFamilies{} families. Exact graph checks establish the
+intended orders; a model committee checks whether the prose expresses the required
+relations. The benchmark then tests whether evaluators recover these expectations
+from the text.
 
-The benchmark is deliberately diagnostic. Its labels are model-derived, some truth values
-are stipulated by the question, and relation edits can also change wording and length.
-Passing its tests does not establish accuracy on natural responses. We release the
-\lbItems{} responses with claims, labels, relations, construction records and evaluation
-protocols. The human validation study remains pending.
+\textbf{We evaluate judges and diagnose their failures.} We compare LCS with a
+ten-model single-response judge sweep and one pairwise control that sees both
+versions together. With five calls per method, LCS orders more improving ladders
+than fine-grained ratings across three models, while exact stability remains
+weak. Controlled experiments examine repeat variability, evaluator inputs and
+passage selection. Simpler graph scores remain competitive.
+
+We release the responses, claims, labels, relations, construction records and
+evaluation protocols. The benchmark is synthetic and its labels are model-derived;
+its results characterize controlled tests rather than accuracy on natural
+responses. Independent human validation remains pending.
 
 \section{Related Work}
 \label{sec:related}
