@@ -1,43 +1,41 @@
 \section{Reproducibility and Verbatim Prompts}
 \label{app:prompts}
-%% ============================================================================
-
 \subsection{Saved Results and Reproduction}
 \label{app:reproduction}
-The historical and E1--E3 figures are generated from saved results by
-\path{scripts/locobench_presentation.py}. The accompanying
-\path{presentation_data.json} records every plotted value and source-file hash.
-The full-release files \path{reference_results.json} and
-\path{review_followup.json} retain all evaluator configurations and historical
-diagnostics, including pairwise results not displayed in this paper.
-The fresh package's \path{analysis.json} and \path{REPORT.md}, under
-\path{results/locobench_arr_experiments_20261209/}, retain all conditions,
-paired intervals, per-type counts, repeat outcomes and resource accounting.
-The E4--E6 and X1 records are under
-\path{results/locobench_arr_next_package_20261210/}. Its checked
-\path{analysis.json}, \path{extraction/analysis.json} and
-\path{final_verification.json} support the new tables and figures, generated
-by \path{scripts/locobench_next_paper.py}. The manuscript's
-\path{next_presentation_data.json} records their source hashes, exact values
-and the sign reversal used to display local-view gains. X1 per-pair records
-and diagnostic examples are in the run's \path{extraction/} directory.
-Full numerical TeX tables are also supplied with the sources. None of these
-records was deleted when narrowing the paper to single-response evaluation.
+The consolidated presentation is generated offline by
+\path{scripts/locobench_consolidate_paper.py}. Its
+\path{consolidated_presentation_data.json} records source hashes, numerical
+values, source keys, units and display transformations for the new figures and
+tables. Descriptive local-view coverage and relation-recovery rates are derived
+from frozen records; no model calls or new inferential tests are added.
+The earlier broad-sweep and seven-model figures retain their checked assets and
+provenance in \path{presentation_data.json}; earlier fresh full-release assets
+are documented in \path{next_presentation_data.json}.
 
-The fresh analysis is reproduced by \path{scripts/locobench_experiments_analysis.py};
-\path{scripts/locobench_experiments_paper.py} regenerates numerical macros and
-archival tables. Run the presentation script afterward to regenerate the
-figures and compact tables used here. All three steps are offline.
-The second package's analysis is reproduced by
-\path{scripts/locobench_next_analysis.py}; its manuscript renderer reads the
-checked outputs without new inference or model calls. Exact E4--E6 request
-prompts, construction candidates, admissions and frozen sample keys accompany
-the run, including failed attempts. The pre-collection design documents retain
-their original wording; dated execution and analysis amendments record repairs.
-The original reference aggregation, parsing rules and exploratory diagnostics
-are implemented in \path{scripts/locobench_reference.py} and
-\path{scripts/locobench_review_followup.py}. Dataset schemas and indexing are
-in Appendix~\ref{app:schema}.
+Historical reference results and additional configurations remain in
+\path{reference_results.json} and \path{review_followup.json}. The seven-model
+analysis is stored under \path{results/locobench_arr_experiments_20261209/}.
+The fresh full-release, context and extraction results are under
+\path{results/locobench_arr_next_package_20261210/}. The final claim-order,
+repeat, automatic-selection and prompt results are under
+\path{results/locobench_arr_experiments_7_12_20261211/}, with the saved-output
+score-change analysis in its archived subdirectory. Directory names are
+provenance identifiers; the paper names experiments by their purpose.
+
+Each collection retains its original design, selection, frozen request keys,
+analysis, coverage and verification records. The final verification confirms
+52,320 successful test keys, no missing keys, fixed sample indices and valid
+canonical-ID mappings. Statistical outputs, admitted populations and raw model
+responses are unchanged by the manuscript consolidation. The chronological
+protocols preserve their pre-collection wording and dated amendments.
+
+A repository checkpoint includes selected analyses and generated paper assets,
+not every raw API log or prompt cache. Rebuilding the PDF uses the paper assets;
+recomputing statistics from individual calls requires the corresponding archived
+raw records. Collection commands can issue paid requests and should not be used
+merely to rebuild the paper. See \path{docs/arr2027/EXPERIMENT_CHECKPOINT_20261211.md}
+for the earlier checkpoint boundary. Human annotations and answer keys are
+separate from all experimental analysis and remain private while the study is pending.
 
 \input{appendix_model_details}
 \input{appendix_collection}
@@ -138,7 +136,7 @@ deterministic check, together with the reason:
 
 \subsection{Fresh Controlled Experiments}
 The graph prompt above is reused unchanged. The following shared rubric is identical for
-every E3 information block and both rating scales; the question and response are identical.
+every information condition and both rating scales; the question and response are identical.
 The claims block is absent, unlabelled, or marked TRUE/FALSE. Rating outputs use anchors
 1/3/5 or 0/50/100; pairwise outputs are A, B, or equality. Full instantiated prompts are
 archived by their SHA-256 hashes with the experiment results.
@@ -156,3 +154,15 @@ attempts append only previous structural failures, never evaluator scores.
 The request appends numbered claims, the full candidate response and edited spans with
 source/target positions. Intended labels and rung order are withheld.
 \promptfile{prompts/EXPERIMENT_VALIDATION.txt}
+
+\subsection{Alternative Rating Instructions}
+The following two templates are frozen before the final prompt comparison.
+They preserve the same truth-aware inputs, integer 0--100 output and five-call
+mean as its contemporaneous baseline. Template names identify instructions,
+not a performance-based selection.
+
+\paragraph{Structured relation checking.}
+\promptfile{prompts/E12_STRUCTURED_RATING_PROPOSED.txt}
+
+\paragraph{Paraphrased rating rubric.}
+\promptfile{prompts/E12_PARAPHRASED_RATING_PROPOSED.txt}

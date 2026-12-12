@@ -1,35 +1,5 @@
-\section{Main Evaluation Details}
+\section{Ordering Results and Evaluator Comparisons}
 \label{app:reference}
-\subsection{Inputs, Models and Runs}
-\label{app:systems}
-The main figure compares scores on the full release. LCS, the single-response
-ratings and the pairwise control have different inputs and call budgets
-(Table~\ref{tab:config}). Their differences describe complete evaluation
-procedures rather than isolated changes to a scoring formula.
-Table~\ref{tab:model-ids} defines the model names; Appendix~\ref{app:reproduction}
-records request identifiers and reproducibility limits.
-
-\begin{table*}[t]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}lXX@{}}
-\toprule
-Evaluator & Input and task & Calls and combination\\
-\midrule
-LCS / graph extraction & Text and supplied claims; labels used afterward in scoring &
-Five graph samples; majority vote, then exact scoring.\\
-Sweep G-Eval & Text; discourse coherence & Three ratings for open-weight models, one for frontier models.\\
-Sweep direct & Text; generic argument rating & Same run counts; mean integer rating.\\
-Sweep truth-aware & Text and labelled claims; material relations & Same run counts; mean integer rating.\\
-Reference GPT-6 rating & Text and labelled claims; material relations & Three integer ratings; mean.\\
-GPT-6 pairwise control & Two texts and labelled claims; material relations & One call in each order; net preference.\\
-\bottomrule
-\end{tabularx}
-\caption{Inputs and aggregation for the displayed evaluations. Retries are excluded from
-call counts. Historical G-Eval/direct reference runs use five calls; they are retained in
-the data, while the main figure shows the sweep settings.}
-\label{tab:config}
-\end{table*}
-
 \subsection{Single-Response Judge Sweep}
 \label{app:sweep}
 The ten models in Figure~\ref{fig:ref-main} each receive three prompts:
@@ -61,7 +31,7 @@ Full values, intervals and the additional settings remain in
 
 \input{appendix_miners}
 \input{tab_presentation_types}
-\input{appendix_extraction_audit}
+
 
 \subsection{The Pairwise Control}
 \label{app:pairwise-diagnostics}
@@ -82,4 +52,24 @@ not be read as the same measurement scale as LCS.
 Other collected pairwise models and input conditions remain in the released
 reports; they are not a second benchmark task in this paper.
 
-\input{appendix_diagnostics}
+\subsection{Fine Ratings and Equal Call Counts}
+\label{app:next-full}
+The rating-resolution experiment showed that coarse ratings can hide improvements.
+We therefore compare five-call LCS with the mean of five truth-aware integer 0--100 ratings on
+all 180 improving families (175 distinct questions), using only fresh samples.
+Table~\ref{tab:next-main} gives the paired joint-pass differences. All three
+are positive after Holm correction across the nine full-release tests
+(adjusted $p<0.01$). The comparison establishes a gap between the stated
+evaluator procedures under equal call counts. It does not isolate probabilistic
+scoring from graph extraction, input use or reasoning effort.
+
+\subsection{Truth-Status Groups}
+\label{app:world-subset}
+World-verifiable edited claims occur in 163 increasing ladders (489 pairs,
+159 question clusters); the disjoint complement has 17 ladders (51 pairs,
+16 clusters). Other claims in either group can still be stipulated.
+The three-call truth-aware GPT-6 rating rises on 58\% versus 31\%
+(difference 26 points [9,42]); equal weighting of within-type differences
+gives 26 [11,41]. GPT-6-mined LCS reaches 97\% versus 100\%.
+The small complement limits precision; similar averages cannot establish
+robustness across truth-status groups.

@@ -1,0 +1,140 @@
+\section{Stability and Repeatability}
+\label{app:stability}
+\subsection{Exact Equality and the Size of Score Changes}
+Correct ordering and exact stability are separate requirements.
+Table~\ref{tab:stability-summary} gives the five-call full-release kept rates and
+separation on the same saved outputs as the main comparison. LCS preserves more
+ORDER and CONTROL pairs than fine ratings for GPT-6 and Muse; the smaller gpt-oss
+differences do not pass the corrected tests. Even a tiny movement fails the
+relative $10^{-10}$ equality rule. An exact-kept failure alone therefore does not
+state how much a score changed.
+\input{tab_consolidated_stability}
+
+Figure~\ref{fig:score-movement} shows signed changes on improvements and absolute
+changes on invariances. Each family has equal total weight within an endpoint,
+split over its pairs. The mass at zero, median and upper quantiles are retained
+in the numerical record. Improvements and invariances can remain separated even
+when exact equality is uncommon. Five-call separation is
+\coGptLcsSeparation\%, \coOssLcsSeparation\% and \coMuseLcsSeparation\% for LCS,
+versus \coGptRatingSeparation\%, \coOssRatingSeparation\% and
+\coMuseRatingSeparation\% for ratings. Separation compares all improving and
+invariant pairs, with half credit for equal changes; its bootstrap resamples
+questions on both sides, not the cross-product of pairs. Results by invariant
+type, increasing type, and one/three/five-call budget remain in the saved analysis.
+Raw LCS and rating movements have different units and are not calibrated to one another.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_consolidated_changes.pdf}
+\caption{\textbf{How large are the score changes?} Empirical cumulative distributions
+from the fresh five-call full-release comparison. Improving changes are signed,
+so negative values show reversals; ORDER and CONTROL changes are absolute.
+Each panel has a legend; LCS and 0--100 ratings have separate scales. The curves
+are descriptive, with equal family weight within each endpoint, and expose the
+mass at zero as well as nonzero changes. Table~\ref{tab:stability-summary} gives
+question-cluster uncertainty for exact kept and separation.}
+\label{fig:score-movement}
+\end{figure*}
+
+\subsection{Five Independent Complete Evaluations}
+\label{app:five-repeats}
+Each of 160 responses in 32 families receives five disjoint complete evaluations.
+An evaluation consists of five graph calls or five truth-aware 0--100 ratings.
+The first aggregate is shared with the canonical claim-order condition;
+the remaining aggregates use new calls. For invariant versions $i,j$, define
+\begin{align*}
+D_{ij}&=\frac1{25}\sum_{r=1}^{5}\sum_{t=1}^{5}|s_{ir}-s_{jt}|,\\
+B_{ij}&=\frac1{20}\sum_{r<t}\bigl(|s_{ir}-s_{it}|+|s_{jr}-s_{jt}|\bigr).
+\end{align*}
+$D$ is cross-text movement and $B$ is same-text movement. We average $D-B$
+over the three pairs within each family, then families. This diagnostic may be
+negative; it is not a causal correction for noise. The 25 cross-comparisons are
+not independent observations. CONTROL, with 32 families, is primary; ORDER has
+only eight families and is descriptive.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_consolidated_repeats.pdf}
+\caption{\textbf{Cross-text change compared with repeated evaluation of identical text.}
+Five independent five-call aggregates per response, on 32 CONTROL families.
+Top: same-text and cross-text absolute movement. Bottom: their paired difference.
+Dark whiskers are pointwise 95\% question-cluster intervals conditional on the recorded
+aggregates. Each panel has a legend. LCS units and 0--100 rating points are kept
+on separate axes; negative excess values are retained.}
+\label{fig:five-repeats}
+\end{figure*}
+
+For CONTROL, the pointwise excess-movement interval excludes zero for Muse LCS
+and GPT-6/Muse ratings, but includes zero for GPT-6/gpt-oss LCS and gpt-oss ratings
+(Table~\ref{tab:repeat-summary}). Thus the observations do not support a general
+claim that all invariant-text movement is explained by rerunning the evaluator.
+They also do not establish practical equivalence when an interval includes zero.
+
+The separate run sensitivity selects two distinct aggregates per response in
+each resample, reusing the selection wherever that response occurs. Its range
+describes a two-aggregate diagnostic, not a confidence interval for the five-
+aggregate procedure. Excluding the shared first aggregate leaves the CONTROL
+qualitative interval pattern unchanged; individual ORDER results can change.
+Per-round ordering, decision agreement and the complete sensitivity records
+remain available. These five repeats do not measure long-term provider drift.
+\input{tab_consolidated_repeats}
+\subsection{Earlier Seven-Model Repeat Study}
+\label{app:ex-repeats}
+\paragraph{Design.}
+Each original response receives fifteen graph-extraction calls, divided into
+three disjoint groups of five. Each group is aggregated and scored independently.
+Nine truth-aware 1--5 ratings form three disjoint means of three.
+The graph vote, relation compilation and weights match the reference
+procedure, including the resolved-edge discount and clipping.
+The first complete aggregate also supplies the baseline score for the rating-resolution experiment.
+
+Let $s_{ir}$ be the score for response $i$ in repeat $r\in\{1,2,3\}$.
+For two versions $i,j$ with unchanged intended relations, compare
+\begin{align*}
+D_{ij}&=\frac19\sum_{r=1}^3\sum_{t=1}^3|s_{ir}-s_{jt}|,\\
+B_{ij}&=\frac16\sum_{r<t}\bigl(|s_{ir}-s_{it}|+|s_{jr}-s_{jt}|\bigr).
+\end{align*}
+$D$ measures change across texts; $B$ measures variation within each text.
+We average $D-B$ over eligible version pairs and resample by question.
+The nine cross-text combinations are not treated as independent observations.
+Rating changes are divided by four, the width of the 1--5 scale; LCS is
+already in $[0,1]$.
+
+For sensitivity to the small number of repeats, each resampled question also
+selects two distinct aggregates per response. That selection is reused wherever
+the response occurs. Their four cross-text and two within-text comparisons
+are unbiased subsamples of $D$ and $B$. This avoids artificial self-comparisons,
+but three aggregates cannot give precise population variance estimates.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_controls_repeats.pdf}
+\caption{\textbf{Earlier seven-model repeat study.}
+Left: mean absolute change for identical text (open circles) and edited text
+(filled squares). Right: their difference with nested question/run sensitivity
+intervals; zero means equal average changes. Each panel has a legend:
+blue is ORDER and orange is CONTROL; the left-panel keys also identify text conditions.
+Label counts give complete ORDER/CONTROL pairs. Ratings are normalized to
+$[0,1]$. These intervals describe three observed complete-evaluator repeats,
+not provider drift or an equivalence test.}
+\label{fig:ex-repeats}
+\end{figure*}
+
+\paragraph{Result and interpretation.}
+All seven configurations' nested intervals include zero for both LCS and
+ratings on ORDER and CONTROL (Figure~\ref{fig:ex-repeats}).
+Same-text variation is therefore an essential baseline for interpreting
+exact-kept failures. This finding does not prove that the edits have no effect:
+Nemotron's LCS ORDER excess is \exNemotronLcsOrderExcess{}, with interval
+\exNemotronLcsOrderNested{}. GLM retains just \exGlmRepeatOrderPairs{} ORDER
+and \exGlmRepeatControlPairs{} CONTROL pairs. Some question-only intervals,
+including gpt-oss LCS on both edit types, exclude zero; they no longer do
+after allowing for repeat variation.
+
+\paragraph{Relation to earlier diagnostics.}
+Historical saved ratings allowed comparisons of one-, three- and five-call
+averages, but those averages reused calls. Increasing their size changed
+resolution and sampling variation together. Individual-call agreement from
+that archive was not a repeatability estimate for a complete five-call graph
+evaluator. The present disjoint repeats address that distinction.
+Exact historical analyses and per-repeat rates remain in the released reports.

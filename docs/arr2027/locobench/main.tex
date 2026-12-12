@@ -11,6 +11,7 @@
 \input{numbers_review}
 \input{numbers_experiments}
 \input{numbers_next}
+\input{numbers_consolidated}
 % Worked examples (generated).
 \input{examples/teaser_f009}
 \input{examples/worlds_f003}
@@ -44,8 +45,9 @@ score, we evaluate relation extraction and a ten-model single-response judge swe
 In a fresh full-release comparison with five calls per method, LCS orders
 \nxOssLcsJoint--\nxGptLcsJoint\% of improving ladders across three models, versus
 \nxOssRatingJoint--\nxGptRatingJoint\% for truth-aware 0--100 ratings. Exact stability
-remains weak. One pairwise judge provides an easier-task control. Additional experiments
-examine surface cues, rerun variability, rating design and surrounding context.
+remains weak. One pairwise judge provides an easier-task control. Controlled experiments distinguish repeat variability, input sensitivity and
+passage selection. A fixed automatic selector substantially underperforms oracle
+passage selection; broader surface, distance and transfer controls remain unresolved.
 Simpler graph scores remain competitive; the contribution is the benchmark and its
 diagnostics. Human validation remains pending.
 \end{abstract}
@@ -71,9 +73,10 @@ then tests whether an evaluator recovers the expected behavior from the answers 
 
 The main task is to score each response independently. We use LCS as a reference graph
 score and compare it with a broad sweep of single-response judges. One pairwise control
-shows what happens when both versions are visible together. Separate experiments test
-surface cues, repeated evaluation, rating design and surrounding context. A fresh
-full-release comparison matches call counts and uses fine-grained ratings.
+shows what happens when both versions are visible together. Controlled comparisons examine stability, rating design, claim-list order and
+passage selection, while recording which surface and transfer controls could
+not be validated. A fresh full-release comparison matches call counts and uses
+fine-grained ratings.
 
 The benchmark is deliberately diagnostic. Its labels are model-derived, some truth values
 are stipulated by the question, and relation edits can also change wording and length.
@@ -111,35 +114,37 @@ on admitted and rejected fillers (App.~\ref{app:study}). \textcolor{red}{[Result
 
 \section{Conclusion}
 \label{sec:conclusion}
-LoCoBench tests whether evaluators recognize relation improvements and preserve unchanged
-relations in long-form answers. LCS and single-response judges expose different ordering
-and stability failures. The ordering gap persists with fine ratings and equal call counts;
-oracle passage selection often improves both procedures. Surface controls and independent
-repeats help interpret the findings, but broad cue and distance robustness remain unresolved.
-Competitive simpler graph scores reinforce the benchmark's
-role as a diagnostic resource rather than a test designed to select one score. We release
-the data and evaluation pipeline; human validation remains pending.
+LoCoBench tests whether evaluators recognize intended relation improvements and
+preserve invariances in long-form answers. LCS and single-response ratings expose
+different ordering and stability failures. The ordering gap persists with fine
+ratings and equal call counts; simpler graph scores remain competitive.
+Repeats and input ablations clarify the scope of these results. Oracle local
+views help, but a fixed automatic selector loses much of that benefit.
+Sparse validated surface controls and failed distance/transfer construction
+leave broader generalization unresolved. We release the benchmark and evaluation
+pipeline as diagnostic resources; human validation remains pending.
 
 \section*{Limitations}
 \label{sec:limitations}
 \paragraph{Surface cues.}
 The original edits can change length, connective phrases and, for SIGN, factual precision.
 Some linked fillers explicitly discuss the claims rather than connecting their subject matter;
-\lbMetaConflict{} of \lbMetaConflictN{} linked CONFLICT fillers do so. The surface-matched
-E1 extension controls word and marker counts, but admits only \exAdmitted/\exCandidates{}
+\lbMetaConflict{} of \lbMetaConflictN{} linked CONFLICT fillers do so. The matched-surface
+extension controls word and marker counts, but admits only \exAdmitted/\exCandidates{}
 responses. A second attempt admits no complete matched ladders and only nine
 stance-preserving decoy pairs, all from one assigned generator. Other stylistic cues remain.
 Neither the post-hoc cue analysis nor these sparse controls establishes freedom from shortcuts.
 
 \paragraph{Construct and coverage.}
-The relations are material: a satisfied entailment between two true claims receives credit
-even when the premise is irrelevant. CONFLICT edits stated incompatibilities; SIGN tests
-links from truth to falsehood; ORDER only rearranges independent paragraphs.
-These English, academic-style answers are diagnostics, not a sample of natural responses.
-Long answers alone do not establish a need for long-range reasoning. Local views use
-construction-guided passage selection and retain the full supplied claim list; they do not
-measure autonomous localization. No complete near/far control passed admission.
-Supplied claims mean that the evaluation does not test claim extraction or factual verification.
+The relations are material: a satisfied entailment between two true claims
+receives credit even when the premise is irrelevant. CONFLICT edits stated
+incompatibilities; SIGN tests links from truth to falsehood; ORDER rearranges
+independent paragraphs. These English, academic-style answers are diagnostics,
+not a sample of natural responses. Long answers alone do not establish a need
+for long-range reasoning. Local views retain the full claim list; oracle views
+know the construction, and the automatic comparison tests one lexical selector.
+No validated distance or new-question writer comparison was obtained.
+The evaluation does not test claim extraction or factual verification.
 
 \paragraph{Labels and generation.}
 One model generates the release, and the committee includes a later model from the same
@@ -152,16 +157,16 @@ sometimes questions: \lbDupFamilies{} families form \lbDupGroups{} repeated-ques
 The independent human study remains pending.
 
 \paragraph{Evaluation settings.}
-The judge sweep uses different run counts and related but different rubrics. Provider
-sampling defaults are not always recorded completely. E6 matches call counts and uses
-fresh full-release samples, but extraction consumes more tokens than rating. It compares
-complete evaluator procedures, not the score formula alone. The E1--E3 panel holds the
-rating rubric fixed but contains only 48 questions and three complete-evaluator repeats.
-Neither package isolates reasoning effort across models. GLM exhausts \exGlmGraphMissing{} graph calls in E1--E3,
-leaving \exGlmCoreRisePairs/108 improving pairs for its first graph aggregate.
-Missing cases can change which responses a result describes. Other prompts, sampling
-settings and effort levels may change performance; the reported intervals do not measure
-provider drift.
+The judge sweep uses different run counts and related but different rubrics.
+Provider defaults are not always recorded completely. Fresh full-release
+comparisons match calls, but extraction uses more tokens than rating and
+reasoning effort is not equalized. Panels reuse released families and sometimes
+questions; averaging opposite permutation effects can conceal sensitivity.
+Small, nonsignificant changes do not establish equivalence. Bootstrap intervals
+condition on saved outputs, and repeat sensitivities do not measure provider drift.
+Historical GLM graph failures leave only \exGlmCoreRisePairs/108 improving pairs
+in its first panel aggregate; complete later collections do not repair those
+missing cases. Other prompts, selectors and sampling settings may change results.
 
 \section*{Ethics Statement}
 

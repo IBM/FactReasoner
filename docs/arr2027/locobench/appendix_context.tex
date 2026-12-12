@@ -1,0 +1,104 @@
+\section{Context Selection and Extraction}
+\label{app:context}
+\subsection{Full Responses and Construction-Guided Local Views}
+\label{app:next-context}
+\paragraph{Views and eligibility.}
+All 48 selected families align exactly to the released templates and remain
+eligible independently of surface-control admission. We compare the original three rungs
+in three views: the full response, concatenated edited passages, and local
+windows containing each passage's sentences plus one sentence on either side.
+Overlapping windows are merged in original order. All views retain the same
+question, full claim list and claim order; the rating prompt also retains
+the truth labels. Local views canonicalize whitespace, whereas full views
+retain released formatting. This is therefore an oracle localization
+diagnostic given supplied claims, with a formatting change as well as truncation.
+\input{tab_next_local}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_next_context.pdf}
+\caption{\textbf{Ordering with less surrounding text.} Positive bars mean
+higher joint pass on the shorter view than on full responses, on the same
+48 families. Light blue is LCS; light orange is the fine rating, with a legend
+in each panel. Dark whiskers are paired 95\% question-cluster intervals,
+stratified by type/domain. The plot reverses the sign of the prespecified
+full-minus-local contrast for readability. Passage selection is supplied by
+construction, and the full claim list remains visible.}
+\label{fig:next-context}
+\end{figure*}
+
+\paragraph{Result and interpretation.}
+Both shorter views increase observed joint pass for all three models and both
+methods (Table~\ref{tab:next-local}). All 48 families lose words in each local
+condition, so the prespecified nontrivial-view subgroup is the full panel.
+The largest change is GPT-6's fine rating on edited passages; the LCS changes
+are smaller. None of the six primary LCS full-versus-local tests passes Holm
+correction at 0.05, despite several pointwise intervals excluding zero.
+Rating differences are secondary descriptive comparisons.
+
+The result does not establish that context is unnecessary, or that local and
+full procedures are equivalent. The supplied claims retain content omitted
+from the text, and the localization uses the known construction. Shorter views
+also remove background relations. We therefore compare ordering within each
+view, not raw LCS values across views. Per-type rise, reversal and tie rates,
+retained word counts and target-recovery diagnostics remain in the saved analysis.
+
+
+\subsection{Automatic versus Oracle Passage Selection}
+\label{app:selection}
+The 24-family panel tests whether a fixed automatic selector can obtain the
+benefits seen with construction-guided views. Both selectors have a maximum
+budget of 150 whitespace-delimited words and retain the full supplied claim
+list. The automatic selector ranks sentences using BM25 on the question and
+all claim texts, without labels, gold relations, edited-span offsets, or other
+rungs. It adds sentence neighbors within budget. The oracle includes all
+sentences intersecting edited passages, then neighboring sentences in text
+order. Both retain whole sentences and their original order, joining them with
+spaces. Thus the maximum budget is shared, but realized lengths need not match.
+
+Family-wide eligibility requires exact span alignment and an oracle target
+that fits within budget; the automatic selector must retain at least one
+sentence in each rung. All 24 families pass before evaluation. The primary
+comparison is automatic minus oracle LCS joint pass. Full-view scores from the
+claim-order study are only a descriptive reference: they also change length
+and formatting and are not a pure distance comparison.
+\input{tab_consolidated_local_coverage}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_consolidated_selection.pdf}
+\caption{\textbf{Selecting relevant passages automatically.} Automatic BM25 and
+oracle views on the same 24 increasing families, with a 150-word maximum and
+five calls per procedure. Each panel identifies both selectors. Whiskers are
+pointwise 95\% question-cluster intervals. GPT-6's oracle LCS bootstrap interval
+collapses at 100\%; the finite-sample Wilson diagnostic is [86.2, 100.0].
+Paired differences and corrected tests are in Table~\ref{tab:ablation-tests}.}
+\label{fig:selection}
+\end{figure*}
+
+
+Automatic selection lowers LCS joint pass by \coGptSelectionGap{} points for
+GPT-6 and \coOssSelectionGap{} points for both gpt-oss and Muse. All three
+primary differences pass their Holm correction. Ratings also decline
+descriptively (Figure~\ref{fig:selection}). This comparison concerns one
+declared lexical selector with supplied claims; it does not bound all
+retrieval methods or test autonomous claim extraction. The target-span coverage
+and descriptive relation recovery in Table~\ref{tab:local-extraction} help explain
+which evidence the selected views retain, without making a causal error decomposition.
+Automatic views retain 41.0\% of target sentences on average, versus 100\%
+for the oracle, despite being longer on average (140.7 versus 110.9 words).
+All three extractors recover 42.7\% of assessed target relations with automatic
+selection and 100\% with oracle selection. Background recovery remains low
+for both views, which omit much of the full response.
+\input{tab_consolidated_extraction}
+
+\paragraph{Selector reproducibility.}
+Sentences split at sentence-ending punctuation followed by whitespace and a
+capital letter or opening quotation mark. Unicode alphanumeric tokens are
+case-folded; tokens shorter than two characters are dropped, with no stemming
+or stop list. The BM25 query is the unique token set of the question and claim
+texts. Exact scoring constants, tie handling, overflow rules, selected offsets
+and target coverage are retained with the frozen input manifest. Neither
+selector consults evaluator outputs.
+
+\input{appendix_extraction_audit}

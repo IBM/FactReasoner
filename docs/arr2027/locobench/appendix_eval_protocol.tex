@@ -1,0 +1,183 @@
+\section{Evaluation Protocol and Experiment Map}
+\label{app:experiments}
+\label{app:eval-design}
+All evaluations score each response independently, except the explicitly identified
+pairwise control. LCS is the main graph score; joint pass is the primary ordering
+measure. The benchmark measures and tie rule are defined in Appendix~\ref{app:protocol}.
+Table~\ref{tab:experiment-map} connects each experiment to the question it addresses.
+The studies below retain their own populations and analysis plans; we do not pool
+their outcomes or treat reused responses as independent replications.
+
+\begin{table*}[!t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}XX@{}}
+\toprule
+Question & Comparison & Population and location\\
+\midrule
+Recover the intended orders & Single-response sweep; five-call LCS and fine ratings; one pairwise control & Full release; Appendix~\ref{app:reference}.\\
+Preserve invariances & Exact equality, score-change distributions and same-text repeats & Full release; seven-model and five-repeat panels; Appendix~\ref{app:stability}.\\
+Depend on judge inputs & Rating scale, supplied information, claim permutations and rating prompts & Seven-model, claim-order and prompt panels; Appendix~\ref{app:judge-design}.\\
+Find relevant context & Full text, construction-guided local views, automatic versus oracle selection & Two distinct context panels; Appendix~\ref{app:context}.\\
+Recover intended relations & Assessed target/background relations and diagnostic graph replacements & Historical outputs and local views; Appendix~\ref{app:extraction-audit}.\\
+Resist surface shortcuts & Matched wording/length, stance-preserving decoys and semantic pairs & Admitted controls and failed pilots; Appendix~\ref{app:controls}.\\
+Handle distance and new writers & Near/far layouts and newly generated question/writer pairs & No validated test comparison; Appendix~\ref{app:feasibility}.\\
+Benefit from scoring or extra calls & Same-graph score variants; first 1/3/5 samples & Historical and fresh full-release outputs; Appendix~\ref{app:resources}.\\
+\bottomrule
+\end{tabularx}
+\caption{Experiments grouped by the behavior they test. A panel is a selected subset of the released benchmark, not a held-out dataset. Failed construction gates are reported separately from missing evaluator calls.}
+\label{tab:experiment-map}
+\end{table*}
+\subsection{Inputs, Models and Runs}
+\label{app:systems}
+The main figure compares scores on the full release. LCS, the single-response
+ratings and the pairwise control have different inputs and call budgets
+(Table~\ref{tab:config}). Their differences describe complete evaluation
+procedures rather than isolated changes to a scoring formula.
+Table~\ref{tab:model-ids} defines the model names; Appendix~\ref{app:reproduction}
+records request identifiers and reproducibility limits.
+
+\begin{table*}[!t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+Evaluator & Input and task & Calls and combination\\
+\midrule
+LCS / graph extraction & Text and supplied claims; labels used afterward in scoring &
+Five graph samples; majority vote, then exact scoring.\\
+Sweep G-Eval & Text; discourse coherence & Three ratings for open-weight models, one for frontier models.\\
+Sweep direct & Text; generic argument rating & Same run counts; mean integer rating.\\
+Sweep truth-aware & Text and labelled claims; material relations & Same run counts; mean integer rating.\\
+Reference GPT-6 rating & Text and labelled claims; material relations & Three integer ratings; mean.\\
+Fresh fine rating & Text and labelled claims; material relations & Five integer 0--100 ratings; mean.\\
+GPT-6 pairwise control & Two texts and labelled claims; material relations & One call in each order; net preference.\\
+\bottomrule
+\end{tabularx}
+\caption{Inputs and aggregation for the displayed evaluations. Retries are excluded from
+call counts. Historical G-Eval/direct reference runs use five calls; they are retained in
+the data, while the main figure shows the sweep settings.}
+\label{tab:config}
+\end{table*}
+
+\subsection{Seven-Model Diagnostic Panel}
+Before collecting outputs, a SHA-256 ordering with seed 20261209 selected three
+families per primary-type/domain cell, with distinct questions. The panel contains
+48 families and 240 responses: 36 increasing ladders, 12 ORDER ladders and 48
+CONTROL ladders. It yields 108 improving, 36 ORDER and 144 CONTROL pairs.
+No family is replaced after generation, admission or evaluator failure.
+
+The seven configurations are GPT-6, gpt-oss, DeepSeek with reasoning disabled,
+GLM at low effort, Nemotron with reasoning disabled, and Inkling and Muse at
+minimum requested effort. The last two still return reasoning. These settings
+describe requested and observed behavior; the experiment does not isolate the
+effect of reasoning across different models. Appendix~\ref{app:collection}
+records identifiers, settings and amendments.
+
+\paragraph{Uncertainty and missing cases.}
+Intervals use 2,000 paired question-cluster bootstrap draws, seed 20261209.
+Secondary contrasts are exploratory and their intervals are unadjusted.
+A three-rating mean requires all three assigned calls; a graph score requires
+all five assigned extraction calls. Missing members invalidate that aggregate,
+and later samples do not replace them. Contrasts between methods or conditions
+use their shared available pairs. We retain the same relative $10^{-10}$ tie rule.
+
+Collection finished with \exValidCalls/\exPlannedCalls{} valid requests and
+\exExhaustedCalls{} exhausted requests. GLM accounts for \exGlmGraphMissing{}
+missing graph calls. Its first graph aggregate retains only
+\exGlmCoreRisePairs/108 improving pairs, and all three graph repeats are available
+for \exGlmRepeatResponses/240 responses. The other missing calls are seven Inkling
+ratings and one gpt-oss pairwise call. Table~\ref{tab:ex-coverage} makes the reduction
+visible. These selected cases can be easier or harder than the full panel.
+Small samples can also produce collapsed bootstrap intervals at 0 or 100\%;
+such intervals do not establish population certainty.
+\input{tab_presentation_coverage}
+
+\subsection{Fresh Full-Release and Context Comparisons}
+\label{app:next-design}
+The fresh full-release and context comparisons ask whether the ordering gap survives a stronger
+rating baseline, whether surrounding prose helps, and whether more complete
+surface controls can be constructed. It uses GPT-6, gpt-oss and Muse, chosen
+before collection as reference, open-weight and additional model-family anchors.
+It does not repeat the judge-model search or add a pairwise response-judge sweep.
+
+\paragraph{Populations.}
+The full-release comparison covers all 1,192 released responses in 240 families, using fresh calls.
+The surface and context panels select 48 increasing families: four per primary-type/domain cell,
+16 each of CHAIN, CONFLICT and SIGN. A fixed SHA-256 ordering with seed
+20261210 excludes questions from the seven-model panel and selects distinct questions without
+using evaluator scores. The first two selected families per cell form the
+24-family distance panel; a fixed 12-family subpanel supplies repeat attempts.
+These are new manipulations of released families, not an untouched test set.
+
+Every response receives five graph-extraction calls and five truth-aware
+integer 0--100 ratings per model. The rating is their mean. Graph voting uses
+the reference taxonomy and band midpoints, with confidence equal to vote share,
+the recorded 0.55 discount for resolved conflict relations, clipping, flat
+priors and verdict-world LCS. The full-response graph and rating prompts are
+unchanged across these comparisons; only the text field changes between full and
+local views. No request reveals another rung or its expected order. Full-view
+scores in the context panel reuse the corresponding full-release calls, counted once.
+
+\paragraph{Coverage and inference.}
+All 45,000 planned evaluator keys succeed: 35,760 full-release calls,
+8,640 local-view calls, 540 admitted-decoy calls and 60 decoy-repeat calls.
+All 4,500 model/response/repeat groups have complete five-call graph and rating
+aggregates. We retain 171 failed evaluator attempts and their resource usage.
+There are no missing fixed-index samples; no later sample replaces a failure.
+Missing-outcome worst/best bounds thus coincide with the observed rates.
+
+Intervals use 5,000 paired question-cluster bootstrap draws, seed 20261210.
+The surface and context panels resample questions within the admitted or eligible primary-type/domain
+cells; the full-release comparison uses ordinary question-cluster resampling.
+The reported rates give each family equal weight. Intervals are pointwise
+and condition on the saved calls, not provider drift or construction acceptance.
+For formal comparisons, question-cluster sign flips preserve the same
+family-balanced estimand. Holm correction covers the nine full-release model/endpoint
+tests (joint pass, ORDER kept and CONTROL kept), and separately the six
+LCS model/view tests comparing full and construction-guided local views. Secondary analyses are descriptive. Zero-admission
+arms have no estimate or hypothesis test. Small admitted cells can produce
+collapsed bootstrap intervals without establishing population certainty.
+
+
+\subsection{Claim-Order, Repeat, Selection and Prompt Panels}
+\label{app:recent-design}
+The final diagnostic collection uses GPT-6, gpt-oss and Muse with the same settings
+and five-call graph/rating aggregation as the fresh full-release comparison.
+A fixed selection covers 60 distinct released questions. The claim-order panel
+has 48 families (36 increasing and 12 ORDER); each also supplies CONTROL.
+The five-repeat panel uses 32 of these families (24 increasing and eight ORDER).
+Automatic/oracle selection and rating prompts each use the same 24 increasing
+families. Each family includes its available CONTROL ladder where required.
+Selection balances primary type and domain and prioritizes questions absent from
+earlier panels before applying a seeded SHA-256 ordering. The claim-order panel
+still shares three questions with earlier panels; each smaller panel shares two.
+No family is replaced after inspecting outcomes.
+
+Claim order and repeated evaluation share the canonical first aggregate. The
+remaining four repeat aggregates use disjoint calls. The prompt comparison has
+its own fresh graph and baseline-rating anchor; it does not reuse the earlier
+full-release ratings. The score-change analysis alone reuses the full-release
+outputs and is not a new collection. In total, 52,320/52,320 fixed evaluator keys
+succeed: 40,800 for claim order and repeats, 4,320 for passage selection, and
+7,200 for rating prompts and their anchor. These counts exclude development
+checks and rejected construction attempts. There are no missing evaluator
+outcomes on the eligible final panels; failed construction arms have no test data.
+
+\paragraph{Inference.}
+Rates give each family equal weight; pairs, permutations and repeats are averaged
+within family before inference. We use 5,000 question-cluster bootstrap draws
+with seed 20261211, stratifying these panels by primary type and domain.
+The reused full-release score-change analysis uses ordinary question resampling.
+Intervals are pointwise and condition on saved outputs and admission. Degenerate
+binary-rate bootstrap intervals are flagged, with a Wilson diagnostic; small or
+null differences do not establish equivalence. Missing-evaluation bounds coincide
+with observed rates because collection is complete.
+
+Formal tests preserve question clusters and the family-balanced estimand. The
+claim-order test randomly designates one of three views as canonical, under the
+stronger null that the view outcomes are exchangeable. Passage-selection and
+prompt tests use two-sided sign flips of question effects under a sign-symmetry
+null. These are conditional model-based tests, not random assignment of the
+original inputs. Holm correction is separate for three primary LCS claim-order
+contrasts, three primary LCS selection contrasts and six rating-prompt contrasts.
+All are shown in Table~\ref{tab:ablation-tests}; secondary outcomes are descriptive.
+Repeat sensitivity is reported separately from question-cluster uncertainty.

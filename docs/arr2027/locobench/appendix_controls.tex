@@ -1,0 +1,212 @@
+\section{Surface Controls and Construction Limits}
+\label{app:controls}
+\subsection{Surface Baselines and Edit Types}
+\label{app:cues}
+\label{app:steps}
+Length counts words. Marker scores count inference phrases minus
+incompatibility phrases; the published lexicons were written after reading
+the fillers. The expanded composite compares factual precision, then the
+full marker count, then length, using the first unequal cue.
+Factual precision is the share of asserted claims that are true; denied,
+retracted and entertained claims are excluded.
+Response-sentence NLI averages entailment minus contradiction probability
+over ordered sentence pairs using \path{cross-encoder/nli-deberta-v3-base},
+with a 256-token truncation limit. Its set of ordered sentence pairs is
+unchanged by paragraph permutations.
+
+CONFLICT and CHAIN preserve stance and factual precision. SIGN's first step
+removes a derivation without changing either; its second changes stance in
+all 60 ladders and raises precision in 53. The composite rises on 1/60 first
+steps and 53/60 second steps. LCS on GPT-6 graphs rises on 60/60 and 50/60.
+The remaining seven falsehoods were already retracted elsewhere.
+
+Cue effects cannot be separated merely by grouping all pairs by length or
+marker direction: those cues also vary by ladder type and step.
+The archived exploratory analysis instead compares overlapping cells within
+type, rung step and the other cue's direction. For CONFLICT there is no
+overlap, so it cannot estimate a controlled cue effect. The separate
+surface-matched experiment in Appendix~\ref{app:ex-surface} addresses this
+question prospectively, subject to its admission limits. Exact lexicons,
+cell weights and all post-hoc results remain in the released analysis code
+and \path{review_followup.json}.
+
+\subsection{Matched Surface Cues}
+\label{app:ex-surface}
+\paragraph{Design.}
+For the 36 increasing families, we rewrote only the passages that express the
+edited relations. Claims, labels, intended graphs and the rest of each response
+were held fixed. Each of 132 unique passages received three versions: a short
+version, a version twelve words longer, and one with its original word count.
+The short target was shared across the relation states of a slot.
+Every rewritten passage had to avoid all whole-phrase matches in the published
+marker lexicons. Words are counted by whitespace.
+
+All 396 passage versions passed these mechanical constraints, producing 324
+candidate responses. GPT-6.1 generated the rewrites after the intended provider
+denied the initial generator request. GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3
+validated full responses and edited spans without seeing intended labels or
+rung order. At least two validators had to recover every edited relation,
+direction and stance, preserve meaning, find no extra links and rate fluency
+at least 4/5. Admission was frozen before scoring; rejected cases were not
+replaced. This is model validation with some shared vendors, not human validation.
+
+\paragraph{Available comparisons.}
+The validators admitted \exAdmitted/\exCandidates{} responses, yielding
+\exContrasts{} contrasts (Table~\ref{tab:ex-admission}).
+Within each matched-short or matched-long improving pair, full-response word
+counts and counts of every marker phrase are equal. Crossed-length pairs
+instead make either the earlier or later version longer.
+Same-graph short/long pairs test score stability. The original-length
+paraphrases preserve word count, but only \exMarkerChanged{} of 65 actually
+change a full-response marker count. Their effects therefore cannot be
+attributed to a single marker intervention.
+\input{tab_experiments_admission}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_controls_surface.pdf}
+\caption{\textbf{LCS after surface controls.} Top left: ordering rates on
+matched-short (blue circles) and matched-long (orange squares) pairs. Top right:
+exact stability under same-graph length changes (blue circles) and paraphrases
+(orange squares). Each panel has its own legend. Top-row labels give available
+pair counts in legend order. Bottom: blue circles show paired ordering differences
+using the same family/rung comparisons in both length conditions.
+Whiskers are 95\% question-cluster intervals. Top-row columns have different
+admitted populations; their differences are not length effects.
+A collapsed interval is not evidence of population certainty.}
+\label{fig:ex-surface}
+\end{figure*}
+
+\paragraph{Result and interpretation.}
+LCS rises on \exSurfaceLcsRiseMin--\exSurfaceLcsRiseMax\% of available matched
+pairs across the seven configurations (Figure~\ref{fig:ex-surface}).
+Thus the ordering signal survives matching these two counts.
+It does not establish freedom from surface cues. No family passes all nine
+cells, or all six short/long cells. The paired length comparisons retain only
+12 common pairs per model, or five for GLM's graphs, and every LCS interval
+includes zero. GLM's 100\% matched rates cover only
+\exGlmSurfaceShortPairs{} short and \exGlmSurfaceLongPairs{} long pairs.
+Other lexical and stylistic cues remain.
+
+Exact stability is much weaker than ordering. Changing length or wording
+often changes the extracted graph and score. Each condition uses fresh calls,
+so these changes mix text sensitivity with sampling variation. The three-repeat study measures
+that variation on the original panel; it is not a noise correction estimated
+on the rewritten responses themselves.
+
+\subsection{Complete Matched Ladders and Stance-Preserving Decoys}
+\label{app:next-surface}
+\paragraph{Manipulations.}
+The matched-ladder control requires a complete three-rung ladder at each of two lengths, six responses
+per family. Within each length, all rungs have equal word and marker counts.
+Each rewritten slot has a common short target based on its longest original
+filler and endpoint claims; the long target adds twelve words per slot.
+Unchanged relation states reuse the same wording. Claims, labels, stance and
+intended graphs remain fixed, and exact graph scoring verifies the order.
+
+The stance-preserving control instead requires a two-response decoy pair with equal word and marker
+counts and unchanged stance. CHAIN contrasts a discourse-only presentation
+with an endorsed inference; CONFLICT contrasts a discourse contrast with
+an incompatibility. SIGN contrasts bare denial of a false claim with its
+refutation using a true claim, denying the false claim in both texts.
+Thus factual precision cannot explain the intended SIGN difference.
+
+\paragraph{Construction and admission.}
+GPT-6.1 and DeepSeek receive alternating family assignments within cells,
+retained across at most three attempts per complete unit. Construction is
+developed on the separate 12-family pilot and frozen before test generation.
+GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3 read complete candidate responses
+without the intended relation, rung or generator labels. At least two must
+pass every required edited relation, direction and endpoint stance, two
+deterministic unchanged background relations, claim preservation, absence
+of added links, scope and reference checks, and fluency of at least 4/5.
+New-content checks apply to the rewritten spans. Mechanical checks enforce
+the word/marker constraints. Admission requires all six matched-ladder responses or both
+decoy texts; partial units are not scored as complete controls. Development
+amendments are recorded in Appendix~\ref{app:next-collection}.
+See Table~\ref{tab:construction-summary} for complete-unit admission.
+
+\paragraph{Result and scope.}
+No complete matched ladder passes. The stance-preserving control admits nine pairs: two CHAIN, four CONFLICT
+and three SIGN, all from the assigned GPT-6.1 generator. LCS correctly orders
+\nxGptLcsDecoy/9, \nxOssLcsDecoy/9 and \nxMuseLcsDecoy/9 pairs for GPT-6,
+gpt-oss and Muse; ratings order \nxGptRatingDecoy/9, \nxOssRatingDecoy/9 and
+\nxMuseRatingDecoy/9. Exact recovery of the annotated positive target relation
+is \nxGptDecoyTarget/9, \nxOssDecoyTarget/9 and \nxMuseDecoyTarget/9.
+Only one admitted family belongs to the fixed repeat subpanel, so its two
+disjoint aggregates provide an individual diagnostic, not a reliable noise
+estimate. These results are feasibility-limited: they cannot establish broad
+cue robustness or generalization across generators. We retain rejected units
+and do not relax gates or replace families after inspecting scores.
+
+
+\subsection{What Could Not Be Assessed}
+\label{app:feasibility}
+Table~\ref{tab:construction-summary} separates three outcomes: an admitted
+comparison, a failed test-construction unit, and a development gate that prevents
+test construction altogether. None is a missing evaluator score. A zero-admission
+arm supplies no effect estimate; it cannot establish that an evaluator is robust
+or insensitive to that manipulation.
+
+\begin{table*}[!t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}lp{3.4cm}rX@{}}
+\toprule
+Control & Stage & Candidate unit & Admitted & Consequence\\
+\midrule
+Matched wording and length & Test & Six-response ladder & 0/48 & No matched-ladder estimate.\\
+Stance-preserving decoys & Test & Two-response pair & 9/48 & Small selected diagnostic.\\
+Near/far ladders & Test & Six-response layout unit & 0/24 & No distance-effect estimate.\\
+Matched semantic pairs & Development & Two-response pair & 0/12 & Test construction not run.\\
+New questions and writers & Development & Writer realization & 0/12 & No new-question transfer estimate.\\
+Near/far semantic pairs & Development & Four-response unit & 0/6 & Test construction not run.\\
+\bottomrule
+\end{tabularx}
+\caption{Construction admission, with stage and unit explicit. The two distance
+designs and the two matched-text designs are different attempts, not repeated
+measurements of one population. Rejected units are retained; validity gates are
+not relaxed after viewing evaluator outputs.}
+\label{tab:construction-summary}
+\label{tab:next-admission}
+\end{table*}
+\paragraph{Near versus far layouts.}
+The 24-family distance panel attempts three-rung ladders in near and far
+layouts, using an identical inventory of text blocks and the same
+relation-bearing clause. Endpoint mentions must be separated by 0--30 versus
+120--180 intervening words, without a local restatement of the distant endpoint.
+Near-layout placement is counterbalanced; a far layout can also shift the
+endpoints' position. The manipulation thus changes discourse organization
+as well as distance. Whole-response validation and complete-six-cell admission
+reject all 24 units (Table~\ref{tab:next-admission}). There is no distance-effect
+estimate, and these attempts supply no evidence for or against distance robustness.
+
+
+\paragraph{Matched semantic pairs.}
+A later pilot asks for two responses with identical word counts, sentence
+counts and marker-count vectors, differing only in the intended relation.
+GPT-6.1 and reasoning-disabled DeepSeek receive fixed assignments. Three blinded
+validators read each full response separately; at least two complete readings
+must recover the target relations and all claim stances, preserve two background
+sentinels, and find no unintended content or links. None of 12 candidate pairs
+passes the full gate, so the planned 48-family test construction is not run.
+The diagnostic record shows frequent disagreement on unchanged claim stances;
+this identifies a feasibility issue in the validation procedure, not an accuracy
+result for LCS or proof that valid matched prose cannot be written.
+
+\paragraph{New questions and writers.}
+The transfer pilot first checks new question/claim/relation plans for validity
+and near duplication against existing questions. It then asks DeepSeek and GLM
+to realize each fixed plan independently as a relation-improving pair plus an
+invariant version. Writer outputs require blinded complete-response validation;
+primary test comparisons would require both writers on a common plan.
+None of the 12 development writer realizations passes admission. Consequently,
+the planned new-question test is not run. Writer conditions are not independent
+question samples, and the original benchmark's single-generator limitation remains.
+
+\paragraph{Near/far semantic pairs.}
+A smaller four-text design crosses two relation states with near/far layouts,
+holding the text-block inventory and intended relations fixed within state.
+It must meet layout constraints and blinded semantic validation for all four
+texts. None of six development units passes, so the planned test construction
+is not run. Together with the earlier six-text attempt, this leaves the role of
+relation distance unresolved; the local-view results cannot substitute for it.

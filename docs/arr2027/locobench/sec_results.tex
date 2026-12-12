@@ -19,105 +19,88 @@ control uses net votes, not response-score differences.}
 \label{fig:ref-main}
 \end{figure*}
 
-\subsection{Do Evaluators Recover the Intended Orders?}
-LCS on the gold graphs passes every ladder, as required by construction.
-With GPT-6 extracting the relations, LCS rises on \rfLcsGptInc\% of improving
-pairs and passes \rfLcsGptJoint\% of complete ladders
-(Figure~\ref{fig:ref-main}). The \rfDomGptMiss{} missed pairs have extracted
-graphs that are reversed, identical or incomparable under the elementary
-edits. None meets the guarantee's conditions. Thus extraction can break an
-order that is exact on the intended graphs.
-On retained historical graphs, GPT-6 recovers \nxXGptEdited\% of annotated
-edited relations exactly, but \nxXGptBackground\% of background relations.
-The saved-graph analysis examines these differences and weight changes
-(App.~\ref{app:extraction-audit}); annotation agreement is not human accuracy.
+\subsection{Recovering the Intended Orders}
+LCS on the intended graphs passes every ladder, as required by construction.
+With GPT-6 extracting relations, the reference LCS rises on \rfLcsGptInc\% of
+improving pairs and passes \rfLcsGptJoint\% of complete ladders
+(Figure~\ref{fig:ref-main}). The \rfDomGptMiss{} missed pairs have reversed, identical or incomparable
+extracted graphs: none satisfies the guarantee's conditions.
 
-The single-response judge sweep passes
-\rfSweepSingleJointMin--\rfSweepSingleJointMax\% of increasing ladders, with
-separation \rfSweepSingleSepMin--\rfSweepSingleSepMax\%.
-Truth-aware ratings generally improve strict ordering over generic ratings,
-but the protocols change both information and rubric. Even the aligned
-three-call GPT-6 reference rating rises on only \rfAbsVerdInc\% of improving
-pairs. E3 separates information from rubric and rating resolution; E6 strengthens
-the full-release rating comparison.
+The single-response sweep passes \rfSweepSingleJointMin--\rfSweepSingleJointMax\%
+of increasing ladders. Truth-aware ratings generally order more improvements
+than generic ratings, but these protocols change both the rubric and supplied
+information. The selected pairwise GPT-6 control passes \rfPairVerdJoint\% of
+ladders and rises on \rfPairVerdInc\% of improving pairs. This easier control sees both versions and supplies no isolated-response score.
 
-The selected pairwise control passes \rfPairVerdJoint\% of ladders and rises
-on \rfPairVerdInc\% of improving pairs. This shows that the contrasts are
-often recognizable when both versions are visible. It does not establish
-that a judge can assign equally useful scores to isolated responses.
-
-\subsection{Does the Gap Persist with Equal Call Counts?}
 \input{tab_next_main}
-We collect five fresh graph samples and five truth-aware integer 0--100
-ratings for every released response, using GPT-6, gpt-oss and Muse (E6).
-LCS's joint-pass rate is \nxOssGap--\nxMuseGap{} percentage points higher
-than the mean rating's (Table~\ref{tab:next-main}). The gap therefore persists with finer ratings
-and equal call counts. This compares complete extraction-and-scoring and
-rating procedures: graph extraction uses more tokens, and reasoning effort
-is not equalized. Appendix~\ref{app:next-full} reports the paired analysis
-and one-, three- and five-call resource curves.
+For a stronger single-response comparison, we collect five fresh graph samples
+and five truth-aware integer 0--100 ratings for every released response, using
+GPT-6, gpt-oss and Muse. LCS's joint pass exceeds the mean rating's by
+\nxOssGap--\nxMuseGap{} percentage points (Table~\ref{tab:next-main}).
+The gap therefore persists with finer ratings and equal call counts. Graph
+extraction consumes more tokens, and reasoning effort is not equalized;
+this compares complete procedures, not the score formula alone.
+Simpler scores on the same graphs remain competitive: every paired joint-pass
+interval for LCS minus the signed sum includes zero
+(App.~\ref{app:matched-graphs}).
 
-\subsection{Do Scores Stay Stable?}
-Ordering improvements and preserving invariances are different requirements.
-GPT-6-mined LCS keeps \rfLcsGptInv\% of invariance pairs. The pairwise control
-keeps \rfPairVerdInv\%; all its net ties are explicit equality in both
-presentation orders, rather than opposed preferences canceling.
-Coarse single-response ratings can also keep many invariances by returning
-the same integer, while failing to distinguish improving versions.
-The fresh five-call comparison also leaves a large stability gap: LCS keeps
-only \nxOssLcsControl--\nxGptLcsControl\% of CONTROL pairs, depending on the
-model, and fine ratings keep \nxGptRatingControl--\nxMuseRatingControl\%
-(App.~\ref{app:next-full}). These are exact-equality tests; even small
-score changes count as failures.
+\subsection{Stability under Invariant Changes}
+Ordering improvements does not ensure stability. In the fresh five-call
+comparison, LCS keeps only \nxOssLcsControl--\nxGptLcsControl\% of CONTROL pairs,
+while fine ratings keep \nxGptRatingControl--\nxMuseRatingControl\%.
+Even tiny changes fail this exact-equality test. Score-change distributions and same-text repeats clarify its magnitude (App.~\ref{app:stability}).
 
-Repeated evaluation helps interpret these changes. On the fresh panel, we
-run each complete evaluator three times, using disjoint calls. Across all
-seven configurations, intervals that include question and run variation for
-excess ORDER/CONTROL change over identical-text repeats include zero.
-This does not establish invariance: three repeats leave substantial uncertainty.
-GLM's graph repeats also retain only \exGlmRepeatResponses/240 responses
-(App.~\ref{app:ex-repeats}).
+Five independent complete evaluations on a selected panel show that repeated
+sampling accounts for substantial variation, but not every observed difference:
+Muse LCS and GPT-6/Muse ratings have positive pointwise intervals for CONTROL
+movement beyond their same-text baseline. Other CONTROL intervals include zero.
+These diagnostics do not establish invariance, practical equivalence or
+long-term provider stability.
 
-\subsection{What Else Can Explain Success?}
-\paragraph{Surface cues.}
-The post-hoc composite of factual precision, marker counts and length rises
-on \rfCompPlusInc\% of improvements, but keeps only \rfCompPlusControl\%
-of CONTROL pairs. On SIGN, it rises on 1.7\% of derivation-removal steps and
-88.3\% of refutation steps; the latter also change stance and usually increase
-factual precision. Such results motivate controls rather than proving that
-evaluators read only surface cues.
+\subsection{Sensitivity to Evaluator Inputs}
+With a fixed rubric and truth-labelled claims, changing integer ratings from
+1--5 to 0--100 improves rise by \exResolutionGainMin--\exResolutionGainMax{}
+points across seven configurations, while reducing exact CONTROL stability.
+Supplying truth labels does not consistently improve ordering beyond supplying
+claims alone (App.~\ref{app:ex-factorial}).
 
-E1 admits \exAdmitted/\exCandidates{} rewritten responses. LCS retains ordering
-signal on its available word- and marker-matched pairs, but no complete
-factorial family survives (App.~\ref{app:ex-surface}). The stricter E4 follow-up
-also admits no complete matched ladders and only 9/48 stance-preserving decoy
-pairs. It supplies a small diagnostic, not broad cue-robustness evidence
-(App.~\ref{app:next-surface}).
+Claim-list order also deserves separate inspection. gpt-oss LCS joint pass is
+\coOssCanonical\% in canonical order, versus \coOssPermutationOne\% and
+\coOssPermutationTwo\% under two fixed permutations of the same claims.
+Their opposing changes nearly cancel in the primary average. Two fixed rating
+alternatives give mixed results across models. Neither the primary claim-order
+nor prompt contrasts pass their planned multiple-testing correction. These small
+panels do not establish robustness or equivalence
+(App.~\ref{app:judge-design}).
 
-\paragraph{Surrounding context.}
-On 48 increasing families, we compare full responses with edited passages
-alone and local sentence windows, retaining the full claim list (E5a).
-Shorter views generally improve observed ordering for both LCS and ratings.
-For example, GPT-6 fine-rating joint pass rises from \nxGptLocalFullRating\% on
-full text to \nxGptLocalPassagesRating\% on edited passages. This uses oracle passage selection and supplied
-claims; it does not show that an evaluator can find those passages unaided.
-No complete distance control passed admission (App.~\ref{app:next-context}).
+\subsection{Finding the Relevant Context}
+Construction-guided edited passages and local windows generally improve observed
+ordering relative to full responses on 48 selected increasing families.
+These views use known edits and retain the full supplied claim list.
 
-\paragraph{Rating resolution and information.}
-With the same rubric and truth-labelled inputs, changing from integer 1--5
-to 0--100 ratings improves rise by \exResolutionGainMin--\exResolutionGainMax{}
-points across the seven configurations. Six exploratory paired intervals
-exclude zero; Nemotron's gain is unresolved. Exact CONTROL kept falls by
-\exResolutionControlLossMin--\exResolutionControlLossMax{} points.
-Giving truth labels does not consistently improve ordering beyond supplying
-claims alone (App.~\ref{app:ex-factorial}). Resolution and input choices
-therefore matter when interpreting judge failures.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_consolidated_local_main.pdf}
+\caption{\textbf{Finding the relevant passages matters.} Automatic BM25 minus oracle
+LCS joint pass on 24 families, under a common 150-word maximum and five calls per
+procedure. Dark whiskers are paired 95\% question-cluster intervals. All three
+primary tests pass Holm correction. Both views retain the full claim list;
+Appendix~\ref{app:selection} gives coverage and limits.}
+\label{fig:local-main}
+\end{figure}
+A further comparison fixes a 150-word maximum and contrasts automatic BM25
+sentence selection with an oracle that knows the edited passages. Automatic
+selection lowers LCS joint pass by \coOssSelectionGap--\coGptSelectionGap{}
+points (Figure~\ref{fig:local-main}). Ratings also decline. This tests one selector with supplied claims.
+Assessed-relation diagnostics distinguish target recovery, background changes
+and weight changes; agreement with these model-derived annotations is not human
+accuracy (App.~\ref{app:context}).
 
-\paragraph{Other graph scores.}
-The companion paper's simpler variants can be competitive with LCS.
-On the fresh five-call graphs, signed-sum joint pass is
-\nxGptSignedJoint\%, \nxOssSignedJoint\% and \nxMuseSignedJoint\% for GPT-6,
-gpt-oss and Muse. Every paired interval for its difference from LCS includes zero.
-Appendix~\ref{app:matched-graphs} gives the definitions and evidence.
-These findings support using LoCoBench to diagnose evaluator behavior;
-they do not select probabilistic scoring as uniquely successful.
+\subsection{Scope of the Controls}
+Surface baselines can exploit cues that accompany edits. Matched rewrites retain
+some ordering signal, but no complete matched-length ladder passes validation;
+only nine stance-preserving decoy pairs survive a stricter control.
+Attempts to construct near/far comparisons and new-question writer controls
+also fail their validity gates. These are construction limitations, not measured
+null effects. Broad surface robustness, distance effects and new-writer transfer
+remain unestablished (App.~\ref{app:controls}).
