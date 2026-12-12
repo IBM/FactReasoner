@@ -79,6 +79,18 @@ checked assets and provenance in `presentation_data.json` and
 `next_presentation_data.json`. Their old renderers describe earlier layouts and
 should not overwrite consolidated manuscript sources.
 
+To update only the main comparison figure, including the five surface baselines
+from the companion paper:
+
+```sh
+.venv/bin/python scripts/locobench_presentation.py --figure3-only
+```
+
+This uses `figure3_surface_data.json` and preserves other presentation assets.
+The optional `--refresh-surface-data` flag rebuilds that cache from saved scores,
+using the reference question-cluster bootstrap for the entity proxy; it makes no
+model calls and requires the local baseline archives.
+
 Build from this directory, keeping intermediate files outside the source tree:
 
 ```sh

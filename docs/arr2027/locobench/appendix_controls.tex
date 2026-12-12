@@ -9,6 +9,14 @@ the fillers. The expanded composite compares factual precision, then the
 full marker count, then length, using the first unequal cue.
 Factual precision is the share of asserted claims that are true; denied,
 retracted and entertained claims are excluded.
+The RC proxy counts sentence appearances of words occurring in multiple sentences,
+divided by the number of distinct content words. The entity proxy sums $1/(j-i)$
+for each content word shared by sentences $i<j$, then divides by the sentence count.
+Both filter stop words, use words of at least four letters as noun proxies, fold plurals and split
+sentences at final punctuation. Stored scores are clipped to $[0,1]$; the entity
+proxy is nearly constant on this release. These are lexical-cohesion approximations from
+the companion paper, not implementations of a learned discourse metric.
+Figure~\ref{fig:ref-main} shows these five baselines in yellow below the pairwise control.
 Response-sentence NLI averages entailment minus contradiction probability
 over ordered sentence pairs using \path{cross-encoder/nli-deberta-v3-base},
 with a 256-token truncation limit. Its set of ordered sentence pairs is

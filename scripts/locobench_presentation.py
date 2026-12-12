@@ -4,6 +4,7 @@ No model calls or score recomputation. Run with a Python environment containing
 matplotlib, e.g. /private/tmp/coherence-figure-env/bin/python.
 """
 from __future__ import annotations
+import argparse
 import hashlib
 import json
 import os
@@ -29,6 +30,10 @@ SOURCES = [PAPER / "reference_results.json", PAPER / "review_followup.json", RES
 REF, REVIEW, EX = [json.loads(p.read_text()) for p in SOURCES]
 AUDIT = {"sources": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in SOURCES},
          "figures": {}}
+SURFACE_DATA = PAPER / "figure3_surface_data.json"
+SURFACE_NAMES = [("discrc", "RC proxy"), ("markersfull", "Discourse-marker count"),
+                 ("precision", "Factual precision"), ("disceg", "Entity proxy"),
+                 ("length", "Response length")]
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8,
                      "axes.spines.top": False, "axes.spines.right": False,
                      "axes.spines.left": False, "axes.edgecolor": "#bbbbbb",
@@ -81,14 +86,68 @@ def panel_legend(ax, items, columns=None, title_pad=25):
               columnspacing=1.2, handletextpad=.5)
 
 
+def refresh_surface_data():
+    """Recover the omitted entity row's intervals using the reference bootstrap.
+
+    The other four rows reuse saved estimates verbatim. No model calls are made.
+    """
+    import locobench_reference as reference
+
+    items, families, ladders = reference.E.load()
+    family_clusters, _ = reference.clusters(items, families)
+    score_files = sorted((ROOT / "results/arr2027_slot3_test/baselines").glob("discourse.*.jsonl"))
+    scores = {}
+    for path in score_files:
+        for line in path.read_text().splitlines():
+            row = json.loads(line)
+            if row["name"] == "discourse_entity_graph" and row.get("score") is not None:
+                if row["item_id"] in scores:
+                    assert scores[row["item_id"]] == row["score"]
+                scores[row["item_id"]] = row["score"]
+    assert set(items) == set(scores), "Entity scores must cover all released responses"
+    decisions = reference.decide_single(scores.get, ladders)
+    boot = reference.Boot(family_clusters, seed=0)
+    entity = dict(key="disceg", kind="text", label="entity proxy", truth=False,
+                  joint=list(boot.share(ladders, reference.joint_pass(decisions))),
+                  inv=list(boot.share(ladders, reference.inv_kept_ok(decisions))),
+                  sep=list(reference.boot_separation(boot, scores, ladders)))
+    for field, saved in [("joint", "joint"), ("inv", "inv_kept"), ("sep", "sep")]:
+        assert abs(entity[field][0] - REF["rates"]["disceg"][saved]) < 1e-10
+    rows = {row["key"]: row for row in REF["figure"] if "key" in row}
+    rows["disceg"] = entity
+    source_files = [PAPER / "reference_results.json", ROOT / "data/locobench-slot3-test/items.jsonl",
+                    ROOT / "data/locobench-slot3-test/families.json",
+                    ROOT / "scripts/locobench_reference.py", *score_files]
+    data = {"rows": [rows[key] for key, _ in SURFACE_NAMES],
+            "sources": {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+                        for path in source_files},
+            "entity_intervals": {"method": "reference question-cluster percentile bootstrap",
+                                 "resamples": reference.N_BOOT, "seed": 0,
+                                 "responses": len(scores), "families": len(families),
+                                 "question_clusters": len(set(family_clusters.values())),
+                                 "relative_tie_tolerance": reference.E.REL_TIE},
+            "note": "Four rows reuse saved reference intervals; entity intervals are computed offline from saved scores."}
+    SURFACE_DATA.write_text(json.dumps(data, indent=2) + "\n")
+
+
 def main_comparison():
     rows = {r["key"]: r for r in REF["figure"] if "key" in r}
     rows.update({r["key"]: r for r in REF["compact_figure"] if "key" in r})
     models = list(SWEEP_NAMES.items())
-    labels = ["LCS / GPT-6", "LCS / gpt-oss"] + [n for _, n in models] + ["GPT-6 pair control"]
+    surface = json.loads(SURFACE_DATA.read_text())
+    surface_rows = surface["rows"]
+    assert [row["key"] for row in surface_rows] == [key for key, _ in SURFACE_NAMES]
+    for row in surface_rows:
+        if row["key"] != "disceg":
+            assert row == rows[row["key"]]
+    pair_y = 2 + len(models)
+    surface_y = [pair_y + 1.05 + .65*i for i in range(len(surface_rows))]
+    positions = list(range(pair_y + 1)) + surface_y
+    labels = (["LCS / GPT-6", "LCS / gpt-oss"] + [n for _, n in models]
+              + ["GPT-6 pair control"] + [name for _, name in SURFACE_NAMES])
     data = []
-    fig, axes = plt.subplots(1, 3, figsize=(7.1, 4.7), layout="constrained")
-    light_blue, light_purple = "#c5dcf0", "#e0d0eb"
+    fig, axes = plt.subplots(1, 3, figsize=(7.1, 5.25), layout="constrained")
+    light_blue, light_purple, light_yellow = "#c5dcf0", "#e0d0eb", "#f7e5ab"
     protocols = [("geval", "#dedede", -.25), ("direct", "#f6d6bc", 0),
                  ("absverd", "#c5e5d9", .25)]
 
@@ -105,6 +164,8 @@ def main_comparison():
     for a, metric, title in zip(axes, ["joint", "inv", "sep"],
                                ["All three ordered (%)", "Unchanged pairs kept (%)", "Separation (%)"]):
         axis(a, title, labels if a is axes[0] else [""]*len(labels), (-3, 103))
+        a.set_yticks(positions, labels if a is axes[0] else [""]*len(labels))
+        a.set_ylim(surface_y[-1] + .5, -.65)
         for y, key in enumerate(["lcsgpt", "lcsoss"]):
             bar(a, rows[key][metric], y, light_blue, height=.48)
         for y, (model, _) in enumerate(models, 2):
@@ -113,20 +174,24 @@ def main_comparison():
                 bar(a, rows[key][metric], y+offset, color)
                 if a is axes[0]:
                     data.append(rows[key])
-        bar(a, rows["pairverd"][metric], 12, light_purple, height=.48)
-        for boundary in [1.5, 11.5]:
+        bar(a, rows["pairverd"][metric], pair_y, light_purple, height=.48)
+        for y, row in zip(surface_y, surface_rows):
+            bar(a, row[metric], y, light_yellow, height=.42)
+        for boundary in [1.5, pair_y-.5, pair_y+.5]:
             a.axhline(boundary, color="#cccccc", linewidth=.7)
         a.set_xticks([0, 25, 50, 75, 100])
         if metric == "sep":
             a.axvline(50, color=GRAY, linewidth=.7, linestyle=":")
     swatches = [("LCS", light_blue), ("G-Eval", protocols[0][1]),
                 ("Direct", protocols[1][1]), ("Truth-aware", protocols[2][1]),
-                ("Pairwise control", light_purple)]
+                ("Pairwise control", light_purple), ("Surface baselines", light_yellow)]
     fig.legend([Patch(facecolor=color, edgecolor="#a5a5a5", linewidth=.35)
                 for _, color in swatches], [label for label, _ in swatches],
-               loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(.55, 1.07),
-               handlelength=1.3, columnspacing=1.3)
-    save(fig, "fig_benchmark_evaluators", [rows["lcsgpt"], rows["lcsoss"], *data, rows["pairverd"]])
+               loc="upper center", ncol=6, frameon=False, bbox_to_anchor=(.5, 1.06),
+               handlelength=1.3, columnspacing=1.0)
+    AUDIT["sources"][str(SURFACE_DATA.relative_to(ROOT))] = hashlib.sha256(SURFACE_DATA.read_bytes()).hexdigest()
+    save(fig, "fig_benchmark_evaluators",
+         [rows["lcsgpt"], rows["lcsoss"], *data, rows["pairverd"], *surface_rows])
 
 
 def surface():
@@ -292,6 +357,23 @@ def model_key():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--figure3-only", action="store_true",
+                        help="Update Figure 3 and its provenance without rewriting other paper assets.")
+    parser.add_argument("--refresh-surface-data", action="store_true",
+                        help="Rebuild surface-baseline data offline from saved reference scores.")
+    args = parser.parse_args()
+    if args.refresh_surface_data:
+        refresh_surface_data()
+    if args.figure3_only:
+        main_comparison()
+        path = PAPER / "presentation_data.json"
+        saved = json.loads(path.read_text())
+        saved["sources"].update(AUDIT["sources"])
+        saved["figures"].update(AUDIT["figures"])
+        path.write_text(json.dumps(saved, indent=2) + "\n")
+        print("Updated Figure 3 with five surface baselines; other presentation assets preserved.")
+        return
     main_comparison();surface();repeats();resolution();information();tables();model_key()
     (PAPER/"presentation_data.json").write_text(json.dumps(AUDIT,indent=2)+"\n")
     print("Rendered five figures, four result tables and the model-name key from saved results.")

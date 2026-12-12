@@ -89,3 +89,24 @@ reference audit; no bibliography entries were added. Other manuscript sections,
 including the human-study placeholders, are unchanged. The PDF rebuild is clean,
 with the main narrative ending on page 7; the full document is now 58 pages.
 No experiments or experiment tests were rerun for this editorial change.
+
+## Figure 3 follow-up: companion-paper surface baselines
+
+Five baselines now follow the pairwise control in a separate pale-yellow block:
+RC proxy, full discourse-marker count, factual precision, entity proxy and
+response length. These are the five surface baselines in the companion paper's
+main LoCoBench figure. The legend, caption and appendix definitions identify
+their inputs and interpretation; bars retain dark capped 95% whiskers.
+
+The four previously available rows reuse their saved reference values and
+intervals exactly. The entity proxy's omitted intervals were computed offline
+from saved scores with the reference question-cluster bootstrap: 2,000 draws,
+seed 0, 240 families in 230 question clusters. An independent implementation
+verified joint pass, exact kept and separation, including all interval endpoints.
+No model calls or hypothesis tests were added.
+
+All 33 existing figure series and the other figure-provenance records are
+unchanged. The companion manuscript and human-study placeholders are unchanged.
+`figure3_surface_data.json` stores the five added rows, source hashes and bootstrap
+settings. The renderer's `--figure3-only` option updates this figure without
+rewriting other manuscript assets.
