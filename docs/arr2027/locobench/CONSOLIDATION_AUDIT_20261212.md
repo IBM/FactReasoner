@@ -110,3 +110,21 @@ unchanged. The companion manuscript and human-study placeholders are unchanged.
 `figure3_surface_data.json` stores the five added rows, source hashes and bootstrap
 settings. The renderer's `--figure3-only` option updates this figure without
 rewriting other manuscript assets.
+
+## Figure 3 prose follow-up
+
+The introduction and evaluation setup now include all five surface baselines.
+The main results explain their partial recovery of intended orders and why
+nearly perfect invariance scores need not imply sensitivity to improvements.
+The marker lexicon's post-hoc design is explicit. The appendix separates the
+five plotted baselines from the additional composite and sentence-NLI
+diagnostics, and the experiment map and input table include their inputs and
+zero evaluator-call budget.
+
+All added percentages were checked against `figure3_surface_data.json`.
+The abstract and human-study/ethics placeholders are unchanged. The PDF builds
+without warnings or unresolved references; the main narrative still ends on
+page 7. The full PDF has 59 pages. The revised main pages, appendix input table
+and baseline discussion were inspected for readability. Figure assets, saved
+results and the companion manuscript are unchanged. No experiments or experiment
+tests were rerun for this prose-only change.

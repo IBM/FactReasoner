@@ -3,12 +3,15 @@
 \subsection{Surface Baselines and Edit Types}
 \label{app:cues}
 \label{app:steps}
-Length counts words. Marker scores count inference phrases minus
-incompatibility phrases; the published lexicons were written after reading
-the fillers. The expanded composite compares factual precision, then the
-full marker count, then length, using the first unequal cue.
-Factual precision is the share of asserted claims that are true; denied,
-retracted and entertained claims are excluded.
+\paragraph{The five baselines in Figure~\ref{fig:ref-main}.}
+These companion-paper baselines test whether simple lexical cues or the truth
+of asserted claims recover the intended orders. Each assigns a deterministic score
+to one response, with no evaluator calls. Response length counts words.
+Discourse-marker count uses the full lexicon and counts inference phrases
+minus incompatibility phrases; the lexicons were written after reading the
+fillers. Factual precision is the share of asserted claims that are true;
+denied, retracted and entertained claims are excluded. It uses supplied truth
+labels and stances, so it does not test automatic factual verification.
 The RC proxy counts sentence appearances of words occurring in multiple sentences,
 divided by the number of distinct content words. The entity proxy sums $1/(j-i)$
 for each content word shared by sentences $i<j$, then divides by the sentence count.
@@ -17,6 +20,25 @@ sentences at final punctuation. Stored scores are clipped to $[0,1]$; the entity
 proxy is nearly constant on this release. These are lexical-cohesion approximations from
 the companion paper, not implementations of a learned discourse metric.
 Figure~\ref{fig:ref-main} shows these five baselines in yellow below the pairwise control.
+
+\paragraph{What their scores show.}
+All five cover the full release: \lbItems{} responses, \nIncLadders{} improving
+ladders and \nInvPairs{} invariance pairs. Discourse-marker count, response length
+and the RC proxy pass 48.9\%, 30.6\% and 20.0\% of ladders, respectively.
+Thus some intended orders are recoverable from surface cues. The marker result
+uses a lexicon designed after inspecting the fillers, not an independent test
+of generalization. Factual precision and the entity proxy each have zero joint
+pass, while keeping 99.8\% and 99.7\% of invariance pairs. Their separation
+scores are 60.7\% and 49.7\%: factual precision captures some improving pairs,
+but the nearly constant entity proxy stays close to the constant-score value
+of 50\%. These descriptive results show why joint pass, kept and separation
+must be read together. Figure~\ref{fig:ref-main} reports question-cluster
+intervals; these comparisons add no significance tests.
+
+\paragraph{Additional diagnostics.}
+Separate from the five plotted baselines, the post-hoc composite compares
+factual precision, then full discourse-marker count, then length, using the
+first unequal cue.
 Response-sentence NLI averages entailment minus contradiction probability
 over ordered sentence pairs using \path{cross-encoder/nli-deberta-v3-base},
 with a 256-token truncation limit. Its set of ordered sentence pairs is

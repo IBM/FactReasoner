@@ -6,14 +6,15 @@
 \includegraphics[width=\textwidth]{figures/fig_benchmark_evaluators.pdf}
 \caption{\textbf{LCS, judges and surface baselines on the released benchmark.}
 Bars show percentages; dark, capped whiskers are 95\% question-cluster intervals.
-Each sweep model has three rating protocols. Light blue denotes LCS, purple the
-easier pairwise control, and yellow the companion paper's five surface baselines.
+Light blue denotes LCS, purple the easier pairwise control, and yellow the five
+surface baselines.
 Truth-aware ratings receive claims and labels; direct and G-Eval ratings
 receive text. LCS receives text and claims, then uses labels in scoring.
-LCS uses five calls, open-weight ratings three, and frontier ratings one.
-Table~\ref{tab:model-ids} defines model names; Appendix~\ref{app:systems} gives
-settings and coverage. Surface baselines are defined in Appendix~\ref{app:cues};
-factual precision uses supplied labels and stances. Pairwise separation uses net votes.}
+LCS uses five calls, open-weight ratings three, frontier ratings one, and surface
+baselines none. Factual precision uses supplied labels and stances.
+Table~\ref{tab:model-ids} defines model names; Appendices~\ref{app:systems}
+and~\ref{app:cues} give settings and baseline definitions.
+Pairwise separation uses net votes.}
 \label{fig:ref-main}
 \end{figure*}
 
@@ -28,7 +29,14 @@ The single-response sweep passes \rfSweepSingleJointMin--\rfSweepSingleJointMax\
 of increasing ladders. Truth-aware ratings generally order more improvements
 than generic ratings, but these protocols change both the rubric and supplied
 information. The selected pairwise GPT-6 control passes \rfPairVerdJoint\% of
-ladders and rises on \rfPairVerdInc\% of improving pairs. This easier control sees both versions and supplies no isolated-response score.
+ladders and rises on \rfPairVerdInc\% of improving pairs.
+
+Among surface baselines, discourse-marker count passes 49\% of ladders,
+response length 31\%, and the RC proxy 20\%. The marker lexicon was written
+after inspecting the fillers, so its result is descriptive. Factual precision
+and the entity proxy pass no complete ladder, despite keeping over 99\% of
+invariance pairs. Stability alone therefore does not demonstrate sensitivity
+to relation improvements (App.~\ref{app:cues}).
 
 \input{tab_next_main}
 For a stronger single-response comparison, we collect five fresh graph samples
@@ -95,8 +103,8 @@ and weight changes; agreement with these model-derived annotations is not human
 accuracy (App.~\ref{app:context}).
 
 \subsection{Scope of the Controls}
-Surface baselines can exploit cues that accompany edits. Matched rewrites retain
-some ordering signal, but no complete matched-length ladder passes validation;
+Matching word and marker counts retains some ordering signal,
+but no complete matched-length ladder passes validation;
 only nine stance-preserving decoy pairs survive a stricter control.
 Attempts to construct near/far comparisons and new-question writer controls
 also fail their validity gates. These are construction limitations, not measured

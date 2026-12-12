@@ -3,8 +3,8 @@
 
 \paragraph{The main task: score one response.}
 An evaluator assigns each response a score without seeing its other versions.
-We then compare scores within each ladder. Report exactly what it receives:
-text alone, supplied claims, or claims with truth labels. LCS extracts relations
+We compare scores within ladders and distinguish each evaluator's inputs.
+LCS extracts relations
 from the text and supplied claims, then evaluates the resulting graph at the
 truth labels. Thus it tests relation extraction and scoring, not claim
 extraction or factual verification.
@@ -28,29 +28,28 @@ condition on the saved model outputs unless repeats are explicitly included.
 Appendix~\ref{app:protocol} gives the formulas and missing-output rules.
 
 \paragraph{Systems and comparison task.}
-The single-response sweep uses ten judge models with three protocols:
-G-Eval discourse-coherence ratings, direct argument ratings, and truth-aware
-material-relation ratings. Table~\ref{tab:model-ids} maps short names to full
-model names. The last protocol aligns with our construct. Open-weight
-judges average three integer ratings; frontier judges use one. These are
-documented configurations, not equal-cost comparisons.
-The reference LCS configuration uses five graph-extraction calls per response;
-we also report other relation extractors and simple surface baselines.
+The ten-model sweep uses G-Eval discourse-coherence ratings, direct argument
+ratings, and truth-aware material-relation ratings; the last aligns with our
+construct. Table~\ref{tab:model-ids} defines model names. Open-weight judges
+average three integer ratings; frontier judges use one. Reference LCS uses five
+graph-extraction calls per response. These configurations do not match costs.
+Five companion-paper baselines test simpler cues: response length,
+discourse-marker count, lexical repetition (RC proxy), shared words across
+sentences (entity proxy), and factual precision. They make no evaluator calls;
+factual precision uses supplied truth labels and stances, while the others use
+text (App.~\ref{app:cues}).
 
-We retain one pairwise response judge as a control: truth-aware GPT-6, asked
-once in each presentation order. It sees both versions together and can focus
-on their differences, an easier comparison setting than producing separately
-comparable response scores. Its net preference is not a reusable response
-score. We choose it because the same model supplies our reference LCS and
-single-response evaluations, not because it wins a new selection exercise.
-Other collected pairwise results remain in the released records.
+The pairwise control is truth-aware GPT-6, asked once in each presentation order.
+It sees both versions together, an easier task than scoring each independently;
+its net preference is not a reusable response score. We choose GPT-6 to match
+the reference LCS and single-response evaluations. Other collected pairwise
+results remain in the released records.
 
 \paragraph{Evidence and uncertainty.}
 We distinguish the historical full-release reference and judge sweep, a fresh
 full-release comparison with five calls per method, and controlled diagnostic
 panels. Panels reuse released families and can overlap; they are not held-out
-datasets. Joint pass is the primary ordering measure; LCS is our primary graph
-score. The appendix follows the same questions as the results and gives one
-shared account of populations, call budgets, coverage and inference
+datasets. LCS is our primary graph score. The appendix follows the same questions
+as the results and details populations, call budgets, coverage and inference
 (App.~\ref{app:eval-design}). Formal ablation tests use their prespecified
 multiple-testing correction; descriptive intervals remain pointwise.
