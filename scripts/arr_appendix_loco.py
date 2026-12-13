@@ -221,7 +221,7 @@ def pinned(items, ladders, M):
     print("ordered pairs that rise below the tie tolerance:", near_ties)
     M["alDomNearTies"] = len(near_ties)
     M["alDomNearTieRel"] = f"\\ensuremath{{{sci(max(r for *_x, r in near_ties))}}}" if near_ties else "---"
-    M["alPinArm"] = {"pair_gptoss": "gpt-oss-120b", "pair_llama": "Llama-3.3-70B"}[arm]
+    M["alPinArm"] = {"pair_gptoss": "gpt-oss", "pair_llama": "Llama 3.3"}[arm]
     M["alPinLcsLow"] = f"\\ensuremath{{{sci(lo)}}}"
     M["alPinStep"] = f"{step:.0f}"
     M["alPinFactor"] = f"\\ensuremath{{{sci(math.exp(step))}}}"

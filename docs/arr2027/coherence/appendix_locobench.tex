@@ -31,7 +31,7 @@ reading, and the ladder check is re-run on the corrected graphs, so the gate hol
 graphs: every increasing ladder clears it, the smallest step being \alGoldMinStep{} nats. The \sThreeItems{} responses carry \alGoldRels{} gold relations, \alGoldFactor{} of them
 with a factor, of which \alGoldSup{} are supports and \alGoldCon{} conflicts at the verdicts.
 
-\begin{table*}[t]
+\begin{table*}[!tp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lp{3.6cm}p{6.8cm}l@{}}
@@ -73,30 +73,27 @@ response's final commitments: a claim is \emph{asserted} or \emph{denied}; a cla
 one side of a disjunction is \emph{entertained} (\alRepEntClaims{} claims in \alRepEntFams{}
 families) and keeps its verdict at the asserted world; and a false claim that the response asserts
 and then refutes with a true one is \emph{retracted} (\alRepRetClaims{} claims in \alRepRetFams{}
-families) and takes $0$ there. Every increasing ladder clears the $0.05$-nat gate on the final gold
-graphs. The datasets derived from the release (the non-sequitur control of App.~\ref{app:nonseq}
+families) and takes $0$ there. The datasets derived from the release (the non-sequitur control of App.~\ref{app:nonseq}
 and the matched and shuffled sets of App.~\ref{app:external}) carry the same labels and stances.
 
 \paragraph{What admission selects.} The committee confirms relations with a blind pair-by-pair
 verification, not with the open recovery prompt our graph-level miner uses, so admission does not directly use that miner's output. It can still select relations that
 similar models find easy to read. Two dependencies remain. The gold graphs are what the committee
 read, so mined results measure agreement with that reading. And the models share vendors: the
-committee includes GPT-6.1, while GPT-6 and gpt-oss-120b are among the miners, and it includes
+committee includes GPT-6.1, while GPT-6 and gpt-oss are among the miners, and it includes
 Claude Opus~5.5, while Claude Opus~5 generated the responses; no model is both a miner and a
-committee member. Two of the three graph-level miners from other vendors, which the pipeline never uses,
-extract as well as GPT-6 (App.~\ref{app:loco-mined}). Because the fillers are written to be explicit, the ladders test whether a score
+committee member. Results with miners from other vendors are in App.~\ref{app:loco-mined}. Because the fillers are written to be explicit, the ladders test whether a score
 orders responses whose relations differ, not how often such differences arise in practice.
 
 \subsection{Setup and Decision Rule}
 \label{app:setup-details}
 
-\paragraph{Arms.} The \cp{gold} arm weights each of LoCoBench's gold relations by the midpoint of its
-annotated strength band ($0.925$, $0.72$ or $0.47$), as the graph-level miner does
-(App.~\ref{app:miner-graph}). The four mining configurations are the graph-level miner with GPT-6
-and with gpt-oss-120b, and the pairwise miner (window size $4$) with gpt-oss-120b and with
-Llama-3.3-70B. App.~\ref{app:loco-mined} adds three graph-level miners and three pairwise
-miners with open-weight models from other vendors (Figure~\ref{fig:ladders-miners}). Every arm is read at the verdict world, and at the asserted world (App.~\ref{app:committed}) where
-stated.
+\paragraph{Arms.} Gold weights, priors and readout worlds follow App.~\ref{app:gold-weights}.
+The four reference mining configurations are graph-level GPT-6 and gpt-oss, and pairwise
+gpt-oss and Llama 3.3. The expanded comparison adds three graph-level and three pairwise
+miners (App.~\ref{app:loco-mined}). Every arm uses the verdict world, with asserted-world
+results where stated. Mining and sampling settings are in Apps.~\ref{app:miner-pair}
+and~\ref{app:miner-graph}.
 
 \paragraph{The tie rule.} Decisions for the $\LCS$ arms in \S\ref{sec:experiments} use $\LCS$
 (Def.~\ref{def:score}), and ``LCS'' in every figure and table is that score. An Increase pair needs
@@ -112,7 +109,7 @@ $10^{-9}$ would change nothing on gold graphs or on either graph-level arm's gra
 (\sThreeGoldLcsAbsDis, \sThreeGraphGptLcsAbsDis{} and \sThreeGraphOssLcsAbsDis{} rung pairs), but would
 turn \sThreePairOssLcsAbsDis{} and \sThreePairLlamaLcsAbsDis{} of the pairwise arms' rung pairs into
 ties. The variants of $\LCS$ and the baselines are compared with the same rule. It matters only for
-the two gpt-oss-120b judges, whose ratings are probability-weighted over the rating token's
+the two reference gpt-oss judges in Figure~\ref{fig:ladders}, whose ratings are probability-weighted over the rating token's
 log-probabilities and so drift slightly between rungs; like the pairwise miners' token
 probabilities, that drift counts as movement. The other baselines take the same decisions with or
 without a tolerance.
@@ -137,7 +134,7 @@ one-sided tests at 5\% (TOST).
 Table~\ref{tab:ladders} gives the share of pairs satisfied per arm and world, and
 Table~\ref{tab:bytype} the counts per ladder type.
 
-\begin{table*}[t]
+\begin{table*}[!tp]
 \centering\small
 \setlength{\tabcolsep}{4.2pt}
 \begin{tabular}{@{}lc ccc ccc@{}}
@@ -153,13 +150,13 @@ Arm & F1 & Incr. & Inv. & Inv.$_\tau$ & Incr. & Inv. & Inv.$_\tau$ \\
 graph, GPT-6 & \sThreeGraphGptCoupF
   & \sThreeGraphGptLamAIncPct & \sThreeGraphGptLamAInvPct & \sThreeGraphGptLamAInvTolPct
   & \sThreeGraphGptLamIncPct & \sThreeGraphGptLamInvPct & \sThreeGraphGptLamInvTolPct \\
-graph, gpt-oss-120b & \sThreeGraphOssCoupF
+graph, gpt-oss & \sThreeGraphOssCoupF
   & \sThreeGraphOssLamAIncPct & \sThreeGraphOssLamAInvPct & \sThreeGraphOssLamAInvTolPct
   & \sThreeGraphOssLamIncPct & \sThreeGraphOssLamInvPct & \sThreeGraphOssLamInvTolPct \\
-pairwise, gpt-oss-120b & \sThreePairOssCoupF
+pairwise, gpt-oss & \sThreePairOssCoupF
   & \sThreePairOssLamAIncPct & \sThreePairOssLamAInvPct & \sThreePairOssLamAInvTolPct
   & \sThreePairOssLamIncPct & \sThreePairOssLamInvPct & \sThreePairOssLamInvTolPct \\
-pairwise, Llama-3.3-70B & \sThreePairLlamaCoupF
+pairwise, Llama 3.3 & \sThreePairLlamaCoupF
   & \sThreePairLlamaLamAIncPct & \sThreePairLlamaLamAInvPct & \sThreePairLlamaLamAInvTolPct
   & \sThreePairLlamaLamIncPct & \sThreePairLlamaLamInvPct & \sThreePairLlamaLamInvTolPct \\
 \bottomrule
@@ -172,7 +169,7 @@ Table~\ref{tab:bytype}.}
 \label{tab:ladders}
 \end{table*}
 
-\begin{table*}[t]
+\begin{table*}[!tp]
 \centering\small
 \setlength{\tabcolsep}{3.4pt}
 \begin{tabular}{@{}ll ccc c cc@{}}
@@ -197,7 +194,7 @@ Arm & World & \cp{conflict} & \cp{chain} & \cp{sign} & resolved & \cp{order} & \
  & asserted & \sThreePairOssLamAConflict & \sThreePairOssLamAChain & \sThreePairOssLamASign & \sThreePairOssLamAIncTol & \sThreePairOssLamAOrder & \sThreePairOssLamAControl \\
  & verdict & \sThreePairOssLamConflict & \sThreePairOssLamChain & \sThreePairOssLamSign & \sThreePairOssLamIncTol & \sThreePairOssLamOrder & \sThreePairOssLamControl \\
 \midrule
-\multirow{2}{*}{pairwise, Llama}
+\multirow{2}{*}{pairwise, Llama 3.3}
  & asserted & \sThreePairLlamaLamAConflict & \sThreePairLlamaLamAChain & \sThreePairLlamaLamASign & \sThreePairLlamaLamAIncTol & \sThreePairLlamaLamAOrder & \sThreePairLlamaLamAControl \\
  & verdict & \sThreePairLlamaLamConflict & \sThreePairLlamaLamChain & \sThreePairLlamaLamSign & \sThreePairLlamaLamIncTol & \sThreePairLlamaLamOrder & \sThreePairLlamaLamControl \\
 \bottomrule
@@ -287,7 +284,7 @@ graphs the refute step is the hardest pair: $\LCS$ rises on \rvSignRefuteGptLcs{
 $\Ssum$ (\rvSignRefuteGptWsum). Precision thus solves most of two of the three rung pairs, and the
 derive step needs the relations.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llccc@{}}
@@ -318,9 +315,9 @@ GPT-6 & $\LCS$ & \rvSignDeriveGptLcs{} (\rvSignDeriveGptLcsFall) & \rvSignRefute
 \paragraph{Extraction quality.} Pair-level precision/recall/F1 of the mined arms against gold
 (relations with a factor) is \sThreeGraphGptPairP/\sThreeGraphGptPairR/\sThreeGraphGptPairF{}
 (graph, GPT-6), \sThreeGraphOssPairP/\sThreeGraphOssPairR/\sThreeGraphOssPairF{} (graph,
-gpt-oss-120b), \sThreePairOssPairP/\sThreePairOssPairR/\sThreePairOssPairF{} (pairwise,
-gpt-oss-120b) and \sThreePairLlamaPairP/\sThreePairLlamaPairR/\sThreePairLlamaPairF{} (pairwise,
-Llama-3.3-70B); coupling-level F1 is \sThreeGraphGptCoupF, \sThreeGraphOssCoupF, \sThreePairOssCoupF{}
+gpt-oss), \sThreePairOssPairP/\sThreePairOssPairR/\sThreePairOssPairF{} (pairwise,
+gpt-oss) and \sThreePairLlamaPairP/\sThreePairLlamaPairR/\sThreePairLlamaPairF{} (pairwise,
+Llama 3.3); coupling-level F1 is \sThreeGraphGptCoupF, \sThreeGraphOssCoupF, \sThreePairOssCoupF{}
 and \sThreePairLlamaCoupF. The arms average \sThreeGraphGptRels, \sThreeGraphOssRels,
 \sThreePairOssRels{} and \sThreePairLlamaRels{} factor-bearing relations per response, against
 \sThreeGoldRels{} in gold.
@@ -328,9 +325,9 @@ and \sThreePairLlamaCoupF. The arms average \sThreeGraphGptRels, \sThreeGraphOss
 \paragraph{Weights near $1$ pin the score.} The two miners differ most in their weights. The
 graph-level miner weighs a link by its vote share times a band midpoint, at most $0.925$, and
 resolves most increases: \sThreeGraphGptLamIncTol{} with GPT-6 and \sThreeGraphOssLamIncTol{} with
-gpt-oss-120b. The pairwise miner weighs a link by the product of its label and \texttt{Yes} token
-probabilities, which for a confident model are nearly $1$: \sThreePairOssWHard{} of gpt-oss-120b's
-relations and \sThreePairLlamaWHard{} of Llama's carry a weight of at least $0.99$. A conflict of that
+gpt-oss. The pairwise miner weighs a link by the product of its label and \texttt{Yes} token
+probabilities, which for a confident model are nearly $1$: \sThreePairOssWHard{} of gpt-oss's
+relations and \sThreePairLlamaWHard{} of Llama 3.3's carry a weight of at least $0.99$. A conflict of that
 weight at the committed world all but rules that world out, so $\LCS<0.01$ on \sThreePairOssSat{}
 and \sThreePairLlamaSat{} of their responses (\sThreeGoldSat{} on gold). The score still orders their
 rungs, by a median step in $\Lambda$ of \sThreePairOssStep{} and \sThreePairLlamaStep{} nats, but this
@@ -344,7 +341,7 @@ property of a score bears on a graph that has changed, and every score of the gr
 graph is the same. GPT-6 returned the identical consensus graph for both rungs on \alGptSameGraph{}
 of the \sThreeNInvPairs{} invariance pairs, and $\LCS$ ties on \sThreeGraphGptLamInv{} (those and
 \alGptTieOtherGraph{} other); on \cp{order} it ties on \sThreeGraphGptLamOrder{} pairs, so permuting a
-response's paragraphs changes what the miner extracts about half the time. gpt-oss-120b, sampled at
+response's paragraphs changes what the miner extracts about half the time. gpt-oss, sampled at
 temperature $0.7$, rarely returns the same graph (\alOssSameGraph{} pairs; $\LCS$ ties on
 \sThreeGraphOssLamInv), and the pairwise miner, whose weights are token probabilities that shift
 slightly when any sentence of the response changes, almost never does ($\LCS$ ties on
@@ -353,86 +350,75 @@ pairwise arms reach \sThreePairOssLamInvTol{} and \sThreePairLlamaLamInvTol{}, b
 inflated by pinning: two responses pinned near $\LCS=0$ are trivially within $\tau$ of each other.
 Tolerant invariance is informative only next to the resolved increases.
 
-\paragraph{Dominance: an implementation check.} Figure~\ref{fig:dominance} splits each mined arm's Increase pairs by how the two rungs' extracted
-graphs compare in the coherence order at the verdicts. On the pairs ordered as declared
-(\sThreeGraphGptDomForward{} of \sThreeNIncPairs{} with GPT-6, \sThreeGraphOssDomForward{} with
-gpt-oss-120b, \sThreePairOssDomForward{} with the pairwise gpt-oss-120b miner and
-\sThreePairLlamaDomForward{} with the pairwise Llama miner) every monotone score must rise, and
-$\LCS$ rises on all of them but \alDomNearTies, a pairwise-Llama pair whose relative step lies below
-the tie tolerance and so counts as a tie; on the pairs ordered
-the other way it falls on every one, and on equal graphs it ties. Like the gold-graph results this
-checks the implementation; the incomparable pairs, which the order leaves unranked, are where scores
-can differ.
+\paragraph{Dominance: an implementation check.} Figure~\ref{fig:dominance} compares the same
+five graph-level and five pairwise miners as Tables~\ref{tab:signed} and~\ref{tab:equiv}.
+For GPT-6, DeepSeek and Muse graph-level miners, the extracted graphs are ordered as declared
+on 72--77\% of Increase pairs; the pairwise miners do so on only 3--8\%, leaving most pairs
+incomparable. This is where the monotonicity guarantee applies: $\LCS$ rises on every pair
+ordered as declared except \alDomNearTies{} numerical tie with the pairwise Llama 3.3 miner,
+falls on every reversed pair, and ties on every equal-graph pair. The guarantee therefore
+holds across all ten configurations, but covers very different shares of their pairs.
+The incomparable pairs have no guaranteed ordering; Tables~\ref{tab:signed} and~\ref{tab:equiv}
+compare scoring functions on these same extracted graphs, separating that choice from
+variation across miners.
 
-\begin{figure}[t]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_dominance.pdf}
+\includegraphics[width=\textwidth]{figures/fig_dominance.pdf}
 \caption{\textbf{On mined graphs, $\LCS$ follows the extracted graphs wherever the coherence order
-ranks them.} Each arm's Increase pairs, split by how the two rungs' extracted graphs compare in the
-order (Def.~\ref{def:order}). Ordered as declared: $\LCS$ rises (blue), except
+ranks them.} Five graph-level miners (a) and five pairwise miners (b), each evaluated on
+\sThreeNIncPairs{} Increase pairs. Bars split pairs by the extracted-graph order
+(Def.~\ref{def:order}); segment labels are pair counts where space permits.
+Ordered as declared: $\LCS$ rises (blue), except
 \alDomNearTies{} numerical tie (a relative step of $\alDomNearTieRel$). Equal or reversed: it ties or
 falls, as the theorem requires (gray). Incomparable: no prediction; $\LCS$ rises on most (light blue) and
 misses on the rest (orange). Colours here mark outcomes, not score families.}
 \label{fig:dominance}
-\end{figure}
+\end{figure*}
 
-\paragraph{Miners from outside the generator's and committee's vendors.} LoCoBench's committee
-(GPT-6.1, Gemini~3.1 Pro, Claude Opus~5.5) includes GPT-6.1, which shares a vendor with GPT-6 and
-gpt-oss-120b, and Claude Opus~5.5, which shares one with the generator (Claude Opus~5). Three
-graph-level miners come from other vendors and are used nowhere in the generation pipeline:
-DeepSeek-V4.1-Flash, and Muse-Spark-Open and Llama-3.3-70B from Meta. On the full split:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item extraction: pair-level F1 against gold \sThreeGraphDeepseekPairF, \sThreeGraphMusePairF{} and
-  \sThreeGraphLlamaPairF{} (coupling-level \sThreeGraphDeepseekCoupF, \sThreeGraphMuseCoupF{} and
-  \sThreeGraphLlamaCoupF), against \sThreeGraphGptPairF{} for GPT-6;
-\item $\LCS$ rises on \sThreeGraphDeepseekLamIncPct\%, \sThreeGraphMuseLamIncPct\% and
-  \sThreeGraphLlamaLamIncPct\% of the \sThreeNIncPairs{} increases and falls on
-  \sThreeGraphDeepseekLamIncFallsPct\%, \sThreeGraphMuseLamIncFallsPct\% and
-  \sThreeGraphLlamaLamIncFallsPct\% (GPT-6: \sThreeGraphGptLamIncPct\% and
-  \sThreeGraphGptLamIncFallsPct\%). On \cp{chain} it rises on \sThreeGraphDeepseekLamChainPct\%,
-  \sThreeGraphMuseLamChainPct\% and \sThreeGraphLlamaLamChainPct\% (GPT-6:
-  \sThreeGraphGptLamChainPct\%). It keeps \sThreeGraphDeepseekLamInvPct\%,
-  \sThreeGraphMuseLamInvPct\% and \sThreeGraphLlamaLamInvPct\% of the invariances (GPT-6:
-  \sThreeGraphGptLamInvPct\%);
-\item the signed sum: \sThreeGraphDeepseekWsumIncPct\%, \sThreeGraphMuseWsumIncPct\% and
-  \sThreeGraphLlamaWsumIncPct\% of the increases (GPT-6: \sThreeGraphGptWsumIncPct\%).
-\end{itemize}
-Two of the three extract as well as GPT-6: high extraction accuracy is not confined to vendors
-shared with the committee. Llama-3.3-70B's graphs are weaker in this comparison. The explicit markers still favor any extractor that reads connectives,
-so these results do not establish extraction accuracy on natural text. As
-Theorem~\ref{thm:mono} requires, every fall is again on a pair whose graphs are not ordered as
-declared.
+\paragraph{Extraction across vendors.} DeepSeek, Muse and Llama 3.3 are graph-level miners
+from vendors outside the generation and admission pipeline (App.~\ref{app:loco-data}).
+Their pair-level F1 scores against gold are \sThreeGraphDeepseekPairF,
+\sThreeGraphMusePairF{} and \sThreeGraphLlamaPairF{}; coupling-level F1 scores are
+\sThreeGraphDeepseekCoupF, \sThreeGraphMuseCoupF{} and \sThreeGraphLlamaCoupF.
+DeepSeek and Muse match GPT-6's extraction quality, while Llama 3.3 is weaker.
+Thus high extraction accuracy on these explicitly marked ladders is not confined to
+vendors shared with the committee; this does not establish accuracy on natural text.
 
-\paragraph{Open-weight miners.} Figure~\ref{fig:ladders-miners} repeats Figure~\ref{fig:ladders}
-with five graph-level and five pairwise miners, all on the full split. The graph-level miners are
-GPT-6, DeepSeek-V4.1-Flash, Muse-Spark-Open, gpt-oss-120b and Llama-3.3-70B. The pairwise miners
-are DeepSeek-V4.1-Flash, Muse-Spark-Open, GLM-5.3, gpt-oss-120b and Llama-3.3-70B. DeepSeek,
-Muse-Spark-Open, GLM-5.3 and Llama-3.3-70B come from vendors outside the generator's and the
-committee's; none of them is used anywhere in the generation pipeline.
-The graph-level miners reason; GPT-6 uses the provider-default temperature, and the other
-graph-level miners use $0.7$ (App.~\ref{app:miner-graph}). The pairwise
-miners do not, except that GLM-5.3 and Muse-Spark-Open run at their lowest reasoning effort, since
-neither can turn reasoning off. The
+\paragraph{Expanded miner comparison.} Figure~\ref{fig:ladders-miners} extends Figure~\ref{fig:ladders}
+with five graph-level miners (blue) and five pairwise miners (orange), all on the full split.
+The short model names follow Table~\ref{tab:model-ids}. The graph-level miners are
+GPT-6, DeepSeek, Muse, gpt-oss and Llama 3.3; the pairwise miners are DeepSeek, Muse, GLM,
+gpt-oss and Llama 3.3. Mining settings follow Apps.~\ref{app:miner-pair}
+and~\ref{app:miner-graph}. The
 pattern of Figure~\ref{fig:ladders} holds across vendors:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item The graph-level miners with DeepSeek-V4.1-Flash and Muse-Spark-Open match GPT-6's on all
-  three panels; Muse-Spark-Open keeps slightly more invariances.
+\item GPT-6, DeepSeek and Muse graph-level miners recover 97--99\% of the declared increases,
+  fall on only 1--3\%, and keep 52--60\% of the invariances. Muse keeps the most invariances
+  of these three; none reaches the gold graph's exact invariance.
 \item The weaker graph-level miners, and every pairwise miner, let $\LCS$ fall on more increases
-  and keep almost no invariances. Neither is a property of the score: a fall needs graphs that
-  are not ordered as declared (Theorem~\ref{thm:mono}), and a broken invariance requires a
-  changed graph. Identical graphs guarantee a tie; different graphs can also score equally.
+  and keep almost no invariances, consistent with the extraction and graph-order diagnostics above.
 \item The pairwise miners resolve fewer increases (the dark segments), because their near-certain
   weights pin $\LCS$ near $0$, as described above.
 \end{itemize}
+Reasoning settings and extraction procedures differ, so this comparison does not isolate
+the effect of graph-level versus pairwise prompting alone. The expanded single-response
+judge sweep and surface baselines provide the complementary comparison in
+App.~\ref{app:loco-baselines}: the tested ratings and surface baselines do not match the
+strongest miners' recovery, while the GPT-6 pairwise control remains stronger on invariance.
 
-\begin{figure*}[t]
+\begin{figure*}[!tp]
 \centering
 \includegraphics[width=1\textwidth]{figures/fig_ladders_miners.pdf}
-\caption{\textbf{Figure~\ref{fig:ladders} with more miners.} The same panels, scores and colours.
-The $\LCS$ rows (blue) are five graph-level miners (GPT-6, DeepSeek-V4.1-Flash, Muse-Spark-Open,
-gpt-oss-120b, Llama-3.3-70B) and five pairwise miners (DeepSeek-V4.1-Flash, Muse-Spark-Open,
-GLM-5.3, gpt-oss-120b, Llama-3.3-70B), all on the full split. The variant (green), pairwise-judge (pink) and baseline (gray) rows are
-those of Figure~\ref{fig:ladders}. Whiskers are 95\% bootstrap intervals over families.}
+\caption{\textbf{Expanded LoCoBench comparison.} Increase pairs on which a score rises (a) or
+falls (b), and Invariance pairs kept (c). Graph-level miners are blue, pairwise miners orange;
+dark $\LCS$ segments rise by more than $\tau=\sThreeTol$, pale extensions by at most $\tau$.
+Single-response judges have three bars per model: G-Eval, direct rating, and rating with
+verdicts. Open-weight ratings average three samples; frontier ratings use one, unlike the
+reference means in Figure~\ref{fig:ladders}. The sole pairwise judge is GPT-6 with verdicts
+(purple), evaluated in both orders. All rows use \sThreeNIncPairs/\sThreeNInvPairs{}
+Increase/Invariance pairs except Haiku 5.5 ($*$; coverage in App.~\ref{app:judges}).
+Whiskers are 95\% family-bootstrap intervals; model names are defined in Table~\ref{tab:model-ids}.}
 \label{fig:ladders-miners}
 \end{figure*}
 
@@ -442,83 +428,55 @@ those of Figure~\ref{fig:ladders}. Whiskers are 95\% bootstrap intervals over fa
 \subsubsection{The Scores over the Same Graphs}
 \label{app:signed}
 
-Table~\ref{tab:signed} compares $\LCS$ with its three variants, $\Lambda^{\perp}$, $\Llin$ and
-$\Ssum$, and with the signed count, on every arm. All five satisfy every gold pair (Table~\ref{tab:signed}).
-On mined graphs the four scores are within a few points on increases on every arm. The simpler
-variants are nominally ahead on the graph-level arms (all three on GPT-6 graphs; $\Ssum$ and
-$\Llin$ on gpt-oss graphs, where $\Lambda^{\perp}$ is slightly behind), including on the
-incomparable pairs, where only the scoring function decides; on the two pairwise arms $\Ssum$
-trails $\LCS$ (App.~\ref{app:equiv} tests both). The count is coarser on increases, but as an integer it ignores
-the drift of the weights and keeps more invariances. The ladders change one or two relations between
-rungs, and no graph on any arm repeats a relation (two of the same coupling on one pair), so
-diminishing repeated-support gains in $\Lambda$ are never exercised. The scores still differ on
-incomparable pairs through the magnitude each assigns a relation and, for $\LCS$, the interaction.
-That term can discount an inference under the conditions of Lemma~\ref{lem:contested}
-(App.~\ref{app:decomp} attributes each disagreement to a step);
-App.~\ref{app:zstress} constructs edits that exercise each property. Table~\ref{tab:which} collects the mathematical properties;
-Tables~\ref{tab:signed}, \ref{tab:noise} and~\ref{tab:priors} report the empirical comparisons.
+Table~\ref{tab:signed} evaluates $\LCS$, its three variants and the signed count on the
+same ten miners as Figure~\ref{fig:dominance}, with gold graphs as a reference. All five
+scores satisfy every gold pair. With GPT-6, DeepSeek and Muse graph-level miners, $\LCS$
+and the three weighted variants recover 97--99\% of increases. Across all ten miners,
+each variant's strict recovery stays within five percentage points of $\LCS$, much less
+than the variation across miners. The direction is not uniform:
+the signed sum leads $\LCS$ on gpt-oss graphs, whereas $\LCS$ leads it on Llama 3.3 graphs;
+on pairwise graphs, neither consistently leads. The incomparable-pair columns give the
+population left unranked in Figure~\ref{fig:dominance} and the number of those pairs on
+which $\LCS$ and $\Ssum$ rise. Their differences arise there, apart from the single
+numerical-tolerance tie noted above.
 
+The integer-valued signed count keeps substantially more invariances on every mined arm
+because it ignores weight drift, but loses increase recovery on nine of ten arms; the
+pairwise Muse miner is the exception. Thus a high invariance rate alone does not identify
+a better score. On these ladders the weighted scores mainly differ through their treatment
+of satisfied and violated relations and $\LCS$'s interaction term. The benchmark's designed
+edits do not exercise diminishing gains from repeated support; App.~\ref{app:zstress}
+constructs edits that do, and App.~\ref{app:decomp} attributes the observed disagreements.
+Table~\ref{tab:equiv} tests whether the differences on the mined graphs are small enough to
+count as equivalent under the stated margin.
 
-
-\begin{table*}[t]
+\begin{table*}[!tp]
 \centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccccccccccc@{}}
-\toprule
-& \multicolumn{5}{c}{Increase} & \multicolumn{5}{c}{Invariance} & Incomparable \\
-\cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(l){12-12}
-Arm & $\LCS$ & $\Lambda^{\perp}$ & $\Llin$ & $\Ssum$ & count & $\LCS$ & $\Lambda^{\perp}$ & $\Llin$ & $\Ssum$ & count & $\LCS$\,/\,$\Ssum$ \\
-\midrule
-gold & \sThreeGoldLamIncPct & \sThreeGoldIndepIncPct & \sThreeGoldLinIncPct & \sThreeGoldWsumIncPct & \sThreeGoldCountIncPct & \sThreeGoldLamInvPct & \sThreeGoldIndepInvPct & \sThreeGoldLinInvPct & \sThreeGoldWsumInvPct & \sThreeGoldCountInvPct & -- \\
-graph, GPT-6 & \sThreeGraphGptLamIncPct & \sThreeGraphGptIndepIncPct & \sThreeGraphGptLinIncPct & \sThreeGraphGptWsumIncPct & \sThreeGraphGptCountIncPct & \sThreeGraphGptLamInvPct & \sThreeGraphGptIndepInvPct & \sThreeGraphGptLinInvPct & \sThreeGraphGptWsumInvPct & \sThreeGraphGptCountInvPct & \sThreeGraphGptDomIncomparableOk\,/\,\sThreeGraphGptDomWIncomparableOk \\
-graph, gpt-oss & \sThreeGraphOssLamIncPct & \sThreeGraphOssIndepIncPct & \sThreeGraphOssLinIncPct & \sThreeGraphOssWsumIncPct & \sThreeGraphOssCountIncPct & \sThreeGraphOssLamInvPct & \sThreeGraphOssIndepInvPct & \sThreeGraphOssLinInvPct & \sThreeGraphOssWsumInvPct & \sThreeGraphOssCountInvPct & \sThreeGraphOssDomIncomparableOk\,/\,\sThreeGraphOssDomWIncomparableOk \\
-pair, gpt-oss & \sThreePairOssLamIncPct & \sThreePairOssIndepIncPct & \sThreePairOssLinIncPct & \sThreePairOssWsumIncPct & \sThreePairOssCountIncPct & \sThreePairOssLamInvPct & \sThreePairOssIndepInvPct & \sThreePairOssLinInvPct & \sThreePairOssWsumInvPct & \sThreePairOssCountInvPct & \sThreePairOssDomIncomparableOk\,/\,\sThreePairOssDomWIncomparableOk \\
-pair, Llama & \sThreePairLlamaLamIncPct & \sThreePairLlamaIndepIncPct & \sThreePairLlamaLinIncPct & \sThreePairLlamaWsumIncPct & \sThreePairLlamaCountIncPct & \sThreePairLlamaLamInvPct & \sThreePairLlamaIndepInvPct & \sThreePairLlamaLinInvPct & \sThreePairLlamaWsumInvPct & \sThreePairLlamaCountInvPct & \sThreePairLlamaDomIncomparableOk\,/\,\sThreePairLlamaDomWIncomparableOk \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{$\LCS$ beside its variants and the signed count, over the same graphs}
-(\%, ties as failures; verdict world). $\Lambda^{\perp}$: the independent evidence $\sum_r\lambda_r$,
-which drops the interaction; $\Llin$: the clause evidence, which drops the whole KL term; $\Ssum$:
-the signed sum $\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$, which also drops the asymmetry
-(\S\ref{sec:decomp}); count: supports minus conflicts. Incomparable: of the incomparable Increase
-pairs (\sThreeGraphGptDomIncomparable, \sThreeGraphOssDomIncomparable, \sThreePairOssDomIncomparable{}
-and \sThreePairLlamaDomIncomparable{} per arm), the number on which $\LCS$ and $\Ssum$ rise.}
+\setlength{\tabcolsep}{3pt}
+\input{tab_miner_scores}
+\caption{\textbf{$\LCS$ and its variants on the same ten miners as Figure~\ref{fig:dominance}.}
+All scores use the verdict world and the same graph within each row: \sThreeNIncPairs{}
+Increase and \sThreeNInvPairs{} Invariance pairs; ties count as failures on increases.
+$\Lambda^{\perp}$ is independent evidence, $\Llin$ clause evidence, $\Ssum$ the weighted
+signed sum, and count the number of supports minus conflicts (\S\ref{sec:decomp}).
+The final columns report the number $n$ of incomparable Increase pairs and how many of
+these $\LCS$ and $\Ssum$ rank as declared. Gold is an additional reference.}
 \label{tab:signed}
 \end{table*}
 
-\begin{table*}[t]
+\begin{table*}[!tp]
 \centering\footnotesize
-\setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-& \multicolumn{3}{c}{Equivalence: $\LCS$ minus \ldots{} (ties as half; 90\% interval)} & \multicolumn{2}{c}{Direct exact test, $\LCS$ vs $\Ssum$} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-6}
-Arm & $\Ssum$ & $\Llin$ & $\Lambda^{\perp}$ & pairs & families \\
-\midrule
-graph, GPT-6 & $\rvEqGptWsum$ [$\rvEqGptWsumLo$, $\rvEqGptWsumHi$]\alEqMark{\rvEqGptWsumEquiv}
-  & $\rvEqGptLin$ [$\rvEqGptLinLo$, $\rvEqGptLinHi$]\alEqMark{\rvEqGptLinEquiv}
-  & $\rvEqGptIndep$ [$\rvEqGptIndepLo$, $\rvEqGptIndepHi$]\alEqMark{\rvEqGptIndepEquiv}
-  & \mcTotalGptB:\mcTotalGptC, $p$ \mcTotalGptP & \mcTotalGptFamB:\mcTotalGptFamC, \mcTotalGptFamP \\
-graph, gpt-oss & $\rvEqOssWsum$ [$\rvEqOssWsumLo$, $\rvEqOssWsumHi$]\alEqMark{\rvEqOssWsumEquiv}
-  & $\rvEqOssLin$ [$\rvEqOssLinLo$, $\rvEqOssLinHi$]\alEqMark{\rvEqOssLinEquiv}
-  & $\rvEqOssIndep$ [$\rvEqOssIndepLo$, $\rvEqOssIndepHi$]\alEqMark{\rvEqOssIndepEquiv}
-  & \mcTotalOssB:\mcTotalOssC, \mcTotalOssP & \mcTotalOssFamB:\mcTotalOssFamC, \mcTotalOssFamP \\
-pair, gpt-oss & $\rvEqPairOssWsum$ [$\rvEqPairOssWsumLo$, $\rvEqPairOssWsumHi$]\alEqMark{\rvEqPairOssWsumEquiv}
-  & $\rvEqPairOssLin$ [$\rvEqPairOssLinLo$, $\rvEqPairOssLinHi$]\alEqMark{\rvEqPairOssLinEquiv}
-  & $\rvEqPairOssIndep$ [$\rvEqPairOssIndepLo$, $\rvEqPairOssIndepHi$]\alEqMark{\rvEqPairOssIndepEquiv}
-  & \mcTotalPairOssB:\mcTotalPairOssC, \mcTotalPairOssP & \mcTotalPairOssFamB:\mcTotalPairOssFamC, \mcTotalPairOssFamP \\
-pair, Llama & $\rvEqPairLlamaWsum$ [$\rvEqPairLlamaWsumLo$, $\rvEqPairLlamaWsumHi$]\alEqMark{\rvEqPairLlamaWsumEquiv}
-  & $\rvEqPairLlamaLin$ [$\rvEqPairLlamaLinLo$, $\rvEqPairLlamaLinHi$]\alEqMark{\rvEqPairLlamaLinEquiv}
-  & $\rvEqPairLlamaIndep$ [$\rvEqPairLlamaIndepLo$, $\rvEqPairLlamaIndepHi$]\alEqMark{\rvEqPairLlamaIndepEquiv}
-  & \mcTotalPairLlamaB:\mcTotalPairLlamaC, \mcTotalPairLlamaP & \mcTotalPairLlamaFamB:\mcTotalPairLlamaFamC, \mcTotalPairLlamaFamP \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{$\LCS$ against its variants on the mined arms' increases.} Left: the difference in
-points, ties as half, with 90\% family-bootstrap intervals; \checkmark: equivalent within
-$\pm\rvEqMargin$ points (TOST at 5\%). Right: discordant increases ($\LCS$ right and $\Ssum$ wrong :
-the reverse, ties as failures) with the exact two-sided McNemar $p$, by pair, and families whose
-net discordance favors $\LCS$ : $\Ssum$, with the exact sign test. The pair-level test assumes
-independence of pairs; the family-level test accounts for their grouping.}
+\setlength{\tabcolsep}{3.5pt}
+\input{tab_miner_equivalence}
+\caption{\textbf{Equivalence and direct tests for the same ten mined arms.} Left:
+$\LCS$ minus each variant in percentage points, ties as half, with 90\% paired
+family-bootstrap intervals (4{,}000 resamples over 180 families).
+\checkmark: equivalent within $\pm\rvEqMargin$ points (TOST at 5\%, using unrounded bounds).
+Right: $b:c$ counts increases on which only $\LCS$ succeeds versus only $\Ssum$ succeeds
+(ties as failures), with the exact two-sided McNemar $p$; the family column counts families
+whose net discordance favors each score, with the exact sign-test $p$.
+Pair-level tests assume independent pairs and are diagnostic; family-level tests respect
+the grouping. Intervals and $p$-values are per comparison, without multiplicity adjustment.}
 \label{tab:equiv}
 \end{table*}
 
@@ -566,25 +524,30 @@ the refutation discount (App.~\ref{app:decomp}).
 \subsubsection{Equivalence and Direct Tests}
 \label{app:equiv}
 
-Table~\ref{tab:equiv} compares $\LCS$ with each variant on every mined arm, with ties as half and
-90\% family-bootstrap intervals (App.~\ref{app:setup-details}). On GPT-6 graphs all three variants
-are equivalent to $\LCS$ within $\pm\rvEqMargin$ points, with $\LCS$ slightly behind. On gpt-oss
-graphs $\Llin$ and $\Lambda^{\perp}$ are equivalent and $\Ssum$ is ahead. On the pairwise gpt-oss
-arm $\Llin$ and $\Lambda^{\perp}$ are equivalent, and $\Ssum$, nominally behind, is undecided; on the
-pairwise Llama arm no equivalence is decided ($\Lambda^{\perp}$ is nominally ahead, its interval
-excluding 0). The direct tests of $\LCS$ against $\Ssum$ favor neither score at the 5\% level
-when grouped by family. The pair-level test favors the sum on gpt-oss graphs, but ignores dependence
-within families and is diagnostic only. With ties as failures and 95\% intervals, $\LCS-\Ssum$ is \pcLcsWsumIncGpt{} points
-\asapCI{\pcLcsWsumIncGptLo}{\pcLcsWsumIncGptHi} on GPT-6 graphs, \pcLcsWsumIncOss{}
-\asapCI{\pcLcsWsumIncOssLo}{\pcLcsWsumIncOssHi} on gpt-oss graphs, \pcLcsWsumIncPairOss{}
-\asapCI{\pcLcsWsumIncPairOssLo}{\pcLcsWsumIncPairOssHi} on the pairwise gpt-oss arm and
-\pcLcsWsumIncPairLlama{} \asapCI{\pcLcsWsumIncPairLlamaLo}{\pcLcsWsumIncPairLlamaHi} on the pairwise
-Llama arm; with ties as half and 95\% intervals, \rvEqGptWsum{}
-\asapCI{\rvEqGptWsumLoNf}{\rvEqGptWsumHiNf}, \rvEqOssWsum{} \asapCI{\rvEqOssWsumLoNf}{\rvEqOssWsumHiNf},
-\rvEqPairOssWsum{} \asapCI{\rvEqPairOssWsumLoNf}{\rvEqPairOssWsumHiNf} and \rvEqPairLlamaWsum{}
-\asapCI{\rvEqPairLlamaWsumLoNf}{\rvEqPairLlamaWsumHiNf}. So on the strongest miner the variants are
-equivalent in half-credit success to within $\pm\rvEqMargin$ points; on gpt-oss graphs the sum is ahead, and on the pairwise
-arms the data cannot separate $\LCS$ from the sum.
+Table~\ref{tab:equiv} uses the same paired family-bootstrap procedure and
+$\pm\rvEqMargin$-point equivalence margin for all ten miners. With GPT-6, DeepSeek and Muse
+graph-level miners, all three variants are equivalent to $\LCS$ in half-credit increase
+recovery. Clause and independent evidence are also equivalent to $\LCS$ on the other two
+graph-level miners. Equivalence with the signed sum is not established on these two miners:
+the point difference favors the sum on gpt-oss and $\LCS$ on Llama 3.3.
+Thus the expanded comparison preserves the main result that the
+simpler variants match $\LCS$ closely on the strongest mined graphs, without identifying
+one score that leads across miners.
+
+On pairwise graphs the conclusion is less uniform. GLM is the only arm on which the signed
+sum meets the equivalence margin; clause evidence does so for Muse and gpt-oss, and
+independent evidence for GLM and gpt-oss. No equivalence is established for the pairwise
+DeepSeek or Llama 3.3 arms. A missing check mark means the interval does not fit inside the
+margin, not that a meaningful difference has been established.
+
+The family-level exact tests detect no difference between $\LCS$ and $\Ssum$ at the 5\%
+level on any of the ten arms. Pair-level tests give nominal results in opposite directions
+on graph-level gpt-oss (favoring the sum) and Llama 3.3 (favoring $\LCS$), but ignore
+within-family dependence. These tests use strict recovery, whereas equivalence uses ties
+as half; neither a nonsignificant exact test nor a small point difference establishes
+equivalence. Across these runs, performance varies much more between miners than between
+the four scoring functions applied to the same graphs. The scoring functions retain distinct
+mathematical properties.
 
 A sum with one support and one conflict term per pair of claims (the largest weight of each) takes
 exactly the decisions of $\Ssum$ on every pair of every arm (GPT-6: \sThreeGraphGptDsumIncPct\% of the
@@ -624,7 +587,7 @@ $I_\R$ (proof in App.~\ref{app:proof-decomp}).
   (\dcAttrSumWinsInter{} of \dcAttrSumWins); the supplementary material gives one such refutation,
   with an example of each kind of disagreement.
 \end{itemize}
-\begin{table*}[t]
+\begin{table*}[!tp]
 \centering\footnotesize
 \setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lccc@{}}
@@ -669,7 +632,7 @@ This strictly increasing reweighting preserves the coherence order; every gold i
 remain an increase. Clause evidence is multiplied by $\beta$, so its rankings and relative-tie
 decisions are unchanged. LCS can change decisions on incomparable graphs.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrr@{}}
@@ -698,53 +661,28 @@ relation-specific errors. Claim-verdict sensitivity remains a separate issue (Ap
 \subsection{Text Baselines and Judges}
 \label{app:loco-baselines}
 
-Table~\ref{tab:baselines} gives every text baseline and judge by ladder type; App.~\ref{app:estimation}
-defines them.
+Table~\ref{tab:baselines} breaks down the baselines and ten-model single-response judge
+sweep of Figure~\ref{fig:ladders-miners} by ladder type, using the same saved ratings and
+sampling protocol. It also includes the claim-only and short-lexicon controls discussed
+below. App.~\ref{app:judges} distinguishes this sweep from the reference judge
+configurations in Figure~\ref{fig:ladders}.
 
-\begin{table}[t]
+\begin{table*}[!tp]
 \centering\footnotesize
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-& \multicolumn{4}{c}{Increase satisfied (\%)} & Inv. & Inv.$_\tau$ \\
-\cmidrule(lr){2-5}
-Score & all & \cp{conf.} & \cp{chain} & \cp{sign} & (\%) & (\%) \\
-\midrule
-claim count & \sThreeBCtlClaimsIncPct & \sThreeBCtlClaimsConflictPct & \sThreeBCtlClaimsChainPct & \sThreeBCtlClaimsSignPct & \sThreeBCtlClaimsInvPct & \sThreeBCtlClaimsInvTolUPct \\
-length & \sThreeBCtlLengthIncPct & \sThreeBCtlLengthConflictPct & \sThreeBCtlLengthChainPct & \sThreeBCtlLengthSignPct & \sThreeBCtlLengthInvPct & \sThreeBCtlLengthInvTolUPct \\
-marker count & \sThreeBCtlMarkersIncPct & \sThreeBCtlMarkersConflictPct & \sThreeBCtlMarkersChainPct & \sThreeBCtlMarkersSignPct & \sThreeBCtlMarkersInvPct & \sThreeBCtlMarkersInvTolUPct \\
-markers, full & \sThreeBCtlMarkersFullIncPct & \sThreeBCtlMarkersFullConflictPct & \sThreeBCtlMarkersFullChainPct & \sThreeBCtlMarkersFullSignPct & \sThreeBCtlMarkersFullInvPct & \sThreeBCtlMarkersFullInvTolUPct \\
-factual precision & \sThreeBCtlPrecisionIncPct & \sThreeBCtlPrecisionConflictPct & \sThreeBCtlPrecisionChainPct & \sThreeBCtlPrecisionSignPct & \sThreeBCtlPrecisionInvPct & \sThreeBCtlPrecisionInvTolUPct \\
-RC proxy & \sThreeBDiscRCIncPct & \sThreeBDiscRCConflictPct & \sThreeBDiscRCChainPct & \sThreeBDiscRCSignPct & \sThreeBDiscRCInvPct & \sThreeBDiscRCInvTolUPct \\
-LC proxy & \sThreeBDiscLCIncPct & \sThreeBDiscLCConflictPct & \sThreeBDiscLCChainPct & \sThreeBDiscLCSignPct & \sThreeBDiscLCInvPct & \sThreeBDiscLCInvTolUPct \\
-entity proxy & \sThreeBDiscEGIncPct & \sThreeBDiscEGConflictPct & \sThreeBDiscEGChainPct & \sThreeBDiscEGSignPct & \sThreeBDiscEGInvPct & \sThreeBDiscEGInvTolUPct \\
-NLI contradiction & \sThreeBNliContraIncPct & \sThreeBNliContraConflictPct & \sThreeBNliContraChainPct & \sThreeBNliContraSignPct & \sThreeBNliContraInvPct & \sThreeBNliContraInvTolUPct \\
-ROSCOE SC & \sThreeBRoscoeMaxIncPct & \sThreeBRoscoeMaxConflictPct & \sThreeBRoscoeMaxChainPct & \sThreeBRoscoeMaxSignPct & \sThreeBRoscoeMaxInvPct & \sThreeBRoscoeMaxInvTolUPct \\
-\midrule
-\multicolumn{7}{@{}l}{\emph{Judges, response only}}\\
-G-Eval, GPT-6 & \sThreeBGevalGptIncPct & \sThreeBGevalGptConflictPct & \sThreeBGevalGptChainPct & \sThreeBGevalGptSignPct & \sThreeBGevalGptInvPct & \sThreeBGevalGptInvTolUPct \\
-G-Eval, gpt-oss & \sThreeBGevalOssIncPct & \sThreeBGevalOssConflictPct & \sThreeBGevalOssChainPct & \sThreeBGevalOssSignPct & \sThreeBGevalOssInvPct & \sThreeBGevalOssInvTolUPct \\
-1--5, GPT-6 & \sThreeBDirectGptIncPct & \sThreeBDirectGptConflictPct & \sThreeBDirectGptChainPct & \sThreeBDirectGptSignPct & \sThreeBDirectGptInvPct & \sThreeBDirectGptInvTolUPct \\
-1--5, gpt-oss & \sThreeBDirectOssIncPct & \sThreeBDirectOssConflictPct & \sThreeBDirectOssChainPct & \sThreeBDirectOssSignPct & \sThreeBDirectOssInvPct & \sThreeBDirectOssInvTolUPct \\
-pairwise, GPT-6 & \fjPairIncRise & \fjPairConflictRise & \fjPairChainRise & \fjPairSignRise & \fjPairInvTie & -- \\
-\multicolumn{7}{@{}l}{\emph{GPT-6 judges given claims and verdicts}}\\
-1--5 & \fjAbsIncRise & \fjAbsConflictRise & \fjAbsChainRise & \fjAbsSignRise & \fjAbsInvTie & -- \\
-pairwise & \fjPairVIncRise & \fjPairVConflictRise & \fjPairVChainRise & \fjPairVSignRise & \fjPairVInvTie & -- \\
-\midrule
-$\LCS$, gold & \sThreeGoldLamIncPct & \sThreeGoldLamConflictPct & \sThreeGoldLamChainPct & \sThreeGoldLamSignPct & \sThreeGoldLamInvPct & \sThreeGoldLamInvTolPct \\
-$\LCS$, graph GPT-6 & \sThreeGraphGptLamIncPct & \sThreeGraphGptLamConflictPct & \sThreeGraphGptLamChainPct & \sThreeGraphGptLamSignPct & \sThreeGraphGptLamInvPct & \sThreeGraphGptLamInvTolPct \\
-\bottomrule
-\end{tabular}
-\caption{Baselines and judges on LoCoBench: Increase pairs satisfied, in \% of
-\sThreeNIncPairs{} (\sThreeNConflict{} ladders, \alPairsPerType{} pairs, per type), and Invariance
-pairs kept, in \% of \sThreeNInvPairs: exactly (Inv., up to the common tie tolerance, as in
-Figure~\ref{fig:ladders}) and, as an effect-size view, within $\tau=\sThreeTol$ on each
-score's $[0,1]$ scale (Inv.$_\tau$). Single-response judges are averaged over five runs, the 1--5
-judge given verdicts over three; a pairwise judge rises when its net preference over both orders
-favors the declared rung. Percentages are rounded: factual precision keeps
-\sThreeBCtlPrecisionInv{} invariance pairs and the entity proxy \sThreeBDiscEGInv.}
+\setlength{\tabcolsep}{4pt}
+\input{tab_judge_comparison}
+\caption{\textbf{Baselines and judges by ladder type; same configurations as
+Figure~\ref{fig:ladders-miners}.} Percentages of Increase pairs that rise or fall (the rest
+tie), and Invariance pairs that tie under the common relative tolerance (Inv.) or differ
+by at most $\tau=\sThreeTol$ on the $[0,1]$ scale (Inv.$_\tau$).
+Coverage: \sThreeNIncPairs{} Increase pairs (\alPairsPerType{} per type) and
+\sThreeNInvPairs{} Invariance pairs, except Haiku 5.5 ($^*$; App.~\ref{app:judges}).
+Open-weight judges average three integer ratings; GPT-6, GPT-6 Luna and Haiku 5.5 use one.
+GPT-6 uses its first reference call, rather than the multi-run mean in Figure~\ref{fig:ladders}.
+The pairwise judge uses both orders' net preference; Inv.$_\tau$ is undefined.
+Gold and GPT-6-mined $\LCS$ are references; other miners appear in Table~\ref{tab:signed}.}
 \label{tab:baselines}
-\end{table}
+\end{table*}
 
 \paragraph{Surface cues solve \cp{conflict} and \cp{chain}.} Three baselines read only the claims
 (claim count, NLI contradiction and ROSCOE), which are identical across a family's rungs, so they tie
@@ -767,39 +705,40 @@ together: factual precision solves most of two of \cp{sign}'s three rung pairs
 invariances, and the baselines that keep them all read only the claims and satisfy no \cp{conflict}
 or \cp{chain} increase.
 
-\paragraph{Single-response judges.} With GPT-6, G-Eval rises on \sThreeBGevalGptConflict{}
-\cp{conflict} pairs, where a contradiction between two true claims is removed; on \cp{chain}, where a
-valid inference is added, it rises on \sThreeBGevalGptChain{} pairs and falls on
-\sThreeBGevalGptChainFalls; on \cp{sign}, where a falsehood is refuted instead of derived, it rises on
-\sThreeBGevalGptSign{} and falls on \sThreeBGevalGptSignFalls. $\LCS$ on GPT-6 graphs of the same
-texts rises on \sThreeGraphGptLamConflict, \sThreeGraphGptLamChain{} and \sThreeGraphGptLamSign{} of
-these pairs. The gpt-oss-120b judges rise more often than the GPT-6 ones (\sThreeBGevalOssIncPct\%
-for G-Eval and \sThreeBDirectOssIncPct\% for the rating) but also fall more often
-(\sThreeBGevalOssIncFallsPct\% and \sThreeBDirectOssIncFallsPct\%): their probability-weighted
-ratings move on almost every pair, so they are closer to a coin flip. On invariances, the GPT-6
-judges stay equal on only \sThreeBGevalGptInvPct\% and \sThreeBDirectGptInvPct\% of the pairs.
-Counting an invariance pair as kept when the two means differ by no more than the larger of their
-five-run standard deviations, the judges reach \sThreeBGevalGptInvTol{} (G-Eval, GPT-6),
-\sThreeBGevalOssInvTol{} (G-Eval, gpt-oss-120b), \sThreeBDirectGptInvTol{} (rating, GPT-6) and
-\sThreeBDirectOssInvTol{} (rating, gpt-oss-120b). The five runs are independent samples.
+\paragraph{Single-response judges across ten models.} Table~\ref{tab:baselines} and
+Figure~\ref{fig:ladders-miners} show the same three protocols for each model in
+Table~\ref{tab:model-ids}. G-Eval recovers 10--49\% of declared increases and direct
+ratings 8--47\%. Giving the claims and verdicts improves recovery for every model
+(41--65\%), but these ratings still fall on 7--17\% of increases and keep only 35--65\%
+of invariances. DeepSeek has the highest verdict-aware recovery (65\%), below the
+97--99\% of $\LCS$ with the GPT-6, DeepSeek and Muse graph-level miners.
 
-\paragraph{Judges given more information.} Rise\,/\,fall\,/\,tie counts on the \alPairsPerType{} pairs
-per increasing type, and kept invariance pairs (ties), for the judges of App.~\ref{app:judges}:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item 1--5 rating, with verdicts: \cp{conflict} \fjAbsConflictCounts, \cp{chain} \fjAbsChainCounts,
-  \cp{sign} \fjAbsSignCounts; invariances kept \fjAbsInvTie\% (within the judge's own spread:
-  \fjAbsInvSpreadRise\%);
-\item pairwise, with verdicts: \cp{conflict} \fjPairVConflictCounts, \cp{chain} \fjPairVChainCounts,
-  \cp{sign} \fjPairVSignCounts; invariances kept \fjPairVInvTie\%;
-\item pairwise, response only: \cp{conflict} \fjPairConflictCounts, \cp{chain} \fjPairChainCounts,
-  \cp{sign} \fjPairSignCounts; invariances kept \fjPairInvTie\%.
-\end{itemize}
-Given the verdicts, the 1--5 judge still does not rank \cp{chain} rungs as declared (it rises and
-falls about equally often there). The pairwise judge with verdicts is the strongest comparison in the
-paper, close to $\LCS$ on GPT-6 graphs on increases (\fjPairVIncRise\% against
-\sThreeGraphGptLamIncPct\%) and above it on invariances (\fjPairVInvTie\% against
-\sThreeGraphGptLamInvPct\%). It costs two calls per compared pair and gives a preference, not a
-score.
+The per-type breakdown identifies a shared weakness: even with verdicts, the judges
+recover only 21--37\% of \cp{chain} increases, compared with 59--84\% on \cp{conflict}
+and 42--81\% on \cp{sign}. Thus providing truth labels helps, but does not make
+single-response ratings reliably increase when a valid inference is added.
+Conversely, high invariance can reflect coarse, nearly constant ratings: Llama 3.3's
+direct rating keeps 92\% of invariances but recovers only 8\% of increases.
+For all sweep judges, Inv.$_\tau$ equals Inv.: means of one or three integer ratings
+have no nonzero steps as small as $0.01$ after mapping 1--5 to $[0,1]$.
+
+These observations support the main result across a broader set of models: a reusable
+score built from recovered relations follows the declared increases more reliably than
+the tested single-response ratings. They do not establish an isolated scoring advantage,
+since inputs, prompts, reasoning settings and call counts differ.
+
+\paragraph{Relation to the main-paper judge results.} Figure~\ref{fig:ladders} retains the
+multi-run reference configurations: its GPT-6 verdict-aware judge recovers \fjAbsIncRise\%
+of increases, versus 41\% for the one-call configuration in Table~\ref{tab:baselines}.
+These estimates use different sampling protocols; App.~\ref{app:judges} specifies the
+run counts and the distinction between probability-weighted and integer ratings.
+
+\paragraph{The GPT-6 pairwise control.} The verdict-aware pairwise judge is shared by
+Table~\ref{tab:baselines} and Figures~\ref{fig:ladders} and~\ref{fig:ladders-miners}.
+It is the strongest judge comparison: close to $\LCS$ on GPT-6 graphs on increases
+(\fjPairVIncRise\% against \sThreeGraphGptLamIncPct\%) and above it on invariances
+(\fjPairVInvTie\% against \sThreeGraphGptLamInvPct\%). It costs two calls per compared
+pair and gives a preference, not a reusable score for each response.
 
 \paragraph{Intervals against the pairwise judge.} Paired family-cluster bootstrap intervals for
 $\LCS$ on GPT-6 graphs minus the pairwise judge with verdicts: \pcLcsPairVInc{} points
@@ -848,7 +787,7 @@ satisfies \vfGptGoldLcsInc\% of the increases and $\Ssum$ \vfGptGoldWsumInc\% (p
 \vfGptMinedLcsInc\% and \vfGptMinedWsumInc\% ([\vfGptMinedDiffloInc, \vfGptMinedDiffhiInc]): $\LCS$
 is still ahead on \cp{conflict} ([\vfGptMinedDiffloConflict, \vfGptMinedDiffhiConflict]) but behind
 on \cp{chain} ([\vfGptMinedDiffloChain, \vfGptMinedDiffhiChain]) and \cp{sign}
-([\vfGptMinedDiffloSign, \vfGptMinedDiffhiSign]). With gpt-oss-120b as the verifier (\vfOssAcc\%
+([\vfGptMinedDiffloSign, \vfGptMinedDiffhiSign]). With gpt-oss as the verifier (\vfOssAcc\%
 accurate) the gold-graph difference is [\vfOssGoldDiffloInc, \vfOssGoldDiffhiInc] points
 (\vfOssGoldLcsInc\% against \vfOssGoldWsumInc\%). Real verdict errors resemble the injected ones on
 \cp{conflict} and \cp{chain}, where the asymmetric weights help when flipped signs mix conflicts and
@@ -862,7 +801,7 @@ Table~\ref{tab:priors}).
 \subsection{Claim Priors and Soft Verdicts}
 \label{app:priors}
 
-\begin{table*}[t]
+\begin{table*}[!tp]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccccc@{}}
@@ -951,5 +890,3 @@ $\LCS$ rises on \nsLcsRise\% and \nvLcsRise\% of them, the signed sum on \nsWsum
 pairwise judge with verdicts does in part: it prefers the version with the valid inference on
 \nvJudgeEdited\% of the pairs (the original on \nvJudgeOrig\%), but the version with the non-sequitur
 on only \nsJudgeEdited\% (the original on \nsJudgeOrig\%, ties \nsJudgeTie\%).
-
-\FloatBarrier

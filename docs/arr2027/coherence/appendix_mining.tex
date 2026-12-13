@@ -8,6 +8,11 @@ recover only relations the response asserts, and both write each relation's weig
 $p_r=c_r\cdot g_r$ (Eq.~\ref{eq:decomp}), clipped to at most $1-10^{-6}$. Every prompt of this appendix is
 reproduced verbatim in the supplementary material.
 
+Table~\ref{tab:model-ids} reproduces the model-name mapping of \citet{anonlocobench}.
+We use these short names throughout the appendix, including its tables and figures;
+reasoning and sampling settings are specified separately below.
+\input{tab_model_names}
+
 \subsection{The Pairwise Miner}
 \label{app:miner-pair}
 
@@ -20,10 +25,7 @@ sense and coupling, with reasoning \emph{before} the label, so that the label's 
 log-probabilities measure a decision already made. The type confidence $c_r$ is the per-token
 geometric mean probability of the label span. Prompt~B asks whether, given the coupling, the source
 makes the target at least plausible; the answer must begin with \texttt{Yes} or \texttt{No}, and the
-strength $g_r$ is the renormalized $P(\texttt{Yes})$ \citep{kadavath}. (For backends without
-log-probabilities the released code offers a self-consistency estimate \citep{simbauq} and the
-affirmative fraction over samples, and a verbalized \texttt{[p=0.NN]} variant, which is weakly
-calibrated \citep{xiong}; none is used here.) For a confident model both probabilities are close
+strength $g_r$ is the renormalized $P(\texttt{Yes})$ \citep{kadavath}. For a confident model both probabilities are close
 to $1$, so the clip at $1-10^{-6}$ can bind for this miner, whose weights are mostly near $1$
 (App.~\ref{app:loco-mined}).
 
@@ -40,6 +42,8 @@ label tokens' log-probabilities and strengths from the \texttt{Yes}/\texttt{No} 
 \textsc{windowed} candidate policy with $w=4$: forward pairs with $0<j-i\le w$, with pairs outside
 the window promoted into it and pairs inside it demoted out of it when the response's text (shared
 content, nearby sentences, an opening connective) does or does not tie them together.
+Reasoning is disabled where available, except that GLM and Muse use their lowest
+reasoning effort because neither can turn it off.
 
 \subsection{The Graph-Level Miner}
 \label{app:miner-graph}
@@ -51,8 +55,10 @@ response itself draws it; orient every entailment from the supporting claim to t
 separate \sense{Refutation} from \sense{Contrast} by whether the response asserts incompatibility;
 and relate a pair only once.
 
-\paragraph{Votes and weights.} Each response is sampled $k=5$ times (gpt-oss-120b and Llama-3.3-70B at
-temperature $0.7$, GPT-6 at the provider default). The vote is on the unordered pair: a sample
+\paragraph{Votes and weights.} Each response is sampled $k=5$ times, with GPT-6 at the
+provider-default temperature and the other graph-level miners at $0.7$.
+Graph-level miners use their recorded reasoning defaults; Llama 3.3 has no reasoning mode.
+The vote is on the unordered pair: a sample
 that relabels or reverses a relation still votes that the two claims are related, and a pair is kept
 if a strict majority of the samples relate it. Among the agreeing samples the most frequent (sense,
 direction) wins and carries its most frequent band. The confidence $c_r$ is the vote share, $\frac35$,
@@ -61,18 +67,14 @@ $\frac45$ or $1$, and the strength $g_r$ is the band's midpoint, $0.925$ (strong
 (App.~\ref{app:setup-details}). A relation's weight is therefore one of nine values, at most $0.925$,
 so the clip at $1-10^{-6}$ never binds for this miner.
 
-\paragraph{Independence from admission.} The committee that admitted LoCoBench never saw this
-prompt: it confirmed relations pair by pair with a classification prompt \citep{anonlocobench}.
-
 \subsection{Gold Weights and Worlds}
 \label{app:gold-weights}
 
-Each gold relation's weight is the midpoint of its labeled strength band, as above. The corpus's
-factuality labels give the verdict world ($\xs_i=1$ for claims labeled true, $0$ otherwise), and each
-response's stance on each claim gives the asserted world ($\xs_i=1$ for a claim it asserts, $0$ for
-one it denies or retracts, and the verdict for one it only entertains). Unless stated otherwise (App.~\ref{app:priors}), every MRF
-uses flat priors. No miner is a member of the committee that admitted the
-corpus's items, but they share vendors (App.~\ref{app:loco-data}).
+Each gold relation uses its labeled strength band's midpoint, as above. Corpus factuality
+labels supply the verdict world and recorded stances supply the asserted world, using
+App.~\ref{app:committed}'s conventions. Unless stated otherwise (App.~\ref{app:priors}),
+every MRF uses flat priors. App.~\ref{app:loco-data} describes how the labels are obtained
+and the dependencies between generation, admission and mining.
 
 \subsection{LLM Judges}
 \label{app:judges}
@@ -81,21 +83,33 @@ corpus's items, but they share vendors (App.~\ref{app:loco-data}).
 G-Eval and the direct 1--5 rating, see the response only, not its claims or verdicts. G-Eval \citep{geval} uses the SummEval coherence rubric as published;
 the direct judge asks for a 1--5 rating of logical coherence. Each response is rated five times, as
 independent samples with response caching disabled. The GPT-6 judges sample an integer rating; the
-gpt-oss-120b judges report the rating's expectation under the rating token's probabilities, which is
+gpt-oss judges report the rating's expectation under the rating token's probabilities, which is
 why they almost never tie.
 
-\paragraph{Judges given more information.} Three further GPT-6 judges test whether judges improve
+\paragraph{Judges given more information.} Two further GPT-6 conditions test whether judges improve
 with more information: an absolute 1--5 rating given the claims marked TRUE or FALSE and our
-definition of logical coherence (three runs averaged); and a pairwise judge, asked which of two
-rungs is more coherent, once in each order, with and without the claims, verdicts and definition. A pair
+definition of logical coherence (three runs averaged); and a pairwise judge, given the same
+claims, verdicts and definition, asked which of two rungs is more coherent, once in each order. A pair
 counts as a rise when the net preference over the two orders favors the declared rung, and as a tie
 when it is zero. Response caching was disabled. Figure~\ref{fig:ladders} shows the 1--5 rating given the verdicts and the pairwise judge given
 the verdicts.
 
-\paragraph{Other judges.} \citet{anonlocobench} run the direct rating, the rating given the verdicts
-and the pairwise judge given the verdicts on LoCoBench with further open-weight and frontier models,
-some with reasoning switched on and off. Rating one response at a time is weak for every model they
-test, and the pairwise judge given the verdicts does well only when the model reasons.
+\paragraph{Expanded single-response sweep.} Figure~\ref{fig:ladders-miners} and Table~\ref{tab:baselines} report the ten-model
+sweep of \citet{anonlocobench}, with G-Eval, direct 1--5 and verdict-aware 1--5 ratings for
+each model in Table~\ref{tab:model-ids}. Open-weight models average three sampled integer
+ratings per response; frontier models (GPT-6, GPT-6 Luna and Haiku 5.5) use one.
+GPT-6 reuses the first saved reference call. These are separate configurations from the
+five-run reference ratings above and the three-run GPT-6 verdict-aware rating; the
+probability-weighted gpt-oss reference ratings are not mixed into the sweep.
+DeepSeek and Nemotron have reasoning enabled; GLM uses low effort; Muse, Inkling and
+gpt-oss use their recorded defaults; Llama 3.3 has no reasoning mode. Frontier models
+use provider defaults. The sweep uses no response caching and a 16,000-token output
+limit, with at most three attempts per valid answer.
+All conditions cover \sThreeNIncPairs{} Increase and \sThreeNInvPairs{} Invariance pairs
+except Haiku 5.5: G-Eval/direct/verdict-aware ratings cover 535/537/537 Increase and
+874/874/885 Invariance pairs. Rates use available pairs, without imputation.
+The figure recomputes 95\% intervals with the same family bootstrap as the other coherence
+results and retains only the GPT-6 pairwise judge with verdicts as a control.
 
 \subsection{Baselines}
 \label{app:baselines-def}
@@ -115,7 +129,7 @@ with the tie rule of App.~\ref{app:setup-details}.
   sentences at final punctuation. They are local approximations, not evaluations of the published
   DiscoScore implementation. Results and conclusions concern these proxies only.
 \item \textbf{NLI contradiction}: one minus the share of claim pairs that an NLI model
-  (gpt-oss-120b) labels contradictory.
+  (gpt-oss) labels contradictory.
 \item \textbf{ROSCOE self-consistency} \citep{roscoe}: one minus the largest contradiction
   probability over claim pairs $(a_j,a_i)$, $j<i$, from the same NLI model. This and the previous
   baseline read only the claims, not the response, so both tie on every LoCoBench pair by
@@ -142,8 +156,6 @@ with the tie rule of App.~\ref{app:setup-details}.
   violates it. The signed sum is $\Ssum$ (\S\ref{sec:decomp}).
 \end{itemize}
 
-\FloatBarrier
-
 \subsection{Scoring Cost and Model Calls}
 \label{app:cost}
 
@@ -156,7 +168,7 @@ and model calls are excluded. The host was macOS on arm64, Python 3.14.7, NumPy 
 these are local measurements, not hardware-independent complexity claims. The maximum induced
 width is at most four here; these sparse graphs do not test dense-graph scalability.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrr@{}}
@@ -174,16 +186,18 @@ were scored successfully; zero-weight or empty components are handled by the sam
 \end{table}
 
 \paragraph{Extraction and judging.} A graph-level consensus uses five model calls per response,
-after claims and verdicts are available. All variants reuse that graph. Single-response judges
+after claims and verdicts are available. All variants reuse that graph. Reference single-response judges
 use five calls per response (three for the judge given verdicts); the pairwise judge uses two
 calls per compared pair. Thus scoring $N$ responses costs $5N$ graph-mining calls, while judging
 $M$ pairs costs $2M$ pairwise calls, before retries. Neither count is uniformly smaller; a reusable
-score becomes useful when many pairs share responses. Claim extraction and verification, when
+score becomes useful when many pairs share responses. The expanded sweep instead uses three
+ratings for open-weight models and one for frontier models, as specified above.
+Claim extraction and verification, when
 needed, add their own calls.
 
 For the \sThreeItems{} saved records per graph-level arm with fresh usage, median total input/output
 tokens per response are \rfGptInput/\rfGptOutput{} for GPT-6 and
-\rfOssInput/\rfOssOutput{} for gpt-oss-120b. Median elapsed time per recorded evaluation item is
+\rfOssInput/\rfOssOutput{} for gpt-oss. Median elapsed time per recorded evaluation item is
 \rfGptMineMedian{} and \rfOssMineMedian{} seconds, respectively. Those timings include mining and
 the evaluation wrapper, come from different backend runs, and do not provide a controlled
 latency comparison with the judges. They place local scoring cost in context; we make no

@@ -1,0 +1,247 @@
+"""Expanded coherence Figure 5, using saved scores only (no model calls).
+
+    MPLCONFIGDIR=/private/tmp/coherence-mpl .venv/bin/python scripts/arr_ladders_miners_figure.py
+
+Keep the main-paper figure and its reference judge sampling unchanged. This
+appendix figure uses the companion LoCoBench paper's ten-model rating sweep.
+All intervals here use the coherence paper's family bootstrap, including the
+sweep rows; their point estimates are checked against the companion report.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+
+from arr_slot3_figures import boot_share, rows_for
+import locobench_reference as reference
+from locobench_model_names import MODEL_NAMES, SWEEP_NAMES
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER = ROOT / "docs/arr2027/coherence"
+RESULTS = ROOT / "results/arr2027_slot3_test"
+BLUE, LIGHT_BLUE = "#246cb4", "#b5d5ef"
+ORANGE, LIGHT_ORANGE = "#bf6021", "#efceb1"
+GREEN, PURPLE, GRAY = "#398365", "#8762a6", "#b6b6b1"
+INK, GRID = "#252525", "#e3e3df"
+PROTOCOLS = [("geval", "G-Eval", "#707070"),
+             ("direct", "Direct 1–5", "#ba7428"),
+             ("absverd", "1–5 with verdicts", "#398365")]
+GRAPH = [("graph_gpt6", "GPT-6"), ("graph_deepseek", "DeepSeek"),
+         ("graph_muse", "Muse"), ("graph_gptoss", "gpt-oss"), ("graph_llama", "Llama 3.3")]
+PAIR = [("pair_deepseek", "DeepSeek"), ("pair_muse", "Muse"), ("pair_glm", "GLM"),
+        ("pair_gptoss", "gpt-oss"), ("pair_llama", "Llama 3.3")]
+
+
+def collect(eval_path):
+    d = json.loads(eval_path.read_text())
+    fair_path = RESULTS / "fair_judges/eval.json"
+    d["fair_pairs"] = json.loads(fair_path.read_text())["pairs"]
+    report_path = ROOT / "docs/arr2027/locobench/reference_results.json"
+    saved = json.loads(report_path.read_text())["rates"]
+    families_path = ROOT / "data/locobench-slot3-test/families.json"
+    families = json.loads(families_path.read_text())["families"]
+    ladders = [dict(lad, family_id=f["family_id"]) for f in families for lad in f["ladders"]]
+    baseline_rows = reference.E.load_baselines()
+    sources = {eval_path, fair_path, report_path, families_path, Path(__file__).resolve(),
+               ROOT / "scripts/arr_slot3_figures.py", ROOT / "scripts/locobench_reference.py",
+               ROOT / "scripts/locobench_model_names.py", ROOT / "configs/locobench_sweep.json"}
+    sources.update((RESULTS / "baselines").glob("*.jsonl"))
+    rows = []
+
+    def add(key, label, kind, pairs, **metadata):
+        inc = [r for r in pairs if r["type"] in reference.INC]
+        inv = [r for r in pairs if r["type"] in reference.INV]
+        assert inc and inv, f"Missing results: {key}"
+        metrics = {name: [100*x for x in boot_share(population, flag)]
+                   for name, population, flag in [("rise", inc, "ok"), ("fall", inc, "falls"),
+                                                   ("kept", inv, "ok")]}
+        row = dict(key=key, label=label, kind=kind, metrics=metrics,
+                   n_increase=len(inc), n_invariance=len(inv), **metadata)
+        if kind in ("gold", "graph", "pair"):
+            row["resolved_rise"] = 100 * sum(r["ok_tol"] for r in inc) / len(inc)
+        rows.append(row)
+        return row
+
+    for arm, label in [("gold", "Gold graphs"), *GRAPH, *PAIR]:
+        assert d["arms"][arm]["n_items"] == d["n_items"] == 1192, f"Incomplete miner: {arm}"
+        kind = "gold" if arm == "gold" else arm.split("_")[0]
+        add(f"arm:{arm}:lambda", label, kind, d["pairs"][arm]["lambda"])
+    for readout, label in [("indep", r"$\Lambda^{\perp}$ (independent)"),
+                           ("lin", r"$\Lambda^{\mathrm{cl}}$ (clause)"),
+                           ("wsum", r"$\Sigma_{\pm}$ (signed sum)")]:
+        add(f"arm:graph_gpt6:{readout}", label, "variant", d["pairs"]["graph_gpt6"][readout])
+    for name, label in [("control_length", "Response length"),
+                        ("control_markers_full", "Full marker count"), ("discourse_rc", "RC proxy"),
+                        ("discourse_lc", "LC proxy"), ("discourse_entity_graph", "Entity proxy"),
+                        ("control_precision", "Factual precision")]:
+        add(f"base:{name}", label, "precision" if name == "control_precision" else "surface",
+            d["pairs_baseline"][name])
+    add("fair:pairwise_verdicts__gpt-6-sol", "GPT-6 pairwise judge", "control",
+        d["fair_pairs"]["pairwise_verdicts__gpt-6-sol"])
+
+    for model, label in SWEEP_NAMES.items():
+        for protocol, _, _ in PROTOCOLS:
+            if model == "gpt-6-sol":
+                if protocol == "absverd":
+                    path = RESULTS / "fair_judges/absolute__gpt-6-sol.jsonl"
+                    runs = {}
+                    for r in reference.read_jsonl(path):
+                        if r.get("ok"):
+                            runs.setdefault(r["key"][0], {})[r["key"][1]] = r["rating"]
+                    values = {iid: rr[min(rr)] for iid, rr in runs.items()}
+                    sources.add(path)
+                else:
+                    values = {iid: r["diagnostics"]["ratings"][0]
+                              for iid, r in baseline_rows[f"judge_{protocol}@gpt-6-sol"].items()}
+            else:
+                path = RESULTS / "sweep" / f"{protocol}__{model}.jsonl"
+                values, _ = reference.fair_absolute(path)
+                sources.add(path)
+            decisions = reference.decide_single(values.get, ladders)
+            pairs = []
+            for lad, i, j in reference.pair_keys(ladders):
+                outcome = decisions.get((lad["ladder_id"], i, j))
+                if outcome is not None:
+                    pairs.append(dict(family=lad["family_id"], type=lad["type"],
+                                      ok=outcome == ("r" if lad["type"] in reference.INC else "t"),
+                                      tie=outcome == "t"))
+            key = f"sw:{protocol}:{model}"
+            row = add(key, label, "judge", pairs, model=model, protocol=protocol,
+                      runs_per_response=1 if model in list(SWEEP_NAMES)[:3] else 3)
+            for field, saved_field in [("rise", "inc_rise"), ("fall", "inc_fall"), ("kept", "inv_kept")]:
+                assert abs(row["metrics"][field][0] - saved[key][saved_field]) < 1e-10, key
+            assert (row["n_increase"], row["n_invariance"]) == (saved[key]["inc_n"], saved[key]["inv_n"])
+    # Check shared values against the main paper's original evaluation, too.
+    main_path = RESULTS / "eval.json"
+    main = json.loads(main_path.read_text())
+    sources.add(main_path)
+    for row in rows:
+        if row["key"].startswith("arm:"):
+            arm = row["key"].split(":")[1]
+            if main["arms"].get(arm, {}).get("n_items", 0) != d["n_items"]:
+                continue
+        if row["kind"] not in ("judge", "control"):
+            for group, field, flag in [("inc", "rise", "ok"), ("inc", "fall", "falls"), ("inv", "kept", "ok")]:
+                rr = rows_for(main, row["key"], group)
+                if rr:
+                    point = 100 * sum((not r["ok"] and not r["tie"]) if flag == "falls" else r[flag] for r in rr) / len(rr)
+                    assert abs(point - row["metrics"][field][0]) < 1e-10, row["key"]
+    return {"rows": rows, "bootstrap": {"unit": "family", "resamples": 2000, "seed": 0},
+            "model_names": MODEL_NAMES, "sources": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+                                                       for p in sorted(sources)}}
+
+
+def draw(data, out):
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7,
+                         "pdf.fonttype": 42, "axes.edgecolor": "#bdbdb7"})
+    rows = data["rows"]
+    fig, axes = plt.subplots(1, 3, figsize=(6.9, 7.95), sharey=True,
+                             gridspec_kw={"width_ratios": [1, .65, 1], "wspace": .17})
+    fig.subplots_adjust(left=.255, right=.98, top=.945, bottom=.055)
+    y, ticks, labels, headers = 0., [], [], []
+
+    def header(label, color=INK):
+        nonlocal y
+        y += .3
+        headers.append((y, label, color))
+        y += .85
+
+    def plot_row(row, pos, height=.49):
+        colors = {"gold": BLUE, "graph": BLUE, "pair": ORANGE, "variant": GREEN,
+                  "surface": GRAY, "precision": GRAY, "control": PURPLE,
+                  "judge": dict((p, c) for p, _, c in PROTOCOLS).get(row.get("protocol"))}
+        color = colors[row["kind"]]
+        for ax, field in zip(axes, ("rise", "fall", "kept")):
+            value, lo, hi = row["metrics"][field]
+            if field == "rise" and "resolved_rise" in row:
+                ax.barh(pos, value, height=height, color=LIGHT_ORANGE if row["kind"] == "pair" else LIGHT_BLUE, zorder=2)
+                resolved = row["resolved_rise"]
+                ax.barh(pos, resolved, height=height, color=color, zorder=2)
+                if resolved >= 12:
+                    ax.text(resolved-1.4, pos, f"{resolved:.0f}", ha="right", va="center", fontsize=6,
+                            color="white", zorder=4)
+            else:
+                ax.barh(pos, value, height=height, color=color, zorder=2)
+            ax.hlines(pos, lo, hi, color=INK, linewidth=.6, zorder=3)
+            ax.text(max(value, hi)+1.6, pos, f"{value:.0f}", va="center", fontsize=6.2, color=INK)
+
+    groups = [("LCS / gold", "gold", BLUE), ("LCS / graph-level miners", "graph", BLUE),
+              ("LCS / pairwise miners", "pair", ORANGE), ("Variants / GPT-6 graphs", "variant", GREEN),
+              ("Surface baselines", "surface", INK), ("Verdict-aware comparators", ("precision", "control"), INK)]
+    for title, kinds, color in groups:
+        header(title, color)
+        for row in rows:
+            if row["kind"] in ([kinds] if isinstance(kinds, str) else kinds):
+                ticks.append(y); labels.append(row["label"])
+                plot_row(row, y)
+                y += .72
+    header("Single-response LLM judges")
+    for model, label in SWEEP_NAMES.items():
+        y += .36
+        ticks.append(y); labels.append(label + (" *" if model == "claude-haiku-5-5" else ""))
+        for offset, (protocol, _, _) in zip((-.45, 0, .45), PROTOCOLS):
+            row = next(r for r in rows if r["key"] == f"sw:{protocol}:{model}")
+            plot_row(row, y+offset, height=.32)
+        y += 1.13
+    for ax, title in zip(axes, ("(a) Increases: rise (%)", "(b) Fall (%)", "(c) Invariances kept (%)")):
+        ax.set_xlim(0, 68 if ax is axes[1] else 113)
+        ax.set_xticks([0, 25, 50] if ax is axes[1] else [0, 25, 50, 75, 100])
+        ax.set_ylim(y-.2, -.5)
+        ax.set_title(title, fontsize=7.2, fontweight="bold", loc="left", pad=7)
+        ax.tick_params(axis="both", length=0, labelsize=6.8)
+        ax.grid(axis="x", color=GRID, linewidth=.45)
+        ax.set_axisbelow(True)
+        for side in ("top", "right", "left"):
+            ax.spines[side].set_visible(False)
+        for pos, _, _ in headers:
+            ax.axhline(pos-.4, color=GRID, linewidth=.55)
+    axes[0].set_yticks(ticks, labels, fontsize=7)
+    for pos, label, color in headers:
+        axes[0].text(-.34, pos, label, transform=axes[0].get_yaxis_transform(),
+                     ha="left", va="center", fontsize=7, color=color, fontweight="bold", clip_on=False)
+    fig.legend([Patch(facecolor=c) for _, _, c in PROTOCOLS], [label for _, label, _ in PROTOCOLS],
+               loc="upper center", bbox_to_anchor=(.59, 1.034), ncol=3, frameon=False,
+               fontsize=7, title="Single-response judges: top / middle / bottom bar", title_fontsize=6.7)
+    fig.text(.255, .016, r"LCS rises: dark = step $>\tau$; pale = further rises $\leq\tau$.  Whiskers: 95% family bootstrap.", fontsize=6.5)
+    out.mkdir(parents=True, exist_ok=True)
+    for ext in ("pdf", "png"):
+        fig.savefig(out / f"fig_ladders_miners.{ext}", dpi=190, bbox_inches="tight", pad_inches=.035)
+    plt.close(fig)
+
+
+def model_table(paper):
+    lines = ["% Generated by scripts/arr_ladders_miners_figure.py; same mapping as LoCoBench.",
+             r"\begin{table*}[t]", r"\centering\small",
+             r"\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}",
+             r"\toprule", r"Short name & Full model name \\", r"\midrule"]
+    lines += [short + " & " + full + r" \\" for short, full in MODEL_NAMES.items()]
+    lines += [r"\bottomrule", r"\end{tabularx}",
+              r"\caption{Model-name mapping shared with \citet{anonlocobench}. Short names are used "
+              r"throughout this appendix. A model name does not specify its reasoning or sampling "
+              r"settings; those are stated separately in Apps.~\ref{app:judges} and~\ref{app:loco-mined}.}",
+              r"\label{tab:model-ids}", r"\end{table*}"]
+    (paper / "tab_model_names.tex").write_text("\n".join(lines) + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", type=Path, default=RESULTS / "eval_open.json")
+    parser.add_argument("--out", type=Path, default=PAPER / "figures")
+    args = parser.parse_args()
+    data = collect(args.json.resolve())
+    draw(data, args.out)
+    (args.out / "ladders_miners_figure_data.json").write_text(json.dumps(data, indent=2) + "\n")
+    model_table(PAPER)
+    print(f"Wrote Figure 5 ({len(data['rows'])} series) and the shared model-name mapping.")
+
+
+if __name__ == "__main__":
+    main()

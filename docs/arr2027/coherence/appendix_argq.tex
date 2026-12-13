@@ -21,7 +21,7 @@ whether an inference is valid or relevant.
 \paragraph{Pipeline.} As for the essays (App.~\ref{app:asap}), GPT-6 atomizes each text, told to
 state the writer's claims directly and to use a context line (the debate topic or the thread title)
 only to resolve references. The graph-level miner then mines relations, with GPT-6 and, as a second
-miner, DeepSeek-V4.1-Flash with its reasoning on. The three-model committee labels every claim, with
+miner, DeepSeek with its reasoning on. The three-model committee labels every claim, with
 general knowledge and the full text in view, as \emph{true}, \emph{false}, \emph{unverifiable} or
 \emph{opinion}; the majority label decides. The \emph{all-true world} sets every claim to 1, and the
 \emph{verdict world} sets the claims labelled false to 0; opinions and unverifiable claims stay 1 in both. This exploratory convention differs from
@@ -80,30 +80,52 @@ quality scores themselves reach; this fitted reference is not an upper bound for
 \label{tab:argq-webis}
 \end{table*}
 
-\paragraph{Results.} Table~\ref{tab:argq-webis} and Figure~\ref{fig:argq}a--b. With the GPT-6 miner,
-$\LCS$ at the all-true world orders \aqWAccLcsGpt{} \asapCI{\aqWAccLcsGptLo}{\aqWAccLcsGptHi} of
-the preferences, below word count, and its partial correlation with logical quality given length is
-\aqWParLcsGpt{} \asapCI{\aqWParLcsGptLo}{\aqWParLcsGptHi}, about half its value on ASAP's essays
-(\asapParLcsAsserted). It is partly independent of the LLM judges: with G-Eval also removed it keeps
-\aqWParLcsGevalGpt{} \asapCI{\aqWParLcsGevalGptLo}{\aqWParLcsGevalGptHi}, with the definition judge
-removed \aqWParLcsDefGpt{} \asapCI{\aqWParLcsDefGptLo}{\aqWParLcsDefGptHi}, and with both
-\aqWParLcsBothGpt{} \asapCI{\aqWParLcsBothGptLo}{\aqWParLcsBothGptHi}; the judges in turn keep
-\aqWParGevalGivenLcsGpt{} and \aqWParDefGivenLcsGpt{} with $\LCS$ removed, and on their own they
-match $\LCS$ (\aqWParGeval{} and \aqWParDef). The evidence is weaker on the judgments themselves:
-within pairs of similar length $\LCS$ orders \aqWMatchedLcsGpt{}
-\asapCI{\aqWMatchedLcsGptLo}{\aqWMatchedLcsGptHi}, no better than chance, and in a logistic model of
-each preference on the differences in $\LCS$ and log length its slope is \aqWBetaLcsGpt{}
-\asapCI{\aqWBetaLcsGptLo}{\aqWBetaLcsGptHi} per standard deviation. As on ASAP, the verdict world
-does not help (\aqWParVerdictGpt), and the signal is mostly the density of mined support: the
-number of relations keeps \aqWParRelGpt. Nor is the association specific to logical quality: the
-partial correlation with logical quality exceeds that with rhetorical quality by only
-\aqWDiscLcsGpt{} \asapCI{\aqWDiscLcsGptLo}{\aqWDiscLcsGptHi}, as expected when the three dimensions
-correlate at about 0.6 \citep{gienapp2020}. On the \aqWMinThreeArgs{} arguments with at least three
-claims the partial correlation is \aqWParMinThreeGpt{} \asapCI{\aqWParMinThreeGptLo}{\aqWParMinThreeGptHi}.
-With DeepSeek-V4.1-Flash as the miner it is \aqWParLcsDs{} \asapCI{\aqWParLcsDsLo}{\aqWParLcsDsHi},
-and within pairs of similar length $\LCS$ is again at chance (\aqWMatchedLcsDs).
-In short, the essay result carries over to a second genre with a modest effect, partly independent
-of LLM judges but not ahead of them, and with no detectable effect within pairs of similar length.
+\paragraph{Association with the fitted quality scores.} Table~\ref{tab:argq-webis} and
+Figure~\ref{fig:argq}a show a modest positive association after statistically adjusting for
+word count. At the all-true world, the partial correlation is \aqWParLcsGpt{}
+\asapCI{\aqWParLcsGptLo}{\aqWParLcsGptHi} with the GPT-6 miner and \aqWParLcsDs{}
+\asapCI{\aqWParLcsDsLo}{\aqWParLcsDsHi} with DeepSeek. The GPT-6 effect is smaller than
+on ASAP's essays (\asapParLcsAsserted). Relation count also correlates with quality
+(\aqWParRelGpt{} with GPT-6), and the two LLM judges have similar or higher point
+correlations (\aqWParGeval{} and \aqWParDef). These results do not establish an advantage
+for $\LCS$ over the simpler count or the judges.
+
+\paragraph{Agreement with individual human preferences.} Figure~\ref{fig:argq}b asks the
+more direct question: does the score select the argument a worker preferred? With GPT-6,
+$\LCS$ agrees on \aqWAccLcsGpt{} \asapCI{\aqWAccLcsGptLo}{\aqWAccLcsGptHi} of all pairs,
+below word count alone (\aqWAccWords). On the \aqWMatched{} pairs of similar length,
+agreement falls to \aqWMatchedLcsGpt{} \asapCI{\aqWMatchedLcsGptLo}{\aqWMatchedLcsGptHi};
+with DeepSeek it is \aqWMatchedLcsDs{} \asapCI{\aqWMatchedLcsDsLo}{\aqWMatchedLcsDsHi}.
+Both intervals include chance agreement (0.50). A logistic model of each preference on
+the differences in $\LCS$ and log length also gives an uncertain $\LCS$ slope:
+\aqWBetaLcsGpt{} \asapCI{\aqWBetaLcsGptLo}{\aqWBetaLcsGptHi} per standard deviation.
+Thus the correlation with scores fitted from many preferences does not establish reliable
+prediction of an individual preference when length is controlled.
+
+\paragraph{What the association captures.} With GPT-6, additionally controlling for G-Eval
+leaves a partial correlation of \aqWParLcsGevalGpt{}
+\asapCI{\aqWParLcsGevalGptLo}{\aqWParLcsGevalGptHi}. Controlling for the definition judge
+or both judges leaves smaller estimates whose intervals include zero:
+\aqWParLcsDefGpt{} \asapCI{\aqWParLcsDefGptLo}{\aqWParLcsDefGptHi} and
+\aqWParLcsBothGpt{} \asapCI{\aqWParLcsBothGptLo}{\aqWParLcsBothGptHi}, respectively.
+The judges in turn retain \aqWParGevalGivenLcsGpt{} and \aqWParDefGivenLcsGpt{} after
+controlling for $\LCS$. Evidence that $\LCS$ adds information beyond the judges is therefore
+limited. Using the verdict world does not improve the association (\aqWParVerdictGpt).
+The similar relation-count result is consistent with mined support carrying much of the
+signal, as on ASAP. Specificity to logical quality is also unestablished: its correlation
+exceeds that with rhetorical quality by \aqWDiscLcsGpt{}
+\asapCI{\aqWDiscLcsGptLo}{\aqWDiscLcsGptHi}, an interval that includes zero; the quality
+dimensions themselves correlate at about 0.6 \citep{gienapp2020}. Restricting to the
+\aqWMinThreeArgs{} arguments with at least three claims retains a modest partial
+correlation of \aqWParMinThreeGpt{} \asapCI{\aqWParMinThreeGptLo}{\aqWParMinThreeGptHi}.
+
+\paragraph{What it shows.} Webis shows a modest association between $\LCS$ and perceived
+argument quality after adjusting for length, with the same pattern for both miners.
+This supports the essay finding in a second genre. It does not establish that $\LCS$ can
+reliably choose the better of two arguments of similar length, outperform relation count
+or LLM judges, or distinguish logical quality from rhetorical quality. Thus $\LCS$ captures
+some information related to human quality judgments, but these results do not validate it
+as a test of whether an argument's reasoning is sound.
 
 
 \subsubsection{Fallacies: Touché 2026}
@@ -126,7 +148,7 @@ popularity, nature, tradition and worse problems) the premise is usually true an
 is irrelevant, so $\LCS$ should not separate them. \emph{False dilemma} and \emph{slippery slope} have
 no clear prediction.
 
-\begin{table*}[!t]
+\begin{table*}[!tp]
 \centering\footnotesize
 \setlength{\tabcolsep}{1.5pt}
 \input{tab_argq_touche}
@@ -173,7 +195,7 @@ generalizations fails: the committee does find a false claim in \aqTFalseHastyFa
 comments against \aqTFalseHastyNeg\% of their negatives, which precision rewards, but the miner
 rarely links it to a true instance (a violated support in \aqTViolHastyFal\% of them, with
 \aqTRelHastyFal{} relations per comment), since the generalization is often implicit or stands
-alone. With DeepSeek-V4.1-Flash as the miner the pattern is the same. The verdict-world AUC is
+alone. With DeepSeek as the miner the pattern is the same. The verdict-world AUC is
 \aqTAucLcsVHastyDs{} on hasty generalizations and \aqTAucLcsVRelevanceDs{} on the relevance
 fallacies, again below factual precision (differences \aqTDiffHastyDs{}
 \asapCI{\aqTDiffHastyDsLo}{\aqTDiffHastyDsHi} and \aqTDiffRelevanceDs{}

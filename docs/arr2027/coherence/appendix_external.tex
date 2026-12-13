@@ -19,7 +19,7 @@ separate contradiction detection from score response; Apps.~\ref{app:ext-logical
 Apps.~\ref{app:argq} and~\ref{app:ext-further} examine the argument-quality
 associations and verdict-world limitations discussed in the main text.
 
-\begin{table*}[!t]
+\begin{table*}[!tp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{7.7cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}
@@ -49,7 +49,7 @@ follow the panels of Figure~\ref{fig:natural}. The settings are:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item \textbf{Claims.} Sentences for ContraDoc, ChatProtect and SummEval, LoCoBench's given claims
   for its permuted responses, ExpertQA's sentence-level claims, and atomized claims for the essays, Webis arguments and Touché comments.
-\item \textbf{Miners.} The graph-level miner with GPT-6 and with gpt-oss-120b ($k=5$, the taxonomy
+\item \textbf{Miners.} The graph-level miner with GPT-6 and with gpt-oss ($k=5$, the taxonomy
   of Table~\ref{tab:couplings}, response caching disabled). The main text reports GPT-6.
 \item \textbf{Scores.} $\LCS$ and its variants $\Lambda^{\perp}$, $\Llin$ (the clause evidence) and
   $\Ssum$ over the same graphs (\S\ref{sec:decomp}), with flat priors; $\Lambda$ exact by variable
@@ -80,14 +80,13 @@ ledger is retained in the experiment archive accompanying the code. Four fail wi
 mined-graph order tests, which compared stability with discourse baselines;
 \testname{verdict-world-ContraDoc}; and \testname{recall-by-scope}, which predicted
 higher recall for within-sentence and local contradictions than global ones.
-With gpt-oss-120b, \testname{contradiction-ChatProtect} also fails.
+With gpt-oss, \testname{contradiction-ChatProtect} also fails.
 The matched order designs of App.~\ref{app:ext-order} supersede the earlier
 permutation design. The found/missed splits, effect-size threshold analyses,
 clustered comparisons, detector augmentation, and essay and argument-quality
 analyses are exploratory. These follow-ups explain the main results; they are
 not independent confirmatory tests.
 
-\FloatBarrier
 %% ----------------------------------------------------------------------------
 \subsection{Detected Contradictions Lower the Score}
 \label{app:ext-contra}
@@ -99,7 +98,7 @@ slightly, which depends on the number of claims through $\pi(\xs)=2^{-n}$ (Eq.~\
 fall is therefore a prediction about the data rather than an instance of Theorem~\ref{thm:mono},
 which holds the claim set fixed.
 
-\begin{table*}[!t]
+\begin{table*}[!tp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3.2pt}
 \begin{tabular}{@{}lrcccccccc@{\hspace{8pt}}c@{}}
@@ -114,7 +113,7 @@ contradiction found & \aeCdFoundNGpt & \aeCdFoundLcsExGpt & \aeCdFoundLcsTauGpt 
 contradiction missed & \aeCdMissedNGpt & \aeCdMissedLcsExGpt & \aeCdMissedLcsTauGpt & \aeCdMissedIndepExGpt & \aeCdMissedIndepTauGpt & \aeCdMissedLinExGpt & \aeCdMissedLinTauGpt & \aeCdMissedWsumExGpt & \aeCdMissedWsumTauGpt & \\
 by source document & \aeCdClAllNGpt & \aeCdClAllLcsExGpt & \aeCdClAllLcsTauGpt & \aeCdClAllIndepExGpt & \aeCdClAllIndepTauGpt & \aeCdClAllLinExGpt & \aeCdClAllLinTauGpt & \aeCdClAllWsumExGpt & \aeCdClAllWsumTauGpt & \\
 \midrule
-\multicolumn{11}{@{}l}{\emph{gpt-oss-120b miner}} \\
+\multicolumn{11}{@{}l}{\emph{gpt-oss miner}} \\
 all & \aeCdAllNOss & \aeCdAllLcsExOss & \aeCdAllLcsTauOss & \aeCdAllIndepExOss & \aeCdAllIndepTauOss & \aeCdAllLinExOss & \aeCdAllLinTauOss & \aeCdAllWsumExOss & \aeCdAllWsumTauOss & \\
 contradiction found & \aeCdFoundNOss & \aeCdFoundLcsExOss & \aeCdFoundLcsTauOss & \aeCdFoundIndepExOss & \aeCdFoundIndepTauOss & \aeCdFoundLinExOss & \aeCdFoundLinTauOss & \aeCdFoundWsumExOss & \aeCdFoundWsumTauOss & \\
 contradiction missed & \aeCdMissedNOss & \aeCdMissedLcsExOss & \aeCdMissedLcsTauOss & \aeCdMissedIndepExOss & \aeCdMissedIndepTauOss & \aeCdMissedLinExOss & \aeCdMissedLinTauOss & \aeCdMissedWsumExOss & \aeCdMissedWsumTauOss & \\
@@ -130,7 +129,7 @@ document'': each document's mean change counted once. $^{*}$Two-sided sign test,
 \label{tab:ext-contradoc}
 \end{table*}
 
-\begin{table*}[!t]
+\begin{table*}[!tp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3.4pt}
 \begin{tabular}{@{}lrcccccccc@{}}
@@ -147,7 +146,7 @@ contradictory, all & \aeCpAllNGpt & \aeCpAllLcsExGpt & \aeCpAllLcsTauGpt & \aeCp
 consistent control & \aeCpCtlNGpt & \aeCpCtlLcsExGpt & \aeCpCtlLcsTauGpt & \aeCpCtlIndepExGpt & \aeCpCtlIndepTauGpt & \aeCpCtlLinExGpt & \aeCpCtlLinTauGpt & \aeCpCtlWsumExGpt & \aeCpCtlWsumTauGpt \\
 \quad by topic & \aeCpClCtlNGpt & \aeCpClCtlLcsExGpt & \aeCpClCtlLcsTauGpt & \aeCpClCtlIndepExGpt & \aeCpClCtlIndepTauGpt & \aeCpClCtlLinExGpt & \aeCpClCtlLinTauGpt & \aeCpClCtlWsumExGpt & \aeCpClCtlWsumTauGpt \\
 \midrule
-\multicolumn{10}{@{}l}{\emph{gpt-oss-120b miner}} \\
+\multicolumn{10}{@{}l}{\emph{gpt-oss miner}} \\
 contradictory, all & \aeCpAllNOss & \aeCpAllLcsExOss & \aeCpAllLcsTauOss & \aeCpAllIndepExOss & \aeCpAllIndepTauOss & \aeCpAllLinExOss & \aeCpAllLinTauOss & \aeCpAllWsumExOss & \aeCpAllWsumTauOss \\
 \quad contradiction found & \aeCpFoundNOss & \aeCpFoundLcsExOss & \aeCpFoundLcsTauOss & \aeCpFoundIndepExOss & \aeCpFoundIndepTauOss & \aeCpFoundLinExOss & \aeCpFoundLinTauOss & \aeCpFoundWsumExOss & \aeCpFoundWsumTauOss \\
 \quad contradiction missed & \aeCpMissedNOss & \aeCpMissedLcsExOss & \aeCpMissedLcsTauOss & \aeCpMissedIndepExOss & \aeCpMissedIndepTauOss & \aeCpMissedLinExOss & \aeCpMissedLinTauOss & \aeCpMissedWsumExOss & \aeCpMissedWsumTauOss \\
@@ -165,7 +164,7 @@ baseline was run on ChatProtect.}
 \label{tab:ext-chatprotect}
 \end{table*}
 
-\begin{table*}[!t]
+\begin{table*}[!tp]
 \centering\small
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lcc@{}}
@@ -230,16 +229,15 @@ precision judgments.
 
 \paragraph{Sign check.} Across all four truth assignments, each found ChatProtect
 relation's leave-one-out contribution has the sign predicted by its violated
-cells: \extCpSweepNGpt{} cases for GPT-6 and \extCpSweepNOss{} for gpt-oss-120b.
+cells: \extCpSweepNGpt{} cases for GPT-6 and \extCpSweepNOss{} for gpt-oss.
 This checks the implementation of Lemma~\ref{lem:edit}, not extraction accuracy.
 
 \paragraph{Second miner.}
-With gpt-oss-120b, every found ChatProtect contradiction lowers $\LCS$, but
+With gpt-oss, every found ChatProtect contradiction lowers $\LCS$, but
 low recall leaves no overall direction ($p=\extCpAssertPOss$;
 Table~\ref{tab:ext-chatprotect}), so its planned ChatProtect test fails.
 ContraDoc still decreases overall ($p=\extCdAssertPOss$).
 
-\FloatBarrier
 %% ----------------------------------------------------------------------------
 \input{appendix_incompatibility}
 
@@ -252,17 +250,10 @@ The planned criterion $|\rho|<0.1$ holds at the point estimate, but its 95\%
 interval [\extSeRhoCohGptLo, \extSeRhoCohGptHi] crosses $-0.1$;
 equivalence to zero is not established.
 
-\paragraph{Ratings.} $\LCS$ at the all-true world correlates with SummEval's expert ratings as
-follows:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item coherence, $\extSeRhoCohGpt$ \asapCI{\extSeRhoCohGptLo}{\extSeRhoCohGptHi};
-\item consistency, $\extSeRhoConsistencyGpt$;
-\item fluency, $\extSeRhoFluencyGpt$;
-\item relevance, $\extSeRhoRelevanceGpt$.
-\end{itemize}
-SummEval's ``consistency'' is faithfulness to the source article, which the score does not
-measure. The G-Eval judge correlates with the same coherence ratings at
-$\rho=\extSeJudgeRhoCoh$, as a discourse-coherence measure should.
+\paragraph{Ratings.} At the all-true world, $\LCS$ correlates with SummEval's
+expert coherence ratings at $\extSeRhoCohGpt$
+\asapCI{\extSeRhoCohGptLo}{\extSeRhoCohGptHi}, compared with
+$\rho=\extSeJudgeRhoCoh$ for the G-Eval discourse-coherence judge.
 
 \paragraph{Empty graphs.} \extSeEmptyGpt\% of the summaries, of median length \aeSeSentMedian{}
 sentences, have no relation at all and score exactly $\frac12$, which dilutes any correlation. On
@@ -313,7 +304,6 @@ correlates at $\extSeNonEmptyRhoCohGpt$ against $\extSeLinNonEmptyRhoCohGpt$ for
 that credits a restatement as support rewards redundancy, which raters penalize; discounting
 restatements is left to future work.
 
-\FloatBarrier
 %% ----------------------------------------------------------------------------
 \subsection{Order}
 \label{app:ext-order}
@@ -378,40 +368,31 @@ are excluded, since their paragraphs are not self-contained. Results:
   one text agree closely (ICC \extLmIccJudgeAll{} and \extSecIccJudgeAll).
 \end{itemize}
 On ContraDoc, re-mining moves the score more than on LoCoBench, whose documents are much shorter
-(median \aeSecClaimsMedian{} claims in the rebuilt set and \aeCdPermClaimsMedian{} in the original
-permuted set, against \aeLocoClaimsMedian), presumably because five sampled graphs over many claims
+(median \aeSecClaimsMedian{} claims against \aeLocoClaimsMedian), presumably because five sampled graphs over many claims
 agree less often. Whether more samples per document reduce this variability remains untested.
 
-\paragraph{The tests fixed before mining.} The original order tests (App.~\ref{app:ext-analysis-status}) were fixed on
-an earlier design that drew the noise floor from a separate run and, on ContraDoc, permuted
-paragraphs that split Wikipedia section headers from their sections; the matched designs above
-replace it. Gold-graph $\LCS$ is identical across every permutation, as it must be, since the claims
-and relations do not change (\testname{order-gold} holds). The two mined-graph tests,
-\testname{order-LoCoBench} and \testname{order-ContraDoc}, fail, because the entity proxy, which
-scores only nouns shared by nearby sentences and barely reacts to any edit (it rises on
-\sThreeBDiscEGInc{} of LoCoBench's declared increases), is more stable than the mined $\LCS$
-(\extLocoPermInvGpt\% of LoCoBench permutations within $\tau$ for $\LCS$ against
-\extLocoPermInvEntity\% for the entity proxy). The supplementary material reports that design in
-full, with its equivalence tests and the first matched ContraDoc design.
+\paragraph{The tests fixed before mining.} The matched designs replace an earlier
+design with a separate-run noise floor and ContraDoc permutations that detached
+section headers from their paragraphs. In that design, \testname{order-gold}
+passes: unchanged claims and gold relations give identical $\LCS$. Both
+mined-graph tests fail because the entity proxy is more stable than mined
+$\LCS$ (App.~\ref{app:ext-analysis-status}). The supplementary material retains
+the original analyses and equivalence tests, including the first matched
+ContraDoc design.
 
-\FloatBarrier
 \input{appendix_asap}
 
-\FloatBarrier
 \input{appendix_argq}
 
-\FloatBarrier
 %% ----------------------------------------------------------------------------
 \subsection{The Verdict World}
 \label{app:ext-further}
 
-Three of the datasets record which claims are false: ContraDoc by construction (its inserted
-sentence), ChatProtect on a subset, and ExpertQA through its experts' labels. There the scores can be
-read at the verdict world. These analyses do not establish a benefit over the all-true world: the
-ContraDoc test fixed before mining fails; ChatProtect's rise on every found pair with a false side
-comes mostly from pairs whose two sentences are both false, where a contradiction counts as a
-support; and on ExpertQA the verdict world changes what the score reads, with no rating to show
-that it reads it better.
+ContraDoc identifies its inserted false sentence, ChatProtect labels a subset
+of sentence pairs, and ExpertQA supplies expert claim labels. These datasets
+allow us to examine how supplied verdicts change the scores, subject to the
+miner-semantics limitation discussed below. None supplies human logical-coherence
+ratings with which to establish that the verdict-world reading is better.
 
 \paragraph{ContraDoc: the test fixed before mining fails.} With the inserted sentence false and
 every other claim true, \testname{verdict-world-ContraDoc} predicted that, where the contradiction is
@@ -425,7 +406,7 @@ pairs the verdict world gives \extCdVerdAllIncGpt{} rises and \extCdVerdAllDecGp
 \extCdEvConGpt{} conflicts to it, and \extCdVerdFallsNoConGpt{} of the \extCdVerdFallsGpt{} pairs
 whose score fell have no conflict on the inserted sentence. The two versions of a document were mined independently, and the rest of their graphs
 came out differently; the comparison across documents carries the miner's sampling noise. With
-gpt-oss-120b, \extCdEvSupOss{} of the relations drawn to the false sentence are supports and
+gpt-oss, \extCdEvSupOss{} of the relations drawn to the false sentence are supports and
 \extCdEvConOss{} a conflict (an inference drawn from a true claim to the false one, which the sign
 rule correctly charges); \extCdVerdFallsNoConOss{} of its \extCdVerdFallsOss{} verdict-world falls
 have no conflict on the inserted sentence, and the test fails as well (\extCdVerdEdgeIncOss{} rises,
@@ -449,27 +430,24 @@ undetermined and left out. The two labelled populations are read separately:
 \end{itemize}
 Over both populations, the contradictions found are therefore \extCpRealSupportGpt{} supports and
 \extCpRealConflictGpt{} conflicts at the recorded verdicts. Counting contradictions would treat the
-supports as defects too. With gpt-oss-120b the false-side pairs give \extCpVwAllIncOss{} rises and
+supports as defects too. With gpt-oss the false-side pairs give \extCpVwAllIncOss{} rises and
 \extCpVwAllDecOss{} falls ($p=\extCpVwAllPOss$), with \aeCpVwFalseFoundNOss{} found contradictions,
 all supports.
 
 % Rendered offline from numbers_decomp.tex by scripts/arr_expertqa_figure.py.
-\begin{figure*}[!t]
+\begin{figure*}[!tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_expertqa.pdf}
 \caption{\textbf{ExpertQA: verdicts change what the scores track.}
-(a) Spearman correlations with relation count and word count for the four scores
-at the expert verdicts ($n=\aeEqaN$). The orange cross additionally shows
-$\LCS$'s correlation with violated-relation count. Clause evidence is $\Llin$,
-independent evidence is $\Lambda^{\perp}$, and the signed sum is $\Ssum$.
-(b) Correlation with relation count under four verdict conventions, with
-the same saved graphs. ``Expert verdicts'' uses the paper's binary convention;
-``uncertain'' means unsure or unlabelled. The exclusion row uses a smaller
-answer pool, whereas the other rows use the same \aeEqaN{} answers.
-Dots are descriptive point estimates. The interval in (a) is for the
-signed-sum minus $\LCS$ correlation difference, from 2,000 paired bootstrap
-resamples of answers. These associations do not measure agreement with human
-judgments of logical coherence.}
+(a) Spearman correlations with relation and word counts at expert verdicts
+($n=\aeEqaN$); the orange cross relates $\LCS$ to violated-relation count.
+$\Llin$: clause evidence; $\Lambda^{\perp}$: independent evidence; $\Ssum$: signed sum.
+(b) Correlation with relation count under four verdict conventions on the same graphs.
+``Expert verdicts'' uses the binary convention; ``uncertain'' means unsure or unlabelled.
+Only the exclusion row changes the answer pool. Dots are descriptive estimates;
+(a)'s interval is for the signed-sum minus $\LCS$ correlation difference
+(2,000 paired bootstrap resamples of answers). These are not correlations with
+human judgments of logical coherence.}
 \label{fig:expertqa}
 \end{figure*}
 
@@ -512,20 +490,15 @@ All four scores have relatively weak associations with answer length.
 $\LCS$ instead has a strong negative association with the number of violated
 relations: answers with more violations tend to score lower. Thus its behavior
 in this pool differs from the support-count pattern on all-true natural text.
-These correlations describe the scores' behavior; a near-zero correlation
-does not establish independence from graph size.
+A near-zero correlation does not establish independence from graph size.
 
 \paragraph{Sensitivity and interpretation.}
 Treating every claim as true makes both $\LCS$ and the signed sum strongly
-associated with relation count (Figure~\ref{fig:expertqa}b). Counting unsure
-and unlabelled claims as true, or excluding answers containing them, restores
-some positive association for $\LCS$, but it remains less closely associated
-with the count than the signed sum. The exclusion comparison changes the pool
-as well as its label composition, so it does not isolate a verdict effect.
-The analysis shows that verdicts alter what the scores track; it does not show
-that one convention better measures logical coherence. The answers have no
-human ratings of that property, only one expert's factuality labels per answer,
-and were selected to contain an incorrect claim.
+associated with relation count (Figure~\ref{fig:expertqa}b). Treating unsure and
+unlabelled claims as true, or excluding answers containing them, restores some
+positive association for $\LCS$, still weaker than the signed sum's. Exclusion
+changes both the pool and its label composition, so it does not isolate a verdict
+effect.
 
 \paragraph{Scope of the conclusion.}
 Supplying expert verdicts weakens $\LCS$'s association with relation count;

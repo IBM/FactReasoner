@@ -2,6 +2,7 @@
 \section{Framework: Details and Proofs}
 \label{app:framework}
 \label{app:proofs}
+\input{appendix_layout}
 %% ============================================================================
 
 The six subsections follow Section~\ref{sec:framework}: claims and worlds, couplings and signs,
@@ -9,7 +10,7 @@ relation estimation, the MRF, the order and score, and the simpler variants. Pro
 the relevant results. Table~\ref{tab:notation} collects the notation; App.~\ref{app:estimation}
 gives the experimental implementation.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
@@ -59,11 +60,9 @@ binary: a pipeline that separates refuted from unverifiable claims must map both
 the evidence fails to support is treated as false, and a refutation of it is credited as a
 refutation of a falsehood. Assertion polarity needs the decomposition to record stance.
 
-\paragraph{Three worlds.} The paper reads the score at three committed worlds. The \emph{verdict
-world} (our default) takes the factuality verdicts; the \emph{asserted world} takes the response's
-stance on each claim; and the \emph{all-true world} $\xs=\one$ takes every claim as true. The
-asserted and all-true worlds coincide when every claim is asserted. The all-true world is the
-reading we use on natural text without per-claim verdicts (\S\ref{sec:exp-external}): there every
+\paragraph{The all-true world.} When per-claim verdicts are unavailable, we use $\xs=\one$
+(\S\ref{sec:exp-external}); it coincides with the asserted world when every claim is asserted.
+There every
 inference is a support and every contradiction a conflict, so the tests exercise how a score
 combines relations rather than the verdict world.
 
@@ -102,7 +101,7 @@ These are choices of construct, to be assessed beside factuality and discourse c
 
 \subsection{Couplings, Senses and Signs (\S\ref{sec:taxonomy})}
 
-\begin{table*}[t]
+\begin{table*}[!tp]
 \centering\small
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}p{62mm}llcccc@{}}
@@ -199,11 +198,6 @@ relation alone says which joint values it rules out, and the verdicts say whethe
 own world is among them. It is a partition, since every relation that produces a factor is exactly
 one of the two. The verdicts decide only a relation's sign; how much it earns depends on the rest
 of the model (Lemma~\ref{lem:edit}).
-
-\paragraph{The Voyager pair at the three worlds.} Both responses deny exactly the claims the
-verdicts reject, so the asserted world gives the same split as the verdict world. The all-true
-world $\xs=\one$ changes it: every contradiction becomes a conflict, including A's two refutations,
-and every entailment a support, including B's $a_1\Rightarrow a_4$ (App.~\ref{app:voyager}).
 
 \paragraph{Claims and their negations.} A decomposition may record a denied claim as itself, as in
 Figure~\ref{fig:voyager}, or as its asserted negation, ``the instrument had not failed''. The choice
@@ -344,4 +338,3 @@ $P(E\mid\neg\xs)=\bigl(Z_\R-\pi(\xs)\,P(E\mid\xs)\bigr)/\bigl(1-\pi(\xs)\bigr)$.
 \input{appendix_props}
 
 \input{appendix_variants}
-\FloatBarrier

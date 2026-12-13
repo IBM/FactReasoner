@@ -137,15 +137,12 @@ dependence on the number of relations but breaks monotonicity, since a weak supp
 average; normalizing the sum to $[-1,1]$ bounds it but breaks R1, since a further satisfied support
 leaves a fully satisfied graph unchanged.
 
-\paragraph{What R2 does and does not imply.} Presentation invariance does not force
-interaction: $\Llin=\Lambda+\KL(\pi\,\|\,\PR)$ meets R1 and R2 in linear time
-(Prop.~\ref{prop:clause}). Its terms add even over repeated relations. The bounds and
-context-dependent gains of $\Lambda$ are additional modeling choices, derived in
-Apps.~\ref{app:further} and~\ref{app:nesting} and tested on constructed edits in App.~\ref{app:zstress}.
-
 \paragraph{What is not forced.} These results fix the class of tables and the readout world for the
 log-ratio readout; they do not make $\Lambda$ the unique score meeting R1 and R2, as
-$\Lambda^{\mathrm{cl}}$ shows. Any score that is strictly increasing in $\Lambda$ for a fixed prior and
+$\Lambda^{\mathrm{cl}}$ shows. In particular, R2 does not require interaction: the bounds and
+context-dependent gains of $\Lambda$ are additional choices (Apps.~\ref{app:further}
+and~\ref{app:nesting}), tested in App.~\ref{app:zstress}.
+Any score that is strictly increasing in $\Lambda$ for a fixed prior and
 takes a prior-independent value at $\Lambda=0$ meets them too and is normalized, which is how
 $\LCS$ does. And any
 reweighting $p\mapsto1-(1-p)^\beta$ with $\beta>0$ gives another monotone score of the same form,
@@ -291,37 +288,17 @@ $\xs=(1,1)$, a \con{} and a \cnc{} each of weight $0.99$, then add copies of an 
 weight $0.5$. With zero, one and two copies, $\LCS$ is $1/68$, $3/104$ and $1/18$:
 the second increase is larger than the first, although the increases in $\Lambda$ diminish.
 
-$\Lambda$ is thus evidence, in nats, that adds across independent sub-arguments, and redundant
-support saturates. Item by item:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Neutrality} (i). With no relations $\PR=\pi$, so $\Lambda=0$ and $\LCS=\frac12$ whatever
-  the priors; this is the normalization of App.~\ref{app:normalized}.
-\item \emph{Pure graphs} (ii). An argument that draws only relations its committed world upholds
-  cannot score below neutral, and one that draws only relations it breaks cannot score above it.
-\item \emph{Additivity} (iii). Sub-arguments over disjoint claims contribute independently, so
-  $\Lambda$ is an amount of evidence in \emph{nats} (natural-log units: a change of $\Delta$ nats
-  multiplies $\PR(\xs)$ by $e^{\Delta}$) that adds across independent parts of an argument. $\LCS$ is
-  not additive, since it depends on the whole claim set through $\pi(\xs)$
-  (App.~\ref{app:lcs-lambda}).
-\item \emph{Negation invariance} (iv). Whether a decomposition records a denied claim as itself or
-  as its asserted negation does not matter, provided the verdict, the prior and the couplings are
-  rewritten consistently (App.~\ref{app:framework}, \emph{Claims and their negations}).
-\item \emph{Bounds} (v). Since every factor is at most $1$, $Z_\R\le1$ and $-\log Z_\R\ge0$, so the
-  conflicts alone set a floor: $\Lambda$ cannot fall below the sum of their $\log(1-p_r)$, whatever
-  the supports do. The ceiling comes from $\PR(\xs)<1$, which holds because with weights below $1$ every world keeps
-  positive probability; it is approached
-  only as the relations come close to forcing $\xs$. The floor tends to $-\infty$ as a conflict's
-  weight tends to $1$ (App.~\ref{app:weights}).
-\item \emph{Bounded gain} (vi). A support earns credit only for the probability it removes from
-  worlds other than $\xs$: in Lemma~\ref{lem:edit}, $q_r\le1-\PR(\xs)$. Once the relations nearly
-  force $\xs$, further support earns almost nothing.
-\item \emph{Saturation} (vii). A repeated support earns less each time, and by the ceiling (v)
-  repeated copies converge rather than accumulate (App.~\ref{app:proof-props}), unlike a count. A repeated \emph{conflict} does the opposite: each further copy costs more than the first (at
-$p=\dcP$, a violated \con{} costs $\dcCostOne$ nats alone), its marginal cost rising to
-$-\log(1-p)$, so the total cost grows without bound. Both directions come from the interaction: the copies'
-violation events coincide, so their joint prior mass $v$ exceeds $v^2$ and $I_\R>0$
-(App.~\ref{app:proof-decomp}), which lowers $\Lambda$ whatever the signs.
-\end{itemize}
+These properties make $\Lambda$ additive across sub-arguments over disjoint claims;
+$\LCS$ is not additive because its transform depends on the whole claim set through
+$\pi(\xs)$ (App.~\ref{app:lcs-lambda}). The neutrality, pure-graph signs and negation
+invariance follow directly from (i), (ii) and (iv).
+
+Repeated conflicts contrast with the diminishing support gains in (vii): each further
+copy costs more than the first (a violated \con{} alone costs $\dcCostOne$ nats at
+$p=\dcP$), approaching a marginal cost of $-\log(1-p)$, so total cost is unbounded.
+For either sign, the copies' violation events coincide, their joint prior mass $v$
+exceeds $v^2$, and $I_\R>0$ lowers $\Lambda$ (App.~\ref{app:proof-decomp}).
+
 \paragraph{Attribution.}\label{app:attribution} $\Lambda$ is not a sum of per-relation terms, and two attributions are
 available.
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]

@@ -3,7 +3,6 @@
 % Sources: results/incompatibility_v2_figure3a_20261212 and contradoc_repairs_20261212.
 \input{numbers_incompatibility}
 \input{numbers_contradoc_repairs}
-\clearpage
 \subsection{Dedicated Incompatibility Detection on ContraDoc and ChatProtect}
 \label{app:ext-incompatibility}
 
@@ -12,13 +11,10 @@ whether a dedicated incompatibility detector supplies missing graph constraints
 and improves the score's sensitivity to contradictory insertions. We distinguish
 candidate retrieval, incompatibility verification, sentence-graph representation,
 and the resulting score change. A shared experiment compares three graph
-variants on ChatProtect and ContraDoc. Dedicated detection improves insertion
-sensitivity, while replacement contradictions remain difficult. The comparison
-is exploratory: its protocol was fixed before its run, but the datasets include
-development examples. We summarize an unsuccessful repair follow-up below;
-its full ablation and debugging record remain in the experiment archive.
+variants on ChatProtect and ContraDoc. The comparison is exploratory: its
+protocol was fixed before its run, but the datasets include development examples.
 
-\begin{figure*}[!t]
+\begin{figure*}[!tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_incompatibility_graph_examples.pdf}
 \caption{\textbf{How the three policies change saved graphs.}
@@ -65,7 +61,7 @@ In particular, \emph{+ strict} restricts only new findings, without filtering
 the original relations. The augmented variants share candidate and verifier
 outputs and differ only in acceptance policy.
 
-\begin{table*}[!t]
+\begin{table*}[!tp]
 \centering\small
 \begin{tabularx}{\textwidth}{@{}lXX@{}}
 \toprule
@@ -87,14 +83,12 @@ factor is never duplicated.}
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_incompatibility_sensitivity.pdf}
 \caption{\textbf{Dedicated detection increases insertion sensitivity.}
-Each group uses identical available pairs, with all claims read as true.
-Original uses the saved graph; + strict adds strict findings; +
-strict/contextual also admits explicitly conditional findings. Both retain
-every original factor. Blue/gray/orange denote falls/changes within $0.01$/rises;
-numbers are falls/total. One ChatProtect demonstration pair and two unavailable
-ContraDoc pairs are excluded. The final group measures score changes on
-consistent additions, distinct from detector alarms. This appendix comparison
-extends the original-miner results in Figure~\ref{fig:natural}a.}
+Each group shares available pairs and reads all claims as true. Original uses the saved
+graph; + strict adds strict findings; + strict/contextual also adds conditional findings.
+Both retain every original factor. Blue/gray/orange: falls/changes within $0.01$/rises;
+labels: falls/total. Excluded: one ChatProtect demonstration pair and two unavailable
+ContraDoc pairs. The final group reports score changes on consistent additions, not
+detector alarms. This extends the original-miner results in Figure~\ref{fig:natural}a.}
 \label{fig:incompatibility-scores}
 \end{figure}
 
@@ -127,11 +121,8 @@ conflicts to ContraDoc's pre-insertion document can also affect the paired
 difference.
 
 
-The saved examples in Figure~\ref{fig:incompatibility-graphs} illustrate the
-policy distinction. The location comparison is judged strict; the joining-date
-comparison requires identifying two mentions as the same event. These are
-examples of the detector's decisions, not independently adjudicated definitions
-of strict and contextual incompatibility.
+Figure~\ref{fig:incompatibility-graphs} illustrates the detector's strict and
+contextual decisions on two saved graphs.
 
 \paragraph{Insertion sensitivity.}
 Figure~\ref{fig:incompatibility-scores} extends the original-miner analysis of
@@ -157,7 +148,7 @@ Overall sensitivity is therefore more informative than the nearly all-blue
 found subset. Augmentation preserves old edges by design, so union recovery
 alone does not establish better detector accuracy.
 
-\begin{figure*}[!t]
+\begin{figure*}[!tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_incompatibility_diagnostics.pdf}
 \caption{\textbf{Recovery, alarms and the remaining ContraDoc losses.}
@@ -216,18 +207,12 @@ provide independent human precision estimates.
 \paragraph{Repair follow-up.}
 A subsequent ContraDoc ablation crossed an additional blind proposal pass with
 a verifier that inventories literal predicates and scope before a separate
-same-model fidelity check. On the common \crRepRawN{} replacements,
-\crInsRawN{} insertions and \crCtlRawN{} clean controls, expanded proposals
-changed raw target recovery from \crRepRawBase{} to \crRepRawProposal{}
-and from \crInsRawBase{} to \crInsRawProposal{}, respectively, while clean
-alarms changed from \crCtlRawBase{} to \crCtlRawProposal{}.
-Revised verification reduced recovery to \crRepRawVerify{} and
-\crInsRawVerify{}, with \crCtlRawVerify{} alarms. Broader search added few
-detections, and the revised verifier traded recovery for fewer alarms.
-The complete-case populations exclude \crMissing{} documents lacking an arm;
-missing outputs are not negatives. This follow-up establishes no further
+same-model fidelity check. Broader search added few detections, and the revised
+verifier traded recovery for fewer alarms. This follow-up establishes no further
 score-sensitivity gain: the repaired graphs were not rescored, and the repairs
-were not tested on ChatProtect.
+were not tested on ChatProtect. The full ablation remains in the experiment
+archive; its complete-case comparisons exclude \crMissing{} documents lacking
+an arm rather than treating missing outputs as negatives.
 
 \paragraph{Interpretation and reproducibility.}
 The original figure's counts were reproduced before augmentation. Matching
@@ -244,5 +229,3 @@ Simpler conflict-sensitive scores also benefit from added constraints, so the
 gains are not unique to $\LCS$. Sentence insertion changes the claim set and
 does not test fixed-claim monotonicity. Independent semantic judgments on new
 sources are needed to validate the added conflicts.
-
-\FloatBarrier

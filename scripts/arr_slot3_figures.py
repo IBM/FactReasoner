@@ -10,11 +10,11 @@ LCS is the score, and its rises, falls and ties are decided on LCS itself, with 
 tie tolerance of ``arr_slot3_eval.REL_TIE``; ``rows["dlcs"]`` is the LCS step and
 ``rows["dl"]`` the same step in nats (descriptive only).
 
-* ``fig_ladders_miners.pdf`` -- the same figure with every miner arm (the appendix version):
-  the open-weight graph-level and pairwise miners on CurveBender and RITS added to the LCS rows,
-  same colours, same variant and baseline rows.
-* ``fig_dominance.pdf`` -- per mined arm, its Increase pairs split by how the two extracted
-  graphs compare in the coherence order: no error falls on a correctly ordered pair.
+* ``fig_ladders_miners.pdf`` -- expanded appendix comparison, delegated to
+  ``arr_ladders_miners_figure.py``: separate miner colors and the ten-model judge sweep.
+  Use ``--json results/arr2027_slot3_test/eval_open.json`` for this figure.
+* ``fig_dominance.pdf`` -- the five graph-level and five pairwise miners of Figure 5,
+  split by how the extracted graphs compare in the coherence order. Use ``eval_open.json``.
 * ``fig_sign.pdf``     -- the SIGN ladder rung by rung on gold graphs, under the two
   polarities: only the verdict-polarity score rises from "derives the falsehood" to "refutes it".
 
@@ -30,8 +30,10 @@ Run (matplotlib is not a project dependency)::
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+from pathlib import Path
 import random
 
 import matplotlib
@@ -83,24 +85,6 @@ ROWS = [
     ("base:discourse_entity_graph", "entity proxy", "other"),
     ("base:control_length", "response length", "other"),
 ]
-#: The appendix version (Figure 5; the user's selection, 2026-12-07): five graph-level and five
-#: pairwise miners, GLM-5.3 taking GPT-6's place among the pairwise ones (pair_nemotron, graph_glm
-#: and graph_nemotron are left out). An arm is drawn only once it has scored the full split. Graph-level arms reason; pairwise arms do not, except that
-#: GLM-5.3 and Muse-Spark-Open run at their lowest reasoning effort.
-_MINERS = [
-    ("arm:graph_gpt6:lambda", "graph-level miner, GPT-6"),
-    ("arm:graph_deepseek:lambda", "graph-level miner, DeepSeek-V4.1-Flash"),
-    ("arm:graph_muse:lambda", "graph-level miner, Muse-Spark-Open"),
-    ("arm:graph_gptoss:lambda", "graph-level miner, gpt-oss-120b"),
-    ("arm:graph_llama:lambda", "graph-level miner, Llama-3.3-70B"),
-    ("arm:pair_deepseek:lambda", "pairwise miner, DeepSeek-V4.1-Flash"),
-    ("arm:pair_muse:lambda", "pairwise miner, Muse-Spark-Open"),
-    ("arm:pair_glm:lambda", "pairwise miner, GLM-5.3"),
-    ("arm:pair_gptoss:lambda", "pairwise miner, gpt-oss-120b"),
-    ("arm:pair_llama:lambda", "pairwise miner, Llama-3.3-70B"),
-]
-_FIRST_VARIANT = next(i for i, r in enumerate(ROWS) if r[0] == "header" and i > 0)
-ROWS_MINERS = ROWS[:2] + [(k, lab, "ours") for k, lab in _MINERS] + ROWS[_FIRST_VARIANT:]
 # NLI contradiction and ROSCOE read only the claims, which every rung shares, so they tie on
 # every pair by construction (review M8); they stay in the appendix table, not in the figure.
 
@@ -164,18 +148,13 @@ def partial(d, arm, label):
     return label if n >= d["n_items"] else f"{label} (partial: {n} of {d['n_items']})"
 
 
-def complete_rows(d, spec):
-    """The rows whose arm has scored every response: the appendix figure shows only completed
-    miners (an arm still running, or stopped early, is left out until it finishes)."""
-    keep = []
-    for k, lab, kind in spec:
-        if k.startswith("arm:"):
-            arm = k.split(":")[1]
-            if d["arms"].get(arm, {}).get("n_items", 0) < d["n_items"]:
-                print(f"fig_ladders_miners: leaving out {arm} (not complete)")
-                continue
-        keep.append((k, lab, kind))
-    return keep
+def fig_ladders_miners(json_path, out):
+    """Keep the legacy entry point on the current appendix presentation."""
+    from arr_ladders_miners_figure import PAPER, collect, draw, model_table
+    data = collect(Path(json_path).resolve())
+    draw(data, Path(out))
+    (Path(out) / "ladders_miners_figure_data.json").write_text(json.dumps(data, indent=2) + "\n")
+    model_table(PAPER)
 
 
 LIGHT_BLUE = "#9dc8f7"  # sequential blue, step 200: the rises that stay within tau
@@ -256,59 +235,97 @@ def fig_ladders(d, out, spec=None, name="fig_ladders.pdf"):
     plt.close(fig)
 
 
-ARMS = [("graph_gpt6", "graph-level, GPT-6"), ("graph_gptoss", "graph-level, gpt-oss-120b"),
-        ("pair_gptoss", "pairwise, gpt-oss-120b"), ("pair_llama", "pairwise, Llama-3.3-70B")]
+DOMINANCE_GROUPS = [
+    ("Graph-level miners", [("graph_gpt6", "GPT-6"), ("graph_deepseek", "DeepSeek"),
+                            ("graph_muse", "Muse"), ("graph_gptoss", "gpt-oss"),
+                            ("graph_llama", "Llama 3.3")]),
+    ("Pairwise miners", [("pair_deepseek", "DeepSeek"), ("pair_muse", "Muse"),
+                         ("pair_glm", "GLM"),
+                         ("pair_gptoss", "gpt-oss"), ("pair_llama", "Llama 3.3")]),
+]
 
 
-def fig_dominance(d, out):
-    segs = [("ordered", BLUE, "ordered as declared: LCS rises"),
-            ("incomp_ok", LBLUE_DOM, "incomparable: LCS rises"),
-            ("incomp_bad", ORANGE, "incomparable: LCS does not rise"),
-            ("backward", GRAY, "equal or reversed: LCS ties or falls")]
-    fig, ax = plt.subplots(figsize=(3.3, 1.35))
-    for y, (arm, label) in enumerate(ARMS):
-        rows = d["dominance_rows"].get(arm, [])
-        c = {"ordered": 0, "incomp_ok": 0, "incomp_bad": 0, "backward": 0}
-        for r in rows:
-            if r["kind"] == "forward":
-                c["ordered"] += 1
-                # The theorem: a strictly better graph strictly raises LCS (exact sign; a
-                # rise below the tie tolerance still counts as a rise here) ...
-                assert r.get("dlcs", 1.0) > 0, f"{arm}: LCS did not rise on an ordered pair"
-            elif r["kind"] == "incomparable":
-                c["incomp_ok" if r["rises"] else "incomp_bad"] += 1
-            else:
-                c["backward"] += 1
-                # ... an identical graph leaves it unchanged and a worse one lowers it.
-                ok = (not r["rises"] and not r["falls"] if r["kind"] == "equal"
-                      else r.get("dlcs", -1.0) < 0)
-                assert ok, f"{arm}: LCS moved against the order on a {r['kind']} pair"
-        total = sum(c.values()) or 1
-        left = 0.0
-        for key, col, _lab in segs:
-            w = 100 * c[key] / total
-            if w <= 0:
-                continue
-            ax.barh(y, w, left=left, height=0.62, color=col, edgecolor="white", linewidth=1.0)
-            if w >= 7:
-                ax.text(left + w / 2, y, f"{c[key]}", ha="center", va="center", fontsize=6.3,
-                        color="white" if col not in (AQUA, LBLUE_DOM) else INK)
-            left += w
-    ax.set_yticks(range(len(ARMS)))
-    ax.set_yticklabels([partial(d, a, lab) for a, lab in ARMS], color=INK2)
-    ax.set_ylim(len(ARMS) - 0.5, -0.5)
-    ax.set_xlim(0, 100)
-    ax.set_xticks([0, 25, 50, 75, 100])
-    ax.set_xlabel("Increase pairs (%)", fontsize=7)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=col) for _k, col, _l in segs]
-    ax.legend(handles, [lab for _k, _c, lab in segs], loc="lower left",
-              title="the two rungs' extracted graphs are …", title_fontsize=6.3,
-              alignment="left", bbox_to_anchor=(-0.02, 1.0), ncol=2, frameon=False, fontsize=6.3,
-              handlelength=1.0, handleheight=0.8, columnspacing=1.0, borderaxespad=0.2)
-    fig.savefig(os.path.join(out, "fig_dominance.pdf"))
+def fig_dominance(d, out, source=None):
+    """The ten Figure 5 miners, with separate panels and a readable shared legend."""
+    segs = [("ordered", BLUE, "Ordered as declared: LCS rises*"),
+            ("incomp_ok", LBLUE_DOM, "Incomparable: LCS rises"),
+            ("incomp_bad", ORANGE, "Incomparable: LCS does not rise"),
+            ("backward", GRAY, "Equal or reversed: LCS ties or falls")]
+    arms = [arm for _, group in DOMINANCE_GROUPS for arm, _ in group]
+    complete = {arm for arm, meta in d["arms"].items()
+                if arm.startswith(("graph_", "pair_")) and meta["n_items"] == d["n_items"]}
+    if not set(arms) <= complete:
+        raise ValueError("Figure 4 needs the ten completed Figure 5 miners; use eval_open.json")
+    ledger = {"rows": [], "numerical_ties": [], "n_items_per_arm": d["n_items"],
+              "segments": [{"key": k, "label": label, "color": color} for k, color, label in segs]}
+    for title, group in DOMINANCE_GROUPS:
+        for arm, label in group:
+            rows = d["dominance_rows"][arm]
+            assert len(rows) == 540, f"Incomplete Increase pairs: {arm}"
+            counts = dict.fromkeys([key for key, _, _ in segs], 0)
+            for r in rows:
+                if r["kind"] == "forward":
+                    counts["ordered"] += 1
+                    assert r["dlcs"] > 0, f"{arm}: LCS did not rise on an ordered pair"
+                    if not r["rises"]:
+                        assert not r["falls"]
+                        ledger["numerical_ties"].append({"arm": arm, **r})
+                elif r["kind"] == "incomparable":
+                    counts["incomp_ok" if r["rises"] else "incomp_bad"] += 1
+                elif r["kind"] in ("equal", "backward"):
+                    counts["backward"] += 1
+                    ok = (not r["rises"] and not r["falls"] if r["kind"] == "equal" else r["dlcs"] < 0)
+                    assert ok, f"{arm}: LCS moved against the order on a {r['kind']} pair"
+                else:
+                    raise ValueError(f"Unknown order relation: {r['kind']}")
+            assert sum(counts.values()) == 540
+            ledger["rows"].append({"arm": arm, "label": label, "group": title, "counts": counts,
+                                   "percentages": {key: 100*n/540 for key, n in counts.items()}})
+    assert len(ledger["numerical_ties"]) == 1 and ledger["numerical_ties"][0]["arm"] == "pair_llama"
+    fig, axes = plt.subplots(1, 2, figsize=(6.7, 3.35), sharex=True,
+                             gridspec_kw={"wspace": .43})
+    fig.subplots_adjust(left=.11, right=.995, top=.68, bottom=.19)
+    for ax, (title, group), panel in zip(axes, DOMINANCE_GROUPS, ("(a)", "(b)")):
+        for y, (arm, label) in enumerate(group):
+            row = next(r for r in ledger["rows"] if r["arm"] == arm)
+            left = 0.
+            for key, color, _ in segs:
+                width = row["percentages"][key]
+                if width <= 0:
+                    continue
+                ax.barh(y, width, left=left, height=.62, color=color,
+                        edgecolor="white", linewidth=.55, zorder=2)
+                if width >= 7:
+                    ax.text(left+width/2, y, str(row["counts"][key]), ha="center", va="center",
+                            fontsize=8, color=INK if key == "incomp_ok" else "white", zorder=3)
+                left += width
+        ax.set_yticks(range(len(group)))
+        ax.set_yticklabels([label + (" *" if arm == "pair_llama" else "") for arm, label in group], fontsize=8.5)
+        ax.set_ylim(4.6, -.65)
+        ax.set_xlim(0, 100)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        ax.tick_params(axis="x", labelsize=8)
+        ax.set_xlabel("Increase pairs (%)", fontsize=8)
+        ax.set_title(f"{panel} {title}", loc="left", fontsize=9, fontweight="bold", pad=7)
+        ax.grid(axis="x", color=GRID, linewidth=.5, zorder=0)
+        ax.set_axisbelow(True)
+        for side in ("top", "right", "left"):
+            ax.spines[side].set_visible(False)
+    # Matplotlib fills legend columns first; order its two rows like the stack.
+    order = [0, 2, 1, 3]
+    fig.legend([plt.Rectangle((0, 0), 1, 1, color=segs[i][1]) for i in order],
+               [segs[i][2] for i in order], loc="upper center", bbox_to_anchor=(.52, .995),
+               title="Extracted-graph order and LCS outcome", title_fontsize=9,
+               ncol=2, frameon=False, fontsize=8.5, handlelength=1.25,
+               columnspacing=1.7, labelspacing=.6)
+    fig.text(.11, .045, "* One ordered Llama 3.3 pair is a numerical tie under the relative tolerance.", fontsize=7.5)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(out, f"fig_dominance.{ext}"), dpi=200)
     plt.close(fig)
+    ledger["sources"] = {str(Path(__file__).resolve()): hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+    if source is not None:
+        ledger["sources"][str(source)] = hashlib.sha256(Path(source).read_bytes()).hexdigest()
+    Path(out, "dominance_figure_data.json").write_text(json.dumps(ledger, indent=2) + "\n")
 
 
 def fig_sign(d, out):
@@ -364,9 +381,8 @@ def main() -> int:
         d["fair_pairs"] = json.load(open(fair))["pairs"]
     os.makedirs(args.out, exist_ok=True)
     todo = {"ladders": lambda: fig_ladders(d, args.out),
-            "ladders_miners": lambda: fig_ladders(d, args.out, complete_rows(d, ROWS_MINERS),
-                                                  "fig_ladders_miners.pdf"),
-            "dominance": lambda: fig_dominance(d, args.out),
+            "ladders_miners": lambda: fig_ladders_miners(args.json, args.out),
+            "dominance": lambda: fig_dominance(d, args.out, args.json),
             "sign": lambda: fig_sign(d, args.out)}
     for k in args.only or todo:
         todo[k]()

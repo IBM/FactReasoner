@@ -30,7 +30,7 @@ from fact_reasoner.exteval.exact import VIOLATED, lambda_exact
 
 ARMS = {"gold": "Gold", "graph_gpt6": "Graph, GPT-6",
         "graph_gptoss": "Graph, gpt-oss", "pair_gptoss": "Pair, gpt-oss",
-        "pair_llama": "Pair, Llama"}
+        "pair_llama": "Pair, Llama 3.3"}
 BETAS = (0.5, 1.0, 1.5)
 INCREASE = {"CONFLICT", "CHAIN", "SIGN"}
 TIE = 1e-10
