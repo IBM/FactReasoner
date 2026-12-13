@@ -1,0 +1,150 @@
+{
+  "id": "cdn-3499318675_5-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "f526b56a10884501a292f6b772925bf7536a8b470845ed25dd6e046058ddb1f8",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County.",
+            "start": 427,
+            "end": 560
+          },
+          "right": {
+            "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it.",
+            "start": 2134,
+            "end": 2304
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The NY 31B designation was replaced by CR 31B in Cayuga County; the sentence may place that replacement in 1980, depending on the scope of “in 1980.”",
+          "The Cayuga County section of former NY 31B was designated CR 31B on April 1, 1981."
+        ],
+        "explanation": "The spans concern the same former NY 31B routing in Cayuga County, but they need not date the same action. The left span unambiguously dates removal of the state designation to 1980; it does not unambiguously date the Cayuga County replacement to that year. The right span dates the Cayuga section’s transfer and CR 31B designation to April 1, 1981.",
+        "coexistence": "The NY 31B designation was removed in 1980, and the former Cayuga County section was transferred and designated CR 31B in 1981.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County."
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B remained unchanged until January 2 , 1980 , when the NY 31B designation was removed."
+            },
+            {
+              "source": "text",
+              "quote": "Ownership and maintenance of NY 31B 's former routing was gradually transferred to the counties it went through , namely Cayuga and Onondaga."
+            },
+            {
+              "source": "text",
+              "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The history explicitly separates the January 1980 removal from the gradual county transfers, and places the Cayuga transfer and CR 31B designation on April 1, 1981. This supports reading the summary’s ‘in 1980’ as dating removal without requiring it to date the Cayuga replacement.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The NY 31B designation was replaced by CR 31B in Cayuga County; the sentence may place that replacement in 1980, depending on the scope of “in 1980.”",
+                "predicates": [
+                  {
+                    "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County.",
+                    "meaning": "The NY 31B designation was removed in 1980.",
+                    "operators": [
+                      "in 1980"
+                    ]
+                  },
+                  {
+                    "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County.",
+                    "meaning": "CR 31B replaced the NY 31B designation in Cayuga County. The wording leaves open whether the stated year also dates this replacement.",
+                    "operators": [
+                      "in 1980",
+                      "in Cayuga County"
+                    ]
+                  },
+                  {
+                    "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County.",
+                    "meaning": "CR 99 replaced the NY 31B designation in Onondaga County, with the same uncertainty about the year’s scope.",
+                    "operators": [
+                      "in 1980",
+                      "in Onondaga County"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The Cayuga County section of former NY 31B was designated CR 31B on April 1, 1981.",
+                "predicates": [
+                  {
+                    "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it.",
+                    "meaning": "The section in Cayuga County had formerly been part of NY 31B.",
+                    "operators": [
+                      "Cayuga County",
+                      "former"
+                    ]
+                  },
+                  {
+                    "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it.",
+                    "meaning": "That section was transferred to Cayuga County on April 1, 1981, one year after the Onondaga County transfer described in context.",
+                    "operators": [
+                      "one year later",
+                      "on April 1 , 1981"
+                    ]
+                  },
+                  {
+                    "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it.",
+                    "meaning": "That section was designated CR 31B in the same dated account of its Cayuga County transfer.",
+                    "operators": [
+                      "one year later",
+                      "on April 1 , 1981"
+                    ]
+                  },
+                  {
+                    "quote": "designated as CR 31B for the state route that preceded it",
+                    "meaning": "The CR 31B designation refers to the state route that preceded it.",
+                    "operators": [
+                      "for the state route that preceded it"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern the former NY 31B routing in Cayuga County, but use different predicates: replacement of a designation and designation of a county section. The right span dates its transfer and designation to April 1, 1981. In the left span, “in 1980” unquestionably dates removal; whether it also dates replacement is grammatically uncertain. Context identifies the Onondaga transfer on April 1, 1980 as the reference point for “one year later,” not a separate Cayuga event. Both statements are unattributed document assertions.",
+            "coverage_notes": "The left span also asserts replacement by CR 99 in Onondaga County. The right span also asserts the Cayuga section’s transfer, its former NY 31B status, and the reason for the CR 31B name. None is discarded; the date-scope uncertainty is retained."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

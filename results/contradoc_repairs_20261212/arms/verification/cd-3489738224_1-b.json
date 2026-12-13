@@ -1,0 +1,128 @@
+{
+  "id": "cd-3489738224_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "939cb98a09d209031ec381bda8f6ea290a952b4de300fe61e34a92d00fa8b47e",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "According to South Korean law, Kim's trial must begin within 14 days of receiving today's indictment.",
+            "start": 320,
+            "end": 421
+          },
+          "right": {
+            "quote": "Kim's trial must begin within 30 days of receiving today's indictment.",
+            "start": 1556,
+            "end": 1626
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "According to South Korean law, Kim's trial is required to begin no later than 14 days after receipt of today's indictment.",
+          "Kim's trial is required to begin no later than 30 days after receipt of today's indictment."
+        ],
+        "explanation": "Both statements set upper bounds for the start of Kim's trial. A trial beginning within 14 days of receipt of today's indictment also begins within 30 days of that receipt.",
+        "coexistence": "The 14-day deadline is stricter than, but consistent with, the 30-day deadline.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "According to South Korean law, Kim's trial must begin within 14 days of receiving today's indictment."
+            },
+            {
+              "source": "text",
+              "quote": "Kim's trial must begin within 30 days of receiving today's indictment."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Both deadlines concern Kim's trial and use receipt of today's indictment as their starting point. The first is attributed to South Korean law; the second has no stated attribution. Neither says the trial must start exactly on the specified day.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "According to South Korean law, Kim's trial is required to begin no later than 14 days after receipt of today's indictment.",
+                "predicates": [
+                  {
+                    "quote": "According to South Korean law, Kim's trial must begin within 14 days of receiving today's indictment.",
+                    "meaning": "The text attributes to South Korean law a requirement that Kim's trial begin within 14 days after the indictment is received.",
+                    "operators": [
+                      "According to South Korean law",
+                      "must",
+                      "within 14 days",
+                      "today's"
+                    ]
+                  },
+                  {
+                    "quote": "receiving today's indictment",
+                    "meaning": "Receipt of an indictment identified as today's is the starting point for the stated period; this phrase does not itself say when receipt occurred.",
+                    "operators": [
+                      "today's"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Kim's trial is required to begin no later than 30 days after receipt of today's indictment.",
+                "predicates": [
+                  {
+                    "quote": "Kim's trial must begin within 30 days of receiving today's indictment.",
+                    "meaning": "The text states a requirement that Kim's trial begin within 30 days after the indictment is received.",
+                    "operators": [
+                      "must",
+                      "within 30 days",
+                      "today's"
+                    ]
+                  },
+                  {
+                    "quote": "receiving today's indictment",
+                    "meaning": "Receipt of an indictment identified as today's is the starting point for the stated period; this phrase does not itself say when receipt occurred.",
+                    "operators": [
+                      "today's"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Kim's trial and use receipt of today's indictment as the deadline anchor. The periods are upper bounds, not exact start dates: beginning within 14 days also satisfies a requirement to begin within 30 days. The 14-day requirement is attributed to South Korean law; the 30-day requirement is stated without that attribution. Nothing in these spans establishes a separate trial or indictment.",
+            "coverage_notes": "The receipt phrases are inventoried separately because they supply the timing anchor, not an independently stated receipt date. No other substantive assertion appears in either target span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2599,
+      "completion_tokens": 1195,
+      "reasoning_tokens": 499,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

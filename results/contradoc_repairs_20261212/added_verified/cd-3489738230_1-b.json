@@ -1,0 +1,132 @@
+{
+  "id": "cd-3489738230_1-b",
+  "fingerprint": "49d1dc7d73dabf8a733bc94417e18b98d4744a1f0d62b33f9693ffd66e547041",
+  "result": {
+    "text_sha256": "66c9f6e8a9f9965859d567742ee4459b4b7be4cba1f71a676ededd268725aace",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "She was charged with knowingly attempting to provide material support and resources to a designated foreign terrorist organization.",
+            "start": 1174,
+            "end": 1305
+          },
+          "right": {
+            "quote": "The FBI did not charge a Philadelphia woman on Thursday",
+            "start": 1352,
+            "end": 1407
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Keonna Thomas was charged with knowingly attempting to provide material support and resources to a designated foreign terrorist organization; the surrounding text says the FBI charged her on Thursday.",
+          "The FBI did not charge a Philadelphia woman on Thursday."
+        ],
+        "explanation": "The left target says Thomas was charged. The document explicitly identifies her as the Philadelphia woman the FBI charged on Thursday. The right target says the FBI did not charge a Philadelphia woman on Thursday. On its ordinary negative-indefinite reading, that denial includes Thomas’s charge.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The FBI charged a Philadelphia woman on Thursday with trying to travel overseas to fight for ISIS."
+            },
+            {
+              "source": "text",
+              "quote": "An FBI complaint cites numerous social media messages dating back to August 2013 that were sent by Keonna Thomas, 30"
+            },
+            {
+              "source": "text",
+              "quote": "She was charged with knowingly attempting to provide material support and resources to a designated foreign terrorist organization."
+            },
+            {
+              "source": "text",
+              "quote": "The FBI did not charge a Philadelphia woman on Thursday"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The affirmative FBI charge on Thursday and the denial of any such charge cannot both hold on the ordinary reading of the right target. The charge’s alleged offense is not the point of conflict.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Keonna Thomas was charged with knowingly attempting to provide material support and resources to a designated foreign terrorist organization; the surrounding text says the FBI charged her on Thursday.",
+                "predicates": [
+                  {
+                    "quote": "She was charged with knowingly attempting to provide material support and resources to a designated foreign terrorist organization.",
+                    "meaning": "Keonna Thomas was charged with the stated offense. This asserts a charge, not that she committed the offense.",
+                    "operators": [
+                      "was charged with"
+                    ]
+                  },
+                  {
+                    "quote": "knowingly attempting to provide material support and resources to a designated foreign terrorist organization",
+                    "meaning": "The charge alleges a knowing attempt to provide support and resources; it does not establish that support was provided.",
+                    "operators": [
+                      "knowingly",
+                      "attempting"
+                    ]
+                  },
+                  {
+                    "quote": "a designated foreign terrorist organization",
+                    "meaning": "The organization described in the charge has designated foreign-terrorist-organization status.",
+                    "operators": [
+                      "a"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The FBI did not charge a Philadelphia woman on Thursday.",
+                "predicates": [
+                  {
+                    "quote": "The FBI did not charge a Philadelphia woman on Thursday",
+                    "meaning": "The FBI made no such Thursday charge of a Philadelphia woman on the ordinary negative-indefinite reading.",
+                    "operators": [
+                      "did not",
+                      "a",
+                      "on Thursday"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“She” refers to Keonna Thomas. The left span itself gives neither the charging agency nor the day, but the document’s opening sentence says the FBI charged a Philadelphia woman on Thursday and identifies her as Thomas. The right span’s “a Philadelphia woman” does not by itself name Thomas; under its ordinary negative-indefinite reading, however, it covers any Philadelphia woman charged by the FBI on Thursday. Both spans concern charging, not whether the alleged attempt occurred. The text supplies no intervening reversal or separate charging event.",
+            "coverage_notes": "The left span’s alleged knowing attempt and the organization’s designated status are inventoried but not selected for the charging comparison. The right span has no additional substantive predicate. The document also contains an affirmative FBI-charging sentence outside the two targets; that contextual assertion is not a second target."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2619,
+      "completion_tokens": 1694,
+      "reasoning_tokens": 922,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 33.37968729203567
+}

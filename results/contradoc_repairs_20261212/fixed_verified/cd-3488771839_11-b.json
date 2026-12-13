@@ -1,0 +1,699 @@
+{
+  "id": "cd-3488771839_11-b",
+  "fingerprint": "35fa13e16368a62c66af707eb87c8170a069dfc3585b24bc2add08cf76ebc493",
+  "result": {
+    "text_sha256": "7290c9114272560efc792403c5d5f04f667561e6b6d719ae1f468a4fca1082ec",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dr Watson is called to tend Holmes, who is apparently dying of a rare disease contracted while he was on a case.",
+            "start": 0,
+            "end": 112
+          },
+          "right": {
+            "quote": "Holmes was never really dying.",
+            "start": 2423,
+            "end": 2453
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes is apparently dying of a rare disease.",
+          "Holmes was never really dying."
+        ],
+        "explanation": "The left claim says Holmes apparently was dying; it does not assert that he actually was. The right claim denies actual dying. The frames also preserve the left span’s separate assertion that the disease was contracted while Holmes was on a case.",
+        "coexistence": "Holmes appeared to be dying but was not really dying.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "who is apparently dying of a rare disease contracted while he was on a case"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“Apparently” marks the appearance of dying, while “never really dying” denies its actuality; the document expressly calls the illness feigned.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes is apparently dying of a rare disease.",
+                "predicates": [
+                  {
+                    "quote": "Dr Watson is called to tend Holmes",
+                    "meaning": "Watson is called to care for Holmes.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "who is apparently dying of a rare disease",
+                    "meaning": "Holmes appears to be dying from a rare disease; the wording does not assert that he is really dying.",
+                    "operators": [
+                      "apparently"
+                    ]
+                  },
+                  {
+                    "quote": "contracted while he was on a case",
+                    "meaning": "The disease is described as having been contracted while Holmes was on a case. This positive wording is retained despite the later account of a feigned illness.",
+                    "operators": [
+                      "while he was on a case"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Holmes was never really dying.",
+                "predicates": [
+                  {
+                    "quote": "Holmes was never really dying.",
+                    "meaning": "Holmes was not actually dying at any point in the relevant period.",
+                    "operators": [
+                      "never",
+                      "really"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern Holmes’s apparent illness in the same episode. “Apparently” qualifies the left target’s dying claim, whereas “never really” denies actual dying in the right target. The left target also positively describes a disease as contracted during a case; the right target does not itself deny that Holmes contracted a disease.",
+            "coverage_notes": "The call to tend Holmes and the disease-contraction wording are inventoried but not selected for the dying comparison. The contraction wording sits awkwardly with the document’s later description of a feigned illness; that contextual tension is not a conflict between the selected target predicates."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Mrs. Hudson says that Holmes has neither eaten nor drunk anything in three days.",
+            "start": 174,
+            "end": 254
+          },
+          "right": {
+            "quote": "Eating normally for three days",
+            "start": 2675,
+            "end": 2705
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Mrs. Hudson says Holmes has not eaten anything in three days.",
+          "The narration says “Eating normally for three days”; in context, Holmes is the apparent subject."
+        ],
+        "explanation": "The selected claims differ about eating: Mrs. Hudson reports that Holmes ate nothing, while the later fragment positively describes normal eating. But the first is a report, not a narrator assertion that her account is true. The report and the positive description can therefore coexist, even if they concern the same three days.",
+        "coexistence": "Mrs. Hudson could have reported no eating while Holmes was in fact eating normally.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Mrs. Hudson says that Holmes has neither eaten nor drunk anything in three days."
+            },
+            {
+              "source": "text",
+              "quote": "Eating normally for three days"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left span attributes the no-eating claim to Mrs. Hudson; the right is a positive, fragmentary description whose subject is contextually Holmes. A report can be inaccurate without changing either span’s polarity. The left span’s separate no-drinking report has no counterpart in the right span.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mrs. Hudson says Holmes has not eaten anything in three days.",
+                "predicates": [
+                  {
+                    "quote": "Mrs. Hudson says that Holmes has neither eaten nor drunk anything in three days.",
+                    "meaning": "Mrs. Hudson reports that Holmes has not eaten anything during the stated three-day period.",
+                    "operators": [
+                      "Mrs. Hudson says that",
+                      "neither",
+                      "anything",
+                      "in three days"
+                    ]
+                  },
+                  {
+                    "quote": "Mrs. Hudson says that Holmes has neither eaten nor drunk anything in three days.",
+                    "meaning": "Mrs. Hudson reports that Holmes has not drunk anything during the stated three-day period.",
+                    "operators": [
+                      "Mrs. Hudson says that",
+                      "nor",
+                      "anything",
+                      "in three days"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The narration says “Eating normally for three days”; in context, Holmes is the apparent subject.",
+                "predicates": [
+                  {
+                    "quote": "Eating normally for three days",
+                    "meaning": "Positive description of normal eating over three days, apparently by Holmes; the fragment does not explicitly name its subject.",
+                    "operators": [
+                      "normally",
+                      "for three days"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes during the apparent illness. Each specifies three days, though neither gives calendar dates. The left is Mrs. Hudson’s report about eating and drinking; the right is a positive eating description in the narration. The report and narration have different speaker commitments, and the right fragment’s subject is contextual rather than explicit.",
+            "coverage_notes": "The left span also reports no drinking; the right span makes no drinking assertion. The right span’s fragmentary wording is retained rather than repaired or changed to negative eating."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Mrs. Hudson says that Holmes has neither eaten nor drunk anything in three days.",
+            "start": 174,
+            "end": 254
+          },
+          "right": {
+            "quote": "Eating normally for three days, and the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse.",
+            "start": 2675,
+            "end": 2821
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Mrs. Hudson says Holmes had eaten nothing in three days.",
+          "Holmes was eating normally for three days."
+        ],
+        "explanation": "The selected claims differ in status: Mrs. Hudson reports that Holmes ate nothing, while the later narration says he was eating normally. Her report can be mistaken without contradicting the narration. The left span also reports no drinking; the right span makes no claim about drinking.",
+        "coexistence": "Mrs. Hudson's report about Holmes's eating was inaccurate during his feigned illness.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Mrs. Hudson says that Holmes has neither eaten nor drunk anything in three days."
+            },
+            {
+              "source": "text",
+              "quote": "Eating normally for three days"
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“Mrs. Hudson says” explicitly marks the no-eating claim as her report, whereas “Eating normally for three days” is presented in the narration. The text also identifies Holmes's illness as feigned. It does not establish that Mrs. Hudson's report was true.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mrs. Hudson says Holmes had eaten nothing in three days.",
+                "predicates": [
+                  {
+                    "quote": "Mrs. Hudson says that Holmes has neither eaten nor drunk anything in three days.",
+                    "meaning": "Mrs. Hudson reports that Holmes has eaten nothing during a three-day period.",
+                    "operators": [
+                      "Mrs. Hudson says that",
+                      "neither",
+                      "in three days"
+                    ]
+                  },
+                  {
+                    "quote": "Mrs. Hudson says that Holmes has neither eaten nor drunk anything in three days.",
+                    "meaning": "Mrs. Hudson reports that Holmes has drunk nothing during that period.",
+                    "operators": [
+                      "Mrs. Hudson says that",
+                      "neither",
+                      "nor",
+                      "in three days"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Holmes was eating normally for three days.",
+                "predicates": [
+                  {
+                    "quote": "Eating normally for three days",
+                    "meaning": "In context, Holmes was eating normally for a three-day period.",
+                    "operators": [
+                      "for three days"
+                    ]
+                  },
+                  {
+                    "quote": "the claim of the \"disease's\" infectious nature",
+                    "meaning": "A claim was made that the disease was infectious; this wording does not assert that it actually was.",
+                    "operators": [
+                      "the claim of"
+                    ]
+                  },
+                  {
+                    "quote": "was to keep Watson from examining him",
+                    "meaning": "The stated purpose of the infectiousness claim was to prevent Watson from examining Holmes.",
+                    "operators": [
+                      "was to",
+                      "from"
+                    ]
+                  },
+                  {
+                    "quote": "and discovering the ruse",
+                    "meaning": "The stated purpose also included preventing Watson from discovering the ruse; the wording presupposes a ruse.",
+                    "operators": [
+                      "and"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both eating statements concern Holmes during the apparent illness. Each specifies three days, though neither gives exact dates. The left is attributed to Mrs. Hudson; the right is unqualified narration. Attribution matters: Mrs. Hudson’s report is not itself a guarantee that its contents are true. The strongest comparison is her report of no eating versus the right span’s positive assertion of eating normally. The context supplies no distinct three-day period to explain the difference.",
+            "coverage_notes": "The left span’s separate no-drinking report has no matching assertion about drinking on the right. The right span’s infectiousness claim and its purpose concern Watson’s examination and discovery of the ruse, not Holmes’s food intake. Its opening construction is awkward, but “Eating normally for three days” is retained literally rather than changed to not eating."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious.",
+            "start": 255,
+            "end": 342
+          },
+          "right": {
+            "quote": "the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse.",
+            "start": 2711,
+            "end": 2821
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The span presents the illness as highly infectious and gives that as the reason Holmes instructs Watson to stay away.",
+          "The claim that the purported disease was infectious was intended to stop Watson examining Holmes and discovering the ruse."
+        ],
+        "explanation": "The left span asserts that the illness is highly infectious; the right says Holmes used a claim about its infectiousness to prevent Watson from examining him. A disease can be infectious even if Holmes feigned having it. The right span does not negate infectiousness.",
+        "coexistence": "The illness was highly infectious, but Holmes used that fact to keep Watson from examining his feigned illness.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious."
+            },
+            {
+              "source": "text",
+              "quote": "the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse."
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder. Holmes was not infected by the little box"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The later account explicitly distinguishes Holmes’s feigned illness from an actual infection. It does not say that the disease itself was noninfectious, and the two stated reasons for keeping Watson away need not be exclusive.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The span presents the illness as highly infectious and gives that as the reason Holmes instructs Watson to stay away.",
+                "predicates": [
+                  {
+                    "quote": "Holmes instructs Watson not to come near him",
+                    "meaning": "Holmes tells Watson to keep his distance from Holmes.",
+                    "operators": [
+                      "instructs",
+                      "not to"
+                    ]
+                  },
+                  {
+                    "quote": "because the illness is highly infectious",
+                    "meaning": "The span asserts that the illness is highly infectious and presents this as the reason for the instruction.",
+                    "operators": [
+                      "because",
+                      "highly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The claim that the purported disease was infectious was intended to stop Watson examining Holmes and discovering the ruse.",
+                "predicates": [
+                  {
+                    "quote": "the claim of the \"disease's\" infectious nature",
+                    "meaning": "There was a claim that the purported disease was infectious; this phrase does not independently establish that it was.",
+                    "operators": [
+                      "the claim of",
+                      "\"disease's\""
+                    ]
+                  },
+                  {
+                    "quote": "was to keep Watson from examining him",
+                    "meaning": "The claim's purpose was to prevent Watson from examining Holmes.",
+                    "operators": [
+                      "was to",
+                      "from"
+                    ]
+                  },
+                  {
+                    "quote": "was to keep Watson from examining him and discovering the ruse",
+                    "meaning": "The claim's purpose also was to prevent Watson from discovering the ruse; this does not say Watson examined Holmes or discovered it.",
+                    "operators": [
+                      "was to",
+                      "from"
+                    ]
+                  },
+                  {
+                    "quote": "the ruse",
+                    "meaning": "The definite phrase refers, in context, to Holmes's feigned illness.",
+                    "operators": [
+                      "the"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes keeping Watson from examining him during the same apparent illness. The left span asserts infectiousness as a reason; the right attributes infectiousness to a claim and states its purpose. The right does not explicitly negate infectiousness. Nearby narrative says Holmes feigned illness, but that context cannot silently replace the left span's literal assertion.",
+            "coverage_notes": "The left instruction and the right reference to the ruse are inventoried separately from the selected infectiousness comparison. Neither span gives a quantity or a separate event."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+            "start": 1401,
+            "end": 1533
+          },
+          "right": {
+            "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2423,
+            "end": 2535
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+          "Holmes’s illness was feigned as a ruse to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The left target states that Holmes was actually sickened by Victor’s illness; the right describes Holmes’s illness in that encounter as feigned. The later account presents the apparent sickness as a ruse, not merely as a real illness that was less severe than Watson feared. “Never really dying” alone would not conflict with being sickened, but the feigned-illness assertion does.",
+        "coexistence": "Holmes could have had a separate real illness while feigning this one, but the text supplies no such distinction.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was not infected by the little box"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Coexistence would require an additional, real sickness distinct from the illness Holmes feigned during the same encounter. No anchor establishes one; the later account instead says he was not infected by the box.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+                "predicates": [
+                  {
+                    "quote": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor",
+                    "meaning": "Holmes has actually been made ill by the illness that killed Victor.",
+                    "operators": [
+                      "has been",
+                      "the same"
+                    ]
+                  },
+                  {
+                    "quote": "that killed Smith’s nephew Victor",
+                    "meaning": "That illness killed Victor.",
+                    "operators": [
+                      "killed"
+                    ]
+                  },
+                  {
+                    "quote": "Smith’s nephew Victor",
+                    "meaning": "Victor is Smith’s nephew.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "It soon emerges",
+                    "meaning": "The narrative presents the preceding assertion as soon becoming apparent.",
+                    "operators": [
+                      "soon"
+                    ]
+                  },
+                  {
+                    "quote": "the hiding Watson’s horror",
+                    "meaning": "Watson is hiding and is horrified by what emerges.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Holmes’s illness was feigned as a ruse to induce Smith to confess to his nephew’s murder.",
+                "predicates": [
+                  {
+                    "quote": "Holmes was never really dying",
+                    "meaning": "Holmes was at no point actually dying.",
+                    "operators": [
+                      "never",
+                      "really"
+                    ]
+                  },
+                  {
+                    "quote": "His feigned illness was a ruse",
+                    "meaning": "Holmes pretended to be ill as a tactic.",
+                    "operators": [
+                      "feigned"
+                    ]
+                  },
+                  {
+                    "quote": "to induce Smith to confess to his nephew’s murder",
+                    "meaning": "The tactic was intended to get Smith to confess to murdering his nephew.",
+                    "operators": [
+                      "to induce"
+                    ]
+                  },
+                  {
+                    "quote": "his nephew’s murder",
+                    "meaning": "Smith’s nephew was murdered.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes’s apparent illness during the encounter with Smith; the later sentence retrospectively describes that situation. The left span asserts actual sickness, rather than attributing that proposition only to Watson’s belief, while also describing Watson’s horror. The selected comparison is actual sickness from the specified illness versus an illness described as feigned. Being sickened does not by itself mean dying, so the right span’s ‘never really dying’ is not the selected comparison. Victor is identified as Smith’s nephew in the left span; ‘his nephew’ in the right refers to Smith. Neither span gives a quantity.",
+            "coverage_notes": "The illness’s killing of Victor, Watson’s hiding and horror, the intended confession, and Holmes’s not really dying are retained in the inventories but are not the selected predicates. No internal conflict within either target is needed for the comparison."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+            "start": 1401,
+            "end": 1533
+          },
+          "right": {
+            "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2454,
+            "end": 2535
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+          "Holmes’s illness was feigned as a ruse intended to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The left target says Holmes was sickened by the illness that killed Victor. The right calls Holmes’s illness feigned. On the aligned reading of the same illness in this episode, it cannot both be genuine sickness and a feigned illness.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor."
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Treating the feint as only an exaggeration of genuine illness would change what the right target calls feigned: the illness itself. Neither target establishes a separate illness.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+                "predicates": [
+                  {
+                    "quote": "It soon emerges",
+                    "meaning": "The account presents the following information as becoming apparent.",
+                    "operators": [
+                      "soon"
+                    ]
+                  },
+                  {
+                    "quote": "to the hiding Watson’s horror",
+                    "meaning": "Watson is hiding and is horrified by what emerges.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Holmes has been sickened by the same illness",
+                    "meaning": "Holmes has been made ill by the illness identified in the following clause.",
+                    "operators": [
+                      "has been",
+                      "same"
+                    ]
+                  },
+                  {
+                    "quote": "that killed Smith’s nephew Victor",
+                    "meaning": "That illness killed Victor, who is Smith’s nephew.",
+                    "operators": [
+                      "killed",
+                      "Smith’s"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Holmes’s illness was feigned as a ruse intended to induce Smith to confess to his nephew’s murder.",
+                "predicates": [
+                  {
+                    "quote": "His feigned illness",
+                    "meaning": "Holmes’s illness was feigned.",
+                    "operators": [
+                      "feigned"
+                    ]
+                  },
+                  {
+                    "quote": "His feigned illness was a ruse",
+                    "meaning": "The feigned illness was a deliberate deception.",
+                    "operators": [
+                      "was"
+                    ]
+                  },
+                  {
+                    "quote": "to induce Smith to confess to his nephew’s murder",
+                    "meaning": "The ruse was intended to make Smith confess to the murder of Smith’s nephew; this purpose phrase does not itself say that he confessed.",
+                    "operators": [
+                      "to induce",
+                      "to confess",
+                      "his"
+                    ]
+                  },
+                  {
+                    "quote": "his nephew’s murder",
+                    "meaning": "Smith’s nephew was murdered.",
+                    "operators": [
+                      "his"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern Holmes’s apparent illness in the same episode. The left presents sickness as something that has become apparent to the hiding Watson; the right describes Holmes’s illness as feigned. Context identifies the murdered nephew as Victor. The earlier past-perfect wording does not by itself establish a separate illness or an intervening change. The right states a purpose to elicit a confession, not that the confession occurred.",
+            "coverage_notes": "The left’s claim that the illness killed Victor and its description of Watson’s horror are retained, but neither is the selected comparison. The right’s ruse and confession purpose are retained. Later context says Holmes was never really dying and was not infected by the box; it does not silently change the left target’s positive assertion that he had been sickened."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 6,
+      "fresh_calls": 12,
+      "prompt_tokens": 17511,
+      "completion_tokens": 13491,
+      "reasoning_tokens": 8794,
+      "unique_candidates": 6
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 4,
+      "logical_incompatibility": 2
+    }
+  },
+  "seconds": 113.14076129195746
+}

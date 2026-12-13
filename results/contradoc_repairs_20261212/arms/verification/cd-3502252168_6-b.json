@@ -1,0 +1,124 @@
+{
+  "id": "cd-3502252168_6-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "00ff3bcae5f02e83ed312b71fc878a56572fc9e1b588db15eb6822c175dd75f0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "It was used for a time until the early 18th century as a private place of worship for a nearby house , then later fell into disrepair.",
+            "start": 397,
+            "end": 531
+          },
+          "right": {
+            "quote": "After the early part of the 18th century , however , the chapel continued to be used and was well-maintained.",
+            "start": 2878,
+            "end": 2987
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Capel Lligwy later fell into disrepair.",
+          "After the early part of the 18th century, the chapel was well-maintained."
+        ],
+        "explanation": "Both claims concern Capel Lligwy, but they do not assert opposite conditions at the same time. Maintenance after the early 18th century could have preceded its later decline; neither span says maintenance lasted indefinitely.",
+        "coexistence": "The chapel was well-maintained for some time after the early 18th century and subsequently fell into disrepair.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It was used for a time until the early 18th century as a private place of worship for a nearby house , then later fell into disrepair."
+            },
+            {
+              "source": "text",
+              "quote": "After the early part of the 18th century , however , the chapel continued to be used and was well-maintained."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“After the early part of the 18th century” does not give an endpoint for maintenance, while “then later” places disrepair after the period of private worship, not necessarily during maintenance.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Capel Lligwy later fell into disrepair.",
+                "predicates": [
+                  {
+                    "quote": "It was used for a time until the early 18th century as a private place of worship for a nearby house",
+                    "meaning": "The chapel served for a period ending in the early 18th century as a private place of worship associated with a nearby house; the wording does not say that all use ended then.",
+                    "operators": [
+                      "for a time until the early 18th century"
+                    ]
+                  },
+                  {
+                    "quote": "then later fell into disrepair",
+                    "meaning": "The chapel subsequently deteriorated.",
+                    "operators": [
+                      "then later"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "After the early part of the 18th century, the chapel was well-maintained.",
+                "predicates": [
+                  {
+                    "quote": "After the early part of the 18th century , however , the chapel continued to be used",
+                    "meaning": "The chapel remained in use after the early part of the 18th century; the kind of use is unspecified.",
+                    "operators": [
+                      "After the early part of the 18th century",
+                      "continued"
+                    ]
+                  },
+                  {
+                    "quote": "After the early part of the 18th century , however , the chapel continued to be used and was well-maintained",
+                    "meaning": "The chapel was well-maintained after the early part of the 18th century.",
+                    "operators": [
+                      "After the early part of the 18th century"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Capel Lligwy. The selected predicates describe opposing conditions, but their time scopes do not establish that those conditions held simultaneously: the left says the decline happened later, while the right gives no endpoint for the period of maintenance. The left bounds private worship for a nearby house; the right does not specify the kind of continued use. The nearby house is identified in context as Lligwy House.",
+            "coverage_notes": "The unselected use predicates differ in scope: an end to the stated period of private worship does not, by itself, exclude continued use of another kind. The document also says the chapel is now ruined, but that does not date the onset of disrepair within the right span's period."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4791,
+      "completion_tokens": 2008,
+      "reasoning_tokens": 1240,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

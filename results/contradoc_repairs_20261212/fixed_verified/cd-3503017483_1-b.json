@@ -1,0 +1,114 @@
+{
+  "id": "cd-3503017483_1-b",
+  "fingerprint": "3722eb613f6fc7a767ab53bc3305701bb51cc877fe51c97179daa544cd045c1a",
+  "result": {
+    "text_sha256": "f12127526f9258d7c0fe62bacf7cbfca14afe40dd0b6733a54c6c35b73580634",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The episode first aired on October 25 , 2007 on the NBC network in the United States.",
+            "start": 218,
+            "end": 303
+          },
+          "right": {
+            "quote": "The episode first aired on November 25 , 2007.",
+            "start": 4654,
+            "end": 4700
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The episode first aired on October 25, 2007, on NBC in the United States.",
+          "The episode first aired on November 25, 2007."
+        ],
+        "explanation": "Both spans identify the same episode and give different dates for its first airing. The document does not distinguish the airings in a way that resolves the conflict.",
+        "coexistence": "November 25 could be a first airing in a different, unmentioned territory, but that would add a geographic qualification to the right-hand claim.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The episode first aired on October 25 , 2007 on the NBC network in the United States."
+            },
+            {
+              "source": "text",
+              "quote": "The episode first aired on November 25 , 2007."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The October claim specifies an airing in the United States; the November claim supplies no different territory or other distinction. Treating November as a separate territory's first airing requires adding that qualification.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The episode first aired on October 25, 2007, on NBC in the United States.",
+                "predicates": [
+                  {
+                    "quote": "The episode first aired on October 25 , 2007 on the NBC network in the United States.",
+                    "meaning": "The episode’s first airing occurred on October 25, 2007, on NBC in the United States.",
+                    "operators": [
+                      "first",
+                      "on October 25 , 2007",
+                      "on the NBC network",
+                      "in the United States"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The episode first aired on November 25, 2007.",
+                "predicates": [
+                  {
+                    "quote": "The episode first aired on November 25 , 2007.",
+                    "meaning": "The episode’s first airing occurred on November 25, 2007.",
+                    "operators": [
+                      "first",
+                      "on November 25 , 2007"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both uses of “The episode” refer to “Rosemary’s Baby.” Each date is asserted for its first airing, not for a separate event. The right span does not specify a network or country. The document provides no basis to treat the two dates as successive airings.",
+            "coverage_notes": "The left span additionally specifies NBC and the United States; the right span does not address those details. Neither span has an internal issue."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4746,
+      "completion_tokens": 1159,
+      "reasoning_tokens": 607,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 26.42223812500015
+}

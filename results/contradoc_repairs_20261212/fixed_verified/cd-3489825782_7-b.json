@@ -1,0 +1,120 @@
+{
+  "id": "cd-3489825782_7-b",
+  "fingerprint": "5eb28f244e47862600afdee194e958047b5e1d940797f113d2c77aa2c35a9aa1",
+  "result": {
+    "text_sha256": "6f3e413140dd543a22180209b9ad7be3e1925aa549085e2a8bbdc4236100d6a0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Levels of violent crime are lower in Guatemala than they were during the war",
+            "start": 1070,
+            "end": 1146
+          },
+          "right": {
+            "quote": "Nearly 20 years later, according to the Security Sector Reform Resource Centre, levels of violent crime are  higher in Guatemala than they were during the war.",
+            "start": 2143,
+            "end": 2302
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Levels of violent crime in Guatemala are lower than they were during the war.",
+          "According to the Security Sector Reform Resource Centre, nearly 20 years later, levels of violent crime in Guatemala are higher than they were during the war."
+        ],
+        "explanation": "On the normal reading, both spans compare Guatemala’s present level of violent crime with its level during the same war. One says the present level is lower; the other says it is higher. The right-hand attribution does not, by itself, establish a different time or measure.",
+        "coexistence": "The claims could coexist if the unqualified lower comparison referred to an earlier, unspecified period and the higher comparison to nearly 20 years after the ceasefire. The document does not establish that distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Levels of violent crime are lower in Guatemala than they were during the war"
+            },
+            {
+              "source": "text",
+              "quote": "Nearly 20 years later, according to the Security Sector Reform Resource Centre, levels of violent crime are  higher in Guatemala than they were during the war."
+            },
+            {
+              "source": "text",
+              "quote": "In 1996, a ceasefire agreement was reached between insurgents and the government."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The ceasefire supplies an antecedent for “Nearly 20 years later,” but no anchor dates the lower comparison to a separate earlier period. Making the comparisons coexist requires assigning it an unmentioned time.",
+          "assumptions": [
+            "The unqualified present-tense lower comparison concerns the same period as the higher comparison nearly 20 years after the ceasefire."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Levels of violent crime in Guatemala are lower than they were during the war.",
+                "predicates": [
+                  {
+                    "quote": "Levels of violent crime are lower in Guatemala than they were during the war",
+                    "meaning": "At the time described, Guatemala’s level of violent crime is below its level during the war.",
+                    "operators": [
+                      "are lower",
+                      "than they were during the war"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "According to the Security Sector Reform Resource Centre, nearly 20 years later, levels of violent crime in Guatemala are higher than they were during the war.",
+                "predicates": [
+                  {
+                    "quote": "Nearly 20 years later, according to the Security Sector Reform Resource Centre, levels of violent crime are  higher in Guatemala than they were during the war.",
+                    "meaning": "The Security Sector Reform Resource Centre is cited for the assertion that, nearly 20 years later, Guatemala’s level of violent crime exceeds its level during the war.",
+                    "operators": [
+                      "Nearly 20 years later",
+                      "according to the Security Sector Reform Resource Centre",
+                      "are  higher",
+                      "than they were during the war"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both predicates compare levels of violent crime in Guatemala with levels during the civil war discussed in the document. The left uses an unqualified present tense; the right specifies nearly 20 years later and attributes its comparison to the Security Sector Reform Resource Centre. That time phrase describes the compared situation, not a new war or a dated change in crime levels. The spans do not establish an intervening reversal. No quantities are asserted in either target.",
+            "coverage_notes": "Each target has one substantive predicate; none is unselected. There is no internal conflict within either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4943,
+      "completion_tokens": 1632,
+      "reasoning_tokens": 849,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 28.963328666985035
+}

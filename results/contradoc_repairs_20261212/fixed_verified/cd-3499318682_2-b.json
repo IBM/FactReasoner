@@ -1,0 +1,133 @@
+{
+  "id": "cd-3499318682_2-b",
+  "fingerprint": "27ec7caede761c55be96f3510bfd4613dbeb407193ea9a6ac0365276b7eb3b50",
+  "result": {
+    "text_sha256": "c95b9206f8d207971b69430357daecef5bf8883d287bbb0b765c5a374cfebaa0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The film focuses on Ezra Greer , a successful middle - aged man who searches for his college age daughter , Mary.",
+            "start": 157,
+            "end": 270
+          },
+          "right": {
+            "quote": "The film focuses on Ezra Greer, a struggling young man.",
+            "start": 359,
+            "end": 414
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The film focuses on Ezra Greer, described as a middle-aged man.",
+          "The film focuses on Ezra Greer, described as a young man."
+        ],
+        "explanation": "Both spans describe the same named character as the film’s focus, but one calls him middle-aged and the other calls him a young man. In ordinary age usage, those descriptions conflict. The other predicates in the frames are preserved and do not resolve the age conflict.",
+        "coexistence": "The descriptions could refer to Ezra at different ages, but assigning the right span to an earlier period would add a time distinction that the spans do not make.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The film focuses on Ezra Greer , a successful middle - aged man who searches for his college age daughter , Mary."
+            },
+            {
+              "source": "text",
+              "quote": "The film focuses on Ezra Greer, a struggling young man."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "An earlier-life reading of “young man” would reconcile the ages, but neither target assigns its description to an earlier period. The plot’s reference to Ezra having “worked hard since his youth” does not establish that the right span depicts that period.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The film focuses on Ezra Greer, described as a middle-aged man.",
+                "predicates": [
+                  {
+                    "quote": "The film focuses on Ezra Greer",
+                    "meaning": "Ezra Greer is a focus of the film.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "successful",
+                    "meaning": "Ezra Greer is described as successful.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "middle - aged",
+                    "meaning": "Ezra Greer is described as middle-aged.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "who searches for his college age daughter , Mary",
+                    "meaning": "Ezra Greer searches for Mary, who is his daughter and is of college age.",
+                    "operators": [
+                      "college age"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "The film focuses on Ezra Greer, described as a young man.",
+                "predicates": [
+                  {
+                    "quote": "The film focuses on Ezra Greer",
+                    "meaning": "Ezra Greer is a focus of the film.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "struggling",
+                    "meaning": "Ezra Greer is described as struggling; the span does not specify in what respect.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "young man",
+                    "meaning": "Ezra Greer is described as a young man.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans are present-tense descriptions of the same named character in the same film, not attributed statements by different speakers. The selected comparison concerns Ezra's age descriptions. Neither target assigns its description to a separate event or time, and document order alone does not supply an intervening change. The wider plot also calls Ezra middle-aged, but that context cannot change the right span's literal word “young.”",
+            "coverage_notes": "The left span also asserts success, a search, Mary's identity as Ezra's daughter, and Mary's college-age status. The right span also calls Ezra struggling without specifying whether that concerns money or something else; that predicate has not been silently changed to “broke.” No internal conflict within either target is needed for the selected comparison."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4344,
+      "completion_tokens": 1590,
+      "reasoning_tokens": 822,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 28.685103208059445
+}

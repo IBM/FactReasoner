@@ -1,0 +1,44 @@
+% SUPERSEDED: incorporated into appendix_incompatibility.tex on 2026-12-13.
+% Retained as an editorial draft; not a proposed main-paper change.
+% Separate proposed replacement for the contradiction paragraph and panel 3a.
+% Not included by sec_external.tex or main.tex. Preview: contradiction_main_draft.tex.
+% Requires numbers_incompatibility.tex (loaded by the preview wrapper).
+\paragraph{Dedicated detection improves contradiction sensitivity.}
+We distinguish extracting an incompatibility from measuring its effect on
+$\LCS$. Figure~\ref{fig:natural-contradiction-draft} compares the saved GPT-6
+graphs (\emph{Original}) with the same graphs augmented by a dedicated detector:
+\emph{+ strict} adds findings judged logically incompatible, while
+\emph{+ strict/contextual} also admits conflicts conditional on explicit
+event, time or exclusivity assumptions. Both retain every original factor.
+On the same available insertion pairs, the fraction whose score falls by more
+than $\tau=0.01$ rises from \icCpOriginalPct\% to \icCpStrictPct\% and
+\icCpCombinedPct\% on ChatProtect ($n=\icCpN$), and from
+\icCdOriginalPct\% to \icCdStrictPct\% and \icCdCombinedPct\% on ContraDoc
+($n=\icCdN$). Strict/contextual augmentation expands the found groups from
+\icCpPosOriginal{} to \icCpPosUnion{} and from \icCdInsOriginal{} to
+\icCdInsUnion{}, respectively. The gains persist with the old-claim background
+fixed. Control costs differ: score decreases on consistent ChatProtect additions
+rise from \icCtlOriginalFalls/\icCtlN{} to \icCtlCombinedFalls/\icCtlN{},
+whereas ContraDoc clean-document alarms rise from
+\icCdCleanOriginal/\icCdCleanN{} to \icCdCleanUnion/\icCdCleanN{}.
+A subsequent ContraDoc ablation improves candidate coverage and literal claim
+preservation without improving recovery consistently
+(App.~\ref{app:ext-incompatibility}). These exploratory results identify
+semantic extraction and graph representation as important limits on pipeline
+sensitivity; simpler conflict-sensitive scores also benefit from the added
+constraints.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_natural_3a_draft.pdf}
+\caption{\textbf{Dedicated detection increases insertion sensitivity.}
+All rows within each group use the same available pairs, with all claims read
+as true. \emph{Original} retains the saved graph; \emph{+ strict} adds strict
+incompatibilities; \emph{+ strict/contextual} additionally accepts explicitly
+conditional incompatibilities. Original factors are retained in both augmented
+variants. Blue/gray/orange show falls/changes within $0.01$/rises; numbers are
+falls/total. ChatProtect excludes a demonstration pair; two unavailable ContraDoc
+pairs are excluded from every row. The last group measures consistent-addition
+score changes, not detector alarms. This is a separate draft of panel~3a.}
+\label{fig:natural-contradiction-draft}
+\end{figure}

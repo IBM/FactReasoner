@@ -1,0 +1,370 @@
+{
+  "id": "cd-3489738270_9-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "5f6b5d4c6ef448b14fc69e0a85e64740112132f15d89fd75bd159ad7fed8182c",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "That cat was never found two months later in a customs room at the airport.",
+            "start": 2788,
+            "end": 2863
+          },
+          "right": {
+            "quote": "But the cat later had to be euthanized because of injuries and malnutrition it suffered while lost.",
+            "start": 2863,
+            "end": 2962
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The cat from the 2011 airport incident was never found two months later in a customs room at Kennedy Airport.",
+          "The same cat later had to be euthanized because of injuries and malnutrition it suffered while lost."
+        ],
+        "explanation": "Both claims concern the cat from the 2011 incident. Not being found two months later in a customs room does not rule out the cat later being euthanized. The second span gives no location or precise date for the euthanasia.",
+        "coexistence": "The cat was not found in the specified room at the specified time, but later had to be euthanized because of injuries and malnutrition suffered while lost.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In August 2011, a cat escaped from its carrier before an American Airlines flight from New York to San Francisco."
+            },
+            {
+              "source": "text",
+              "quote": "That cat was never found two months later in a customs room at the airport."
+            },
+            {
+              "source": "text",
+              "quote": "But the cat later had to be euthanized because of injuries and malnutrition it suffered while lost."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first span negates a finding in a particular room at a particular time; the second describes a later euthanasia without specifying where it occurred or establishing that it followed the two-month point. Neither proposition requires changing the other.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The cat from the 2011 airport incident was never found two months later in a customs room at Kennedy Airport.",
+                "predicates": [
+                  {
+                    "quote": "That cat was never found two months later in a customs room at the airport.",
+                    "meaning": "The cat was not found in an airport customs room two months later. The sentence does not say that the cat was in that room.",
+                    "operators": [
+                      "never",
+                      "two months later",
+                      "in a customs room at the airport"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The same cat later had to be euthanized because of injuries and malnutrition it suffered while lost.",
+                "predicates": [
+                  {
+                    "quote": "the cat later had to be euthanized",
+                    "meaning": "The cat was euthanized at a later, unspecified time; the wording presents euthanasia as necessary.",
+                    "operators": [
+                      "later",
+                      "had to"
+                    ]
+                  },
+                  {
+                    "quote": "because of injuries and malnutrition it suffered while lost",
+                    "meaning": "Injuries and malnutrition the cat suffered while lost are given as the reasons for euthanasia.",
+                    "operators": [
+                      "because of",
+                      "while lost"
+                    ]
+                  },
+                  {
+                    "quote": "injuries and malnutrition it suffered while lost",
+                    "meaning": "The cat suffered injuries and malnutrition while it was lost.",
+                    "operators": [
+                      "while lost"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the cat in the August 2011 American Airlines incident, not Felix. The left negation applies to being found two months later in a customs room at Kennedy Airport. The right gives no location or precise date for the later euthanasia; document order alone does not establish that it occurred after the two-month point. Neither span identifies who found or handled the cat.",
+            "coverage_notes": "The right span’s causal and while-lost assertions are inventoried separately but are not needed for the selected comparison. The left wording is retained literally rather than changed into an assertion that the cat was found in the customs room."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "For them to take a cat and ship him like he was cargo, not a live animal, makes me sick",
+            "start": 1285,
+            "end": 1372
+          },
+          "right": {
+            "quote": "the safety and care of pets traveling with Etihad Airways is a top priority.",
+            "start": 2103,
+            "end": 2179
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Stewart says that shipping Felix like cargo rather than treating him as a live animal makes her sick.",
+          "Etihad Airways states that the safety and care of pets traveling with it is a top priority."
+        ],
+        "explanation": "Stewart criticizes how Felix was shipped and says it makes her sick. Etihad states a general priority for pets’ safety and care. A stated priority can coexist with poor handling on a particular trip; neither claim says the priority was fulfilled in Felix’s case.",
+        "coexistence": "Etihad could state that pet safety and care is a top priority while Felix was shipped in the manner Stewart describes.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "For them to take a cat and ship him like he was cargo, not a live animal, makes me sick"
+            },
+            {
+              "source": "text",
+              "quote": "the safety and care of pets traveling with Etihad Airways is a top priority."
+            },
+            {
+              "source": "text",
+              "quote": "Stewart said that she and her husband, Joseph Naaman, booked Felix on their Etihad Airways flight"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first quote concerns Stewart’s assessment of Felix’s actual handling; the second states Etihad’s general priority for pets traveling with it. A priority does not assert that every shipment met it.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Stewart says that shipping Felix like cargo rather than treating him as a live animal makes her sick.",
+                "predicates": [
+                  {
+                    "quote": "them to take a cat",
+                    "meaning": "Stewart describes the airline taking Felix for transport.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "ship him like he was cargo, not a live animal",
+                    "meaning": "Stewart describes the manner in which Felix was shipped as resembling the treatment of cargo rather than a live animal. She does not assert that Felix was literally cargo or was not biologically alive.",
+                    "operators": [
+                      "like he was cargo",
+                      "not a live animal"
+                    ]
+                  },
+                  {
+                    "quote": "makes me sick",
+                    "meaning": "Stewart says the treatment she describes makes her feel sick.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Etihad Airways states that the safety and care of pets traveling with it is a top priority.",
+                "predicates": [
+                  {
+                    "quote": "pets traveling with Etihad Airways",
+                    "meaning": "The pets at issue in the general priority statement are pets traveling with Etihad Airways.",
+                    "operators": [
+                      "with Etihad Airways"
+                    ]
+                  },
+                  {
+                    "quote": "the safety and care of pets traveling with Etihad Airways is a top priority.",
+                    "meaning": "Etihad Airways states that those pets’ safety and care is a top priority.",
+                    "operators": [
+                      "pets traveling with Etihad Airways",
+                      "a top priority"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Stewart’s quotation concerns the handling of Felix on the reported trip and expresses her reaction. Etihad’s statement expresses a general priority concerning pets traveling with the airline; it does not assert that Felix received careful handling on that trip. The speakers and the scopes of their assertions differ.",
+            "coverage_notes": "The left span also asserts the taking of the cat and Stewart’s emotional reaction. The right span limits the priority statement to pets traveling with Etihad Airways. Neither span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "the safety and care of pets traveling with Etihad Airways is a top priority.",
+            "start": 2103,
+            "end": 2179
+          },
+          "right": {
+            "quote": "they're treated no differently than a free piece of checked luggage",
+            "start": 2513,
+            "end": 2580
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Etihad Airways says the safety and care of pets traveling with it is a top priority.",
+          "Stewart says that people’s pets, in her discussion of paying extra for their care, are treated no differently than a free piece of checked luggage."
+        ],
+        "explanation": "The apparent conflict is between Etihad’s stated priority for pet safety and care and Stewart’s criticism of how pets are treated. A stated priority does not assert that the airline always handles pets differently from checked luggage; the two selected claims can both be true.",
+        "coexistence": "Etihad can state that pet safety and care are a top priority while Stewart says pets receive treatment no different from checked luggage.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "the safety and care of pets traveling with Etihad Airways is a top priority."
+            },
+            {
+              "source": "text",
+              "quote": "People assume you pay extra to have your pets taken care of, but they're treated no differently than a free piece of checked luggage"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor states a priority; the second compares treatment. Neither says that a priority necessarily results in different treatment.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Etihad Airways says the safety and care of pets traveling with it is a top priority.",
+                "predicates": [
+                  {
+                    "quote": "the safety and care of pets traveling with Etihad Airways is a top priority.",
+                    "meaning": "Etihad Airways describes both the safety and the care of pets traveling with it as a top priority.",
+                    "operators": [
+                      "a top priority"
+                    ]
+                  },
+                  {
+                    "quote": "pets traveling with Etihad Airways",
+                    "meaning": "The priority claim concerns pets that travel with Etihad Airways; the phrase does not assert that any particular pet is currently traveling.",
+                    "operators": [
+                      "traveling with Etihad Airways"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Stewart says that people’s pets, in her discussion of paying extra for their care, are treated no differently than a free piece of checked luggage.",
+                "predicates": [
+                  {
+                    "quote": "they're treated no differently than a free piece of checked luggage",
+                    "meaning": "Stewart says the pets she is discussing receive treatment no different from that given to a free piece of checked luggage. The pronoun refers back to “your pets,” not to multiple pets on Felix’s flight.",
+                    "operators": [
+                      "no differently than"
+                    ]
+                  },
+                  {
+                    "quote": "a free piece of checked luggage",
+                    "meaning": "This is the comparison item Stewart names; the phrase does not assert that a particular piece of luggage existed.",
+                    "operators": [
+                      "a"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left claim is Etihad Airways’ statement about its priority, made while discussing its response to Felix’s disappearance. The right claim is Stewart’s broader criticism of pet treatment in the context of paying to ship Felix. Both bear on the same incident, but they have different speakers and assert different predicates: a stated priority and a comparison of treatment. Neither span establishes a change in practice or a separate handling event.",
+            "coverage_notes": "The population restriction on Etihad’s statement and Stewart’s comparison item are retained. Stewart does not claim that multiple pets were shipped on Felix’s flight. The spans do not specify a count of pets receiving the treatment she describes."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "Etihad Airways says the safety and care of pets traveling with it is a top priority.",
+                    "predicates": [
+                      {
+                        "quote": "the safety and care of pets traveling with Etihad Airways is a top priority",
+                        "meaning": "The safety and care of pets traveling with Etihad Airways is a top priority.",
+                        "operators": [
+                          "a top priority"
+                        ]
+                      },
+                      {
+                        "quote": "pets traveling with Etihad Airways",
+                        "meaning": "The priority claim concerns pets traveling with Etihad Airways; this phrase does not assert that every pet is currently traveling.",
+                        "operators": [
+                          "traveling with Etihad Airways"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      0
+                    ]
+                  },
+                  {
+                    "claim": "Stewart says pets shipped on the flight are treated no differently than a free piece of checked luggage.",
+                    "predicates": [
+                      {
+                        "quote": "they're treated no differently than a free piece of checked luggage",
+                        "meaning": "The pets Stewart is discussing receive treatment no different from that of a free piece of checked luggage.",
+                        "operators": [
+                          "no differently than"
+                        ]
+                      },
+                      {
+                        "quote": "a free piece of checked luggage",
+                        "meaning": "The comparison is to a piece of luggage that is checked and free.",
+                        "operators": [
+                          "a"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      0
+                    ]
+                  }
+                ],
+                "scope_notes": "The left span is part of an Etihad Airways statement about pets traveling with the airline, given in response to Felix going missing. The right span is Stewart's description of how pets are treated, in the context of what the couple paid to ship Felix. Both can concern the handling implicated by Felix's trip, but they are different speakers' claims. The left asserts a priority; the right compares treatment. Neither span supplies a separate handling event or a time at which policy changed.",
+                "coverage_notes": "The restrictive phrase about pets traveling with Etihad Airways and the description of the comparison item are inventoried. Whether a stated priority is borne out by the treatment Stewart describes remains uncertain; neither predicate should be silently changed into a claim that pets were or were not cared for."
+              },
+              "issues": [
+                "The right selected claim changes Stewart’s general statement about how people’s pets are treated into a claim about plural pets 'shipped on the flight.' Stewart does not identify multiple pets on that flight or limit her criticism to it; the document identifies Felix as the pet the couple shipped."
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 3
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "id": "cd-3488771848_7-b",
+  "fingerprint": "ab2ef8a31e5257d5ed1441b4cb14aca1ebc8cab25d05770dd6e3767f2476e077",
+  "result": {
+    "text_sha256": "fb29f829a21b92292a1a620a2e296fb4e696954e31fb98c7dc0c69ec2fe838d8",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Maria's mother tells Yorick that Maria has been filled with joy since her husband died.",
+            "start": 1298,
+            "end": 1385
+          },
+          "right": {
+            "quote": "Yorick consoles Maria, and then leaves.",
+            "start": 1385,
+            "end": 1424
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Maria’s mother reports that Maria has been filled with joy since her husband died.",
+          "Yorick consoles Maria."
+        ],
+        "explanation": "The mother reports that Maria has been filled with joy since her husband died, while Yorick consoles Maria. Consoling someone does not imply that the person lacks joy, so the selected claims can both hold. The frames also preserve the mother's act of telling, the reported death, and Yorick's departure.",
+        "coexistence": "Maria can have been filled with joy during the reported period and still receive consolation from Yorick.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Maria's mother tells Yorick that Maria has been filled with joy since her husband died."
+            },
+            {
+              "source": "text",
+              "quote": "Yorick consoles Maria, and then leaves."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Both spans explicitly concern Maria. The report of joy does not rule out Yorick consoling her; the text does not say that she lacked joy when he did so.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Maria’s mother reports that Maria has been filled with joy since her husband died.",
+                "predicates": [
+                  {
+                    "quote": "Maria's mother tells Yorick",
+                    "meaning": "Maria’s mother speaks to Yorick.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Maria has been filled with joy since her husband died",
+                    "meaning": "According to Maria’s mother, Maria has experienced joy over the period beginning with her husband’s death.",
+                    "operators": [
+                      "Maria's mother tells Yorick that",
+                      "has been",
+                      "since her husband died"
+                    ]
+                  },
+                  {
+                    "quote": "her husband died",
+                    "meaning": "According to Maria’s mother, Maria’s husband died.",
+                    "operators": [
+                      "Maria's mother tells Yorick that",
+                      "since"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Yorick consoles Maria.",
+                "predicates": [
+                  {
+                    "quote": "Yorick consoles Maria",
+                    "meaning": "Yorick offers Maria consolation.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "then leaves",
+                    "meaning": "Yorick leaves after consoling Maria.",
+                    "operators": [
+                      "then"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The mother’s statement is a report to Yorick, not a direct statement by Maria. Her husband’s death anchors the reported period of joy. In the Moulins visit, Yorick consoles Maria and subsequently leaves. Consoling someone does not, by itself, establish that she lacks joy or identify what prompted the consolation.",
+            "coverage_notes": "The mother’s act of telling, the reported death, and Yorick’s departure are inventoried but not selected for the cross-target comparison. Neither span specifies Maria’s feelings at the precise moment of consolation."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2641,
+      "completion_tokens": 1140,
+      "reasoning_tokens": 502,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 23.89055783301592
+}

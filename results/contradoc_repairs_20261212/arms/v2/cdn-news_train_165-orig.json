@@ -1,0 +1,78 @@
+{
+  "id": "cdn-news_train_165-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "908d180848194c1fb8ef6c49045181874373bc3f57b8685cfb7d04ca518e00ac",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Cassidy was one of three Philadelphia police officers shot in a four-day period last week.",
+            "start": 1348,
+            "end": 1438
+          },
+          "right": {
+            "quote": "Mariano Santiago was shot in the shoulder late last Tuesday as he approached a vehicle. He is in fair condition. Officer Sandra VanHinkle was shot early last Sunday and is out of the hospital and doing well, police say.",
+            "start": 1439,
+            "end": 1658
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Cassidy was one of three Philadelphia police officers shot during a four-day period last week.",
+          "Mariano Santiago was shot late last Tuesday, and Officer Sandra VanHinkle was shot early last Sunday."
+        ],
+        "explanation": "The adjacent sentences normally identify Santiago and VanHinkle as the other two officers in Cassidy’s four-day group. On the ordinary reading that last Sunday followed last Tuesday, their shootings are more than four days apart, so they cannot both fall within that period. Reading “last Sunday” as the Sunday before Tuesday could reconcile the dates, but the text does not establish that reading.",
+        "coexistence": "The dates could fit if “last Sunday” meant the Sunday before “last Tuesday,” rather than the following Sunday.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Cassidy was one of three Philadelphia police officers shot in a four-day period last week."
+            },
+            {
+              "source": "text",
+              "quote": "Mariano Santiago was shot in the shoulder late last Tuesday as he approached a vehicle."
+            },
+            {
+              "source": "text",
+              "quote": "Officer Sandra VanHinkle was shot early last Sunday"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Santiago and VanHinkle are the other two officers in Cassidy’s stated group of three.",
+            "“Last Sunday” refers to the Sunday following “last Tuesday.”"
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 3,
+      "prompt_tokens": 3127,
+      "completion_tokens": 2310,
+      "reasoning_tokens": 1812,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

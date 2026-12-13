@@ -1,0 +1,223 @@
+{
+  "id": "cd-3488771839_1-b",
+  "fingerprint": "8b992c35ece02d1fdc89a0c6e19df30cdccaee400d89e5f63abbb51d9a9be33d",
+  "result": {
+    "text_sha256": "65a1365632ce8790f52d9fffc132a586e2f6d9cd39824cdc7242cb34f8a29b0b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "who is apparently dying of a rare disease contracted while he was on a case",
+            "start": 38,
+            "end": 113
+          },
+          "right": {
+            "quote": "Holmes was never really dying.",
+            "start": 2424,
+            "end": 2454
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes is apparently dying of a rare disease.",
+          "Holmes was never really dying."
+        ],
+        "explanation": "Both targets refer to Holmes. The left says he was apparently dying; the right denies that he was really dying. Those claims do not conflict. The left also describes a disease as contracted while he was on a case, but contracting a disease does not entail dying from it. The later account of his feigned illness explains the appearance without changing the left span’s wording about contraction.",
+        "coexistence": "Holmes appeared to be dying, but was not actually dying.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "who is apparently dying of a rare disease contracted while he was on a case"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying."
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“Apparently dying” describes how Holmes seemed; “never really dying” denies the reality of that appearance. The text expressly calls the illness feigned. This distinction does not erase the left span’s separate assertion that a disease was contracted while he was on a case.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes is apparently dying of a rare disease.",
+                "predicates": [
+                  {
+                    "quote": "who is apparently dying of a rare disease",
+                    "meaning": "Holmes appears to be dying from a rare disease; the dying is qualified as apparent.",
+                    "operators": [
+                      "apparently"
+                    ]
+                  },
+                  {
+                    "quote": "a rare disease contracted while he was on a case",
+                    "meaning": "The disease is described as rare and as having been contracted by Holmes while he was on a case.",
+                    "operators": [
+                      "while he was on a case"
+                    ]
+                  },
+                  {
+                    "quote": "he was on a case",
+                    "meaning": "Holmes was on a case at the stated time.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Holmes was never really dying.",
+                "predicates": [
+                  {
+                    "quote": "Holmes was never really dying.",
+                    "meaning": "Holmes was not actually dying at any point in the relevant episode.",
+                    "operators": [
+                      "never",
+                      "really"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes during the same apparent illness. An appearance of dying and the denial that he was actually dying have different commitments. The left span also describes a disease as contracted during a case; the right span does not itself deny contraction.",
+            "coverage_notes": "Left predicates 1–2 are not selected for the cross-target comparison. The document later says Holmes was not infected by the little box, creating tension with the left span’s unqualified 'contracted' wording. That contextual tension must not be repaired by treating 'contracted' as merely apparent, nor does it establish a conflict between the two supplied targets."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor",
+            "start": 1455,
+            "end": 1533
+          },
+          "right": {
+            "quote": "Holmes was not infected by the little box",
+            "start": 2537,
+            "end": 2578
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+          "Holmes was not infected by the little box."
+        ],
+        "explanation": "The selected claims do not conflict: being sickened by an illness does not entail being infected by the particular box. The full document later reveals that Holmes’s apparent illness was feigned, but that does not make the box denial a denial of the left claim’s predicate.",
+        "coexistence": "The illness named in the left claim and the box named in the right claim are not interchangeable causes; the right claim rules out only infection by the box.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was not infected by the little box"
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left target identifies an illness but does not identify the box as its source. The right target denies infection by that box, not sickness from that illness by every possible means. Separately, the later narration calls Holmes’s illness feigned.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+                "predicates": [
+                  {
+                    "quote": "Holmes has been sickened by the same illness",
+                    "meaning": "Holmes has been made ill by an illness.",
+                    "operators": [
+                      "has been",
+                      "same"
+                    ]
+                  },
+                  {
+                    "quote": "the same illness that killed Smith’s nephew Victor",
+                    "meaning": "The illness said to have sickened Holmes is identified as the illness that killed Victor.",
+                    "operators": [
+                      "same"
+                    ]
+                  },
+                  {
+                    "quote": "killed Smith’s nephew Victor",
+                    "meaning": "That illness killed Victor.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Smith’s nephew Victor",
+                    "meaning": "Victor is Smith’s nephew.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Holmes was not infected by the little box.",
+                "predicates": [
+                  {
+                    "quote": "Holmes was not infected by the little box",
+                    "meaning": "The little box did not infect Holmes.",
+                    "operators": [
+                      "was not"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern Holmes during the narrated illness episode. In context, “the little box” is the ivory box Smith sent to Holmes; it contained a spring infected with the illness. The left target is presented as something that emerges to the hiding Watson’s horror, whereas the later narration says Holmes feigned illness. Being sickened by an illness and being infected by this particular box are different predicates: the left target does not specify the box as the source. No separate illness episode or intervening recovery is established by the targets.",
+            "coverage_notes": "The left target also asserts that the illness killed Victor and that Victor was Smith’s nephew; the right target says nothing about either. The apparent sickness claim and the later account of feigning create a contextual tension, but that does not turn “sickened by the illness” into “infected by the box.”"
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 5609,
+      "completion_tokens": 4038,
+      "reasoning_tokens": 2623,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 2
+    }
+  },
+  "seconds": 35.23649408307392
+}

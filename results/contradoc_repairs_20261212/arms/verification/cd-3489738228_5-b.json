@@ -1,0 +1,205 @@
+{
+  "id": "cd-3489738228_5-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "5411ca5859174e3cac29c589fb2a0e9a0b38ee073776423465715741ad8a3fe8",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The lyrics to the famed Don McLean song sold for $1.2 million Tuesday morning at an auction held by Christie's.",
+            "start": 33,
+            "end": 144
+          },
+          "right": {
+            "quote": "The record for a popular music manuscript is held by Bob Dylan's 'Like a Rolling Stone,' which sold for $1 million in June.",
+            "start": 1916,
+            "end": 2039
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The lyrics to the famed Don McLean song sold for $1.2 million Tuesday morning at a Christie's auction.",
+          "The record for a popular music manuscript is held by Bob Dylan's 'Like a Rolling Stone,' which sold for $1 million in June."
+        ],
+        "explanation": "On the normal reading that the auctioned McLean draft counts as a popular music manuscript, its reported $1.2 million sale exceeds the $1 million price of the manuscript said to hold that record. The claims concern different items, so the conflict depends on aligning them within the same record category.",
+        "coexistence": "They could coexist if the McLean item were excluded from the stated record category, but the text gives no such exclusion.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The lyrics to the famed Don McLean song sold for $1.2 million Tuesday morning at an auction held by Christie's."
+            },
+            {
+              "source": "text",
+              "quote": "The draft that was auctioned is 16 pages: 237 lines of manuscript and 26 lines of typed text, according to Christie's."
+            },
+            {
+              "source": "text",
+              "quote": "The record for a popular music manuscript is held by Bob Dylan's 'Like a Rolling Stone,' which sold for $1 million in June."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Excluding the McLean draft from the popular-music-manuscript record would let both prices and the record claim stand, but no quoted passage establishes that distinction. The sale dates do not establish a timing distinction that resolves the present-tense record claim.",
+          "assumptions": [
+            "The auctioned McLean draft qualifies for the same popular-music-manuscript record category attributed to Dylan's item."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The lyrics to the famed Don McLean song sold for $1.2 million Tuesday morning at a Christie's auction.",
+                "predicates": [
+                  {
+                    "quote": "The lyrics to the famed Don McLean song sold for $1.2 million Tuesday morning",
+                    "meaning": "The song's lyrics sold for $1.2 million on Tuesday morning.",
+                    "operators": [
+                      "$1.2 million",
+                      "Tuesday morning"
+                    ]
+                  },
+                  {
+                    "quote": "the famed Don McLean song",
+                    "meaning": "The song is described as famed and identified with Don McLean.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "at an auction held by Christie's",
+                    "meaning": "The sale took place at an auction held by Christie's.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The record for a popular music manuscript is held by Bob Dylan's 'Like a Rolling Stone,' which sold for $1 million in June.",
+                "predicates": [
+                  {
+                    "quote": "The record for a popular music manuscript is held by Bob Dylan's 'Like a Rolling Stone,'",
+                    "meaning": "Bob Dylan's 'Like a Rolling Stone' currently holds the record for a popular music manuscript. The span states this directly, without a hedge or attribution to a speaker.",
+                    "operators": [
+                      "for a popular music manuscript",
+                      "is"
+                    ]
+                  },
+                  {
+                    "quote": "Bob Dylan's 'Like a Rolling Stone,'",
+                    "meaning": "'Like a Rolling Stone' is identified with Bob Dylan.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "which sold for $1 million in June",
+                    "meaning": "The item identified as Bob Dylan's 'Like a Rolling Stone' sold for $1 million in June.",
+                    "operators": [
+                      "$1 million",
+                      "in June"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding text identifies the McLean lyrics as an auctioned draft containing manuscript and typed text, so its $1.2 million sale is relevant to the stated manuscript record. The spans describe different items and sales. 'Tuesday morning' and 'in June' date the respective sales but supply no years or explicit order. The record is asserted in the present tense; both sales are described in the past tense. The text does not explicitly establish whether the McLean item qualifies for precisely the record category 'a popular music manuscript.'",
+            "coverage_notes": "The left span's description of the song as famed and its identification of Christie's as auction holder have no direct counterpart in the right span. The right span identifies Dylan's relationship to 'Like a Rolling Stone.' There is no internal conflict within either span."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "The lyrics to a famed Don McLean song sold for $1.2 million on Tuesday morning.",
+                    "predicates": [
+                      {
+                        "quote": "The lyrics to the famed Don McLean song sold for $1.2 million Tuesday morning",
+                        "meaning": "The song’s lyrics sold for $1.2 million on Tuesday morning.",
+                        "operators": [
+                          "$1.2 million",
+                          "Tuesday morning"
+                        ]
+                      },
+                      {
+                        "quote": "the famed Don McLean song",
+                        "meaning": "The song is described as famed and as Don McLean’s.",
+                        "operators": []
+                      },
+                      {
+                        "quote": "at an auction held by Christie's",
+                        "meaning": "The sale occurred at an auction held by Christie’s.",
+                        "operators": []
+                      }
+                    ],
+                    "selected": [
+                      0
+                    ]
+                  },
+                  {
+                    "claim": "The record for a popular music manuscript is said to be held by Bob Dylan’s “Like a Rolling Stone,” which sold for $1 million in June.",
+                    "predicates": [
+                      {
+                        "quote": "The record for a popular music manuscript is held by Bob Dylan's 'Like a Rolling Stone,'",
+                        "meaning": "The present record for a popular music manuscript is attributed to Bob Dylan’s “Like a Rolling Stone.”",
+                        "operators": [
+                          "is"
+                        ]
+                      },
+                      {
+                        "quote": "which sold for $1 million in June",
+                        "meaning": "The referent identified as Bob Dylan’s “Like a Rolling Stone” sold for $1 million in June.",
+                        "operators": [
+                          "$1 million",
+                          "in June"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "scope_notes": "The document identifies the Don McLean item as an auctioned manuscript, making its $1.2 million price relevant to the stated manuscript record of $1 million. The spans concern different sales. “Tuesday morning” and “in June” date those sales, but neither span gives a year or explicitly orders them. The record assertion is in the present tense; the sales are in the past tense.",
+                "coverage_notes": "The left span also describes the song as famed and identifies Christie’s as the auction holder. Neither span expressly states that the two items belong to precisely the same record category; the surrounding document calls McLean’s item a manuscript but also separately describes it as an American literary manuscript."
+              },
+              "issues": [
+                "The right selected claim changes the unqualified assertion that the record “is held by” Dylan’s manuscript into a claim that it “is said to be held” by it. The span supplies no separate attribution or hedge; this materially weakens the assertion."
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 4,
+      "prompt_tokens": 6174,
+      "completion_tokens": 4149,
+      "reasoning_tokens": 2312,
+      "fidelity_repairs": 1,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

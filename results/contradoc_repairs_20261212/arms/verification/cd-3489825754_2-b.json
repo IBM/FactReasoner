@@ -1,0 +1,520 @@
+{
+  "id": "cd-3489825754_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "cd86a3e1f2c28ebf8e351301af69b475a8e65725778d078f28b3cae49c492c4c",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Charleston, South Carolina Police officers Saturday accompanied the hearse carrying the body of Walter Scott to his South Carolina funeral service",
+            "start": 0,
+            "end": 146
+          },
+          "right": {
+            "quote": "No officers were part of the large procession delivering the father of four -- who was fatally shot in the back by a police officer -- to a service open to the public.",
+            "start": 241,
+            "end": 408
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Police officers accompanied the hearse carrying Walter Scott’s body to his South Carolina funeral service on Saturday.",
+          "No officers were part of the large procession delivering Walter Scott to the public service."
+        ],
+        "explanation": "The account says police officers accompanied the hearse to Scott’s funeral service, then says no officers were part of the large procession delivering him to that service. On the normal reading that the hearse and its accompanying officers traveled in that procession, the assertions conflict. The text does not explicitly establish that membership, so the conflict is contextual rather than logical.",
+        "coexistence": "The officers could have accompanied the hearse without being members of the large procession, but the text does not establish that distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Police officers Saturday accompanied the hearse carrying the body of Walter Scott to his South Carolina funeral service"
+            },
+            {
+              "source": "text",
+              "quote": "No officers were part of the large procession delivering the father of four -- who was fatally shot in the back by a police officer -- to a service open to the public."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Accompanying the hearse and belonging to the large procession are not identical relations. Reconciliation requires assuming the officers accompanied it while remaining outside that procession; neither target establishes such a separation.",
+          "assumptions": [
+            "The hearse and the officers accompanying it counted as participants in the large procession delivering Scott to the service."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Police officers accompanied the hearse carrying Walter Scott’s body to his South Carolina funeral service on Saturday.",
+                "predicates": [
+                  {
+                    "quote": "Police officers Saturday accompanied the hearse carrying the body of Walter Scott to his South Carolina funeral service",
+                    "meaning": "Police officers accompanied the hearse on its trip to Walter Scott’s funeral service in South Carolina.",
+                    "operators": [
+                      "Saturday"
+                    ]
+                  },
+                  {
+                    "quote": "the hearse carrying the body of Walter Scott",
+                    "meaning": "The hearse carried Walter Scott’s body.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "No officers were part of the large procession delivering Walter Scott to the public service.",
+                "predicates": [
+                  {
+                    "quote": "No officers were part of the large procession delivering the father of four -- who was fatally shot in the back by a police officer -- to a service open to the public.",
+                    "meaning": "No officers belonged to the large procession delivering Scott to the public service.",
+                    "operators": [
+                      "No"
+                    ]
+                  },
+                  {
+                    "quote": "the father of four",
+                    "meaning": "Walter Scott was a father of four.",
+                    "operators": [
+                      "four"
+                    ]
+                  },
+                  {
+                    "quote": "who was fatally shot in the back by a police officer",
+                    "meaning": "A police officer shot Scott in the back, killing him.",
+                    "operators": [
+                      "fatally"
+                    ]
+                  },
+                  {
+                    "quote": "a service open to the public",
+                    "meaning": "The service was open to the public.",
+                    "operators": [
+                      "open to the public"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both targets describe delivery to Scott’s funeral service; the context distinguishes that service from the later private burial. The first asserts accompaniment of the hearse, while the second denies officers’ membership in the large procession delivering Scott. Those relation nouns should not be silently treated as identical or as separate events. The police officer who shot Scott is not thereby identified as one of the officers described at the funeral. Saturday is explicit only in the first target; the four counts Scott’s children.",
+            "coverage_notes": "The hearse’s cargo, Scott’s parenthood and shooting, and the service’s public access are inventoried but are not the selected comparison. The opening accompaniment assertion and the following denial are awkward together within the document; whether accompaniment entails membership in that procession is the relevant uncertainty."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Police officers Saturday accompanied the hearse carrying the body of Walter Scott to his South Carolina funeral service",
+            "start": 27,
+            "end": 146
+          },
+          "right": {
+            "quote": "No officers were part of the large procession delivering the father of four -- who was fatally shot in the back by a police officer -- to a service open to the public.",
+            "start": 241,
+            "end": 408
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Police officers accompanied the hearse carrying Walter Scott’s body to his South Carolina funeral service on Saturday.",
+          "No officers were part of the large procession delivering Walter Scott to a public service."
+        ],
+        "explanation": "The two spans concern Scott’s transport to the service, but they make different claims about the officers: accompanying the hearse does not necessarily make them members of the large procession. Both claims can hold without positing a separate trip.",
+        "coexistence": "Officers accompanied the hearse without being part of the large procession.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Police officers Saturday accompanied the hearse carrying the body of Walter Scott to his South Carolina funeral service"
+            },
+            {
+              "source": "text",
+              "quote": "No officers were part of the large procession delivering the father of four -- who was fatally shot in the back by a police officer -- to a service open to the public."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Accompanied the hearse” describes the officers’ relation to the hearse; “were part of the large procession” describes membership in that procession. The former does not entail the latter.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Police officers accompanied the hearse carrying Walter Scott’s body to his South Carolina funeral service on Saturday.",
+                "predicates": [
+                  {
+                    "quote": "Police officers Saturday accompanied the hearse carrying the body of Walter Scott to his South Carolina funeral service",
+                    "meaning": "Police officers accompanied the hearse to Scott’s funeral service on Saturday.",
+                    "operators": [
+                      "Saturday"
+                    ]
+                  },
+                  {
+                    "quote": "the hearse carrying the body of Walter Scott",
+                    "meaning": "The hearse carried Walter Scott’s body.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "his South Carolina funeral service",
+                    "meaning": "The destination was Scott’s funeral service in South Carolina.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "No officers were part of the large procession delivering Walter Scott to a public service.",
+                "predicates": [
+                  {
+                    "quote": "No officers were part of the large procession",
+                    "meaning": "Zero officers were members of the large procession.",
+                    "operators": [
+                      "No"
+                    ]
+                  },
+                  {
+                    "quote": "the large procession delivering the father of four -- who was fatally shot in the back by a police officer -- to a service open to the public",
+                    "meaning": "The large procession delivered Scott to a service open to the public.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the father of four",
+                    "meaning": "Scott was the father of four children.",
+                    "operators": [
+                      "four"
+                    ]
+                  },
+                  {
+                    "quote": "who was fatally shot in the back by a police officer",
+                    "meaning": "A police officer shot Scott in the back, fatally.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a service open to the public",
+                    "meaning": "The service was open to the public.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern transport of Scott to his funeral service; the document gives no basis for treating them as separate trips. The left asserts that police officers accompanied the hearse on Saturday. The right denies that any officers were part of the large procession. Accompanying a hearse and being part of a procession are different predicates; the text does not specify whether the accompanying officers were in that procession. The police officer who shot Scott is not identified as one of the officers discussed in either transport assertion.",
+            "coverage_notes": "The hearse’s cargo, Scott’s parenthood and shooting, and the service’s location and public access have no selected cross-target counterparts. The selected comparison retains the difference between “accompanied” and “were part of” rather than replacing either wording."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "On Thursday, Gwen Nichols told CNN's Brian Todd that she saw Scott and Slager scuffling at the entrance to a vacant lot.",
+            "start": 3541,
+            "end": 3661
+          },
+          "right": {
+            "quote": "\"Mr. Scott never tried to fight,\" Santana said.",
+            "start": 4944,
+            "end": 4991
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Nichols reported seeing Scott and Slager scuffling at the entrance to a vacant lot.",
+          "Santana said Scott never tried to fight."
+        ],
+        "explanation": "The accounts concern the same encounter, but seeing Scott and Slager scuffling does not establish that Scott tried to fight. Scott could have been involved in a scuffle without attempting to fight.",
+        "coexistence": "Nichols reported a scuffle involving both men; Santana said Scott never tried to fight. Involvement in a scuffle and an attempt to fight are distinct.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "On Thursday, Gwen Nichols told CNN's Brian Todd that she saw Scott and Slager scuffling at the entrance to a vacant lot."
+            },
+            {
+              "source": "text",
+              "quote": "\"Mr. Scott never tried to fight,\" Santana said."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first statement describes an observed scuffle; the second denies an attempt to fight by Scott. Neither statement says Scott initiated or willingly fought in the scuffle.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Nichols reported seeing Scott and Slager scuffling at the entrance to a vacant lot.",
+                "predicates": [
+                  {
+                    "quote": "On Thursday, Gwen Nichols told CNN's Brian Todd",
+                    "meaning": "Nichols spoke to Brian Todd on Thursday.",
+                    "operators": [
+                      "On Thursday"
+                    ]
+                  },
+                  {
+                    "quote": "she saw Scott and Slager scuffling at the entrance to a vacant lot",
+                    "meaning": "Nichols reported witnessing a scuffle involving Scott and Slager at that location.",
+                    "operators": [
+                      "Gwen Nichols told CNN's Brian Todd",
+                      "she saw"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Santana said Scott never tried to fight.",
+                "predicates": [
+                  {
+                    "quote": "Mr. Scott never tried to fight",
+                    "meaning": "Santana asserted that Scott made no attempt to fight.",
+                    "operators": [
+                      "never",
+                      "Santana said"
+                    ]
+                  },
+                  {
+                    "quote": "Santana said",
+                    "meaning": "Santana made the quoted statement.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both accounts concern the Scott–Slager encounter before the shooting, but come from different witnesses. Nichols reports seeing both men scuffling; Santana denies that Scott tried to fight. A scuffle does not, by itself, establish that Scott tried to fight. Thursday dates Nichols’s statement, not necessarily the scuffle. Neither span specifies a duration for the scuffle or a narrower period for Santana’s ‘never.’",
+            "coverage_notes": "Nichols’s addressee and the reported location are retained in the inventory; Santana’s act of speaking is inventoried separately. No internal conflict is asserted."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "He had told investigators that he had tussled with Scott over his Taser and that he feared for his safety.",
+            "start": 3881,
+            "end": 3987
+          },
+          "right": {
+            "quote": "\"Mr. Scott never tried to fight,\" Santana said.",
+            "start": 4944,
+            "end": 4991
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Slager had told investigators that he had tussled with Scott over Slager’s Taser.",
+          "Santana said Scott never tried to fight."
+        ],
+        "explanation": "The accounts concern the same encounter but are attributed to different speakers. A physical tussle over a Taser does not necessarily mean Scott tried to fight; he could have struggled while trying to get away. Slager’s reported fear for his safety is also preserved in the frame and is not addressed by Santana’s statement.",
+        "coexistence": "Scott physically struggled over the Taser without trying to fight.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He had told investigators that he had tussled with Scott over his Taser and that he feared for his safety."
+            },
+            {
+              "source": "text",
+              "quote": "\"Mr. Scott never tried to fight,\" Santana said."
+            },
+            {
+              "source": "text",
+              "quote": "He said he believes Scott was trying to get away."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "A tussle describes physical interaction; Santana’s denial concerns Scott’s attempt to fight. Santana’s stated belief that Scott was trying to get away supports that distinction, though it does not establish exactly how any tussle occurred.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Slager had told investigators that he had tussled with Scott over Slager’s Taser.",
+                "predicates": [
+                  {
+                    "quote": "He had told investigators that he had tussled with Scott over his Taser",
+                    "meaning": "Slager reported to investigators that he and Scott had tussled over Slager’s Taser.",
+                    "operators": [
+                      "had told investigators",
+                      "had tussled"
+                    ]
+                  },
+                  {
+                    "quote": "that he feared for his safety",
+                    "meaning": "Slager also reported that he feared for his own safety.",
+                    "operators": [
+                      "had told investigators"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Santana said Scott never tried to fight.",
+                "predicates": [
+                  {
+                    "quote": "\"Mr. Scott never tried to fight,\" Santana said.",
+                    "meaning": "Santana asserted that Scott did not try to fight at any point in the encounter he was describing.",
+                    "operators": [
+                      "never",
+                      "Santana said"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both accounts concern Scott and Slager’s encounter before the shooting. The left span reports what Slager had told investigators; the right reports Santana’s account. Past perfect does not establish a separate tussle or an intervening change. A reported tussle over a Taser and a denial that Scott tried to fight bear on the same encounter, but they use different predicates and come from different speakers.",
+            "coverage_notes": "Slager’s reported fear for his safety is inventoried but not selected: Santana’s statement does not directly address that fear. No internal conflict appears within either target span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "He said he didn't see Scott go after the Taser, as Slager initially claimed.",
+            "start": 4817,
+            "end": 4893
+          },
+          "right": {
+            "quote": "\"Mr. Scott never tried to fight,\" Santana said.",
+            "start": 4944,
+            "end": 4991
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Slager initially claimed that Scott went after the Taser.",
+          "Santana said Scott never tried to fight."
+        ],
+        "explanation": "The selected claims report what different people said, and their predicates are not equivalent: going after a Taser does not necessarily mean trying to fight. The left frame also preserves Santana’s separate statement that he did not see Scott go after it.",
+        "coexistence": "Slager could claim Scott went after the Taser while Santana said Scott never tried to fight; Santana’s failure to see an action does not establish that it never occurred.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He said he didn't see Scott go after the Taser, as Slager initially claimed."
+            },
+            {
+              "source": "text",
+              "quote": "\"Mr. Scott never tried to fight,\" Santana said."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The claims have different speakers and different predicates. Neither the reported Taser claim nor Santana’s observation necessarily contradicts Santana’s statement about trying to fight.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Slager initially claimed that Scott went after the Taser.",
+                "predicates": [
+                  {
+                    "quote": "He said he didn't see Scott go after the Taser",
+                    "meaning": "Santana said he did not see Scott go after the Taser.",
+                    "operators": [
+                      "He said",
+                      "didn't"
+                    ]
+                  },
+                  {
+                    "quote": "as Slager initially claimed",
+                    "meaning": "Slager initially claimed that Scott went after the Taser.",
+                    "operators": [
+                      "Slager",
+                      "initially claimed"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Santana said Scott never tried to fight.",
+                "predicates": [
+                  {
+                    "quote": "\"Mr. Scott never tried to fight,\" Santana said.",
+                    "meaning": "Santana said Scott made no attempt to fight.",
+                    "operators": [
+                      "never",
+                      "Santana said"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Scott's encounter with Slager before the shooting. Slager's initial claim is about going after the Taser; Santana's statement is about trying to fight. They are attributed to different speakers, and going after a Taser is not necessarily identical to trying to fight. Santana's failure to see Scott go after the Taser is an observation, not a claim that it never happened.",
+            "coverage_notes": "The unselected left predicate is Santana's statement that he did not see Scott go after the Taser. Neither span states a quantity."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 5,
+      "fresh_calls": 10,
+      "prompt_tokens": 26879,
+      "completion_tokens": 9557,
+      "reasoning_tokens": 6027,
+      "unique_candidates": 5
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "compatible": 4
+    }
+  }
+}

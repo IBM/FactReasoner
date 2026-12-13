@@ -1,0 +1,221 @@
+{
+  "id": "cdn-wiki_train_29399-orig",
+  "fingerprint": "06b0eb065cc6b7e368400ad0d2733967be76508a2ea8f582206ca70f71f75f4e",
+  "result": {
+    "text_sha256": "4fae46a73269747b59d167541a36a0ef4f17cf86952d5abab2c824213ebdbcf5",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Sam and Bruno are concerned about the loyalty of a powerful California union official ( Sandoval )",
+            "start": 1621,
+            "end": 1719
+          },
+          "right": {
+            "quote": "The lobbyist , Victor Campos , claims that he has been used for public relations purposes , something Sam denies.",
+            "start": 3627,
+            "end": 3740
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Sam and Bruno are concerned about the loyalty of a powerful California union official; the span does not assert that the official is disloyal.",
+          "Sam denies the claim that Victor Campos has been used for public relations purposes."
+        ],
+        "explanation": "There is no cross-target conflict. Concern about an official’s loyalty does not assert disloyalty and can coexist with Sam’s denial that Campos was used for public relations purposes. Campos’s claim and Sam’s denial are a reported disagreement within the right span, not a contradiction between the selected claims.",
+        "coexistence": "Even if the official and Campos are the same person, Sam and Bruno can question his loyalty while Sam denies his claim about public-relations use.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Sam and Bruno are concerned about the loyalty of a powerful California union official ( Sandoval )"
+            },
+            {
+              "source": "text",
+              "quote": "In one scene Sam Seaborn speaks to a Latino labor leader , and as the discussion heats up he switches into Spanish. The lobbyist , Victor Campos , claims that he has been used for public relations purposes , something Sam denies."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left concerns loyalty; the right concerns whether Campos was used for public relations. Those propositions address different matters without requiring a new event or role.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Sam and Bruno are concerned about the loyalty of a powerful California union official; the span does not assert that the official is disloyal.",
+                "predicates": [
+                  {
+                    "quote": "Sam and Bruno are concerned about the loyalty of a powerful California union official ( Sandoval )",
+                    "meaning": "Sam and Bruno have concerns about the official’s loyalty, without establishing whether the official is loyal.",
+                    "operators": [
+                      "are concerned about"
+                    ]
+                  },
+                  {
+                    "quote": "a powerful California union official ( Sandoval )",
+                    "meaning": "The person is described as a powerful California union official; the parenthetical identifies Sandoval as the performer.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Sam denies the claim that Victor Campos has been used for public relations purposes.",
+                "predicates": [
+                  {
+                    "quote": "The lobbyist , Victor Campos",
+                    "meaning": "Victor Campos is identified as a lobbyist.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "claims that he has been used for public relations purposes",
+                    "meaning": "Campos claims that someone has used him for public relations purposes; the span attributes this proposition to Campos rather than establishing it as fact.",
+                    "operators": [
+                      "claims that",
+                      "has been"
+                    ]
+                  },
+                  {
+                    "quote": "something Sam denies",
+                    "meaning": "Sam denies Campos’s claim that Campos has been used for public relations purposes.",
+                    "operators": [
+                      "denies"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The left span concerns an official’s loyalty; the right reports Campos’s claim about past use for public relations and Sam’s denial of that claim. The surrounding text places both in Sam’s labor-related storyline, but does not explicitly identify the California union official as Campos. Even if they are the same person, concern about loyalty and denial of public-relations use address different predicates. The right span does not identify who allegedly used Campos.",
+            "coverage_notes": "The left official’s description and Campos’s occupation and attributed claim are retained in the inventories. Neither span establishes the official’s actual loyalty or whether Campos’s claim is true."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "C.J. says that special prosecutor Rollins was the editor of the Yale Law Review.",
+            "start": 3955,
+            "end": 4035
+          },
+          "right": {
+            "quote": "There is no such thing as the Yale Law Review",
+            "start": 4036,
+            "end": 4081
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "C.J. says that Rollins was the editor of the Yale Law Review.",
+          "There is no such thing as the Yale Law Review."
+        ],
+        "explanation": "C.J.’s reported claim that Rollins edited the Yale Law Review is at odds with the document’s denial of that publication. But the document asserts that C.J. said it, not that her claim was true; this is not a contradiction between two assertions by the document.",
+        "coexistence": "C.J. can make an erroneous statement about a publication the document says does not exist.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "C.J. says that special prosecutor Rollins was the editor of the Yale Law Review."
+            },
+            {
+              "source": "text",
+              "quote": "There is no such thing as the Yale Law Review"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The first anchor explicitly attributes the editorship claim to C.J.; the second denies the publication in the document’s own voice. The distinction is between what she says and what the document asserts, without assuming an unmentioned change in the publication’s existence.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "C.J. says that Rollins was the editor of the Yale Law Review.",
+                "predicates": [
+                  {
+                    "quote": "C.J. says that special prosecutor Rollins was the editor of the Yale Law Review.",
+                    "meaning": "C.J. makes a statement identifying Rollins as a former editor of the Yale Law Review.",
+                    "operators": [
+                      "C.J. says that",
+                      "was"
+                    ]
+                  },
+                  {
+                    "quote": "special prosecutor Rollins",
+                    "meaning": "The span identifies Rollins as a special prosecutor.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Rollins was the editor of the Yale Law Review",
+                    "meaning": "The content attributed to C.J. identifies Rollins as a former editor of the Yale Law Review.",
+                    "operators": [
+                      "was",
+                      "the"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "claim": "There is no such thing as the Yale Law Review.",
+                "predicates": [
+                  {
+                    "quote": "There is no such thing as the Yale Law Review",
+                    "meaning": "The Yale Law Review does not exist.",
+                    "operators": [
+                      "no such thing as"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans name the Yale Law Review. The left places the editorship assertion in C.J.’s speech, in a scene; the right states a denial in the document’s own voice. The left uses past tense for the alleged editorship, while the right uses present tense for the publication’s existence. Attribution must be retained: C.J.’s saying it does not itself establish that the publication existed.",
+            "coverage_notes": "The left span also identifies Rollins as a special prosecutor. The surrounding text distinguishes the Yale Law Review from the Yale Law Journal; that distinction must not silently change either target’s title."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 6942,
+      "completion_tokens": 3099,
+      "reasoning_tokens": 1693,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1,
+      "reported_disagreement": 1
+    }
+  },
+  "seconds": 26.821441082982346
+}

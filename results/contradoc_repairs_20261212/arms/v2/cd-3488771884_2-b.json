@@ -1,0 +1,115 @@
+{
+  "id": "cd-3488771884_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "4be0bf5494be9b1559ccdec6ff6d09383736c58ecc355dccf2d9c90ca8a341e4",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Captain John Beard is a man of about 30.",
+            "start": 367,
+            "end": 407
+          },
+          "right": {
+            "quote": "The skipper is Captain John Beard, a man of about 60.",
+            "start": 551,
+            "end": 604
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Captain John Beard is about 30 during Marlow’s voyage on the Judea.",
+          "Captain John Beard, the Judea’s skipper, is about 60 during that voyage."
+        ],
+        "explanation": "Both descriptions identify Captain John Beard in the account of Marlow’s voyage on the Judea. About 30 and about 60 are incompatible ages for him in that setting.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Captain John Beard is a man of about 30."
+            },
+            {
+              "source": "text",
+              "quote": "The skipper is Captain John Beard, a man of about 60."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The ship leaves London loaded with sand ballast and heads north to the Senn river to pick up the cargo of coal.",
+            "start": 899,
+            "end": 1010
+          },
+          "right": {
+            "quote": "The Judea waits a month on the Tyne to be loaded with coal.",
+            "start": 1235,
+            "end": 1294
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The Judea leaves London with sand ballast and heads north to the Senn river to pick up coal.",
+          "The Judea waits a month on the Tyne to be loaded with coal."
+        ],
+        "explanation": "Both spans appear to describe the Judea’s coal-loading stop, but name it differently. The text does not explicitly establish that the Senn river and the Tyne are the same stop, so the conflict depends on that normal reading.",
+        "coexistence": "The Judea could have visited both places before loading, but the text supplies no such additional stop.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "heads north to the Senn river to pick up the cargo of coal"
+            },
+            {
+              "source": "text",
+              "quote": "waits a month on the Tyne to be loaded with coal"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two descriptions refer to the same coal-loading stop.",
+            "The differently named rivers are not two names for that stop."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 6283,
+      "completion_tokens": 1773,
+      "reasoning_tokens": 1151,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

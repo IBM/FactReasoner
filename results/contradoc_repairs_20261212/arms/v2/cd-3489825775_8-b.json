@@ -1,0 +1,160 @@
+{
+  "id": "cd-3489825775_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "0f420b384b1101fad4aef781fd396ca4cffdb63e931dd6b2c5f729eb961eae3b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The company maintains that it is innocent.",
+            "start": 1406,
+            "end": 1448
+          },
+          "right": {
+            "quote": "The indictment alleges that as early as 2004, FedEx knew that it was delivering drugs to dealers and addicts.",
+            "start": 5261,
+            "end": 5370
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "FedEx maintains that it is innocent of the charges in this case.",
+          "The indictment alleges that, as early as 2004, FedEx knew it was delivering drugs to dealers and addicts."
+        ],
+        "explanation": "The claims concern FedEx and the same prosecution, but they report opposing parties’ positions on different propositions. Knowledge of deliveries does not, by itself, establish guilt; the text describes a common-carrier exception that FedEx invokes.",
+        "coexistence": "FedEx can maintain its innocence while the indictment alleges that it knew about the deliveries.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The company maintains that it is innocent."
+            },
+            {
+              "source": "text",
+              "quote": "The indictment alleges that as early as 2004, FedEx knew that it was delivering drugs to dealers and addicts."
+            },
+            {
+              "source": "text",
+              "quote": "the Controlled Substances Act and the Food, Drug, and Cosmetic Act allow common carriers to lawfully possess controlled substances, so long as it is in the usual course of their business."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Actual possession is when you have physical control over the contraband.",
+            "start": 1596,
+            "end": 1668
+          },
+          "right": {
+            "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law.",
+            "start": 2202,
+            "end": 2373
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Physical control over contraband constitutes actual possession.",
+          "A person can physically hold or carry an item containing contraband without legally possessing the contraband, actually or constructively, when unaware of what is inside."
+        ],
+        "explanation": "The first span makes physical control sufficient for actual possession. The second presents unwitting physical handling as an exception to actual possession. The courier example supplies the relevant contraband context; ignorance explains the exception but does not reconcile it with the first span’s unqualified definition.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Actual possession is when you have physical control over the contraband."
+            },
+            {
+              "source": "text",
+              "quote": "sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law."
+            },
+            {
+              "source": "text",
+              "quote": "couriers who routinely drive to your home, walk up to your door and hand you a package, completely ignorant about what is inside it."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "When you have a gun in your hand or drugs in your pocket, you \"actually\" possess those things.",
+            "start": 1669,
+            "end": 1763
+          },
+          "right": {
+            "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law.",
+            "start": 2202,
+            "end": 2373
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "When someone has a gun in hand or drugs in a pocket, they “actually” possess those things.",
+          "Sometimes someone can hold something in hand or have it in a vehicle without legally possessing it either actually or constructively."
+        ],
+        "explanation": "The first span gives examples of actual possession of a gun or drugs. The second allows exceptions in other circumstances; the surrounding text illustrates this with couriers who handle packages without knowing what is inside. It does not assert that the gun or drugs in the first examples are not possessed.",
+        "coexistence": "The general examples of possession and the courier exception can both hold.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "When you have a gun in your hand or drugs in your pocket, you \"actually\" possess those things."
+            },
+            {
+              "source": "text",
+              "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law."
+            },
+            {
+              "source": "text",
+              "quote": "couriers who routinely drive to your home, walk up to your door and hand you a package, completely ignorant about what is inside it"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "cached_calls": 5,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 2,
+      "logical_incompatibility": 1
+    }
+  }
+}

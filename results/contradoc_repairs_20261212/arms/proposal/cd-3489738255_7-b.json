@@ -1,0 +1,105 @@
+{
+  "id": "cd-3489738255_7-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "9ec6dce884db36c570999bcb24a4d2a5fa0fab9b79efefffaf85f5cec4de70aa",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "It started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth's shadow.",
+            "start": 142,
+            "end": 236
+          },
+          "right": {
+            "quote": "For the next hour and 45 minutes, that shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time.",
+            "start": 239,
+            "end": 351
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The eclipse began at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth’s shadow.",
+          "For the next hour and 45 minutes, Earth’s shadow would move across the moon and engulf it at 4:58 a.m. Pacific Time."
+        ],
+        "explanation": "The second span’s “For the next hour and 45 minutes” refers to the interval beginning at 3:16 in the first span. That interval ends at 5:01, not 4:58—a three-minute discrepancy.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth's shadow."
+            },
+            {
+              "source": "text",
+              "quote": "For the next hour and 45 minutes, that shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "As the moon moves deeper into that shadow, it appears to turn dark and may even appear to be a reddish color.",
+            "start": 1025,
+            "end": 1134
+          },
+          "right": {
+            "quote": "Some people have nicknamed the effect the \"blue moon.\"",
+            "start": 1213,
+            "end": 1267
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "As the moon moves deeper into Earth's shadow during the eclipse, it appears dark and may appear reddish.",
+          "Some people have nicknamed the effect the “blue moon.”"
+        ],
+        "explanation": "The nickname does not claim that the moon appears blue. It can name the effect even though the moon may appear reddish.",
+        "coexistence": "The moon may appear reddish while some people call the effect the “blue moon.”",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "As the moon moves deeper into that shadow, it appears to turn dark and may even appear to be a reddish color."
+            },
+            {
+              "source": "text",
+              "quote": "Why red? Because Earth's atmosphere is filtering out most of the blue light.Some people have nicknamed the effect the \"blue moon.\""
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "id": "cd-3488771835_m1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "42e19eabb8a77ab2d096efca500cbf3c7d6131c22fbe8822cb8663e63a8fa66e",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Mrs. Frisby's son, Timothy, is ill with pneumonia",
+            "start": 59,
+            "end": 108
+          },
+          "right": {
+            "quote": "Once her nephew, Timothy recovers, Mrs. Frisby and her family move to their summer home",
+            "start": 3983,
+            "end": 4070
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Timothy is Mrs. Frisby’s son.",
+          "Timothy is Mrs. Frisby’s nephew."
+        ],
+        "explanation": "The first span calls Timothy Mrs. Frisby’s son; the second calls him her nephew. Reading “her” as Mrs. Frisby, the ordinary kinship readings conflict. The frames also preserve his illness, recovery, and the subsequent move.",
+        "coexistence": "Timothy could be both her son and her nephew through an unmentioned family relationship, but the document does not establish one.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Mrs. Frisby's son, Timothy, is ill with pneumonia"
+            },
+            {
+              "source": "text",
+              "quote": "Once her nephew, Timothy recovers, Mrs. Frisby and her family move to their summer home"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The later clause identifies Mrs. Frisby as the likely antecedent of “her.” A dual son-and-nephew relationship would reconcile the labels, but would require an unmentioned family arrangement; recovery after illness does not resolve the kinship difference.",
+          "assumptions": [
+            "“Her” in “her nephew” refers to Mrs. Frisby.",
+            "The ordinary son and nephew labels describe distinct kinship roles here, rather than an unmentioned dual relationship."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Timothy is Mrs. Frisby’s son.",
+                "predicates": [
+                  {
+                    "quote": "Mrs. Frisby's son, Timothy",
+                    "meaning": "Timothy is Mrs. Frisby’s son.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Timothy, is ill with pneumonia",
+                    "meaning": "Timothy is ill with pneumonia at this point in the narrative.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Timothy is Mrs. Frisby’s nephew.",
+                "predicates": [
+                  {
+                    "quote": "her nephew, Timothy",
+                    "meaning": "Timothy is Mrs. Frisby’s nephew.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Once her nephew, Timothy recovers",
+                    "meaning": "Timothy recovers before the move described in the main clause.",
+                    "operators": [
+                      "Once"
+                    ]
+                  },
+                  {
+                    "quote": "Mrs. Frisby and her family move to their summer home",
+                    "meaning": "Mrs. Frisby and her family move to their summer home after Timothy recovers.",
+                    "operators": [
+                      "Once her nephew, Timothy recovers"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both kinship predicates concern Mrs. Frisby and the same Timothy. The later recovery concerns the earlier illness, so those predicates have different time scopes. The document gives no basis to replace the right span’s literal “nephew” with “son”; nor does either span state that the two kinship roles are exclusive.",
+            "coverage_notes": "The illness, recovery, and subsequent move are inventoried but not selected for the kinship comparison. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

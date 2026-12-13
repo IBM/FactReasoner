@@ -1,0 +1,230 @@
+{
+  "id": "cd-3488771834_m-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "5c8eaee7587ebf77599f9fa9f034c4dc1f09c49afd718b43f18da1b71b09668c",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Margaret Grey arrives at the estate wishing to bear news to the two women.",
+            "start": 454,
+            "end": 528
+          },
+          "right": {
+            "quote": "Margaret tells them that the War Office sent Kitty and Jenny, not Margaret, notification of Chris's injury and return home.",
+            "start": 643,
+            "end": 766
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Margaret Grey arrives at the estate intending to bring news to Jenny and Kitty.",
+          "Margaret tells Jenny and Kitty that the War Office sent them, rather than Margaret, notification concerning Chris’s injury and return home."
+        ],
+        "explanation": "There is no cross-target conflict. Margaret’s intention to bear news does not imply that she received the War Office notification. The second span reports her saying that Kitty and Jenny, not Margaret, were its recipients.",
+        "coexistence": "Margaret can intend to bring news to Jenny and Kitty while saying that the War Office sent the notification to them rather than to her.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Margaret Grey arrives at the estate wishing to bear news to the two women."
+            },
+            {
+              "source": "text",
+              "quote": "Margaret tells them that the War Office sent Kitty and Jenny, not Margaret, notification of Chris's injury and return home."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Wishing to bear news is distinct from receiving the notification. Neither span says how Margaret learned the news.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Margaret Grey arrives at the estate intending to bring news to Jenny and Kitty.",
+                "predicates": [
+                  {
+                    "quote": "Margaret Grey arrives at the estate",
+                    "meaning": "Margaret arrives at the Baldry estate.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "wishing to bear news to the two women",
+                    "meaning": "Margaret intends to bring news to Jenny and Kitty; this phrase does not itself say she has delivered it.",
+                    "operators": [
+                      "wishing to",
+                      "the two women"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Margaret tells Jenny and Kitty that the War Office sent them, rather than Margaret, notification concerning Chris’s injury and return home.",
+                "predicates": [
+                  {
+                    "quote": "Margaret tells them",
+                    "meaning": "Margaret speaks to Jenny and Kitty.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the War Office sent Kitty and Jenny, not Margaret, notification",
+                    "meaning": "According to Margaret, the War Office sent the notification to Kitty and Jenny and did not send it to Margaret.",
+                    "operators": [
+                      "Margaret tells them that",
+                      "not Margaret"
+                    ]
+                  },
+                  {
+                    "quote": "Chris's injury",
+                    "meaning": "Chris’s injury is one subject of the notification Margaret describes.",
+                    "operators": [
+                      "Margaret tells them that"
+                    ]
+                  },
+                  {
+                    "quote": "return home",
+                    "meaning": "Chris’s return home is another subject of that notification.",
+                    "operators": [
+                      "Margaret tells them that"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Margaret’s visit to the estate and the same two women, Jenny and Kitty. Intending to bear news and telling them what a notification says are distinct from being its recipient. The right span attributes the War Office claim to Margaret; “not Margaret” excludes her as a recipient of that notification, not as a possible bearer of news. The notification concerns Chris’s injury and return home; it is not the later narrated event of his arrival at the estate.",
+            "coverage_notes": "The arrival and the notification’s two subjects are inventoried but are not needed for the selected comparison. The surrounding account says Kitty tries to deny that she could have received such information. That response does not silently change the right span’s reported recipient claim. How Margaret learned the news is unspecified."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Margaret tells them that the War Office sent Kitty and Jenny, not Margaret, notification of Chris's injury and return home.",
+            "start": 643,
+            "end": 766
+          },
+          "right": {
+            "quote": "Kitty dismisses Margaret from the estate trying to deny that she could have been the recipient of such information.",
+            "start": 767,
+            "end": 882
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Margaret tells Kitty and Jenny that the War Office sent notification of Chris’s injury and return home to Kitty and Jenny, not Margaret.",
+          "Kitty dismisses Margaret and tries to deny that Kitty could have been the recipient of that information."
+        ],
+        "explanation": "There is no cross-target conflict. Margaret reports that the War Office sent the notification to Kitty and Jenny. Kitty tries to deny that she could have received the information; an attempted denial does not establish that she did not receive it, and sending is distinct from receipt.",
+        "coexistence": "The notification could have been sent to Kitty even as Kitty tried to deny having received the information.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Margaret tells them that the War Office sent Kitty and Jenny, not Margaret, notification of Chris's injury and return home."
+            },
+            {
+              "source": "text",
+              "quote": "Kitty dismisses Margaret from the estate trying to deny that she could have been the recipient of such information."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left reports sending a notification to Kitty; the right describes Kitty's attempt to deny possible receipt of that information. Sending and receipt are different predicates, and an attempted denial is not a factual assertion of nonreceipt.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Margaret tells Kitty and Jenny that the War Office sent notification of Chris’s injury and return home to Kitty and Jenny, not Margaret.",
+                "predicates": [
+                  {
+                    "quote": "Margaret tells them that",
+                    "meaning": "Margaret reports the following information to Kitty and Jenny.",
+                    "operators": [
+                      "Margaret tells them that"
+                    ]
+                  },
+                  {
+                    "quote": "the War Office sent Kitty and Jenny, not Margaret, notification",
+                    "meaning": "In Margaret’s report, the War Office sent the notification to Kitty and Jenny and did not send it to Margaret.",
+                    "operators": [
+                      "Margaret tells them that",
+                      "not Margaret"
+                    ]
+                  },
+                  {
+                    "quote": "Chris's injury and return home",
+                    "meaning": "The reported notification concerns Chris’s injury and return home.",
+                    "operators": [
+                      "notification of",
+                      "Margaret tells them that"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Kitty dismisses Margaret and tries to deny that Kitty could have been the recipient of that information.",
+                "predicates": [
+                  {
+                    "quote": "Kitty dismisses Margaret from the estate",
+                    "meaning": "Kitty sends Margaret away from the estate.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "trying to deny that she could have been the recipient of such information",
+                    "meaning": "Kitty tries to reject the possibility that she herself received the information about Chris; this describes an attempted denial, not an established failure to receive it.",
+                    "operators": [
+                      "trying to deny that",
+                      "could have been"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The targets concern the same news Margaret brings to Kitty and Jenny. In the right span, “she” most naturally refers to Kitty, the subject who is trying to deny receipt. The left attributes the sending claim to Margaret; the right describes Kitty’s attempted denial of possible receipt. Sending a notification and receiving it are distinct predicates. Neither span supplies a separate notification event.",
+            "coverage_notes": "The left also says the notification concerns Chris’s injury and return home; the right also says Kitty dismisses Margaret. No internal conflict needs to be resolved."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 2
+    }
+  }
+}

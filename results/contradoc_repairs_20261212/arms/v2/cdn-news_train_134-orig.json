@@ -1,0 +1,112 @@
+{
+  "id": "cdn-news_train_134-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "27e57a5767e412ab5ebfa3160c60229ed16f3bf87cc6bd34194f799f58397e62",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "If you thought it was difficult managing your own money in 2007, consider the pressure of the task when you're dealing with $1.8 trillion of client assets.",
+            "start": 9,
+            "end": 164
+          },
+          "right": {
+            "quote": "(JD): Is Wall Street, or for that matter, London or any other financial center ready for a woman -- for example in your case, 1.4 trillion dollars of assets...",
+            "start": 5283,
+            "end": 5442
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "In 2007, Sallie Krawcheck dealt with $1.8 trillion of client assets.",
+          "In his interview question, John Defterios cited $1.4 trillion as the assets in Krawcheck’s case."
+        ],
+        "explanation": "The figures concern Krawcheck’s assets, but the right span reports what the interviewer said, not an independently maintained figure. Krawcheck immediately corrected him to $1.8 trillion, matching the left span.",
+        "coexistence": "Defterios cited $1.4 trillion in error; Krawcheck corrected the figure to $1.8 trillion.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "dealing with $1.8 trillion of client assets"
+            },
+            {
+              "source": "text",
+              "quote": "for example in your case, 1.4 trillion dollars of assets..."
+            },
+            {
+              "source": "text",
+              "quote": "(SK): 1.8 Thank you..."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "(JD): Is Wall Street, or for that matter, London or any other financial center ready for a woman -- for example in your case, 1.4 trillion dollars of assets...",
+            "start": 5283,
+            "end": 5442
+          },
+          "right": {
+            "quote": "(SK): 1.8 Thank you...",
+            "start": 5443,
+            "end": 5465
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "JD puts the assets in Krawcheck’s charge at $1.4 trillion.",
+          "Krawcheck corrects JD’s figure to $1.8 trillion."
+        ],
+        "explanation": "Krawcheck’s immediate correction addresses JD’s figure for the same assets. The two amounts cannot both be accurate for that figure, though JD’s statement and her correction can both have occurred.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "for example in your case, 1.4 trillion dollars of assets..."
+            },
+            {
+              "source": "text",
+              "quote": "(SK): 1.8 Thank you..."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "cached_calls": 4,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1,
+      "logical_incompatibility": 1
+    }
+  }
+}

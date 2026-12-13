@@ -1,0 +1,356 @@
+{
+  "id": "cd-3488771835_m2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "ed7d5dacb02635f44648d8f2d398350404f9cb31cd7dd4185a15f14f868ecfc2",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Mrs. Frisby obtains medicine from her friend Mr. Ages, an older white mouse.",
+            "start": 328,
+            "end": 404
+          },
+          "right": {
+            "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible.",
+            "start": 1643,
+            "end": 1816
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Mrs. Frisby obtains medicine from Mr. Ages, which presents him as alive when she obtains it.",
+          "Mr. Ages, along with Jonathan Frisby, was one of the two mice who did not survive among a group of eight."
+        ],
+        "explanation": "Both targets explicitly name Mr. Ages. The first presents him as alive when Mrs. Frisby obtains medicine from him; the second says he did not survive in the group described in the rats’ earlier NIMH history. The later account of his broken leg also treats him as alive. Reconciling these claims would require an unmentioned change in timing or meaning, not merely the fact that one account is told later.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Mrs. Frisby obtains medicine from her friend Mr. Ages, an older white mouse."
+            },
+            {
+              "source": "text",
+              "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible."
+            },
+            {
+              "source": "text",
+              "quote": "However, Mr. Ages has a broken leg and cannot dash to Dragon's bowl to put in the drug."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The non-survival claim belongs to the account of the rats’ earlier NIMH experiments and escape, whereas obtaining medicine and the broken-leg limitation occur in Mrs. Frisby’s current predicament. Making both true would require adding an unmentioned later death or changing what “did not survive” means.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mrs. Frisby obtains medicine from Mr. Ages, which presents him as alive when she obtains it.",
+                "predicates": [
+                  {
+                    "quote": "Mrs. Frisby obtains medicine from her friend Mr. Ages",
+                    "meaning": "Mrs. Frisby gets medicine from Mr. Ages; this action presents him as alive at that time.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "her friend Mr. Ages",
+                    "meaning": "Mr. Ages is Mrs. Frisby's friend.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "an older white mouse",
+                    "meaning": "Mr. Ages is an older, white mouse.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Mr. Ages, along with Jonathan Frisby, was one of the two mice who did not survive among a group of eight.",
+                "predicates": [
+                  {
+                    "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice",
+                    "meaning": "The span identifies Jonathan Frisby and Mr. Ages as the two non-surviving mice in a group of eight.",
+                    "operators": [
+                      "were",
+                      "the two mice",
+                      "did not",
+                      "a group of eight mice"
+                    ]
+                  },
+                  {
+                    "quote": "a group of eight mice who had been part of the experiments at NIMH",
+                    "meaning": "The eight-mouse group had participated in experiments at NIMH.",
+                    "operators": [
+                      "eight",
+                      "had been",
+                      "at NIMH"
+                    ]
+                  },
+                  {
+                    "quote": "and made the rats' escape possible",
+                    "meaning": "The sentence attributes enabling the rats' escape to the mice it describes; the coordination leaves the precise grammatical attachment somewhat uncertain.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The medicine-giving occurs in Mrs. Frisby's current predicament. The NIMH experiments and the rats' escape precede the rats' arrival at their present location. Both targets name Mr. Ages; the text supplies no distinct Mr. Ages referent. The right span's count is two non-surviving mice within an eight-mouse group, not a count of rats.",
+            "coverage_notes": "The unselected predicates describe Mr. Ages, the experimental group, and the rats' escape. The surrounding document also later describes Mr. Ages as having a broken leg and being unable to go to Dragon's bowl, reinforcing the anomalous wording without changing the right span's literal 'did not survive' assertion."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "the same cat who had killed her husband, Jonathan.",
+            "start": 504,
+            "end": 554
+          },
+          "right": {
+            "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible.",
+            "start": 1643,
+            "end": 1816
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Dragon killed Mrs. Frisby’s husband, Jonathan.",
+          "Jonathan Frisby, along with Mr. Ages, was one of the two mice said not to have survived among a group of eight mice associated with NIMH experiments."
+        ],
+        "explanation": "Both targets concern Jonathan’s death. Dragon killing Jonathan can account for Jonathan being one of the mice who did not survive; the right span gives no incompatible cause of death. The document’s later depiction of Mr. Ages alive is a separate internal anomaly, not a conflict between the selected claims.",
+        "coexistence": "Jonathan did not survive because Dragon killed him.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "the same cat who had killed her husband, Jonathan."
+            },
+            {
+              "source": "text",
+              "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left span specifies how Jonathan died; the right counts him among two mice who did not survive without specifying how he died.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Dragon killed Mrs. Frisby’s husband, Jonathan.",
+                "predicates": [
+                  {
+                    "quote": "the same cat",
+                    "meaning": "The cat identified here is Dragon, the cat mentioned immediately before this span.",
+                    "operators": [
+                      "same"
+                    ]
+                  },
+                  {
+                    "quote": "who had killed her husband, Jonathan",
+                    "meaning": "Dragon killed Jonathan, who was Mrs. Frisby’s husband.",
+                    "operators": [
+                      "had killed"
+                    ]
+                  },
+                  {
+                    "quote": "her husband, Jonathan",
+                    "meaning": "Jonathan was Mrs. Frisby’s husband.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Jonathan Frisby, along with Mr. Ages, was one of the two mice said not to have survived among a group of eight mice associated with NIMH experiments.",
+                "predicates": [
+                  {
+                    "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice",
+                    "meaning": "The span identifies Jonathan and Mr. Ages as the two non-survivors among eight mice. It does not state a cause of death.",
+                    "operators": [
+                      "the two mice",
+                      "did not survive",
+                      "a group of eight mice"
+                    ]
+                  },
+                  {
+                    "quote": "who had been part of the experiments at NIMH",
+                    "meaning": "The group of eight mice had participated in experiments at NIMH.",
+                    "operators": [
+                      "had been part",
+                      "at NIMH"
+                    ]
+                  },
+                  {
+                    "quote": "and made the rats' escape possible",
+                    "meaning": "The sentence credits mice it has mentioned with enabling the rats’ escape; the attachment of this clause to the two mice or the group of eight is grammatically ambiguous.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates concern Jonathan’s survival or death, but the left attributes his killing to Dragon while the right gives no cause or precise time for his non-survival. The right’s eight counts mice in the group, and its two counts those said not to survive. Neither quantity counts deaths caused by Dragon.",
+            "coverage_notes": "The right span also names Mr. Ages as a non-survivor, although the surrounding document depicts him alive later; that anomaly is retained, not repaired. The left span’s identification of Dragon and Jonathan’s marital relation, and the right span’s experiments and escape assertion, are inventoried but not selected for the cross-target comparison."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible.",
+            "start": 1643,
+            "end": 1816
+          },
+          "right": {
+            "quote": "However, Mr. Ages has a broken leg and cannot dash to Dragon's bowl to put in the drug.",
+            "start": 2375,
+            "end": 2462
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Jonathan Frisby and Mr. Ages were the two mice who did not survive among the eight mice associated with the NIMH experiments.",
+          "Mr. Ages has a broken leg and cannot dash to Dragon's bowl to put in the drug."
+        ],
+        "explanation": "The same explicitly named Mr. Ages is said not to have survived, yet later has a broken leg and is unable to carry out a task. The document also depicts him providing medicine. The earlier non-survival cannot be read as merely leaving the group.",
+        "coexistence": "Coexistence would require an unmentioned return to life or a different Mr. Ages.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible."
+            },
+            {
+              "source": "text",
+              "quote": "However, Mr. Ages has a broken leg and cannot dash to Dragon's bowl to put in the drug."
+            },
+            {
+              "source": "text",
+              "quote": "Mrs. Frisby obtains medicine from her friend Mr. Ages, an older white mouse."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The non-survival concerns the earlier NIMH group; the broken leg and inability to dash concern the later plan to drug Dragon. Those times do not reconcile the claims without an unmentioned return to life or a change of referent.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Jonathan Frisby and Mr. Ages were the two mice who did not survive among the eight mice associated with the NIMH experiments.",
+                "predicates": [
+                  {
+                    "quote": "Jonathan Frisby and Mr. Ages were the two mice",
+                    "meaning": "The span identifies Jonathan Frisby and Mr. Ages as the two mice it describes.",
+                    "operators": [
+                      "the two mice"
+                    ]
+                  },
+                  {
+                    "quote": "who did not survive in a group of eight mice",
+                    "meaning": "The span says those two mice did not survive; it does not say they merely left the group.",
+                    "operators": [
+                      "did not",
+                      "a group of eight mice"
+                    ]
+                  },
+                  {
+                    "quote": "who had been part of the experiments at NIMH",
+                    "meaning": "The group of eight mice had participated in the NIMH experiments.",
+                    "operators": [
+                      "had been"
+                    ]
+                  },
+                  {
+                    "quote": "and made the rats' escape possible",
+                    "meaning": "Jonathan Frisby and Mr. Ages made the rats' escape possible.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Mr. Ages has a broken leg and cannot dash to Dragon's bowl to put in the drug.",
+                "predicates": [
+                  {
+                    "quote": "Mr. Ages has a broken leg",
+                    "meaning": "Mr. Ages is described as having a broken leg at the time of the proposed drugging.",
+                    "operators": [
+                      "has"
+                    ]
+                  },
+                  {
+                    "quote": "cannot dash to Dragon's bowl",
+                    "meaning": "Mr. Ages is unable to dash to Dragon's bowl.",
+                    "operators": [
+                      "cannot"
+                    ]
+                  },
+                  {
+                    "quote": "to put in the drug",
+                    "meaning": "Putting the drug in Dragon's bowl is the intended purpose of going there, not an action the span says Mr. Ages completed.",
+                    "operators": [
+                      "to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans name Mr. Ages; the context supplies no different Mr. Ages. The NIMH experiments and rats' escape precede the proposed drugging of Dragon. The left span's eight counts mice in the experimental group; its two counts mice said not to have survived. The right span concerns Mr. Ages's condition and ability during the later drugging task. Neither span attributes these assertions to a character's report.",
+            "coverage_notes": "The left span also credits both named mice with making the rats' escape possible; the right span describes an intended action, not a completed one. Earlier context says Mrs. Frisby obtains medicine from Mr. Ages, creating an additional contextual difficulty for the literal non-survival assertion. The wording does not specify exactly when the two mice failed to survive, but that uncertainty does not turn 'did not survive' into 'survived'."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 2,
+      "compatible": 1
+    }
+  }
+}

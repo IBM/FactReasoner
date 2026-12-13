@@ -1,0 +1,129 @@
+{
+  "id": "cdn-news_train_43-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "d23aa12c5f9784defe8589ab494a85c4ae07a721eb95d4087d3196ecffcc8e42",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The United States accused the ICU of harboring suspected al Qaeda figures, including three men wanted in the 1998 bombings of U.S. embassies in Tanzania and Kenya",
+            "start": 1705,
+            "end": 1867
+          },
+          "right": {
+            "quote": "ICU leaders denied harboring al Qaeda suspects.",
+            "start": 2025,
+            "end": 2072
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "The United States accused the ICU of harboring suspected al Qaeda figures.",
+          "ICU leaders denied harboring al Qaeda suspects."
+        ],
+        "explanation": "The two spans report opposing positions about harboring al Qaeda suspects, but attribute them to different speakers. Neither establishes whether harboring occurred.",
+        "coexistence": "The United States made the accusation, and ICU leaders denied harboring al Qaeda suspects; both reports can be true as reports.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The United States accused the ICU of harboring suspected al Qaeda figures, including three men wanted in the 1998 bombings of U.S. embassies in Tanzania and Kenya"
+            },
+            {
+              "source": "text",
+              "quote": "ICU leaders denied harboring al Qaeda suspects."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The anchors explicitly distinguish the United States as the accuser from ICU leaders as those making the denial. The denial is naturally read as addressing the allegation about the ICU, without establishing that either side's account of the alleged harboring is true.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The United States accused the ICU of harboring suspected al Qaeda figures.",
+                "predicates": [
+                  {
+                    "quote": "The United States accused the ICU of harboring suspected al Qaeda figures",
+                    "meaning": "The United States made an accusation that the ICU harbored people suspected of an al Qaeda connection; the sentence reports an accusation, not an established instance of harboring.",
+                    "operators": [
+                      "accused",
+                      "suspected"
+                    ]
+                  },
+                  {
+                    "quote": "suspected al Qaeda figures",
+                    "meaning": "The people described in the accusation were suspected of an al Qaeda connection, not asserted to have one.",
+                    "operators": [
+                      "suspected"
+                    ]
+                  },
+                  {
+                    "quote": "including three men wanted in the 1998 bombings of U.S. embassies in Tanzania and Kenya",
+                    "meaning": "The accused group included three men described as wanted in connection with the specified bombings.",
+                    "operators": [
+                      "including three",
+                      "wanted"
+                    ]
+                  },
+                  {
+                    "quote": "the 1998 bombings of U.S. embassies in Tanzania and Kenya",
+                    "meaning": "The referenced bombings were of U.S. embassies in Tanzania and Kenya in 1998.",
+                    "operators": [
+                      "1998"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "ICU leaders denied harboring al Qaeda suspects.",
+                "predicates": [
+                  {
+                    "quote": "ICU leaders denied harboring al Qaeda suspects",
+                    "meaning": "ICU leaders denied that they harbored people described as al Qaeda suspects; the sentence reports their denial.",
+                    "operators": [
+                      "denied"
+                    ]
+                  },
+                  {
+                    "quote": "al Qaeda suspects",
+                    "meaning": "The people referred to in the denial are described as suspects, not as established al Qaeda members.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The selected predicates concern the ICU's alleged harboring of al Qaeda suspects. The United States makes the accusation; ICU leaders make the denial, so the opposing positions are attributed to different speakers. The three wanted men are a specified subset in the accusation, not an expressly identified subset in the denial. The 1998 date belongs to the embassy bombings, not to the alleged harboring or either statement.",
+            "coverage_notes": "The unselected predicates preserve the suspected status, the bounded group of three wanted men, and the bombings' date and locations. Neither span asserts an additional harboring event or a change over time."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "reported_disagreement": 1
+    }
+  }
+}

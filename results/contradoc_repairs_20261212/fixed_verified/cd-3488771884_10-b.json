@@ -1,0 +1,134 @@
+{
+  "id": "cd-3488771884_10-b",
+  "fingerprint": "449be5b9e5bf0ecff17aa2eddb2d203dd7db305b38ca2507491867aac3c1b89c",
+  "result": {
+    "text_sha256": "dd83d2f31d8e14834fe48d5ea2ca33eabf1d7c1aed06a7aa1734658383000caa",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The ship leaves London loaded with sand ballast and heads north to the Senn river to pick up the cargo of coal.",
+            "start": 858,
+            "end": 969
+          },
+          "right": {
+            "quote": "The Judea waits a month on the Tyne to be loaded with coal.",
+            "start": 1194,
+            "end": 1253
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The ship heads north to the Senn river to pick up its coal cargo.",
+          "The Judea waits a month on the Tyne to be loaded with coal."
+        ],
+        "explanation": "Both claims concern the Judea, but they assert different things: it heads toward the Senn river with the purpose of collecting coal, and it later waits on the Tyne for loading. Neither claim says coal was loaded at the Senn river or that the ship could wait nowhere else.",
+        "coexistence": "The stated destination and purpose of a journey can coexist with a later wait for loading at a differently named location; no completed loading at the Senn river is asserted.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The ship leaves London loaded with sand ballast and heads north to the Senn river to pick up the cargo of coal."
+            },
+            {
+              "source": "text",
+              "quote": "The Judea waits a month on the Tyne to be loaded with coal."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Heads north to” describes the ship’s direction and intended destination, while “to pick up” states a purpose, not completed loading. Waiting on the Tyne does not negate either assertion. The text does not establish a route change or identify the two place names as the same location.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The ship heads north to the Senn river to pick up its coal cargo.",
+                "predicates": [
+                  {
+                    "quote": "The ship leaves London",
+                    "meaning": "The ship departs London.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "loaded with sand ballast",
+                    "meaning": "The ship carries sand ballast when it leaves London.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "heads north to the Senn river",
+                    "meaning": "The ship travels north toward the Senn river.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to pick up the cargo of coal",
+                    "meaning": "Picking up the coal cargo is the purpose of that journey; this clause does not itself say the coal was picked up.",
+                    "operators": [
+                      "to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "claim": "The Judea waits a month on the Tyne to be loaded with coal.",
+                "predicates": [
+                  {
+                    "quote": "The Judea waits a month on the Tyne",
+                    "meaning": "The Judea spends a month waiting on the Tyne.",
+                    "operators": [
+                      "a month"
+                    ]
+                  },
+                  {
+                    "quote": "to be loaded with coal",
+                    "meaning": "Coal loading is the purpose of the wait; this clause does not itself say loading occurred.",
+                    "operators": [
+                      "to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Judea's coal-cargo stage after departure from London. The left names the Senn river as a destination for picking up coal; the right locates a month-long wait for coal loading on the Tyne. Neither purpose clause asserts completed loading. The context connects the stages of the voyage but does not establish that the named places are identical, nor does it supply an intervening trip between them. No speaker attribution applies.",
+            "coverage_notes": "The left span also asserts departure from London with sand ballast. No internal conflict is apparent in either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3529,
+      "completion_tokens": 2048,
+      "reasoning_tokens": 1305,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 29.441542957909405
+}

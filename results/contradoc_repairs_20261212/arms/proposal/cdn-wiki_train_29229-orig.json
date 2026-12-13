@@ -1,0 +1,265 @@
+{
+  "id": "cdn-wiki_train_29229-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "b8828096292ee226b0c88440a98b75906c750501748fa91badcb56a0df54bd7b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "This district 's superintendent is Beverly Young",
+            "start": 561,
+            "end": 609
+          },
+          "right": {
+            "quote": "whose superintendent is Beverley Young",
+            "start": 4466,
+            "end": 4504
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "School District 53’s superintendent is Beverly Young.",
+          "School District 53’s superintendent is Beverley Young."
+        ],
+        "explanation": "The passages normally identify the same district superintendent, but give different spellings of that person’s first name. The conflict depends on reading both as exact spellings of the same person’s name; the text does not explicitly establish that identity or rule out alternate spellings.",
+        "coexistence": "Both spellings could refer to the same person if one is a variant or transcription error, but the text does not establish that reconciliation.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "This district 's superintendent is Beverly Young"
+            },
+            {
+              "source": "text",
+              "quote": "2 , 665 students attend schools in this district , whose superintendent is Beverley Young."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two references identify the same superintendent.",
+            "Both passages purport to give the exact spelling of that superintendent’s first name."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "This district 's superintendent is Beverly Young",
+            "start": 561,
+            "end": 609
+          },
+          "right": {
+            "quote": "whose superintendent is Beverley Young.",
+            "start": 4466,
+            "end": 4505
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "School District 53’s superintendent is named Beverly Young.",
+          "School District 53’s superintendent is named Beverley Young."
+        ],
+        "explanation": "Both spans identify the same district’s superintendent, but give different spellings of that person’s first name: “Beverly” and “Beverley.”",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "This district 's superintendent is Beverly Young"
+            },
+            {
+              "source": "text",
+              "quote": "whose superintendent is Beverley Young."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "School District 53 offers three adult learning outlets , an outreach school , three early learning centres , as well as one elementary hockey academy",
+            "start": 893,
+            "end": 1042
+          },
+          "right": {
+            "quote": "StrongStart BC , an \" early learning initiatives \" program , operates at three schools within the district , Okanagan Falls Elementary School , Oliver Elementary School , Cawston Primary School , and Osoyoos Elementary School.",
+            "start": 5396,
+            "end": 5622
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "School District 53 offers three early learning centres.",
+          "StrongStart BC, an early learning initiatives program, operates at three schools within the district; the text then names four schools."
+        ],
+        "explanation": "The targets count different things: early learning centres and schools where StrongStart BC operates. The four-school list conflicts with the right span’s own count of three, but that internal discrepancy does not establish a cross-target conflict.",
+        "coexistence": "The district can offer three early learning centres while StrongStart BC operates at schools in the district.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "three early learning centres"
+            },
+            {
+              "source": "text",
+              "quote": "StrongStart BC , an \" early learning initiatives \" program , operates at three schools within the district"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "School District 53 Okanagan Similkameen consists of ten schools , five of which are elementary , three are high or secondary schools , while two are alternative schools",
+            "start": 1492,
+            "end": 1660
+          },
+          "right": {
+            "quote": "The schools of the latter region include Cawston Primary School — held in the town of Cawston — whose principal is Linda Thiel , who also served as a principal for the Hedley Elementary School — held in the Hedley town — before its closure in January 2008 , after the Okanagan Similkammeen district voted four to two to close the school.",
+            "start": 1797,
+            "end": 2134
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "School District 53 consists of ten schools: five elementary, three high or secondary, and two alternative.",
+          "Linda Thiel was principal of Cawston Primary School and also served as principal of Hedley Elementary School before Hedley closed in January 2008."
+        ],
+        "explanation": "The count describes the district's schools; the second span explicitly places Hedley Elementary School's closure in the past. It does not say the closed school is included in the count of ten.",
+        "coexistence": "Hedley Elementary School can have closed in 2008 while the district consists of ten schools as described.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "consists of ten schools , five of which are elementary , three are high or secondary schools , while two are alternative schools"
+            },
+            {
+              "source": "text",
+              "quote": "who also served as a principal for the Hedley Elementary School — held in the Hedley town — before its closure in January 2008"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "2 , 665 students attend schools in this district",
+            "start": 4415,
+            "end": 4463
+          },
+          "right": {
+            "quote": "1 , 303 of those 2 , 665 students within the district attend elementary schools , while 1 , 202 attend secondary schools ; 102 are adult education students.",
+            "start": 4535,
+            "end": 4691
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "2,665 students attend schools in School District 53.",
+          "Of those 2,665 students, 1,303 attend elementary schools, 1,202 attend secondary schools, and 102 are adult education students."
+        ],
+        "explanation": "The listed groups total 2,607, but the text does not say they account for every student. The remaining 58 students can be outside those listed groups.",
+        "coexistence": "The three listed counts are non-exhaustive parts of the 2,665-student total.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "2 , 665 students attend schools in this district"
+            },
+            {
+              "source": "text",
+              "quote": "1 , 303 of those 2 , 665 students within the district attend elementary schools , while 1 , 202 attend secondary schools ; 102 are adult education students."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "StrongStart BC , an \" early learning initiatives \" program , operates at three schools within the district",
+            "start": 5396,
+            "end": 5502
+          },
+          "right": {
+            "quote": "Okanagan Falls Elementary School , Oliver Elementary School , Cawston Primary School , and Osoyoos Elementary School.",
+            "start": 5505,
+            "end": 5622
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "StrongStart BC operates at three schools within School District 53.",
+          "StrongStart BC operates at Okanagan Falls Elementary School, Oliver Elementary School, Cawston Primary School, and Osoyoos Elementary School."
+        ],
+        "explanation": "The sentence gives three as the number of schools where StrongStart BC operates, then names four distinct schools as those locations.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "StrongStart BC , an \" early learning initiatives \" program , operates at three schools within the district"
+            },
+            {
+              "source": "text",
+              "quote": "Okanagan Falls Elementary School , Oliver Elementary School , Cawston Primary School , and Osoyoos Elementary School."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "logical_incompatibility": 2,
+      "compatible": 3
+    }
+  }
+}

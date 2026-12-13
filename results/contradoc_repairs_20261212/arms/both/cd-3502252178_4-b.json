@@ -1,0 +1,1245 @@
+{
+  "id": "cd-3502252178_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "db35efaf3e6e175934acda75763da6ba96a2262fc0a97fe4c4aefdf7b39dec75",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Later on , SpongeBob accidentally swears again. Patrick then runs to tell Mr. Krabs with SpongeBob trying to stop him.",
+            "start": 1057,
+            "end": 1175
+          },
+          "right": {
+            "quote": "SpongeBob bursts through the front door and tells Mr. Krabs that Patrick said the swear word , Patrick then joins along.",
+            "start": 2903,
+            "end": 3023
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Later, SpongeBob accidentally swears again.",
+          "SpongeBob tells Mr. Krabs that Patrick said the swear word."
+        ],
+        "explanation": "The first span asserts that SpongeBob swore and that Patrick ran to tell Mr. Krabs. The second reports what SpongeBob told Mr. Krabs about Patrick; it does not independently assert that Patrick swore or negate SpongeBob’s swearing.",
+        "coexistence": "Patrick can run intending to report SpongeBob’s swearing while SpongeBob, trying to stop him, tells Mr. Krabs that Patrick said the word. The truth of SpongeBob’s report is unresolved.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Later on , SpongeBob accidentally swears again. Patrick then runs to tell Mr. Krabs with SpongeBob trying to stop him."
+            },
+            {
+              "source": "text",
+              "quote": "SpongeBob bursts through the front door and tells Mr. Krabs that Patrick said the swear word , Patrick then joins along."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Patrick’s stated purpose in running is distinct from the report SpongeBob subsequently makes. A report that Patrick said the word can coexist with the assertion that SpongeBob swore.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Later, SpongeBob accidentally swears again.",
+                "predicates": [
+                  {
+                    "quote": "Later on , SpongeBob accidentally swears again.",
+                    "meaning": "At a later point, SpongeBob swears unintentionally, and this is not his first use of the word.",
+                    "operators": [
+                      "Later on",
+                      "accidentally",
+                      "again"
+                    ]
+                  },
+                  {
+                    "quote": "Patrick then runs to tell Mr. Krabs",
+                    "meaning": "Patrick subsequently runs with the purpose of telling Mr. Krabs.",
+                    "operators": [
+                      "then",
+                      "to tell Mr. Krabs"
+                    ]
+                  },
+                  {
+                    "quote": "with SpongeBob trying to stop him",
+                    "meaning": "SpongeBob tries to stop Patrick; the span does not say he succeeds.",
+                    "operators": [
+                      "trying to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "SpongeBob tells Mr. Krabs that Patrick said the swear word.",
+                "predicates": [
+                  {
+                    "quote": "SpongeBob bursts through the front door",
+                    "meaning": "SpongeBob enters abruptly through the front door.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "tells Mr. Krabs that Patrick said the swear word",
+                    "meaning": "SpongeBob makes this report to Mr. Krabs.",
+                    "operators": [
+                      "tells Mr. Krabs that"
+                    ]
+                  },
+                  {
+                    "quote": "Patrick said the swear word",
+                    "meaning": "Patrick's having said the swear word is the content of SpongeBob's report, not an independently asserted occurrence.",
+                    "operators": [
+                      "tells Mr. Krabs that"
+                    ]
+                  },
+                  {
+                    "quote": "Patrick then joins along",
+                    "meaning": "Patrick subsequently joins in; what he joins is not specified within this phrase.",
+                    "operators": [
+                      "then"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The plot-summary context places both spans after SpongeBob's accidental utterance and during the ensuing trip to Mr. Krabs. Patrick's running to tell Mr. Krabs states a purpose, not that he ultimately delivers the report. SpongeBob's later statement concerns Patrick and is attributed to SpongeBob; it does not undo the assertion that SpongeBob swore. The text does not establish whether Patrick also said the word.",
+            "coverage_notes": "The door entry, SpongeBob's attempt to stop Patrick, and Patrick's joining in describe other parts of the sequence. The surrounding plot says both characters give explanations, but does not settle the truth of SpongeBob's report about Patrick."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Eventually , Mr. Krabs stops their gibberish explanations , and takes SpongeBob and Patrick outside and makes them paint the Krusty Krab as punishment.",
+            "start": 3024,
+            "end": 3175
+          },
+          "right": {
+            "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job , but he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured.",
+            "start": 3176,
+            "end": 3365
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab as punishment.",
+          "Mr. Krabs is about to give SpongeBob and Patrick the job."
+        ],
+        "explanation": "The left span says Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab. The immediately following span describes him as only about to give them that painting job. On the normal reading that these are the same assignment, the sequence conflicts. Neither span says he never gives them a job, so this is not a strict logical contradiction.",
+        "coexistence": "They could coexist if the later job were a renewed assignment or a distinct stage of the painting task, but the text does not establish either distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "makes them paint the Krusty Krab as punishment"
+            },
+            {
+              "source": "text",
+              "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job , but he hits his foot on a rock"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "“The job” ordinarily refers back to painting the Krusty Krab. Treating it as a new assignment or a separate stage would reconcile the claims, but would add a distinction absent from the spans.",
+          "assumptions": [
+            "The contextually identified job is the same single painting assignment, rather than a renewed assignment or a separate stage."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab as punishment.",
+                "predicates": [
+                  {
+                    "quote": "Eventually , Mr. Krabs stops their gibberish explanations",
+                    "meaning": "Mr. Krabs stops SpongeBob and Patrick's explanations, which the narration describes as gibberish.",
+                    "operators": [
+                      "Eventually"
+                    ]
+                  },
+                  {
+                    "quote": "takes SpongeBob and Patrick outside",
+                    "meaning": "Mr. Krabs takes SpongeBob and Patrick outside.",
+                    "operators": [
+                      "Eventually"
+                    ]
+                  },
+                  {
+                    "quote": "makes them paint the Krusty Krab as punishment",
+                    "meaning": "Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab as punishment.",
+                    "operators": [
+                      "Eventually",
+                      "as punishment"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Mr. Krabs is about to give SpongeBob and Patrick the job.",
+                "predicates": [
+                  {
+                    "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job",
+                    "meaning": "Mr. Krabs is on the verge of giving SpongeBob and Patrick the contextually identified job of painting the Krusty Krab; this does not itself say he gives it.",
+                    "operators": [
+                      "about to"
+                    ]
+                  },
+                  {
+                    "quote": "he hits his foot on a rock",
+                    "meaning": "Mr. Krabs hits his foot on a rock.",
+                    "operators": [
+                      "but"
+                    ]
+                  },
+                  {
+                    "quote": "throws the paint away",
+                    "meaning": "Mr. Krabs throws the paint away.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "says all 13 swear words",
+                    "meaning": "Mr. Krabs says all 13 swear words.",
+                    "operators": [
+                      "all 13"
+                    ]
+                  },
+                  {
+                    "quote": "while complaining about his foot being injured",
+                    "meaning": "Mr. Krabs complains, at the time he says the swear words, that his foot is injured.",
+                    "operators": [
+                      "while"
+                    ]
+                  },
+                  {
+                    "quote": "his foot being injured",
+                    "meaning": "The complaint describes Mr. Krabs's foot as injured.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Mr. Krabs and the contextually identified Krusty Krab painting job for SpongeBob and Patrick. The left asserts that he makes them paint; the right describes him as about to give them that job before he hits his foot. “About to” does not assert that he never gives the job. Nor does document order alone establish a separate assignment or a reversal. The 13-word quantity applies to swear words said by Mr. Krabs, not to the painting job.",
+            "coverage_notes": "The remaining predicates describe stopping explanations, going outside, the foot injury, discarding paint, swearing, and complaining. Throwing paint away does not itself assert that the painting did not occur. No internal conflict is established within either span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Mr. Krabs stops their gibberish explanations , and takes SpongeBob and Patrick outside and makes them paint the Krusty Krab as punishment.",
+            "start": 3037,
+            "end": 3175
+          },
+          "right": {
+            "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job , but he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured.",
+            "start": 3176,
+            "end": 3365
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab as punishment.",
+          "Mr. Krabs is about to give SpongeBob and Patrick the Krusty Krab painting job, but then hits his foot and throws the paint away."
+        ],
+        "explanation": "The left span says Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab. In the same painting sequence, the right span places giving them that job still in the imminent future, then describes his injury and his throwing away the paint. This is a cross-target tension, though the right span does not explicitly say they never paint.",
+        "coexistence": "Mr. Krabs could have obtained more paint and made them paint later, but the text does not mention that resumption.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Mr. Krabs stops their gibberish explanations , and takes SpongeBob and Patrick outside and makes them paint the Krusty Krab as punishment."
+            },
+            {
+              "source": "text",
+              "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job , but he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Taking “the job” as the Krusty Krab painting task aligns the two spans. To preserve both the asserted painting and the subsequent interrupted assignment and discarded paint requires an unmentioned later resumption, with paint available for it.",
+          "assumptions": [
+            "“The job” is the Krusty Krab painting task described in the preceding sentence.",
+            "The narration describes one painting attempt, without a later resumption using replacement paint."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab as punishment.",
+                "predicates": [
+                  {
+                    "quote": "their gibberish explanations",
+                    "meaning": "SpongeBob and Patrick are giving explanations, described as gibberish.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Mr. Krabs stops their gibberish explanations",
+                    "meaning": "Mr. Krabs stops those explanations.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "takes SpongeBob and Patrick outside",
+                    "meaning": "Mr. Krabs takes both of them outside.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "makes them paint the Krusty Krab as punishment",
+                    "meaning": "Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab; the painting is their punishment.",
+                    "operators": [
+                      "as punishment"
+                    ]
+                  }
+                ],
+                "selected": [
+                  3
+                ]
+              },
+              {
+                "claim": "Mr. Krabs is about to give SpongeBob and Patrick the Krusty Krab painting job, but then hits his foot and throws the paint away.",
+                "predicates": [
+                  {
+                    "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job",
+                    "meaning": "Mr. Krabs is on the verge of assigning both of them the job; in context, the job is painting the Krusty Krab.",
+                    "operators": [
+                      "is about to"
+                    ]
+                  },
+                  {
+                    "quote": "he hits his foot on a rock",
+                    "meaning": "Mr. Krabs hits his foot on a rock.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "throws the paint away",
+                    "meaning": "Mr. Krabs throws the paint away.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "says all 13 swear words",
+                    "meaning": "Mr. Krabs says every one of the 13 swear words.",
+                    "operators": [
+                      "all 13"
+                    ]
+                  },
+                  {
+                    "quote": "while complaining about his foot being injured",
+                    "meaning": "Mr. Krabs complains about his foot at the time he says the swear words.",
+                    "operators": [
+                      "while"
+                    ]
+                  },
+                  {
+                    "quote": "his foot being injured",
+                    "meaning": "Mr. Krabs’s foot is injured.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Mr. Krabs, SpongeBob and Patrick in the same Krusty Krab painting sequence. The definite ‘the job’ points to that painting task, not the later, separate task of painting Mama Krabs’s house. The left asserts that Mr. Krabs makes them paint; the right places giving them the job in the imminent future, followed by his injury and disposal of the paint. ‘About to’ does not itself assert that he never gives the job or that they never paint. ‘All 13’ counts swear words Mr. Krabs says, not jobs or participants.",
+            "coverage_notes": "The left’s stopped explanations and move outside, and the right’s swearing and complaint about an injured foot, are retained above but are not the selected comparison. The tension concerns the asserted painting versus the pending assignment and interruption; neither span explicitly supplies a later completion or an explicit denial of painting."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Nancy Basile of About.com ranked the episode at number ten for her list of the Top 10 SpongeBob SquarePants Episodes.",
+            "start": 6553,
+            "end": 6670
+          },
+          "right": {
+            "quote": "She said \" ' Sailor Mouth ' just barely missed being in the number one slot. \"",
+            "start": 6670,
+            "end": 6748
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Nancy Basile of About.com ranked “Sailor Mouth” tenth on her Top 10 SpongeBob SquarePants Episodes list.",
+          "Basile said that “Sailor Mouth” just barely missed the number-one slot."
+        ],
+        "explanation": "The targets give different kinds of information: a tenth-place ranking and Basile’s description of how narrowly the episode missed first. “Just barely” does not specify a rank, so it does not assert that the episode placed second.",
+        "coexistence": "The episode ranked tenth, while Basile considered its margin from first place narrow.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Nancy Basile of About.com ranked the episode at number ten for her list of the Top 10 SpongeBob SquarePants Episodes."
+            },
+            {
+              "source": "text",
+              "quote": "She said \" ' Sailor Mouth ' just barely missed being in the number one slot. \""
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor states an ordinal placement; the second expresses a qualitative near miss, without giving another ordinal placement.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Nancy Basile of About.com ranked “Sailor Mouth” tenth on her Top 10 SpongeBob SquarePants Episodes list.",
+                "predicates": [
+                  {
+                    "quote": "Nancy Basile of About.com ranked the episode at number ten for her list of the Top 10 SpongeBob SquarePants Episodes.",
+                    "meaning": "Basile placed the episode, identified in context as “Sailor Mouth,” tenth on her list.",
+                    "operators": [
+                      "at number ten",
+                      "for her list of the Top 10 SpongeBob SquarePants Episodes"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Basile said that “Sailor Mouth” just barely missed the number-one slot.",
+                "predicates": [
+                  {
+                    "quote": "She said \" ' Sailor Mouth ' just barely missed being in the number one slot. \"",
+                    "meaning": "Basile is reported as saying that the episode was not in the number-one slot but came close to it.",
+                    "operators": [
+                      "She said",
+                      "just barely",
+                      "number one slot"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“She” refers to Basile, and both spans concern “Sailor Mouth.” The first gives a numeric placement on Basile’s list; the second attributes to Basile a qualitative description of how the episode missed first place. “Just barely” does not specify another numeric rank.",
+            "coverage_notes": "No other substantive assertions appear in the target spans."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "However , when Mr. Krabs hears them , he warns the two never to use the word again or any of the 13 bad words.",
+            "start": 946,
+            "end": 1056
+          },
+          "right": {
+            "quote": "Squidward then informs Mr. Krabs , who then decides to tell them that they were using profanity",
+            "start": 2375,
+            "end": 2470
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "When Mr. Krabs hears SpongeBob and Patrick, he warns them never to use that word again or any of the 13 bad words.",
+          "After Squidward informs Mr. Krabs, Mr. Krabs decides to tell SpongeBob and Patrick that they were using profanity."
+        ],
+        "explanation": "The selected claims do not conflict. Mr. Krabs’s decision to tell SpongeBob and Patrick they were using profanity can coexist with his warning them not to use the words again. The inventory also preserves his hearing them, Squidward’s informing him, and the content of what he decides to tell them.",
+        "coexistence": "Mr. Krabs can hear their language, be informed by Squidward, decide to address their use of profanity, and warn them against future use.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "However , when Mr. Krabs hears them , he warns the two never to use the word again or any of the 13 bad words."
+            },
+            {
+              "source": "text",
+              "quote": "Squidward then informs Mr. Krabs , who then decides to tell them that they were using profanity"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "A decision to tell them about past use and a warning against future use are compatible; hearing them and receiving Squidward’s information are compatible as well. This does not require treating the decision itself as proof that he spoke.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "When Mr. Krabs hears SpongeBob and Patrick, he warns them never to use that word again or any of the 13 bad words.",
+                "predicates": [
+                  {
+                    "quote": "when Mr. Krabs hears them",
+                    "meaning": "Mr. Krabs hears SpongeBob and Patrick.",
+                    "operators": [
+                      "when"
+                    ]
+                  },
+                  {
+                    "quote": "he warns the two never to use the word again or any of the 13 bad words",
+                    "meaning": "Mr. Krabs warns SpongeBob and Patrick against future use of that word or any of the 13 bad words.",
+                    "operators": [
+                      "never",
+                      "again",
+                      "any of the 13"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "After Squidward informs Mr. Krabs, Mr. Krabs decides to tell SpongeBob and Patrick that they were using profanity.",
+                "predicates": [
+                  {
+                    "quote": "Squidward then informs Mr. Krabs",
+                    "meaning": "Squidward informs Mr. Krabs; this span does not state the precise content of the information.",
+                    "operators": [
+                      "then"
+                    ]
+                  },
+                  {
+                    "quote": "who then decides to tell them that they were using profanity",
+                    "meaning": "Mr. Krabs decides to tell SpongeBob and Patrick about their use of profanity. A decision to tell them does not itself assert that he told them.",
+                    "operators": [
+                      "then",
+                      "decides to"
+                    ]
+                  },
+                  {
+                    "quote": "they were using profanity",
+                    "meaning": "The content Mr. Krabs decides to convey is that SpongeBob and Patrick had been using profanity.",
+                    "operators": [
+                      "were"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Mr. Krabs and SpongeBob and Patrick in the episode’s profanity incident. The left describes his hearing them and issuing a warning; the right describes Squidward informing him and his subsequent decision to tell them what they had been using. The right’s past use and the left’s prohibition on future use have different time scopes. The two accounts can refer to one encounter, but the supplied spans do not establish every step between informing, deciding, and warning. The 13 is the bounded set of bad words in the warning, not a count of words used in this encounter.",
+            "coverage_notes": "The left hearing predicate, the right informing predicate, and the right reported content are inventoried but not selected as the strongest comparison. Neither span has an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "However , when Mr. Krabs hears them , he warns the two never to use the word again or any of the 13 bad words.",
+            "start": 946,
+            "end": 1056
+          },
+          "right": {
+            "quote": "he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured.",
+            "start": 3239,
+            "end": 3365
+          },
+          "proposal_samples": []
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "Mr. Krabs warns SpongeBob and Patrick never to use the word again or any of the 13 bad words.",
+          "Mr. Krabs says all 13 swear words while complaining about his injured foot."
+        ],
+        "explanation": "Mr. Krabs warns SpongeBob and Patrick not to use the words, then uses them himself. That is hypocritical, but the warning does not assert that Mr. Krabs will refrain from using them.",
+        "coexistence": "The warning restricts what SpongeBob and Patrick should say; the later swearing is Mr. Krabs's own speech.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "he warns the two never to use the word again or any of the 13 bad words"
+            },
+            {
+              "source": "text",
+              "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job , but he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The warning explicitly addresses “the two,” while the later sentence identifies Mr. Krabs as the person who says the words.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mr. Krabs warns SpongeBob and Patrick never to use the word again or any of the 13 bad words.",
+                "predicates": [
+                  {
+                    "quote": "when Mr. Krabs hears them",
+                    "meaning": "Mr. Krabs hears SpongeBob and Patrick using the word.",
+                    "operators": [
+                      "when"
+                    ]
+                  },
+                  {
+                    "quote": "he warns the two never to use the word again or any of the 13 bad words",
+                    "meaning": "Mr. Krabs tells SpongeBob and Patrick not to use that word again and not to use any of the 13 bad words.",
+                    "operators": [
+                      "the two",
+                      "never",
+                      "again",
+                      "any of the 13 bad words"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Mr. Krabs says all 13 swear words while complaining about his injured foot.",
+                "predicates": [
+                  {
+                    "quote": "he hits his foot on a rock",
+                    "meaning": "Mr. Krabs hits his foot on a rock.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "throws the paint away",
+                    "meaning": "Mr. Krabs throws the paint away.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "says all 13 swear words",
+                    "meaning": "Mr. Krabs utters all 13 swear words.",
+                    "operators": [
+                      "all 13"
+                    ]
+                  },
+                  {
+                    "quote": "while complaining about his foot being injured",
+                    "meaning": "Mr. Krabs complains about his foot being injured as he says the swear words; the phrase also presents his foot as injured.",
+                    "operators": [
+                      "while"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Mr. Krabs and the episode's 13 bad or swear words. The left warning is addressed to SpongeBob and Patrick, not to Mr. Krabs himself. The right span describes Mr. Krabs's later speech during the foot-injury incident. The quantity in the warning is 'any of the 13'; the quantity he says is 'all 13'.",
+            "coverage_notes": "The remaining predicates describe Mr. Krabs hearing the two, hitting his foot, throwing paint away, and complaining about the injury. Neither span asserts that Mr. Krabs promised not to say the words himself."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.",
+            "start": 2537,
+            "end": 2616
+          },
+          "right": {
+            "quote": "Eventually , he loses the game and accidentally utters the swear word.",
+            "start": 2741,
+            "end": 2811
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "SpongeBob and Patrick promise Mr. Krabs that they will never use swear words again.",
+          "After losing the game, SpongeBob accidentally utters the swear word."
+        ],
+        "explanation": "The vow states what SpongeBob and Patrick promise to do, not what they succeed in doing. SpongeBob’s later accidental utterance can violate the vow without contradicting the report that they made it.",
+        "coexistence": "SpongeBob vows not to swear again, then accidentally says the swear word.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again."
+            },
+            {
+              "source": "text",
+              "quote": "Patrick always gets escalators but SpongeBob always gets eels. Eventually , he loses the game and accidentally utters the swear word."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor reports a promise about future conduct; the second reports an accidental act by SpongeBob. A promise can be broken accidentally.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "SpongeBob and Patrick promise Mr. Krabs that they will never use swear words again.",
+                "predicates": [
+                  {
+                    "quote": "SpongeBob and Patrick vow Mr. Krabs",
+                    "meaning": "SpongeBob and Patrick make a vow addressed to Mr. Krabs.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "they will never use swear words again",
+                    "meaning": "The content of their vow is that neither will use swear words at any future time.",
+                    "operators": [
+                      "vow Mr. Krabs",
+                      "will",
+                      "never",
+                      "again"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "After losing the game, SpongeBob accidentally utters the swear word.",
+                "predicates": [
+                  {
+                    "quote": "Eventually , he loses the game",
+                    "meaning": "SpongeBob eventually loses the game of Eels and Escalators.",
+                    "operators": [
+                      "Eventually"
+                    ]
+                  },
+                  {
+                    "quote": "accidentally utters the swear word",
+                    "meaning": "SpongeBob unintentionally says the swear word after losing.",
+                    "operators": [
+                      "accidentally"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding plot identifies “he” as SpongeBob and places this game after the vow. “The swear word” refers to the word discussed earlier in the plot. The left span reports a promise about future conduct, not a narrator’s assertion that the promise is kept; the right reports a later, accidental utterance. No separate game or intervening reversal is needed.",
+            "coverage_notes": "The vow’s making and SpongeBob’s loss of the game are inventoried but are not the selected cross-target predicates. Neither span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured.",
+            "start": 3239,
+            "end": 3365
+          },
+          "right": {
+            "quote": "Mr. Krabs scolds SpongeBob and Patrick for saying all those bad words in front of her",
+            "start": 3613,
+            "end": 3698
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Mr. Krabs says all 13 swear words after hurting his foot.",
+          "SpongeBob and Patrick say all those bad words in front of Mama Krabs, and Mr. Krabs scolds them for it."
+        ],
+        "explanation": "Both targets say that the bad words were spoken; neither says that only one speaker could say them. Mr. Krabs’s later scolding does not deny his own earlier utterance.",
+        "coexistence": "Mr. Krabs says the words after hurting his foot; SpongeBob and Patrick later repeat them in front of Mama Krabs, and he scolds them.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured."
+            },
+            {
+              "source": "text",
+              "quote": "When they all reach her house , they repeat the same swear words that Mr. Krabs used."
+            },
+            {
+              "source": "text",
+              "quote": "Mr. Krabs scolds SpongeBob and Patrick for saying all those bad words in front of her"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The account explicitly places Mr. Krabs’s utterance after the foot injury and the repetition at Mama Krabs’s house. Scolding SpongeBob and Patrick for speaking the words in front of her is compatible with his having spoken them earlier.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mr. Krabs says all 13 swear words after hurting his foot.",
+                "predicates": [
+                  {
+                    "quote": "he hits his foot on a rock",
+                    "meaning": "Mr. Krabs hits his foot on a rock.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "throws the paint away",
+                    "meaning": "Mr. Krabs throws the paint away.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "says all 13 swear words",
+                    "meaning": "Mr. Krabs says every one of the 13 swear words.",
+                    "operators": [
+                      "all 13"
+                    ]
+                  },
+                  {
+                    "quote": "while complaining about his foot being injured",
+                    "meaning": "As he says the swear words, Mr. Krabs complains that his foot is injured.",
+                    "operators": [
+                      "while"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "SpongeBob and Patrick say all those bad words in front of Mama Krabs, and Mr. Krabs scolds them for it.",
+                "predicates": [
+                  {
+                    "quote": "Mr. Krabs scolds SpongeBob and Patrick for saying all those bad words in front of her",
+                    "meaning": "Mr. Krabs scolds SpongeBob and Patrick because they said the bad words in front of Mama Krabs.",
+                    "operators": [
+                      "for"
+                    ]
+                  },
+                  {
+                    "quote": "saying all those bad words in front of her",
+                    "meaning": "SpongeBob and Patrick say all the bad words referred to in the account in Mama Krabs’s presence.",
+                    "operators": [
+                      "all those",
+                      "in front of her"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left span concerns Mr. Krabs’s utterance after he hurts his foot outside the Krusty Krab. The right span concerns SpongeBob and Patrick’s later utterance at Mama Krabs’s house; “her” refers to Mama Krabs. In context, “those bad words” are the words Mr. Krabs used. The speakers and occasions differ. Mr. Krabs’s scolding does not assert that he himself did not say them.",
+            "coverage_notes": "The foot injury, discarded paint, simultaneous complaint, and act of scolding are retained in the inventories but are not the selected cross-target comparison. Neither span has an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "When they all reach her house , they repeat the same swear words that Mr. Krabs used.",
+            "start": 3486,
+            "end": 3571
+          },
+          "right": {
+            "quote": "The end of the episode , where Mr. Krabs uses more profanity than SpongeBob and Patrick",
+            "start": 5165,
+            "end": 5252
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "After the group reaches Mama Krabs’s house, they repeat the same swear words Mr. Krabs had used earlier.",
+          "At the end of the episode, Mr. Krabs uses more profanity than SpongeBob and Patrick."
+        ],
+        "explanation": "The two targets do not make incompatible claims. Repeating the same swear words at Mama Krabs’s house does not establish that each person used the same amount of profanity over the episode.",
+        "coexistence": "Mr. Krabs can have used more profanity than SpongeBob and Patrick overall while the arriving group later repeats the words he used.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "When they all reach her house , they repeat the same swear words that Mr. Krabs used."
+            },
+            {
+              "source": "text",
+              "quote": "The end of the episode , where Mr. Krabs uses more profanity than SpongeBob and Patrick"
+            },
+            {
+              "source": "text",
+              "quote": "he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left target identifies the words repeated at the house, not an equal quantity of profanity used by each person. The right target compares their use of profanity; the plot also describes Mr. Krabs’s earlier outburst. These propositions coexist without positing another event or changing the referent of “they.”",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "After the group reaches Mama Krabs’s house, they repeat the same swear words Mr. Krabs had used earlier.",
+                "predicates": [
+                  {
+                    "quote": "When they all reach her house",
+                    "meaning": "The group reaches Mama Krabs’s house.",
+                    "operators": [
+                      "When",
+                      "all"
+                    ]
+                  },
+                  {
+                    "quote": "they repeat the same swear words that Mr. Krabs used",
+                    "meaning": "At her house, the group referred to as “they” repeats the same swear words Mr. Krabs used earlier. The wording does not explicitly exclude Mr. Krabs from that group.",
+                    "operators": [
+                      "When",
+                      "same"
+                    ]
+                  },
+                  {
+                    "quote": "Mr. Krabs used",
+                    "meaning": "Mr. Krabs had used those swear words before the repetition at the house.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "claim": "At the end of the episode, Mr. Krabs uses more profanity than SpongeBob and Patrick.",
+                "predicates": [
+                  {
+                    "quote": "The end of the episode",
+                    "meaning": "The description locates the action near the episode’s end.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Mr. Krabs uses more profanity than SpongeBob and Patrick",
+                    "meaning": "Mr. Krabs’s use of profanity exceeds that of SpongeBob and Patrick under the comparison being made.",
+                    "operators": [
+                      "more",
+                      "than SpongeBob and Patrick",
+                      "The end of the episode"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The plot summary describes distinct acts: Mr. Krabs says all 13 swear words after injuring his foot at the Krusty Krab; afterward, the group goes to Mama Krabs’s house and repeats those words. The right span’s end-of-episode description can refer to Mr. Krabs’s earlier outburst; it does not establish another outburst at the house. The left span identifies the words repeated, not how many times each person says them. “They” refers to the arriving group, but the span alone does not precisely allocate the repetition among its members. The right span does not specify whether SpongeBob and Patrick are compared jointly or individually. Both target spans are narrative descriptions, not character speech.",
+            "coverage_notes": "The arrival at Mama Krabs’s house is inventoried but not selected. The left span’s earlier use by Mr. Krabs and later repetition remain distinct acts; the right span’s present-tense retelling does not erase that sequence."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "At Mama Krabs’s house, SpongeBob and Patrick repeat the same swear words Mr. Krabs had used.",
+                    "predicates": [
+                      {
+                        "quote": "When they all reach her house",
+                        "meaning": "The group reaches Mama Krabs’s house.",
+                        "operators": [
+                          "When",
+                          "all"
+                        ]
+                      },
+                      {
+                        "quote": "they repeat the same swear words that Mr. Krabs used",
+                        "meaning": "SpongeBob and Patrick repeat the swear words previously used by Mr. Krabs.",
+                        "operators": [
+                          "same",
+                          "When they all reach her house"
+                        ]
+                      },
+                      {
+                        "quote": "Mr. Krabs used",
+                        "meaning": "Mr. Krabs had used those swear words.",
+                        "operators": []
+                      }
+                    ],
+                    "selected": [
+                      1,
+                      2
+                    ]
+                  },
+                  {
+                    "claim": "At the end of the episode, Mr. Krabs uses more profanity than SpongeBob and Patrick.",
+                    "predicates": [
+                      {
+                        "quote": "The end of the episode",
+                        "meaning": "The described action is situated at the episode’s end.",
+                        "operators": []
+                      },
+                      {
+                        "quote": "Mr. Krabs uses more profanity than SpongeBob and Patrick",
+                        "meaning": "Mr. Krabs’s use of profanity exceeds that of SpongeBob and Patrick in the comparison being made.",
+                        "operators": [
+                          "more",
+                          "than SpongeBob and Patrick",
+                          "The end of the episode"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      1
+                    ]
+                  }
+                ],
+                "scope_notes": "The surrounding retelling places both descriptions near the episode’s end; no intervening reversal or separate incident is established. In the left span, “they” refers at least to SpongeBob and Patrick, while “they all” does not by itself settle everyone in the arriving group. “Same swear words” identifies words, not a count of utterances. “More profanity” is a comparative quantity but does not specify whether SpongeBob and Patrick are measured jointly or separately. Both statements are narrator descriptions, not character speech.",
+                "coverage_notes": "The arrival at Mama Krabs’s house is inventoried but is not the selected comparison. The left span’s past-tense “used” and the right span’s present-tense retelling do not establish different incidents."
+              },
+              "issues": [
+                "The scope notes say that no separate incident is established and imply that the tense difference does not distinguish incidents. The full document explicitly describes Mr. Krabs saying all 13 swear words after hitting his foot at the Krusty Krab, followed by SpongeBob and Patrick going to Mama Krabs’s house and repeating those words there. Those are distinct acts at distinct locations, a material distinction for the comparison."
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "I got in trouble for saying the f - word in front of my mother.",
+            "start": 4947,
+            "end": 5010
+          },
+          "right": {
+            "quote": "my [ Drymon 's ] mother has a sailor mouth herself.",
+            "start": 5292,
+            "end": 5343
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Drymon says he got in trouble for saying the f-word in front of his mother.",
+          "Drymon says his mother herself has a sailor mouth."
+        ],
+        "explanation": "Drymon getting in trouble for saying a word in his mother’s presence does not conflict with his mother using profanity herself. The text does not say she was the person who got him in trouble.",
+        "coexistence": "His mother can have a sailor mouth while he got in trouble for saying the f-word in front of her.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "I got in trouble for saying the f - word in front of my mother."
+            },
+            {
+              "source": "text",
+              "quote": "my [ Drymon 's ] mother has a sailor mouth herself."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first statement concerns Drymon’s speech and its consequence; the second describes his mother’s manner of speech. Neither says she imposed the trouble or never used profanity.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Drymon says he got in trouble for saying the f-word in front of his mother.",
+                "predicates": [
+                  {
+                    "quote": "I got in trouble for saying the f - word in front of my mother.",
+                    "meaning": "Drymon says he got in trouble because he said the f-word in his mother's presence; the sentence does not identify who imposed the trouble.",
+                    "operators": [
+                      "got",
+                      "for saying"
+                    ]
+                  },
+                  {
+                    "quote": "saying the f - word in front of my mother",
+                    "meaning": "Drymon says he said the f-word in his mother's presence.",
+                    "operators": [
+                      "in front of my mother"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Drymon says his mother herself has a sailor mouth.",
+                "predicates": [
+                  {
+                    "quote": "my [ Drymon 's ] mother has a sailor mouth herself.",
+                    "meaning": "Drymon describes his own mother as someone who uses profane language.",
+                    "operators": [
+                      "my [ Drymon 's ]",
+                      "has",
+                      "herself"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both remarks are attributed in context to Drymon and refer to his mother. The first concerns a past occasion when he spoke in her presence and got in trouble; it does not say she punished him. The second describes her in the present and does not specify when, where, or in whose presence she used profanity. It is offered as inspiration for the episode's ending, not as a report of another incident involving Drymon.",
+            "coverage_notes": "All substantive assertions in the two target spans are inventoried. The identity of the person who got Drymon in trouble remains unspecified."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "the report cited a repeat broadcast of the episode from 2005 to prove its point that it promoted use of profanity among children.",
+            "start": 7690,
+            "end": 7819
+          },
+          "right": {
+            "quote": "Richard Huff of the New York Daily News criticized the report for misinterpreting an episode of SpongeBob SquarePants , \" Sailor Mouth \" , over its intent to satirize profanity implicitly.",
+            "start": 8235,
+            "end": 8423
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The report cited a 2005 repeat broadcast as evidence for its point that the episode promoted use of profanity among children.",
+          "Richard Huff criticized the report for misinterpreting “Sailor Mouth” concerning the episode’s intent to satirize profanity implicitly."
+        ],
+        "explanation": "The first span attributes to a report the claim that the episode promoted profanity among children. The second attributes to Huff a criticism of a report’s interpretation of the episode’s intent. Even if both refer to the same report, an intent to satirize profanity does not rule out promoting its use.",
+        "coexistence": "The episode could be intended as satire while the report argues that it promotes profanity among children.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "the report cited a repeat broadcast of the episode from 2005 to prove its point that it promoted use of profanity among children."
+            },
+            {
+              "source": "text",
+              "quote": "Richard Huff of the New York Daily News criticized the report for misinterpreting an episode of SpongeBob SquarePants , \" Sailor Mouth \" , over its intent to satirize profanity implicitly."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The report’s point concerns promotion of profanity among children; Huff’s criticism concerns interpretation of the episode’s intent to satirize profanity. Intent and alleged effect can coexist. The precise antecedent of Huff’s “the report” is not necessary to that reconciliation.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The report cited a 2005 repeat broadcast as evidence for its point that the episode promoted use of profanity among children.",
+                "predicates": [
+                  {
+                    "quote": "the report cited a repeat broadcast of the episode from 2005",
+                    "meaning": "The report cited a repeat broadcast of the episode; the broadcast was from 2005.",
+                    "operators": [
+                      "the report",
+                      "repeat",
+                      "from 2005"
+                    ]
+                  },
+                  {
+                    "quote": "to prove its point",
+                    "meaning": "The report cited the broadcast for the purpose of supporting its own point.",
+                    "operators": [
+                      "to prove",
+                      "its point"
+                    ]
+                  },
+                  {
+                    "quote": "it promoted use of profanity among children",
+                    "meaning": "The report’s point was that the episode promoted use of profanity among children.",
+                    "operators": [
+                      "its point",
+                      "among children"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "claim": "Richard Huff criticized the report for misinterpreting “Sailor Mouth” concerning the episode’s intent to satirize profanity implicitly.",
+                "predicates": [
+                  {
+                    "quote": "Richard Huff of the New York Daily News",
+                    "meaning": "Richard Huff is identified as being of the New York Daily News.",
+                    "operators": [
+                      "of the New York Daily News"
+                    ]
+                  },
+                  {
+                    "quote": "criticized the report",
+                    "meaning": "Huff criticized the report.",
+                    "operators": [
+                      "Richard Huff of the New York Daily News"
+                    ]
+                  },
+                  {
+                    "quote": "for misinterpreting an episode of SpongeBob SquarePants , \" Sailor Mouth \"",
+                    "meaning": "Huff’s criticism was that the report misinterpreted the episode “Sailor Mouth.”",
+                    "operators": [
+                      "for misinterpreting"
+                    ]
+                  },
+                  {
+                    "quote": "over its intent to satirize profanity implicitly",
+                    "meaning": "The stated subject of the misinterpretation was the episode’s intent to satirize profanity implicitly.",
+                    "operators": [
+                      "its intent",
+                      "implicitly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2,
+                  3
+                ]
+              }
+            ],
+            "scope_notes": "The 2005 date belongs to the repeat broadcast, not the episode’s original airing. The promotion claim is attributed to the report; the criticism and account of misinterpretation are attributed to Huff. Both spans concern “Sailor Mouth.” The later mention of another report leaves the precise antecedent of Huff’s “the report” somewhat uncertain. Intent to satirize does not, by itself, negate promotion.",
+            "coverage_notes": "The report’s citation and its purpose, Huff’s affiliation, and his act of criticism are retained in the inventories. Neither span states that satire and promotion are mutually exclusive."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 8,
+      "contextual_incompatibility": 2,
+      "pragmatic_tension": 1
+    }
+  }
+}

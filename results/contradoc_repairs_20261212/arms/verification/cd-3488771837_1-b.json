@@ -1,0 +1,110 @@
+{
+  "id": "cd-3488771837_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "6429595f6f4cf03322345d04f2512713172a9584bcaddd0ed8791bb0b8b6ae49",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Writer Jack London wrote \"Wace's\" letters, and Anna Strunsky wrote \"Kempton's.\"",
+            "start": 199,
+            "end": 278
+          },
+          "right": {
+            "quote": "Anna Strunsky wrote \"Wace's\" letters",
+            "start": 2062,
+            "end": 2098
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Jack London wrote Wace's letters.",
+          "Anna Strunsky wrote Wace's letters."
+        ],
+        "explanation": "Both targets attribute Wace’s letters to a writer, but neither says that writer was the sole author. The left target also attributes Kempton’s letters to Strunsky; the frames preserve that assertion.",
+        "coexistence": "London and Strunsky both wrote Wace’s letters, and Strunsky also wrote Kempton’s.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Writer Jack London wrote \"Wace's\" letters, and Anna Strunsky wrote \"Kempton's.\""
+            },
+            {
+              "source": "text",
+              "quote": "Anna Strunsky wrote \"Wace's\" letters"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The same Wace letters can have more than one writer. Neither attribution states exclusive authorship, and writing Kempton’s letters does not preclude Strunsky from also writing Wace’s.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Jack London wrote Wace's letters.",
+                "predicates": [
+                  {
+                    "quote": "Writer Jack London wrote \"Wace's\" letters",
+                    "meaning": "Jack London wrote the letters attributed to Wace.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Anna Strunsky wrote \"Kempton's.\"",
+                    "meaning": "Anna Strunsky wrote Kempton's letters; “letters” is understood from the preceding clause.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Anna Strunsky wrote Wace's letters.",
+                "predicates": [
+                  {
+                    "quote": "Anna Strunsky wrote \"Wace's\" letters",
+                    "meaning": "Anna Strunsky wrote the letters attributed to Wace.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Wace and Kempton are the novel's correspondents; the selected assertions concern Wace's letters in that novel. Both spans assert authorship, but neither says that its named writer was the sole author. No distinct set of Wace letters or separate writing event is established, and neither span gives a time or quantity for the writing.",
+            "coverage_notes": "The other left assertion assigns Kempton's letters to Strunsky. The right assertion assigns her Wace's letters too; writing one set does not literally preclude writing the other. The document also contains this wording alongside the earlier allocation of Wace's letters to London. That awkwardness is retained, without assuming exclusive authorship or silently changing either attribution."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2798,
+      "completion_tokens": 1580,
+      "reasoning_tokens": 998,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

@@ -1,0 +1,251 @@
+{
+  "id": "cd-3503017475_8-b",
+  "fingerprint": "611bedd5fd53e84b777a4dde83b01ba19720659f70225a4490daccfcfdc6e25d",
+  "result": {
+    "text_sha256": "2267f51c564a78394ad3c9d51ce82b178598ac9b7041900640c9f13b6f251c99",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The relationship between the tolling points and interchanges along SR 878 and SR 874 is that all motorists are charged at least one toll for using the road ; there are no \" free sections \".",
+            "start": 3763,
+            "end": 3952
+          },
+          "right": {
+            "quote": "Tolls were collected along SR 878 from its opening, despite the road's original plans, until MDX's initial roll-out of open road tolling from late 2009 to mid-2010 on its road network.",
+            "start": 5258,
+            "end": 5442
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Motorists using SR 878 are charged at least one toll under the described arrangement of tolling points and interchanges.",
+          "Tolls were collected along SR 878 from its opening until MDX’s initial open-road-tolling roll-out."
+        ],
+        "explanation": "The left target describes the tolls charged under the stated arrangement; the right describes a collection period ending at MDX’s initial open-road-tolling roll-out. The document separately gives toll prices as of 2013, so the two selected claims do not conflict. The history section’s statement that tolling “began” in 2010 is awkward alongside its claim of collection from opening, but that is an internal issue, not a conflict between these targets.",
+        "coexistence": "The right target concerns collection from the road’s opening until the roll-out; the left concerns charges under the described tolling arrangement. The document states toll prices as of July 1, 2013, without requiring the earlier collection period to continue uninterrupted.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "all motorists are charged at least one toll for using the road ; there are no \" free sections \""
+            },
+            {
+              "source": "text",
+              "quote": "Tolls were collected along SR 878 from its opening, despite the road's original plans, until MDX's initial roll-out of open road tolling from late 2009 to mid-2010 on its road network."
+            },
+            {
+              "source": "text",
+              "quote": "As of July 1 , 2013 , the cost for a two - axle vehicle to travel the entire length of the Snapper Creek Expressway is $ 0. 50 with a SunPass transponder , or $ 1. 00 via the toll - by - plate program."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The right anchor bounds a past collection period at the roll-out; the dated 2013 price anchor establishes later toll charges relevant to the left target. This does not reinterpret “until” as uninterrupted collection afterward or explain the separate history-section anomaly.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Motorists using SR 878 are charged at least one toll under the described arrangement of tolling points and interchanges.",
+                "predicates": [
+                  {
+                    "quote": "The relationship between the tolling points and interchanges along SR 878 and SR 874 is that",
+                    "meaning": "The span attributes the charging outcome to the arrangement of tolling points and interchanges along SR 878 and SR 874.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "all motorists are charged at least one toll for using the road",
+                    "meaning": "Every motorist using the road is charged one or more tolls. In context, the road is SR 878.",
+                    "operators": [
+                      "all",
+                      "at least one"
+                    ]
+                  },
+                  {
+                    "quote": "there are no \" free sections \"",
+                    "meaning": "No section of the road is free of toll charges.",
+                    "operators": [
+                      "no"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Tolls were collected along SR 878 from its opening until MDX’s initial open-road-tolling roll-out.",
+                "predicates": [
+                  {
+                    "quote": "Tolls were collected along SR 878 from its opening, despite the road's original plans, until MDX's initial roll-out of open road tolling from late 2009 to mid-2010 on its road network.",
+                    "meaning": "The span describes toll collection along SR 878 as running from the road’s opening until MDX’s initial open-road-tolling roll-out. The stated endpoint belongs to a past collection period; the sentence does not expressly say whether tolls were collected afterward.",
+                    "operators": [
+                      "from its opening",
+                      "until MDX's initial roll-out of open road tolling from late 2009 to mid-2010 on its road network"
+                    ]
+                  },
+                  {
+                    "quote": "despite the road's original plans",
+                    "meaning": "The road’s original plans are presented as contrary to collecting those tolls; their precise provisions are not stated.",
+                    "operators": [
+                      "despite"
+                    ]
+                  },
+                  {
+                    "quote": "MDX's initial roll-out of open road tolling from late 2009 to mid-2010 on its road network",
+                    "meaning": "MDX had an initial roll-out of open-road tolling on its road network, dated from late 2009 to mid-2010.",
+                    "operators": [
+                      "initial",
+                      "from late 2009 to mid-2010"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left span uses present tense and quantifies motorists using SR 878; its minimum of one toll is per motorist, not a count of toll gantries. The right span reports a past collection period and dates MDX’s network roll-out, not necessarily the end of all toll charging. Open-road tolling can still collect tolls. The spans therefore have different stated time scopes; neither supplies a separate event that should be invented to reconcile them.",
+            "coverage_notes": "The left span’s arrangement claim and absence of free sections, and the right span’s original-plans qualification and roll-out details, are retained in the inventories. In the surrounding history, the statement that tolls were collected from the road’s opening sits awkwardly with the later statement that tolling began on July 17, 2010. That is a contextual internal issue, not proof of a conflict between the two supplied targets."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "As of July 1 , 2013 , the cost for a two - axle vehicle to travel the entire length of the Snapper Creek Expressway is $ 0. 50 with a SunPass transponder , or $ 1. 00 via the toll - by - plate program.",
+            "start": 3953,
+            "end": 4154
+          },
+          "right": {
+            "quote": "Tolls were collected along SR 878 from its opening, despite the road's original plans, until MDX's initial roll-out of open road tolling from late 2009 to mid-2010 on its road network.",
+            "start": 5258,
+            "end": 5442
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "As of July 1, 2013, a two-axle vehicle's cost to travel the entire Snapper Creek Expressway was $0.50 with SunPass or $1.00 through toll-by-plate.",
+          "Tolls were collected on SR 878 from its opening until MDX's initial open-road-tolling roll-out in late 2009 to mid-2010."
+        ],
+        "explanation": "The targets concern the same road. The left gives toll-by-payment-method prices for a whole-route trip as of July 1, 2013; the right says tolls were collected only until the 2009–2010 roll-out. On that ordinary reading of “until,” the claims conflict. The separate statement that tolling began in 2010 is an internal chronological issue, not the cross-target witness.",
+        "coexistence": "The roll-out could have ended an earlier method of collecting tolls while electronic collection continued, but the right target does not limit its claim to an earlier method.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "State Road 878 ( SR 878 ) , named the Snapper Creek Expressway or the Snapper Creek Tollway for its entire length"
+            },
+            {
+              "source": "text",
+              "quote": "As of July 1 , 2013 , the cost for a two - axle vehicle to travel the entire length of the Snapper Creek Expressway is $ 0. 50 with a SunPass transponder , or $ 1. 00 via the toll - by - plate program."
+            },
+            {
+              "source": "text",
+              "quote": "Tolls were collected along SR 878 from its opening, despite the road's original plans, until MDX's initial roll-out of open road tolling from late 2009 to mid-2010 on its road network."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reconciling the dates would require reading “Tolls were collected ... until” as referring only to a prior collection method. The right target says “Tolls,” not tolls collected by a specified method; the roll-out anchor alone does not establish that distinction.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "As of July 1, 2013, a two-axle vehicle's cost to travel the entire Snapper Creek Expressway was $0.50 with SunPass or $1.00 through toll-by-plate.",
+                "predicates": [
+                  {
+                    "quote": "As of July 1 , 2013 , the cost for a two - axle vehicle to travel the entire length of the Snapper Creek Expressway is $ 0. 50 with a SunPass transponder",
+                    "meaning": "On the stated date, the stated whole-route trip costs $0.50 when paid with SunPass.",
+                    "operators": [
+                      "As of July 1 , 2013",
+                      "a two - axle vehicle",
+                      "the entire length",
+                      "with a SunPass transponder"
+                    ]
+                  },
+                  {
+                    "quote": "or $ 1. 00 via the toll - by - plate program",
+                    "meaning": "Alternatively, that same dated, two-axle, whole-route trip costs $1.00 through toll-by-plate.",
+                    "operators": [
+                      "or",
+                      "via the toll - by - plate program"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Tolls were collected on SR 878 from its opening until MDX's initial open-road-tolling roll-out in late 2009 to mid-2010.",
+                "predicates": [
+                  {
+                    "quote": "Tolls were collected along SR 878 from its opening, despite the road's original plans, until MDX's initial roll-out of open road tolling from late 2009 to mid-2010 on its road network.",
+                    "meaning": "The span places toll collection on SR 878 from the road's opening up to MDX's initial open-road-tolling roll-out.",
+                    "operators": [
+                      "from its opening",
+                      "until MDX's initial roll-out of open road tolling from late 2009 to mid-2010"
+                    ]
+                  },
+                  {
+                    "quote": "despite the road's original plans",
+                    "meaning": "The toll collection is presented as contrary to the road's original plans; the span does not specify those plans further.",
+                    "operators": [
+                      "despite"
+                    ]
+                  },
+                  {
+                    "quote": "MDX's initial roll-out of open road tolling from late 2009 to mid-2010 on its road network",
+                    "meaning": "MDX had an initial roll-out of open-road tolling on its road network in the stated period.",
+                    "operators": [
+                      "MDX's",
+                      "initial",
+                      "from late 2009 to mid-2010",
+                      "on its road network"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern tolling on SR 878, also called the Snapper Creek Expressway. The left gives alternative prices for one specified vehicle and whole-route trip as of July 1, 2013; the right describes toll collection beginning at the road's opening and uses the later roll-out as an 'until' boundary. That boundary may suggest collection stopped, but it does not expressly say that all tolls ceased after the roll-out rather than that a collection practice changed. No second road or tolling event is needed to identify the referents.",
+            "coverage_notes": "The right span's qualification about original plans and its assertion about MDX's roll-out are inventoried but not selected as the strongest comparison with the 2013 prices. Elsewhere, the document says tolling along the expressway began on July 17, 2010; that creates an internal chronological tension with the right span's claim of collection from opening. It does not itself establish a conflict between the two supplied targets."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 10154,
+      "completion_tokens": 5712,
+      "reasoning_tokens": 3328,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1,
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 34.72741720802151
+}

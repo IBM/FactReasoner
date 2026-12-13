@@ -1,0 +1,146 @@
+{
+  "id": "cd-3489738264_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "abf159d7407d9ddb0dfb25b795a0162216c829547985ab0387256d5a75b2d435",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Hinton, 58, looked up, took in the sunshine and thanked God and his lawyers Friday morning outside the county jail in Birmingham, minutes after taking his first steps as a free man since 1985.",
+            "start": 163,
+            "end": 355
+          },
+          "right": {
+            "quote": "Jefferson County Circuit Court Judge Laura Petro had ordered Hinton to remain in custody after granting the state's motion to dismiss charges against him.",
+            "start": 744,
+            "end": 898
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Hinton took his first steps as a free man since 1985, minutes before the described Friday-morning scene.",
+          "Judge Petro had ordered Hinton to remain in custody after granting the state's motion to dismiss the charges against him."
+        ],
+        "explanation": "The left span describes Hinton as free at the Friday-morning scene. The right reports an order that he remain in custody, but does not say the order was still operative at that scene or that he remained in custody then. The selected claims therefore do not assert incompatible custody states at the same time.",
+        "coexistence": "Petro ordered Hinton to remain in custody; Hinton was free by the Friday-morning scene. The order itself does not assert his custody at every later time.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "minutes after taking his first steps as a free man since 1985"
+            },
+            {
+              "source": "text",
+              "quote": "Jefferson County Circuit Court Judge Laura Petro had ordered Hinton to remain in custody after granting the state's motion to dismiss charges against him."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "An order to remain in custody is distinct from an assertion that Hinton was in custody at the later described scene. The text does not establish that the order was still operative then; no particular reversal or release procedure needs to be inferred to assess the two literal claims.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Hinton took his first steps as a free man since 1985, minutes before the described Friday-morning scene.",
+                "predicates": [
+                  {
+                    "quote": "Hinton, 58,",
+                    "meaning": "Hinton was 58.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "looked up",
+                    "meaning": "Hinton looked up.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "took in the sunshine",
+                    "meaning": "Hinton took in the sunshine.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "thanked God and his lawyers Friday morning outside the county jail in Birmingham",
+                    "meaning": "Hinton thanked God and his lawyers on Friday morning outside the county jail in Birmingham.",
+                    "operators": [
+                      "Friday morning"
+                    ]
+                  },
+                  {
+                    "quote": "minutes after taking his first steps as a free man since 1985",
+                    "meaning": "Minutes before those actions, Hinton took his first steps as a free man since 1985.",
+                    "operators": [
+                      "minutes after",
+                      "since 1985"
+                    ]
+                  }
+                ],
+                "selected": [
+                  4
+                ]
+              },
+              {
+                "claim": "Judge Petro had ordered Hinton to remain in custody after granting the state's motion to dismiss the charges against him.",
+                "predicates": [
+                  {
+                    "quote": "Jefferson County Circuit Court Judge Laura Petro",
+                    "meaning": "Laura Petro was a Jefferson County Circuit Court judge.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "had ordered Hinton to remain in custody after granting the state's motion to dismiss charges against him",
+                    "meaning": "Petro ordered Hinton to remain in custody; she did so after granting the state's motion to dismiss charges against Hinton. This asserts an order, not by itself that Hinton remained in custody at every later time.",
+                    "operators": [
+                      "had ordered",
+                      "to remain in custody",
+                      "after granting"
+                    ]
+                  },
+                  {
+                    "quote": "the state's motion to dismiss charges against him",
+                    "meaning": "The state sought dismissal of charges against Hinton.",
+                    "operators": [
+                      "to dismiss"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Hinton's custody and freedom in the case described. The left places his first steps as a free man minutes before a Friday-morning scene. The right places Petro's custody order after her grant of the dismissal motion, but gives no date for the order or its duration. Past perfect and document order do not establish an intervening reversal; neither do they establish that the order was still operative at the left span's Friday-morning moment. An order to remain in custody is distinct from an assertion that he was in custody then.",
+            "coverage_notes": "The other left predicates describe Hinton's age, actions, thanks, and location; the other right predicates identify the judge and the state's motion. Neither span contains an internal conflict requiring repair."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3320,
+      "completion_tokens": 1938,
+      "reasoning_tokens": 1011,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

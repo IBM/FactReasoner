@@ -1,0 +1,116 @@
+{
+  "id": "cdn-news_train_109-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "cafe70926f835fce973b670717f7f564578be4506abb39547834e2c7703adf0a",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "President Hugo Chavez is on a campaign to make Venezuelans cut back on drinking and smoking",
+            "start": 77,
+            "end": 168
+          },
+          "right": {
+            "quote": "some people said they don't understand the motivations for the increase, but predicted their consumption would not change",
+            "start": 2372,
+            "end": 2493
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "President Hugo Chavez is pursuing a campaign intended to make Venezuelans reduce their drinking and smoking.",
+          "Some people predicted that their own consumption would not change."
+        ],
+        "explanation": "The campaign states an aim to reduce drinking and smoking, not that consumption has fallen. Some people’s prediction that their consumption will not change can coexist with that aim.",
+        "coexistence": "Chavez can pursue a reduction in consumption while some people expect their own consumption to remain unchanged.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "President Hugo Chavez is on a campaign to make Venezuelans cut back on drinking and smoking"
+            },
+            {
+              "source": "text",
+              "quote": "some people said they don't understand the motivations for the increase, but predicted their consumption would not change"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor describes the campaign’s intended effect on Venezuelans; the second reports some people’s prediction about their own consumption. An intention and a contrary prediction are not incompatible outcomes.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "President Hugo Chavez is pursuing a campaign intended to make Venezuelans reduce their drinking and smoking.",
+                "predicates": [
+                  {
+                    "quote": "President Hugo Chavez is on a campaign",
+                    "meaning": "Chavez is currently pursuing a campaign.",
+                    "operators": [
+                      "is"
+                    ]
+                  },
+                  {
+                    "quote": "to make Venezuelans cut back on drinking and smoking",
+                    "meaning": "The campaign aims to cause Venezuelans to reduce drinking and smoking; the phrase states an aim, not an achieved reduction.",
+                    "operators": [
+                      "to make"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Some people predicted that their own consumption would not change.",
+                "predicates": [
+                  {
+                    "quote": "some people said they don't understand the motivations for the increase",
+                    "meaning": "Some people on the street reported not understanding the reasons for the increase discussed in the article.",
+                    "operators": [
+                      "some people",
+                      "said",
+                      "don't"
+                    ]
+                  },
+                  {
+                    "quote": "predicted their consumption would not change",
+                    "meaning": "Those people expected their own consumption to remain unchanged; this is their prediction, not a reported outcome.",
+                    "operators": [
+                      "predicted",
+                      "would not"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The campaign concerns Venezuelans generally and is an aim attributed by the article to Chavez. The prediction belongs to some people on the street and concerns their own consumption after the discussed price or tax increase. The article reports increases effective Monday, but neither target reports a measured later change in consumption. The spans need not describe separate campaigns or increases.",
+            "coverage_notes": "The right span also reports those people's lack of understanding of the increase's motivations; the selected comparison concerns their separate prediction. Neither span contains an internal conflicting assertion."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

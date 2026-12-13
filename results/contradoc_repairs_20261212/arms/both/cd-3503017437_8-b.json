@@ -1,0 +1,108 @@
+{
+  "id": "cd-3503017437_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "1faee93ba6abb40a652c22876c44ca258dab9def00de6a24b7efbd8b488321ab",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "everyone starts to argue and fight in the street",
+            "start": 4245,
+            "end": 4293
+          },
+          "right": {
+            "quote": "help those in need",
+            "start": 4298,
+            "end": 4316
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Everyone starts to argue and fight in the street.",
+          "Everyone helps those in need."
+        ],
+        "explanation": "The same group is described as arguing, fighting, and helping people in need. Those actions are not mutually exclusive, and the text does not say that the people being helped are the people being fought.",
+        "coexistence": "Everyone can argue and fight in the street while also helping people in need.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "everyone starts to argue and fight in the street and help those in need"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The sentence coordinates different actions by the same subject. It gives no object for the fighting, so it does not make fighting incompatible with helping those in need.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Everyone starts to argue and fight in the street.",
+                "predicates": [
+                  {
+                    "quote": "everyone starts to argue",
+                    "meaning": "Everyone begins arguing.",
+                    "operators": [
+                      "everyone",
+                      "starts to"
+                    ]
+                  },
+                  {
+                    "quote": "everyone starts to argue and fight in the street",
+                    "meaning": "Everyone begins fighting in the street; the street location also applies to the coordinated arguing.",
+                    "operators": [
+                      "everyone",
+                      "starts to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Everyone helps those in need.",
+                "predicates": [
+                  {
+                    "quote": "help those in need",
+                    "meaning": "The sentence's shared subject, everyone, helps people who are in need.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "those in need",
+                    "meaning": "The people helped are described as being in need; their number and particular needs are unspecified.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans belong to the same sentence about the music video as the first chorus begins. The right span inherits the subject “everyone” from the left. The sentence coordinates arguing, fighting and helping in that scene; it does not state an intervening change or a second event. Whether “starts to” also scopes over helping is grammatically uncertain.",
+            "coverage_notes": "The right-span description “those in need” is inventoried separately. There is no additional substantive assertion or internal conflict in either target span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

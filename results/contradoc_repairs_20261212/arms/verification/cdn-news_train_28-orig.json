@@ -1,0 +1,307 @@
+{
+  "id": "cdn-news_train_28-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "6e7edf8daf08c7671af9ae49887d124eef6ce3638f0f1c3b62ff2fa88e9f58d5",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Allegations that Blackwater USA -- whose operations were suspended after 20 Iraqi civilians were shot to death last weekend -- was \"in any way associated or complicit in unlawful arms activities are baseless,\" the company asserted Saturday.",
+            "start": 20,
+            "end": 260
+          },
+          "right": {
+            "quote": "Federal prosecutors are investigating allegations that employees of Blackwater illegally purchased weapons and sold them in Iraq, according to U.S. government sources.",
+            "start": 335,
+            "end": 502
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Blackwater asserted Saturday that allegations of its involvement in unlawful arms activities were baseless.",
+          "According to U.S. government sources, federal prosecutors are investigating allegations that Blackwater employees illegally bought weapons and sold them in Iraq."
+        ],
+        "explanation": "The company denies allegations of its involvement in unlawful arms activities. The other span reports an investigation into allegations about employees; it does not assert that the alleged acts occurred. The document also explicitly distinguishes the employees under investigation from the firm.",
+        "coexistence": "Prosecutors can investigate allegations about individual employees while Blackwater denies allegations of company involvement.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "was \"in any way associated or complicit in unlawful arms activities are baseless,\" the company asserted Saturday."
+            },
+            {
+              "source": "text",
+              "quote": "Federal prosecutors are investigating allegations that employees of Blackwater illegally purchased weapons and sold them in Iraq, according to U.S. government sources."
+            },
+            {
+              "source": "text",
+              "quote": "an investigation that focuses on individual company employees, and not the firm."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The explicit distinction is between individual employees as the focus of the investigation and the firm as the subject of the denial. Moreover, investigating allegations does not affirm their truth. The left span’s awkward quotation remains ambiguous; this reconciliation does not repair its wording.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Blackwater asserted Saturday that allegations of its involvement in unlawful arms activities were baseless.",
+                "predicates": [
+                  {
+                    "quote": "Allegations that Blackwater USA -- whose operations were suspended after 20 Iraqi civilians were shot to death last weekend -- was \"in any way associated or complicit in unlawful arms activities are baseless,\" the company asserted Saturday.",
+                    "meaning": "Blackwater asserted that allegations of its association or complicity in unlawful arms activities were baseless. The wording places “are baseless” inside an awkwardly positioned quotation mark; it is not silently rewritten here.",
+                    "operators": [
+                      "Allegations that",
+                      "in any way",
+                      "are baseless",
+                      "the company asserted Saturday"
+                    ]
+                  },
+                  {
+                    "quote": "Blackwater USA -- whose operations were suspended after 20 Iraqi civilians were shot to death last weekend -- was \"in any way associated or complicit in unlawful arms activities",
+                    "meaning": "The allegations concern whether Blackwater itself was associated or complicit in unlawful arms activities; the span does not affirm that it was.",
+                    "operators": [
+                      "Allegations that",
+                      "was",
+                      "in any way"
+                    ]
+                  },
+                  {
+                    "quote": "whose operations were suspended after 20 Iraqi civilians were shot to death last weekend",
+                    "meaning": "Blackwater’s operations were suspended following the fatal shooting of 20 Iraqi civilians.",
+                    "operators": [
+                      "were suspended",
+                      "after",
+                      "20",
+                      "last weekend"
+                    ]
+                  },
+                  {
+                    "quote": "20 Iraqi civilians were shot to death last weekend",
+                    "meaning": "Twenty Iraqi civilians were fatally shot the preceding weekend; this clause does not identify who shot them.",
+                    "operators": [
+                      "20",
+                      "were shot to death",
+                      "last weekend"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "According to U.S. government sources, federal prosecutors are investigating allegations that Blackwater employees illegally bought weapons and sold them in Iraq.",
+                "predicates": [
+                  {
+                    "quote": "Federal prosecutors are investigating allegations that employees of Blackwater illegally purchased weapons and sold them in Iraq, according to U.S. government sources.",
+                    "meaning": "U.S. government sources report an ongoing federal-prosecutor investigation into allegations about Blackwater employees; the investigation does not establish the alleged acts.",
+                    "operators": [
+                      "are investigating",
+                      "allegations that",
+                      "according to U.S. government sources"
+                    ]
+                  },
+                  {
+                    "quote": "employees of Blackwater illegally purchased weapons",
+                    "meaning": "The allegations say Blackwater employees purchased weapons illegally.",
+                    "operators": [
+                      "allegations that",
+                      "illegally"
+                    ]
+                  },
+                  {
+                    "quote": "sold them in Iraq",
+                    "meaning": "The allegations also say those employees sold the weapons in Iraq. The wording does not separately state whether “illegally” modifies the sale.",
+                    "operators": [
+                      "allegations that",
+                      "in Iraq"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The left attributes a denial to the company on Saturday; the right attributes a report of an investigation to U.S. government sources. Blackwater as a company and its employees are related but not identical subjects. The arms allegations may concern the same matter, but the spans do not establish that every alleged employee act constitutes company association or complicity. The shooting of 20 civilians last weekend supplies the timing of the operations suspension, not a quantity or date for the alleged weapons transactions. Neither span establishes that the alleged arms acts occurred.",
+            "coverage_notes": "The left’s suspension and fatal-shooting predicates are not the selected arms-activity comparison. Its quotation and grammar are internally awkward, particularly “was” followed by wording that includes “are baseless”; that awkwardness is retained rather than treated as a separate cross-target conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "\"The company has no knowledge of any employee improperly exporting weapons,\" the Blackwater statement said.",
+            "start": 833,
+            "end": 940
+          },
+          "right": {
+            "quote": "\"In particular, I made one of my best investigators available to help assistant U.S. attorneys in North Carolina in their investigation into alleged smuggling of weapons into Iraq by a contractor,\" Krongard's statement said.",
+            "start": 1515,
+            "end": 1739
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Blackwater's statement says the company has no knowledge of any employee improperly exporting weapons.",
+          "Krongard's statement describes an investigation into alleged smuggling of weapons into Iraq by a contractor."
+        ],
+        "explanation": "There is no cross-target conflict. Blackwater’s statement denies company knowledge of improper exports by an employee; it does not deny that an investigation exists or assert that no export occurred. Krongard’s statement describes an investigation into alleged smuggling, not a finding that smuggling occurred or that Blackwater knew about it.",
+        "coexistence": "An investigation into alleged weapons smuggling can exist while Blackwater has no knowledge of an employee improperly exporting weapons.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "\"The company has no knowledge of any employee improperly exporting weapons,\" the Blackwater statement said."
+            },
+            {
+              "source": "text",
+              "quote": "\"In particular, I made one of my best investigators available to help assistant U.S. attorneys in North Carolina in their investigation into alleged smuggling of weapons into Iraq by a contractor,\" Krongard's statement said."
+            },
+            {
+              "source": "text",
+              "quote": "Krongard said the State Department has been cooperating with the prosecutors in the Blackwater probe."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The quoted statements themselves distinguish a denial of company knowledge from an investigation of alleged conduct. The surrounding text links the investigation to the Blackwater probe, but does not identify the alleged contractor smuggler as a particular employee or establish company knowledge.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Blackwater's statement says the company has no knowledge of any employee improperly exporting weapons.",
+                "predicates": [
+                  {
+                    "quote": "The company has no knowledge of any employee improperly exporting weapons",
+                    "meaning": "Blackwater denies knowing of any employee's improper export of weapons; it does not assert that no export occurred.",
+                    "operators": [
+                      "no knowledge of any",
+                      "the Blackwater statement said"
+                    ]
+                  },
+                  {
+                    "quote": "any employee improperly exporting weapons",
+                    "meaning": "Improper export by an employee is the conduct within the company's denial of knowledge, not a separately asserted occurrence.",
+                    "operators": [
+                      "no knowledge of any",
+                      "improperly"
+                    ]
+                  },
+                  {
+                    "quote": "the Blackwater statement said",
+                    "meaning": "The denial is attributed to Blackwater's statement.",
+                    "operators": [
+                      "the Blackwater statement said"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Krongard's statement describes an investigation into alleged smuggling of weapons into Iraq by a contractor.",
+                "predicates": [
+                  {
+                    "quote": "I made one of my best investigators available to help assistant U.S. attorneys in North Carolina in their investigation into alleged smuggling of weapons into Iraq by a contractor",
+                    "meaning": "Krongard says he made an investigator available for the purpose of helping the attorneys with their investigation; availability does not establish that the investigator actually helped.",
+                    "operators": [
+                      "I",
+                      "one of my best",
+                      "to help",
+                      "alleged",
+                      "Krongard's statement said"
+                    ]
+                  },
+                  {
+                    "quote": "one of my best investigators",
+                    "meaning": "Krongard characterizes the person as one of his best investigators.",
+                    "operators": [
+                      "one of my best"
+                    ]
+                  },
+                  {
+                    "quote": "to help assistant U.S. attorneys in North Carolina",
+                    "meaning": "Helping assistant U.S. attorneys in North Carolina was the purpose of making the investigator available.",
+                    "operators": [
+                      "to help",
+                      "in North Carolina"
+                    ]
+                  },
+                  {
+                    "quote": "their investigation into alleged smuggling of weapons into Iraq by a contractor",
+                    "meaning": "The attorneys' investigation concerns an allegation of a contractor smuggling weapons into Iraq.",
+                    "operators": [
+                      "their",
+                      "alleged",
+                      "by a contractor"
+                    ]
+                  },
+                  {
+                    "quote": "alleged smuggling of weapons into Iraq by a contractor",
+                    "meaning": "Smuggling into Iraq by a contractor is alleged, not affirmed as having occurred.",
+                    "operators": [
+                      "alleged",
+                      "by a contractor"
+                    ]
+                  },
+                  {
+                    "quote": "Krongard's statement said",
+                    "meaning": "The account is attributed to Krongard's statement.",
+                    "operators": [
+                      "Krongard's statement said"
+                    ]
+                  }
+                ],
+                "selected": [
+                  3,
+                  4
+                ]
+              }
+            ],
+            "scope_notes": "The left span reports Blackwater's denial of company knowledge about employee conduct. The right span reports Krongard's account of an investigation into alleged contractor conduct. The surrounding document connects that investigation to the Blackwater probe, but the right span does not identify the alleged contractor smuggler as a particular Blackwater employee or assert that Blackwater knew of improper exports. The statements have different speakers and commitments; neither selected predicate establishes that smuggling occurred.",
+            "coverage_notes": "The remaining right-span predicates concern making one investigator available, Krongard's assessment of that investigator, the intended help, and attribution. The left-span subordinate conduct remains within a denial of knowledge, not an assertion that the conduct occurred."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 5794,
+      "completion_tokens": 4729,
+      "reasoning_tokens": 2534,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 2
+    }
+  }
+}

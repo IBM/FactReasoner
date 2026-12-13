@@ -1,0 +1,126 @@
+{
+  "id": "cd-3489825762_5-b",
+  "fingerprint": "106ba3a06e7d917be03f4d2851cd0e2f87605cd011b52b1cfb4b5a634c513625",
+  "result": {
+    "text_sha256": "b2eaa9a9977ce1d42eee80dba3c1d3bf83d5040000d12505136e768274aa8cda",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Cifuentes' case is dramatic, but in Guatemala, where nearly 10 out of every 100,000 women are killed, it's hardly unusual.",
+            "start": 947,
+            "end": 1069
+          },
+          "right": {
+            "quote": "According to the United Nations, no women are killed there every day.",
+            "start": 1220,
+            "end": 1289
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "In Guatemala, nearly 10 out of every 100,000 women are killed.",
+          "According to the United Nations, no women are killed in Guatemala every day."
+        ],
+        "explanation": "The left span says women are killed at a rate of nearly 10 per 100,000, without specifying a period. The right span retains an ambiguous negative claim attributed to the United Nations. On its reading that killings do not occur every day, both claims can hold.",
+        "coexistence": "Women can be killed in Guatemala during an unspecified period without women being killed there every day.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "in Guatemala, where nearly 10 out of every 100,000 women are killed"
+            },
+            {
+              "source": "text",
+              "quote": "According to the United Nations, no women are killed there every day."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“There” refers to Guatemala. Reading “no women are killed there every day” as denying daily occurrence does not deny that killings occur; the left span supplies no measurement period.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "In Guatemala, nearly 10 out of every 100,000 women are killed.",
+                "predicates": [
+                  {
+                    "quote": "Cifuentes' case is dramatic",
+                    "meaning": "Cifuentes' case is dramatic.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "in Guatemala, where nearly 10 out of every 100,000 women are killed",
+                    "meaning": "In Guatemala, the number of women killed is nearly 10 per 100,000 women; the span gives no period for this measure.",
+                    "operators": [
+                      "in Guatemala",
+                      "nearly",
+                      "every 100,000 women"
+                    ]
+                  },
+                  {
+                    "quote": "it's hardly unusual",
+                    "meaning": "Cifuentes' case is hardly unusual in Guatemala.",
+                    "operators": [
+                      "hardly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "According to the United Nations, no women are killed in Guatemala every day.",
+                "predicates": [
+                  {
+                    "quote": "According to the United Nations, no women are killed there every day.",
+                    "meaning": "The text attributes to the United Nations a negative claim about women being killed in Guatemala every day.",
+                    "operators": [
+                      "According to the United Nations",
+                      "no",
+                      "every day"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“There” refers to Guatemala. The left measure concerns women killed per 100,000 women but specifies no period; the right concerns days and is attributed to the United Nations. “No women are killed there every day” retains its negative polarity, but its scope can mean either zero women killed on each day or that killings do not occur every day. The supplied spans do not establish a shared measurement period.",
+            "coverage_notes": "The left span also calls Cifuentes' case dramatic and hardly unusual; neither assertion is the selected numerical comparison. No internal conflict in either target is required for that comparison."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4935,
+      "completion_tokens": 1765,
+      "reasoning_tokens": 1097,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 32.948245125007816
+}

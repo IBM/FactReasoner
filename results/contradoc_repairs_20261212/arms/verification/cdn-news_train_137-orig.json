@@ -1,0 +1,130 @@
+{
+  "id": "cdn-news_train_137-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "35751f44f7dae645879854ac1341d0d237349cdbe0d55407c00fede50b18de28",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "A staff member from the British Embassy in Khartoum and defense lawyers attended the hearing with her.",
+            "start": 1285,
+            "end": 1387
+          },
+          "right": {
+            "quote": "On the first floor of the courthouse, around 25 police linked arms and forced journalists and British officials away from the court entrance.",
+            "start": 2929,
+            "end": 3070
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "A staff member from the British Embassy in Khartoum attended Gibbons’s hearing with her.",
+          "Around 25 police forced British officials away from the court entrance on the courthouse’s first floor."
+        ],
+        "explanation": "Attending the hearing and being forced away from the court entrance are different actions at different locations. The text also does not identify the embassy staff member as one of the British officials whom police moved.",
+        "coexistence": "The embassy staff member attended the hearing, while police forced British officials away from the court entrance.",
+        "interpretation": {
+          "alignment": "unclear",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "A staff member from the British Embassy in Khartoum and defense lawyers attended the hearing with her."
+            },
+            {
+              "source": "text",
+              "quote": "On the first floor of the courthouse, around 25 police linked arms and forced journalists and British officials away from the court entrance."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The first anchor places the staff member at the hearing; the second describes police moving officials away from the court entrance. Neither says that those officials were barred from attending the hearing.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "A staff member from the British Embassy in Khartoum attended Gibbons’s hearing with her.",
+                "predicates": [
+                  {
+                    "quote": "A staff member from the British Embassy in Khartoum and defense lawyers attended the hearing with her.",
+                    "meaning": "One staff member from the British Embassy in Khartoum attended Gibbons’s hearing with her.",
+                    "operators": [
+                      "A"
+                    ]
+                  },
+                  {
+                    "quote": "A staff member from the British Embassy in Khartoum and defense lawyers attended the hearing with her.",
+                    "meaning": "Defense lawyers attended Gibbons’s hearing with her.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Around 25 police forced British officials away from the court entrance on the courthouse’s first floor.",
+                "predicates": [
+                  {
+                    "quote": "On the first floor of the courthouse, around 25 police linked arms and forced journalists and British officials away from the court entrance.",
+                    "meaning": "Around 25 police linked arms on the courthouse’s first floor.",
+                    "operators": [
+                      "On the first floor of the courthouse",
+                      "around 25"
+                    ]
+                  },
+                  {
+                    "quote": "On the first floor of the courthouse, around 25 police linked arms and forced journalists and British officials away from the court entrance.",
+                    "meaning": "Around 25 police forced journalists away from the court entrance on the courthouse’s first floor.",
+                    "operators": [
+                      "On the first floor of the courthouse",
+                      "around 25"
+                    ]
+                  },
+                  {
+                    "quote": "On the first floor of the courthouse, around 25 police linked arms and forced journalists and British officials away from the court entrance.",
+                    "meaning": "Around 25 police forced British officials away from the court entrance on the courthouse’s first floor.",
+                    "operators": [
+                      "On the first floor of the courthouse",
+                      "around 25"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Gibbons’s courthouse hearing. The attendance is at the hearing; the police action is at the court entrance. The text does not establish that the embassy staff member was among the British officials forced away, or that the two actions occurred simultaneously. “Around 25” counts police, not officials or attendees.",
+            "coverage_notes": "Defense lawyers’ attendance, police linking arms, and journalists being forced away are inventoried but not selected for the cross-target comparison. No internal conflict is asserted."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3586,
+      "completion_tokens": 1531,
+      "reasoning_tokens": 771,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

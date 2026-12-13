@@ -1,0 +1,133 @@
+{
+  "id": "cdn-news_train_35-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "033909228f77dee44aad3488f873eba9eaa15548e68741b65f4376b3d12daf94",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The U.S. Embassy in Bangkok said that five Americans were among those killed when the One-Two-Go jet crashed in bad weather as it landed at Phuket's airport on Sunday.",
+            "start": 528,
+            "end": 695
+          },
+          "right": {
+            "quote": "U.S. officials had previously confirmed that four Americans died in the crash, and one survived.",
+            "start": 696,
+            "end": 792
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The U.S. Embassy in Bangkok said that five Americans were among those killed in the One-Two-Go crash.",
+          "U.S. officials had previously confirmed that four Americans died in the crash."
+        ],
+        "explanation": "Both spans concern the same crash, but confirming four American deaths earlier does not assert that four was the final or exhaustive count. The embassy’s later report of five can coexist with that earlier confirmation.",
+        "coexistence": "Officials had previously confirmed four American deaths; the embassy subsequently reported five. The separate statement that one American survived does not add to the death count.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The U.S. Embassy in Bangkok said that five Americans were among those killed when the One-Two-Go jet crashed in bad weather as it landed at Phuket's airport on Sunday."
+            },
+            {
+              "source": "text",
+              "quote": "U.S. officials had previously confirmed that four Americans died in the crash, and one survived."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Had previously confirmed that four Americans died” states what officials had confirmed earlier, not that only four died. It can coexist with the later report of five deaths without positing a separate crash or a change in who survived.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The U.S. Embassy in Bangkok said that five Americans were among those killed in the One-Two-Go crash.",
+                "predicates": [
+                  {
+                    "quote": "The U.S. Embassy in Bangkok said that five Americans were among those killed",
+                    "meaning": "The embassy reported five Americans among the people killed.",
+                    "operators": [
+                      "The U.S. Embassy in Bangkok said that",
+                      "five",
+                      "among"
+                    ]
+                  },
+                  {
+                    "quote": "the One-Two-Go jet crashed in bad weather",
+                    "meaning": "The jet crashed in bad weather.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "as it landed at Phuket's airport on Sunday",
+                    "meaning": "The crash occurred while the jet was landing at Phuket's airport on Sunday.",
+                    "operators": [
+                      "as",
+                      "on Sunday"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "U.S. officials had previously confirmed that four Americans died in the crash.",
+                "predicates": [
+                  {
+                    "quote": "U.S. officials had previously confirmed that four Americans died in the crash",
+                    "meaning": "At an earlier reporting point, U.S. officials confirmed four American deaths in the crash.",
+                    "operators": [
+                      "U.S. officials had previously confirmed that",
+                      "four"
+                    ]
+                  },
+                  {
+                    "quote": "and one survived",
+                    "meaning": "The officials also previously confirmed that one American survived the crash.",
+                    "operators": [
+                      "had previously confirmed that",
+                      "one"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both death counts concern Americans and the same crash; the right span's “the crash” refers to the One-Two-Go crash. “Previously” dates the officials' confirmation relative to the embassy's report, not the crash or a separate event. The counts come from different attributed reports at different reporting points. Neither span says that the earlier confirmation remained the final count, and “one survived” concerns a survivor rather than an additional death.",
+            "coverage_notes": "The selected comparison is the five-American-deaths report against the earlier four-American-deaths confirmation. The landing, weather, place, day and survivor predicates are retained in the inventory; no internal conflict is asserted."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3048,
+      "completion_tokens": 1894,
+      "reasoning_tokens": 1141,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

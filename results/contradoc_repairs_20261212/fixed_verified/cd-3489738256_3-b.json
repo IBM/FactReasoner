@@ -1,0 +1,213 @@
+{
+  "id": "cd-3489738256_3-b",
+  "fingerprint": "d184aa0da2e359606a50155f82a53480d80a3d386e8f81811c023cf522a7b84e",
+  "result": {
+    "text_sha256": "0f9796d658dbadf599cd441af3df632ae66803b63132998613fe815ea2a305fe",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The LHC generates up to 600 million particles per second",
+            "start": 693,
+            "end": 749
+          },
+          "right": {
+            "quote": "The LHC generates only 100 particles per second.",
+            "start": 987,
+            "end": 1035
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The LHC generates no more than 600 million particles per second.",
+          "The LHC generates only 100 particles per second."
+        ],
+        "explanation": "The two rate statements can both be true: 100 particles per second is below the stated upper bound of 600 million per second. “Up to” does not assert that the LHC reaches 600 million.",
+        "coexistence": "The LHC generates 100 particles per second, a rate within the stated upper bound of 600 million per second.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The LHC generates up to 600 million particles per second"
+            },
+            {
+              "source": "text",
+              "quote": "The LHC generates only 100 particles per second."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Both statements concern the LHC's particle-generation rate. The first gives an upper bound; the second states a rate that falls within it. No separate operating period is needed.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The LHC generates no more than 600 million particles per second.",
+                "predicates": [
+                  {
+                    "quote": "The LHC generates up to 600 million particles per second",
+                    "meaning": "The LHC's particle-generation rate is bounded above by 600 million per second; the span does not say it reaches that rate.",
+                    "operators": [
+                      "up to 600 million",
+                      "per second"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The LHC generates only 100 particles per second.",
+                "predicates": [
+                  {
+                    "quote": "The LHC generates only 100 particles per second.",
+                    "meaning": "The LHC's particle-generation rate is stated as just 100 per second.",
+                    "operators": [
+                      "only 100",
+                      "per second"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the LHC and use present-tense statements about particles generated per second. Neither span attributes its rate to a speaker or specifies a distinct operating period. The left gives an upper bound, not an achieved rate; the right uses 'only' to characterize 100 as a low rate. The surrounding description of a beam circulating for 10 hours does not assign either rate to a separate period.",
+            "coverage_notes": "Each target contains one substantive assertion; there are no subordinate assertions or internal issues within the targets."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The LHC generates up to 600 million particles per second, with a beam circulating for 10 hours, traveling more than 6 billion miles (more than 10 billion kilometers) -- the distance from Earth to Neptune and back again.",
+            "start": 693,
+            "end": 912
+          },
+          "right": {
+            "quote": "The LHC generates only 100 particles per second.",
+            "start": 987,
+            "end": 1035
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The LHC generates up to 600 million particles per second.",
+          "The LHC generates only 100 particles per second."
+        ],
+        "explanation": "The selected claims concern the same LHC particle-generation rate, but they do not conflict literally: 100 particles per second is within an upper bound of 600 million per second. The left span’s beam-duration and travel-distance assertions have no counterpart in the right span.",
+        "coexistence": "The LHC generates 100 particles per second, a rate that is also up to 600 million particles per second.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The LHC generates up to 600 million particles per second"
+            },
+            {
+              "source": "text",
+              "quote": "The LHC generates only 100 particles per second."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Up to 600 million” does not assert that the rate reaches 600 million; 100 falls within that bound. No different event or operating period is needed.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The LHC generates up to 600 million particles per second.",
+                "predicates": [
+                  {
+                    "quote": "The LHC generates up to 600 million particles per second",
+                    "meaning": "The LHC’s particle-generation rate has an asserted upper bound of 600 million per second; this does not assert that it always reaches that rate.",
+                    "operators": [
+                      "up to",
+                      "per second"
+                    ]
+                  },
+                  {
+                    "quote": "with a beam circulating for 10 hours",
+                    "meaning": "A beam circulates for a duration of 10 hours.",
+                    "operators": [
+                      "for 10 hours"
+                    ]
+                  },
+                  {
+                    "quote": "traveling more than 6 billion miles (more than 10 billion kilometers)",
+                    "meaning": "The circulating beam travels a distance exceeding the stated mile and kilometer bounds.",
+                    "operators": [
+                      "more than 6 billion miles",
+                      "more than 10 billion kilometers"
+                    ]
+                  },
+                  {
+                    "quote": "the distance from Earth to Neptune and back again",
+                    "meaning": "The travel distance is described by comparison to a round trip from Earth to Neptune.",
+                    "operators": [
+                      "and back again"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The LHC generates only 100 particles per second.",
+                "predicates": [
+                  {
+                    "quote": "The LHC generates only 100 particles per second",
+                    "meaning": "The LHC’s particle-generation rate is asserted to be restricted to 100 per second.",
+                    "operators": [
+                      "only",
+                      "per second"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates concern the LHC’s particle-generation rate, measured in particles per second, and are stated in the present tense by the article without source attribution or an explicit time distinction. “Up to 600 million” states an upper bound, whereas “only 100” restricts the asserted rate. The beam’s 10-hour duration and travel distance are separate measures; neither is a particle-generation rate.",
+            "coverage_notes": "The beam circulation, travel distance, and Earth–Neptune comparison have no matching predicate in the right span. Neither span identifies a separate event or operating period for its rate."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 5761,
+      "completion_tokens": 2222,
+      "reasoning_tokens": 979,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 2
+    }
+  },
+  "seconds": 22.426511415978894
+}

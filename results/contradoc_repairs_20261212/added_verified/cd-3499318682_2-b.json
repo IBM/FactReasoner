@@ -1,0 +1,229 @@
+{
+  "id": "cd-3499318682_2-b",
+  "fingerprint": "ec14d24c469a6d5b734983042275b98b388c89d59ac9a16f958c355f1fb00eb9",
+  "result": {
+    "text_sha256": "c95b9206f8d207971b69430357daecef5bf8883d287bbb0b765c5a374cfebaa0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The film focuses on Ezra Greer, a struggling young man.",
+            "start": 359,
+            "end": 414
+          },
+          "right": {
+            "quote": "The film follows Ezra Greer , a middle - aged man who has worked hard since his youth.",
+            "start": 1257,
+            "end": 1343
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The film describes Ezra Greer as a young man.",
+          "The film describes Ezra Greer as a middle-aged man."
+        ],
+        "explanation": "Both targets describe Ezra Greer in the same film, but one calls him a young man and the other calls him middle-aged. On the ordinary reading of these age descriptions as applying to the character being followed, they conflict.",
+        "coexistence": "The descriptions could apply at different stages of Ezra’s life, but neither target establishes such a change in age.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The film focuses on Ezra Greer, a struggling young man."
+            },
+            {
+              "source": "text",
+              "quote": "The film follows Ezra Greer , a middle - aged man who has worked hard since his youth."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reading “young man” as an earlier depiction and “middle - aged man” as a later one would require an unmentioned time change. “Since his youth” dates the start of his hard work; it does not establish that the film depicts him as young.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The film describes Ezra Greer as a young man.",
+                "predicates": [
+                  {
+                    "quote": "The film focuses on Ezra Greer",
+                    "meaning": "The film focuses on Ezra Greer.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a struggling young man",
+                    "meaning": "Ezra Greer is described as struggling; the nature of the struggle is not specified here.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "young man",
+                    "meaning": "Ezra Greer is described as young.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "The film describes Ezra Greer as a middle-aged man.",
+                "predicates": [
+                  {
+                    "quote": "The film follows Ezra Greer",
+                    "meaning": "The film follows Ezra Greer.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a middle - aged man",
+                    "meaning": "Ezra Greer is described as middle-aged.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "who has worked hard since his youth",
+                    "meaning": "Ezra has worked hard over a period beginning in his youth; the clause does not say he is still young.",
+                    "operators": [
+                      "since his youth"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans describe Ezra Greer in the same film. Neither supplies a separate time or an intervening change in age. The reference to his youth in the right span dates the beginning of his hard work, not his age when described. The wider document also calls Ezra middle-aged; that context cannot change the left span’s literal word “young.”",
+            "coverage_notes": "Both film-focus predicates and the hard-work predicate remain in the inventory. “Struggling” is retained without equating it to being young or specifying its cause. The wider document’s descriptions of Ezra as successful and middle-aged may raise further questions about the left span, but those are not additional assertions of the right target."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Jack ultimately reveals that the child is his own.",
+            "start": 647,
+            "end": 697
+          },
+          "right": {
+            "quote": "On promise of marriage and wealth , Mary is romanced and gives birth to a fatherless child.",
+            "start": 1582,
+            "end": 1673
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Jack ultimately reveals that the child is his own.",
+          "Mary gives birth to a child described as fatherless."
+        ],
+        "explanation": "The comparison concerns the same child, but the propositions can coexist: Jack is the child's father, while Mary had been abandoned before giving birth, allowing the child to be described as fatherless in the sense of lacking a present father.",
+        "coexistence": "Jack is the child's father but had abandoned Mary before she bore his child.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The wayward Mary was romanced and abandoned by Jack Denbeigh , later bearing his child."
+            },
+            {
+              "source": "text",
+              "quote": "Jack ultimately reveals that the child is his own."
+            },
+            {
+              "source": "text",
+              "quote": "On promise of marriage and wealth , Mary is romanced and gives birth to a fatherless child."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The account explicitly says Jack abandoned Mary before she bore his child. That establishes the distinction between Jack's parentage and the child's description as fatherless; Jack's later disclosure does not reverse the description.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Jack ultimately reveals that the child is his own.",
+                "predicates": [
+                  {
+                    "quote": "Jack ultimately reveals that the child is his own.",
+                    "meaning": "Jack discloses, at a later point in the account, a claim about the child's relationship to him.",
+                    "operators": [
+                      "ultimately"
+                    ]
+                  },
+                  {
+                    "quote": "the child is his own",
+                    "meaning": "The child is Jack's own child, as Jack reveals.",
+                    "operators": [
+                      "Jack ultimately reveals that"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Mary gives birth to a child described as fatherless.",
+                "predicates": [
+                  {
+                    "quote": "On promise of marriage and wealth",
+                    "meaning": "A promise of marriage and wealth is presented as the circumstance of Mary's romance; the phrase does not say the promise was fulfilled.",
+                    "operators": [
+                      "On promise of marriage and wealth"
+                    ]
+                  },
+                  {
+                    "quote": "Mary is romanced",
+                    "meaning": "Mary is romanced; the surrounding account identifies Jack as her romantic interest.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Mary is romanced and gives birth to a fatherless child.",
+                    "meaning": "Mary gives birth to a child.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a fatherless child",
+                    "meaning": "The child Mary gives birth to is described as fatherless.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2,
+                  3
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding account links Mary's child to the child Jack later calls his own; it does not require inventing a second child. The right span describes the child at Mary's giving birth, while the left reports Jack's later disclosure. 'Fatherless' is preserved as written, but its scope is uncertain: it can describe a child lacking an acknowledged or present father without denying biological paternity. The left span attributes the disclosure to Jack; the right span makes its description in the narrative voice.",
+            "coverage_notes": "The promise and Mary's being romanced are inventoried but are not the selected cross-target comparison. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 8615,
+      "completion_tokens": 3371,
+      "reasoning_tokens": 1936,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  },
+  "seconds": 33.631206584046595
+}

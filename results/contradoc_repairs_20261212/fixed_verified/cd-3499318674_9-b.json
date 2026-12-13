@@ -1,0 +1,122 @@
+{
+  "id": "cd-3499318674_9-b",
+  "fingerprint": "0f3d577691bd7b6c4301cc205165c44cac1d049fba1cbb1fae392826def17454",
+  "result": {
+    "text_sha256": "6517cb85bebd72e4462c345ef5331b8696f1851f94fb32ad17dfc5ef01b8441a",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Osbert had three sons.",
+            "start": 840,
+            "end": 862
+          },
+          "right": {
+            "quote": "Osbert had two sons , William de Bayeux and Turstin de Baius.",
+            "start": 4715,
+            "end": 4776
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Osbert had three sons.",
+          "Osbert had two sons."
+        ],
+        "explanation": "Both spans give an unqualified, exact count of Osbert’s sons: three versus two. The right span also names two sons, and the frames preserve those identifications.",
+        "coexistence": "The counts could describe different times if Osbert gained a third son between them, but the document supplies no such event or timing distinction.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Osbert had three sons."
+            },
+            {
+              "source": "text",
+              "quote": "Osbert had two sons , William de Bayeux and Turstin de Baius."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reconciling the exact counts requires an unmentioned change in the number of sons; the order of the statements alone does not establish one.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Osbert had three sons.",
+                "predicates": [
+                  {
+                    "quote": "Osbert had three sons.",
+                    "meaning": "Osbert's number of sons was three.",
+                    "operators": [
+                      "three",
+                      "had"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Osbert had two sons.",
+                "predicates": [
+                  {
+                    "quote": "Osbert had two sons",
+                    "meaning": "Osbert's number of sons was two.",
+                    "operators": [
+                      "two",
+                      "had"
+                    ]
+                  },
+                  {
+                    "quote": "William de Bayeux",
+                    "meaning": "The apposition identifies William de Bayeux as one of Osbert's sons.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Turstin de Baius",
+                    "meaning": "The apposition identifies Turstin de Baius as one of Osbert's sons.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to Osbert de Bayeux and use the past-tense 'had' for his number of sons; neither supplies a distinct time for that count. 'Two sons' presents a count, not merely a list of two named members of a larger group. The document gives no basis for assigning the counts to different referents or periods.",
+            "coverage_notes": "The right span additionally names William de Bayeux and Turstin de Baius as sons; those identity assertions are inventoried but are not the selected numerical comparison. Neither span contains a subordinate clause or an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3934,
+      "completion_tokens": 1085,
+      "reasoning_tokens": 527,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 22.863346916041337
+}

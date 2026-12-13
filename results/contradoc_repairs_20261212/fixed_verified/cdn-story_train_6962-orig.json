@@ -1,0 +1,123 @@
+{
+  "id": "cdn-story_train_6962-orig",
+  "fingerprint": "3e0230d5d0bea402f0e4e8e9f5c8b6ee5d0689455e34f0eea9f3363d0388407c",
+  "result": {
+    "text_sha256": "1ddc80acda7b9c3e1507b468d83af5c7afce17ace11964eda5dba1b5ae21d935",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "A fight ensues, part of the bookstore is destroyed by a bomb, and the pharmacist escapes.",
+            "start": 2814,
+            "end": 2903
+          },
+          "right": {
+            "quote": "The pharmacist was captured by police, and killed himself.",
+            "start": 3599,
+            "end": 3657
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The pharmacist escapes during the fight at the bookshop.",
+          "The pharmacist was captured by police."
+        ],
+        "explanation": "The spans refer to the same pharmacist, but escaping the bookshop fight does not mean he could never be captured. The two selected claims can both be true.",
+        "coexistence": "The pharmacist gets away during the bookshop fight and is captured by police later.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "A fight ensues, part of the bookstore is destroyed by a bomb, and the pharmacist escapes."
+            },
+            {
+              "source": "text",
+              "quote": "The pharmacist was captured by police, and killed himself."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The escape is from the bookshop encounter; the capture is a separate stated outcome. Neither span says the escape was permanent or that police captured him during that fight. The text does not specify the capture’s exact time.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The pharmacist escapes during the fight at the bookshop.",
+                "predicates": [
+                  {
+                    "quote": "A fight ensues",
+                    "meaning": "A fight begins.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "part of the bookstore is destroyed by a bomb",
+                    "meaning": "A bomb destroys some, not necessarily all, of the bookstore.",
+                    "operators": [
+                      "part of the bookstore"
+                    ]
+                  },
+                  {
+                    "quote": "the pharmacist escapes",
+                    "meaning": "The pharmacist gets away in the course of these events.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "The pharmacist was captured by police.",
+                "predicates": [
+                  {
+                    "quote": "The pharmacist was captured by police",
+                    "meaning": "Police captured the pharmacist.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "killed himself",
+                    "meaning": "The pharmacist died by suicide.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the same pharmacist. The escape belongs to the fight at the bookshop; the capture is reported later, in the account of the plot's outcome. Neither span says that the capture occurred during the fight or gives its exact time. Escape from one encounter and capture by police afterward can describe one sequence; the capture is explicit, not an invented event.",
+            "coverage_notes": "The fight, partial destruction of the bookstore, and suicide are inventoried but not part of the selected escape–capture comparison. There is no internal conflict in either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3244,
+      "completion_tokens": 1381,
+      "reasoning_tokens": 807,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 23.04408958298154
+}

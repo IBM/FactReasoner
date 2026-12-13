@@ -1,0 +1,130 @@
+{
+  "id": "cdn-news_train_53-orig",
+  "fingerprint": "b7fade003a82768c3c0b2306f280f0198366c797b402ef21214122de2a2fa64c",
+  "result": {
+    "text_sha256": "71e7a9b5fc8befaec5bf22c7c1379383a685d15eba0e6f6a729518c20cb82765",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Volunteers take turns three days a week driving a tanker truck or Orme's diesel-belching 1961 fire truck to a hydrant near Bridgeport, Alabama, 2½ miles down the road.",
+            "start": 1619,
+            "end": 1786
+          },
+          "right": {
+            "quote": "Making several round trips, they haul about 25,000 gallons of water back to Orme each day.",
+            "start": 1787,
+            "end": 1877
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Volunteers take turns driving one of two specified vehicles to the hydrant three days a week.",
+          "The volunteers haul approximately 25,000 gallons of water back to Orme each day, making several round trips."
+        ],
+        "explanation": "The frequency of volunteers taking turns driving does not conflict with the amount hauled on each day of hauling. The text does not say that the volunteers haul water on every calendar day.",
+        "coexistence": "Volunteers take turns driving three days a week and haul about 25,000 gallons on each day of that operation.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Volunteers take turns three days a week driving a tanker truck or Orme's diesel-belching 1961 fire truck to a hydrant near Bridgeport, Alabama, 2½ miles down the road."
+            },
+            {
+              "source": "text",
+              "quote": "Making several round trips, they haul about 25,000 gallons of water back to Orme each day."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Three days a week” describes when volunteers take turns driving; “each day” can describe the amount hauled per hauling day. Neither span states that hauling occurs on all seven days or only on the three stated days.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Volunteers take turns driving one of two specified vehicles to the hydrant three days a week.",
+                "predicates": [
+                  {
+                    "quote": "Volunteers take turns three days a week driving a tanker truck or Orme's diesel-belching 1961 fire truck to a hydrant",
+                    "meaning": "Volunteers alternate in driving either a tanker truck or Orme’s fire truck to a hydrant on three days each week.",
+                    "operators": [
+                      "take turns",
+                      "three days a week",
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "Orme's diesel-belching 1961 fire truck",
+                    "meaning": "The alternative vehicle is Orme’s diesel-belching fire truck from 1961.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a hydrant near Bridgeport, Alabama, 2½ miles down the road",
+                    "meaning": "The destination is a hydrant near Bridgeport, Alabama, described as 2½ miles down the road.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The volunteers haul approximately 25,000 gallons of water back to Orme each day, making several round trips.",
+                "predicates": [
+                  {
+                    "quote": "Making several round trips",
+                    "meaning": "The volunteers make several round trips in carrying out the hauling.",
+                    "operators": [
+                      "several"
+                    ]
+                  },
+                  {
+                    "quote": "they haul about 25,000 gallons of water back to Orme each day",
+                    "meaning": "The volunteers haul approximately 25,000 gallons of water back to Orme per day, not per trip.",
+                    "operators": [
+                      "about",
+                      "each day"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "“They” refers to the volunteers, and both spans describe the water-hauling operation. “Three days a week” modifies taking turns driving to the hydrant; “each day” modifies the approximately 25,000-gallon hauling amount. The text does not specify whether “each day” means every calendar day or each hauling day, or expressly say that no hauling occurs outside the three stated days.",
+            "coverage_notes": "The vehicle alternatives, truck description, hydrant location and several round trips are inventoried but are not the selected frequency-and-quantity comparison. No internal conflict is asserted."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3294,
+      "completion_tokens": 1649,
+      "reasoning_tokens": 875,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 25.250663417042233
+}

@@ -1,0 +1,123 @@
+{
+  "id": "cdn-wiki_train_29316-orig",
+  "fingerprint": "3782defa361034cf3be10d2757a0cea95b6c2482a4efa4b3a056e42dcef14bee",
+  "result": {
+    "text_sha256": "ee78627c1c92078618f7fafb6bb8d6d35daf04436a10dcc64cbe7784c957de70",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "HMS Swordfish was an experimental submarine built for the Royal Navy before the First World War",
+            "start": 32,
+            "end": 127
+          },
+          "right": {
+            "quote": "The start of the First World War six months later greatly hindered her completion",
+            "start": 5110,
+            "end": 5191
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "HMS Swordfish was built for the Royal Navy before the First World War.",
+          "The start of the First World War greatly hindered Swordfish’s completion."
+        ],
+        "explanation": "Both spans concern Swordfish and the same war. The document distinguishes the start of construction from completion: she was laid down before the war began, while the war hindered her later completion. On that reading, the two selected claims coexist. The wording “built ... before the First World War” remains ambiguous; it should not be taken to establish that she was completed before the war.",
+        "coexistence": "“Built ... before” can refer to the pre-war start of construction, rather than completion of the submarine.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "HMS Swordfish was an experimental submarine built for the Royal Navy before the First World War"
+            },
+            {
+              "source": "text",
+              "quote": "she was not laid down until 28 February 1914. The start of the First World War six months later greatly hindered her completion"
+            },
+            {
+              "source": "text",
+              "quote": "She was not completed until 21 July."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The dated laying-down preceded the war’s start by six months; completion came later. Those anchors establish the start-versus-completion distinction, although the left span does not itself specify which part of construction “built” dates.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "HMS Swordfish was built for the Royal Navy before the First World War.",
+                "predicates": [
+                  {
+                    "quote": "HMS Swordfish was an experimental submarine",
+                    "meaning": "HMS Swordfish was a submarine described as experimental.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "built for the Royal Navy before the First World War",
+                    "meaning": "Swordfish was built for the Royal Navy, with the building placed before the First World War.",
+                    "operators": [
+                      "before the First World War"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The start of the First World War greatly hindered Swordfish’s completion.",
+                "predicates": [
+                  {
+                    "quote": "The start of the First World War six months later",
+                    "meaning": "The war began six months after Swordfish was laid down, the event described immediately before this span.",
+                    "operators": [
+                      "six months later"
+                    ]
+                  },
+                  {
+                    "quote": "The start of the First World War six months later greatly hindered her completion",
+                    "meaning": "That start of the war greatly hindered Swordfish’s completion.",
+                    "operators": [
+                      "six months later"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Swordfish and the same First World War. The surrounding text dates her laying down to 28 February 1914 and her completion to 21 July 1916. The right span places the war’s start six months after laying down and describes its effect on completion; it does not assert a second building or completion event. Whether “built” in the left span locates the whole construction or its beginning is uncertain.",
+            "coverage_notes": "The left span’s experimental-submarine description and Royal Navy purpose are not independently compared. The right span’s six-month timing is retained in the inventory; neither span has an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4946,
+      "completion_tokens": 1724,
+      "reasoning_tokens": 1008,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 28.28703966701869
+}

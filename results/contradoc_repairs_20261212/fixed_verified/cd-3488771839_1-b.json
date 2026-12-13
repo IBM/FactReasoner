@@ -1,0 +1,595 @@
+{
+  "id": "cd-3488771839_1-b",
+  "fingerprint": "c05faf24e37425e80aa5e325766f4c9ccc6ab2eced9b3b24ee450c170d7f4578",
+  "result": {
+    "text_sha256": "65a1365632ce8790f52d9fffc132a586e2f6d9cd39824cdc7242cb34f8a29b0b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dr Watson is called to arrest Holmes, who is apparently dying of a rare disease contracted while he was on a case.",
+            "start": 0,
+            "end": 114
+          },
+          "right": {
+            "quote": "Holmes tells Morton to arrest Culverton Smith for the murder of his nephew, and perhaps also for the attempted murder of Sherlock Holmes.",
+            "start": 2068,
+            "end": 2205
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Dr Watson is called to arrest Holmes.",
+          "Holmes tells Morton to arrest Culverton Smith."
+        ],
+        "explanation": "Both selected claims can hold: Watson is called to arrest Holmes, while Holmes later tells Morton to arrest Smith. Neither claim says an arrest occurs, and the text does not make either request exclusive.",
+        "coexistence": "Watson can be called to arrest Holmes while Morton is told to arrest Smith.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Dr Watson is called to arrest Holmes"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes tells Morton to arrest Culverton Smith"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The proposed arresting officers and arrestees differ. The caller in Watson’s case is unspecified; no shared caller or single-arrest constraint is needed for the claims to coexist.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Dr Watson is called to arrest Holmes.",
+                "predicates": [
+                  {
+                    "quote": "Dr Watson is called to arrest Holmes",
+                    "meaning": "Watson receives a call to arrest Holmes; the caller is unspecified. This does not say Watson arrests him.",
+                    "operators": [
+                      "is called"
+                    ]
+                  },
+                  {
+                    "quote": "who is apparently dying of a rare disease",
+                    "meaning": "Holmes appears to be dying of a rare disease; the dying is presented as apparent, not certain.",
+                    "operators": [
+                      "apparently",
+                      "a rare disease"
+                    ]
+                  },
+                  {
+                    "quote": "contracted while he was on a case",
+                    "meaning": "The disease is described as having been contracted by Holmes during a case.",
+                    "operators": [
+                      "while he was on a case"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Holmes tells Morton to arrest Culverton Smith.",
+                "predicates": [
+                  {
+                    "quote": "Holmes tells Morton to arrest Culverton Smith",
+                    "meaning": "Holmes directs Morton to arrest Smith; this does not itself say Morton arrests him.",
+                    "operators": [
+                      "Holmes tells Morton"
+                    ]
+                  },
+                  {
+                    "quote": "for the murder of his nephew",
+                    "meaning": "The stated ground for Smith’s arrest is the murder of Smith’s nephew, identified in context as Victor.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "and perhaps also for the attempted murder of Sherlock Holmes",
+                    "meaning": "Holmes raises attempted murder of himself as a possible additional ground for Smith’s arrest.",
+                    "operators": [
+                      "perhaps also"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The selected predicates concern different speakers or recipients and different proposed arrestees: an unspecified caller calls Watson to arrest Holmes, whereas Holmes directs Morton to arrest Smith. Neither predicate states that an arrest occurs. The document provides no basis to identify the call with Holmes’s later direction or to require that only one person could be asked to make an arrest.",
+            "coverage_notes": "The left span’s apparent illness and claimed contraction during a case are retained literally, although later context says Holmes feigned illness and was not infected. The right span’s murder ground and qualified additional attempted-murder ground are inventoried; they are not separate arrest events."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dr Watson is called to arrest Holmes, who is apparently dying of a rare disease contracted while he was on a case.",
+            "start": 0,
+            "end": 114
+          },
+          "right": {
+            "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2455,
+            "end": 2536
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes is apparently dying of a rare disease contracted while he was on a case.",
+          "Holmes’s feigned illness was a ruse intended to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The left span says Holmes is *apparently* dying; it does not establish that he really is. The right span identifies the illness as feigned. The full document explicitly resolves the appearance: Holmes was never really dying. The left span’s separate, anomalous assertion that Watson is called to arrest Holmes is preserved in the frames, but the right span makes no competing arrest claim.",
+        "coexistence": "Holmes appeared to be dying of a disease said to have been contracted on a case, while his illness was in fact a ruse.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Dr Watson is called to arrest Holmes, who is apparently dying of a rare disease contracted while he was on a case."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“Apparently dying” describes how Holmes seemed; “never really dying” and “feigned illness” establish the distinction between that appearance and his actual condition.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes is apparently dying of a rare disease contracted while he was on a case.",
+                "predicates": [
+                  {
+                    "quote": "Dr Watson is called to arrest Holmes",
+                    "meaning": "Watson is called to arrest Holmes; the stated purpose is arrest, not merely visiting or examining him.",
+                    "operators": [
+                      "is called",
+                      "to arrest"
+                    ]
+                  },
+                  {
+                    "quote": "who is apparently dying of a rare disease",
+                    "meaning": "Holmes appears to be dying of a rare disease. The wording qualifies the dying claim as apparent.",
+                    "operators": [
+                      "apparently"
+                    ]
+                  },
+                  {
+                    "quote": "contracted while he was on a case",
+                    "meaning": "The disease is described as having been contracted while Holmes was on a case.",
+                    "operators": [
+                      "while he was on a case"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "claim": "Holmes’s feigned illness was a ruse intended to induce Smith to confess to his nephew’s murder.",
+                "predicates": [
+                  {
+                    "quote": "His feigned illness",
+                    "meaning": "Holmes’s illness was feigned.",
+                    "operators": [
+                      "feigned"
+                    ]
+                  },
+                  {
+                    "quote": "was a ruse to induce Smith to confess",
+                    "meaning": "The feigned illness was a ruse whose purpose was to induce Smith to confess; this purpose alone does not assert that he confessed.",
+                    "operators": [
+                      "to induce"
+                    ]
+                  },
+                  {
+                    "quote": "his nephew’s murder",
+                    "meaning": "The proposed confession concerns the murder of Smith’s nephew.",
+                    "operators": [
+                      "his"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes’s illness in the same episode. The left qualifies his supposed dying with “apparently”; the right calls the illness “feigned.” The case-time clause describes when the alleged disease was contracted, not when the ruse occurred. “His nephew” refers to Smith’s nephew Victor. The right states the ruse’s intended result, not, by itself, a completed confession.",
+            "coverage_notes": "The left also literally says Watson is called “to arrest Holmes.” That awkward arrest assertion is retained, not repaired to a call to attend Holmes; the right span makes no corresponding arrest assertion."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious.",
+            "start": 256,
+            "end": 343
+          },
+          "right": {
+            "quote": "Starving himself for three days,and the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse.",
+            "start": 2677,
+            "end": 2823
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes tells Watson to stay away, with the illness’s high infectiousness given as the reason.",
+          "Holmes’s three-day self-starvation and the claim that the disease was infectious were intended to prevent Watson from examining Holmes and discovering the ruse."
+        ],
+        "explanation": "The targets concern the same instruction, but they do not make opposing claims about infectiousness. Calling it a claim does not deny that the disease was infectious. The stated reason for keeping Watson away and Holmes’s purpose in making that claim can coexist.",
+        "coexistence": "Infectiousness was the reason presented for Watson to keep his distance; Holmes used that reason to prevent Watson from examining him and discovering the ruse.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious."
+            },
+            {
+              "source": "text",
+              "quote": "Starving himself for three days,and the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The account explicitly identifies the illness as feigned and says the infectiousness claim served to keep Watson from examining Holmes. That supplies a distinction between the reason presented to Watson and Holmes’s underlying purpose; neither target says the disease was not infectious.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes tells Watson to stay away, with the illness’s high infectiousness given as the reason.",
+                "predicates": [
+                  {
+                    "quote": "Holmes instructs Watson not to come near him",
+                    "meaning": "Holmes instructs Watson to keep his distance from Holmes.",
+                    "operators": [
+                      "not"
+                    ]
+                  },
+                  {
+                    "quote": "because the illness is highly infectious",
+                    "meaning": "The narration gives the illness’s high infectiousness as the reason for the instruction; it does not frame infectiousness here merely as Holmes’s claim.",
+                    "operators": [
+                      "because",
+                      "highly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Holmes’s three-day self-starvation and the claim that the disease was infectious were intended to prevent Watson from examining Holmes and discovering the ruse.",
+                "predicates": [
+                  {
+                    "quote": "Starving himself for three days",
+                    "meaning": "Holmes starved himself for a three-day period.",
+                    "operators": [
+                      "for three days"
+                    ]
+                  },
+                  {
+                    "quote": "the claim of the \"disease's\" infectious nature",
+                    "meaning": "The disease’s infectiousness was claimed; this wording does not itself assert that the disease was infectious.",
+                    "operators": [
+                      "the claim of",
+                      "\"disease's\""
+                    ]
+                  },
+                  {
+                    "quote": "was to keep Watson from examining him",
+                    "meaning": "The stated purpose of the self-starvation and infectiousness claim was to prevent Watson from examining Holmes.",
+                    "operators": [
+                      "was to keep",
+                      "from"
+                    ]
+                  },
+                  {
+                    "quote": "and discovering the ruse",
+                    "meaning": "That purpose also included preventing Watson from discovering Holmes’s ruse; it does not say Watson discovered it.",
+                    "operators": [
+                      "and",
+                      "from"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes’s instruction to Watson during the same feigned-illness episode. The left span gives infectiousness as a narrated reason; the right calls infectiousness a claim and gives that claim a purpose. A claim made for a purpose is not, by itself, an explicit denial of its content. The surrounding account says Holmes was never really dying and was not infected by the box, but those statements are outside the right target span and do not silently change the left span’s wording. The three days measure Holmes’s self-starvation, not the duration of an infection.",
+            "coverage_notes": "The self-starvation predicate is inventoried but has no direct counterpart in the left target. The left span’s factual-sounding infectiousness sits awkwardly with the surrounding account of a feigned illness; that contextual tension is retained rather than repaired or treated on its own as a conflict between the two targets."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+            "start": 1402,
+            "end": 1534
+          },
+          "right": {
+            "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2424,
+            "end": 2536
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "It soon emerges that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+          "Holmes was never really dying, and his illness was feigned as a ruse intended to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The left span presents Holmes as having actually been sickened by Victor’s illness. The right calls Holmes’s illness feigned. Not really dying would be compatible with being sick, but a feigned illness conflicts with actually having that illness in the same episode.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both spans concern Holmes’s illness in this episode. Reading “It soon emerges” as merely “it appears” would remove the conflict, but would change the left span’s assertion.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "It soon emerges that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+                "predicates": [
+                  {
+                    "quote": "It soon emerges",
+                    "meaning": "The account presents the following information as emerging at this point.",
+                    "operators": [
+                      "soon"
+                    ]
+                  },
+                  {
+                    "quote": "to the hiding Watson’s horror",
+                    "meaning": "Watson is hiding and reacts with horror to what emerges.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Holmes has been sickened by the same illness",
+                    "meaning": "Holmes has become ill from the illness identified with Victor’s.",
+                    "operators": [
+                      "has been",
+                      "same"
+                    ]
+                  },
+                  {
+                    "quote": "the same illness that killed Smith’s nephew Victor",
+                    "meaning": "That illness killed Victor, who is Smith’s nephew, and is identified as the illness that sickened Holmes.",
+                    "operators": [
+                      "same"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2,
+                  3
+                ]
+              },
+              {
+                "claim": "Holmes was never really dying, and his illness was feigned as a ruse intended to induce Smith to confess to his nephew’s murder.",
+                "predicates": [
+                  {
+                    "quote": "Holmes was never really dying.",
+                    "meaning": "At no point in the relevant episode was Holmes actually dying.",
+                    "operators": [
+                      "never",
+                      "really"
+                    ]
+                  },
+                  {
+                    "quote": "His feigned illness",
+                    "meaning": "Holmes’s apparent illness was put on rather than genuine.",
+                    "operators": [
+                      "feigned"
+                    ]
+                  },
+                  {
+                    "quote": "His feigned illness was a ruse",
+                    "meaning": "The feigning was a deliberate deception.",
+                    "operators": [
+                      "feigned"
+                    ]
+                  },
+                  {
+                    "quote": "to induce Smith to confess to his nephew’s murder",
+                    "meaning": "The ruse was intended to bring about a confession by Smith; this wording does not itself say that he confessed.",
+                    "operators": [
+                      "to induce"
+                    ]
+                  },
+                  {
+                    "quote": "his nephew’s murder",
+                    "meaning": "Smith’s nephew was murdered; the surrounding document identifies the nephew as Victor.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes’s apparent illness during the same episode. The left presents his being sickened as something that emerges while Watson hides and listens; the right is the narrator’s later account of a feigned illness. “Never really dying” concerns whether Holmes was dying, which is distinct from whether he was sickened. The document gives no intervening recovery or second illness to separate the selected illness claims.",
+            "coverage_notes": "The left’s Watson reaction and the illness’s killing of Victor are retained separately. The right’s ruse, intended confession, and nephew’s murder are retained; an intended confession is not an assertion that a confession occurred."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+            "start": 1402,
+            "end": 1534
+          },
+          "right": {
+            "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2455,
+            "end": 2536
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the illness that killed Smith’s nephew Victor.",
+          "Holmes’s illness was feigned, as a ruse intended to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The left target presents Holmes as genuinely sickened by Victor’s illness; the right identifies Holmes’s illness in that episode as feigned. Those claims conflict when applied to the same illness.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor."
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "“His” refers to Holmes, and both spans concern his apparent illness in this encounter. Treating the genuine sickness and the feigned illness as different conditions would add an unmentioned distinction; the later revelation does not erase the left target’s assertion.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the illness that killed Smith’s nephew Victor.",
+                "predicates": [
+                  {
+                    "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+                    "meaning": "The narrative presents Holmes as having been sickened by that illness.",
+                    "operators": [
+                      "It soon emerges",
+                      "has been",
+                      "the same illness"
+                    ]
+                  },
+                  {
+                    "quote": "the same illness that killed Smith’s nephew Victor",
+                    "meaning": "That illness killed Victor, who is Smith’s nephew, and is identified as the illness said to have sickened Holmes.",
+                    "operators": [
+                      "the same illness"
+                    ]
+                  },
+                  {
+                    "quote": "the hiding Watson’s horror",
+                    "meaning": "Watson is hiding and feels horror at what emerges.",
+                    "operators": [
+                      "to the hiding Watson’s horror"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Holmes’s illness was feigned, as a ruse intended to induce Smith to confess to his nephew’s murder.",
+                "predicates": [
+                  {
+                    "quote": "His feigned illness",
+                    "meaning": "Holmes’s illness in this episode was pretended rather than genuine.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+                    "meaning": "Holmes used the pretense as a stratagem with the purpose of eliciting Smith’s confession; the purpose clause does not itself assert that Smith confessed.",
+                    "operators": [
+                      "to induce"
+                    ]
+                  },
+                  {
+                    "quote": "his nephew’s murder",
+                    "meaning": "Smith’s nephew was murdered; in context, that nephew is Victor.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates concern Holmes’s apparent illness during the same encounter with Smith, not separate illnesses or events. The left presents sickness as something that emerges while Watson is hiding; the right retrospectively calls that illness feigned. The surrounding account says Holmes was never really dying and describes his performance as a ruse, but that later explanation must not silently change the left span’s literal assertion. The text does not require an intervening recovery or a second illness.",
+            "coverage_notes": "The shared reference to Victor links the illness said to have killed him with the nephew’s murder; it is not the selected comparison. Watson’s hiding and horror belong to the left span, while the intended confession belongs to the right. The left span’s assertion that Holmes was sickened is also at odds with the document’s later explanation; that internal issue is retained, not used as separate proof about the two targets."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 5,
+      "fresh_calls": 10,
+      "prompt_tokens": 14968,
+      "completion_tokens": 9699,
+      "reasoning_tokens": 5497,
+      "unique_candidates": 5
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 3,
+      "logical_incompatibility": 2
+    }
+  },
+  "seconds": 103.45811754197348
+}

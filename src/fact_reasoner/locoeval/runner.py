@@ -559,6 +559,7 @@ class GoldEvalRunner:
                     # The response span the model cited as drawing this link
                     # (Prompt A v2 only; None under v1, which has no slot).
                     "evidence_span": r.evidence_span,
+                    **({"provenance": r.provenance} if r.provenance is not None else {}),
                 }
                 for r in result.relations
             ]

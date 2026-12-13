@@ -1,0 +1,67 @@
+{
+  "id": "cd-3489738298_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "2c58994e74a9b4e7297d288980cd6d957165fb312eeaed11009b56808fcdcf10",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The increase in oil prices also eases the cost of transporting food from California to the other 49 states",
+            "start": 128,
+            "end": 234
+          },
+          "right": {
+            "quote": "Moreover, the drop in oil prices also eases the cost of transporting food from California to the other 49 states, she said.",
+            "start": 1820,
+            "end": 1943
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "An increase in oil prices eases the cost of transporting food from California to the other 49 states.",
+          "Kuhns said a drop in oil prices eases the cost of transporting food from California to the other 49 states."
+        ],
+        "explanation": "The passages describe the same transportation-cost effect in nearly identical terms, but give opposite directions for the oil-price change. Reading them as referring to the same price movement makes the accounts incompatible. Separate increases and drops at different times could reconcile them, but the text supplies no such timing distinction.",
+        "coexistence": "They could refer to oil-price changes at different times, but that requires an unstated distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The increase in oil prices also eases the cost of transporting food from California to the other 49 states"
+            },
+            {
+              "source": "text",
+              "quote": "Moreover, the drop in oil prices also eases the cost of transporting food from California to the other 49 states, she said."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two passages refer to the same oil-price movement, rather than changes at different times."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

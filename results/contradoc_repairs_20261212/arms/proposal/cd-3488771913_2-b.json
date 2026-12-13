@@ -1,0 +1,154 @@
+{
+  "id": "cd-3488771913_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "96e6dac58e594d5eab7fd20f8cfad004299957d518fd2df61d46bcda3f07c227",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "her constant companion is Cap'n Bill Weedles, a retired sailor with a wooden leg.",
+            "start": 174,
+            "end": 255
+          },
+          "right": {
+            "quote": "Cap'n Bill Weedles rarely spends time with Trot.",
+            "start": 610,
+            "end": 658
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Cap'n Bill Weedles is Trot's constant companion.",
+          "Cap'n Bill Weedles rarely spends time with Trot."
+        ],
+        "explanation": "Both claims describe how often Cap'n Bill accompanies Trot in their ordinary life. Being her constant companion conflicts with rarely spending time with her; the surrounding account also says they spend many days together.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "her constant companion is Cap'n Bill Weedles, a retired sailor with a wooden leg."
+            },
+            {
+              "source": "text",
+              "quote": "Cap'n Bill Weedles rarely spends time with Trot."
+            },
+            {
+              "source": "text",
+              "quote": "Trot and Cap'n Bill spend many of their days roaming the beaches near home, or rowing and sailing along the coast."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Trot and Cap'n Bill spend many of their days roaming the beaches near home, or rowing and sailing along the coast.",
+            "start": 395,
+            "end": 509
+          },
+          "right": {
+            "quote": "Cap'n Bill Weedles rarely spends time with Trot.",
+            "start": 610,
+            "end": 658
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Trot and Cap'n Bill spend many of their days together roaming beaches or boating along the coast.",
+          "Cap'n Bill rarely spends time with Trot."
+        ],
+        "explanation": "The normal reading describes the same ongoing companionship. Spending many of their days together conflicts with describing their time together as rare. The text does not establish separate periods that would reconcile the descriptions.",
+        "coexistence": "They could refer to different periods, but the text supplies no such change.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Trot and Cap'n Bill spend many of their days roaming the beaches near home, or rowing and sailing along the coast."
+            },
+            {
+              "source": "text",
+              "quote": "Cap'n Bill Weedles rarely spends time with Trot."
+            },
+            {
+              "source": "text",
+              "quote": "her constant companion is Cap'n Bill Weedles"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Both frequency descriptions concern the same ongoing period of Trot and Cap'n Bill's companionship."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Cap'n Bill Weedles rarely spends time with Trot.",
+            "start": 610,
+            "end": 658
+          },
+          "right": {
+            "quote": "Bill is too loyal to let her go off without him.",
+            "start": 856,
+            "end": 904
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Cap'n Bill Weedles rarely spends time with Trot.",
+          "When the mermaids offer Trot a visit to their land, Bill is too loyal to let her go without him."
+        ],
+        "explanation": "A claim about how often Bill spends time with Trot does not rule out his accompanying her on this particular visit. The separate description of him as her “constant companion” challenges the left claim, but it is not a conflict between the two target spans.",
+        "coexistence": "Bill could rarely spend time with Trot yet accompany her on the mermaid visit.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Cap'n Bill Weedles rarely spends time with Trot."
+            },
+            {
+              "source": "text",
+              "quote": "when they offer Trot a chance to pay a visit to their land in mermaid form, Trot is enthusiastic, and Bill is too loyal to let her go off without him."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "contextual_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

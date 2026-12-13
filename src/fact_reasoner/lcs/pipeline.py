@@ -56,6 +56,7 @@ from fact_reasoner.lcs.priors import (
     coerce_prior_provider,
 )
 from fact_reasoner.lcs.relation_miner import MiningResult, RelationMiner
+from fact_reasoner.lcs.incompatibility import DetectionResult, IncompatibilityDetector
 
 # The two model formulations. "mrf" is the shipped default; "mln" is the research
 # branch (see MLNCoherenceModel).
@@ -99,10 +100,11 @@ class CoherenceResult:
     formulation: str = "mrf"
     diagnostics: dict[str, Any] = field(default_factory=dict)
     timing: dict[str, float] = field(default_factory=dict)
+    incompatibility: DetectionResult | None = None
 
     def to_json(self) -> dict[str, Any]:
         """Return a JSON-serializable view (the MiningResult via its own to_json)."""
-        return {
+        payload = {
             "lcs": self.lcs,
             "method": self.method,
             "scores": self.scores,
@@ -115,6 +117,9 @@ class CoherenceResult:
             "timing": self.timing,
             "mining": self.mining.to_json() if self.mining is not None else None,
         }
+        if self.incompatibility is not None:
+            payload["incompatibility"] = self.incompatibility.to_json()
+        return payload
 
     def describe(self) -> str:
         """Return (and print) a short human-readable summary."""
@@ -541,6 +546,7 @@ class CoherencePipeline:
         methods: Sequence[str] = (DEFAULT_LCS_METHOD,),
         reified_prior: float = 0.5,
         on_low_coverage: str = "warn",
+        incompatibility_detector: IncompatibilityDetector | None = None,
     ):
         """Initialize the pipeline.
 
@@ -560,6 +566,10 @@ class CoherencePipeline:
             reified_prior: Bernoulli prior for the reified readout.
             on_low_coverage: What to do when few atoms carry a real prior --
                 ``"warn"``, ``"raise"`` or ``"uniform"``.
+            incompatibility_detector: Optional independent raw-text detector. Its
+                verified findings are attached to the result with their own
+                evidence and provenance; the drawn-relation score is preserved.
+                Use its separate conflict graph for all-true self-consistency.
 
         Raises:
             ValueError: If ``methods`` is empty or names an unknown readout, or no
@@ -576,6 +586,7 @@ class CoherencePipeline:
             )
 
         self.miner = miner
+        self.incompatibility_detector = incompatibility_detector
         self.methods = methods
         self.reified_prior = reified_prior
         self.on_low_coverage = on_low_coverage
@@ -607,7 +618,15 @@ class CoherencePipeline:
         timing: dict[str, float] = {}
         atom_priors = self._priors(response, query, topic, timing)
         mining = self._mine(response, atom_priors, timing)
-        return self._score(mining, atom_priors, timing)
+        result = self._score(mining, atom_priors, timing)
+        if self.incompatibility_detector is not None:
+            start = time.perf_counter()
+            result.incompatibility = self.incompatibility_detector.detect(
+                response, context=query or topic or ""
+            )
+            result.timing["incompatibility"] = time.perf_counter() - start
+            result.timing["total"] += result.timing["incompatibility"]
+        return result
 
     async def arun(
         self, response: str, *, query: str | None = None, topic: str | None = None
@@ -622,7 +641,15 @@ class CoherencePipeline:
         timing: dict[str, float] = {}
         atom_priors = self._priors(response, query, topic, timing)
         mining = await self._amine(response, atom_priors, timing)
-        return self._score(mining, atom_priors, timing)
+        result = self._score(mining, atom_priors, timing)
+        if self.incompatibility_detector is not None:
+            start = time.perf_counter()
+            result.incompatibility = await self.incompatibility_detector.adetect(
+                response, context=query or topic or ""
+            )
+            result.timing["incompatibility"] = time.perf_counter() - start
+            result.timing["total"] += result.timing["incompatibility"]
+        return result
 
     def run_from_mining(
         self,

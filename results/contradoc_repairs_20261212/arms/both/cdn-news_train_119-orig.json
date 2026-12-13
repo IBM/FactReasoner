@@ -1,0 +1,115 @@
+{
+  "id": "cdn-news_train_119-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "644c2a4dfe4025713816562bf4caa224841b028358fd79e3b169a87cd0ec1c39",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "the High shows visitors Jules Arnout's \"View of the Grand Gallery.\"",
+            "start": 205,
+            "end": 272
+          },
+          "right": {
+            "quote": "The Impressionism show's entry gallery is flanked by a handsome photographic treatment of Louis Jules Arnout's \"View of the Grand Gallery at the Louvre\" from between 1850 and 1870.",
+            "start": 2539,
+            "end": 2719
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The High shows visitors Jules Arnout's \"View of the Grand Gallery.\"",
+          "The Impressionism show's entry gallery is flanked by a photographic treatment of Louis Jules Arnout's \"View of the Grand Gallery at the Louvre.\""
+        ],
+        "explanation": "Both spans describe visitors encountering Arnout’s work at the High. The first does not say the original is displayed; the document explicitly says the presentation uses a photo treatment. The fuller artist name and title in the second span do not negate the shorter forms in the first.",
+        "coexistence": "The High shows visitors Arnout’s work through a photographic treatment beside the Impressionism show’s entry gallery.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In a treatment of a Bridgeman Art Library photo, the High shows visitors Jules Arnout's \"View of the Grand Gallery.\""
+            },
+            {
+              "source": "text",
+              "quote": "The Impressionism show's entry gallery is flanked by a handsome photographic treatment of Louis Jules Arnout's \"View of the Grand Gallery at the Louvre\" from between 1850 and 1870."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The first anchor expressly describes a treatment of a photo, and the second locates a photographic treatment at the entry gallery. Showing visitors the work therefore does not imply showing its original.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The High shows visitors Jules Arnout's \"View of the Grand Gallery.\"",
+                "predicates": [
+                  {
+                    "quote": "the High shows visitors Jules Arnout's \"View of the Grand Gallery.\"",
+                    "meaning": "The High shows visitors the named work associated with Jules Arnout; the wording does not specify that visitors see the original.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Jules Arnout's \"View of the Grand Gallery.\"",
+                    "meaning": "The span attributes the named work to Jules Arnout.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The Impressionism show's entry gallery is flanked by a photographic treatment of Louis Jules Arnout's \"View of the Grand Gallery at the Louvre.\"",
+                "predicates": [
+                  {
+                    "quote": "The Impressionism show's entry gallery is flanked by a handsome photographic treatment",
+                    "meaning": "A photographic treatment flanks the Impressionism show's entry gallery.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "of Louis Jules Arnout's \"View of the Grand Gallery at the Louvre\"",
+                    "meaning": "The photographic treatment depicts the named work, which the span attributes to Louis Jules Arnout.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "from between 1850 and 1870",
+                    "meaning": "The span dates the named Arnout work to an interval between 1850 and 1870, not the current gallery display.",
+                    "operators": [
+                      "from between 1850 and 1870"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern what visitors encounter at the High during the Impressionism show. The surrounding text identifies a photographic treatment of Arnout's work, so showing visitors the work does not require displaying its original. The title and artist-name forms differ; the context connects them without requiring either wording to be silently changed. The 1850–1870 interval concerns the Arnout work, not the show's dates.",
+            "coverage_notes": "The left attribution is retained separately. The right span's description of the treatment as handsome and its historical date are not part of the selected display comparison."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

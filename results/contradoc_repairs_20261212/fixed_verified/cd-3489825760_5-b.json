@@ -1,0 +1,133 @@
+{
+  "id": "cd-3489825760_5-b",
+  "fingerprint": "45f5fb90f1a411ea9128d0fb25386e2bf8b3e9fdcc23ed0f7807918023ed5032",
+  "result": {
+    "text_sha256": "b3f39698e704a855a2b808d372ccb47a09721d542b74996bf57e0ad3615e8d7a",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "\"Funk\" logs a 13th week atop the Digital Songs chart with 165,000 downloads sold (down 12 percent) in the week ending March 29, according to Nielsen Music.",
+            "start": 2248,
+            "end": 2403
+          },
+          "right": {
+            "quote": "\"Funk\" logs a 13th week atop the Digital Songs chart with 200,000 downloads sold",
+            "start": 2562,
+            "end": 2642
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "According to Nielsen Music, “Funk” sold 165,000 downloads in the week ending March 29, the week described as its 13th atop Digital Songs.",
+          "“Funk” sold 200,000 downloads in the week described as its 13th atop Digital Songs."
+        ],
+        "explanation": "Both targets say “Funk” logs its 13th week atop the Digital Songs chart, but assign different download-sales totals to that week: 165,000 and 200,000.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "\"Funk\" logs a 13th week atop the Digital Songs chart with 165,000 downloads sold (down 12 percent) in the week ending March 29, according to Nielsen Music."
+            },
+            {
+              "source": "text",
+              "quote": "\"Funk\" logs a 13th week atop the Digital Songs chart with 200,000 downloads sold"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The right target gives no separate sales period; both attach their totals to the same song’s 13th week atop the same chart. The left’s attribution to Nielsen Music does not turn the right target into a different person’s report.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "According to Nielsen Music, “Funk” sold 165,000 downloads in the week ending March 29, the week described as its 13th atop Digital Songs.",
+                "predicates": [
+                  {
+                    "quote": "\"Funk\" logs a 13th week atop the Digital Songs chart",
+                    "meaning": "“Funk” is atop Digital Songs for a 13th week.",
+                    "operators": [
+                      "a 13th week"
+                    ]
+                  },
+                  {
+                    "quote": "with 165,000 downloads sold (down 12 percent) in the week ending March 29, according to Nielsen Music",
+                    "meaning": "Nielsen Music reports 165,000 downloads sold in the week ending March 29.",
+                    "operators": [
+                      "165,000",
+                      "in the week ending March 29",
+                      "according to Nielsen Music"
+                    ]
+                  },
+                  {
+                    "quote": "down 12 percent",
+                    "meaning": "The download-sales figure is 12 percent lower than its comparison figure.",
+                    "operators": [
+                      "down 12 percent"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "“Funk” sold 200,000 downloads in the week described as its 13th atop Digital Songs.",
+                "predicates": [
+                  {
+                    "quote": "\"Funk\" logs a 13th week atop the Digital Songs chart",
+                    "meaning": "“Funk” is atop Digital Songs for a 13th week.",
+                    "operators": [
+                      "a 13th week"
+                    ]
+                  },
+                  {
+                    "quote": "with 200,000 downloads sold",
+                    "meaning": "“Funk” sold 200,000 downloads in the week associated with that chart statement.",
+                    "operators": [
+                      "200,000"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both statements describe “Funk” and its 13th week atop the Digital Songs chart. The left explicitly dates its download-sales figure to the week ending March 29 and attributes it to Nielsen Music. The right gives neither a separate sales period nor a source; in context it repeats the same chart-week description, but its sales-period identity is implicit rather than expressly dated. The figures measure downloads sold, not streams or radio audience.",
+            "coverage_notes": "The chart-rank assertions agree. The left also reports a 12 percent decline; the right supplies no percentage for comparison. There is no internal conflict within either supplied span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 6200,
+      "completion_tokens": 1538,
+      "reasoning_tokens": 765,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 30.658193458104506
+}

@@ -144,6 +144,11 @@ from fact_reasoner.lcs.relation_miner import (
     MiningResult,
     RelationMiner,
 )
+from fact_reasoner.lcs.incompatibility import (
+    DetectionResult,
+    IncompatibilityDetector,
+    IncompatibilityError,
+)
 from fact_reasoner.lcs.runner import (
     COHERENCE_PRIOR_SOURCES,
     DEFAULT_BACKEND_KIND,
@@ -177,6 +182,9 @@ __all__ = [
     "RelationMiner",
     "MinedRelation",
     "MiningResult",
+    "IncompatibilityDetector",
+    "IncompatibilityError",
+    "DetectionResult",
     "LCSScorer",
     "LCS_METHODS",
     "ALL_LCS_METHODS",

@@ -1,0 +1,154 @@
+{
+  "id": "cd-3489825777_11-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "ffa5ab8bd0d97c8afa5898bd4a78aa3403e92689f907a2c997e312fbe5f22455",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Iran came to the negotiating table despite the absence of harsh international sanctions and a stable oil market.",
+            "start": 349,
+            "end": 461
+          },
+          "right": {
+            "quote": "Iran is the country whose economy was sent into a deep chill by international sanctions; the country whose only significant export, oil, lost more than half of its value in recent months.",
+            "start": 879,
+            "end": 1066
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Iran came to the negotiating table without harsh international sanctions and with a stable oil market.",
+          "International sanctions had chilled Iran's economy, and its oil had lost more than half its value in recent months."
+        ],
+        "explanation": "The right span alone does not say when those changes occurred relative to Iran's arrival at the negotiating table. But the surrounding text explicitly says harsh sanctions and an oil-price collapse brought Iran to that table. That rules out the timing reconciliation and directly opposes the left span's account of the conditions under which Iran came.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Iran came to the negotiating table despite the absence of harsh international sanctions and a stable oil market."
+            },
+            {
+              "source": "text",
+              "quote": "Iran is the country whose economy was sent into a deep chill by international sanctions; the country whose only significant export, oil, lost more than half of its value in recent months."
+            },
+            {
+              "source": "text",
+              "quote": "it took harsh international sanctions and a collapse in oil prices to bring Iran to the negotiating table."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Iran came to the negotiating table despite the absence of harsh international sanctions and a stable oil market.",
+            "start": 349,
+            "end": 461
+          },
+          "right": {
+            "quote": "It is also clear that it took harsh international sanctions and a collapse in oil prices to bring Iran to the negotiating table.",
+            "start": 4885,
+            "end": 5013
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Iran came to the negotiating table despite the absence of harsh international sanctions and a stable oil market.",
+          "Harsh international sanctions and a collapse in oil prices brought Iran to the negotiating table."
+        ],
+        "explanation": "Both spans appear to explain Iran's arrival at the negotiating table. On that normal same-episode reading, harsh sanctions cannot both have been absent and have been what brought Iran there. The contrasting descriptions of the oil market reinforce the conflict. The text does not explicitly establish that the two references are to the same occasion.",
+        "coexistence": "They could describe different occasions when Iran came to talks, but the text supplies no such distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Iran came to the negotiating table despite the absence of harsh international sanctions and a stable oil market."
+            },
+            {
+              "source": "text",
+              "quote": "It is also clear that it took harsh international sanctions and a collapse in oil prices to bring Iran to the negotiating table."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two references to Iran coming to the negotiating table describe the same episode."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Iran has insisted all along that its nuclear program has only civilian uses.",
+            "start": 3676,
+            "end": 3752
+          },
+          "right": {
+            "quote": "The negotiations' starting point is that Iran would like to have the bomb and the international community wants to delay that as much as possible -- and preferably, forever.",
+            "start": 4192,
+            "end": 4365
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Iran has insisted all along that its nuclear program has only civilian uses.",
+          "The stated starting point of the negotiations is that Iran would like to have a nuclear bomb, while the international community wants to delay that as long as possible, preferably forever."
+        ],
+        "explanation": "The first claim reports Iran's stated position; it does not endorse that position as true. Iran can insist its program is solely civilian while the writer describes the negotiations as proceeding from a premise that Iran wants a bomb.",
+        "coexistence": "Iran's professed purpose differs from the purpose attributed to it in the account of the negotiations.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Iran has insisted all along that its nuclear program has only civilian uses."
+            },
+            {
+              "source": "text",
+              "quote": "The negotiations' starting point is that Iran would like to have the bomb"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "cached_calls": 5,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "contextual_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

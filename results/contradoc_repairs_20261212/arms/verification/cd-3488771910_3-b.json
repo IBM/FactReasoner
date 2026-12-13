@@ -1,0 +1,149 @@
+{
+  "id": "cd-3488771910_3-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "32598b991ab701d64e4e879cb36554d2643a8c4fea2e12f607aaff13785011a1",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Cedric believes his grandfather to be an honorable man and benefactor, and the Earl cannot disappoint him.",
+            "start": 960,
+            "end": 1066
+          },
+          "right": {
+            "quote": "He therefore refuses to help his tenants, to their disappointment, though takes care to let them know that their benefactor is the child, Lord Fauntleroy.",
+            "start": 1066,
+            "end": 1220
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Cedric believes his grandfather is honorable and a benefactor; the Earl cannot disappoint Cedric.",
+          "The Earl therefore refuses to help his tenants, disappointing them, but makes sure they know that their benefactor is Cedric."
+        ],
+        "explanation": "The targets do not assert that the Earl helps his tenants. Cedric believes his grandfather is a benefactor, while the Earl refuses to help his tenants and identifies Cedric as their benefactor. The people disappointed by the refusal are the tenants, not Cedric.",
+        "coexistence": "Cedric can hold his belief about the Earl while the Earl refuses to help the tenants and tells them Cedric is their benefactor. Neither target says there is only one benefactor.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Cedric believes his grandfather to be an honorable man and benefactor, and the Earl cannot disappoint him."
+            },
+            {
+              "source": "text",
+              "quote": "He therefore refuses to help his tenants, to their disappointment, though takes care to let them know that their benefactor is the child, Lord Fauntleroy."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The benefactor belief belongs to Cedric; the identification of the tenants’ benefactor concerns Cedric in a different role. The stated disappointment belongs to the tenants. This preserves the refusal to help and its stated causal link without inferring an unmentioned act of help.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Cedric believes his grandfather is honorable and a benefactor; the Earl cannot disappoint Cedric.",
+                "predicates": [
+                  {
+                    "quote": "Cedric believes his grandfather to be an honorable man",
+                    "meaning": "Cedric believes his grandfather is honorable.",
+                    "operators": [
+                      "Cedric believes"
+                    ]
+                  },
+                  {
+                    "quote": "Cedric believes his grandfather to be an honorable man and benefactor",
+                    "meaning": "Cedric believes his grandfather is a benefactor.",
+                    "operators": [
+                      "Cedric believes"
+                    ]
+                  },
+                  {
+                    "quote": "the Earl cannot disappoint him",
+                    "meaning": "The Earl cannot disappoint Cedric; this does not assert what the Earl does.",
+                    "operators": [
+                      "cannot"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "claim": "The Earl therefore refuses to help his tenants, disappointing them, but makes sure they know that their benefactor is Cedric.",
+                "predicates": [
+                  {
+                    "quote": "He therefore refuses to help his tenants",
+                    "meaning": "The Earl refuses to help his tenants; the sentence presents this as following from his inability to disappoint Cedric.",
+                    "operators": [
+                      "therefore",
+                      "refuses to"
+                    ]
+                  },
+                  {
+                    "quote": "to their disappointment",
+                    "meaning": "The Earl's tenants are disappointed by his refusal.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "though takes care to let them know",
+                    "meaning": "Despite refusing to help, the Earl makes sure to tell his tenants the following assertion.",
+                    "operators": [
+                      "though"
+                    ]
+                  },
+                  {
+                    "quote": "their benefactor is the child, Lord Fauntleroy",
+                    "meaning": "The Earl tells his tenants that their benefactor is the child, Cedric.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the child, Lord Fauntleroy",
+                    "meaning": "The child identified as the tenants' benefactor is Lord Fauntleroy, Cedric.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1,
+                  3
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Earl and Cedric in the same narrative sequence. The left attributes the benefactor belief to Cedric; the right attributes the identification of the tenants' benefactor to what the Earl tells them. The left's potential disappointment concerns Cedric, whereas the right's actual disappointment concerns the tenants. Neither span says that there can be only one benefactor. “Therefore” links the Earl's refusal—not an unexpressed act of help—to the preceding assertion that he cannot disappoint Cedric. The spans give no separate date, quantity, or intervening event for these assertions.",
+            "coverage_notes": "The refusal to help is retained literally, despite its awkward causal link to the preceding sentence. No unselected substantive assertion or internal conflict is used as a cross-target conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2989,
+      "completion_tokens": 1966,
+      "reasoning_tokens": 1038,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

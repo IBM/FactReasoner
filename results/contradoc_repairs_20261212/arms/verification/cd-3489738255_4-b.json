@@ -1,0 +1,128 @@
+{
+  "id": "cd-3489738255_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "bf7fc54a11025e49b40e5bb842a40bbd7722af1f249415f3aa7a0bb91edd0b5d",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "It started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth's shadow.",
+            "start": 142,
+            "end": 236
+          },
+          "right": {
+            "quote": "For the next hour and 45 minutes, that shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time.",
+            "start": 239,
+            "end": 351
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The eclipse started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth’s shadow.",
+          "Over the next hour and 45 minutes, Earth’s shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time."
+        ],
+        "explanation": "The stated times are 1 hour and 42 minutes apart, not 1 hour and 45 minutes. But the right span does not say the shadow stops moving when it engulfs the moon. It can engulf the moon at 4:58 and continue moving across it for the remaining three minutes of the stated interval.",
+        "coexistence": "The shadow begins moving onto the moon at 3:16, engulfs it at 4:58, and continues moving during the rest of the hour-and-45-minute interval.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth's shadow."
+            },
+            {
+              "source": "text",
+              "quote": "For the next hour and 45 minutes, that shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The duration describes the shadow's movement; 4:58 specifies when engulfment occurs. Engulfment need not be the end of that movement.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The eclipse started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth’s shadow.",
+                "predicates": [
+                  {
+                    "quote": "It started at 3:16 a.m. Pacific Daylight Time",
+                    "meaning": "The eclipse started at the stated time.",
+                    "operators": [
+                      "at 3:16 a.m. Pacific Daylight Time"
+                    ]
+                  },
+                  {
+                    "quote": "when the moon began moving into Earth's shadow",
+                    "meaning": "At that time, the moon began moving into Earth’s shadow.",
+                    "operators": [
+                      "when",
+                      "began"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Over the next hour and 45 minutes, Earth’s shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time.",
+                "predicates": [
+                  {
+                    "quote": "For the next hour and 45 minutes, that shadow will move across the moon",
+                    "meaning": "Earth’s shadow is projected to move across the moon during the stated ensuing interval.",
+                    "operators": [
+                      "For the next hour and 45 minutes",
+                      "will"
+                    ]
+                  },
+                  {
+                    "quote": "and engulf it at 4:58 a.m. Pacific Time",
+                    "meaning": "Earth’s shadow is projected to engulf the moon at the stated time.",
+                    "operators": [
+                      "will",
+                      "at 4:58 a.m. Pacific Time"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the same eclipse and shadow; “that shadow” refers to Earth’s shadow, and “it” in the right span refers to the moon. “The next hour and 45 minutes” follows the left span’s 3:16 a.m. start. The stated clock times are 1 hour and 42 minutes apart, whereas the stated ensuing interval is 1 hour and 45 minutes. The text does not establish a separate event or an intervening change of time reference.",
+            "coverage_notes": "All substantive assertions in both spans are inventoried. The elapsed-time discrepancy involves the right span’s duration and endpoint together with the left span’s start; it is not resolved by changing either stated time."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2557,
+      "completion_tokens": 2476,
+      "reasoning_tokens": 1690,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

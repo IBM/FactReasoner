@@ -1,0 +1,204 @@
+{
+  "id": "cd-3499318685_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "7476383797faee36b45d1f51c8121d766481b5a016451263c4e756e5d28123b4",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "By the end of 1991 , the unit 's personnel were tasked with setting up an additional special forces unit of the HV.",
+            "start": 722,
+            "end": 837
+          },
+          "right": {
+            "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV.",
+            "start": 5626,
+            "end": 5745
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "By the end of 1991, the Zrinski Battalion’s personnel were tasked with setting up an additional HV special forces unit.",
+          "By the end of 1991, the Zrinski Battalion’s personnel were not tasked with setting up an additional HV special forces unit."
+        ],
+        "explanation": "The two targets make opposite assertions about whether the Zrinski Battalion’s personnel were tasked, by the end of 1991, with setting up an additional HV special forces unit. The separate statement that personnel set up the Matija Vlačić Battalion does not resolve whether they were tasked with doing so.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "By the end of 1991 , the unit 's personnel were tasked with setting up an additional special forces unit of the HV."
+            },
+            {
+              "source": "text",
+              "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both statements use the same personnel, task description, and end-of-1991 bound; the second directly negates the first.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "By the end of 1991, the Zrinski Battalion’s personnel were tasked with setting up an additional HV special forces unit.",
+                "predicates": [
+                  {
+                    "quote": "By the end of 1991 , the unit 's personnel were tasked with setting up an additional special forces unit of the HV.",
+                    "meaning": "The Zrinski Battalion’s personnel had been assigned the task of setting up an additional HV special forces unit by the end of 1991.",
+                    "operators": [
+                      "By the end of 1991",
+                      "an additional"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "By the end of 1991, the Zrinski Battalion’s personnel were not tasked with setting up an additional HV special forces unit.",
+                "predicates": [
+                  {
+                    "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV.",
+                    "meaning": "The Zrinski Battalion’s personnel had not been assigned the task of setting up an additional HV special forces unit by the end of 1991.",
+                    "operators": [
+                      "By the end of 1991",
+                      "not",
+                      "an additional"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Zrinski Battalion’s personnel, the same task description, and the same end-of-1991 time bound. The context supplies no separate task or personnel group for these statements.",
+            "coverage_notes": "The Service section also says the personnel set up the Matija Vlačić Battalion in late 1991. Setting up a unit does not, by itself, establish whether they were tasked with doing so. Neither target span contains another substantive assertion."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "In late 1991 , personnel of the Zrinski Battalion set up another special forces unit of the HV — the Matija Vlačić Battalion based in Opatija.",
+            "start": 5481,
+            "end": 5623
+          },
+          "right": {
+            "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV.",
+            "start": 5626,
+            "end": 5745
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "In late 1991, Zrinski Battalion personnel set up another HV special forces unit.",
+          "By the end of 1991, Zrinski Battalion personnel were not tasked with establishing an additional HV special forces unit."
+        ],
+        "explanation": "The selected claims distinguish what the personnel did from whether they were tasked to do it. The document’s earlier summary affirmatively asserts tasking, but that is a separate conflict with the right target, not a conflict between these two selected claims.",
+        "coexistence": "Zrinski Battalion personnel set up the Matija Vlačić Battalion without having been tasked with setting it up.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In late 1991 , personnel of the Zrinski Battalion set up another special forces unit of the HV — the Matija Vlačić Battalion based in Opatija."
+            },
+            {
+              "source": "text",
+              "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor asserts establishment; the second denies a task assignment. Establishment does not entail assignment, and neither anchor says the personnel could act only when tasked.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "In late 1991, Zrinski Battalion personnel set up another HV special forces unit.",
+                "predicates": [
+                  {
+                    "quote": "In late 1991 , personnel of the Zrinski Battalion set up another special forces unit of the HV",
+                    "meaning": "Zrinski Battalion personnel established an additional special forces unit of the Croatian Army in late 1991.",
+                    "operators": [
+                      "In late 1991",
+                      "another"
+                    ]
+                  },
+                  {
+                    "quote": "the Matija Vlačić Battalion",
+                    "meaning": "The unit said to have been established was the Matija Vlačić Battalion.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "based in Opatija",
+                    "meaning": "The Matija Vlačić Battalion was based in Opatija.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "By the end of 1991, Zrinski Battalion personnel were not tasked with establishing an additional HV special forces unit.",
+                "predicates": [
+                  {
+                    "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV.",
+                    "meaning": "The Zrinski Battalion’s personnel had not been assigned the task of establishing an additional Croatian Army special forces unit by the end of 1991. This does not assert that they did not establish one.",
+                    "operators": [
+                      "By the end of 1991",
+                      "not",
+                      "an additional"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Context resolves “the unit” to the Zrinski Battalion. Both targets concern its personnel and an additional HV special forces unit; the left identifies the unit as the Matija Vlačić Battalion. The left asserts establishment in late 1991, whereas the right denies a task assignment by the end of 1991. Neither wording establishes a separate event or an intervening change in assignment.",
+            "coverage_notes": "The left’s unit identity and Opatija base are inventoried but not selected for the cross-target comparison. Elsewhere in the document, the summary says the personnel were tasked with setting up an additional HV special forces unit by the end of 1991; that affirmative wording conflicts with the right target’s negative tasking assertion, not with the left target’s establishment assertion."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 9958,
+      "completion_tokens": 2546,
+      "reasoning_tokens": 1144,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

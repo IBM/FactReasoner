@@ -1,0 +1,110 @@
+{
+  "id": "cd-3489738296_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "43d4eaa2c4ee857df8a98bd1410f2dd1cbbfeb72826d0fca8de287e418d4f3ff",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for four straight years, finally winning the trophy in 1992.",
+            "start": 702,
+            "end": 847
+          },
+          "right": {
+            "quote": "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for two straight years.",
+            "start": 4629,
+            "end": 4737
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for four consecutive years.",
+          "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for two consecutive years."
+        ],
+        "explanation": "The two-year run can be part of the four-year run. The right span does not say Dysart was nominated for only two years, and its lack of dates does not conflict with the 1992 win.",
+        "coexistence": "Two consecutive nomination years fall within the four consecutive nomination years.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for four straight years, finally winning the trophy in 1992."
+            },
+            {
+              "source": "text",
+              "quote": "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for two straight years."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Both statements concern Dysart in the same Emmy category. Four consecutive years necessarily contain a two-year consecutive stretch; the right span does not make its count exclusive. The left span's 1992 win remains an additional, unopposed assertion.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for four consecutive years.",
+                "predicates": [
+                  {
+                    "quote": "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for four straight years",
+                    "meaning": "Dysart received nominations in that Emmy category in four consecutive years.",
+                    "operators": [
+                      "for four straight years"
+                    ]
+                  },
+                  {
+                    "quote": "finally winning the trophy in 1992",
+                    "meaning": "Dysart won the referenced Emmy trophy in 1992, after the nominations described.",
+                    "operators": [
+                      "finally",
+                      "in 1992"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for two consecutive years.",
+                "predicates": [
+                  {
+                    "quote": "Dysart was nominated for the Emmy for outstanding supporting actor in a drama series for two straight years.",
+                    "meaning": "Dysart received nominations in that Emmy category in two consecutive years.",
+                    "operators": [
+                      "for two straight years"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Dysart and nominations in the same Emmy category, stated by the article rather than attributed to a quoted speaker. The left span gives a four-year consecutive run and dates the win to 1992; the right gives no dates for its two-year run. It does not say those two years were his entire nomination history, so they could be within the four-year run. The surrounding account dates “L.A. Law” to 1986–1994 but does not fix the nomination years.",
+            "coverage_notes": "Left predicate 1 and right predicate 0 are the selected quantity comparison. Left predicate 2, the 1992 win, has no counterpart in the right span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

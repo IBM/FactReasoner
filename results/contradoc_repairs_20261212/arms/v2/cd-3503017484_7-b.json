@@ -1,0 +1,113 @@
+{
+  "id": "cd-3503017484_7-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "427b7f5090718dd50dd8b218f7936f3fa7b2cfee4bc1666c673568e4914de43e",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Hentz classified A. sexpunctatus in the subgeneric group Pugnatoriae , which consisted of jumping spiders whose first pair of legs were the longest , followed by the fourth pair.",
+            "start": 1373,
+            "end": 1551
+          },
+          "right": {
+            "quote": "In females , the fourth pair of legs are the longest.",
+            "start": 3588,
+            "end": 3641
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Hentz classified A. sexpunctatus in Pugnatoriae, a subgeneric group described as having the first pair of legs longest, followed by the fourth pair.",
+          "In female Z. sexpunctatus, the fourth pair of legs is the longest."
+        ],
+        "explanation": "The first span gives a historical description of a taxonomic group, not an explicit claim that every female in the species has that leg-length ranking. The female-specific observation can therefore coexist with it.",
+        "coexistence": "The group description characterizes the spiders generally; females of this species have a different longest pair.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Hentz classified A. sexpunctatus in the subgeneric group Pugnatoriae , which consisted of jumping spiders whose first pair of legs were the longest , followed by the fourth pair."
+            },
+            {
+              "source": "text",
+              "quote": "In females , the fourth pair of legs are the longest."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "According to arachnologist B. J. Kaston , adult females are 3. 5 to 4. 5 mm in body length , while males are 3 to 3. 5 mm.",
+            "start": 2311,
+            "end": 2433
+          },
+          "right": {
+            "quote": "The Peckhams ' earlier description , however , gives a length of 3 mm for females and 3 to 4. 5 mm for males.",
+            "start": 2434,
+            "end": 2543
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "According to B. J. Kaston, adult female Zygoballus sexpunctatus are 3.5 to 4.5 mm in body length.",
+          "The Peckhams’ earlier description gives a length of 3 mm for female Zygoballus sexpunctatus."
+        ],
+        "explanation": "The female lengths do not overlap. The normal reading is that both descriptions characterize adult females of the same species, though the text does not establish that they measured the same specimens. Different specimens could reconcile the reports, but that distinction is not supplied.",
+        "coexistence": "The descriptions could reflect measurements of different female specimens.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "According to arachnologist B. J. Kaston , adult females are 3. 5 to 4. 5 mm in body length"
+            },
+            {
+              "source": "text",
+              "quote": "The Peckhams ' earlier description , however , gives a length of 3 mm for females"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Both descriptions purport to characterize the body lengths of adult females of the species, rather than distinct sets of measured specimens."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 9118,
+      "completion_tokens": 3003,
+      "reasoning_tokens": 2214,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

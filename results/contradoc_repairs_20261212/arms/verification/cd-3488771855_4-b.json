@@ -1,0 +1,133 @@
+{
+  "id": "cd-3488771855_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "ef2240f16b53abcddf9a6e43f098b95d9e68c1e8a3e5a73dc2d3a016001857e3",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Spitz survives the attack by the pack after his defeat by Buck.",
+            "start": 818,
+            "end": 881
+          },
+          "right": {
+            "quote": "Spitz is killed by the pack after his defeat by Buck, and Buck eventually becomes the leader of the team.",
+            "start": 937,
+            "end": 1042
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Spitz survives the pack’s attack after Buck defeats him.",
+          "Spitz is killed by the pack after Buck defeats him."
+        ],
+        "explanation": "On the normal reading that both spans describe the pack’s action against Spitz after his defeat by Buck, Spitz cannot both survive that action and be killed by it. The text does not explicitly identify the attack and the killing as the same event, so the conflict depends on that alignment.",
+        "coexistence": "Spitz survived one post-defeat pack attack but was killed by the pack in a separate, later event. The text does not establish that separate event.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Spitz survives the attack by the pack after his defeat by Buck."
+            },
+            {
+              "source": "text",
+              "quote": "Spitz is killed by the pack after his defeat by Buck, and Buck eventually becomes the leader of the team."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Survival and death could coexist if the pack’s killing occurred separately after the attack Spitz survived. Neither span supplies that distinction; their shared reference to the pack and to his defeat by Buck supports, but does not prove, a same-event reading.",
+          "assumptions": [
+            "The pack’s killing of Spitz is the outcome of the post-defeat attack that Spitz is said to survive."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Spitz survives the pack’s attack after Buck defeats him.",
+                "predicates": [
+                  {
+                    "quote": "Spitz survives the attack by the pack after his defeat by Buck.",
+                    "meaning": "Spitz survives a pack attack that occurs after Buck defeats him.",
+                    "operators": [
+                      "after his defeat by Buck"
+                    ]
+                  },
+                  {
+                    "quote": "the attack by the pack",
+                    "meaning": "The pack attacks Spitz.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "his defeat by Buck",
+                    "meaning": "Buck defeats Spitz.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Spitz is killed by the pack after Buck defeats him.",
+                "predicates": [
+                  {
+                    "quote": "Spitz is killed by the pack after his defeat by Buck",
+                    "meaning": "The pack kills Spitz after Buck defeats him.",
+                    "operators": [
+                      "after his defeat by Buck"
+                    ]
+                  },
+                  {
+                    "quote": "his defeat by Buck",
+                    "meaning": "Buck defeats Spitz.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Buck eventually becomes the leader of the team",
+                    "meaning": "Buck becomes the team’s leader at a later time.",
+                    "operators": [
+                      "eventually"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected assertions concern Spitz and place the pack action after his defeat by Buck. The surrounding account presents one post-defeat pack episode; it does not establish a separate later attack or killing. The right span does not explicitly say that its killing is the attack named in the left span, so identifying those actions retains that uncertainty.",
+            "coverage_notes": "Both spans also assert Buck’s defeat of Spitz. Only the left span explicitly names a pack attack; only the right asserts Buck’s eventual leadership. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3317,
+      "completion_tokens": 2043,
+      "reasoning_tokens": 1328,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

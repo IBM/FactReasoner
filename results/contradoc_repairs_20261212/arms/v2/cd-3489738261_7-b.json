@@ -1,0 +1,158 @@
+{
+  "id": "cd-3489738261_7-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "0c73174a4dc1ed4b324fd636a47d0c7e903aeb92c5fe3f3223fbd6ddc8691a6d",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "When Liana Barrientos was 23 years old, she got married in Westchester County, New York. A year later, she got married again in Westchester County, but to a different man and without divorcing her first husband.   Only 18 days after that marriage, she got hitched yet again. Then, Barrientos declared \"I do\" five more times, sometimes only within two weeks of each other. In 2010, she married once more, this time in the Bronx.",
+            "start": 9,
+            "end": 436
+          },
+          "right": {
+            "quote": "In total, Barrientos has been married 10 times, with nine of her marriages occurring between 1999 and 2002.",
+            "start": 1234,
+            "end": 1341
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The account enumerates Barrientos marrying at 23, again a year later, again 18 days after that, five more times, and once more in 2010—nine marriages described.",
+          "Barrientos has been married 10 times in total, nine of them between 1999 and 2002."
+        ],
+        "explanation": "The sequence describes nine marriages, while the stated total is ten. They conflict if the sequence is intended as a complete account of her marriages. The text does not explicitly say it is complete, so an unmentioned marriage could reconcile the numbers, but that requires an added premise.",
+        "coexistence": "Barrientos had one marriage omitted from the enumerated sequence.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Then, Barrientos declared \"I do\" five more times, sometimes only within two weeks of each other. In 2010, she married once more, this time in the Bronx."
+            },
+            {
+              "source": "text",
+              "quote": "In total, Barrientos has been married 10 times, with nine of her marriages occurring between 1999 and 2002."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The enumerated sequence is intended to account for all of Barrientos's marriages included in the stated total."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Barrientos has been married 5 times.",
+            "start": 437,
+            "end": 473
+          },
+          "right": {
+            "quote": "In total, Barrientos has been married 10 times, with nine of her marriages occurring between 1999 and 2002.",
+            "start": 1234,
+            "end": 1341
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Barrientos has been married 5 times.",
+          "In total, Barrientos has been married 10 times, nine of those marriages occurring between 1999 and 2002."
+        ],
+        "explanation": "Both statements give Barrientos’s total number of marriages as of the account. Five and ten cannot both be that total.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Barrientos has been married 5 times."
+            },
+            {
+              "source": "text",
+              "quote": "In total, Barrientos has been married 10 times, with nine of her marriages occurring between 1999 and 2002."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "In an application for a marriage license, she stated it was her \"first and only\" marriage.",
+            "start": 474,
+            "end": 564
+          },
+          "right": {
+            "quote": "In total, Barrientos has been married 10 times, with nine of her marriages occurring between 1999 and 2002.",
+            "start": 1234,
+            "end": 1341
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "On an application for a marriage license, Barrientos stated that it was her “first and only” marriage.",
+          "Barrientos has been married 10 times in total, with nine marriages occurring between 1999 and 2002."
+        ],
+        "explanation": "The first span reports what Barrientos stated, not that her statement was true. The text identifies it as a false statement on her 2010 application, so the two claims can both hold.",
+        "coexistence": "Barrientos stated that the marriage was her first and only, although she had been married before.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In an application for a marriage license, she stated it was her \"first and only\" marriage."
+            },
+            {
+              "source": "text",
+              "quote": "referring to her false statements on the 2010 marriage license application"
+            },
+            {
+              "source": "text",
+              "quote": "In total, Barrientos has been married 10 times, with nine of her marriages occurring between 1999 and 2002."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 5,
+      "prompt_tokens": 6094,
+      "completion_tokens": 3242,
+      "reasoning_tokens": 2045,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

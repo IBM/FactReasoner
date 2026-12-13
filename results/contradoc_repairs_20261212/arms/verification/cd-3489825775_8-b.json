@@ -1,0 +1,369 @@
+{
+  "id": "cd-3489825775_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "0f420b384b1101fad4aef781fd396ca4cffdb63e931dd6b2c5f729eb961eae3b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The company maintains that it is innocent.",
+            "start": 1406,
+            "end": 1448
+          },
+          "right": {
+            "quote": "The indictment alleges that as early as 2004, FedEx knew that it was delivering drugs to dealers and addicts.",
+            "start": 5261,
+            "end": 5370
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "FedEx maintains that it is innocent in this case.",
+          "The indictment alleges that, as early as 2004, FedEx knew it was delivering drugs to dealers and addicts."
+        ],
+        "explanation": "Both claims concern FedEx, but they report different propositions: FedEx maintains its innocence, while the indictment alleges that FedEx knew it was delivering drugs to dealers and addicts. The alleged knowledge does not, by itself, negate the asserted innocence or establish legal guilt.",
+        "coexistence": "FedEx can maintain that it is innocent even if the indictment alleges it knew about those deliveries.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The company maintains that it is innocent."
+            },
+            {
+              "source": "text",
+              "quote": "The indictment alleges that as early as 2004, FedEx knew that it was delivering drugs to dealers and addicts."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left target reports FedEx’s position on innocence; the right reports an allegation of knowledge and delivery, not a finding of guilt. Those propositions coexist without changing the referent or adding an event.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "FedEx maintains that it is innocent in this case.",
+                "predicates": [
+                  {
+                    "quote": "The company maintains",
+                    "meaning": "FedEx asserts a position.",
+                    "operators": [
+                      "maintains"
+                    ]
+                  },
+                  {
+                    "quote": "it is innocent",
+                    "meaning": "FedEx asserts its own innocence in this case; the sentence does not independently establish innocence.",
+                    "operators": [
+                      "maintains"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The indictment alleges that, as early as 2004, FedEx knew it was delivering drugs to dealers and addicts.",
+                "predicates": [
+                  {
+                    "quote": "The indictment alleges",
+                    "meaning": "The indictment is the source of the ensuing allegations.",
+                    "operators": [
+                      "alleges"
+                    ]
+                  },
+                  {
+                    "quote": "as early as 2004, FedEx knew",
+                    "meaning": "The indictment attributes knowledge to FedEx by a time as early as 2004.",
+                    "operators": [
+                      "alleges",
+                      "as early as 2004"
+                    ]
+                  },
+                  {
+                    "quote": "it was delivering drugs to dealers and addicts",
+                    "meaning": "The alleged object of FedEx’s knowledge was its delivery of drugs to dealers and addicts.",
+                    "operators": [
+                      "alleges",
+                      "as early as 2004",
+                      "knew"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "“The company” and “it” refer to FedEx. Both spans concern the prosecution described in the document. “As early as 2004” dates the alleged knowledge, not the filing of the indictment. Innocence is FedEx’s asserted position; knowledge and delivery are attributed to the indictment. Neither span gives a quantity of deliveries or drugs.",
+            "coverage_notes": "The reporting predicates are inventoried alongside their contents. The left span does not say FedEx made no deliveries or lacked knowledge; the right span does not itself assert a conviction or legal guilt."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Actual possession is when you have physical control over the contraband.",
+            "start": 1596,
+            "end": 1668
+          },
+          "right": {
+            "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law.",
+            "start": 2202,
+            "end": 2373
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Actual possession is defined as having physical control over contraband.",
+          "Sometimes a person can hold something in their hand or have it in their vehicle without legally possessing it, either actually or constructively."
+        ],
+        "explanation": "In the document’s discussion of contraband carried by couriers, holding the contraband in one’s hand would supply the physical control that the left target defines as actual possession. The right target nevertheless allows a hand-held thing not to be possessed even actually. The conflict depends on identifying that thing as contraband; the right target calls it only “something.”",
+        "coexistence": "The claims could coexist if the hand-held thing in the right target were not the contraband addressed by the left definition, but that requires a different referent for the comparison.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Actual possession is when you have physical control over the contraband."
+            },
+            {
+              "source": "text",
+              "quote": "When you have a gun in your hand or drugs in your pocket, you \"actually\" possess those things."
+            },
+            {
+              "source": "text",
+              "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law."
+            },
+            {
+              "source": "text",
+              "quote": "Such is the case with couriers who routinely drive to your home, walk up to your door and hand you a package, completely ignorant about what is inside it."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The right target does not specify that its hand-held “something” is contraband. Treating it as a different, noncontraband object avoids the comparison, but the courier example follows a discussion of transporting contraband. The couriers’ ignorance is explicit, yet the left target states physical control—not knowledge—as its definition.",
+          "assumptions": [
+            "For the contextual conflict, the hand-held thing denied actual possession in the right target is contraband of the kind addressed by the left target."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Actual possession is defined as having physical control over contraband.",
+                "predicates": [
+                  {
+                    "quote": "Actual possession is when you have physical control over the contraband.",
+                    "meaning": "The span defines actual possession by physical control over contraband.",
+                    "operators": [
+                      "when"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Sometimes a person can hold something in their hand or have it in their vehicle without legally possessing it, either actually or constructively.",
+                "predicates": [
+                  {
+                    "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle",
+                    "meaning": "The span allows occasions on which a person holds something in their hand or has it in their vehicle.",
+                    "operators": [
+                      "Conversely",
+                      "sometimes",
+                      "can",
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "but not \"possess\" it either actually or constructively, in the eyes of the law.",
+                    "meaning": "On those occasions, the person does not legally possess that thing under either form of possession.",
+                    "operators": [
+                      "but not",
+                      "either actually or constructively",
+                      "in the eyes of the law"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans discuss legal possession generally, not a dated event or an attributed allegation. The right span links its holding-or-vehicle alternatives to the same thing it says is not legally possessed. Holding something in a hand suggests physical control, but the right span calls the object only “something,” whereas the left definition specifies contraband. The surrounding courier example concerns ignorance of a package’s contents; it does not change either span’s literal predicate.",
+            "coverage_notes": "All substantive assertions in both target spans are inventoried. The vehicle alternative and the denial of constructive possession are retained, though the closest cross-target comparison concerns holding in a hand and actual possession."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "When you have a gun in your hand or drugs in your pocket, you \"actually\" possess those things.",
+            "start": 1669,
+            "end": 1763
+          },
+          "right": {
+            "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law.",
+            "start": 2202,
+            "end": 2373
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "When a person has a gun in hand or drugs in a pocket, the person actually possesses those things.",
+          "Sometimes a person can hold something in hand or have it in a vehicle without legally possessing it, either actually or constructively."
+        ],
+        "explanation": "The left claim concerns a gun in hand or drugs in a pocket. The right allows that something held in hand or kept in a vehicle might not be legally possessed, either actually or constructively. It does not say that the thing is the gun or drugs in the left claim. The surrounding text illustrates the right claim with couriers handling packages.",
+        "coexistence": "A gun in hand or drugs in a pocket can count as actual possession under the left claim, while a courier handling a package can fall under the right claim’s stated exception.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "When you have a gun in your hand or drugs in your pocket, you \"actually\" possess those things."
+            },
+            {
+              "source": "text",
+              "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law."
+            },
+            {
+              "source": "text",
+              "quote": "Such is the case with couriers who routinely drive to your home, walk up to your door and hand you a package, completely ignorant about what is inside it."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The courier-and-package example supplies a distinct circumstance for the right claim; it does not identify the held thing as the left claim’s gun or drugs. This preserves the right claim’s express denial of both actual and constructive possession, even though that wording is unusual.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "When a person has a gun in hand or drugs in a pocket, the person actually possesses those things.",
+                "predicates": [
+                  {
+                    "quote": "When you have a gun in your hand",
+                    "meaning": "Having a gun in hand is one stated condition; the sentence does not assert that a particular person has one.",
+                    "operators": [
+                      "When",
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "or drugs in your pocket",
+                    "meaning": "Having drugs in a pocket is the alternative stated condition.",
+                    "operators": [
+                      "When",
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "you \"actually\" possess those things",
+                    "meaning": "Either stated condition entails actual possession of the gun or drugs in that condition.",
+                    "operators": [
+                      "When",
+                      "or"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Sometimes a person can hold something in hand or have it in a vehicle without legally possessing it, either actually or constructively.",
+                "predicates": [
+                  {
+                    "quote": "sometimes you can be holding something in your hand",
+                    "meaning": "Holding an unspecified thing in hand is one possible circumstance, not a claim about a particular gun or drugs.",
+                    "operators": [
+                      "sometimes",
+                      "can",
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "or have it in your vehicle",
+                    "meaning": "Having the thing in a vehicle is the alternative possible circumstance.",
+                    "operators": [
+                      "sometimes",
+                      "can",
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "but not \"possess\" it either actually or constructively, in the eyes of the law",
+                    "meaning": "In the circumstances described, the person can lack legal actual possession of the thing.",
+                    "operators": [
+                      "sometimes",
+                      "can",
+                      "not",
+                      "either actually or constructively",
+                      "in the eyes of the law"
+                    ]
+                  },
+                  {
+                    "quote": "but not \"possess\" it either actually or constructively, in the eyes of the law",
+                    "meaning": "In those circumstances, the person can also lack legal constructive possession of the thing.",
+                    "operators": [
+                      "sometimes",
+                      "can",
+                      "not",
+                      "either actually or constructively",
+                      "in the eyes of the law"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans use generic ‘you,’ not a specified person, event, or time. The left conditions concern a gun in hand or drugs in a pocket; the right concerns an unspecified thing in hand or in a vehicle. The right span says ‘sometimes’ and ‘can,’ and does not identify that thing as the left span’s gun or drugs. The surrounding discussion uses couriers handling packages without knowing their contents to illustrate the right span. No quantity or separate speaker attribution appears in either target.",
+            "coverage_notes": "The alternative conditions and the right span’s separate denial of constructive possession are inventoried but not selected. The right span’s denial of actual possession even when something is held in hand may seem awkward beside the surrounding definition of actual possession as physical control; it is retained as written. That does not establish that the two targets describe the same object or circumstance."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 3,
+      "fresh_calls": 6,
+      "prompt_tokens": 14834,
+      "completion_tokens": 6713,
+      "reasoning_tokens": 4071,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 2,
+      "contextual_incompatibility": 1
+    }
+  }
+}

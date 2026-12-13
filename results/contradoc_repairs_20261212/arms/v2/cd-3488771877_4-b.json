@@ -1,0 +1,71 @@
+{
+  "id": "cd-3488771877_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "15a4ff642c0e8cc1c034a672f4a451e0c81a3a4b0e589b06ff7bf1266dadc7d0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "William steals his father's dress-suit to avoid Lola.",
+            "start": 459,
+            "end": 512
+          },
+          "right": {
+            "quote": "William steals his fatherâs dress-suit and wears it to court Lola in the evenings at the home of the soon-regretful Parcher family.",
+            "start": 858,
+            "end": 991
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "William stole his father’s dress-suit to avoid Lola.",
+          "William stole his father’s dress-suit and wore it to court Lola in the evenings at the Parchers’ home."
+        ],
+        "explanation": "The repeated description normally refers to the same theft. On that reading, stealing the suit to avoid Lola conflicts with the account of using it to court her. A change of intention could reconcile them, but the text supplies none.",
+        "coexistence": "William could have stolen the suit intending to avoid Lola and later decided to wear it to court her, but that change is not stated.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "William steals his father's dress-suit to avoid Lola."
+            },
+            {
+              "source": "text",
+              "quote": "William steals his fatherâs dress-suit and wears it to court Lola in the evenings at the home of the soon-regretful Parcher family."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two descriptions refer to the same theft of the dress-suit.",
+            "No unstated change of intention separates the stated reason for stealing it from its use to court Lola."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "cached_calls": 3,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

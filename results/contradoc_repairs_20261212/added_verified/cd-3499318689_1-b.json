@@ -1,0 +1,280 @@
+{
+  "id": "cd-3499318689_1-b",
+  "fingerprint": "15c73e0725b05e29fbfef66f8f6eec2e884034b5d68a7e15d9cd031e267fddac",
+  "result": {
+    "text_sha256": "a7b4645bdbab14bfe9fc2965e2f802f705d73841cf3bdf909d5fc6c5829d431a",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Kirby 's Block Ball is a 2005 action video game.",
+            "start": 2276,
+            "end": 2324
+          },
+          "right": {
+            "quote": "Kirby 's Block Ball was released for the Game Boy first in Japan in 1995",
+            "start": 2607,
+            "end": 2679
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Kirby 's Block Ball is a 2005 action video game.",
+          "Kirby 's Block Ball was released for the Game Boy first in Japan in 1995."
+        ],
+        "explanation": "Both targets explicitly name Kirby 's Block Ball. Calling it a 2005 video game conflicts with saying it was released for the Game Boy in 1995; the latter is a release of that same game ten years earlier.",
+        "coexistence": "The dates could describe different versions or events, but neither target supplies such a distinction.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Kirby 's Block Ball is a 2005 action video game."
+            },
+            {
+              "source": "text",
+              "quote": "Kirby 's Block Ball was released for the Game Boy first in Japan in 1995"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reading 2005 as the date of a distinct version or later event would require an unmentioned distinction; the 1995 anchor describes a release of the named game itself.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Kirby 's Block Ball is a 2005 action video game.",
+                "predicates": [
+                  {
+                    "quote": "Kirby 's Block Ball is a 2005 action video game.",
+                    "meaning": "Classifies the game as an action video game and assigns it the year 2005.",
+                    "operators": [
+                      "2005"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Kirby 's Block Ball was released for the Game Boy first in Japan in 1995.",
+                "predicates": [
+                  {
+                    "quote": "Kirby 's Block Ball was released for the Game Boy first in Japan in 1995",
+                    "meaning": "Says the game's first Game Boy release was in Japan in 1995.",
+                    "operators": [
+                      "first in Japan",
+                      "in 1995"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans name the same game. The left assigns a year to the game; the right dates its first Game Boy release in Japan. Those are differently worded time claims, but the document supplies no second game or intervening release that would explain the dates.",
+            "coverage_notes": "No other assertions occur in the target spans. Elsewhere, the document calls the game a 1995 action video game and repeats the 1995 Japan release; that context does not change the left span's literal '2005'."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Kirby 's Block Ball is a 2005 action video game.",
+            "start": 2276,
+            "end": 2324
+          },
+          "right": {
+            "quote": "Kirby 's Block Ball received the lowest rating on Tim Rogers 's 2004 \" Yamanote Scoring System for Portable Games \"",
+            "start": 4647,
+            "end": 4762
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Kirby 's Block Ball is described as a 2005 action video game.",
+          "Kirby 's Block Ball received the lowest rating on Tim Rogers 's system identified as 2004."
+        ],
+        "explanation": "The targets refer to the same game, but their years modify different things. The right span does not say when the rating was given, so it does not conflict with the left span’s 2005 description. The document’s separate 1995 description is an internal dating issue, not a conflict between these targets.",
+        "coexistence": "A game described as a 2005 action video game can receive a rating on a scoring system identified with 2004.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Kirby 's Block Ball is a 2005 action video game."
+            },
+            {
+              "source": "text",
+              "quote": "Kirby 's Block Ball received the lowest rating on Tim Rogers 's 2004 \" Yamanote Scoring System for Portable Games \""
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“2005” characterizes the game; “2004” modifies Tim Rogers’s scoring system. Neither target dates the act of rating.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Kirby 's Block Ball is described as a 2005 action video game.",
+                "predicates": [
+                  {
+                    "quote": "Kirby 's Block Ball is a 2005 action video game.",
+                    "meaning": "The game is characterized in the present tense as an action video game associated with 2005.",
+                    "operators": [
+                      "is",
+                      "2005"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Kirby 's Block Ball received the lowest rating on Tim Rogers 's system identified as 2004.",
+                "predicates": [
+                  {
+                    "quote": "Kirby 's Block Ball received the lowest rating on Tim Rogers 's 2004 \" Yamanote Scoring System for Portable Games \"",
+                    "meaning": "The game received the lowest rating on the named system; the sentence does not explicitly date the act of rating.",
+                    "operators": [
+                      "received",
+                      "lowest",
+                      "Tim Rogers 's",
+                      "2004"
+                    ]
+                  },
+                  {
+                    "quote": "Tim Rogers 's 2004 \" Yamanote Scoring System for Portable Games \"",
+                    "meaning": "The named scoring system is attributed to Tim Rogers and identified with 2004.",
+                    "operators": [
+                      "Tim Rogers 's",
+                      "2004"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the same game. In the left span, 2005 characterizes the game; in the right, 2004 modifies Tim Rogers's scoring system, not explicitly the time the game received its rating. “Lowest” ranks its rating on that system. The surrounding text describes the rating as “one” stop, but that score is outside the target span.",
+            "coverage_notes": "The left span also asserts the action-video-game genre, and the right asserts receipt of a lowest rating; both are retained in the predicates. Elsewhere, the document calls the game a 1995 action video game and says it was released first in Japan in 1995. Those statements create an internal dating issue for the left span; they do not change its literal 2005 wording or supply another game."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Retrospective reviewers found the game enjoyable",
+            "start": 4522,
+            "end": 4570
+          },
+          "right": {
+            "quote": "He called it \" too damned bland \"",
+            "start": 4912,
+            "end": 4945
+          },
+          "proposal_samples": []
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "Retrospective reviewers found Kirby's Block Ball enjoyable.",
+          "Tim Rogers called Kirby's Block Ball \" too damned bland \"."
+        ],
+        "explanation": "The two targets report contrasting assessments of the same game, not incompatible claims by the author. The text does not establish that Tim Rogers was one of the retrospective reviewers who found it enjoyable.",
+        "coexistence": "Retrospective reviewers could find the game enjoyable while Tim Rogers called it bland.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Retrospective reviewers found the game enjoyable"
+            },
+            {
+              "source": "text",
+              "quote": "Alternatively , Kirby 's Block Ball received the lowest rating on Tim Rogers 's 2004 \" Yamanote Scoring System for Portable Games \""
+            },
+            {
+              "source": "text",
+              "quote": "He called it \" too damned bland \""
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first assessment is attributed to retrospective reviewers; the contrasting assessment is attributed to Tim Rogers. Different reviewers can give different opinions of the same game.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Retrospective reviewers found Kirby's Block Ball enjoyable.",
+                "predicates": [
+                  {
+                    "quote": "Retrospective reviewers found the game enjoyable",
+                    "meaning": "The text attributes a favorable assessment of the game to retrospective reviewers.",
+                    "operators": [
+                      "Retrospective",
+                      "reviewers found"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Tim Rogers called Kirby's Block Ball \" too damned bland \".",
+                "predicates": [
+                  {
+                    "quote": "He called it \" too damned bland \"",
+                    "meaning": "Tim Rogers described the game as \" too damned bland \".",
+                    "operators": [
+                      "He called"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both assessments concern Kirby's Block Ball. Context identifies “He” as Tim Rogers and places his assessment in 2004. The left span attributes enjoyment to retrospective reviewers; it does not identify them individually or establish whether Rogers was among them. The assessments need not have the same speaker.",
+            "coverage_notes": "Both target spans are inventoried. No internal conflict appears within either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 3,
+      "fresh_calls": 6,
+      "prompt_tokens": 11680,
+      "completion_tokens": 4601,
+      "reasoning_tokens": 2833,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1,
+      "reported_disagreement": 1
+    }
+  },
+  "seconds": 50.52812908310443
+}

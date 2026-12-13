@@ -1,0 +1,100 @@
+{
+  "id": "cd-3502252176_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "557c0de626f5f45d5b34312850b7363f458a3d0bf06781c069436692a3476812",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Cambridge 's Goldie beat Oxford 's Isis in the reserve race.",
+            "start": 532,
+            "end": 592
+          },
+          "right": {
+            "quote": "Oxford 's Isis beat Cambridge 's Goldie by three - and - a - quarter lengths in the reserve race.",
+            "start": 3302,
+            "end": 3399
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Cambridge's Goldie beat Oxford's Isis in the reserve race.",
+          "Oxford's Isis beat Cambridge's Goldie by three-and-a-quarter lengths in the reserve race."
+        ],
+        "explanation": "Both targets state the result of the 2008 reserve race between the same boats, but assign the win to opposite crews. The margin in the right target does not resolve the conflicting winners.",
+        "coexistence": "They could coexist only if they described separate reserve races between the same boats; the document does not supply a second race.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Cambridge 's Goldie beat Oxford 's Isis in the reserve race."
+            },
+            {
+              "source": "text",
+              "quote": "Oxford 's Isis beat Cambridge 's Goldie by three - and - a - quarter lengths in the reserve race."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "A separate-races reading requires an unmentioned second reserve race. Both targets instead refer to the reserve race between Goldie and Isis in this account of the 2008 Boat Race.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Cambridge's Goldie beat Oxford's Isis in the reserve race.",
+                "predicates": [
+                  {
+                    "quote": "Cambridge 's Goldie beat Oxford 's Isis in the reserve race.",
+                    "meaning": "Cambridge's Goldie defeated Oxford's Isis in the reserve race.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Oxford's Isis beat Cambridge's Goldie by three-and-a-quarter lengths in the reserve race.",
+                "predicates": [
+                  {
+                    "quote": "Oxford 's Isis beat Cambridge 's Goldie by three - and - a - quarter lengths in the reserve race.",
+                    "meaning": "Oxford's Isis defeated Cambridge's Goldie in the reserve race, with a winning margin of three-and-a-quarter lengths.",
+                    "operators": [
+                      "by three - and - a - quarter lengths"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans identify the reserve race between Cambridge's Goldie and Oxford's Isis in the account of the 2008 Boat Race. They name different winners. The right span alone specifies a margin, attached to its stated result. The context supplies no separate reserve-race event for these spans.",
+            "coverage_notes": "Each span contains one result assertion and no subordinate clause or internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  }
+}

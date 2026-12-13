@@ -1,0 +1,792 @@
+{
+  "id": "cd-3489825756_2-b",
+  "fingerprint": "e92074e6c88cb95202f93a9083afa40b2b6db228947cc0885b3740141d0a70ec",
+  "result": {
+    "text_sha256": "0f9eb275ee0817bc690873b20d24a4866cf91617dc4236348ee08fde492609cd",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "All 150 on board survived.",
+            "start": 613,
+            "end": 639
+          },
+          "right": {
+            "quote": "Spohr traveled to the crash site Wednesday, where recovery teams have been working for the past week to recover human remains and plane debris scattered across a steep mountainside.",
+            "start": 3757,
+            "end": 3938
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "All 150 people on board Germanwings Flight 9525 survived its crash.",
+          "Human remains were scattered at the crash site where teams had been working to recover them."
+        ],
+        "explanation": "The left target says every person aboard survived. The right target describes human remains scattered at the crash site. In the normal reading of the surrounding recovery account, those remains are from victims aboard the flight; at least one of the 150 therefore did not survive. The right target does not explicitly identify whose remains they were, so the conflict depends on that identity inference.",
+        "coexistence": "The remains could belong to someone who was not aboard, but the document supplies no such person or event.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "All 150 on board survived."
+            },
+            {
+              "source": "text",
+              "quote": "recovery teams have been working for the past week to recover human remains and plane debris scattered across a steep mountainside."
+            },
+            {
+              "source": "text",
+              "quote": "French President Francois Hollande, speaking Tuesday, said that it should be possible to identify all the victims using DNA analysis by the end of the week"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Coexistence would require the human remains at this crash site to belong to someone outside the 150 people aboard. No cited passage establishes that distinction.",
+          "assumptions": [
+            "At least some of the human remains at the crash site belonged to a person aboard Flight 9525."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "All 150 people on board Germanwings Flight 9525 survived its crash.",
+                "predicates": [
+                  {
+                    "quote": "All 150 on board survived.",
+                    "meaning": "Every one of the 150 people aboard the flight survived.",
+                    "operators": [
+                      "All 150",
+                      "on board"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Human remains were scattered at the crash site where teams had been working to recover them.",
+                "predicates": [
+                  {
+                    "quote": "Spohr traveled to the crash site Wednesday",
+                    "meaning": "Spohr went to the crash site on Wednesday.",
+                    "operators": [
+                      "Wednesday"
+                    ]
+                  },
+                  {
+                    "quote": "recovery teams have been working for the past week to recover human remains and plane debris",
+                    "meaning": "Recovery teams had been working for the preceding week with the aim of recovering human remains and aircraft debris; this does not say they completed the recovery.",
+                    "operators": [
+                      "have been working",
+                      "for the past week",
+                      "to recover"
+                    ]
+                  },
+                  {
+                    "quote": "human remains and plane debris scattered across a steep mountainside",
+                    "meaning": "Human remains and plane debris were scattered across a steep mountainside at the crash site.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Flight 9525 crash site in the document context. The left span quantifies over all 150 people aboard; the right gives no number of remains or completed recoveries. Wednesday dates Spohr’s travel, while 'for the past week' describes the teams’ work, not a separate crash. The right span does not explicitly identify each person whose remains were there, though the surrounding account connects the recovery to victims of this crash.",
+            "coverage_notes": "Spohr’s travel and the teams’ recovery work are inventoried but not selected as the strongest comparison. The left span’s assertion is awkward in the wider document, which also discusses victims and human remains; that wider-context issue is not an additional predicate within the left span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "All 150 on board survived.",
+            "start": 613,
+            "end": 639
+          },
+          "right": {
+            "quote": "Menichini told CNN late Tuesday that no visible human remains were left at the site but recovery teams would keep searching.",
+            "start": 4130,
+            "end": 4254
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "All 150 people on board Germanwings Flight 9525 survived the crash.",
+          "Menichini reported that, late Tuesday, no visible human remains were left at the crash site."
+        ],
+        "explanation": "The selected claims do not conflict. All 150 people surviving is compatible with no human remains being visible at the crash site; continuing to search does not assert that anyone died. Other passages about recovering remains cast doubt on the survival statement, but they do not turn the right target’s negative statement into a cross-target conflict.",
+        "coexistence": "All 150 survived, no human remains were visible at the site, and recovery teams continued searching.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "All 150 on board survived."
+            },
+            {
+              "source": "text",
+              "quote": "Menichini told CNN late Tuesday that no visible human remains were left at the site but recovery teams would keep searching."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left target concerns survival of the people on board; the right concerns the absence of visible remains at the site and a continuing search. Neither right-hand assertion says that one of those 150 died.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "All 150 people on board Germanwings Flight 9525 survived the crash.",
+                "predicates": [
+                  {
+                    "quote": "All 150 on board survived.",
+                    "meaning": "Every one of the 150 people on board survived.",
+                    "operators": [
+                      "All 150"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Menichini reported that, late Tuesday, no visible human remains were left at the crash site.",
+                "predicates": [
+                  {
+                    "quote": "Menichini told CNN late Tuesday that no visible human remains were left at the site",
+                    "meaning": "Menichini told CNN late Tuesday that no human remains still visible were at the crash site.",
+                    "operators": [
+                      "Menichini told CNN late Tuesday that",
+                      "no"
+                    ]
+                  },
+                  {
+                    "quote": "recovery teams would keep searching",
+                    "meaning": "Menichini also said the recovery teams would continue searching.",
+                    "operators": [
+                      "would",
+                      "keep"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Germanwings crash; “the site” is its crash site. The left span asserts survival of the entire group of 150 on board. The right span reports Menichini’s statement about what remained visible at the site late Tuesday, not a count of survivors or an explicit identification of whose remains had been there. In context, teams were recovering human remains and victims were to be identified, but the right target’s negative predicate must not be changed into an assertion that remains were visible then.",
+            "coverage_notes": "The right span also says recovery teams would continue searching. The left span’s survival assertion is awkward alongside the document’s references to victims and recovery of remains; that contextual issue is retained rather than silently repaired. No internal conflict occurs within either target span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "All 150 on board survived.",
+            "start": 613,
+            "end": 639
+          },
+          "right": {
+            "quote": "French President Francois Hollande, speaking Tuesday, said that it should be possible to identify all the victims using DNA analysis by the end of the week, sooner than authorities had previously suggested.",
+            "start": 4255,
+            "end": 4461
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "All 150 people on board Germanwings Flight 9525 survived.",
+          "Hollande said it should be possible to identify all the crash victims using DNA analysis by the end of the week."
+        ],
+        "explanation": "The left target says everyone on board survived. The right target concerns identifying crash victims by DNA; in the surrounding account, that identification follows recovery of human remains. On the normal reading that those remains are from people aboard the plane, the claims conflict. Hollande's statement is about the possibility and timing of identification, not a claim that identification has already occurred.",
+        "coexistence": "The claims could coexist if the victims to be identified were surviving people, while the human remains came from someone not aboard the plane. That distinction is not established by the text.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "All 150 on board survived."
+            },
+            {
+              "source": "text",
+              "quote": "French President Francois Hollande, speaking Tuesday, said that it should be possible to identify all the victims using DNA analysis by the end of the week, sooner than authorities had previously suggested."
+            },
+            {
+              "source": "text",
+              "quote": "no visible human remains were left at the site but recovery teams would keep searching."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Identifying living victims by DNA is possible in isolation, but reconciling that reading with the nearby account of human remains at the crash site requires an unmentioned distinction about whose remains they were.",
+          "assumptions": [
+            "The crash victims whose remains are being recovered were among the 150 people on board."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "All 150 people on board Germanwings Flight 9525 survived.",
+                "predicates": [
+                  {
+                    "quote": "All 150 on board survived.",
+                    "meaning": "Every one of the 150 people on the plane survived the crash.",
+                    "operators": [
+                      "All 150"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Hollande said it should be possible to identify all the crash victims using DNA analysis by the end of the week.",
+                "predicates": [
+                  {
+                    "quote": "French President Francois Hollande, speaking Tuesday, said",
+                    "meaning": "The statement is attributed to French President Francois Hollande, who spoke on Tuesday.",
+                    "operators": [
+                      "speaking Tuesday",
+                      "said"
+                    ]
+                  },
+                  {
+                    "quote": "it should be possible to identify all the victims using DNA analysis by the end of the week",
+                    "meaning": "Hollande described identification of every victim through DNA analysis by that deadline as possible, not as already completed.",
+                    "operators": [
+                      "should be possible",
+                      "all the victims",
+                      "by the end of the week"
+                    ]
+                  },
+                  {
+                    "quote": "sooner than authorities had previously suggested",
+                    "meaning": "The proposed identification deadline was earlier than the one authorities had previously suggested.",
+                    "operators": [
+                      "sooner than",
+                      "had previously suggested"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the same crash. The 150 on board comprise the 144 passengers and six crew identified in the document. In context, identifying victims by DNA is discussed alongside recovery of human remains, but the right span does not itself state that identification has occurred or explicitly count deaths. Tuesday dates Hollande's speech; the end-of-week deadline concerns possible identification.",
+            "coverage_notes": "The right span's speaker attribution and comparison with authorities' earlier suggested timing are inventoried but are not the selected survival-versus-victim-identification comparison. The left span's survival assertion is awkward in the broader context; it has not been changed to its opposite."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "All 150 on board survived.",
+            "start": 613,
+            "end": 639
+          },
+          "right": {
+            "quote": "But there is no mental illness that explains why somebody then feels entitled to also take that rage and turn it outward on 149 other people who had nothing to do with the person's problems.",
+            "start": 6605,
+            "end": 6795
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "All 150 people on board Germanwings Flight 9525 survived.",
+          "Russell describes somebody feeling entitled to turn rage outward on 149 other people; this does not assert that the person carried out the action or that those people died."
+        ],
+        "explanation": "The left target asserts that all 150 people aboard survived. Russell’s quoted statement concerns somebody feeling entitled to direct rage at 149 others; it does not assert that the action occurred or that anyone died. The claims therefore have no cross-target conflict.",
+        "coexistence": "All 150 survived, while the person Russell discusses felt entitled to turn rage outward on the other 149.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "All 150 on board survived."
+            },
+            {
+              "source": "text",
+              "quote": "But there is no mental illness that explains why somebody then feels entitled to also take that rage and turn it outward on 149 other people who had nothing to do with the person's problems."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Survival is an outcome; feeling entitled to act against others does not assert a completed action or a death. The 149 others can be members of the same 150-person group without changing either proposition.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "All 150 people on board Germanwings Flight 9525 survived.",
+                "predicates": [
+                  {
+                    "quote": "All 150 on board survived.",
+                    "meaning": "Every one of the 150 people on board the flight survived.",
+                    "operators": [
+                      "All 150"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Russell describes somebody feeling entitled to turn rage outward on 149 other people; this does not assert that the person carried out the action or that those people died.",
+                "predicates": [
+                  {
+                    "quote": "there is no mental illness that explains why somebody then feels entitled to also take that rage and turn it outward on 149 other people who had nothing to do with the person's problems",
+                    "meaning": "Russell says no mental illness explains why somebody would feel entitled to direct rage outward at the described people. He does not say that no mental illness exists.",
+                    "operators": [
+                      "no mental illness",
+                      "why",
+                      "somebody",
+                      "then",
+                      "feels entitled to",
+                      "also",
+                      "149 other people"
+                    ]
+                  },
+                  {
+                    "quote": "somebody then feels entitled to also take that rage and turn it outward on 149 other people",
+                    "meaning": "Russell describes somebody feeling entitled to direct rage outward at 149 other people, in addition to the inward-directed rage described in his preceding sentence. The infinitive describes what the person feels entitled to do, not an independently asserted completed action.",
+                    "operators": [
+                      "somebody",
+                      "then",
+                      "feels entitled to",
+                      "also",
+                      "149 other people"
+                    ]
+                  },
+                  {
+                    "quote": "who had nothing to do with the person's problems",
+                    "meaning": "Russell describes the 149 other people as having had no involvement in that person's problems.",
+                    "operators": [
+                      "had",
+                      "nothing"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left span concerns everyone aboard the flight. In context, Russell is discussing the co-pilot and 149 other people, a quantity that can describe the same 150-person group. His quoted words concern rage and a feeling of entitlement, not the other people's survival or death. The wording does not establish that the outward-directed action occurred. No second event or intervening reversal is needed to read the spans.",
+            "coverage_notes": "All substantive predicates in both spans are inventoried. Elsewhere, the document discusses victims and recovery of human remains, which is awkward alongside the left span's survival assertion; those statements are not in the supplied right span."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "All 150 people on board Germanwings Flight 9525 survived.",
+                    "predicates": [
+                      {
+                        "quote": "All 150 on board survived.",
+                        "meaning": "Every one of the 150 people on board the flight survived.",
+                        "operators": [
+                          "All 150"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      0
+                    ]
+                  },
+                  {
+                    "claim": "In Russell’s general explanation, somebody feels entitled to turn rage outward on 149 other people; he does not say in this span that those people died.",
+                    "predicates": [
+                      {
+                        "quote": "there is no mental illness that explains",
+                        "meaning": "Russell says no mental illness explains the conduct he goes on to describe.",
+                        "operators": [
+                          "no"
+                        ]
+                      },
+                      {
+                        "quote": "somebody then feels entitled",
+                        "meaning": "The person Russell describes feels entitled at that point in his account; the wording does not directly assert Lubitz’s mental state.",
+                        "operators": [
+                          "somebody",
+                          "then"
+                        ]
+                      },
+                      {
+                        "quote": "also take that rage and turn it outward on 149 other people",
+                        "meaning": "The described person directs that rage outward at 149 other people, in addition to the inward-directed rage discussed immediately before this span.",
+                        "operators": [
+                          "also",
+                          "149 other people"
+                        ]
+                      },
+                      {
+                        "quote": "who had nothing to do with the person's problems",
+                        "meaning": "Russell describes those other people as having had no involvement in the person’s problems.",
+                        "operators": [
+                          "nothing"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      2
+                    ]
+                  }
+                ],
+                "scope_notes": "The left span refers to the 150 aboard the flight. In context, Russell’s quoted remarks concern the co-pilot and 149 other people, so the quantities can describe the same group. The left asserts survival; the selected right predicate describes rage directed at people, not their deaths. Russell’s wording is a general psychological explanation, not a direct report of what happened to each passenger. No intervening event or reversal is established by the document’s order.",
+                "coverage_notes": "The right span’s separate assertion about what no mental illness explains, its description of feeling entitled, and its description of the other people’s noninvolvement remain in the inventory. Elsewhere the document refers to victims and recovery of human remains, which is awkward alongside the left span’s survival assertion; that contextual issue is not an assertion in the supplied right span."
+              },
+              "issues": [
+                "The selected right predicate says the person directs rage at 149 others. The span says somebody “feels entitled to also take that rage and turn it outward”; it does not independently assert that the person carried out that action.",
+                "The first right predicate changes what Russell says mental illness cannot explain: the span concerns why somebody feels entitled to act, not simply the conduct itself."
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Paris Match and Bild reported that the video was recovered from a phone at the wreckage site.",
+            "start": 639,
+            "end": 732
+          },
+          "right": {
+            "quote": "Lt. Col. Jean-Marc Menichini, a French Gendarmerie spokesman in charge of communications on rescue efforts around the Germanwings crash site, told CNN that the reports were \"completely wrong\" and \"unwarranted.\"",
+            "start": 1449,
+            "end": 1659
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "Paris Match and Bild reported that the video was recovered from a phone at the wreckage site.",
+          "Menichini told CNN that the publications’ reports were “completely wrong” and “unwarranted.”"
+        ],
+        "explanation": "Paris Match and Bild reported that a video was recovered; Menichini rejected their reports as completely wrong and unwarranted. The targets attribute opposing positions to different speakers, rather than making contradictory assertions in the article’s own voice.",
+        "coexistence": "The publications could report the recovery while Menichini rejects their reports; neither target independently establishes whether the video was recovered.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Paris Match and Bild reported that the video was recovered from a phone at the wreckage site."
+            },
+            {
+              "source": "text",
+              "quote": "Lt. Col. Jean-Marc Menichini, a French Gendarmerie spokesman in charge of communications on rescue efforts around the Germanwings crash site, told CNN that the reports were \"completely wrong\" and \"unwarranted.\""
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first target attributes a recovery claim to the two publications; the second attributes a rejection of their reports to Menichini. Those acts of reporting and rejecting can both have occurred.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Paris Match and Bild reported that the video was recovered from a phone at the wreckage site.",
+                "predicates": [
+                  {
+                    "quote": "Paris Match and Bild reported that the video was recovered from a phone at the wreckage site.",
+                    "meaning": "The two publications reported that the purported video was recovered from a phone at the wreckage site; the span attributes the recovery claim to them.",
+                    "operators": [
+                      "reported that"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Menichini told CNN that the publications’ reports were “completely wrong” and “unwarranted.”",
+                "predicates": [
+                  {
+                    "quote": "Lt. Col. Jean-Marc Menichini, a French Gendarmerie spokesman in charge of communications on rescue efforts around the Germanwings crash site",
+                    "meaning": "Menichini is identified as a lieutenant colonel and a French Gendarmerie spokesman responsible for communications about rescue efforts around the crash site.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "told CNN that the reports were \"completely wrong\" and \"unwarranted.\"",
+                    "meaning": "Menichini characterized the publications’ reports to CNN as completely wrong and unwarranted.",
+                    "operators": [
+                      "told CNN that",
+                      "completely"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the publications’ reports about a purported video from the Germanwings crash. The left attributes a specific recovery claim to Paris Match and Bild; it does not assert recovery independently. The right attributes a broad rejection of those reports to Menichini, rather than expressly naming the recovery claim. The video’s recovery is alleged to have occurred before the reports; no separate video or recovery event is established by these spans.",
+            "coverage_notes": "The unselected right predicate identifies Menichini’s rank and communications role. There is no internal conflict within either target span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The publications said that they watched the video, which was found by a source close to the investigation.",
+            "start": 823,
+            "end": 929
+          },
+          "right": {
+            "quote": "Cell phones have been collected at the site, he said, but that they \"hadn't been exploited yet.\"",
+            "start": 1660,
+            "end": 1756
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Paris Match and Bild said they watched the video.",
+          "Menichini said the cell phones collected at the site had not been exploited yet."
+        ],
+        "explanation": "The publications’ claim that they watched a video does not imply that the collected cell phones had been exploited. The selected claims concern different actions by different people and can both be true.",
+        "coexistence": "The publications watched a video while the collected cell phones remained unexploited.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The publications said that they watched the video, which was found by a source close to the investigation."
+            },
+            {
+              "source": "text",
+              "quote": "Cell phones have been collected at the site, he said, but that they \"hadn't been exploited yet.\""
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Watching a video is not the same predicate as exploiting the cell phones collected at the site. Neither span says the publications exploited those phones to watch it.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Paris Match and Bild said they watched the video.",
+                "predicates": [
+                  {
+                    "quote": "The publications said that they watched the video",
+                    "meaning": "Paris Match and Bild reported that they had watched the video; the span attributes the viewing claim to them.",
+                    "operators": [
+                      "said that"
+                    ]
+                  },
+                  {
+                    "quote": "which was found by a source close to the investigation",
+                    "meaning": "The video was found by a source described as close to the investigation.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a source close to the investigation",
+                    "meaning": "The source was close to the investigation.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Menichini said the cell phones collected at the site had not been exploited yet.",
+                "predicates": [
+                  {
+                    "quote": "Cell phones have been collected at the site, he said",
+                    "meaning": "Menichini said cell phones had been collected at the crash site.",
+                    "operators": [
+                      "have been",
+                      "he said"
+                    ]
+                  },
+                  {
+                    "quote": "they \"hadn't been exploited yet.\"",
+                    "meaning": "Menichini said those collected cell phones had not yet been exploited.",
+                    "operators": [
+                      "hadn't",
+                      "yet"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left claim concerns the publications' reported viewing of a video; the right concerns Menichini's account of the collected cell phones' status at the time he spoke. The wider text reports that the supposed video was recovered from a phone at the wreckage site, but does not establish that this phone was among the phones Menichini meant, or that viewing the video required official exploitation of a collected phone. The sources make different attributed claims. Neither span supplies a phone count.",
+            "coverage_notes": "The left span also describes who found the video and that source's connection to the investigation. The right span also asserts collection of cell phones at the site. Neither selected predicate erases those assertions."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Lufthansa, whose CEO Carsten Spohr previously said Lubitz was 100% fit to fly, described its statement Tuesday as a \"swift and seamless clarification\" and said it was sharing the information and documents -- including training and medical records -- with public prosecutors.",
+            "start": 3482,
+            "end": 3756
+          },
+          "right": {
+            "quote": "Lubitz's girlfriend told investigators he had seen an eye doctor and a neuropsychologist, both of whom deemed him unfit to work recently and concluded he had psychological issues, the European government official said.",
+            "start": 6028,
+            "end": 6246
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "Lufthansa CEO Carsten Spohr previously said Lubitz was 100% fit to fly.",
+          "According to a European government official, Lubitz’s girlfriend told investigators that an eye doctor and a neuropsychologist had recently deemed him unfit to work."
+        ],
+        "explanation": "The targets attribute differing fitness assessments to different people. Spohr’s earlier statement that Lubitz was fit to fly sits in tension with the reported clinicians’ judgment that he was unfit to work, but the text does not present either assessment as an established finding at the same time and under the same criterion.",
+        "coexistence": "Spohr could have made the earlier assertion while the clinicians made the judgment reported by Lubitz’s girlfriend. The text does not establish a change in Lubitz’s fitness between them.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "whose CEO Carsten Spohr previously said Lubitz was 100% fit to fly"
+            },
+            {
+              "source": "text",
+              "quote": "Lubitz's girlfriend told investigators he had seen an eye doctor and a neuropsychologist, both of whom deemed him unfit to work recently and concluded he had psychological issues, the European government official said."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "These are attributed assessments by different people: an earlier assertion about fitness to fly and a reported clinical judgment about fitness to work. Their timing and criteria are not established as identical; coexistence does not require positing a recovery or deterioration.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Lufthansa CEO Carsten Spohr previously said Lubitz was 100% fit to fly.",
+                "predicates": [
+                  {
+                    "quote": "whose CEO Carsten Spohr previously said Lubitz was 100% fit to fly",
+                    "meaning": "Carsten Spohr, Lufthansa’s CEO, previously asserted that Lubitz was fully fit to fly.",
+                    "operators": [
+                      "previously said",
+                      "100%"
+                    ]
+                  },
+                  {
+                    "quote": "Lufthansa, whose CEO Carsten Spohr previously said Lubitz was 100% fit to fly, described its statement Tuesday as a \"swift and seamless clarification\"",
+                    "meaning": "Lufthansa characterized its Tuesday statement as a swift and seamless clarification.",
+                    "operators": [
+                      "Tuesday",
+                      "as a \"swift and seamless clarification\""
+                    ]
+                  },
+                  {
+                    "quote": "said it was sharing the information and documents -- including training and medical records -- with public prosecutors",
+                    "meaning": "Lufthansa said it was sharing information and documents, including training and medical records, with public prosecutors.",
+                    "operators": [
+                      "said",
+                      "was sharing",
+                      "including training and medical records"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "According to a European government official, Lubitz’s girlfriend told investigators that an eye doctor and a neuropsychologist had recently deemed him unfit to work.",
+                "predicates": [
+                  {
+                    "quote": "Lubitz's girlfriend told investigators he had seen an eye doctor and a neuropsychologist",
+                    "meaning": "The European government official reported that Lubitz’s girlfriend told investigators Lubitz had seen an eye doctor and a neuropsychologist.",
+                    "operators": [
+                      "Lubitz's girlfriend told investigators",
+                      "had seen",
+                      "the European government official said"
+                    ]
+                  },
+                  {
+                    "quote": "both of whom deemed him unfit to work recently",
+                    "meaning": "In the girlfriend’s account as reported by the official, both clinicians recently judged Lubitz unfit to work.",
+                    "operators": [
+                      "Lubitz's girlfriend told investigators",
+                      "both of whom",
+                      "recently",
+                      "the European government official said"
+                    ]
+                  },
+                  {
+                    "quote": "concluded he had psychological issues",
+                    "meaning": "In the same reported account, both clinicians concluded that Lubitz had psychological issues.",
+                    "operators": [
+                      "Lubitz's girlfriend told investigators",
+                      "both of whom",
+                      "the European government official said"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates concern Lubitz’s fitness, but one is Spohr’s earlier assertion about fitness to fly and the other is a reported account of two clinicians’ recent judgments about fitness to work. The spans do not establish that the assessments were made at the same time or under the same criterion. The girlfriend’s account is attributed through a European government official; it is not presented as a direct statement from either clinician. The past perfect in “had seen” does not establish a change in fitness between the two assessments.",
+            "coverage_notes": "The unselected left predicates concern Lufthansa’s description of its Tuesday statement and its reported sharing of records. The unselected right predicates concern Lubitz’s reported visits to two clinicians and their conclusions about psychological issues. No internal conflict between predicates in either target span is established."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 7,
+      "fresh_calls": 16,
+      "prompt_tokens": 37504,
+      "completion_tokens": 14467,
+      "reasoning_tokens": 8141,
+      "fidelity_repairs": 1,
+      "unique_candidates": 7
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2,
+      "compatible": 3,
+      "reported_disagreement": 2
+    }
+  },
+  "seconds": 139.8320767499972
+}

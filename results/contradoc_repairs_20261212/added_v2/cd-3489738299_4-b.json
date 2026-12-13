@@ -1,0 +1,188 @@
+{
+  "id": "cd-3489738299_4-b",
+  "fingerprint": "725e2c5fc3a56c27ef72707cff0804f78367f39e08a2f553752889c7963beeb3",
+  "result": {
+    "text_sha256": "1332bf06491f5eeb88f2e6a0a10b29e8a60b049e9cc8d2a8c1072fc5308fb4db",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Feidin Santana, the witness who recorded the video, said he didn't see Scott grab Slager's Taser.",
+            "start": 1110,
+            "end": 1207
+          },
+          "right": {
+            "quote": "He took my Taser.",
+            "start": 2545,
+            "end": 2562
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Feidin Santana said he did not see Scott grab Slager's Taser.",
+          "Slager told a dispatcher that Scott took his Taser."
+        ],
+        "explanation": "The spans concern Scott and Slager's Taser, but Santana's statement is about what he saw. Not seeing Scott grab the Taser does not rule out Slager's reported claim that Scott took it. A separate nearby statement attributes a stronger denial to Santana, but it is not the left target span.",
+        "coexistence": "Scott could have taken the Taser without Santana seeing him grab it.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Feidin Santana, the witness who recorded the video, said he didn't see Scott grab Slager's Taser."
+            },
+            {
+              "source": "text",
+              "quote": "he heard Slager tell a dispatcher, \"Shots fired and the subject is down. He took my Taser.\""
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Santana said he heard the sound of a Taser being used.",
+            "start": 1717,
+            "end": 1771
+          },
+          "right": {
+            "quote": "The officer initially said that he did not use a Taser on Scott",
+            "start": 1822,
+            "end": 1885
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Santana said he heard the sound of a Taser being used during the encounter between Slager and Scott.",
+          "The officer initially said he did not use a Taser on Scott."
+        ],
+        "explanation": "Hearing a sound consistent with Taser use does not establish that the officer used a Taser on Scott. The second span reports what the officer said, not an independently established fact. An earlier statement in the text that the officer said he did use a Taser is a discrepancy within the surrounding account, not a conflict between these two target spans.",
+        "coexistence": "Santana could have heard the sound he described while the officer made the reported denial.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Santana said he heard the sound of a Taser being used."
+            },
+            {
+              "source": "text",
+              "quote": "The officer initially said that he did not use a Taser on Scott"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The officer initially said that he did not use a Taser on Scott",
+            "start": 1822,
+            "end": 1885
+          },
+          "right": {
+            "quote": "Slager advised that he deployed his Taser and (requested) back up units.",
+            "start": 2368,
+            "end": 2440
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The officer initially said he did not use a Taser on Scott.",
+          "Gann reported that Slager advised by radio that he had deployed his Taser and requested backup."
+        ],
+        "explanation": "The officer is Slager, and both accounts concern the encounter with Scott. In that context, deploying the Taser is normally read as using it against Scott, which conflicts with the reported denial. The radio report does not explicitly say whom the Taser was deployed against, so the conflict depends on that inference.",
+        "coexistence": "Slager could have deployed the Taser without using it on Scott, but the text does not establish that distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The officer initially said that he did not use a Taser on Scott"
+            },
+            {
+              "source": "text",
+              "quote": "Slager advised that he deployed his Taser and (requested) back up units."
+            },
+            {
+              "source": "text",
+              "quote": "Gann said that while driving to the officer's location"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Slager's reported deployment of the Taser was its use against Scott in the encounter described by both accounts."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The officer initially said that he did not use a Taser on Scott",
+            "start": 1822,
+            "end": 1885
+          },
+          "right": {
+            "quote": "Slager attempted to use his Taser to stop a fleeing suspect.",
+            "start": 2690,
+            "end": 2750
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Slager initially said he did not use a Taser on Scott.",
+          "Police spokesman Spencer Pryor said Slager attempted to use his Taser to stop a fleeing suspect."
+        ],
+        "explanation": "The statements concern the same encounter, but attempting to use a Taser does not establish that Slager used it on Scott. The two reported statements can therefore both be true.",
+        "coexistence": "Slager could have attempted to use the Taser without using it on Scott.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The officer initially said that he did not use a Taser on Scott"
+            },
+            {
+              "source": "text",
+              "quote": "police spokesman Spencer Pryor, who said Slager attempted to use his Taser to stop a fleeing suspect"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 1,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 4,
+      "fresh_calls": 4,
+      "prompt_tokens": 8027,
+      "completion_tokens": 2658,
+      "reasoning_tokens": 1774,
+      "unique_candidates": 4
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 3,
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 30.896723874961026
+}

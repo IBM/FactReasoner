@@ -1,0 +1,222 @@
+{
+  "id": "cd-3499318682_1-b",
+  "fingerprint": "9022120eeda236983ab0b2e296115a951272f16135e72283bbee16f9a142d116",
+  "result": {
+    "text_sha256": "bf4c3fb22d42e253b4b13f9de461d59a231f671f3c6968409381939c451ddfa5",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The Heart of Ezra Greer is a 2017 American action film.",
+            "start": 359,
+            "end": 414
+          },
+          "right": {
+            "quote": "The film was released by Pathé on October 7 , 1917.",
+            "start": 980,
+            "end": 1031
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The Heart of Ezra Greer is identified as a 2017 film.",
+          "The film was released by Pathé on October 7, 1917."
+        ],
+        "explanation": "On the normal reading, both spans concern the same film, and calling it a 2017 film conflicts with giving its release date as October 7, 1917. This is contextual rather than logical incompatibility because the left span does not explicitly call 2017 its release year.",
+        "coexistence": "The dates could coexist only if the 2017 label referred to a different film or to some other, unstated way of dating this film.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The Heart of Ezra Greer is a 2017 American action film."
+            },
+            {
+              "source": "text",
+              "quote": "The film was released by Pathé on October 7 , 1917."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The paragraph's normal anaphoric reading makes “The film” refer to The Heart of Ezra Greer. Distinguishing a 2017 film from the film released in 1917 would require an unstated second referent; treating 2017 as a different kind of date would also require a distinction the text does not give.",
+          "assumptions": [
+            "“The film” refers to the film named in the left span.",
+            "The 2017 film label dates that film in the ordinary film-year sense, while the stated 1917 release is its release."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Heart of Ezra Greer is identified as a 2017 film.",
+                "predicates": [
+                  {
+                    "quote": "a 2017 American action film",
+                    "meaning": "The Heart of Ezra Greer is identified as a film from 2017; the sentence does not explicitly say that 2017 is its release year.",
+                    "operators": [
+                      "2017"
+                    ]
+                  },
+                  {
+                    "quote": "American",
+                    "meaning": "The film is American.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "action film",
+                    "meaning": "The film is classified as an action film.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The film was released by Pathé on October 7, 1917.",
+                "predicates": [
+                  {
+                    "quote": "The film was released by Pathé on October 7 , 1917.",
+                    "meaning": "Pathé released the film on the stated date.",
+                    "operators": [
+                      "on October 7 , 1917"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“The film” refers to The Heart of Ezra Greer in both spans. The 2017 label applies to the film; October 7, 1917 is asserted specifically as its release date. They are different kinds of temporal assertion, so the left span should not be silently rewritten as an explicit 2017 release date. Pathé is the stated releasing party.",
+            "coverage_notes": "The left span also classifies the film as American and as an action film; the right span does not address those classifications. Elsewhere the document calls the same film a 1917 American silent drama film, creating a contextual inconsistency with the left span’s wording. That internal issue is not itself a conflict between the two supplied targets."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Jack ultimately reveals that the child is his own.",
+            "start": 647,
+            "end": 697
+          },
+          "right": {
+            "quote": "On promise of marriage and wealth , Mary is romanced and gives birth to a fatherless child.",
+            "start": 1582,
+            "end": 1673
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Jack ultimately reveals that Mary's child is his own.",
+          "Mary gives birth to a fatherless child."
+        ],
+        "explanation": "The targets concern the same child, but they do not conflict. A child can be described as fatherless because her father is absent while still being Jack’s child. The document explicitly says Jack abandoned Mary before she bore his child.",
+        "coexistence": "Jack is the child’s father, but had abandoned Mary; the child is fatherless in the sense of lacking a present father.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Jack ultimately reveals that the child is his own."
+            },
+            {
+              "source": "text",
+              "quote": "On promise of marriage and wealth , Mary is romanced and gives birth to a fatherless child."
+            },
+            {
+              "source": "text",
+              "quote": "The wayward Mary was romanced and abandoned by Jack Denbeigh , later bearing his child."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“Abandoned by Jack Denbeigh , later bearing his child” establishes both his absence and his parentage, supporting the distinction between lacking a present father and having a biological father.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Jack ultimately reveals that Mary's child is his own.",
+                "predicates": [
+                  {
+                    "quote": "Jack ultimately reveals that the child is his own.",
+                    "meaning": "Jack makes a disclosure about the child.",
+                    "operators": [
+                      "ultimately",
+                      "reveals that"
+                    ]
+                  },
+                  {
+                    "quote": "the child is his own",
+                    "meaning": "The child is Jack's own child.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Mary gives birth to a fatherless child.",
+                "predicates": [
+                  {
+                    "quote": "On promise of marriage and wealth",
+                    "meaning": "Marriage and wealth are promised as a circumstance of Mary's romance; the phrase does not assert that either is delivered.",
+                    "operators": [
+                      "On promise of"
+                    ]
+                  },
+                  {
+                    "quote": "Mary is romanced",
+                    "meaning": "Mary is romanced.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Mary is romanced and gives birth to a fatherless child",
+                    "meaning": "Mary gives birth to a child.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a fatherless child",
+                    "meaning": "The child Mary bears is described as fatherless.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  3
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding account identifies Jack as Mary's romantic interest and links the child Mary bears to the child Jack later discusses. The birth precedes Jack's eventual disclosure; that sequence alone does not establish a change in parentage. 'Fatherless' must be retained as written: it may describe a child without a present or acknowledged father, rather than assert that the child has no biological father. The spans give no quantity or date.",
+            "coverage_notes": "The comparison selects Jack's stated parentage and the description 'fatherless.' The promise, romance, birth and act of disclosure remain in the inventory. No internal conflict in either target establishes a cross-target conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 8549,
+      "completion_tokens": 3845,
+      "reasoning_tokens": 2406,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "compatible": 1
+    }
+  },
+  "seconds": 34.0339363750536
+}

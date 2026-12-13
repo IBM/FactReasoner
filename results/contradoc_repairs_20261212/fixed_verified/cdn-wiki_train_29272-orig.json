@@ -1,0 +1,145 @@
+{
+  "id": "cdn-wiki_train_29272-orig",
+  "fingerprint": "0e8128635ac4e966af52f6ac945b82342f99375162699821326a45f058c2f9e5",
+  "result": {
+    "text_sha256": "e5aee5e3825a3887f5852d58fd75e279a93a9baa0ee4469719e15409996c42c0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The Battle of Boroughbridge was a battle fought on 16 March 1322 between a group of rebellious barons and King Edward II of England , near Boroughbridge , north - west of York.",
+            "start": 33,
+            "end": 209
+          },
+          "right": {
+            "quote": "Andrew Harclay was richly rewarded for his loyal and competent performance at Boroughbridge. On 15 March he was created Earl of Carlisle , and promised lands worth 1000 marks yearly.",
+            "start": 6232,
+            "end": 6414
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "uncertain",
+        "claims": [
+          "The Battle of Boroughbridge was fought on 16 March 1322.",
+          "Harclay was rewarded for his performance at Boroughbridge; on 15 March he was created Earl of Carlisle."
+        ],
+        "explanation": "The spans identify Harclay’s performance with the Battle of Boroughbridge, but they do not give a year for his creation as earl. The apparent chronology problem depends on reading “15 March” as 15 March 1322 and the creation as a reward for a battle fought the next day. A later 15 March could avoid that problem, but the text does not establish that date.",
+        "coexistence": "Harclay could have been created earl on 15 March of a later year, after the battle; that year is not stated.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The Battle of Boroughbridge was a battle fought on 16 March 1322"
+            },
+            {
+              "source": "text",
+              "quote": "Andrew Harclay was richly rewarded for his loyal and competent performance at Boroughbridge. On 15 March he was created Earl of Carlisle , and promised lands worth 1000 marks yearly."
+            },
+            {
+              "source": "text",
+              "quote": "This action on Harclay 's part amounted to treason , and early in 1323 he was apprehended by the King 's men , and hanged , drawn and quartered."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The same Boroughbridge battle can precede the stated reward if “15 March” falls in a later, unstated year. Mere placement in the aftermath does not establish that year; the account of Harclay’s death early in 1323 further limits, but does not precisely date, a possible later appointment.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Battle of Boroughbridge was fought on 16 March 1322.",
+                "predicates": [
+                  {
+                    "quote": "The Battle of Boroughbridge was a battle fought on 16 March 1322",
+                    "meaning": "The Battle of Boroughbridge took place on 16 March 1322.",
+                    "operators": [
+                      "on 16 March 1322"
+                    ]
+                  },
+                  {
+                    "quote": "between a group of rebellious barons and King Edward II of England",
+                    "meaning": "The opposing sides were a group of rebellious barons and King Edward II of England.",
+                    "operators": [
+                      "a group of rebellious barons"
+                    ]
+                  },
+                  {
+                    "quote": "near Boroughbridge , north - west of York",
+                    "meaning": "The battle was near Boroughbridge, which is north-west of York.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Harclay was rewarded for his performance at Boroughbridge; on 15 March he was created Earl of Carlisle.",
+                "predicates": [
+                  {
+                    "quote": "Andrew Harclay was richly rewarded for his loyal and competent performance at Boroughbridge.",
+                    "meaning": "Andrew Harclay received a substantial reward because of his performance at Boroughbridge.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "his loyal and competent performance at Boroughbridge",
+                    "meaning": "Harclay performed loyally and competently at Boroughbridge.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "On 15 March he was created Earl of Carlisle",
+                    "meaning": "Harclay was created Earl of Carlisle on 15 March; this sentence does not state a year.",
+                    "operators": [
+                      "On 15 March"
+                    ]
+                  },
+                  {
+                    "quote": "On 15 March he was created Earl of Carlisle , and promised lands worth 1000 marks yearly.",
+                    "meaning": "On 15 March Harclay was also promised lands valued at 1000 marks per year.",
+                    "operators": [
+                      "On 15 March",
+                      "1000 marks yearly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Boroughbridge in the right span refers to Harclay’s performance at the battle described in the left span. The left span dates the battle to 16 March 1322; the right dates his creation as earl and the promise of lands to 15 March without stating a year. The right span presents the reward as resulting from his performance, but does not explicitly date the performance to 15 March. No separate battle or appointment is supplied to resolve the chronology.",
+            "coverage_notes": "The other assertions concern the battle’s participants and location, Harclay’s described performance, and the promised lands’ annual value. The date tension depends on the unstated year of 15 March; neither target contains an internal conflict on its own."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 5226,
+      "completion_tokens": 2813,
+      "reasoning_tokens": 1806,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "uncertain": 1
+    }
+  },
+  "seconds": 37.03202975005843
+}

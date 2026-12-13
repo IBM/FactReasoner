@@ -1,0 +1,116 @@
+{
+  "id": "cd-3489738290_4-b",
+  "fingerprint": "e0420fb2c296f1644677feffe7eb36b1281c560e68ffcc7af8ce954e74e6a9d7",
+  "result": {
+    "text_sha256": "60d1ab8a2f6efcb8d030bd3c90f0d49f6dffcfae55fa9674fc559106d7873868",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The number of executions recorded around the world dropped significantly in 2014 compared with the previous year, from 778 to 607.",
+            "start": 3434,
+            "end": 3564
+          },
+          "right": {
+            "quote": "This number does not include China",
+            "start": 3565,
+            "end": 3599
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The number of executions recorded around the world fell significantly from 778 in the previous year to 607 in 2014.",
+          "The referenced recorded-execution number does not include China."
+        ],
+        "explanation": "The 2014 count is described as a worldwide recorded total, and the next sentence explicitly says that this number excludes China. A worldwide reported aggregate need not include data from every country.",
+        "coexistence": "The recorded count fell from 778 to 607; the referenced 607 figure excludes China.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The number of executions recorded around the world dropped significantly in 2014 compared with the previous year, from 778 to 607."
+            },
+            {
+              "source": "text",
+              "quote": "This number does not include China"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“This number” refers to the just-stated 2014 figure of 607. The second anchor expressly limits that figure’s coverage; the first does not say that every country is included in the recorded total. The text does not separately establish whether the earlier figure excludes China.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The number of executions recorded around the world fell significantly from 778 in the previous year to 607 in 2014.",
+                "predicates": [
+                  {
+                    "quote": "The number of executions recorded around the world dropped significantly in 2014 compared with the previous year, from 778 to 607.",
+                    "meaning": "The recorded execution count fell significantly in 2014 relative to the previous year.",
+                    "operators": [
+                      "recorded around the world",
+                      "in 2014 compared with the previous year"
+                    ]
+                  },
+                  {
+                    "quote": "from 778 to 607",
+                    "meaning": "The recorded count was 778 in the previous year and 607 in 2014.",
+                    "operators": [
+                      "from 778 to 607"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "The referenced recorded-execution number does not include China.",
+                "predicates": [
+                  {
+                    "quote": "This number does not include China",
+                    "meaning": "China is excluded from the number just given.",
+                    "operators": [
+                      "does not"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The text presents a comparison of recorded executions for 2014 and the previous year, with 607 as the 2014 figure. “This number” most directly refers to that figure; the right span does not separately specify whether the earlier figure excludes China. “Around the world” describes the reported aggregate, while the right span states an exclusion from its coverage.",
+            "coverage_notes": "Both target spans are inventoried. Neither span asserts a separate execution event or an exact count for China."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3368,
+      "completion_tokens": 1256,
+      "reasoning_tokens": 655,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 24.376809583976865
+}

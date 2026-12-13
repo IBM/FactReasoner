@@ -1,0 +1,546 @@
+{
+  "id": "cd-3499318675_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "5a941eb8fbde6dff97c66e6d6ecbf33674affd8b7e10b670c00d42941da68845",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "NY 31B was not assigned c. 1933, and it did not replace New York State Route 293, a route assigned as part of the 1930 renumbering of state highways in New York.",
+            "start": 128,
+            "end": 289
+          },
+          "right": {
+            "quote": "NY 31B was assigned c. 1933 , replacing New York State Route 293 , a route assigned as part of the 1930 renumbering of state highways in New York.",
+            "start": 442,
+            "end": 588
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "NY 31B was not assigned c. 1933 and did not replace New York State Route 293.",
+          "NY 31B was assigned c. 1933, replacing New York State Route 293."
+        ],
+        "explanation": "The two spans make opposite assertions about the same named route: one denies that NY 31B was assigned around 1933 and replaced NY 293, while the other affirms both. Their shared assertion about NY 293’s 1930 designation does not resolve that conflict.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "NY 31B was not assigned c. 1933, and it did not replace New York State Route 293, a route assigned as part of the 1930 renumbering of state highways in New York."
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B was assigned c. 1933 , replacing New York State Route 293 , a route assigned as part of the 1930 renumbering of state highways in New York."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both spans explicitly concern NY 31B, NY 293, and an assignment around 1933. The document supplies no distinct assignment or replacement event separating their opposite assertions.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "NY 31B was not assigned c. 1933 and did not replace New York State Route 293.",
+                "predicates": [
+                  {
+                    "quote": "NY 31B was not assigned c. 1933",
+                    "meaning": "NY 31B was not assigned around 1933.",
+                    "operators": [
+                      "not",
+                      "c. 1933"
+                    ]
+                  },
+                  {
+                    "quote": "it did not replace New York State Route 293",
+                    "meaning": "NY 31B did not replace New York State Route 293.",
+                    "operators": [
+                      "did not"
+                    ]
+                  },
+                  {
+                    "quote": "a route assigned as part of the 1930 renumbering of state highways in New York",
+                    "meaning": "New York State Route 293 was assigned as part of the 1930 renumbering.",
+                    "operators": [
+                      "as part of the 1930 renumbering of state highways in New York"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "NY 31B was assigned c. 1933, replacing New York State Route 293.",
+                "predicates": [
+                  {
+                    "quote": "NY 31B was assigned c. 1933",
+                    "meaning": "NY 31B was assigned around 1933.",
+                    "operators": [
+                      "c. 1933"
+                    ]
+                  },
+                  {
+                    "quote": "replacing New York State Route 293",
+                    "meaning": "NY 31B replaced New York State Route 293 in connection with that assignment.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a route assigned as part of the 1930 renumbering of state highways in New York",
+                    "meaning": "New York State Route 293 was assigned as part of the 1930 renumbering.",
+                    "operators": [
+                      "as part of the 1930 renumbering of state highways in New York"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the NY 31B designation, New York State Route 293, and an assignment dated approximately 1933. The history section describes NY 293 being renumbered to NY 31B around 1933; it supplies no distinct assignment or replacement event that would separate the target assertions. Neither span attributes its assertions to a speaker. There are no quantities to compare.",
+            "coverage_notes": "Both spans also assert that NY 293 was assigned as part of the 1930 renumbering; those assertions align. The left span's negative assertions conflict with statements elsewhere in the document, but that context does not reverse their literal polarity. Neither target span has an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "NY 31B was not assigned c. 1933, and it did not replace New York State Route 293, a route assigned as part of the 1930 renumbering of state highways in New York.",
+            "start": 128,
+            "end": 289
+          },
+          "right": {
+            "quote": "NY 293 was renumbered to NY 31B c. 1933 , allowing the NY 293 designation to be transferred to another highway in Orange County.",
+            "start": 1786,
+            "end": 1914
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "NY 31B was not assigned circa 1933 and did not replace NY 293.",
+          "NY 293 was renumbered to NY 31B circa 1933."
+        ],
+        "explanation": "The left target denies that NY 31B was assigned circa 1933 or replaced NY 293. The right target says NY 293 was renumbered to NY 31B circa 1933. For that same designation change, renumbering NY 293 to NY 31B entails assigning the NY 31B designation in place of NY 293.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "NY 31B was not assigned c. 1933, and it did not replace New York State Route 293"
+            },
+            {
+              "source": "text",
+              "quote": "NY 293 was renumbered to NY 31B c. 1933"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both targets explicitly name the NY 293-to-NY 31B change at approximately the same time. Distinguishing an initial assignment from a later renumbering does not reconcile the denial that NY 31B replaced NY 293 with the stated renumbering.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "NY 31B was not assigned circa 1933 and did not replace NY 293.",
+                "predicates": [
+                  {
+                    "quote": "NY 31B was not assigned c. 1933",
+                    "meaning": "NY 31B did not receive its designation circa 1933.",
+                    "operators": [
+                      "not",
+                      "c. 1933"
+                    ]
+                  },
+                  {
+                    "quote": "it did not replace New York State Route 293",
+                    "meaning": "NY 31B did not replace NY 293.",
+                    "operators": [
+                      "did not"
+                    ]
+                  },
+                  {
+                    "quote": "a route assigned as part of the 1930 renumbering of state highways in New York",
+                    "meaning": "NY 293 was assigned as part of the 1930 renumbering.",
+                    "operators": [
+                      "as part of the 1930 renumbering of state highways in New York"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "NY 293 was renumbered to NY 31B circa 1933.",
+                "predicates": [
+                  {
+                    "quote": "NY 293 was renumbered to NY 31B c. 1933",
+                    "meaning": "The NY 293 designation was changed to NY 31B circa 1933.",
+                    "operators": [
+                      "c. 1933"
+                    ]
+                  },
+                  {
+                    "quote": "allowing the NY 293 designation to be transferred to another highway in Orange County",
+                    "meaning": "That renumbering enabled transfer of the NY 293 designation to a different highway in Orange County; this wording does not, by itself, assert that the transfer occurred.",
+                    "operators": [
+                      "allowing",
+                      "another"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected claims concern the NY 293-to-NY 31B designation change circa 1933. The first span denies assignment and replacement; the second asserts renumbering to NY 31B. The surrounding history describes that renumbering as one event, not an intervening reversal. The reference to another highway in Orange County concerns a possible subsequent use of the NY 293 designation, not a second NY 31B renumbering.",
+            "coverage_notes": "The left apposition identifies when NY 293 was assigned. The right subordinate clause states what the renumbering allowed. Elsewhere in the document, the lead and history affirm the circa-1933 assignment and replacement that the left span denies; that document-context inconsistency does not change either target's literal wording."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "NY 31B was not assigned c. 1933",
+            "start": 128,
+            "end": 159
+          },
+          "right": {
+            "quote": "NY 31B was assigned c. 1933",
+            "start": 442,
+            "end": 469
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "NY 31B was not assigned circa 1933.",
+          "NY 31B was assigned circa 1933."
+        ],
+        "explanation": "The two targets assert opposite polarities for assignment of the same NY 31B designation around 1933.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "NY 31B was not assigned c. 1933"
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B was assigned c. 1933"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both statements concern NY 31B being assigned circa 1933; neither target supplies a distinct assignment or date that would let the propositions coexist.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "NY 31B was not assigned circa 1933.",
+                "predicates": [
+                  {
+                    "quote": "NY 31B was not assigned c. 1933",
+                    "meaning": "The NY 31B designation was not assigned around 1933.",
+                    "operators": [
+                      "not",
+                      "c. 1933"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "NY 31B was assigned circa 1933.",
+                "predicates": [
+                  {
+                    "quote": "NY 31B was assigned c. 1933",
+                    "meaning": "The NY 31B designation was assigned around 1933.",
+                    "operators": [
+                      "c. 1933"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern assignment of the NY 31B designation around 1933. The document provides no basis for treating them as different assignments or dates; their polarity remains as written.",
+            "coverage_notes": "There are no other predicates within the target spans. Surrounding text separately makes opposing claims about whether NY 31B replaced NY 293, and the history section describes NY 293 being renumbered to NY 31B."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "NY 31B was not assigned c. 1933",
+            "start": 128,
+            "end": 159
+          },
+          "right": {
+            "quote": "NY 293 was renumbered to NY 31B c. 1933",
+            "start": 1786,
+            "end": 1825
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The NY 31B designation was not assigned circa 1933.",
+          "NY 293 was renumbered to NY 31B circa 1933."
+        ],
+        "explanation": "The left target denies that NY 31B was assigned circa 1933. The right target says NY 293 was renumbered to NY 31B circa 1933, which entails assigning the NY 31B designation then. The document also explicitly states that assignment.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "NY 31B was not assigned c. 1933"
+            },
+            {
+              "source": "text",
+              "quote": "NY 293 was renumbered to NY 31B c. 1933"
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B was assigned c. 1933 , replacing New York State Route 293"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The renumbering to NY 31B is the assignment denied by the left target, at the same approximate time. The earlier assignment of NY 293 in 1930 is a different designation and does not reconcile them.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The NY 31B designation was not assigned circa 1933.",
+                "predicates": [
+                  {
+                    "quote": "NY 31B was not assigned c. 1933",
+                    "meaning": "The NY 31B designation was not assigned around 1933.",
+                    "operators": [
+                      "not",
+                      "c. 1933"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "NY 293 was renumbered to NY 31B circa 1933.",
+                "predicates": [
+                  {
+                    "quote": "NY 293 was renumbered to NY 31B c. 1933",
+                    "meaning": "Around 1933, the route designated NY 293 received the NY 31B designation through renumbering.",
+                    "operators": [
+                      "c. 1933"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern route designations around 1933. In context, the renumbering of NY 293 to NY 31B is the assignment of NY 31B to that route; no separate assignment event is identified. The 1930 renumbering mentioned elsewhere concerns the earlier NY 293 designation.",
+            "coverage_notes": "Each target span contains one substantive assertion. Elsewhere, the document also says that NY 31B was assigned circa 1933, but that assertion is outside the supplied spans."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "it did not replace New York State Route 293",
+            "start": 165,
+            "end": 208
+          },
+          "right": {
+            "quote": "replacing New York State Route 293",
+            "start": 472,
+            "end": 506
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "NY 31B did not replace New York State Route 293.",
+          "NY 31B replaced New York State Route 293 when NY 31B was assigned circa 1933."
+        ],
+        "explanation": "Both targets concern NY 31B replacing New York State Route 293. One denies that replacement; the other asserts it.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "it did not replace New York State Route 293"
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B was assigned c. 1933 , replacing New York State Route 293"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The pronoun “it” refers to NY 31B, and “replacing” describes NY 31B’s assignment. The text supplies no distinction between the replacement denied and the replacement asserted.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "NY 31B did not replace New York State Route 293.",
+                "predicates": [
+                  {
+                    "quote": "it did not replace New York State Route 293",
+                    "meaning": "NY 31B did not replace New York State Route 293.",
+                    "operators": [
+                      "did not"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "NY 31B replaced New York State Route 293 when NY 31B was assigned circa 1933.",
+                "predicates": [
+                  {
+                    "quote": "replacing New York State Route 293",
+                    "meaning": "NY 31B replaced New York State Route 293.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left-span pronoun refers to NY 31B. The right-span participle modifies NY 31B’s assignment circa 1933. Both target predicates concern replacement of the NY 293 designation; neither span attributes the assertion to a separate speaker. No separate replacement event is specified.",
+            "coverage_notes": "Each target span contains one substantive predicate. Surrounding text also makes conflicting assertions about NY 31B’s circa-1933 assignment; those assertions are outside the two target spans."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "it did not replace New York State Route 293",
+            "start": 165,
+            "end": 208
+          },
+          "right": {
+            "quote": "NY 293 was renumbered to NY 31B c. 1933",
+            "start": 1786,
+            "end": 1825
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "NY 31B did not replace New York State Route 293.",
+          "NY 293 was renumbered to NY 31B circa 1933."
+        ],
+        "explanation": "The left target denies that NY 31B replaced NY 293. The right says NY 293 was renumbered to NY 31B, which describes NY 31B taking the place of the NY 293 designation. The document also explicitly calls that change a replacement.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "it did not replace New York State Route 293"
+            },
+            {
+              "source": "text",
+              "quote": "NY 293 was renumbered to NY 31B c. 1933"
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B was assigned c. 1933 , replacing New York State Route 293"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both targets concern the designation change from NY 293 to NY 31B. Distinguishing a physical road from its designation does not reconcile them: the document expressly describes the designation change as replacement.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "NY 31B did not replace New York State Route 293.",
+                "predicates": [
+                  {
+                    "quote": "it did not replace New York State Route 293",
+                    "meaning": "NY 31B did not replace New York State Route 293.",
+                    "operators": [
+                      "did not"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "NY 293 was renumbered to NY 31B circa 1933.",
+                "predicates": [
+                  {
+                    "quote": "NY 293 was renumbered to NY 31B c. 1933",
+                    "meaning": "The NY 293 designation was changed to NY 31B approximately in 1933.",
+                    "operators": [
+                      "was renumbered",
+                      "c. 1933"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "In the left span, “it” refers to NY 31B. The right span concerns the same route designation: its renumbering from NY 293 to NY 31B. Both assertions concern that designation change, not a change to the physical road. “c. 1933” qualifies the time of the renumbering; neither span attributes its assertion to another speaker.",
+            "coverage_notes": "Each target span has one substantive assertion and no subordinate assertion. Elsewhere in the document, the introductory paragraph also says NY 31B was assigned circa 1933, replacing NY 293; that conflicts with its earlier negative wording, but is not an additional predicate within either target span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 6
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "id": "cd-3488771836_5-b",
+  "fingerprint": "8e792255a4a005add6c93014fd3f988f9d4032977bd00c649bca1869be40b1f8",
+  "result": {
+    "text_sha256": "da4e0fda4b8f12f6c0d847a74d4447cabd0dee32577676829040b72b257c3714",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The four orphan children of the house, Edward, Humphrey, Alice and Edith, are believed to have died in the flames.",
+            "start": 298,
+            "end": 412
+          },
+          "right": {
+            "quote": "However, they are saved by Jacob Armitage",
+            "start": 413,
+            "end": 454
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The four children are believed to have died in the flames.",
+          "Those children are saved by Jacob Armitage."
+        ],
+        "explanation": "The first span reports a belief that the four children died; it does not assert that they died. The second says they were saved, so the belief and the rescue can coexist.",
+        "coexistence": "People believed the children died in the flames, but Jacob Armitage saved them.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The four orphan children of the house, Edward, Humphrey, Alice and Edith, are believed to have died in the flames."
+            },
+            {
+              "source": "text",
+              "quote": "However, they are saved by Jacob Armitage"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“Are believed to have died” marks the deaths as a belief rather than an asserted fact; “However, they are saved” asserts the contrasting outcome for the same children.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The four children are believed to have died in the flames.",
+                "predicates": [
+                  {
+                    "quote": "The four orphan children of the house",
+                    "meaning": "There are four children associated with the house, and they are orphans.",
+                    "operators": [
+                      "four"
+                    ]
+                  },
+                  {
+                    "quote": "Edward, Humphrey, Alice and Edith",
+                    "meaning": "The four children are Edward, Humphrey, Alice and Edith.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "are believed to have died in the flames",
+                    "meaning": "Their deaths in the flames are believed, not asserted as fact by this wording.",
+                    "operators": [
+                      "are believed to have"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Those children are saved by Jacob Armitage.",
+                "predicates": [
+                  {
+                    "quote": "However, they are saved by Jacob Armitage",
+                    "meaning": "Jacob Armitage saves the four children; “However” contrasts this with the reported belief that they died.",
+                    "operators": [
+                      "However"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“They” refers to Edward, Humphrey, Alice and Edith. In context, the flames are those of the burning of Arnwood. The left span attributes a belief without identifying its holders; the right span asserts a rescue. Both concern the same children and fire, without requiring a second event or an intervening reversal.",
+            "coverage_notes": "All substantive assertions in both spans are inventoried. No internal conflict is asserted."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Heatherstone has been awarded the old Arnwood estate",
+            "start": 1494,
+            "end": 1546
+          },
+          "right": {
+            "quote": "Heatherstone had acquired the Arnwood estate for Edward",
+            "start": 1830,
+            "end": 1885
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Heatherstone has been awarded the old Arnwood estate.",
+          "Heatherstone had acquired the Arnwood estate for Edward."
+        ],
+        "explanation": "The two claims concern Heatherstone and the Arnwood estate. Being awarded the estate is compatible with acquiring it for Edward; the latter specifies a beneficiary, not a different recipient of the award.",
+        "coexistence": "Heatherstone received the award and acquired the estate for Edward’s benefit.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Heatherstone has been awarded the old Arnwood estate"
+            },
+            {
+              "source": "text",
+              "quote": "Heatherstone had acquired the Arnwood estate for Edward"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "An award to Heatherstone can also be an acquisition by Heatherstone for Edward. No separate transfer or intervening event is needed.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Heatherstone has been awarded the old Arnwood estate.",
+                "predicates": [
+                  {
+                    "quote": "Heatherstone has been awarded the old Arnwood estate",
+                    "meaning": "Heatherstone received an award of the old Arnwood estate.",
+                    "operators": [
+                      "has been"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Heatherstone had acquired the Arnwood estate for Edward.",
+                "predicates": [
+                  {
+                    "quote": "Heatherstone had acquired the Arnwood estate for Edward",
+                    "meaning": "Heatherstone acquired the Arnwood estate for Edward’s benefit.",
+                    "operators": [
+                      "had"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Arnwood estate and Heatherstone. In context, Edward learns each assertion. The second names Edward as the beneficiary of Heatherstone’s acquisition; it does not say Edward was awarded the estate. The past perfect does not establish a separate acquisition or an intervening transfer. The text does not specify precisely how the award and acquisition relate.",
+            "coverage_notes": "Each span contains one substantive predicate. Neither contains a quantity, negation, or internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 4783,
+      "completion_tokens": 2041,
+      "reasoning_tokens": 1017,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 2
+    }
+  },
+  "seconds": 25.058238000026904
+}

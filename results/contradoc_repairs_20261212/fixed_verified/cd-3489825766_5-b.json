@@ -1,0 +1,191 @@
+{
+  "id": "cd-3489825766_5-b",
+  "fingerprint": "f388e29db884e173fc710b4ef47d00d6aa26574264caf4d5a9abad765443d372",
+  "result": {
+    "text_sha256": "744d5d859e131c6b1796accd749948688cce2a6c31abfb23a298861795e4b6d9",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Hours after the company's CEO, Doug McMillon, called on Republican Gov. Asa Hutchinson to veto the bill",
+            "start": 1680,
+            "end": 1783
+          },
+          "right": {
+            "quote": "Doug McMillon called on Republican Gov. Asa Hutchinson to support the bill",
+            "start": 5879,
+            "end": 5953
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Walmart CEO Doug McMillon called on Republican Gov. Asa Hutchinson to veto the Arkansas bill, hours before Hutchinson's news conference.",
+          "Doug McMillon called on Republican Gov. Asa Hutchinson to support the Arkansas bill."
+        ],
+        "explanation": "The two spans attribute opposed requests about the Arkansas bill to McMillon: he called on Hutchinson to veto it and to support it. On the normal reading that they describe the same appeal concerning the same version of the bill, both cannot be what he urged. The text does not establish a later, changed position.",
+        "coexistence": "McMillon could have made a separate appeal after changing his position, but the text supplies neither that second occasion nor the change.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Hours after the company's CEO, Doug McMillon, called on Republican Gov. Asa Hutchinson to veto the bill"
+            },
+            {
+              "source": "text",
+              "quote": "Doug McMillon called on Republican Gov. Asa Hutchinson to support the bill"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Separate appeals or a reversal would allow the requests to coexist. The left span places its appeal hours before Hutchinson's news conference; the right span gives no distinct occasion or changed position.",
+          "assumptions": [
+            "The two references describe the same appeal, or at least McMillon's unchanged recommendation about the same version of the bill."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Walmart CEO Doug McMillon called on Republican Gov. Asa Hutchinson to veto the Arkansas bill, hours before Hutchinson's news conference.",
+                "predicates": [
+                  {
+                    "quote": "Hours after the company's CEO, Doug McMillon, called on Republican Gov. Asa Hutchinson to veto the bill",
+                    "meaning": "McMillon urged Hutchinson to veto the bill. The call occurred hours before the news conference described in the surrounding sentence; the span does not say Hutchinson vetoed it.",
+                    "operators": [
+                      "Hours after",
+                      "called on",
+                      "to veto"
+                    ]
+                  },
+                  {
+                    "quote": "the company's CEO, Doug McMillon",
+                    "meaning": "Doug McMillon was the company's CEO; the surrounding text identifies the company as Walmart.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Republican Gov. Asa Hutchinson",
+                    "meaning": "Asa Hutchinson was a Republican governor.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Doug McMillon called on Republican Gov. Asa Hutchinson to support the Arkansas bill.",
+                "predicates": [
+                  {
+                    "quote": "Doug McMillon called on Republican Gov. Asa Hutchinson to support the bill",
+                    "meaning": "McMillon urged Hutchinson to support the bill. This does not itself say that McMillon asked Hutchinson not to veto it, or that Hutchinson supported it.",
+                    "operators": [
+                      "called on",
+                      "to support"
+                    ]
+                  },
+                  {
+                    "quote": "Republican Gov. Asa Hutchinson",
+                    "meaning": "Asa Hutchinson was a Republican governor.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans name McMillon and Hutchinson. In context, “the bill” refers to the Arkansas religious-freedom bill. The left call precedes Hutchinson's Wednesday news conference by hours; the right span supplies no date or distinct occasion. Both report what McMillon urged, not what Hutchinson did. The context does not establish a second call or an intervening change in McMillon's position.",
+            "coverage_notes": "The other predicates identify McMillon's role and Hutchinson's office and party. Neither span contains an internal conflict. The right span's “to support the bill” is preserved without adding a request not to veto it."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "Doug McMillon called on Gov. Asa Hutchinson to veto the bill.",
+                    "predicates": [
+                      {
+                        "quote": "Hours after the company's CEO, Doug McMillon, called on Republican Gov. Asa Hutchinson to veto the bill",
+                        "meaning": "McMillon asked Hutchinson to veto the bill. The call occurred hours before the governor's news conference described in the surrounding sentence.",
+                        "operators": [
+                          "Hours after",
+                          "to veto"
+                        ]
+                      },
+                      {
+                        "quote": "the company's CEO, Doug McMillon",
+                        "meaning": "Doug McMillon was Walmart's CEO.",
+                        "operators": []
+                      },
+                      {
+                        "quote": "Republican Gov. Asa Hutchinson",
+                        "meaning": "Asa Hutchinson was a Republican governor.",
+                        "operators": []
+                      }
+                    ],
+                    "selected": [
+                      0
+                    ]
+                  },
+                  {
+                    "claim": "Doug McMillon called on Gov. Asa Hutchinson to support the bill.",
+                    "predicates": [
+                      {
+                        "quote": "Doug McMillon called on Republican Gov. Asa Hutchinson to support the bill",
+                        "meaning": "McMillon asked Hutchinson to support the bill, not to veto it.",
+                        "operators": [
+                          "to support"
+                        ]
+                      },
+                      {
+                        "quote": "Republican Gov. Asa Hutchinson",
+                        "meaning": "Asa Hutchinson was a Republican governor.",
+                        "operators": []
+                      }
+                    ],
+                    "selected": [
+                      0
+                    ]
+                  }
+                ],
+                "scope_notes": "Both spans name McMillon and Hutchinson; in context, “the bill” refers to the Arkansas religious-freedom bill. The left span places its request hours before Hutchinson's Wednesday announcement. The right span supplies no time or separate occasion. These are reports of what McMillon urged, not assertions that Hutchinson vetoed or supported the bill. Vetoing and supporting that bill are opposing requested actions; separate calls at different times are possible, but the text does not establish them.",
+                "coverage_notes": "The remaining predicates identify the CEO and governor. There is no internal conflict within either target span."
+              },
+              "issues": [
+                "The right frame adds that McMillon asked Hutchinson “not to veto it.” The right span says only that he called on Hutchinson “to support the bill”; it does not state that additional request. Supporting a bill and asking a governor not to veto it should not be silently treated as identical."
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "cached_calls": 3,
+      "fidelity_repairs": 1,
+      "fresh_calls": 1,
+      "prompt_tokens": 2484,
+      "completion_tokens": 742,
+      "reasoning_tokens": 468,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 7.258293833001517
+}

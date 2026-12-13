@@ -1,0 +1,404 @@
+{
+  "id": "cd-3503017483_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "f12127526f9258d7c0fe62bacf7cbfca14afe40dd0b6733a54c6c35b73580634",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The episode first aired on October 25 , 2007 on the NBC network in the United States.",
+            "start": 218,
+            "end": 303
+          },
+          "right": {
+            "quote": "The episode first aired on November 25 , 2007.",
+            "start": 4654,
+            "end": 4700
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The episode first aired on October 25, 2007, on NBC in the United States.",
+          "The episode first aired on November 25, 2007."
+        ],
+        "explanation": "Both spans identify the same episode and give different dates for its first airing. The document does not distinguish the airings in a way that resolves the conflict.",
+        "coexistence": "November 25 could be a first airing in a different, unmentioned territory, but that would add a geographic qualification to the right-hand claim.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The episode first aired on October 25 , 2007 on the NBC network in the United States."
+            },
+            {
+              "source": "text",
+              "quote": "The episode first aired on November 25 , 2007."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The October claim specifies an airing in the United States; the November claim supplies no different territory or other distinction. Treating November as a separate territory's first airing requires adding that qualification.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The episode first aired on October 25, 2007, on NBC in the United States.",
+                "predicates": [
+                  {
+                    "quote": "The episode first aired on October 25 , 2007 on the NBC network in the United States.",
+                    "meaning": "The episode’s first airing occurred on October 25, 2007, on NBC in the United States.",
+                    "operators": [
+                      "first",
+                      "on October 25 , 2007",
+                      "on the NBC network",
+                      "in the United States"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The episode first aired on November 25, 2007.",
+                "predicates": [
+                  {
+                    "quote": "The episode first aired on November 25 , 2007.",
+                    "meaning": "The episode’s first airing occurred on November 25, 2007.",
+                    "operators": [
+                      "first",
+                      "on November 25 , 2007"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both uses of “The episode” refer to “Rosemary’s Baby.” Each date is asserted for its first airing, not for a separate event. The right span does not specify a network or country. The document provides no basis to treat the two dates as successive airings.",
+            "coverage_notes": "The left span additionally specifies NBC and the United States; the right span does not address those details. Neither span has an internal issue."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Liz Lemon is the winner of the \" G.E. Followship Award \" , a prize awarded to the G.E. employee who best exemplifies a follower",
+            "start": 934,
+            "end": 1061
+          },
+          "right": {
+            "quote": "Rosemary pitches several controversial ideas to Jack , who orders Liz to fire her , but when Liz refuses , Jack fires them both.",
+            "start": 1294,
+            "end": 1422
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Liz Lemon is the winner of the G.E. Followship Award, whose recipient is described as the G.E. employee who best exemplifies a follower.",
+          "When Jack orders Liz to fire Rosemary, Liz refuses."
+        ],
+        "explanation": "Both claims concern Liz, but winning an award for best exemplifying a follower does not mean she obeys every order. Her refusal of Jack’s particular order can coexist with the award description.",
+        "coexistence": "Liz receives the follower award and later refuses Jack’s order to fire Rosemary.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Liz Lemon is the winner of the \" G.E. Followship Award \" , a prize awarded to the G.E. employee who best exemplifies a follower"
+            },
+            {
+              "source": "text",
+              "quote": "Rosemary pitches several controversial ideas to Jack , who orders Liz to fire her , but when Liz refuses , Jack fires them both."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The award describes who best exemplifies a follower; it does not assert that Liz follows every instruction. The other span describes her refusal of one order.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Liz Lemon is the winner of the G.E. Followship Award, whose recipient is described as the G.E. employee who best exemplifies a follower.",
+                "predicates": [
+                  {
+                    "quote": "Liz Lemon is the winner of the \" G.E. Followship Award \"",
+                    "meaning": "Liz Lemon is the award's winner.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a prize awarded to the G.E. employee",
+                    "meaning": "The award is given to a G.E. employee; as its winner, Liz is identified as that employee.",
+                    "operators": [
+                      "the G.E. employee"
+                    ]
+                  },
+                  {
+                    "quote": "who best exemplifies a follower",
+                    "meaning": "The recipient is characterized as the employee who best exemplifies a follower.",
+                    "operators": [
+                      "best"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "When Jack orders Liz to fire Rosemary, Liz refuses.",
+                "predicates": [
+                  {
+                    "quote": "Rosemary pitches several controversial ideas to Jack",
+                    "meaning": "Rosemary proposes multiple controversial ideas to Jack.",
+                    "operators": [
+                      "several"
+                    ]
+                  },
+                  {
+                    "quote": "who orders Liz to fire her",
+                    "meaning": "Jack orders Liz to fire Rosemary.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "but when Liz refuses",
+                    "meaning": "Liz refuses Jack's order to fire Rosemary.",
+                    "operators": [
+                      "but",
+                      "when"
+                    ]
+                  },
+                  {
+                    "quote": "Jack fires them both",
+                    "meaning": "Jack fires both Liz and Rosemary.",
+                    "operators": [
+                      "both"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The selected comparison concerns Liz's characterization as the award recipient who best exemplifies a follower and her refusal of a particular order from Jack. The refusal concerns firing Rosemary, not accepting the award. The award and the order are distinct events; the spans do not say that exemplifying a follower requires obeying every order. The surrounding plot places Jack's firing of Liz and Rosemary after the refusal.",
+            "coverage_notes": "The unselected predicates cover Liz's receipt of the award, its G.E.-employee eligibility description, Rosemary's several pitches, and Jack's firing of both women. Neither span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Tracy shouts that Jack is not his dad.",
+            "start": 1919,
+            "end": 1957
+          },
+          "right": {
+            "quote": "Tracy hugs Jack , and tells him that he is the only family he needs.",
+            "start": 2338,
+            "end": 2406
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Tracy shouts that Jack is not Tracy’s dad.",
+          "Tracy tells Jack that Jack is the only family Tracy needs."
+        ],
+        "explanation": "Both statements concern Jack and Tracy, but they make different claims: Tracy says Jack is not his dad, then says Jack is the only family he needs. Someone can be needed as family without being a father.",
+        "coexistence": "Jack is not Tracy’s dad, but Tracy regards him as the only family he needs.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Tracy shouts that Jack is not his dad."
+            },
+            {
+              "source": "text",
+              "quote": "Tracy hugs Jack , and tells him that he is the only family he needs."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Dad” names a particular relationship; “the only family he needs” does not assert that Jack has that relationship. The statements therefore coexist without a change in parentage or an added event.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Tracy shouts that Jack is not Tracy’s dad.",
+                "predicates": [
+                  {
+                    "quote": "Tracy shouts that Jack is not his dad.",
+                    "meaning": "Tracy shouts a statement about Jack’s relationship to him.",
+                    "operators": [
+                      "shouts that"
+                    ]
+                  },
+                  {
+                    "quote": "Jack is not his dad",
+                    "meaning": "In Tracy’s shouted statement, Jack is not Tracy’s dad.",
+                    "operators": [
+                      "shouts that",
+                      "not"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Tracy tells Jack that Jack is the only family Tracy needs.",
+                "predicates": [
+                  {
+                    "quote": "Tracy hugs Jack",
+                    "meaning": "Tracy hugs Jack.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "tells him that he is the only family he needs",
+                    "meaning": "Tracy tells Jack something about whom Tracy needs as family.",
+                    "operators": [
+                      "tells him that"
+                    ]
+                  },
+                  {
+                    "quote": "he is the only family he needs",
+                    "meaning": "In Tracy’s statement, Jack is the only family Tracy needs.",
+                    "operators": [
+                      "tells him that",
+                      "only",
+                      "needs"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both statements concern Tracy and Jack in the same plotline. The first is shouted before their meeting with an NBC shrink; the second is told to Jack afterward. Jack role-plays Tracy’s father during that meeting, which does not assert that Jack becomes his dad. “Only” limits the family Tracy says he needs; it does not state that Jack is his father. The text does not specify whether Tracy means family literally or as a description of emotional support.",
+            "coverage_notes": "The right span also asserts that Tracy hugs Jack. Neither span has an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "This comforts Tracy , and affirms that while he loves his family",
+            "start": 2217,
+            "end": 2281
+          },
+          "right": {
+            "quote": "they are crazy , and he needs to stay away from them.",
+            "start": 2284,
+            "end": 2337
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Tracy loves his family.",
+          "Tracy needs to stay away from his family."
+        ],
+        "explanation": "The two claims concern Tracy and his family, but loving them does not conflict with needing to stay away from them. The sentence presents his love as a concession, not as a reason he must remain close.",
+        "coexistence": "Tracy loves his family but believes he needs distance because they are crazy.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "while he loves his family , they are crazy , and he needs to stay away from them."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Love and a need for distance can coexist; the text itself connects them with the concessive “while” and describes the family as crazy.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Tracy loves his family.",
+                "predicates": [
+                  {
+                    "quote": "This comforts Tracy",
+                    "meaning": "The preceding role-playing and its message comfort Tracy.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "affirms that while he loves his family",
+                    "meaning": "The preceding experience affirms a thought that begins with Tracy's love for his family and continues in the right span.",
+                    "operators": [
+                      "that",
+                      "while"
+                    ]
+                  },
+                  {
+                    "quote": "he loves his family",
+                    "meaning": "Tracy loves his family.",
+                    "operators": [
+                      "while"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Tracy needs to stay away from his family.",
+                "predicates": [
+                  {
+                    "quote": "they are crazy",
+                    "meaning": "Tracy's family are described as crazy.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "he needs to stay away from them",
+                    "meaning": "Tracy needs to stay away from his family.",
+                    "operators": [
+                      "needs to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans continue one sentence about Tracy's response to Jack's role-playing. In the right span, 'they' and 'them' refer to Tracy's family, and 'he' refers to Tracy. 'While' frames his love as a concession to the claims that follow; 'needs to' expresses necessity, not an assertion that he has already stayed away.",
+            "coverage_notes": "The unselected predicates retain Tracy's comfort, the affirmation, and the description of his family as crazy. The affirmation crosses the span boundary; its content should not be truncated at the left span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 3
+    }
+  }
+}

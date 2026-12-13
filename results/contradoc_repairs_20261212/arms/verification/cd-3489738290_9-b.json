@@ -1,0 +1,450 @@
+{
+  "id": "cd-3489738290_9-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "e16eb81d0d640175ae9927e02c29829eee44c53c578169e870b7e2728ad5943f",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "In the patently unfair, open air trial that followed, 55 people were found guilty of a range of offenses linked to violent attacks in the region and jailed.",
+            "start": 304,
+            "end": 460
+          },
+          "right": {
+            "quote": "Three were sentenced to death.",
+            "start": 461,
+            "end": 491
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "In the trial, 55 people were jailed.",
+          "Three of those people were sentenced to death."
+        ],
+        "explanation": "The three are a subset of the 55. Being jailed and being sentenced to death are not mutually exclusive; the text does not say the three were executed or that their death sentences precluded jailing.",
+        "coexistence": "Three of the 55 were jailed and also received death sentences.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "55 people were found guilty of a range of offenses linked to violent attacks in the region and jailed."
+            },
+            {
+              "source": "text",
+              "quote": "Three were sentenced to death."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first span reports jailing; the second reports a sentence imposed on three members of that group. Neither assertion excludes the other.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "In the trial, 55 people were jailed.",
+                "predicates": [
+                  {
+                    "quote": "trial that followed",
+                    "meaning": "The trial followed the preceding parade of prisoners.",
+                    "operators": [
+                      "that followed"
+                    ]
+                  },
+                  {
+                    "quote": "patently unfair",
+                    "meaning": "The writer describes the trial as patently unfair.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "open air trial",
+                    "meaning": "The trial was held in the open air.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "55 people were found guilty of a range of offenses",
+                    "meaning": "The trial found 55 people guilty of offenses; this reports the finding rather than independently establishing their guilt.",
+                    "operators": [
+                      "55",
+                      "a range of"
+                    ]
+                  },
+                  {
+                    "quote": "offenses linked to violent attacks in the region",
+                    "meaning": "The offenses were described as linked to violent attacks in the region.",
+                    "operators": [
+                      "in the region"
+                    ]
+                  },
+                  {
+                    "quote": "55 people were found guilty of a range of offenses linked to violent attacks in the region and jailed",
+                    "meaning": "The 55 people found guilty were jailed.",
+                    "operators": [
+                      "55"
+                    ]
+                  }
+                ],
+                "selected": [
+                  5
+                ]
+              },
+              {
+                "claim": "Three of those people were sentenced to death.",
+                "predicates": [
+                  {
+                    "quote": "Three were sentenced to death.",
+                    "meaning": "Three people from the preceding group of 55 received death sentences; the sentence does not itself assert that they were executed.",
+                    "operators": [
+                      "Three"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans describe the trial following the parade. “Three” refers to a subset of the 55, not an additional group. The left reports jailing; the right reports death sentences, without specifying when or whether executions occurred. The spans do not state that jailing excluded a death sentence.",
+            "coverage_notes": "The unselected left predicates describe the trial, its guilty findings, and the reported link between the offenses and violent attacks. Neither span supplies a separate date for sentencing."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "In a year when abhorrent summary executions by armed groups were branded on the global consciousness as never before, governments are themselves resorting to more executions in a knee-jerk reaction to terrorism.",
+            "start": 1441,
+            "end": 1652
+          },
+          "right": {
+            "quote": "The number of executions recorded around the world dropped significantly in 2014 compared with the previous year, from 778 to 607.",
+            "start": 3435,
+            "end": 3565
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Governments were resorting to more executions in a knee-jerk reaction to terrorism during the year discussed.",
+          "The worldwide number of recorded executions fell significantly from 778 in the previous year to 607 in 2014."
+        ],
+        "explanation": "The claims use different measures. The first describes governments resorting to more executions in reaction to terrorism, without specifying a comparison period or count. The second says the worldwide recorded total fell from 778 to 607. An increase in the former can coexist with a decrease in the latter.",
+        "coexistence": "Executions used in reaction to terrorism increased, while the worldwide number of recorded executions fell in 2014 compared with the previous year.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "governments are themselves resorting to more executions in a knee-jerk reaction to terrorism"
+            },
+            {
+              "source": "text",
+              "quote": "The number of executions recorded around the world dropped significantly in 2014 compared with the previous year, from 778 to 607."
+            },
+            {
+              "source": "text",
+              "quote": "This number does not include China"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The first anchor concerns governments' terrorism-related use of executions and gives no numerical comparison period. The second concerns a worldwide recorded count compared with the previous year; the third explicitly limits that count by excluding China. The text thus establishes distinct scopes rather than opposite claims about the same count.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Governments were resorting to more executions in a knee-jerk reaction to terrorism during the year discussed.",
+                "predicates": [
+                  {
+                    "quote": "abhorrent summary executions by armed groups",
+                    "meaning": "Armed groups carried out summary executions, which the writer describes as abhorrent.",
+                    "operators": [
+                      "In a year when"
+                    ]
+                  },
+                  {
+                    "quote": "were branded on the global consciousness as never before",
+                    "meaning": "Those summary executions made an unprecedented impression on global consciousness.",
+                    "operators": [
+                      "as never before"
+                    ]
+                  },
+                  {
+                    "quote": "governments are themselves resorting to more executions in a knee-jerk reaction to terrorism",
+                    "meaning": "Governments, too, are turning to an increased use of executions as a reaction to terrorism; the writer characterizes that reaction as knee-jerk. The comparison underlying 'more' is not specified in the span.",
+                    "operators": [
+                      "In a year when",
+                      "themselves",
+                      "more",
+                      "in a knee-jerk reaction to terrorism"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "The worldwide number of recorded executions fell significantly from 778 in the previous year to 607 in 2014.",
+                "predicates": [
+                  {
+                    "quote": "The number of executions recorded around the world dropped significantly in 2014 compared with the previous year, from 778 to 607.",
+                    "meaning": "The worldwide recorded-execution count was significantly lower in 2014 than in the preceding year.",
+                    "operators": [
+                      "recorded around the world",
+                      "significantly",
+                      "in 2014 compared with the previous year",
+                      "from 778 to 607"
+                    ]
+                  },
+                  {
+                    "quote": "from 778 to 607",
+                    "meaning": "The preceding year's worldwide recorded-execution count was 778.",
+                    "operators": [
+                      "compared with the previous year",
+                      "from 778 to 607"
+                    ]
+                  },
+                  {
+                    "quote": "from 778 to 607",
+                    "meaning": "The 2014 worldwide recorded-execution count was 607.",
+                    "operators": [
+                      "in 2014",
+                      "from 778 to 607"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding discussion places the left span in 2014, but its 'more executions' has no stated comparison period or count. It concerns governments' use of executions in reaction to terrorism, not necessarily every execution worldwide. The right span compares worldwide recorded totals for 2014 and the preceding year; the following sentence says this number excludes China. These are different population and measurement scopes, so an increase in the former is not, by itself, a claim that the latter increased.",
+            "coverage_notes": "The armed-group executions and their described effect on global consciousness are retained but are not the selected cross-target comparison. No internal conflict between predicates in either span is apparent."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "governments are themselves resorting to more executions in a knee-jerk reaction to terrorism.",
+            "start": 1559,
+            "end": 1652
+          },
+          "right": {
+            "quote": "The number of executions recorded around the world dropped significantly in 2014 compared with the previous year, from 778 to 607.",
+            "start": 3435,
+            "end": 3565
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Governments are resorting to more executions.",
+          "The worldwide number of recorded executions fell significantly in 2014 relative to the previous year, from 778 to 607."
+        ],
+        "explanation": "The claims use different measures: unspecified governments are described as resorting to more executions in response to terrorism, while the worldwide count of recorded executions fell from 778 to 607. An increase in some governments’ use can coexist with a decline in that aggregate count.",
+        "coexistence": "Some governments increased their use of executions in response to terrorism while the worldwide recorded total declined.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "governments are themselves resorting to more executions in a knee-jerk reaction to terrorism."
+            },
+            {
+              "source": "text",
+              "quote": "The number of executions recorded around the world dropped significantly in 2014 compared with the previous year, from 778 to 607."
+            },
+            {
+              "source": "text",
+              "quote": "This number does not include China, where more people are put to death than the rest of the world put together, but with death penalty statistics treated as a state secret, the true figure is impossible to determine."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first claim does not specify which governments increased executions or a numerical baseline. The second gives an aggregate of recorded executions and expressly excludes China. Neither claim says that every government’s count, or the worldwide recorded total, increased.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Governments are resorting to more executions.",
+                "predicates": [
+                  {
+                    "quote": "governments are themselves resorting to more executions",
+                    "meaning": "Governments are using executions to an increased extent; the span does not specify the comparison period or which governments.",
+                    "operators": [
+                      "themselves",
+                      "more"
+                    ]
+                  },
+                  {
+                    "quote": "in a knee-jerk reaction to terrorism",
+                    "meaning": "The asserted increase in governments' use of executions is characterized as a knee-jerk response to terrorism.",
+                    "operators": [
+                      "in a knee-jerk reaction to terrorism"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The worldwide number of recorded executions fell significantly in 2014 relative to the previous year, from 778 to 607.",
+                "predicates": [
+                  {
+                    "quote": "The number of executions recorded around the world dropped significantly in 2014 compared with the previous year, from 778 to 607.",
+                    "meaning": "The worldwide recorded-execution count was 607 in 2014, down significantly from 778 in the preceding year.",
+                    "operators": [
+                      "recorded",
+                      "around the world",
+                      "significantly",
+                      "in 2014",
+                      "compared with the previous year",
+                      "from 778 to 607"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding discussion places the left assertion in a discussion of the preceding year's responses to terrorism; it does not give 'more' a specified numerical baseline or say that every government increased executions. The right assertion compares worldwide recorded counts for 2014 and 2013. Its measure is recorded executions, not necessarily all executions: the document explicitly excludes China from those figures because its statistics are secret. The two assertions therefore use different stated scopes and measures.",
+            "coverage_notes": "The left span's causal characterization of the increase as a reaction to terrorism has no counterpart in the right span. No internal conflict appears within either target span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "At Amnesty International, we have campaigned for an end to the death penalty for decades.",
+            "start": 2902,
+            "end": 2991
+          },
+          "right": {
+            "quote": "Unfortunately, most of the world now appears to agree with us.",
+            "start": 2991,
+            "end": 3053
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "The speaker, speaking as part of Amnesty International, says they have campaigned for decades to end the death penalty.",
+          "The speaker says that most of the world now appears to share their position on ending the death penalty, and describes that appearance as unfortunate."
+        ],
+        "explanation": "The speaker says Amnesty International has campaigned to end the death penalty, then calls apparent widespread agreement with that position unfortunate. That reaction is surprising, but neither span asserts that the speaker welcomes every consequence of agreement, so the propositions do not conflict.",
+        "coexistence": "The speaker can favor ending the death penalty while regretting its apparent widespread agreement for an unstated reason; the text does not supply that reason.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "At Amnesty International, we have campaigned for an end to the death penalty for decades."
+            },
+            {
+              "source": "text",
+              "quote": "Unfortunately, most of the world now appears to agree with us."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "A longstanding campaign objective and a negative evaluation of apparent present-day agreement can coexist. The word “Unfortunately” remains a negative evaluation; it is not rewritten as a positive one.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The speaker, speaking as part of Amnesty International, says they have campaigned for decades to end the death penalty.",
+                "predicates": [
+                  {
+                    "quote": "At Amnesty International, we have campaigned for an end to the death penalty for decades.",
+                    "meaning": "The speaker identifies with Amnesty International and says that they have campaigned over a period of decades.",
+                    "operators": [
+                      "At Amnesty International",
+                      "for decades"
+                    ]
+                  },
+                  {
+                    "quote": "for an end to the death penalty",
+                    "meaning": "Ending the death penalty is the campaign's objective; its achievement is not asserted.",
+                    "operators": [
+                      "for"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "The speaker says that most of the world now appears to share their position on ending the death penalty, and describes that appearance as unfortunate.",
+                "predicates": [
+                  {
+                    "quote": "most of the world now appears to agree with us",
+                    "meaning": "The speaker presents agreement by most of the world with their position as an appearance, not an established fact.",
+                    "operators": [
+                      "most of the world",
+                      "now",
+                      "appears to"
+                    ]
+                  },
+                  {
+                    "quote": "Unfortunately",
+                    "meaning": "The speaker characterizes the apparent agreement as unfortunate.",
+                    "operators": [
+                      "Unfortunately"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“We” and “us” refer to the speaker associated with Amnesty International. In context, the position apparently shared is ending the death penalty. The left span describes a campaign lasting decades; the right describes an apparent, present-day attitude of “most of the world.” It neither identifies every member of that group nor asserts unanimous or certain agreement.",
+            "coverage_notes": "The right span’s “Unfortunately” is an awkward emotional description alongside the stated campaign objective and is retained as a separate assertion. Neither span says that the campaign’s objective has been achieved."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 4,
+      "fresh_calls": 8,
+      "prompt_tokens": 14051,
+      "completion_tokens": 6256,
+      "reasoning_tokens": 3229,
+      "unique_candidates": 4
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 3,
+      "pragmatic_tension": 1
+    }
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "id": "cd-3488771839_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "65a1365632ce8790f52d9fffc132a586e2f6d9cd39824cdc7242cb34f8a29b0b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dr Watson is called to arrest Holmes, who is apparently dying of a rare disease contracted while he was on a case.",
+            "start": 0,
+            "end": 114
+          },
+          "right": {
+            "quote": "Holmes tells Morton to arrest Culverton Smith for the murder of his nephew, and perhaps also for the attempted murder of Sherlock Holmes.",
+            "start": 2068,
+            "end": 2205
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Dr Watson is called to arrest Holmes, who apparently is dying of a rare disease contracted while on a case.",
+          "Holmes tells Inspector Morton to arrest Culverton Smith for murdering his nephew and perhaps for attempting to murder Holmes."
+        ],
+        "explanation": "The spans concern different proposed arrests, with different people to be arrested. Being called to arrest Holmes does not prevent Holmes from telling Morton to arrest Smith. The later revelation that Holmes feigned illness bears on the first span’s appearance of illness, not on a conflict between the targets.",
+        "coexistence": "Watson can be called to arrest Holmes while Holmes tells Morton to arrest Smith; neither span says both arrests occur.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Dr Watson is called to arrest Holmes"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes tells Morton to arrest Culverton Smith"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dr Watson is called to arrest Holmes, who is apparently dying of a rare disease contracted while he was on a case.",
+            "start": 0,
+            "end": 114
+          },
+          "right": {
+            "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2455,
+            "end": 2536
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Dr Watson is called to arrest Holmes, who is apparently dying of a rare disease contracted while on a case.",
+          "Holmes feigned his illness to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The first span describes Holmes as apparently dying, not as established to be dying. The second explains that appearance as a ruse. The first span’s statement that Watson is called to arrest Holmes is not opposed by the second span.",
+        "coexistence": "Holmes appeared ill to Watson while feigning illness to obtain Smith’s confession.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes, who is apparently dying of a rare disease"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious.",
+            "start": 256,
+            "end": 343
+          },
+          "right": {
+            "quote": "Starving himself for three days,and the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse.",
+            "start": 2677,
+            "end": 2823
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes instructed Watson not to come near him, presenting the illness as highly infectious.",
+          "Holmes claimed the disease was infectious to keep Watson from examining him and discovering his ruse."
+        ],
+        "explanation": "The later revelation clarifies that infectiousness was Holmes’s stated reason, not a fact about a real illness. Both spans describe the same deception.",
+        "coexistence": "Holmes used a false claim of infectiousness to keep Watson away.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious."
+            },
+            {
+              "source": "text",
+              "quote": "the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+            "start": 1402,
+            "end": 1534
+          },
+          "right": {
+            "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2424,
+            "end": 2536
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The account says it emerges, to Watson’s horror, that Holmes has been sickened by the illness that killed Smith’s nephew Victor.",
+          "The account later says Holmes was never really dying and had feigned his illness to induce Smith to confess."
+        ],
+        "explanation": "Both spans concern Holmes’s illness in the same episode. The first presents him as having contracted the illness; the second corrects that apparent discovery by saying the illness was feigned. The surrounding text confirms that Holmes was not infected.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was not infected by the little box"
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+            "start": 1402,
+            "end": 1534
+          },
+          "right": {
+            "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2455,
+            "end": 2536
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "While hiding, Watson was horrified by the apparent revelation that Holmes had been sickened by the illness that killed Smith’s nephew Victor.",
+          "Holmes feigned illness to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The apparent revelation is part of the deception Watson witnesses. The account later explains that Holmes was not infected, so it does not ultimately assert both that he contracted the illness and that he feigned it.",
+        "coexistence": "Watson believed Holmes was ill; Holmes was feigning illness.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder. Holmes was not infected by the little box"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "who is apparently dying of a rare disease contracted while he was on a case",
+            "start": 38,
+            "end": 113
+          },
+          "right": {
+            "quote": "Holmes was never really dying.",
+            "start": 2424,
+            "end": 2454
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes apparently was dying of a rare disease contracted while he was on a case.",
+          "Holmes was never really dying."
+        ],
+        "explanation": "The first span describes how Holmes’s condition appeared, not what was actually happening. The text identifies the illness as a ruse.",
+        "coexistence": "Holmes appeared to be dying, but was feigning illness.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "who is apparently dying of a rare disease contracted while he was on a case"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor",
+            "start": 1455,
+            "end": 1533
+          },
+          "right": {
+            "quote": "Holmes was not infected by the little box",
+            "start": 2537,
+            "end": 2578
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "During Smith’s conversation with Holmes, Watson is led to believe that Holmes has been sickened by the illness that killed Smith’s nephew Victor.",
+          "Holmes was not infected by the little box."
+        ],
+        "explanation": "The account presents Holmes’s illness as an apparent discovery during the conversation, then explicitly reveals that he feigned it. Watson’s mistaken impression does not conflict with the later account of what happened.",
+        "coexistence": "Watson believed Holmes was sick; Holmes had feigned the illness and had not been infected by the box.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder. Holmes was not infected by the little box"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 6,
+      "logical_incompatibility": 1
+    }
+  }
+}

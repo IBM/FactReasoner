@@ -1,0 +1,112 @@
+{
+  "id": "cdn-wiki_train_29030-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "968b24c83831d29ba51c173ebcd42252f1051e05bbaa9ad057d02766f55b8269",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "On 24 May 2105 she won silver in the women 's KL1 200 m race at the 2015 ICF Canoe Sprint World Cup in Duisburg.",
+            "start": 1301,
+            "end": 1413
+          },
+          "right": {
+            "quote": "2015 : Silver at the ICF Canoe Sprint World Cup ( Duisburg , Germany )",
+            "start": 6799,
+            "end": 6869
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "On 24 May 2105, Müller won silver in the women’s KL1 200 m race at the 2015 ICF Canoe Sprint World Cup in Duisburg.",
+          "Müller won silver at the ICF Canoe Sprint World Cup in Duisburg in 2015."
+        ],
+        "explanation": "Both spans describe Müller’s silver medal at the ICF Canoe Sprint World Cup in Duisburg, but date the win to 2105 and 2015 respectively. The event name in the left span also says 2015; that internal inconsistency does not remove the cross-target date conflict.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "On 24 May 2105 she won silver in the women 's KL1 200 m race at the 2015 ICF Canoe Sprint World Cup in Duisburg."
+            },
+            {
+              "source": "text",
+              "quote": "2015 : Silver at the ICF Canoe Sprint World Cup ( Duisburg , Germany )"
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "On 19 May 2016 , she won gold in the event at the 2015 ICF Canoe Sprint World Cup in Duisburg.",
+            "start": 1414,
+            "end": 1508
+          },
+          "right": {
+            "quote": "On 19 May 2016 at the 2016 ICF Canoe Sprint World Cup in Duisburg , she went one better , winning gold despite capsizing her canoe that morning during warm up.",
+            "start": 5928,
+            "end": 6087
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "On 19 May 2016, Müller won gold in the KL1 200 m event at the 2015 ICF Canoe Sprint World Cup in Duisburg.",
+          "On 19 May 2016, Müller won gold at the 2016 ICF Canoe Sprint World Cup in Duisburg."
+        ],
+        "explanation": "The two passages normally describe the same Duisburg gold-medal win on the same date, but assign it to different editions of the World Cup. Their identity is inferred from the parallel accounts rather than explicitly stated.",
+        "coexistence": "They could describe two separate gold-medal wins on that date, but the text supplies no second event.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "On 19 May 2016 , she won gold in the event at the 2015 ICF Canoe Sprint World Cup in Duisburg."
+            },
+            {
+              "source": "text",
+              "quote": "On 19 May 2016 at the 2016 ICF Canoe Sprint World Cup in Duisburg , she went one better , winning gold despite capsizing her canoe that morning during warm up."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The matching date, location and gold-medal result refer to the same win.",
+            "The 2015 and 2016 World Cup designations identify different editions."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "cached_calls": 4,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

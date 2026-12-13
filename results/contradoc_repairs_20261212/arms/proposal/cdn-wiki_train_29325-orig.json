@@ -1,0 +1,67 @@
+{
+  "id": "cdn-wiki_train_29325-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "d542234b8e780e5c2633c5d3ce3bc6729bbaae9e7003c55a94caafd7c0409aff",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "He has been coach of the team since 2006 , during which time it has won five European championships",
+            "start": 213,
+            "end": 312
+          },
+          "right": {
+            "quote": "The team won five consecutive European championships , in 2003 , 2005 , 2007 , 2009 and 2011",
+            "start": 916,
+            "end": 1008
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Since becoming coach of the German women’s national team in 2006, Glinicki has coached during a period in which the team won five European championships.",
+          "The German women’s national team won five consecutive European championships in 2003, 2005, 2007, 2009 and 2011."
+        ],
+        "explanation": "The five championships are normally read as the same five wins. On that reading, the 2003 and 2005 wins cannot have occurred during a coaching tenure that began in 2006. The text does not explicitly state that the two mentions enumerate the same set of wins, so the conflict depends on that inference.",
+        "coexistence": "They could coexist if the team won additional, unmentioned European championships during Glinicki’s tenure, but the text does not support that reading.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He has been coach of the team since 2006 , during which time it has won five European championships"
+            },
+            {
+              "source": "text",
+              "quote": "The team won five consecutive European championships , in 2003 , 2005 , 2007 , 2009 and 2011"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two references to five European championships describe the same set of team wins."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

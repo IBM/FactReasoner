@@ -1,0 +1,246 @@
+{
+  "id": "cd-3489738229_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "dcd661b6271a6b922d99f8d32b030a6506a895f26856c6dbdcfa2f9d4fef0cbc",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "including the pipeline rupture that killed eight people in San Bruno in September 2010.",
+            "start": 192,
+            "end": 279
+          },
+          "right": {
+            "quote": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles, killing eight people and injuring more than 50 others.",
+            "start": 1418,
+            "end": 1546
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The pipeline rupture associated with PG&E’s unsafe operation killed eight people in San Bruno in September 2010.",
+          "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles."
+        ],
+        "explanation": "The frames preserve both spans, including the right span’s deaths and injuries. In the normal reading of the account, the eight-death rupture and the eight-death explosion are the same incident. That reading conflicts with the account’s placement of the explosion in San Bruno and the right span’s placement of it in Los Angeles. Event identity is inferred, not explicitly established by the two selected claims.",
+        "coexistence": "They could describe two separate PG&E pipeline incidents with eight deaths in September 2010, but the account does not introduce a second incident.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "including the pipeline rupture that killed eight people in San Bruno in September 2010."
+            },
+            {
+              "source": "text",
+              "quote": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles, killing eight people and injuring more than 50 others."
+            },
+            {
+              "source": "text",
+              "quote": "Since the 2010 explosion of our natural gas transmission pipeline in San Bruno"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "September 9 is within September 2010, and the injury count does not conflict with either death count. Reconciling the locations would require a second, unmentioned eight-death incident or an unmentioned distinction between where the pipeline exploded and where the fatalities occurred. Mere order of mention establishes neither.",
+          "assumptions": [
+            "The rupture and explosion are the same incident.",
+            "The conflicting place descriptions refer to that incident’s location, rather than to distinct sites in its causal history."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The pipeline rupture associated with PG&E’s unsafe operation killed eight people in San Bruno in September 2010.",
+                "predicates": [
+                  {
+                    "quote": "including the pipeline rupture",
+                    "meaning": "The pipeline rupture is included among the unsafe operation of PG&E’s gas transmission system described in the preceding clause.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the pipeline rupture that killed eight people in San Bruno in September 2010",
+                    "meaning": "A pipeline rupture killed eight people in San Bruno in September 2010.",
+                    "operators": [
+                      "eight people",
+                      "in September 2010"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles.",
+                "predicates": [
+                  {
+                    "quote": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles",
+                    "meaning": "A section of PG&E pipeline exploded in Los Angeles on the specified date.",
+                    "operators": [
+                      "On September 9, 2010"
+                    ]
+                  },
+                  {
+                    "quote": "killing eight people",
+                    "meaning": "The explosion killed eight people.",
+                    "operators": [
+                      "eight people"
+                    ]
+                  },
+                  {
+                    "quote": "injuring more than 50 others",
+                    "meaning": "The explosion injured more than 50 other people.",
+                    "operators": [
+                      "more than 50 others"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The selected comparison concerns location: the left places the fatal rupture in San Bruno, while the right places a PG&E pipeline explosion in Los Angeles. The surrounding account links them through PG&E, the pipeline incident, September 2010, and eight deaths, but those details do not by themselves prove event identity. September 9 falls within September 2010; the dates need no reconciliation. The eight deaths and the more-than-50 injuries are different measures.",
+            "coverage_notes": "The left span also includes the rupture within the unsafe-operation account. The right span additionally asserts eight deaths and more than 50 injuries. Neither span attributes these event assertions to a quoted speaker. The right span’s Los Angeles wording is retained literally rather than changed to match the surrounding San Bruno account."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "the pipeline rupture that killed eight people in San Bruno in September 2010",
+            "start": 202,
+            "end": 278
+          },
+          "right": {
+            "quote": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles, killing eight people and injuring more than 50 others.",
+            "start": 1418,
+            "end": 1546
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The pipeline rupture killed eight people in San Bruno in September 2010.",
+          "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles."
+        ],
+        "explanation": "The targets are presented as accounts of the same 2010 PG&E incident with eight deaths. The left places those deaths in San Bruno, while the right places the explosion in Los Angeles. Those locations are not logically incompatible on their own: an explosion’s site and its victims’ location need not be identical. But the full document also calls the 2010 pipeline explosion an explosion in San Bruno, conflicting with the right target’s Los Angeles location on the normally aligned reading.",
+        "coexistence": "They could coexist if the Los Angeles explosion and the San Bruno explosion were separate incidents, but that requires an unmentioned second incident.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "the pipeline rupture that killed eight people in San Bruno in September 2010"
+            },
+            {
+              "source": "text",
+              "quote": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles, killing eight people and injuring more than 50 others."
+            },
+            {
+              "source": "text",
+              "quote": "Since the 2010 explosion of our natural gas transmission pipeline in San Bruno"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The distinction between where an explosion occurred and where people died could reconcile the two target spans alone. It does not reconcile the right target with the document’s explicit description of the 2010 explosion as being in San Bruno. Treating that as a different explosion would add a second incident not established by the text.",
+          "assumptions": [
+            "The matching descriptions of the 2010 PG&E pipeline incident and eight deaths refer to the same explosion.",
+            "That explosion had one location for the city-level descriptions at issue."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The pipeline rupture killed eight people in San Bruno in September 2010.",
+                "predicates": [
+                  {
+                    "quote": "the pipeline rupture",
+                    "meaning": "A particular pipeline ruptured.",
+                    "operators": [
+                      "the"
+                    ]
+                  },
+                  {
+                    "quote": "that killed eight people in San Bruno in September 2010",
+                    "meaning": "That rupture caused eight deaths in San Bruno during September 2010.",
+                    "operators": [
+                      "eight",
+                      "in San Bruno",
+                      "in September 2010"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles.",
+                "predicates": [
+                  {
+                    "quote": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles",
+                    "meaning": "A section of PG&E pipeline exploded in Los Angeles on that date.",
+                    "operators": [
+                      "On September 9, 2010",
+                      "a section of",
+                      "in Los Angeles"
+                    ]
+                  },
+                  {
+                    "quote": "killing eight people",
+                    "meaning": "The explosion caused eight deaths.",
+                    "operators": [
+                      "eight"
+                    ]
+                  },
+                  {
+                    "quote": "injuring more than 50 others",
+                    "meaning": "The explosion injured more than 50 additional people.",
+                    "operators": [
+                      "more than 50",
+                      "others"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The day in the right span falls within the month in the left. Both are narrator-level descriptions, not quotations attributed to a speaker. Their matching pipeline incident and death count, together with the document’s repeated references to the 2010 San Bruno explosion, support reading them as a summary and retelling of one event; document order alone does not establish another explosion. The strongest geographic comparison is qualified by syntax: the left explicitly places the deaths in San Bruno, while the right explicitly places the explosion in Los Angeles. Neither span separately states where every victim was standing.",
+            "coverage_notes": "The left’s rupture and the right’s explosion describe the physical incident in different words. Both give eight deaths; only the right gives an injury count, bounded as more than 50 people other than those killed. No internal conflict within either target span is apparent."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 5334,
+      "completion_tokens": 5072,
+      "reasoning_tokens": 3160,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2
+    }
+  }
+}

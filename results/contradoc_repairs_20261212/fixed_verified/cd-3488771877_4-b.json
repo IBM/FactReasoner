@@ -1,0 +1,133 @@
+{
+  "id": "cd-3488771877_4-b",
+  "fingerprint": "bfb3781664f0d3170dc315830923ca144b5583263e9b74779b64829206eaf8be",
+  "result": {
+    "text_sha256": "15a4ff642c0e8cc1c034a672f4a451e0c81a3a4b0e589b06ff7bf1266dadc7d0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "William steals his father's dress-suit to avoid Lola.",
+            "start": 459,
+            "end": 512
+          },
+          "right": {
+            "quote": "William steals his fatherâs dress-suit and wears it to court Lola in the evenings at the home of the soon-regretful Parcher family.",
+            "start": 858,
+            "end": 991
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "William steals his father’s dress-suit with the purpose of avoiding Lola.",
+          "William steals his father’s dress-suit and wears it in the evenings with the purpose of courting Lola."
+        ],
+        "explanation": "On the normal reading that both mentions concern the same theft, William steals the suit to avoid Lola but then wears it to court her. Those purposes pull in opposite directions. They attach to different actions, so this is not a logical contradiction; reconciling them as a change of intention requires an unmentioned development.",
+        "coexistence": "William could have stolen the suit intending to avoid Lola, then changed his mind before wearing it to court her. The text does not establish that change.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "William steals his father's dress-suit to avoid Lola."
+            },
+            {
+              "source": "text",
+              "quote": "William steals his fatherâs dress-suit and wears it to court Lola in the evenings at the home of the soon-regretful Parcher family."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Avoidance is the stated purpose of stealing; courting is the stated purpose of wearing the suit. A change of purpose between those actions would let both hold, but neither quoted passage establishes one.",
+          "assumptions": [
+            "The two mentions refer to the same theft, rather than separate thefts.",
+            "William did not change his purpose between stealing and wearing the suit."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "William steals his father’s dress-suit with the purpose of avoiding Lola.",
+                "predicates": [
+                  {
+                    "quote": "William steals his father's dress-suit",
+                    "meaning": "William steals a dress-suit belonging to his father.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to avoid Lola",
+                    "meaning": "Avoiding Lola is William’s stated purpose for stealing the suit; the span does not say whether he succeeds.",
+                    "operators": [
+                      "to avoid Lola"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "William steals his father’s dress-suit and wears it in the evenings with the purpose of courting Lola.",
+                "predicates": [
+                  {
+                    "quote": "William steals his fatherâs dress-suit",
+                    "meaning": "William steals a dress-suit belonging to his father.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "wears it to court Lola in the evenings",
+                    "meaning": "William wears the stolen suit in the evenings for the purpose of courting Lola.",
+                    "operators": [
+                      "to court Lola",
+                      "in the evenings"
+                    ]
+                  },
+                  {
+                    "quote": "at the home of the soon-regretful Parcher family",
+                    "meaning": "The evening wearing and courting are situated at the Parcher family’s home; the family is described as becoming regretful soon.",
+                    "operators": [
+                      "soon-regretful"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans name William and his father’s dress-suit, within the same summer narrative. The first gives a purpose for stealing it; the second gives a purpose for wearing it in the evenings. Their stated purposes pull in opposite directions, but they attach to different actions. The document does not establish an intervening change of purpose or a second theft.",
+            "coverage_notes": "The Parcher home and the family’s impending regret have no counterpart in the left span. Neither span asserts that William actually avoided or successfully courted Lola."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2487,
+      "completion_tokens": 2153,
+      "reasoning_tokens": 1391,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 29.602759291999973
+}

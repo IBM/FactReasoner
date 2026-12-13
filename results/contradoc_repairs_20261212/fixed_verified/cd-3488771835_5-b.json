@@ -1,0 +1,151 @@
+{
+  "id": "cd-3488771835_5-b",
+  "fingerprint": "739fb7f049c1af8350835fd5ccf30fc2d50664a71dd0d0d9106bab6e52ba3818",
+  "result": {
+    "text_sha256": "2f066307c48ab640eaeea3760b58cbedda752c68866de0ecd274dd589af73bb0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Despite their respect for Jonathan, the rats refuse to move Mrs. Frisby's house to a location safe from the plow.",
+            "start": 1806,
+            "end": 1919
+          },
+          "right": {
+            "quote": "The successful house move allows the mouse family to remain while Timothy recovers before moving to their summer home.",
+            "start": 3348,
+            "end": 3466
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The rats refuse to move Mrs. Frisby's house to a location safe from the plow.",
+          "The move of the Frisby home succeeds and allows the mouse family to remain while Timothy recovers."
+        ],
+        "explanation": "The targets concern the Frisby house move. The rats refuse to move the house to safety, yet the later account describes preparations by the rats and a successful house move. On the normal reading that these are the same rats carrying out the proposed move, the accounts conflict unless their refusal was later reversed; no such reversal is stated.",
+        "coexistence": "The rats could have changed their minds after refusing, but that requires an unmentioned reversal.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Despite their respect for Jonathan, the rats refuse to move Mrs. Frisby's house to a location safe from the plow."
+            },
+            {
+              "source": "text",
+              "quote": "To move the Frisby home, the rats have to drug Dragon as it is too dangerous to work in the open without any place to hide."
+            },
+            {
+              "source": "text",
+              "quote": "The successful house move allows the mouse family to remain while Timothy recovers before moving to their summer home."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "A refusal can precede a successful move if the rats later reverse their decision. The text gives the refusal and then describes the rats' preparations and the successful move, but does not state that they changed their minds. Mere narrative order does not establish that reversal.",
+          "assumptions": [
+            "The rats preparing to move the Frisby home are the agents of the successful move.",
+            "The stated refusal was not reversed before the move."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The rats refuse to move Mrs. Frisby's house to a location safe from the plow.",
+                "predicates": [
+                  {
+                    "quote": "their respect for Jonathan",
+                    "meaning": "The rats respect Jonathan.",
+                    "operators": [
+                      "Despite"
+                    ]
+                  },
+                  {
+                    "quote": "the rats refuse to move Mrs. Frisby's house to a location safe from the plow",
+                    "meaning": "The rats refuse to relocate Mrs. Frisby's house to a place safe from the plow; the span does not itself say the move never occurs.",
+                    "operators": [
+                      "refuse to",
+                      "Despite their respect for Jonathan"
+                    ]
+                  },
+                  {
+                    "quote": "a location safe from the plow",
+                    "meaning": "The proposed destination would put the house beyond the plow's danger.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The move of the Frisby home succeeds and allows the mouse family to remain while Timothy recovers.",
+                "predicates": [
+                  {
+                    "quote": "The successful house move",
+                    "meaning": "A house move succeeds. In context, this is the move of the Frisby home under discussion.",
+                    "operators": [
+                      "successful"
+                    ]
+                  },
+                  {
+                    "quote": "allows the mouse family to remain",
+                    "meaning": "The successful move enables the mouse family to stay.",
+                    "operators": [
+                      "allows"
+                    ]
+                  },
+                  {
+                    "quote": "while Timothy recovers",
+                    "meaning": "Timothy recovers during the period the family can remain.",
+                    "operators": [
+                      "while"
+                    ]
+                  },
+                  {
+                    "quote": "before moving to their summer home",
+                    "meaning": "The mouse family moves to its summer home after that period.",
+                    "operators": [
+                      "before"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Frisby house move, not two identified moves. The left names the rats as the agents of refusal; the right asserts a successful move without naming its movers. The left gives no time limit for the refusal. Document order alone does not establish that it was later reversed. The family remains during Timothy's recovery and moves to its summer home afterward.",
+            "coverage_notes": "The rats' respect for Jonathan, the plow-safe destination, Timothy's recovery, and the family's later move are retained but are not the selected comparison. The left span's literal refusal sits awkwardly alongside the contextual account of preparations for, and success of, the house move; that wording is not silently changed into agreement to move."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3597,
+      "completion_tokens": 1921,
+      "reasoning_tokens": 1016,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 32.51995120791253
+}

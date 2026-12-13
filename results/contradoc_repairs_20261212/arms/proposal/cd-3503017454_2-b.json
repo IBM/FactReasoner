@@ -1,0 +1,203 @@
+{
+  "id": "cd-3503017454_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "78414318c21efd4ed349187550e9f03c470f6d92225676a7c0a510509e11b331",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "It was formed in December 1943 at Batchelor , Northern Territory",
+            "start": 98,
+            "end": 162
+          },
+          "right": {
+            "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943.",
+            "start": 1007,
+            "end": 1091
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "No. 79 Wing was formed at Batchelor, Northern Territory, in December 1943.",
+          "No. 79 Wing was established at Batchelor, Northern Territory, on 30 November 1943."
+        ],
+        "explanation": "Both spans give the formation date of No. 79 Wing. November 30 is not in December.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It was formed in December 1943 at Batchelor , Northern Territory"
+            },
+            {
+              "source": "text",
+              "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It was formed in December 1943 at Batchelor , Northern Territory , as part of North - Western Area Command.",
+            "start": 98,
+            "end": 205
+          },
+          "right": {
+            "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943.",
+            "start": 1007,
+            "end": 1091
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "No. 79 Wing was formed at Batchelor in December 1943.",
+          "No. 79 Wing was established at Batchelor on 30 November 1943."
+        ],
+        "explanation": "Both spans give the founding date of No. 79 Wing at Batchelor. November 30 is not in December, and the text supplies no distinction between its formation and establishment.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It was formed in December 1943 at Batchelor , Northern Territory"
+            },
+            {
+              "source": "text",
+              "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Led by Group Captain John Ryland, the wing comprised four squadrons on its establishment",
+            "start": 205,
+            "end": 293
+          },
+          "right": {
+            "quote": "The wing was commanded by Group Captain Charles Eaton , whose Dutch personnel called him \" Oom Charles \" ( Uncle Charles ).",
+            "start": 1336,
+            "end": 1459
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "On its establishment, No. 79 Wing comprised four squadrons and was led by Group Captain John Ryland.",
+          "No. 79 Wing was commanded by Group Captain Charles Eaton; he was replaced by John Ryland in December 1944."
+        ],
+        "explanation": "The normal reading places both descriptions of command at the wing’s establishment. On that reading, the claim that Ryland led it conflicts with the account naming Eaton as commander and saying Ryland replaced him in December 1944. Eaton’s command at the precise moment of establishment is contextual rather than explicit.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Led by Group Captain John Ryland, the wing comprised four squadrons on its establishment"
+            },
+            {
+              "source": "text",
+              "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943."
+            },
+            {
+              "source": "text",
+              "quote": "The wing was commanded by Group Captain Charles Eaton"
+            },
+            {
+              "source": "text",
+              "quote": "The same month , Group Captain Eaton posted out and was replaced by Group Captain John Ryland."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The statement that Eaton commanded the wing applies to its establishment, as the placement of that statement and the later account of his replacement suggest.",
+            "The opening description of Ryland leading the wing applies at its establishment, rather than at a different point in its history."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Led by Group Captain John Ryland, the wing comprised four squadrons on its establishment, flying Beaufort and B - 25 Mitchell bombers and Beaufighter heavy fighters.",
+            "start": 205,
+            "end": 370
+          },
+          "right": {
+            "quote": "The same month , Group Captain Eaton posted out and was replaced by Group Captain John Ryland.",
+            "start": 4000,
+            "end": 4094
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Group Captain John Ryland led No. 79 Wing when it was established.",
+          "Group Captain John Ryland replaced Group Captain Charles Eaton as the wing’s commander in December 1944."
+        ],
+        "explanation": "The left span places Ryland in command at the wing’s establishment; the right describes him taking over from Eaton about a year later. These conflict on the normal reading that the replacement was Ryland’s accession to command. An earlier Ryland command followed by Eaton’s and then Ryland’s return is possible, but the text supplies no such sequence.",
+        "coexistence": "Ryland could have commanded the wing at establishment, been succeeded by Eaton, and replaced Eaton in December 1944; this requires an unreported change of command.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Led by Group Captain John Ryland, the wing comprised four squadrons on its establishment"
+            },
+            {
+              "source": "text",
+              "quote": "The same month , Group Captain Eaton posted out and was replaced by Group Captain John Ryland."
+            },
+            {
+              "source": "text",
+              "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943."
+            },
+            {
+              "source": "text",
+              "quote": "No. 31 Squadron was transferred from No. 79 Wing to the Australian First Tactical Air Force at Morotai in December."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Ryland’s replacement of Eaton was his accession to command of the wing, rather than a return after an unreported earlier command."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "logical_incompatibility": 2,
+      "contextual_incompatibility": 2
+    }
+  }
+}

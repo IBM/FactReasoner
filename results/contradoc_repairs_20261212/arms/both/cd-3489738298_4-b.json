@@ -1,0 +1,139 @@
+{
+  "id": "cd-3489738298_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "2c58994e74a9b4e7297d288980cd6d957165fb312eeaed11009b56808fcdcf10",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The increase in oil prices also eases the cost of transporting food from California to the other 49 states",
+            "start": 128,
+            "end": 234
+          },
+          "right": {
+            "quote": "Moreover, the drop in oil prices also eases the cost of transporting food from California to the other 49 states, she said.",
+            "start": 1820,
+            "end": 1943
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "Oil prices increased.",
+          "Kuhns said oil prices dropped."
+        ],
+        "explanation": "The opening asserts an increase in oil prices; the later passage attributes a drop to Kuhns. Their accounts differ about the oil-price movement, but Kuhns’s reported statement is not an unqualified second assertion by the narrator. Both spans also retain the claim that the stated movement eases transport costs.",
+        "coexistence": "The narrator can assert an increase while reporting Kuhns’s contrary account. Treating both movements as true of one price trend would require an unstated difference in timing.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The increase in oil prices also eases the cost of transporting food from California to the other 49 states"
+            },
+            {
+              "source": "text",
+              "quote": "Moreover, the drop in oil prices also eases the cost of transporting food from California to the other 49 states, she said."
+            },
+            {
+              "source": "text",
+              "quote": "U.S. Department of Agriculture economist Annemarie Kuhns said."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The words “she said,” with Kuhns identified in the preceding discussion, establish that the drop is attributed to her; the opening increase is narrator-asserted. That distinction lets the assertions coexist as differing accounts, not as an established increase and drop in the same period.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Oil prices increased.",
+                "predicates": [
+                  {
+                    "quote": "The increase in oil prices",
+                    "meaning": "Oil prices increased.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "also eases the cost of transporting food from California to the other 49 states",
+                    "meaning": "The increase in oil prices also eases the cost of transporting that food.",
+                    "operators": [
+                      "also"
+                    ]
+                  },
+                  {
+                    "quote": "transporting food from California to the other 49 states",
+                    "meaning": "Food is transported from California to the other 49 states.",
+                    "operators": [
+                      "the other 49 states"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Kuhns said oil prices dropped.",
+                "predicates": [
+                  {
+                    "quote": "the drop in oil prices",
+                    "meaning": "Oil prices dropped, as part of the statement attributed to Kuhns.",
+                    "operators": [
+                      "she said"
+                    ]
+                  },
+                  {
+                    "quote": "also eases the cost of transporting food from California to the other 49 states",
+                    "meaning": "The drop in oil prices also eases the cost of transporting that food, according to Kuhns.",
+                    "operators": [
+                      "also",
+                      "she said"
+                    ]
+                  },
+                  {
+                    "quote": "transporting food from California to the other 49 states",
+                    "meaning": "Food is transported from California to the other 49 states.",
+                    "operators": [
+                      "the other 49 states",
+                      "she said"
+                    ]
+                  },
+                  {
+                    "quote": "she said",
+                    "meaning": "Kuhns is credited with the preceding statement.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern oil prices in the discussion of transporting food from California to the other 49 states. The opening span is narrator-asserted; the later statement is attributed to economist Annemarie Kuhns. Neither span specifies a separate period for its oil-price movement. The selected comparison is between an increase and a drop, not between their shared assertion about transport costs.",
+            "coverage_notes": "Both spans also say the stated oil-price movement eases transport costs. The opening span's claim that an increase eases those costs is awkward in context, but it is retained literally, not replaced with a drop."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "reported_disagreement": 1
+    }
+  }
+}

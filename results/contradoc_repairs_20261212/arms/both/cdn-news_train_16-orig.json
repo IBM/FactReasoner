@@ -1,0 +1,135 @@
+{
+  "id": "cdn-news_train_16-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "43d38103d1e87ac7902c0db7ddc8dc9790803420db74ba27303bd01673334fd9",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Murray said last week that the search effort would stop if no signs of life were found at the sixth hole.",
+            "start": 3027,
+            "end": 3132
+          },
+          "right": {
+            "quote": "Under pressure from the families, however, he agreed to try one more time.",
+            "start": 3133,
+            "end": 3207
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Murray said the search effort would stop if no signs of life were found at the sixth hole.",
+          "Under pressure from the families, Murray agreed to try one more time."
+        ],
+        "explanation": "The first target reports Murray’s conditional statement about stopping the search; it does not assert that the search stopped. The second reports his agreement to try again under family pressure. The stated pressure explains the change in plan, so the two claims can coexist.",
+        "coexistence": "Murray stated a conditional stopping plan, then agreed under family pressure to make another attempt.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Murray said last week that the search effort would stop if no signs of life were found at the sixth hole."
+            },
+            {
+              "source": "text",
+              "quote": "Under pressure from the families, however, he agreed to try one more time."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The first anchor attributes a conditional plan to Murray; the second explicitly attributes his agreement to try again to family pressure. It asserts agreement, not that another attempt had already been completed.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Murray said the search effort would stop if no signs of life were found at the sixth hole.",
+                "predicates": [
+                  {
+                    "quote": "Murray said last week",
+                    "meaning": "The statement about stopping the search is attributed to Murray and was made last week.",
+                    "operators": [
+                      "said",
+                      "last week"
+                    ]
+                  },
+                  {
+                    "quote": "the search effort would stop if no signs of life were found at the sixth hole",
+                    "meaning": "Murray described a stop to the search as conditional on finding no signs of life at the sixth hole.",
+                    "operators": [
+                      "Murray said last week",
+                      "would",
+                      "if",
+                      "no",
+                      "at the sixth hole"
+                    ]
+                  },
+                  {
+                    "quote": "if no signs of life were found at the sixth hole",
+                    "meaning": "Finding no signs of life at the sixth hole is the stated condition, not an independent assertion that none were found.",
+                    "operators": [
+                      "if",
+                      "no",
+                      "at the sixth hole"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Under pressure from the families, Murray agreed to try one more time.",
+                "predicates": [
+                  {
+                    "quote": "Under pressure from the families",
+                    "meaning": "The families exerted pressure on Murray in connection with the decision described.",
+                    "operators": [
+                      "Under pressure from the families"
+                    ]
+                  },
+                  {
+                    "quote": "he agreed to try one more time",
+                    "meaning": "Murray agreed to make one additional attempt; this wording does not itself say the attempt had been carried out.",
+                    "operators": [
+                      "agreed",
+                      "one more time"
+                    ]
+                  },
+                  {
+                    "quote": "try one more time",
+                    "meaning": "The contemplated action was one additional attempt.",
+                    "operators": [
+                      "one more time"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "In context, “he” refers to Murray, and both spans concern the same search for the six miners. The first reports what Murray said last week about a conditional stopping point at the sixth hole; the second describes a subsequent agreement made under family pressure. “One more time” is relative to the preceding search effort, not a separately identified search. The first span does not itself assert that its condition occurred, and the second asserts agreement rather than completion of an attempt. Context describes further drilling, but does not require inventing another search or an intervening reversal.",
+            "coverage_notes": "The family pressure and the conditional absence of signs of life are retained separately from the selected comparison. “However” marks a contrast between the reported stopping condition and the later agreement; neither span contains an internal conflicting assertion."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

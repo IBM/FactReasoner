@@ -1,0 +1,159 @@
+{
+  "id": "cd-3502252178_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "b88d2a66bc589c1966789d6dd5ddd818b9cc80da52f14e7403e5ed64bb74433e",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The episode was written by a single writer, John Smith.",
+            "start": 192,
+            "end": 247
+          },
+          "right": {
+            "quote": "\" Sailor Mouth \" was directed by Andrew Overtoom , and was written by Walt Dohrn , Paul Tibbitt , and Merriwether Williams.",
+            "start": 3902,
+            "end": 4025
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The episode “Sailor Mouth” was written by a single writer, John Smith.",
+          "“Sailor Mouth” was written by Walt Dohrn, Paul Tibbitt, and Merriwether Williams."
+        ],
+        "explanation": "Both spans identify the writers of the same episode. The first explicitly says it had a single writer, John Smith, while the second credits three different writers.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The episode was written by a single writer, John Smith."
+            },
+            {
+              "source": "text",
+              "quote": "\" Sailor Mouth \" was directed by Andrew Overtoom , and was written by Walt Dohrn , Paul Tibbitt , and Merriwether Williams."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Eventually , he loses the game and accidentally utters the swear word.",
+            "start": 2675,
+            "end": 2745
+          },
+          "right": {
+            "quote": "SpongeBob bursts through the front door and tells Mr. Krabs that Patrick said the swear word , Patrick then joins along.",
+            "start": 2837,
+            "end": 2957
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "After losing Eels and Escalators, SpongeBob accidentally uttered the swear word.",
+          "When SpongeBob reached Mr. Krabs, he told him that Patrick had said the swear word."
+        ],
+        "explanation": "The second span reports what SpongeBob told Mr. Krabs, not a narrator-confirmed account of who swore. SpongeBob's statement does not negate the account that he himself swore.",
+        "coexistence": "SpongeBob swore during the game and then told Mr. Krabs that Patrick had said the word, possibly shifting blame.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Eventually , he loses the game and accidentally utters the swear word."
+            },
+            {
+              "source": "text",
+              "quote": "Patrick then races to the Krusty Krab to tell Mr. Krabs with SpongeBob trying to stop him."
+            },
+            {
+              "source": "text",
+              "quote": "SpongeBob bursts through the front door and tells Mr. Krabs that Patrick said the swear word , Patrick then joins along."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Eventually , Mr. Krabs stops their gibberish explanations , and takes SpongeBob and Patrick outside and makes them paint the Krusty Krab as punishment.",
+            "start": 2958,
+            "end": 3109
+          },
+          "right": {
+            "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job , but he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured.",
+            "start": 3110,
+            "end": 3299
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Mr. Krabs takes SpongeBob and Patrick outside and makes them paint the Krusty Krab as punishment.",
+          "Mr. Krabs is about to give SpongeBob and Patrick the job, but injures his foot and swears before doing so."
+        ],
+        "explanation": "The job is naturally the Krusty Krab painting task. The first span says Mr. Krabs makes them paint; the second places him on the verge of giving them that job when he is interrupted. The subsequent account has SpongeBob and Patrick run to Mama Krabs, not paint the Krusty Krab. Reconciliation would require an unmentioned return to the task.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "makes them paint the Krusty Krab as punishment"
+            },
+            {
+              "source": "text",
+              "quote": "about to give SpongeBob and Patrick the job , but he hits his foot on a rock"
+            },
+            {
+              "source": "text",
+              "quote": "When SpongeBob and Patrick hear all the swear words , they run to Mama Krabs ' house"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "“the job” is the Krusty Krab painting task described immediately before it.",
+            "The interruption and departure prevent SpongeBob and Patrick from painting the Krusty Krab in the episode described."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "cached_calls": 5,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

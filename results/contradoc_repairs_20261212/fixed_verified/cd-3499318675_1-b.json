@@ -1,0 +1,252 @@
+{
+  "id": "cd-3499318675_1-b",
+  "fingerprint": "30743b3f34a3312451e49e9479b1b1b85bf024359161972b9146fdb37e11d7d5",
+  "result": {
+    "text_sha256": "217a4d8e68572010e6f259b56066b7c2fd1d4555f23a709bbef5ae5261df7ac3",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "It served as a connector between NY 31 , its parent route , in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge.",
+            "start": 128,
+            "end": 279
+          },
+          "right": {
+            "quote": "It did not serve as a connector between NY 31, its parent route, in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge.",
+            "start": 1490,
+            "end": 1646
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "NY 31B served as a connector between NY 31 in Weedsport and NY 5 in Elbridge.",
+          "NY 31B did not serve as a connector between NY 31 in Weedsport and NY 5 in Elbridge."
+        ],
+        "explanation": "Both spans refer to NY 31B and the same two endpoints. One asserts that it served as their connector; the other explicitly denies that assertion. The document supplies no distinct period for the denial.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It served as a connector between NY 31 , its parent route , in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge."
+            },
+            {
+              "source": "text",
+              "quote": "It did not serve as a connector between NY 31, its parent route, in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The referent and endpoints align, while the connector predicate is directly affirmed and denied. Reconciling them by assigning different periods would require an unmentioned timing distinction.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "NY 31B served as a connector between NY 31 in Weedsport and NY 5 in Elbridge.",
+                "predicates": [
+                  {
+                    "quote": "It served as a connector between NY 31 , its parent route , in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge.",
+                    "meaning": "NY 31B served as a connector between the specified routes at the specified places.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NY 31 , its parent route ,",
+                    "meaning": "NY 31 was NY 31B’s parent route.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NY 31 , its parent route , in the Cayuga County village of Weedsport",
+                    "meaning": "The specified NY 31 endpoint was in Weedsport, a village in Cayuga County.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NY 5 in the Onondaga County town of Elbridge",
+                    "meaning": "The specified NY 5 endpoint was in Elbridge, a town in Onondaga County.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "NY 31B did not serve as a connector between NY 31 in Weedsport and NY 5 in Elbridge.",
+                "predicates": [
+                  {
+                    "quote": "It did not serve as a connector between NY 31, its parent route, in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge.",
+                    "meaning": "NY 31B did not serve as a connector between the specified routes at the specified places.",
+                    "operators": [
+                      "did not"
+                    ]
+                  },
+                  {
+                    "quote": "NY 31, its parent route,",
+                    "meaning": "NY 31 was NY 31B’s parent route.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NY 31, its parent route, in the Cayuga County village of Weedsport",
+                    "meaning": "The specified NY 31 endpoint was in Weedsport, a village in Cayuga County.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NY 5 in the Onondaga County town of Elbridge",
+                    "meaning": "The specified NY 5 endpoint was in Elbridge, a town in Onondaga County.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both instances of “It” refer to NY 31B. Both spans use the same endpoints and speak in the past tense about the route; neither supplies a distinct period or event. The second span’s “did not” negates the same connector predicate asserted by the first.",
+            "coverage_notes": "The parent-route and endpoint assertions are retained but are not the selected comparison. The right span’s negative connector assertion is also at odds with its surrounding route description; that contextual issue does not change its literal polarity."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County.",
+            "start": 427,
+            "end": 560
+          },
+          "right": {
+            "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it.",
+            "start": 2300,
+            "end": 2470
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The NY 31B designation was replaced by CR 31B in Cayuga County; the sentence associates that replacement with its removal in 1980.",
+          "The Cayuga County section of former NY 31B was designated CR 31B in the account of its April 1, 1981 transfer."
+        ],
+        "explanation": "The targets concern the same Cayuga County route, but they date distinct stated actions: removal of the NY 31B designation in 1980 and transfer of the former route’s Cayuga County section in 1981. The left span calls CR 31B its replacement without separately stating when that county designation took effect.",
+        "coexistence": "The state designation was removed in 1980; the former route’s Cayuga County section was transferred to the county and designated CR 31B on April 1, 1981.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County."
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B remained unchanged until January 2 , 1980 , when the NY 31B designation was removed.   Ownership and maintenance of NY 31B 's former routing was gradually transferred to the counties it went through , namely Cayuga and Onondaga."
+            },
+            {
+              "source": "text",
+              "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The history explicitly separates removal of the state designation from the gradual transfer of its former routing. The Cayuga County transfer and CR 31B designation are stated in the account dated April 1, 1981; the replacement wording does not require that transfer to have occurred in 1980.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The NY 31B designation was replaced by CR 31B in Cayuga County; the sentence associates that replacement with its removal in 1980.",
+                "predicates": [
+                  {
+                    "quote": "The NY 31B designation was removed in 1980",
+                    "meaning": "The NY 31B designation was removed in 1980.",
+                    "operators": [
+                      "in 1980"
+                    ]
+                  },
+                  {
+                    "quote": "was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County",
+                    "meaning": "The NY 31B designation was replaced by CR 31B in Cayuga County. The sentence links this replacement to the removal dated 1980, without separately dating when the county designation took effect.",
+                    "operators": [
+                      "in 1980",
+                      "in Cayuga County"
+                    ]
+                  },
+                  {
+                    "quote": "replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County",
+                    "meaning": "The NY 31B designation was also replaced by CR 99 in Onondaga County.",
+                    "operators": [
+                      "in Onondaga County"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The Cayuga County section of former NY 31B was designated CR 31B in the account of its April 1, 1981 transfer.",
+                "predicates": [
+                  {
+                    "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981",
+                    "meaning": "The former NY 31B section in Cayuga County was transferred to Cayuga County on April 1, 1981, one year after the Onondaga County transfer described in context.",
+                    "operators": [
+                      "former",
+                      "one year later on April 1 , 1981"
+                    ]
+                  },
+                  {
+                    "quote": "was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B",
+                    "meaning": "The Cayuga County section was designated CR 31B in the account of its April 1, 1981 transfer.",
+                    "operators": [
+                      "one year later on April 1 , 1981"
+                    ]
+                  },
+                  {
+                    "quote": "designated as CR 31B for the state route that preceded it",
+                    "meaning": "The CR 31B designation refers back to the preceding state route, NY 31B.",
+                    "operators": [
+                      "for the state route that preceded it"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the former NY 31B routing in Cayuga County, not separate routes. The left dates removal to 1980 and links it to replacement by county routes; it does not give a separate effective date for the Cayuga County replacement. The right dates the Cayuga County transfer to April 1, 1981 and couples that transfer with designation as CR 31B. Its ‘one year later’ refers to the Onondaga County transfer on April 1, 1980 in context. These dates attach to distinct stated actions, so their precise timing relationship remains uncertain.",
+            "coverage_notes": "The left also asserts replacement by CR 99 in Onondaga County. The right supplies the naming rationale for CR 31B. Neither is the selected cross-target comparison; no internal conflict is identified."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 6618,
+      "completion_tokens": 3978,
+      "reasoning_tokens": 1910,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  },
+  "seconds": 34.271540708024986
+}

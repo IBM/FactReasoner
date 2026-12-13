@@ -1,0 +1,292 @@
+{
+  "id": "cdn-news_train_23-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "b51dd5c0fb1fe69c2fbd5827334b4f5cc0e9c95c1d89627a42146918b5abf3f8",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The government alleges that in January, Oakley attempted to sell the \"pieces of scrap\" to someone he thought was a French agent -- but in reality was an undercover FBI agent, Moncier said.",
+            "start": 1892,
+            "end": 2080
+          },
+          "right": {
+            "quote": "Sources told CNN that federal authorities have been following Oakley and investigating the case for at least six months, after he allegedly tried to sell the classified material.",
+            "start": 3169,
+            "end": 3347
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "As Moncier reported the government’s allegation, Oakley attempted in January to sell the “pieces of scrap” to a person he thought was a French agent.",
+          "Sources told CNN that Oakley allegedly tried to sell the classified material before federal authorities began following him and investigating the case."
+        ],
+        "explanation": "On the normal reading that both spans refer to the same attempted sale, the right span places the investigation after that attempt. The left span identifies the prospective buyer as an undercover FBI agent, while the document says the FBI launched an investigation and then developed a sting operation. That chronology places the investigation before the apparent undercover sale. The conflict depends on aligning the attempts and the investigations; neither identity is explicitly stated.",
+        "coexistence": "The right span could refer to an earlier, separate alleged attempt to sell, followed by investigation and the January attempt involving the undercover agent. The document does not establish that additional attempt.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The government alleges that in January, Oakley attempted to sell the \"pieces of scrap\" to someone he thought was a French agent -- but in reality was an undercover FBI agent, Moncier said."
+            },
+            {
+              "source": "text",
+              "quote": "Sources told CNN that federal authorities have been following Oakley and investigating the case for at least six months, after he allegedly tried to sell the classified material."
+            },
+            {
+              "source": "text",
+              "quote": "when authorities learned of Oakley's alleged intentions six months ago, the FBI and Department of Energy launched a joint investigation. The FBI then developed a sting operation"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reconciling the stated orderings requires an unmentioned earlier sale attempt distinct from the January attempt with the undercover buyer, or a distinct investigation. Neither distinction is anchored in the text.",
+          "assumptions": [
+            "The two references to an alleged attempt to sell concern the same attempt.",
+            "The investigation in the right span is the joint investigation described elsewhere in the document.",
+            "The undercover FBI buyer was part of the subsequently developed sting operation."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "As Moncier reported the government’s allegation, Oakley attempted in January to sell the “pieces of scrap” to a person he thought was a French agent.",
+                "predicates": [
+                  {
+                    "quote": "The government alleges that in January, Oakley attempted to sell the \"pieces of scrap\" to someone he thought was a French agent",
+                    "meaning": "Moncier reports a government allegation that Oakley attempted this sale in January; the sentence does not assert that a sale was completed.",
+                    "operators": [
+                      "The government alleges",
+                      "in January",
+                      "Moncier said"
+                    ]
+                  },
+                  {
+                    "quote": "he thought was a French agent",
+                    "meaning": "Oakley believed the prospective buyer was a French agent.",
+                    "operators": [
+                      "he thought"
+                    ]
+                  },
+                  {
+                    "quote": "but in reality was an undercover FBI agent",
+                    "meaning": "The prospective buyer was actually an undercover FBI agent, contrary to Oakley’s belief.",
+                    "operators": [
+                      "in reality",
+                      "Moncier said"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Sources told CNN that Oakley allegedly tried to sell the classified material before federal authorities began following him and investigating the case.",
+                "predicates": [
+                  {
+                    "quote": "federal authorities have been following Oakley",
+                    "meaning": "Federal authorities have followed Oakley for at least six months, according to sources speaking to CNN.",
+                    "operators": [
+                      "Sources told CNN",
+                      "for at least six months",
+                      "after he allegedly tried to sell the classified material"
+                    ]
+                  },
+                  {
+                    "quote": "investigating the case for at least six months",
+                    "meaning": "Federal authorities have investigated the case for at least six months, according to those sources.",
+                    "operators": [
+                      "Sources told CNN",
+                      "for at least six months",
+                      "after he allegedly tried to sell the classified material"
+                    ]
+                  },
+                  {
+                    "quote": "after he allegedly tried to sell the classified material",
+                    "meaning": "An alleged attempt by Oakley to sell the classified material preceded the period of following and investigation.",
+                    "operators": [
+                      "Sources told CNN",
+                      "after",
+                      "allegedly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The January attempt in the left span and the alleged attempt in the right span can refer to the same event, but neither span establishes a completed sale. “After” orders the alleged attempt before the following and investigation; “for at least six months” bounds the duration of those activities, not the sale. The document’s discussion of authorities learning of Oakley’s alleged intentions in January is consistent with that sequence. Moncier reports the government’s allegation in the left span; sources speak to CNN in the right. “Pieces of scrap” and “classified material” are different descriptions, not necessarily different objects.",
+            "coverage_notes": "The left span also distinguishes Oakley’s belief about the buyer from the buyer’s actual undercover FBI role. The right span separately asserts both following Oakley and investigating the case. Neither distinction creates a cross-target conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The government alleges that in January, Oakley attempted to sell the \"pieces of scrap\" to someone he thought was a French agent -- but in reality was an undercover FBI agent, Moncier said.",
+            "start": 1892,
+            "end": 2080
+          },
+          "right": {
+            "quote": "A government official with with knowledge of the case said that when authorities learned of Oakley's alleged intentions six months ago, the FBI and Department of Energy launched a joint investigation. The FBI then developed a sting operation, government officials familiar with the case said, and authorities intervened before there could be any involvement of a foreign country.",
+            "start": 3532,
+            "end": 3911
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "According to Moncier, the government alleges that Oakley attempted in January to sell pieces of scrap to a person who was in reality an undercover FBI agent.",
+          "Officials reported that the FBI developed a sting operation and that authorities intervened before any foreign-country involvement could occur."
+        ],
+        "explanation": "The alleged attempted sale to a person Oakley thought was a French agent does not conflict with intervention before foreign-country involvement: the prospective buyer was reported to be an undercover FBI agent, not a French agent. The text does not expressly identify that buyer as part of the sting operation.",
+        "coexistence": "Oakley could attempt to sell the scrap to the undercover FBI agent while authorities intervened before any foreign country became involved.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "someone he thought was a French agent -- but in reality was an undercover FBI agent"
+            },
+            {
+              "source": "text",
+              "quote": "The FBI then developed a sting operation, government officials familiar with the case said, and authorities intervened before there could be any involvement of a foreign country."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The left span explicitly distinguishes Oakley's belief about the buyer from the buyer's reported actual FBI identity. The right span addresses actual foreign-country involvement, not Oakley's belief. Neither claim requires identifying the undercover buyer as part of the sting.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "According to Moncier, the government alleges that Oakley attempted in January to sell pieces of scrap to a person who was in reality an undercover FBI agent.",
+                "predicates": [
+                  {
+                    "quote": "The government alleges that in January, Oakley attempted to sell the \"pieces of scrap\" to someone",
+                    "meaning": "Moncier reports a government allegation that Oakley tried, in January, to sell the pieces of scrap to a person; the wording does not assert that a sale was completed.",
+                    "operators": [
+                      "The government alleges that",
+                      "in January",
+                      "attempted to",
+                      "Moncier said"
+                    ]
+                  },
+                  {
+                    "quote": "someone he thought was a French agent",
+                    "meaning": "Oakley believed the prospective buyer was a French agent; this does not assert that the person was one.",
+                    "operators": [
+                      "he thought",
+                      "Moncier said"
+                    ]
+                  },
+                  {
+                    "quote": "but in reality was an undercover FBI agent",
+                    "meaning": "The prospective buyer was actually an undercover FBI agent, as reported by Moncier.",
+                    "operators": [
+                      "in reality",
+                      "Moncier said"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "claim": "Officials reported that the FBI developed a sting operation and that authorities intervened before any foreign-country involvement could occur.",
+                "predicates": [
+                  {
+                    "quote": "A government official with with knowledge of the case",
+                    "meaning": "The speaker is described as a government official with knowledge of the case.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "when authorities learned of Oakley's alleged intentions six months ago",
+                    "meaning": "Authorities learned of intentions attributed to Oakley six months before the report; the intentions are characterized as alleged.",
+                    "operators": [
+                      "when",
+                      "alleged",
+                      "six months ago",
+                      "A government official with with knowledge of the case said that"
+                    ]
+                  },
+                  {
+                    "quote": "the FBI and Department of Energy launched a joint investigation",
+                    "meaning": "The FBI and Department of Energy began a joint investigation when authorities learned of those alleged intentions, according to the official.",
+                    "operators": [
+                      "when",
+                      "A government official with with knowledge of the case said that"
+                    ]
+                  },
+                  {
+                    "quote": "The FBI then developed a sting operation",
+                    "meaning": "The FBI subsequently developed a sting operation, according to government officials familiar with the case.",
+                    "operators": [
+                      "then",
+                      "government officials familiar with the case said"
+                    ]
+                  },
+                  {
+                    "quote": "government officials familiar with the case",
+                    "meaning": "The sources for the sting-operation and intervention account are described as government officials familiar with the case.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "authorities intervened before there could be any involvement of a foreign country",
+                    "meaning": "Authorities intervened before foreign-country involvement could occur; the statement does not say that no one was believed to be a foreign agent.",
+                    "operators": [
+                      "before",
+                      "could",
+                      "any",
+                      "government officials familiar with the case said"
+                    ]
+                  }
+                ],
+                "selected": [
+                  3,
+                  5
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Oakley case. The left places an alleged attempted sale in January and distinguishes Oakley's belief about the buyer from the buyer's reported actual identity. The right places discovery of alleged intentions six months before the report, followed by an investigation and then a sting; it does not expressly identify the undercover buyer as part of that sting. Its foreign-country clause concerns involvement, not Oakley's belief. The sources and their levels of commitment differ.",
+            "coverage_notes": "The right's official-with-knowledge description, discovery of alleged intentions, and joint investigation are inventoried but not selected for the strongest comparison. Neither span specifies a completed sale. No internal conflict is asserted."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 7785,
+      "completion_tokens": 5122,
+      "reasoning_tokens": 2961,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

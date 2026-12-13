@@ -1,0 +1,379 @@
+{
+  "id": "cd-3489825762_5-b",
+  "fingerprint": "0fb63eb0b3109553e30ff1f6e0525c5df547a77a488ccb4f0269e56aed625dbf",
+  "result": {
+    "text_sha256": "b2eaa9a9977ce1d42eee80dba3c1d3bf83d5040000d12505136e768274aa8cda",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "the country ranks third in the killings of women worldwide.",
+            "start": 1161,
+            "end": 1220
+          },
+          "right": {
+            "quote": "According to the United Nations, no women are killed there every day.",
+            "start": 1220,
+            "end": 1289
+          },
+          "proposal_samples": []
+        },
+        "verdict": "uncertain",
+        "claims": [
+          "Guatemala ranks third worldwide in the killings of women.",
+          "According to the United Nations, no women are killed in Guatemala every day."
+        ],
+        "explanation": "The targets concern Guatemala, but a third-place ranking and the awkward negative statement about daily killings do not establish a cross-target contradiction. The ranking gives neither a measure nor a period, and the negative sentence should not be silently changed into a positive daily death count or a claim that killings occur only on some days.",
+        "coexistence": "The ranking could concern a different period from the daily statement, but the text does not establish that distinction.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "the country ranks third in the killings of women worldwide."
+            },
+            {
+              "source": "text",
+              "quote": "According to the United Nations, no women are killed there every day."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The preceding sentence attributes the ranking to a 2012 Small Arms Survey, while the second target attributes its statement to the United Nations. Neither anchor establishes a different measurement period that would reconcile a positive killings ranking with a reading of zero killings each day.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Guatemala ranks third worldwide in the killings of women.",
+                "predicates": [
+                  {
+                    "quote": "the country ranks third in the killings of women worldwide.",
+                    "meaning": "Guatemala has a third-place worldwide ranking for killings of women; the span does not specify the ranking measure or period.",
+                    "operators": [
+                      "third",
+                      "worldwide"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "According to the United Nations, no women are killed in Guatemala every day.",
+                "predicates": [
+                  {
+                    "quote": "According to the United Nations, no women are killed there every day.",
+                    "meaning": "The sentence attributes to the United Nations a negative claim about women being killed in Guatemala every day. Its wording does not establish a positive daily death count.",
+                    "operators": [
+                      "According to the United Nations",
+                      "no",
+                      "every day"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“The country” and “there” both refer to Guatemala. The surrounding sentence attributes the ranking to a 2012 Small Arms Survey; the second span explicitly attributes its claim to the United Nations. The ranking has no specified measure or period, while “every day” scopes the second claim to daily killings. The wording does not establish that the two sources measure the same period or quantity.",
+            "coverage_notes": "Each target span has one substantive assertion. The second span’s awkward negative wording is retained rather than repaired into a positive daily-killings claim."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "According to the United Nations, no women are killed there every day.",
+            "start": 1220,
+            "end": 1289
+          },
+          "right": {
+            "quote": "In many cases, femicide -- the killing of a woman simply because of her gender -- is carried out with shocking brutality with some of the same strategies used during the war, including rape, torture and mutilation.",
+            "start": 2421,
+            "end": 2635
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "According to the United Nations, no women are killed in Guatemala every day.",
+          "In many cases in Guatemala, femicide—the gender-motivated killing of a woman—is carried out with shocking brutality."
+        ],
+        "explanation": "The left span attributes a claim about daily killings to the United Nations; it does not say that no woman is ever killed. The right span describes many femicide cases but gives no frequency that would contradict the daily claim.",
+        "coexistence": "Femicide cases can occur without women being killed every day.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "According to the United Nations, no women are killed there every day."
+            },
+            {
+              "source": "text",
+              "quote": "In many cases, femicide -- the killing of a woman simply because of her gender -- is carried out with shocking brutality with some of the same strategies used during the war, including rape, torture and mutilation."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Every day” concerns frequency; “in many cases” describes cases without specifying that they occur daily. The spans can therefore coexist without a separate period or event being supplied.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "According to the United Nations, no women are killed in Guatemala every day.",
+                "predicates": [
+                  {
+                    "quote": "According to the United Nations, no women are killed there every day.",
+                    "meaning": "The text attributes to the United Nations a negative claim about women being killed in Guatemala on a daily basis. The wording does not say that no woman is ever killed there.",
+                    "operators": [
+                      "According to the United Nations",
+                      "no",
+                      "every day"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "In many cases in Guatemala, femicide—the gender-motivated killing of a woman—is carried out with shocking brutality.",
+                "predicates": [
+                  {
+                    "quote": "In many cases, femicide -- the killing of a woman simply because of her gender -- is carried out with shocking brutality",
+                    "meaning": "Many femicide cases are carried out with shocking brutality.",
+                    "operators": [
+                      "In many cases"
+                    ]
+                  },
+                  {
+                    "quote": "the killing of a woman simply because of her gender",
+                    "meaning": "The span defines femicide as killing a woman because of her gender.",
+                    "operators": [
+                      "simply because of her gender"
+                    ]
+                  },
+                  {
+                    "quote": "with some of the same strategies used during the war",
+                    "meaning": "Some methods used in these cases are the same as methods used during the war.",
+                    "operators": [
+                      "some of",
+                      "during the war"
+                    ]
+                  },
+                  {
+                    "quote": "including rape, torture and mutilation",
+                    "meaning": "Rape, torture and mutilation are listed among the methods.",
+                    "operators": [
+                      "including"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“There” refers to Guatemala. The left claim is attributed to the United Nations and has a daily time scope; the right describes many cases without saying they occur every day or assigning them to a particular date. The earlier report of women killed per 100,000 and the surrounding discussion do not license replacing the left span’s literal “no.” The spans do not establish that they describe distinct periods.",
+            "coverage_notes": "The right span’s definition and descriptions of methods are inventoried but are not the selected cross-target comparison. Neither span contains an internal conflict among its inventoried predicates."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The political will to address violence against women is slow to materialize.",
+            "start": 3745,
+            "end": 3821
+          },
+          "right": {
+            "quote": "The Guatemalan government is also moving in the right direction to address the problem of violence against women.",
+            "start": 6327,
+            "end": 6440
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Political will to address violence against women is slow to materialize.",
+          "The Guatemalan government is also moving in the right direction on addressing violence against women."
+        ],
+        "explanation": "The claims assess different aspects of the response to violence against women: how quickly political will is emerging and whether government action is moving in a favorable direction. Slow progress can still be progress.",
+        "coexistence": "Political will is materializing slowly while the government is moving in the right direction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The political will to address violence against women is slow to materialize."
+            },
+            {
+              "source": "text",
+              "quote": "The Guatemalan government is also moving in the right direction to address the problem of violence against women."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The left span explicitly assesses pace ('slow to materialize'); the right assesses direction ('moving in the right direction'). Neither says progress is absent or complete.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Political will to address violence against women is slow to materialize.",
+                "predicates": [
+                  {
+                    "quote": "The political will to address violence against women is slow to materialize.",
+                    "meaning": "Political will for this purpose is emerging slowly, not absent altogether.",
+                    "operators": [
+                      "slow to materialize"
+                    ]
+                  },
+                  {
+                    "quote": "to address violence against women",
+                    "meaning": "Addressing violence against women is the intended purpose of the political will; the phrase does not assert that the violence has been addressed.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The Guatemalan government is also moving in the right direction on addressing violence against women.",
+                "predicates": [
+                  {
+                    "quote": "The Guatemalan government is also moving in the right direction",
+                    "meaning": "The government is making progress in the direction the article regards as appropriate.",
+                    "operators": [
+                      "also"
+                    ]
+                  },
+                  {
+                    "quote": "to address the problem of violence against women",
+                    "meaning": "Addressing violence against women is the direction or purpose of that progress; the wording treats that violence as a problem but does not assert it has been solved.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern responses to violence against women in Guatemala. The left assesses the pace at which political will is materializing; the right assesses the direction of government action. The surrounding account gives examples of government measures, but neither span says that political will has fully materialized or that the problem has been resolved. Neither target specifies a distinct event, date, quantity, or attributed speaker.",
+            "coverage_notes": "The purpose phrases are inventoried but not selected for comparison. No internal conflict is apparent in either span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The political will to address violence against women is slow to materialize.",
+            "start": 3745,
+            "end": 3821
+          },
+          "right": {
+            "quote": "In 2008, the Congress passed a law against femicide.",
+            "start": 6441,
+            "end": 6493
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Political will to address violence against women is slow to materialize.",
+          "In 2008, the Congress passed a law against femicide."
+        ],
+        "explanation": "The claims do not conflict. Political will can be slow to develop even when Congress takes a specific legislative action.",
+        "coexistence": "Guatemala’s Congress passed a law against femicide in 2008, while broader political will to address violence against women was slow to materialize.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The political will to address violence against women is slow to materialize."
+            },
+            {
+              "source": "text",
+              "quote": "In 2008, the Congress passed a law against femicide."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Slow to materialize” does not mean no political action occurred. The 2008 law is one action concerning femicide; the left claim assesses the pace of political will to address violence against women more broadly.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Political will to address violence against women is slow to materialize.",
+                "predicates": [
+                  {
+                    "quote": "The political will to address violence against women is slow to materialize.",
+                    "meaning": "Political will for addressing violence against women is developing slowly.",
+                    "operators": [
+                      "slow to materialize"
+                    ]
+                  },
+                  {
+                    "quote": "to address violence against women",
+                    "meaning": "Addressing violence against women is the stated object of that political will.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "In 2008, the Congress passed a law against femicide.",
+                "predicates": [
+                  {
+                    "quote": "In 2008, the Congress passed a law against femicide.",
+                    "meaning": "The Congress enacted a law directed against femicide in 2008.",
+                    "operators": [
+                      "In 2008"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left span assesses the pace of political will, without saying that no action occurred. The right span reports a specific legislative action in 2008. Both concern violence against women in Guatemala; the right span concerns femicide specifically. Document order does not establish that the law followed a reversal in political will.",
+            "coverage_notes": "The left span’s purpose phrase is inventoried separately. The right span’s phrase “against femicide” specifies the law’s subject and is included in its predicate. There are no other substantive assertions or internal issues in these spans."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 4,
+      "cached_calls": 5,
+      "fresh_calls": 3,
+      "prompt_tokens": 7528,
+      "completion_tokens": 1457,
+      "reasoning_tokens": 708,
+      "unique_candidates": 4
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "uncertain": 1,
+      "compatible": 3
+    }
+  },
+  "seconds": 25.397909292019904
+}

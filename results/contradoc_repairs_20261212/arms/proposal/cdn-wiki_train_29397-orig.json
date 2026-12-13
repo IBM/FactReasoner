@@ -1,0 +1,109 @@
+{
+  "id": "cdn-wiki_train_29397-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "c4c9ab679f287c4015af6689eb39947be67eef77a35a8fc6fc5c89428415ded4",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Nelsen lost his hand in a hunting accident in 1933 , and was forced to retire as a ski jumper.",
+            "start": 951,
+            "end": 1045
+          },
+          "right": {
+            "quote": "In a hunting accident in 1932 , he lost an arm , and never jumped again.",
+            "start": 5023,
+            "end": 5095
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Nelsen lost his hand in a hunting accident in 1933 and was forced to retire as a ski jumper.",
+          "Nelsen lost an arm in a hunting accident in 1932 and never jumped again."
+        ],
+        "explanation": "Both passages normally describe the hunting accident that ended Nelsen’s jumping career, but they date it to different years. Losing an arm could also be described as losing a hand, so the injury descriptions are not the strongest conflict. The text does not explicitly establish that the accidents are the same event.",
+        "coexistence": "Two separate hunting accidents could account for the dates, but the text supplies no second accident.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Nelsen lost his hand in a hunting accident in 1933 , and was forced to retire as a ski jumper."
+            },
+            {
+              "source": "text",
+              "quote": "In a hunting accident in 1932 , he lost an arm , and never jumped again."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two descriptions refer to the same career-ending hunting accident."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "In 1916 , he won the Championship of Canada Ski Jumping Contest , which he would subsequently defend every year until 1920.",
+            "start": 2632,
+            "end": 2755
+          },
+          "right": {
+            "quote": "He became Canadian champion five times , in 1917 , 1918 , 1919 , 1920 and 1922.",
+            "start": 3629,
+            "end": 3708
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Nelsen won the Championship of Canada Ski Jumping Contest in 1916 and defended it every year through 1920.",
+          "Nelsen became Canadian champion five times: in 1917, 1918, 1919, 1920 and 1922."
+        ],
+        "explanation": "On the normal reading that winning and defending the named championship counts as becoming Canadian champion, the first account includes a 1916 title, while the second gives an exhaustive five-title list that excludes 1916. The text does not explicitly equate the contest win with the champion titles, so the conflict depends on that inference.",
+        "coexistence": "The accounts could coexist if winning the 1916 contest did not count as becoming Canadian champion, but the text supplies no such distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In 1916 , he won the Championship of Canada Ski Jumping Contest , which he would subsequently defend every year until 1920."
+            },
+            {
+              "source": "text",
+              "quote": "He became Canadian champion five times , in 1917 , 1918 , 1919 , 1920 and 1922."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Winning the Championship of Canada Ski Jumping Contest in 1916 counts as becoming Canadian champion in 1916."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2
+    }
+  }
+}

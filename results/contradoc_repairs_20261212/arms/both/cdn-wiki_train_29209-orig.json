@@ -1,0 +1,120 @@
+{
+  "id": "cdn-wiki_train_29209-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "06c2e020d1d80addda833a8377f2939ed1b99b13c16278f6a1af694bda6ce909",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The International Union for Conservation of Nature ( IUCN ) presently lacks enough information to assess the conservation status of this species.",
+            "start": 847,
+            "end": 992
+          },
+          "right": {
+            "quote": "The International Union for Conservation of Nature ( IUCN ) has listed this species as Data Deficient due to lack of specific data , while noting that its vulnerability to fishing and habitat degradation may merit concern.",
+            "start": 5133,
+            "end": 5355
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The IUCN presently lacks enough information to assess this species’ conservation status.",
+          "The IUCN has listed this species as Data Deficient."
+        ],
+        "explanation": "The claims concern the same species and the same organization, but they do not conflict. A Data Deficient listing due to lack of data can coexist with insufficient information to assess the species’ conservation status. The right span also preserves the IUCN’s qualified concern about fishing and habitat degradation.",
+        "coexistence": "The IUCN listed the species as Data Deficient because it lacked the information needed to assess its conservation status.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The International Union for Conservation of Nature ( IUCN ) presently lacks enough information to assess the conservation status of this species."
+            },
+            {
+              "source": "text",
+              "quote": "The International Union for Conservation of Nature ( IUCN ) has listed this species as Data Deficient due to lack of specific data , while noting that its vulnerability to fishing and habitat degradation may merit concern."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Listing the species as Data Deficient because of missing data is compatible with lacking enough information to assess its conservation status; neither span says the IUCN made a substantive conservation-status assessment.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The IUCN presently lacks enough information to assess this species’ conservation status.",
+                "predicates": [
+                  {
+                    "quote": "The International Union for Conservation of Nature ( IUCN ) presently lacks enough information to assess the conservation status of this species.",
+                    "meaning": "At present, the IUCN has insufficient information to assess the species’ conservation status; this does not say it has made no listing.",
+                    "operators": [
+                      "presently",
+                      "lacks enough information",
+                      "to assess"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The IUCN has listed this species as Data Deficient.",
+                "predicates": [
+                  {
+                    "quote": "The International Union for Conservation of Nature ( IUCN ) has listed this species as Data Deficient",
+                    "meaning": "The IUCN has assigned the species a Data Deficient listing.",
+                    "operators": [
+                      "has"
+                    ]
+                  },
+                  {
+                    "quote": "due to lack of specific data",
+                    "meaning": "A lack of specific data is given as the reason for that listing.",
+                    "operators": [
+                      "due to",
+                      "lack of"
+                    ]
+                  },
+                  {
+                    "quote": "while noting that its vulnerability to fishing and habitat degradation may merit concern",
+                    "meaning": "The IUCN notes that concern may be warranted about the species’ vulnerability to fishing and habitat degradation; it does not assert that concern is certain.",
+                    "operators": [
+                      "while noting that",
+                      "may"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the IUCN and the same species. The left describes its present ability to assess conservation status; the right reports a Data Deficient listing, not a substantive assessment of that status. The text supplies no intervening event or change in information. No quantity is at issue.",
+            "coverage_notes": "The left’s assessment-purpose clause is included in predicate 0. The right also gives the listing’s data-related reason and attributes a qualified concern to the IUCN; neither is discarded or treated as a separate listing."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

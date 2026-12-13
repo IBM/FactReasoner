@@ -1,0 +1,636 @@
+{
+  "id": "cdn-story_train_942-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "fc7c0e05cd9a95788f459116c118182e4cd8633dc0e0219b43c88c07bb5e21c4",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "And four of the friends (Jordan, Brandy, Ryan, Andy) wake up realizing they're tied up or otherwise physically incapacitated.",
+            "start": 1350,
+            "end": 1475
+          },
+          "right": {
+            "quote": "Ryan is tied to a chair in his room, and Anna is tied up on the bed, at her hands and her feet.",
+            "start": 1640,
+            "end": 1735
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Four friends named Jordan, Brandy, Ryan, and Andy wake up realizing that they are tied up or otherwise physically incapacitated.",
+          "Ryan is tied to a chair in his room, and Anna is tied up on the bed at her hands and feet."
+        ],
+        "explanation": "The targets name different people, but do not make incompatible claims about them. Ryan is tied up in both. The left says Andy is among four friends who wake realizing they are incapacitated; the right says Anna is tied up, not that she wakes realizing it or that Andy is unrestrained.",
+        "coexistence": "Andy and Anna are different people; Andy wakes realizing he is incapacitated, while Anna is tied up without the right span specifying whether she wakes or realizes it.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "And four of the friends (Jordan, Brandy, Ryan, Andy) wake up realizing they're tied up or otherwise physically incapacitated."
+            },
+            {
+              "source": "text",
+              "quote": "Ryan is tied to a chair in his room, and Anna is tied up on the bed, at her hands and her feet."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left predicates waking and realizing a condition of Andy; the right predicates being tied up of Anna. Those predicates can both hold without identifying Andy with Anna or changing either name. Both descriptions of Ryan agree.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Four friends named Jordan, Brandy, Ryan, and Andy wake up realizing that they are tied up or otherwise physically incapacitated.",
+                "predicates": [
+                  {
+                    "quote": "four of the friends (Jordan, Brandy, Ryan, Andy) wake up",
+                    "meaning": "The four named friends wake up.",
+                    "operators": [
+                      "four of the friends (Jordan, Brandy, Ryan, Andy)"
+                    ]
+                  },
+                  {
+                    "quote": "wake up realizing they're tied up or otherwise physically incapacitated",
+                    "meaning": "On waking, the four named friends realize that they are tied up or otherwise physically incapacitated. The span does not assign a particular condition to each person.",
+                    "operators": [
+                      "four of the friends (Jordan, Brandy, Ryan, Andy)",
+                      "or otherwise"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Ryan is tied to a chair in his room, and Anna is tied up on the bed at her hands and feet.",
+                "predicates": [
+                  {
+                    "quote": "Ryan is tied to a chair in his room",
+                    "meaning": "Ryan is tied to a chair located in his room.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Anna is tied up on the bed, at her hands and her feet",
+                    "meaning": "Anna is on the bed and tied up at her hands and feet; the wording does not say she is tied to the bed.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the friends after the group wakes the next morning or afternoon. Ryan is named in both spans. The left span names Andy among four friends who wake realizing their condition; the right names Anna as tied up but does not say that she wakes or realizes it. Neither span attributes its assertions to a character.",
+            "coverage_notes": "All substantive assertions in the targets are inventoried. The Andy/Anna difference is preserved, not silently corrected. The right span does not identify Anna as Andy or say Andy is unrestrained; the left does not say that only the four named friends are restrained."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "Four named friends—Jordan, Brandy, Ryan, and Andy—wake up and realize that they are tied up or otherwise physically incapacitated.",
+                    "predicates": [
+                      {
+                        "quote": "four of the friends (Jordan, Brandy, Ryan, Andy) wake up",
+                        "meaning": "The four named friends wake up.",
+                        "operators": [
+                          "four of the friends (Jordan, Brandy, Ryan, Andy)"
+                        ]
+                      },
+                      {
+                        "quote": "four of the friends (Jordan, Brandy, Ryan, Andy) wake up realizing they're tied up or otherwise physically incapacitated",
+                        "meaning": "On waking, each of the four named friends realizes that they are tied up or otherwise physically incapacitated; the wording does not say which condition applies to each friend.",
+                        "operators": [
+                          "four of the friends (Jordan, Brandy, Ryan, Andy)",
+                          "or otherwise"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      0,
+                      1
+                    ]
+                  },
+                  {
+                    "claim": "Ryan is tied to a chair in his room, while Anna is tied to a bed at her hands and feet.",
+                    "predicates": [
+                      {
+                        "quote": "Ryan is tied to a chair in his room",
+                        "meaning": "Ryan is tied to a chair located in his room.",
+                        "operators": []
+                      },
+                      {
+                        "quote": "Anna is tied up on the bed, at her hands and her feet",
+                        "meaning": "Anna is tied up on the bed at both her hands and her feet.",
+                        "operators": []
+                      }
+                    ],
+                    "selected": [
+                      0,
+                      1
+                    ]
+                  }
+                ],
+                "scope_notes": "Both spans describe the friends’ circumstances after the group wakes the next morning or afternoon. Ryan is the same named friend in both spans, and his chair restraint fits the left span’s broader description. The left span names Andy among the four who wake and realize their condition; the right span names Anna as tied up but does not say that she wakes or realizes it. Neither span attributes these assertions to a character.",
+                "coverage_notes": "All substantive assertions in the two targets are inventoried. The Andy/Anna difference is retained rather than repaired: the right span does not identify Anna as Andy or state that Andy is not incapacitated. Nor does the left span state that no other friend is tied up."
+              },
+              "issues": [
+                "The second selected claim says Anna is tied “to a bed,” but the target says she is “tied up on the bed.” The source locates her on the bed; it does not establish that she is attached to it. The frame’s predicate preserves the original wording, but its selected claim changes the relation."
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths, (who call themselves \"the helpers\") intent on torturing and murdering the group.",
+            "start": 1900,
+            "end": 2050
+          },
+          "right": {
+            "quote": "It's eventually revealed that the three murderers used to live in an orphanage run by Claire's father where they were terribly abused and beaten",
+            "start": 3531,
+            "end": 3675
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Steve, Brad, Norah and Chloe are described as cruel, sadistic sociopaths who call themselves “the helpers” and intend to torture and murder the group.",
+          "A later revelation says that three murderers formerly lived in an orphanage run by Claire’s father, where they were terribly abused and beaten."
+        ],
+        "explanation": "The left target attributes an intent to torture and murder to four named people; it does not say each committed murder. The right target describes three murderers who formerly lived at the orphanage. Those claims can coexist without changing either number.",
+        "coexistence": "The three murderers can be three of the four named people; the fourth can share their stated intent without being one of the three described as former orphanage residents.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths, (who call themselves \"the helpers\") intent on torturing and murdering the group."
+            },
+            {
+              "source": "text",
+              "quote": "It's eventually revealed that the three murderers used to live in an orphanage run by Claire's father where they were terribly abused and beaten"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The four-person attribution of intent and the three-person account of former residence and abuse have different predicate scopes. Neither target states that all four lived at the orphanage or that all four committed murder.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Steve, Brad, Norah and Chloe are described as cruel, sadistic sociopaths who call themselves “the helpers” and intend to torture and murder the group.",
+                "predicates": [
+                  {
+                    "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths",
+                    "meaning": "The four named people are described as cruel, sadistic sociopaths.",
+                    "operators": [
+                      "actually"
+                    ]
+                  },
+                  {
+                    "quote": "who call themselves \"the helpers\"",
+                    "meaning": "Those people call themselves “the helpers.”",
+                    "operators": [
+                      "themselves"
+                    ]
+                  },
+                  {
+                    "quote": "intent on torturing and murdering the group",
+                    "meaning": "Those people intend to torture and murder the group; this states intent, not that all four carry out a murder.",
+                    "operators": [
+                      "intent on"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "claim": "A later revelation says that three murderers formerly lived in an orphanage run by Claire’s father, where they were terribly abused and beaten.",
+                "predicates": [
+                  {
+                    "quote": "It's eventually revealed that the three murderers used to live in an orphanage",
+                    "meaning": "The account presents as a later revelation that three people described as murderers formerly lived in an orphanage.",
+                    "operators": [
+                      "It's eventually revealed that",
+                      "the three",
+                      "used to"
+                    ]
+                  },
+                  {
+                    "quote": "run by Claire's father",
+                    "meaning": "Claire’s father ran that orphanage.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "where they were terribly abused and beaten",
+                    "meaning": "The three murderers were terribly abused and beaten at that orphanage.",
+                    "operators": [
+                      "where",
+                      "they",
+                      "were"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left span names four people and attributes murderous intent to them. The right span calls three people murderers and describes their earlier life at an orphanage. Context connects the accounts, but does not establish that “the three murderers” must be all four named people: three could be a subset. Nor does intent establish that each of the four committed murder. “Eventually revealed” marks when the information is disclosed; “used to live” places the residence earlier.",
+            "coverage_notes": "The self-designation, Claire’s father’s role, and the abuse are inventoried but are not the selected numerical comparison. Neither span contains an internal conflict requiring a literal repair."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths, (who call themselves \"the helpers\") intent on torturing and murdering the group.",
+            "start": 1900,
+            "end": 2050
+          },
+          "right": {
+            "quote": "It's eventually revealed that the three murderers used to live in an orphanage run by Claire's father where they were terribly abused and beaten, with the murderers intentionally setting the group up to come by the motel.",
+            "start": 3531,
+            "end": 3752
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Steve, Brad, Norah and Chloe are described as four cruel, sadistic sociopaths intent on torturing and murdering the group.",
+          "The later revelation describes three murderers who used to live in an orphanage run by Claire’s father."
+        ],
+        "explanation": "The left target attributes murderous intent to four named people; it does not say all four committed murder. The later reference to three murderers therefore does not contradict it.",
+        "coexistence": "Three of the four people with murderous intent can be the murderers described in the later revelation.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths, (who call themselves \"the helpers\") intent on torturing and murdering the group."
+            },
+            {
+              "source": "text",
+              "quote": "It's eventually revealed that the three murderers used to live in an orphanage run by Claire's father where they were terribly abused and beaten, with the murderers intentionally setting the group up to come by the motel."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The account links the later murderers to the group's motel encounter, but does not say that every person earlier described as intending murder is one of those three murderers. Intent and the later designation are distinct predicates; the three can be a subset of the four.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Steve, Brad, Norah and Chloe are described as four cruel, sadistic sociopaths intent on torturing and murdering the group.",
+                "predicates": [
+                  {
+                    "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths",
+                    "meaning": "All four named people are characterized as cruel, sadistic sociopaths.",
+                    "operators": [
+                      "actually"
+                    ]
+                  },
+                  {
+                    "quote": "who call themselves \"the helpers\"",
+                    "meaning": "The four named people call themselves “the helpers.”",
+                    "operators": [
+                      "call themselves"
+                    ]
+                  },
+                  {
+                    "quote": "intent on torturing and murdering the group",
+                    "meaning": "The four named people intend to torture and murder the group.",
+                    "operators": [
+                      "intent on"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "claim": "The later revelation describes three murderers who used to live in an orphanage run by Claire’s father.",
+                "predicates": [
+                  {
+                    "quote": "the three murderers",
+                    "meaning": "The people referred to in this revelation are described as three murderers.",
+                    "operators": [
+                      "three",
+                      "It's eventually revealed that"
+                    ]
+                  },
+                  {
+                    "quote": "used to live in an orphanage",
+                    "meaning": "Those three murderers formerly lived in an orphanage.",
+                    "operators": [
+                      "used to",
+                      "It's eventually revealed that"
+                    ]
+                  },
+                  {
+                    "quote": "run by Claire's father",
+                    "meaning": "Claire’s father ran that orphanage.",
+                    "operators": [
+                      "It's eventually revealed that"
+                    ]
+                  },
+                  {
+                    "quote": "where they were terribly abused and beaten",
+                    "meaning": "The three murderers were terribly abused and beaten at that orphanage.",
+                    "operators": [
+                      "were",
+                      "It's eventually revealed that"
+                    ]
+                  },
+                  {
+                    "quote": "with the murderers intentionally setting the group up to come by the motel",
+                    "meaning": "The murderers deliberately arranged for the group to come by the motel.",
+                    "operators": [
+                      "intentionally",
+                      "It's eventually revealed that"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left span names four people and attributes murderous intent to them; it does not say that all four have committed murder. The right span calls three people murderers and attributes the orphanage history and motel setup to them. It does not identify those three by name or explicitly say they are the entire set of helpers. In the surrounding account, Norah dies before the later revelation, but the text does not explicitly make that the reason for the count. The motel setup concerns the same group’s trip; no separate trip or task force is needed.",
+            "coverage_notes": "The helpers’ self-designation, the orphanage’s management and abuse, and the deliberate motel setup are retained in the inventory but are not the selected count-and-role comparison. No internal conflict within either target is needed for that comparison."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths, (who call themselves \"the helpers\") intent on torturing and murdering the group.",
+            "start": 1900,
+            "end": 2050
+          },
+          "right": {
+            "quote": "They knew that the group was going on a road trip because Phil's girlfriend, Julia, was one of them.",
+            "start": 4152,
+            "end": 4252
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Steve, Brad, Norah and Chloe are described as cruel, sadistic sociopaths who call themselves “the helpers.”",
+          "The murderers knew about the group's planned road trip because Julia, Phil's girlfriend, was one of them."
+        ],
+        "explanation": "The left span identifies four people as helpers but does not say they are the only helpers. Reading “one of them” as referring to the murderers, Julia’s membership can coexist with the four named memberships. The frames also preserve the left span’s intent and the right span’s knowledge and causal claim.",
+        "coexistence": "Julia can be another member of the group that includes the four named helpers.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths, (who call themselves \"the helpers\") intent on torturing and murdering the group."
+            },
+            {
+              "source": "text",
+              "quote": "They knew that the group was going on a road trip because Phil's girlfriend, Julia, was one of them."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor names four helpers without making the list exclusive; the second can identify Julia as another member. The later wording “the three murderers” creates a separate count difficulty, but does not make the first list exclusive.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Steve, Brad, Norah and Chloe are described as cruel, sadistic sociopaths who call themselves “the helpers.”",
+                "predicates": [
+                  {
+                    "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths",
+                    "meaning": "Each of the four named people is described as a cruel, sadistic sociopath.",
+                    "operators": [
+                      "actually"
+                    ]
+                  },
+                  {
+                    "quote": "who call themselves \"the helpers\"",
+                    "meaning": "The named people call themselves “the helpers.”",
+                    "operators": [
+                      "call themselves"
+                    ]
+                  },
+                  {
+                    "quote": "intent on torturing and murdering the group",
+                    "meaning": "They intend to torture and murder the group; the wording asserts intent, not that every intended act occurs.",
+                    "operators": [
+                      "intent on"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "The murderers knew about the group's planned road trip because Julia, Phil's girlfriend, was one of them.",
+                "predicates": [
+                  {
+                    "quote": "They knew that the group was going on a road trip",
+                    "meaning": "The murderers knew the group was going on a road trip.",
+                    "operators": [
+                      "knew that",
+                      "was going on"
+                    ]
+                  },
+                  {
+                    "quote": "because Phil's girlfriend, Julia, was one of them",
+                    "meaning": "Julia is identified as Phil's girlfriend and as one of the people referred to by “them”; her membership is given as the reason for their knowledge.",
+                    "operators": [
+                      "because",
+                      "one of them"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The strongest comparison is between the four named people called “the helpers” and Julia's membership in “them.” In context, “They” refers to the murderers, and “one of them” most naturally does too, though that pronoun is not explicit. The left span does not say its four names are an exhaustive membership list, so Julia's asserted membership need not replace any of them. Both spans concern the same group's road trip; neither establishes a separate trip or a change in membership. The later phrase “the three murderers” creates a contextual count difficulty, but does not establish that the left-hand list is exhaustive.",
+            "coverage_notes": "The left span also asserts an intent to torture and murder the group. The right span also asserts knowledge of the road trip, Julia's relationship to Phil, and a causal explanation for that knowledge. None of those predicates supplies an exclusive membership count."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Norah taunts Jordan, who then pushes Norah into the tub and electrocutes her with the wire, killing her.",
+            "start": 2845,
+            "end": 2949
+          },
+          "right": {
+            "quote": "The film ends with a scene \"six months later\" where \"the helpers\" are working at another gas station, asking their customers if they need any help.",
+            "start": 4304,
+            "end": 4451
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Jordan electrocutes Norah with the wire, killing her.",
+          "In the scene labeled “six months later,” “the helpers” are working at another gas station."
+        ],
+        "explanation": "Norah is killed, but the closing scene says only that “the helpers” are working at another gas station. It does not say Norah is among the workers. The group's name can still refer to its surviving members.",
+        "coexistence": "Norah dies during the motel events; other members of the helpers work at another gas station six months later.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Steve, Brad, Norah and Chloe are actually cruel, sadistic sociopaths, (who call themselves \"the helpers\")"
+            },
+            {
+              "source": "text",
+              "quote": "Norah taunts Jordan, who then pushes Norah into the tub and electrocutes her with the wire, killing her."
+            },
+            {
+              "source": "text",
+              "quote": "The film ends with a scene \"six months later\" where \"the helpers\" are working at another gas station, asking their customers if they need any help."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The earlier passage identifies Norah as a member of the helpers, not as someone whose presence is required whenever the group name is used. The later passage does not identify the individual workers.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Jordan electrocutes Norah with the wire, killing her.",
+                "predicates": [
+                  {
+                    "quote": "Norah taunts Jordan",
+                    "meaning": "Norah taunts Jordan.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "who then pushes Norah into the tub",
+                    "meaning": "Jordan pushes Norah into the tub after she taunts him.",
+                    "operators": [
+                      "then"
+                    ]
+                  },
+                  {
+                    "quote": "and electrocutes her with the wire",
+                    "meaning": "Jordan electrocutes Norah using the wire.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "killing her",
+                    "meaning": "Jordan's electrocution kills Norah.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "claim": "In the scene labeled “six months later,” “the helpers” are working at another gas station.",
+                "predicates": [
+                  {
+                    "quote": "The film ends with a scene",
+                    "meaning": "This scene ends the film.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "\"six months later\"",
+                    "meaning": "The scene is presented as occurring six months later than the preceding events.",
+                    "operators": [
+                      "six months later"
+                    ]
+                  },
+                  {
+                    "quote": "\"the helpers\" are working at another gas station",
+                    "meaning": "The group called “the helpers” is working at a different gas station in that scene.",
+                    "operators": [
+                      "another"
+                    ]
+                  },
+                  {
+                    "quote": "asking their customers if they need any help",
+                    "meaning": "The helpers ask their customers whether the customers need help; the span does not assert that the customers do.",
+                    "operators": [
+                      "if",
+                      "any"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The left span describes Norah's death during the motel events. Earlier context names Norah among those who call themselves “the helpers”; the right span uses that collective name for people working in a scene labeled “six months later.” It does not name the workers individually or say that every previously named helper is present. The six-month label applies to the closing scene, not to Norah's death.",
+            "coverage_notes": "The strongest cross-target comparison is Norah's stated death against the later work attributed to the group that previously included her. The left span also asserts her taunt and Jordan's push; the right also asserts that the scene ends the film and that the workers ask customers a question. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 5,
+      "fresh_calls": 12,
+      "prompt_tokens": 23151,
+      "completion_tokens": 11729,
+      "reasoning_tokens": 6648,
+      "fidelity_repairs": 1,
+      "unique_candidates": 5
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 5
+    }
+  }
+}

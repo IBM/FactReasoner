@@ -1,0 +1,352 @@
+{
+  "id": "cd-3499318683_6-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "b1b23a2c5976dce3ba1bf7023ca9f1b244692056177d8aea40fae4cf9bcdf2aa",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The delegation that arrived in Beijing consisted of two athletes — one man ( 30 - year - old Moumi Sébergué ) and one woman ( 15 - year - old Hinikissia Albertine Ndikert ) , both participants in track events.",
+            "start": 2348,
+            "end": 2557
+          },
+          "right": {
+            "quote": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games.",
+            "start": 2558,
+            "end": 2690
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Ndikert was the Beijing delegation’s one woman athlete, and she and Sébergué were participants in track events.",
+          "Ndikert did not compete on Chad’s behalf as the national delegation’s only female athlete at the Beijing games."
+        ],
+        "explanation": "The left target identifies Ndikert as the delegation’s one woman and says she participated in track events. The document identifies that delegation as Chad’s team sent to compete at the Beijing Olympics. The right target denies that she competed for Chad there as its only female athlete. The conflict concerns the same named athlete and delegation, not an outside fact.",
+        "coexistence": "They could coexist only if the delegation or Ndikert’s role changed between the descriptions, a change the text does not state.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Chad sent a delegation of two athletes to compete at the 2008 Summer Olympics in Beijing , China : Moumi Sébergué , who competed in the men 's 100 meters , and Hinikissia Albertine Ndikert , who competed in the women 's 100 meters"
+            },
+            {
+              "source": "text",
+              "quote": "The delegation that arrived in Beijing consisted of two athletes — one man ( 30 - year - old Moumi Sébergué ) and one woman ( 15 - year - old Hinikissia Albertine Ndikert ) , both participants in track events."
+            },
+            {
+              "source": "text",
+              "quote": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Distinguishing a delegation at arrival from a differently constituted delegation at competition would require an unmentioned change. The text instead identifies the two-athlete delegation as the one Chad sent to compete in Beijing.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Ndikert was the Beijing delegation’s one woman athlete, and she and Sébergué were participants in track events.",
+                "predicates": [
+                  {
+                    "quote": "The delegation that arrived in Beijing",
+                    "meaning": "The delegation arrived in Beijing.",
+                    "operators": [
+                      "in Beijing"
+                    ]
+                  },
+                  {
+                    "quote": "consisted of two athletes",
+                    "meaning": "The delegation had two athletes.",
+                    "operators": [
+                      "two"
+                    ]
+                  },
+                  {
+                    "quote": "one man ( 30 - year - old Moumi Sébergué )",
+                    "meaning": "One of those athletes was Moumi Sébergué, a 30-year-old man.",
+                    "operators": [
+                      "one",
+                      "30 - year - old"
+                    ]
+                  },
+                  {
+                    "quote": "one woman ( 15 - year - old Hinikissia Albertine Ndikert )",
+                    "meaning": "The other athlete was Hinikissia Albertine Ndikert, a 15-year-old woman; she was the delegation’s one woman athlete.",
+                    "operators": [
+                      "one",
+                      "15 - year - old"
+                    ]
+                  },
+                  {
+                    "quote": "both participants in track events",
+                    "meaning": "Sébergué and Ndikert both participated in track events.",
+                    "operators": [
+                      "both"
+                    ]
+                  }
+                ],
+                "selected": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "claim": "Ndikert did not compete on Chad’s behalf as the national delegation’s only female athlete at the Beijing games.",
+                "predicates": [
+                  {
+                    "quote": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games.",
+                    "meaning": "The span denies that Ndikert competed for Chad in the capacity of the delegation’s only female athlete at the Beijing games. It does not, by itself, deny that she was female or belonged to the delegation.",
+                    "operators": [
+                      "did not",
+                      "only",
+                      "at the Beijing games"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Ndikert and the same Beijing Olympic delegation; the left span counts two athletes, including exactly one woman, and says both participated in track events. The right span negates competing for Chad in the specified capacity at those games. The document places these games in 2008. Neither target attributes its assertion to a speaker.",
+            "coverage_notes": "The left span’s arrival, total count, and Sébergué’s identity and age are inventoried but not selected. Later document text affirmatively says Ndikert competed for Chad as the delegation’s only female athlete; that contextual assertion does not reverse the right target’s literal negation."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games.",
+            "start": 2558,
+            "end": 2690
+          },
+          "right": {
+            "quote": "Hinikissia Albertine Ndikert competed on Chad 's behalf as the national delegation 's only female athlete at the Beijing games.",
+            "start": 4211,
+            "end": 4338
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games.",
+          "Hinikissia Albertine Ndikert competed on Chad's behalf as the national delegation's only female athlete at the Beijing games."
+        ],
+        "explanation": "The left span denies that Ndikert competed for Chad as the delegation’s only female athlete at the Beijing games; the right span affirms that same description. Whether the left negation is read as denying the competition or the specified capacity, the right affirms what it denies.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games."
+            },
+            {
+              "source": "text",
+              "quote": "Hinikissia Albertine Ndikert competed on Chad 's behalf as the national delegation 's only female athlete at the Beijing games."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both spans explicitly identify Ndikert, Chad’s delegation, and the Beijing games. They give opposite polarities to competing in the same stated capacity; the text supplies no distinction between the two descriptions.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games.",
+                "predicates": [
+                  {
+                    "quote": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games.",
+                    "meaning": "Negates Ndikert's competing for Chad in the stated capacity at the Beijing games. The wording does not isolate whether the negation falls on competing or on competing in that capacity.",
+                    "operators": [
+                      "did not",
+                      "only",
+                      "at the Beijing games"
+                    ]
+                  },
+                  {
+                    "quote": "as the national delegation's only female athlete at the Beijing games",
+                    "meaning": "Identifies the capacity at issue: the sole female athlete in Chad's delegation at those games. In this span, it is part of the negated competing description, not a separate negation of her status.",
+                    "operators": [
+                      "only",
+                      "at the Beijing games"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Hinikissia Albertine Ndikert competed on Chad's behalf as the national delegation's only female athlete at the Beijing games.",
+                "predicates": [
+                  {
+                    "quote": "Hinikissia Albertine Ndikert competed on Chad 's behalf as the national delegation 's only female athlete at the Beijing games.",
+                    "meaning": "Affirms Ndikert's competing for Chad in the stated capacity at the Beijing games.",
+                    "operators": [
+                      "only",
+                      "at the Beijing games"
+                    ]
+                  },
+                  {
+                    "quote": "as the national delegation 's only female athlete at the Beijing games",
+                    "meaning": "Identifies her stated capacity as the sole female athlete in Chad's delegation at those games.",
+                    "operators": [
+                      "only",
+                      "at the Beijing games"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans name Ndikert, Chad's national delegation and the Beijing games; the surrounding document describes one Beijing delegation of two athletes, one woman and one man. No separate competition or appointment is supplied. The left negates competing in the specified capacity; the right affirms it. Because the left's negation may scope over that whole description rather than competition alone, its wording should not be silently narrowed or broadened.",
+            "coverage_notes": "The capacity phrases are inventoried separately but do not establish an independent left-hand denial that Ndikert was the only female athlete. Elsewhere in the document, the Beijing delegation and Ndikert's race are described affirmatively; that contextual tension does not alter the left span's literal wording."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Chad sent a delegation of two athletes to compete at the 2008 Summer Olympics in Beijing , China : Moumi Sébergué , who competed in the men 's 100 meters , and Hinikissia Albertine Ndikert , who competed in the women 's 100 meters and also bore the Chadian flag during ceremonies.",
+            "start": 38,
+            "end": 318
+          },
+          "right": {
+            "quote": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games.",
+            "start": 2558,
+            "end": 2690
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Chad sent a two-athlete delegation, including Hinikissia Albertine Ndikert, to compete at the 2008 Beijing Olympics; Ndikert competed in the women’s 100 meters.",
+          "Ndikert did not compete on Chad’s behalf as the national delegation’s only female athlete at the Beijing games."
+        ],
+        "explanation": "The targets explicitly identify the same athlete and Beijing games. The left says Chad sent Ndikert as part of its two-athlete delegation to compete and that she competed in the women’s 100 meters. The right denies that she competed on Chad’s behalf as the delegation’s only female athlete. The document identifies the delegation as one man and one woman, so the stated capacity does not distinguish another athlete or event.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Chad sent a delegation of two athletes to compete at the 2008 Summer Olympics in Beijing , China : Moumi Sébergué , who competed in the men 's 100 meters , and Hinikissia Albertine Ndikert , who competed in the women 's 100 meters and also bore the Chadian flag during ceremonies."
+            },
+            {
+              "source": "text",
+              "quote": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games."
+            },
+            {
+              "source": "text",
+              "quote": "The delegation that arrived in Beijing consisted of two athletes — one man ( 30 - year - old Moumi Sébergué ) and one woman ( 15 - year - old Hinikissia Albertine Ndikert ) , both participants in track events."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Women’s 100-meter competition and competition on Chad’s behalf as its delegation’s sole female athlete refer to Ndikert’s participation at the same games. The text establishes that she was the delegation’s one woman; it supplies no distinct capacity that separates the two claims.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Chad sent a two-athlete delegation, including Hinikissia Albertine Ndikert, to compete at the 2008 Beijing Olympics; Ndikert competed in the women’s 100 meters.",
+                "predicates": [
+                  {
+                    "quote": "Chad sent a delegation of two athletes to compete at the 2008 Summer Olympics in Beijing , China : Moumi Sébergué , who competed in the men 's 100 meters , and Hinikissia Albertine Ndikert",
+                    "meaning": "Chad sent a delegation consisting of two named athletes, Sébergué and Ndikert, to compete at the 2008 Summer Olympics in Beijing, China.",
+                    "operators": [
+                      "two",
+                      "2008"
+                    ]
+                  },
+                  {
+                    "quote": "who competed in the men 's 100 meters",
+                    "meaning": "Moumi Sébergué competed in the men’s 100 meters.",
+                    "operators": [
+                      "men 's"
+                    ]
+                  },
+                  {
+                    "quote": "who competed in the women 's 100 meters",
+                    "meaning": "Hinikissia Albertine Ndikert competed in the women’s 100 meters.",
+                    "operators": [
+                      "women 's"
+                    ]
+                  },
+                  {
+                    "quote": "also bore the Chadian flag during ceremonies",
+                    "meaning": "Ndikert bore Chad’s flag during ceremonies.",
+                    "operators": [
+                      "also",
+                      "during ceremonies"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "claim": "Ndikert did not compete on Chad’s behalf as the national delegation’s only female athlete at the Beijing games.",
+                "predicates": [
+                  {
+                    "quote": "Hinikissia Albertine Ndikert did not compete on Chad's behalf as the national delegation's only female athlete at the Beijing games",
+                    "meaning": "The sentence negates Ndikert’s competing on Chad’s behalf in the specified capacity of the delegation’s only female athlete at the Beijing games. Its negation should not be silently changed into an affirmative claim.",
+                    "operators": [
+                      "did not",
+                      "on Chad's behalf",
+                      "as the national delegation's only female athlete",
+                      "only",
+                      "at the Beijing games"
+                    ]
+                  },
+                  {
+                    "quote": "the national delegation's only female athlete at the Beijing games",
+                    "meaning": "The definite description presents Ndikert as the delegation’s sole female athlete at those games, even though the sentence negates her competing in that capacity.",
+                    "operators": [
+                      "only",
+                      "at the Beijing games"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern Chad’s delegation at the Beijing games, not events separated by document order. The left target asserts competition in a specific event and Chad’s sending of the delegation; the right negates competition on Chad’s behalf in a specified capacity. The context describes that same two-athlete delegation as one man and one woman, supporting the sole-female referent without positing another delegation or event. Flag-bearing during ceremonies is a distinct activity.",
+            "coverage_notes": "The left target’s assertion about Sébergué’s event and Ndikert’s flag-bearing are inventoried but not selected. The right target’s definite sole-female description is inventoried separately from its negated predicate. Within the document, the later Athletics section affirmatively says Ndikert competed on Chad’s behalf as the delegation’s only female athlete; that is an internal inconsistency with the right span, not by itself evidence about the relationship between the supplied targets."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 3
+    }
+  }
+}

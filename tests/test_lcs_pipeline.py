@@ -116,6 +116,32 @@ def _pipeline(miner, provider=None, methods=("mean_marginal",), **kwargs):
 
 
 class TestCoherencePipeline:
+    @pytest.mark.parametrize("async_mode", [False, True])
+    def test_optional_incompatibility_preserves_drawn_score(self, fake_merlin, async_mode):
+        import asyncio
+        from fact_reasoner.lcs.incompatibility import DetectionResult
+
+        detected = DetectionResult("hash", "mock", [], {})
+
+        class Detector:
+            def detect(self, text, *, context):
+                assert text == "response" and context == "query"
+                return detected
+
+            async def adetect(self, text, *, context):
+                return self.detect(text, context=context)
+
+        mining = _aeroparts_result(AEROPARTS_BASE)
+        baseline = _pipeline(_StubMiner(mining)).run("response")
+        pipeline = _pipeline(_StubMiner(mining), incompatibility_detector=Detector())
+        out = (asyncio.run(pipeline.arun("response", query="query")) if async_mode
+               else pipeline.run("response", query="query"))
+        assert out.lcs == baseline.lcs
+        assert out.incompatibility is detected
+        assert "incompatibility" in out.to_json()
+        assert "incompatibility" not in baseline.to_json()
+        assert out.timing["incompatibility"] >= 0
+
     def test_uniform_priors_reproduce_the_plain_scorer(self, fake_merlin):
         """No priors => the coherence-only number, unchanged."""
         result = _aeroparts_result(AEROPARTS_BASE)

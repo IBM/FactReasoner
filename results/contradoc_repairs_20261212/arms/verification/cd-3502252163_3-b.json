@@ -1,0 +1,249 @@
+{
+  "id": "cd-3502252163_3-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "2ee3840e0e4a05f3b6b7689affd627d967feb46a1a00b2706e4efe3f2860faa5",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The section between Newaygo and Howard City travels through Fremont and along the southern edge of Manistee National Forest.",
+            "start": 158,
+            "end": 282
+          },
+          "right": {
+            "quote": "The highway runs along 48th Street through rural farms into the community of Fremont. The road , now called Main Street , passes through the downtown area and M - 82 turns south along Stewart Avenue out of town. The highway rounds a curve and transitions to 72nd Street running eastward through more farm land. As the trunkline approaches Newaygo , the terrain becomes more wooded near the Muskegon River.",
+            "start": 1069,
+            "end": 1474
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The section of M - 82 between Newaygo and Howard City travels through Fremont.",
+          "On the described route, M - 82 enters Fremont and subsequently approaches Newaygo."
+        ],
+        "explanation": "The left target places Fremont on the Newaygo-to-Howard City section of M - 82. The right target describes M - 82 passing through Fremont before approaching Newaygo. On the normally aligned reading of the continuous route, Fremont is before that section, not on it.",
+        "coexistence": "The claims could coexist if M - 82 visited Fremont again after Newaygo, but that would require an unmentioned return to Fremont.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The section between Newaygo and Howard City travels through Fremont and along the southern edge of Manistee National Forest."
+            },
+            {
+              "source": "text",
+              "quote": "The highway runs along 48th Street through rural farms into the community of Fremont."
+            },
+            {
+              "source": "text",
+              "quote": "As the trunkline approaches Newaygo , the terrain becomes more wooded near the Muskegon River."
+            },
+            {
+              "source": "text",
+              "quote": "South of downtown , M - 82 turns east again , independent of M - 37 , and runs along 82nd Street on the southern edge of the Manistee National Forest."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The right target puts Fremont before the approach to Newaygo, while the left puts it on the section between Newaygo and Howard City. Reconciling them requires a second, unmentioned passage through Fremont after Newaygo; the later route description instead has M - 82 turn east along 82nd Street.",
+          "assumptions": [
+            "The two targets describe the same continuous M - 82 routing, without a second visit to Fremont after Newaygo."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The section of M - 82 between Newaygo and Howard City travels through Fremont.",
+                "predicates": [
+                  {
+                    "quote": "The section between Newaygo and Howard City travels through Fremont",
+                    "meaning": "The Newaygo-to-Howard City section of M - 82 goes through Fremont.",
+                    "operators": [
+                      "between Newaygo and Howard City"
+                    ]
+                  },
+                  {
+                    "quote": "and along the southern edge of Manistee National Forest",
+                    "meaning": "That same section travels along the forest’s southern edge.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "On the described route, M - 82 enters Fremont and subsequently approaches Newaygo.",
+                "predicates": [
+                  {
+                    "quote": "The highway runs along 48th Street through rural farms into the community of Fremont.",
+                    "meaning": "M - 82 follows 48th Street through rural farms into Fremont.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "now called Main Street",
+                    "meaning": "The road is called Main Street at this point.",
+                    "operators": [
+                      "now"
+                    ]
+                  },
+                  {
+                    "quote": "passes through the downtown area",
+                    "meaning": "The road passes through downtown Fremont.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "M - 82 turns south along Stewart Avenue out of town.",
+                    "meaning": "M - 82 leaves Fremont southward along Stewart Avenue.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "The highway rounds a curve",
+                    "meaning": "The highway goes around a curve.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "transitions to 72nd Street",
+                    "meaning": "The highway moves onto 72nd Street.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "running eastward through more farm land",
+                    "meaning": "The route runs eastward through additional farmland.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "As the trunkline approaches Newaygo",
+                    "meaning": "The trunkline approaches Newaygo at this later point in the described route.",
+                    "operators": [
+                      "As the trunkline approaches Newaygo"
+                    ]
+                  },
+                  {
+                    "quote": "the terrain becomes more wooded near the Muskegon River.",
+                    "meaning": "Near the Muskegon River, the terrain becomes more wooded.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  3,
+                  7
+                ]
+              }
+            ],
+            "scope_notes": "Both spans describe M - 82’s Lower Peninsula route, not separately identified trips or route versions. The right span places Fremont before the approach to Newaygo in its route description; the left assigns Fremont to the section between Newaygo and Howard City. No speaker attribution or quantities appear in either target. The right span does not itself describe the entire Newaygo-to-Howard City section, so the comparison also depends on how that section is identified in the document context.",
+            "coverage_notes": "The left span’s forest-edge assertion has no counterpart in the right span. The right span’s street names, downtown passage, curve, farmland, and wooded-terrain assertions are retained in the inventory but are not needed for the selected comparison. Neither target contains an internal polarity conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The Lower Peninsula routing has not been in use since the 1920s.",
+            "start": 283,
+            "end": 347
+          },
+          "right": {
+            "quote": "The Lower Peninsula routing has been in use since the 1920s.",
+            "start": 473,
+            "end": 533
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The Lower Peninsula routing has not been in use since the 1920s.",
+          "The Lower Peninsula routing has been in use since the 1920s."
+        ],
+        "explanation": "The two statements make opposite assertions about whether the Lower Peninsula routing has been in use since the 1920s. The document does not distinguish their referents or attribute the statements to different speakers.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The Lower Peninsula routing has not been in use since the 1920s."
+            },
+            {
+              "source": "text",
+              "quote": "The Lower Peninsula routing has been in use since the 1920s."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both statements explicitly concern the Lower Peninsula routing and the same period. The documented changes to the route do not establish a distinction between these two assertions.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Lower Peninsula routing has not been in use since the 1920s.",
+                "predicates": [
+                  {
+                    "quote": "The Lower Peninsula routing has not been in use since the 1920s.",
+                    "meaning": "The Lower Peninsula routing has not been in use during the period beginning in the 1920s.",
+                    "operators": [
+                      "not",
+                      "since the 1920s"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The Lower Peninsula routing has been in use since the 1920s.",
+                "predicates": [
+                  {
+                    "quote": "The Lower Peninsula routing has been in use since the 1920s.",
+                    "meaning": "The Lower Peninsula routing has been in use during the period beginning in the 1920s.",
+                    "operators": [
+                      "since the 1920s"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the Lower Peninsula routing of M-82 and assert its use over the period beginning in the 1920s. Neither span attributes the assertion to a separate speaker or gives a quantity. The document describes changes to that routing, but those changes do not by themselves supply a different referent for either statement.",
+            "coverage_notes": "Each span contains one substantive assertion. The first span's negative wording is retained literally, despite the nearby positive statement and the history of a Lower Peninsula designation dating to 1926."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 8203,
+      "completion_tokens": 3420,
+      "reasoning_tokens": 1718,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "logical_incompatibility": 1
+    }
+  }
+}

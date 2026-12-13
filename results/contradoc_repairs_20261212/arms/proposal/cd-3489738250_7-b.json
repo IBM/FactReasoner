@@ -1,0 +1,105 @@
+{
+  "id": "cd-3489738250_7-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "1bd30a5344d853f2e4d53aca75f01ece4578fcb9f616fc4e339e268b423b921b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Trey is looking to take up engineering as a college major.",
+            "start": 168,
+            "end": 226
+          },
+          "right": {
+            "quote": "Trey is looking to take up special education as a college major, in addition to playing basketball in the fall.",
+            "start": 2332,
+            "end": 2443
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Trey is looking to take up engineering as a college major.",
+          "Trey is looking to take up special education as a college major while playing basketball in the fall."
+        ],
+        "explanation": "Both passages describe Trey's planned college major. On the normal reading that they report the same plan, they give different subjects. The text does not establish that he changed plans or intends to pursue two majors; “all that changed” does not specifically identify a change of major.",
+        "coexistence": "He could have changed his plans or be considering two majors, but neither reconciliation is established by the text.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Trey is looking to take up engineering as a college major."
+            },
+            {
+              "source": "text",
+              "quote": "Trey is looking to take up special education as a college major, in addition to playing basketball in the fall."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two present-tense statements report the same intended college-major plan, rather than separate plans or a change of plans."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "They were thrilled.",
+            "start": 1246,
+            "end": 1265
+          },
+          "right": {
+            "quote": "You just feel numb to those moments raising a special needs child",
+            "start": 1267,
+            "end": 1332
+          },
+          "proposal_samples": []
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "Ellie's parents were thrilled when Trey got their OK via text the night before.",
+          "Ellie's mother, Darla Meredith, said that raising a special-needs child, you just feel numb to those moments."
+        ],
+        "explanation": "The mother's description of feeling numb may sound at odds with the parents being thrilled, but it does not deny their excitement. Both reactions can coexist.",
+        "coexistence": "Darla could feel overwhelmed by the moment while also being thrilled.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Trey also got the OK from Ellie's parents the night before via text. They were thrilled."
+            },
+            {
+              "source": "text",
+              "quote": "\"You just feel numb to those moments raising a special needs child,\"  said Darla Meredith, Ellie's mom."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "pragmatic_tension": 1
+    }
+  }
+}

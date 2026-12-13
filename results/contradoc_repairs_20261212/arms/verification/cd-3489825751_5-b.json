@@ -1,0 +1,132 @@
+{
+  "id": "cd-3489825751_5-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "e38b9a2f68a2611df98556bf9f588de2598714305292b6a04d9f2e874b810738",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The individual members of the fraternity will likely be considered private individuals, and not public figures; the latter have a harder time proving defamation.",
+            "start": 1530,
+            "end": 1691
+          },
+          "right": {
+            "quote": "The individual members of the fraternity will likely be considered public figures, and not private individuals;",
+            "start": 4470,
+            "end": 4581
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The individual members of the fraternity will likely be considered private individuals and not public figures.",
+          "The individual members of the fraternity will likely be considered public figures and not private individuals."
+        ],
+        "explanation": "The two spans predict opposite classifications for the same individual fraternity members: private individuals and not public figures, versus public figures and not private individuals. The first span’s additional assertion about the difficulty public figures face in proving defamation is preserved in the frame inventory.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The individual members of the fraternity will likely be considered private individuals, and not public figures; the latter have a harder time proving defamation."
+            },
+            {
+              "source": "text",
+              "quote": "The individual members of the fraternity will likely be considered public figures, and not private individuals;"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both spans refer to the individual members of the fraternity in the same defamation discussion and give opposed likely classifications. The text establishes no distinction between their subjects or circumstances.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The individual members of the fraternity will likely be considered private individuals and not public figures.",
+                "predicates": [
+                  {
+                    "quote": "The individual members of the fraternity will likely be considered private individuals",
+                    "meaning": "It is predicted as likely that the fraternity’s individual members will be classified as private individuals.",
+                    "operators": [
+                      "will likely"
+                    ]
+                  },
+                  {
+                    "quote": "and not public figures",
+                    "meaning": "The same likely classification excludes public-figure status for those members.",
+                    "operators": [
+                      "will likely",
+                      "not"
+                    ]
+                  },
+                  {
+                    "quote": "the latter have a harder time proving defamation",
+                    "meaning": "Public figures have a harder time proving defamation than private individuals.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "The individual members of the fraternity will likely be considered public figures and not private individuals.",
+                "predicates": [
+                  {
+                    "quote": "The individual members of the fraternity will likely be considered public figures",
+                    "meaning": "It is predicted as likely that the fraternity’s individual members will be classified as public figures.",
+                    "operators": [
+                      "will likely"
+                    ]
+                  },
+                  {
+                    "quote": "and not private individuals",
+                    "meaning": "The same likely classification excludes private-individual status for those members.",
+                    "operators": [
+                      "will likely",
+                      "not"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the individual members of the fraternity discussed in the Phi Kappa Psi defamation analysis. Each makes a likely prediction about their legal classification, rather than reporting a court ruling. Nothing in the context establishes a change in classification between the two statements. The first span’s “the latter” refers to public figures.",
+            "coverage_notes": "The first span’s comparative assertion about the difficulty public figures face in proving defamation is inventoried but not selected. The opposed classifications appear across the supplied spans, not as a conflict internal to either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3980,
+      "completion_tokens": 1327,
+      "reasoning_tokens": 659,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  }
+}

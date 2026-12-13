@@ -1,0 +1,110 @@
+{
+  "id": "cdn-wiki_train_29058-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "edaa8f8becd21d12e7fbd6fd9db496e79844a304e63ece8fefb1e7668ac5a463",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "the only member of its genus",
+            "start": 125,
+            "end": 153
+          },
+          "right": {
+            "quote": "There may be more than one species of porcupine ray , as is currently recognized.",
+            "start": 2731,
+            "end": 2812
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The porcupine ray is the only member of its genus.",
+          "There may be more than one species of porcupine ray."
+        ],
+        "explanation": "The left asserts that the named species is the only member of its genus. The right raises the possibility of more than one species called porcupine ray; it does not assert that another species is currently a member of that genus. The awkward recognition clause does not settle that question.",
+        "coexistence": "The named porcupine ray can be the sole member of its genus while more than one species called porcupine ray remains possible.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The porcupine ray ( Urogymnus asperrimus ) is a rare species of stingray in the family Dasyatidae and the only member of its genus."
+            },
+            {
+              "source": "text",
+              "quote": "There may be more than one species of porcupine ray , as is currently recognized."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Sole membership in a genus and the possibility of multiple species bearing a common name are different claims. The right-hand sentence assigns no additional species to that genus, and its 'as is currently recognized' clause is ambiguous.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The porcupine ray is the only member of its genus.",
+                "predicates": [
+                  {
+                    "quote": "the only member of its genus",
+                    "meaning": "The porcupine ray is the sole member of the genus identified in context as Urogymnus.",
+                    "operators": [
+                      "only"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "There may be more than one species of porcupine ray.",
+                "predicates": [
+                  {
+                    "quote": "There may be more than one species of porcupine ray",
+                    "meaning": "The existence of multiple species called porcupine ray is presented as possible, not certain.",
+                    "operators": [
+                      "may",
+                      "more than one"
+                    ]
+                  },
+                  {
+                    "quote": "as is currently recognized",
+                    "meaning": "The preceding content is described as currently recognized. The wording does not make clear whether what is recognized is the possibility or a count of species.",
+                    "operators": [
+                      "currently"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left span concerns membership in Urogymnus; the right concerns the possible number of species called porcupine ray. It does not explicitly assign every such species to Urogymnus. Both use present-time wording. No event, speaker, or bounded population count is supplied beyond 'only' and 'more than one'.",
+            "coverage_notes": "The right span's recognition clause is retained. Its awkward wording cannot be changed to 'than is currently recognized'; its referent remains uncertain."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

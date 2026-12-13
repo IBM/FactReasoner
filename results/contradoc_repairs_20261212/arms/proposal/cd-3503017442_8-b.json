@@ -1,0 +1,267 @@
+{
+  "id": "cd-3503017442_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "de81a95965e38a23f78a23bb0dea385f71220adc8402919d3dd046adf3ec641c",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "before dissipating south of Nova Scotia on 25 August as a markedly weaker storm.",
+            "start": 610,
+            "end": 690
+          },
+          "right": {
+            "quote": "was last observed just south of Nova Scotia on 25 August slightly weaker , with sustained winds of 75 mph ( 120 km / h ).",
+            "start": 2715,
+            "end": 2836
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The hurricane dissipated south of Nova Scotia on 25 August as a markedly weaker storm.",
+          "The hurricane was last observed just south of Nova Scotia on 25 August, slightly weaker, with sustained winds of 75 mph."
+        ],
+        "explanation": "These descriptions concern the same storm at the same place and time. Dissipation and last observation can coexist, but the accounts characterize its weakening in opposing ways: markedly versus slightly weaker. Both follow descriptions of the storm at Category 2 strength.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "before dissipating south of Nova Scotia on 25 August as a markedly weaker storm."
+            },
+            {
+              "source": "text",
+              "quote": "was last observed just south of Nova Scotia on 25 August slightly weaker , with sustained winds of 75 mph ( 120 km / h )."
+            },
+            {
+              "source": "text",
+              "quote": "The hurricane maintained 1 - minute maximum sustained winds of 110 mph ( 175 km / h ) while offshore , equivalent to a Category 2 system"
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Several French and British military ships were damaged out at sea.",
+            "start": 691,
+            "end": 757
+          },
+          "right": {
+            "quote": "The hurricane had no impact on the vessels while still drifting at sea",
+            "start": 2854,
+            "end": 2924
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Several French and British military ships were damaged out at sea by the hurricane.",
+          "The hurricane had no impact on the vessels while it was still drifting at sea."
+        ],
+        "explanation": "The surrounding sentence says the hurricane damaged Jérôme Bonaparte’s fleet, supporting the normal reading that the right span’s “vessels” include French ships damaged at sea. On that reading, “no impact” conflicts with the left span. Reconciling them would require an unprovided distinction between vessels or times.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Several French and British military ships were damaged out at sea."
+            },
+            {
+              "source": "text",
+              "quote": "The hurricane had no impact on the vessels while still drifting at sea, dispersing and damaging Jérôme Bonaparte's fleet"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The vessels in the right span include the French military ships described in the left span.",
+            "The at-sea periods described by the spans overlap."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The hurricane had no impact on the vessels while still drifting at sea",
+            "start": 2854,
+            "end": 2924
+          },
+          "right": {
+            "quote": "dispersing and damaging Jérôme Bonaparte's fleet and dismasting the 74-gun French ship of the line Impétueux",
+            "start": 2926,
+            "end": 3034
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The hurricane had no impact on the vessels while it was still drifting at sea.",
+          "The hurricane dispersed and damaged Jérôme Bonaparte’s fleet and dismasted the French ship Impétueux."
+        ],
+        "explanation": "The sentence normally reads the fleet and Impétueux as vessels affected by the hurricane while it was still at sea. On that reading, damaging them conflicts with having no impact on the vessels. The text does not explicitly identify the vessels in the first span, so the referent alignment is inferred.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The hurricane had no impact on the vessels while still drifting at sea, dispersing and damaging Jérôme Bonaparte's fleet and dismasting the 74-gun French ship of the line Impétueux"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "“the vessels” includes the fleet or Impétueux described in the same sentence",
+            "the reported damage occurred while the hurricane was still drifting at sea"
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Wharves and vessels endured moderate damage",
+            "start": 882,
+            "end": 925
+          },
+          "right": {
+            "quote": "with many wharves wrecked",
+            "start": 3652,
+            "end": 3677
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Wharves and vessels endured moderate damage during the hurricane.",
+          "At Smithville, North Carolina, many wharves were wrecked by the hurricane."
+        ],
+        "explanation": "The first is a broad damage summary; it does not say every wharf sustained only moderate damage. The second describes the damage at Smithville, so both can hold.",
+        "coexistence": "Damage to wharves could be moderate in the broad summary while many wharves at Smithville were wrecked.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Wharves and vessels endured moderate damage"
+            },
+            {
+              "source": "text",
+              "quote": "At Smithville , North Carolina , numerous ships experienced damage , while considerable destruction to structures was observed , with many wharves wrecked."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Wharves and vessels endured moderate damage",
+            "start": 882,
+            "end": 925
+          },
+          "right": {
+            "quote": "many wharves severely damaged",
+            "start": 3756,
+            "end": 3785
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "During the hurricane, wharves and vessels sustained moderate damage.",
+          "At Wilmington, the hurricane severely damaged many wharves."
+        ],
+        "explanation": "The first claim gives a broad characterization of damage to wharves and vessels; the second describes many wharves in Wilmington. Severe damage to that local subgroup can coexist with moderate damage in the broader account.",
+        "coexistence": "The Wilmington wharves were severely damaged even though damage to wharves and vessels was characterized more broadly as moderate.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Wharves and vessels endured moderate damage"
+            },
+            {
+              "source": "text",
+              "quote": "at Wilmington , the hurricane inflicted widespread damage , with many wharves severely damaged"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Upon arriving in New England , reports indicated extreme rainfall",
+            "start": 1216,
+            "end": 1281
+          },
+          "right": {
+            "quote": "Reports in Boston , however , indicate more modest rainfall amounts",
+            "start": 6344,
+            "end": 6411
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Reports indicated extreme rainfall when the hurricane reached New England.",
+          "Reports in Boston indicated more modest rainfall amounts."
+        ],
+        "explanation": "The New England statement does not say rainfall was extreme everywhere in the region. The account describes high totals at Edgartown and Brewster, then contrasts them with Boston’s more modest rainfall.",
+        "coexistence": "Rainfall varied across New England; Boston’s reports were more modest than those from other locations.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Upon arriving in New England , reports indicated extreme rainfall"
+            },
+            {
+              "source": "text",
+              "quote": "At Brewster , meanwhile , severe damage to crops and salterns was noted , and 18 in ( 46 cm ) of rainfall was recorded."
+            },
+            {
+              "source": "text",
+              "quote": "Reports in Boston , however , indicate more modest rainfall amounts"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "contextual_incompatibility": 2,
+      "compatible": 3
+    }
+  }
+}

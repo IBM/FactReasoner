@@ -1,0 +1,235 @@
+{
+  "id": "cd-3488771855_6-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "925887895d823e40ecbe40dfc1492e8e0a5195824db7e752437d481829df9f73",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Buck eventually beats Spitz in a fight \"to the death\".",
+            "start": 818,
+            "end": 872
+          },
+          "right": {
+            "quote": "Spitz is killed by the pack after his defeat by Buck",
+            "start": 873,
+            "end": 925
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Buck eventually defeats Spitz in a fight described as “to the death.”",
+          "The pack kills Spitz after Buck defeats him."
+        ],
+        "explanation": "The spans concern the same fight and its aftermath, but they do not assign incompatible killers. Buck defeats Spitz in a fight described as “to the death”; the pack kills Spitz after that defeat. The phrase does not itself say Buck killed him.",
+        "coexistence": "Buck defeats Spitz in the fight, and the pack kills Spitz after his defeat.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Buck eventually beats Spitz in a fight \"to the death\"."
+            },
+            {
+              "source": "text",
+              "quote": "Spitz is killed by the pack after his defeat by Buck"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "A fight described as “to the death” can be lethal without Buck personally delivering the killing blow. The second span expressly places the pack’s killing after Buck’s defeat of Spitz.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Buck eventually defeats Spitz in a fight described as “to the death.”",
+                "predicates": [
+                  {
+                    "quote": "Buck eventually beats Spitz",
+                    "meaning": "Buck defeats Spitz.",
+                    "operators": [
+                      "eventually"
+                    ]
+                  },
+                  {
+                    "quote": "in a fight \"to the death\"",
+                    "meaning": "Their fight is described as being to the death; this phrase does not identify who kills Spitz.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "The pack kills Spitz after Buck defeats him.",
+                "predicates": [
+                  {
+                    "quote": "Spitz is killed by the pack after his defeat by Buck",
+                    "meaning": "The pack kills Spitz, and the killing follows his defeat by Buck.",
+                    "operators": [
+                      "after his defeat by Buck"
+                    ]
+                  },
+                  {
+                    "quote": "his defeat by Buck",
+                    "meaning": "Buck defeats Spitz.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Spitz and Buck. The right span places the pack’s killing of Spitz after Buck’s defeat of him; the left describes the fight but does not say Buck kills Spitz. The text does not establish a separate fight or an intervening reversal.",
+            "coverage_notes": "All substantive assertions in both spans are inventoried. Neither span has an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "After Buck is beaten by Hal, Thornton recognizes him to be a remarkable dog.",
+            "start": 1956,
+            "end": 2032
+          },
+          "right": {
+            "quote": "After Buck is beaten by Hal, Thornton does not recognize him to be a remarkable dog.",
+            "start": 2858,
+            "end": 2942
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "After Hal beats Buck, Thornton recognizes Buck to be a remarkable dog.",
+          "After Hal beats Buck, Thornton does not recognize Buck to be a remarkable dog."
+        ],
+        "explanation": "The spans give opposite accounts of Thornton’s recognition of Buck after Hal beats him. Their repeated antecedent and the surrounding account point to the same encounter, though the sentences do not explicitly fix the same moment of assessment.",
+        "coexistence": "Thornton could fail to recognize Buck as remarkable at one point after the beating and recognize him later, but that would require an unmentioned change in assessment.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "After Buck is beaten by Hal, Thornton recognizes him to be a remarkable dog."
+            },
+            {
+              "source": "text",
+              "quote": "After Buck is beaten by Hal, Thornton does not recognize him to be a remarkable dog."
+            },
+            {
+              "source": "text",
+              "quote": "Disgusted by the driver's treatment of Buck, Thornton hits Hal with the butt of his axe, cuts Buck free from his traces"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The identical beating antecedent and surrounding rescue align the claims with one encounter. Making both true requires distinct post-beating assessments and an unmentioned change in Thornton’s recognition; the text does not establish that distinction.",
+          "assumptions": [
+            "Both claims concern the same post-beating assessment by Thornton, rather than assessments at different times."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "After Hal beats Buck, Thornton recognizes Buck to be a remarkable dog.",
+                "predicates": [
+                  {
+                    "quote": "After Buck is beaten by Hal",
+                    "meaning": "Hal beats Buck before Thornton’s recognition.",
+                    "operators": [
+                      "After"
+                    ]
+                  },
+                  {
+                    "quote": "Thornton recognizes him to be a remarkable dog",
+                    "meaning": "Thornton recognizes Buck to be a remarkable dog.",
+                    "operators": [
+                      "After Buck is beaten by Hal"
+                    ]
+                  },
+                  {
+                    "quote": "him to be a remarkable dog",
+                    "meaning": "Buck’s being a remarkable dog is the content of Thornton’s recognition.",
+                    "operators": [
+                      "Thornton recognizes"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "After Hal beats Buck, Thornton does not recognize Buck to be a remarkable dog.",
+                "predicates": [
+                  {
+                    "quote": "After Buck is beaten by Hal",
+                    "meaning": "Hal beats Buck before the stated lack of recognition.",
+                    "operators": [
+                      "After"
+                    ]
+                  },
+                  {
+                    "quote": "Thornton does not recognize him to be a remarkable dog",
+                    "meaning": "Thornton does not recognize Buck to be a remarkable dog.",
+                    "operators": [
+                      "After Buck is beaten by Hal",
+                      "does not"
+                    ]
+                  },
+                  {
+                    "quote": "him to be a remarkable dog",
+                    "meaning": "Buck’s being a remarkable dog is the content of the recognition that the sentence negates; this clause does not independently assert that he is remarkable.",
+                    "operators": [
+                      "does not recognize"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "In both spans, “him” refers to Buck, Hal is the agent of the beating, and Thornton is the potential recognizer. The full document presents the spans as retellings of the same aftermath of Hal’s beating, not as evidence of a later reversal or a second beating. Neither span specifies a date or quantity.",
+            "coverage_notes": "The beating and the embedded description of Buck are inventoried but are not the selected comparison. Neither target span contains an internal polarity conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 6593,
+      "completion_tokens": 2729,
+      "reasoning_tokens": 1427,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "id": "cd-3489738255_5-b",
+  "fingerprint": "8f98232b06f383d428b189575eba3e9388721bc042843af9590c911077ef001c",
+  "result": {
+    "text_sha256": "8f781ce3bbad6646f7cb2b78a39edf094e27a9ce4065cb7a6d698fb9b99181a6",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "It started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth's shadow.",
+            "start": 142,
+            "end": 236
+          },
+          "right": {
+            "quote": "the next is Saturday",
+            "start": 1483,
+            "end": 1503
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The eclipse started at 3:16 a.m. Pacific Daylight Time.",
+          "The next eclipse in the described series is on Saturday."
+        ],
+        "explanation": "The start time and the weekday can describe the same eclipse. “The next” places it after the first two eclipses in the series; it does not say it had not yet started.",
+        "coexistence": "The third eclipse in the series occurs on Saturday and starts at 3:16 a.m. Pacific Daylight Time.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth's shadow."
+            },
+            {
+              "source": "text",
+              "quote": "this eclipse is the third in a series of four in a row, known as a \"tetrad.\""
+            },
+            {
+              "source": "text",
+              "quote": "The second was in September 2014, the next is Saturday"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left span gives a clock time for the eclipse’s start; the right gives the weekday of the third eclipse in the series. Those propositions can both hold.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The eclipse started at 3:16 a.m. Pacific Daylight Time.",
+                "predicates": [
+                  {
+                    "quote": "It started at 3:16 a.m. Pacific Daylight Time",
+                    "meaning": "The eclipse started at the stated time.",
+                    "operators": [
+                      "started",
+                      "at 3:16 a.m. Pacific Daylight Time"
+                    ]
+                  },
+                  {
+                    "quote": "when the moon began moving into Earth's shadow",
+                    "meaning": "At that time, the moon began moving into Earth's shadow.",
+                    "operators": [
+                      "when",
+                      "began"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The next eclipse in the described series is on Saturday.",
+                "predicates": [
+                  {
+                    "quote": "the next is Saturday",
+                    "meaning": "The next eclipse in the series after the first two is on Saturday.",
+                    "operators": [
+                      "the next",
+                      "is",
+                      "Saturday"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the lunar eclipse described in the document; “the next” is relative to the first two eclipses listed in the tetrad. The left gives a clock time for its start, not a calendar date. The right gives Saturday, not a clock time. The document presents the eclipse both as unfolding and as the next one in a series; that wording alone does not establish a separate event.",
+            "coverage_notes": "Left predicate 1 records the moon’s movement at the stated start time. No internal issue appears in either target span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2372,
+      "completion_tokens": 1254,
+      "reasoning_tokens": 655,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 20.85558133397717
+}

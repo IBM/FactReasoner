@@ -1,0 +1,115 @@
+{
+  "id": "cd-3502252168_6-b",
+  "fingerprint": "658d2d53a3f777a9088c71eb4a1caab4c4860bb9b9841a1461f3b869b8686509",
+  "result": {
+    "text_sha256": "00ff3bcae5f02e83ed312b71fc878a56572fc9e1b588db15eb6822c175dd75f0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "then later fell into disrepair.",
+            "start": 500,
+            "end": 531
+          },
+          "right": {
+            "quote": "After the early part of the 18th century , however , the chapel continued to be used and was well-maintained.",
+            "start": 2878,
+            "end": 2987
+          },
+          "proposal_samples": []
+        },
+        "verdict": "uncertain",
+        "claims": [
+          "Capel Lligwy later fell into disrepair.",
+          "After the early part of the 18th century, the chapel was well-maintained."
+        ],
+        "explanation": "Both claims concern Capel Lligwy after its period of private worship, but they do not fix whether the reported good maintenance and fall into disrepair overlap. The apparent conflict cannot be resolved or established from the stated timing alone. The right span also asserts continued use, which the frames preserve.",
+        "coexistence": "The chapel could have remained well-maintained for a time after the early 18th century and fallen into disrepair later, but that sequence is not stated.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It was used for a time until the early 18th century as a private place of worship for a nearby house , then later fell into disrepair."
+            },
+            {
+              "source": "text",
+              "quote": "After the early part of the 18th century , however , the chapel continued to be used and was well-maintained."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Coexistence requires the well-maintained period to end before the fall into disrepair. Neither anchor establishes that ordering.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Capel Lligwy later fell into disrepair.",
+                "predicates": [
+                  {
+                    "quote": "then later fell into disrepair.",
+                    "meaning": "The chapel deteriorated into a state of disrepair after the period of private worship described immediately before this span.",
+                    "operators": [
+                      "then later"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "After the early part of the 18th century, the chapel was well-maintained.",
+                "predicates": [
+                  {
+                    "quote": "After the early part of the 18th century , however , the chapel continued to be used",
+                    "meaning": "The chapel remained in use after the early part of the 18th century.",
+                    "operators": [
+                      "After the early part of the 18th century",
+                      "continued to"
+                    ]
+                  },
+                  {
+                    "quote": "the chapel continued to be used and was well-maintained.",
+                    "meaning": "The chapel was well-maintained after the early part of the 18th century.",
+                    "operators": [
+                      "After the early part of the 18th century"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Capel Lligwy. The left span places its fall into disrepair later than the preceding period of private worship; the right places continued use and good maintenance after the early part of the 18th century. Neither span fixes how long the reported maintenance lasted or precisely when disrepair began. Document order alone does not establish a separate intervening change in condition.",
+            "coverage_notes": "The right span also asserts continued use, inventoried at index 0 but not selected. There is no internal conflict within either target span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4618,
+      "completion_tokens": 1625,
+      "reasoning_tokens": 977,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "uncertain": 1
+    }
+  },
+  "seconds": 28.571101333014667
+}

@@ -1,0 +1,128 @@
+{
+  "id": "cdn-wiki_train_29179-orig",
+  "fingerprint": "d8b080d1be988a55fe63b98ac669551dddde6afe70f2a5399d2904bfe2d1b40b",
+  "result": {
+    "text_sha256": "f81c4a2f65e56a2605b624f668e406edda4078bdfa9e76235b65af87481438b7",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "In 1961 , several highways were renumbered , establishing the final alignment of the route and tripling its length.",
+            "start": 624,
+            "end": 739
+          },
+          "right": {
+            "quote": "These extensions nearly tripled the length of the highway to 120. 1 kilometres ( 74. 6 mi ).",
+            "start": 3779,
+            "end": 3871
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "In 1961, the renumbering of several highways tripled Highway 59’s length.",
+          "The extensions nearly tripled Highway 59’s length, bringing it to 120. 1 kilometres (74. 6 mi)."
+        ],
+        "explanation": "Both selected claims concern Highway 59’s 1961 change in length. One says its length tripled; the other says it nearly tripled to 120. 1 kilometres. The history gives the earlier length as 41. 0 kilometres, whose triple is 123. 0 kilometres, not 120. 1.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In 1961 , several highways were renumbered , establishing the final alignment of the route and tripling its length."
+            },
+            {
+              "source": "text",
+              "quote": "These extensions nearly tripled the length of the highway to 120. 1 kilometres ( 74. 6 mi )."
+            },
+            {
+              "source": "text",
+              "quote": "This 41. 0 - kilometre ( 25. 5 mi ) road was designated on August 25."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The renumbering and extensions are described as parts of Highway 59’s 1961 route changes, not as distinct length measurements with different stated starting points. Reading “tripling” as merely approximate would remove the difference between it and “nearly tripled,” rather than establish a distinction in the text.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "In 1961, the renumbering of several highways tripled Highway 59’s length.",
+                "predicates": [
+                  {
+                    "quote": "In 1961 , several highways were renumbered",
+                    "meaning": "More than one highway was renumbered in 1961.",
+                    "operators": [
+                      "In 1961",
+                      "several"
+                    ]
+                  },
+                  {
+                    "quote": "establishing the final alignment of the route",
+                    "meaning": "The renumbering established Highway 59’s final alignment.",
+                    "operators": [
+                      "final"
+                    ]
+                  },
+                  {
+                    "quote": "tripling its length",
+                    "meaning": "The renumbering tripled Highway 59’s length.",
+                    "operators": [
+                      "In 1961"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "The extensions nearly tripled Highway 59’s length, bringing it to 120. 1 kilometres (74. 6 mi).",
+                "predicates": [
+                  {
+                    "quote": "These extensions nearly tripled the length of the highway to 120. 1 kilometres ( 74. 6 mi )",
+                    "meaning": "The extensions brought Highway 59’s length to 120. 1 kilometres (74. 6 mi), nearly—but not literally—tripling it.",
+                    "operators": [
+                      "These extensions",
+                      "nearly",
+                      "to 120. 1 kilometres ( 74. 6 mi )"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Highway 59’s 1961 route changes, not separate tripling events. The history describes a northern redesignation, a southern extension and a concurrency before referring to “These extensions”; it does not isolate the renumbering as the sole change behind the final length. The right span’s 120. 1 kilometres (74. 6 mi) is the resulting highway length, not the amount added. The history gives an earlier length of 41. 0 kilometres (25. 5 mi).",
+            "coverage_notes": "The selected comparison preserves “tripling” versus “nearly tripled.” The left span also asserts renumbering and a final alignment; the right span makes no separate assertion about whether that alignment was final. The left span’s attribution of tripling to renumbering is awkward beside the history’s account of extensions, but it is retained rather than repaired."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3718,
+      "completion_tokens": 1901,
+      "reasoning_tokens": 1061,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 28.54403358302079
+}

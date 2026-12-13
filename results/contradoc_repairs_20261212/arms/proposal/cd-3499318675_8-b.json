@@ -1,0 +1,110 @@
+{
+  "id": "cd-3499318675_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "8631dc186182ee52c10baa6715ab4fe0f88ccb8794b11c0170676b97fcc72681",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "NY 293 was renumbered to NY 31B to prevent the NY 293 designation from being transferred to another highway.",
+            "start": 427,
+            "end": 535
+          },
+          "right": {
+            "quote": "NY 293 was renumbered to NY 31B c. 1933 , allowing the NY 293 designation to be transferred to another highway in Orange County.",
+            "start": 1733,
+            "end": 1861
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "NY 293 was renumbered to NY 31B with the aim of preventing the NY 293 designation from being transferred to another highway.",
+          "NY 293 was renumbered to NY 31B around 1933, enabling the NY 293 designation to be transferred to another highway in Orange County."
+        ],
+        "explanation": "The spans describe the same renumbering, but the left states its intended purpose while the right states what it enabled. An action can enable an outcome it was intended to prevent. Neither span establishes whether the designation was actually transferred.",
+        "coexistence": "The renumbering could have been intended to prevent a transfer but nevertheless made one possible.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "NY 293 was renumbered to NY 31B to prevent the NY 293 designation from being transferred to another highway."
+            },
+            {
+              "source": "text",
+              "quote": "NY 293 was renumbered to NY 31B c. 1933 , allowing the NY 293 designation to be transferred to another highway in Orange County."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County.",
+            "start": 536,
+            "end": 669
+          },
+          "right": {
+            "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it.",
+            "start": 2250,
+            "end": 2420
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The NY 31B designation was removed in 1980 and replaced by CR 31B in Cayuga County and CR 99 in Onondaga County.",
+          "The Cayuga County section of former NY 31B was transferred to the county on April 1, 1981, and designated CR 31B."
+        ],
+        "explanation": "The first span dates the removal of the state-route designation to 1980; it does not explicitly date the Cayuga County replacement designation to 1980. The history says the transfers occurred gradually and dates the Cayuga County designation to 1981.",
+        "coexistence": "NY 31B was removed in 1980, and its former Cayuga County section was designated CR 31B on April 1, 1981.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County."
+            },
+            {
+              "source": "text",
+              "quote": "Ownership and maintenance of NY 31B 's former routing was gradually transferred to the counties it went through , namely Cayuga and Onondaga."
+            },
+            {
+              "source": "text",
+              "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "pragmatic_tension": 1,
+      "compatible": 1
+    }
+  }
+}

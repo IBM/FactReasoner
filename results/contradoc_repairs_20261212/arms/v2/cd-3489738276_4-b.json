@@ -1,0 +1,115 @@
+{
+  "id": "cd-3489738276_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "cc584566af9340d09df6e88fe59544081d6849e8443c0f905cfedda6d501f948",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Israel and the United States supported the Palestinians' efforts to join the body",
+            "start": 200,
+            "end": 281
+          },
+          "right": {
+            "quote": "Israel and the United States, neither of which is an ICC member, opposed the Palestinians' efforts to join the body.",
+            "start": 876,
+            "end": 992
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Israel and the United States supported the Palestinians' efforts to join the International Criminal Court.",
+          "Israel and the United States opposed the Palestinians' efforts to join the International Criminal Court."
+        ],
+        "explanation": "The text attributes support and opposition to the same two countries regarding the same efforts to join the ICC. Those positions conflict.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Israel and the United States supported the Palestinians' efforts to join the body"
+            },
+            {
+              "source": "text",
+              "quote": "Israel and the United States, neither of which is an ICC member, opposed the Palestinians' efforts to join the body."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Israel and the United States supported the Palestinians' efforts to join the body",
+            "start": 200,
+            "end": 281
+          },
+          "right": {
+            "quote": "\"As we have said repeatedly, we do not believe that Palestine is a state and therefore we do not believe that it is eligible to join the ICC,\" the State Department said in a statement.",
+            "start": 2551,
+            "end": 2735
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "Israel and the United States supported the Palestinians' efforts to join the International Criminal Court.",
+          "The U.S. State Department said it repeatedly did not believe Palestine was a state and therefore did not believe it was eligible to join the ICC."
+        ],
+        "explanation": "Supporting an effort and believing it will not qualify are in tension, but are not incompatible claims. The surrounding text separately says the United States opposed the effort; that directly contradicts the left span, but it is not what the right target span itself asserts.",
+        "coexistence": "The United States could support an effort while believing Palestine ineligible, though the article's separate statement that it opposed the effort rules out that account of its position.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Israel and the United States supported the Palestinians' efforts to join the body"
+            },
+            {
+              "source": "text",
+              "quote": "we do not believe that Palestine is a state and therefore we do not believe that it is eligible to join the ICC"
+            },
+            {
+              "source": "text",
+              "quote": "Israel and the United States, neither of which is an ICC member, opposed the Palestinians' efforts to join the body."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 5461,
+      "completion_tokens": 2067,
+      "reasoning_tokens": 1414,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "pragmatic_tension": 1
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "id": "cd-3499318675_7-b",
+  "fingerprint": "ac65d2b39f45d277bba2c8186d228f9d1ad46874c8a56afa61a0aab9cafd5cf2",
+  "result": {
+    "text_sha256": "0d89a732366180dc356f6e43476d50b8ede477ef615d83d13e6449d2d790b0f8",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "What became NY 31B was not originally designated as NY 293 as part of the 1930 renumbering of state highways in New York.",
+            "start": 128,
+            "end": 249
+          },
+          "right": {
+            "quote": "NY 31B was assigned c. 1933 , replacing New York State Route 293 , a route assigned as part of the 1930 renumbering of state highways in New York.",
+            "start": 402,
+            "end": 548
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "What later became NY 31B was not originally designated NY 293 in the 1930 renumbering.",
+          "NY 31B was assigned circa 1933 in place of NY 293, which had been assigned in the 1930 renumbering."
+        ],
+        "explanation": "The left target denies that what became NY 31B was designated NY 293 in the 1930 renumbering. The History section explicitly says it was, identifying the NY 293 replaced by NY 31B with that same route. The two target claims therefore conflict on the route’s original designation.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "What became NY 31B was not originally designated as NY 293 as part of the 1930 renumbering of state highways in New York."
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B was assigned c. 1933 , replacing New York State Route 293 , a route assigned as part of the 1930 renumbering of state highways in New York."
+            },
+            {
+              "source": "text",
+              "quote": "What became NY 31B was originally designated as NY 293 as part of the 1930 renumbering of state highways in New York."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "A different-route reading of NY 293 does not reconcile the claims: the History section expressly identifies the route originally designated NY 293 as what became NY 31B.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "What later became NY 31B was not originally designated NY 293 in the 1930 renumbering.",
+                "predicates": [
+                  {
+                    "quote": "What became NY 31B",
+                    "meaning": "The route in question later became NY 31B.",
+                    "operators": [
+                      "became"
+                    ]
+                  },
+                  {
+                    "quote": "was not originally designated as NY 293 as part of the 1930 renumbering of state highways in New York",
+                    "meaning": "That route did not initially receive the NY 293 designation in the 1930 renumbering.",
+                    "operators": [
+                      "not",
+                      "originally",
+                      "as part of the 1930 renumbering of state highways in New York"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "NY 31B was assigned circa 1933 in place of NY 293, which had been assigned in the 1930 renumbering.",
+                "predicates": [
+                  {
+                    "quote": "NY 31B was assigned c. 1933",
+                    "meaning": "The NY 31B designation was assigned around 1933.",
+                    "operators": [
+                      "c. 1933"
+                    ]
+                  },
+                  {
+                    "quote": "replacing New York State Route 293",
+                    "meaning": "The NY 31B assignment replaced New York State Route 293.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a route assigned as part of the 1930 renumbering of state highways in New York",
+                    "meaning": "New York State Route 293 had been assigned in the 1930 renumbering.",
+                    "operators": [
+                      "as part of the 1930 renumbering of state highways in New York"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The left assertion concerns the original designation of what became NY 31B, not whether the NY 31B name existed in 1930. The right span links the circa-1933 NY 31B assignment to its replacement of NY 293. The History section identifies that earlier NY 293 designation with the route that became NY 31B; it supplies no intervening designation reversal or separate route to explain the left span's negation.",
+            "coverage_notes": "All substantive target assertions are inventoried. The History section also states that what became NY 31B was originally designated NY 293 in the 1930 renumbering; that contextual wording does not change the left target's literal negative predicate."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3122,
+      "completion_tokens": 1565,
+      "reasoning_tokens": 713,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 23.72358233295381
+}

@@ -1,0 +1,349 @@
+{
+  "id": "cdn-wiki_train_28917-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "cebd0e9b5e687246edec304c3572d654b5d358b6d7fbc3f9da437a0a3b0b783c",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "These games typically feature \" on - rails \" movement , which gives the player control only over aiming ; the protagonist 's other movements are determined by the game.",
+            "start": 460,
+            "end": 628
+          },
+          "right": {
+            "quote": "Light gun shooters typically feature \" on - rails \" movement , which gives the player no control over the direction the protagonist moves in ; the player only has control over aiming and shooting.",
+            "start": 3589,
+            "end": 3785
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "For these games, on-rails movement gives the player control only over aiming.",
+          "For light gun shooters with on-rails movement, the player has control over both aiming and shooting."
+        ],
+        "explanation": "The left span limits the control that on-rails movement gives the player; the right describes the controls the player has overall. Shooting control can coexist with movement that gives control only over aiming.",
+        "coexistence": "On-rails movement gives control over aiming, while the player also controls shooting.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "which gives the player control only over aiming"
+            },
+            {
+              "source": "text",
+              "quote": "the player only has control over aiming and shooting"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The left restriction is attached to what on-rails movement «gives» the player; the right states what «the player» has control over. Those are different scopes, as the quoted wording establishes.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "For these games, on-rails movement gives the player control only over aiming.",
+                "predicates": [
+                  {
+                    "quote": "These games typically feature \" on - rails \" movement",
+                    "meaning": "Light gun shooters generally have on-rails movement.",
+                    "operators": [
+                      "typically"
+                    ]
+                  },
+                  {
+                    "quote": "which gives the player control only over aiming",
+                    "meaning": "That movement gives the player control over aiming and excludes control over anything else, including shooting.",
+                    "operators": [
+                      "only over aiming"
+                    ]
+                  },
+                  {
+                    "quote": "the protagonist 's other movements are determined by the game",
+                    "meaning": "The game determines the protagonist’s movements other than aiming.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "For light gun shooters with on-rails movement, the player has control over both aiming and shooting.",
+                "predicates": [
+                  {
+                    "quote": "Light gun shooters typically feature \" on - rails \" movement",
+                    "meaning": "Light gun shooters generally have on-rails movement.",
+                    "operators": [
+                      "typically"
+                    ]
+                  },
+                  {
+                    "quote": "which gives the player no control over the direction the protagonist moves in",
+                    "meaning": "That movement gives the player no control over the protagonist’s direction of travel.",
+                    "operators": [
+                      "no control"
+                    ]
+                  },
+                  {
+                    "quote": "the player only has control over aiming and shooting",
+                    "meaning": "The player controls aiming and shooting, and nothing else.",
+                    "operators": [
+                      "only has control over aiming and shooting"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "“These games” refers to light gun shooters. Both spans describe what typically happens with on-rails movement, not separate events or dated changes. The selected predicates differ specifically on whether player control includes shooting; control over the protagonist’s movement is a separate matter.",
+            "coverage_notes": "The claims that on-rails movement is typical align, as do the claims limiting control over the protagonist’s movement. The left span’s exclusion of shooting control is awkward in the broader description of a shooting game, but that context does not change its literal wording."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "\" Light gun shooters \" , \" light gun games \" or \" gun games \" are games in which the protagonist shoots at targets , whether antagonists or objects , and which utilize a gun - shaped controller ( termed a \" light gun \" ) with which the player aims.",
+            "start": 1678,
+            "end": 1926
+          },
+          "right": {
+            "quote": "Although these games may be played without a light gun , the use of more conventional input methods has been deemed inferior.",
+            "start": 2624,
+            "end": 2749
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Light gun games utilize a gun-shaped controller.",
+          "These games may be played without a light gun."
+        ],
+        "explanation": "The definition says light gun games utilize a gun-shaped controller; it does not say every play session requires one. The other span explicitly allows playing these games without a light gun.",
+        "coexistence": "A game can be designed to use a light gun while also permitting play through another input method.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "which utilize a gun - shaped controller ( termed a \" light gun \" ) with which the player aims"
+            },
+            {
+              "source": "text",
+              "quote": "Although these games may be played without a light gun , the use of more conventional input methods has been deemed inferior."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The first anchor defines the controller the games utilize; the second expressly distinguishes that from whether the games can be played without it, while retaining the judgment that conventional input methods are inferior.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Light gun games utilize a gun-shaped controller.",
+                "predicates": [
+                  {
+                    "quote": "\" Light gun shooters \" , \" light gun games \" or \" gun games \"",
+                    "meaning": "These are alternative names for the games being defined.",
+                    "operators": [
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "the protagonist shoots at targets , whether antagonists or objects",
+                    "meaning": "The protagonist shoots at targets that may be antagonists or objects.",
+                    "operators": [
+                      "whether antagonists or objects"
+                    ]
+                  },
+                  {
+                    "quote": "which utilize a gun - shaped controller",
+                    "meaning": "Games in the defined category utilize a gun-shaped controller.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "termed a \" light gun \"",
+                    "meaning": "The gun-shaped controller is called a light gun.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "with which the player aims",
+                    "meaning": "The player aims with that controller.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "These games may be played without a light gun.",
+                "predicates": [
+                  {
+                    "quote": "these games may be played without a light gun",
+                    "meaning": "It is possible to play the games just described without a light gun.",
+                    "operators": [
+                      "may",
+                      "without a light gun"
+                    ]
+                  },
+                  {
+                    "quote": "the use of more conventional input methods has been deemed inferior",
+                    "meaning": "An unspecified evaluator has judged the use of more conventional input methods inferior.",
+                    "operators": [
+                      "more conventional",
+                      "has been deemed"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“These games” refers to light gun shooters. The left describes a characteristic of the game category; the right describes a possibility for playing those games. Neither span specifies a particular play session, a time, or a quantity of games. “Although” contrasts the possibility of playing without a light gun with the judgment about conventional input methods; it does not negate either assertion.",
+            "coverage_notes": "The unselected predicates retain the alternative names, kinds of targets, controller name, means of aiming, and attributed judgment of input methods. There is no internal conflict requiring resolution."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "While light gun games may feature a first - person perspective , they are distinct from first person shooters , which utilize more conventional input devices.",
+            "start": 1927,
+            "end": 2085
+          },
+          "right": {
+            "quote": "Light gun shooters utilise a first person perspective for aiming , though some games may allow the player to switch to a third person perspective in order to maneuver the protagonist.",
+            "start": 4060,
+            "end": 4243
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Light gun games may feature a first-person perspective.",
+          "Light gun shooters use a first-person perspective for aiming."
+        ],
+        "explanation": "The two claims do not conflict. Saying light gun games may feature a first-person perspective does not deny the generic statement that light gun shooters use one for aiming. The left span’s distinction from the first person shooter genre is not a denial of that perspective.",
+        "coexistence": "Light gun shooters can use a first-person view for aiming while some games allow a third-person view for maneuvering.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Light gun shooter , also called light gun game or simply gun game"
+            },
+            {
+              "source": "text",
+              "quote": "While light gun games may feature a first - person perspective , they are distinct from first person shooters , which utilize more conventional input devices."
+            },
+            {
+              "source": "text",
+              "quote": "Light gun shooters utilise a first person perspective for aiming , though some games may allow the player to switch to a third person perspective in order to maneuver the protagonist."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“May feature” expresses possibility, not a restriction against first-person aiming. The right span specifies aiming and permits a third-person switch for maneuvering; the left distinguishes the genre from first person shooters by their input devices.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Light gun games may feature a first-person perspective.",
+                "predicates": [
+                  {
+                    "quote": "light gun games may feature a first - person perspective",
+                    "meaning": "Light gun games can feature a first-person perspective.",
+                    "operators": [
+                      "may"
+                    ]
+                  },
+                  {
+                    "quote": "they are distinct from first person shooters",
+                    "meaning": "Light gun games are distinct from the first person shooter genre.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "which utilize more conventional input devices",
+                    "meaning": "First person shooters use more conventional input devices.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Light gun shooters use a first-person perspective for aiming.",
+                "predicates": [
+                  {
+                    "quote": "Light gun shooters utilise a first person perspective for aiming",
+                    "meaning": "Light gun shooters use a first-person perspective for aiming.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "some games may allow the player to switch to a third person perspective",
+                    "meaning": "Some light gun shooters may permit the player to switch to a third-person perspective.",
+                    "operators": [
+                      "some",
+                      "may"
+                    ]
+                  },
+                  {
+                    "quote": "in order to maneuver the protagonist",
+                    "meaning": "The stated purpose of that switch is to maneuver the protagonist.",
+                    "operators": [
+                      "in order to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans describe the light gun game genre, not separate events or times. The left says a first-person perspective is possible; the right makes a generic statement specifically about aiming. A first-person perspective is not the same referent as the first person shooter genre. The right span's third-person switch is attributed only to some games and expressed as a possibility.",
+            "coverage_notes": "The unselected predicates concern genre distinction, first person shooters' input devices, and a possible third-person switch for maneuvering. No internal conflict is apparent."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 3,
+      "fresh_calls": 6,
+      "prompt_tokens": 15187,
+      "completion_tokens": 4803,
+      "reasoning_tokens": 2655,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 3
+    }
+  }
+}

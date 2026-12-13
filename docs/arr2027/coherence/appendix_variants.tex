@@ -241,11 +241,6 @@ $P(a=1)$ from $1/2$ to $11/31$, but raises $P(a=1,b=0)$ from $1/4$ to $101/341$.
 Thus the gain of a satisfied $a\Rightarrow b$ increases in this example. A fall in the
 premise marginal alone does not establish the discount when the conclusion is already connected.
 
-% Soft Lambda-perp cell: filled from numbers_priors.tex when scripts/arr_priors.py emits it.
-\newcommand{\vaWhichSoftIndep}{\ifcsname prGptVerSoftIndepHalf\endcsname
-  \csname prGptVerFlatIndepHalf\endcsname\,$\to$\,\csname prGptVerSoftIndepHalf\endcsname
-  \else --\fi}
-
 \begin{table*}[t]
 \centering\small
 \setlength{\tabcolsep}{5pt}
@@ -262,22 +257,15 @@ Closed form, $O(|\R|)$, exact per-relation attribution & -- & \checkmark & \chec
 Closed-form soft score (Prop.~\ref{prop:soft}) & needs $Z_\R$ & \checkmark & \checkmark & \checkmark \\
 Under confident priors & path-dependent$^{\ast}$ & $\to0$ & $\to0$ & unaffected \\
 Unaffected by claims no relation touches & $\Lambda$ only & \checkmark & \checkmark & \checkmark \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{LoCoBench increases satisfied} (\%)}\\
-GPT-6 graphs & \dcAttrLcsHalf & \dcAttrLinHalf & \dcAttrIndepHalf & \dcAttrWsumHalf \\
-gpt-oss graphs & \alHalfOssLcsOne & \alHalfOssLinOne & \alHalfOssIndepOne & \alHalfOssWsumOne \\
-Gold, 20\% of verdicts flipped: \cp{conflict}\,/\,\cp{chain} & \vnLcsHalfConflictTwenty\,/\,\vnLcsHalfChainTwenty & \vnLinHalfConflictTwenty\,/\,\vnLinHalfChainTwenty & \vnIndepHalfConflictTwenty\,/\,\vnIndepHalfChainTwenty & \vnWsumHalfConflictTwenty\,/\,\vnWsumHalfChainTwenty \\
-GPT-6 graphs, verifier's verdicts: hard\,$\to$\,soft & \prGptVerFlatLcsHalf\,$\to$\,\prGptVerSoftLcsHalf & \prGptVerFlatLinHalf\,$\to$\,\prGptVerSoftLinHalf & \vaWhichSoftIndep & \prGptVerFlatWsumHalf\,$\to$\,\prGptVerSoftWsumHalf \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{The four scores side by side.} The first column covers $\LCS$ and $\Lambda$, which
 order the graphs of a fixed claim set alike; a cell that holds for only one of them names it (``$\Lambda$
-only'': true of $\Lambda$, not of $\LCS$; $^{\ast}$: $\Lambda\to0$, while the limit of $\LCS$, if it exists, depends on the path). Upper rows hold by construction (App.~\ref{app:variants},
-App.~\ref{app:why}; checked on the gold graphs, App.~\ref{app:zstress}). Lower rows: LoCoBench at
-the verdict world, with flat priors (Table~\ref{tab:signed},
-Table~\ref{tab:noise}, Table~\ref{tab:priors}). A pair whose two scores agree to within the relative
-tolerance $\sThreeRelTie$ is a tie; ties count as half a success. The soft entries take the expectation over verdicts drawn from the
-verifier's answers (App.~\ref{app:twostage}); the soft entry in the $\LCS$ column is the surrogate $\sigma(\E_\rho\Lambda)$, not an expectation of $\LCS$.}
+only'': true of $\Lambda$, not of $\LCS$; $^{\ast}$: $\Lambda\to0$, while the limit of $\LCS$, if it exists, depends on the path). Properties hold by construction (App.~\ref{app:variants},
+App.~\ref{app:why}; checked on the gold graphs, App.~\ref{app:zstress}).
+The soft-score row concerns expectations of $\Lambda$ and the additive scores,
+not an expectation of $\LCS$. Empirical comparisons appear in
+Tables~\ref{tab:signed}, \ref{tab:noise} and~\ref{tab:priors}.}
 \label{tab:which}
 \end{table*}
 

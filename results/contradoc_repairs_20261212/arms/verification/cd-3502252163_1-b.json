@@ -1,0 +1,434 @@
+{
+  "id": "cd-3502252163_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "04c2cf7e67fcf385106d998344622d55b7a56891d1de4cd95259f78470c90fac",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "M - 82 is a state trunkline in the Lower Peninsula in the US state of Michigan that travels between Fremont and Howard City.",
+            "start": 33,
+            "end": 157
+          },
+          "right": {
+            "quote": "M - 82 is not a state trunkline in the Lower Peninsula in the US state of Michigan.",
+            "start": 1795,
+            "end": 1878
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "M - 82 is a state trunkline in the Lower Peninsula in the US state of Michigan.",
+          "M - 82 is not a state trunkline in the Lower Peninsula in the US state of Michigan."
+        ],
+        "explanation": "The two selected claims explicitly refer to M - 82 in the same region and present tense. One affirms state-trunkline status and the other denies it. The left frame also preserves the separate assertion that M - 82 travels between Fremont and Howard City.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "M - 82 is a state trunkline in the Lower Peninsula in the US state of Michigan that travels between Fremont and Howard City."
+            },
+            {
+              "source": "text",
+              "quote": "M - 82 is not a state trunkline in the Lower Peninsula in the US state of Michigan."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "No distinction in referent, region, or time separates the affirmed status from its explicit negation.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "M - 82 is a state trunkline in the Lower Peninsula in the US state of Michigan.",
+                "predicates": [
+                  {
+                    "quote": "M - 82 is a state trunkline in the Lower Peninsula in the US state of Michigan",
+                    "meaning": "M - 82 has state-trunkline status in the specified region.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "that travels between Fremont and Howard City",
+                    "meaning": "M - 82 travels between Fremont and Howard City.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "M - 82 is not a state trunkline in the Lower Peninsula in the US state of Michigan.",
+                "predicates": [
+                  {
+                    "quote": "M - 82 is not a state trunkline in the Lower Peninsula in the US state of Michigan.",
+                    "meaning": "M - 82 lacks state-trunkline status in the specified region.",
+                    "operators": [
+                      "not"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected assertions use the present tense, name M - 82, and concern state-trunkline status in the Lower Peninsula of Michigan. The surrounding route description gives no intervening change of status for these assertions. Its other positive descriptions do not reverse the right span’s literal negation.",
+            "coverage_notes": "The left span’s travel-between-Fremont-and-Howard-City predicate has no corresponding predicate in the right span. Neither target span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The section between Newaygo and Howard City travels through Fremont and along the southern edge of Manistee National Forest.",
+            "start": 158,
+            "end": 282
+          },
+          "right": {
+            "quote": "The highway runs along 48th Street through rural farms into the community of Fremont. The road , now called Main Street , passes through the downtown area and M - 82 turns south along Stewart Avenue out of town. The highway rounds a curve and transitions to 72nd Street running eastward through more farm land. As the trunkline approaches Newaygo , the terrain becomes more wooded near the Muskegon River.",
+            "start": 1004,
+            "end": 1409
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The section of M - 82 between Newaygo and Howard City travels through Fremont.",
+          "The route described enters Fremont and subsequently approaches Newaygo."
+        ],
+        "explanation": "The left span places Fremont on the Newaygo–Howard City section of M - 82. The right span describes M - 82 passing through Fremont before approaching Newaygo. On the normal reading of one continuous route without a return to Fremont, those placements conflict. A second passage through Fremont would reconcile them, but the document does not describe one.",
+        "coexistence": "M - 82 could pass through Fremont again after Newaygo, but that would require an unmentioned return.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The section between Newaygo and Howard City travels through Fremont and along the southern edge of Manistee National Forest."
+            },
+            {
+              "source": "text",
+              "quote": "The highway runs along 48th Street through rural farms into the community of Fremont."
+            },
+            {
+              "source": "text",
+              "quote": "As the trunkline approaches Newaygo , the terrain becomes more wooded near the Muskegon River."
+            },
+            {
+              "source": "text",
+              "quote": "South of downtown , M - 82 turns east again , independent of M - 37 , and runs along 82nd Street on the southern edge of the Manistee National Forest."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The described progression puts Fremont before Newaygo, while the left span puts Fremont on the section from Newaygo to Howard City. Both could hold if the highway returned to Fremont after Newaygo; no quoted passage establishes that return.",
+          "assumptions": [
+            "The continuous route has only one passage through Fremont, rather than an unmentioned return after Newaygo."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The section of M - 82 between Newaygo and Howard City travels through Fremont.",
+                "predicates": [
+                  {
+                    "quote": "The section between Newaygo and Howard City travels through Fremont",
+                    "meaning": "The Newaygo–Howard City section of M - 82 goes through Fremont.",
+                    "operators": [
+                      "between Newaygo and Howard City"
+                    ]
+                  },
+                  {
+                    "quote": "along the southern edge of Manistee National Forest",
+                    "meaning": "That section also travels along the forest’s southern edge.",
+                    "operators": [
+                      "between Newaygo and Howard City"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The route described enters Fremont and subsequently approaches Newaygo.",
+                "predicates": [
+                  {
+                    "quote": "The highway runs along 48th Street through rural farms into the community of Fremont.",
+                    "meaning": "The highway follows 48th Street through rural farms and enters Fremont.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "The road , now called Main Street , passes through the downtown area",
+                    "meaning": "The road, called Main Street at this point, passes through Fremont’s downtown.",
+                    "operators": [
+                      "now"
+                    ]
+                  },
+                  {
+                    "quote": "M - 82 turns south along Stewart Avenue out of town",
+                    "meaning": "M - 82 turns south onto Stewart Avenue and leaves Fremont.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "The highway rounds a curve",
+                    "meaning": "The highway follows a curve.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "transitions to 72nd Street",
+                    "meaning": "The highway continues onto 72nd Street.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "running eastward through more farm land",
+                    "meaning": "On that course, the highway runs east through additional farmland.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "As the trunkline approaches Newaygo",
+                    "meaning": "The trunkline subsequently approaches Newaygo.",
+                    "operators": [
+                      "As"
+                    ]
+                  },
+                  {
+                    "quote": "the terrain becomes more wooded near the Muskegon River",
+                    "meaning": "While the trunkline approaches Newaygo, the terrain near the Muskegon River becomes more wooded.",
+                    "operators": [
+                      "As the trunkline approaches Newaygo"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  6
+                ]
+              }
+            ],
+            "scope_notes": "Both spans describe M - 82’s route, not separate reported accounts or dated changes. The right span presents a continuous progression into and out of Fremont before the trunkline approaches Newaygo; the left assigns passage through Fremont to the section bounded by Newaygo and Howard City. The spans do not themselves assert a second passage through Fremont. No speaker attribution or quantity is involved.",
+            "coverage_notes": "The left span’s forest-edge assertion and the right span’s street, turn, curve, farmland and terrain details remain in the inventory but are not the selected comparison. Elsewhere in the document, a statement that M - 82 is not a state trunkline conflicts with its surrounding description; it is outside both supplied spans."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Various extensions and truncations have shifted the terminus as far west as New Era or Hesperia in the past.",
+            "start": 469,
+            "end": 577
+          },
+          "right": {
+            "quote": "The current M - 82 dates back to 1926. It ran from US 31 in Hart to the northern junction of US 131 and M - 46 in Howard City.",
+            "start": 2908,
+            "end": 3034
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Past extensions and truncations shifted M - 82’s terminus as far west as New Era or Hesperia.",
+          "In its 1926 routing, the current M - 82 ran from US 31 in Hart to a junction in Howard City."
+        ],
+        "explanation": "The claims concern the same M - 82 designation, but they do not assign different endpoints to it at the same time. The document identifies Hart as an endpoint of its 1926 routing and explicitly describes later changes to the western end. It does not establish that Hart lies farther west than New Era, so the phrase “as far west as New Era or Hesperia” does not establish a conflict with the Hart endpoint.",
+        "coexistence": "M - 82 ran from Hart in its 1926 routing; later changes gave it a routing from Hesperia to New Era.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Various extensions and truncations have shifted the terminus as far west as New Era or Hesperia in the past."
+            },
+            {
+              "source": "text",
+              "quote": "The current M - 82 dates back to 1926. It ran from US 31 in Hart to the northern junction of US 131 and M - 46 in Howard City."
+            },
+            {
+              "source": "text",
+              "quote": "Two realignments in 1963 and 1964 rerouted the western end of the highway again. This time it was realigned to run from Hesperia to New Era , bypassing Ferry."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The 1926 Hart endpoint and the later Hesperia-to-New Era routing are explicitly distinguished by the dated realignments. The text supplies no geographic ordering of Hart and New Era that would turn the left span’s westward description into a contradiction.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Past extensions and truncations shifted M - 82’s terminus as far west as New Era or Hesperia.",
+                "predicates": [
+                  {
+                    "quote": "Various extensions and truncations have shifted the terminus as far west as New Era or Hesperia in the past.",
+                    "meaning": "Multiple past route changes moved M - 82’s terminus, with its westward extent described as New Era or Hesperia.",
+                    "operators": [
+                      "Various",
+                      "as far west as New Era or Hesperia",
+                      "in the past"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "In its 1926 routing, the current M - 82 ran from US 31 in Hart to a junction in Howard City.",
+                "predicates": [
+                  {
+                    "quote": "The current M - 82 dates back to 1926.",
+                    "meaning": "The designation or routing described as the current M - 82 has a history beginning in 1926.",
+                    "operators": [
+                      "current",
+                      "1926"
+                    ]
+                  },
+                  {
+                    "quote": "It ran from US 31 in Hart to the northern junction of US 131 and M - 46 in Howard City.",
+                    "meaning": "That M - 82 routing had one endpoint at US 31 in Hart and the other at the specified junction in Howard City.",
+                    "operators": [
+                      "from US 31 in Hart to the northern junction of US 131 and M - 46 in Howard City"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Lower Peninsula M - 82 designation over its history, not necessarily the same routing at the same time. The right span specifies a 1926 Hart endpoint; the left describes past terminus changes and names New Era or Hesperia as a westward extent. The text does not establish the geographic ordering of Hart and New Era, or whether the left’s wording is an exclusive westernmost bound.",
+            "coverage_notes": "The right span’s dating-to-1926 assertion is inventoried but is not the selected endpoint comparison. The document later describes a New Era routing and a Hesperia-to-Newaygo routing; that context does not remove the stated 1926 Hart endpoint."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Various extensions and truncations have shifted the terminus as far west as New Era or Hesperia in the past.",
+            "start": 469,
+            "end": 577
+          },
+          "right": {
+            "quote": "Instead of heading northwesterly to Hart , it was continued west to end in Shelby.",
+            "start": 3480,
+            "end": 3562
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Past extensions and truncations shifted the terminus as far west as New Era or Hesperia.",
+          "In the realignment described in context, the highway was continued west to end in Shelby."
+        ],
+        "explanation": "The claims describe changes to M-82’s terminus at different times. The Shelby endpoint belongs to the late-1947-or-early-1948 realignment; the document separately describes later routing involving New Era and Hesperia. The left span does not say those were the only past endpoints.",
+        "coexistence": "M-82 could end in Shelby after one realignment and have its terminus shifted to New Era or Hesperia in later changes.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The highway was moved to a new alignment west of Ferry in late 1947 or early 1948. Instead of heading northwesterly to Hart , it was continued west to end in Shelby."
+            },
+            {
+              "source": "text",
+              "quote": "Two realignments in 1963 and 1964 rerouted the western end of the highway again. This time it was realigned to run from Hesperia to New Era , bypassing Ferry."
+            },
+            {
+              "source": "text",
+              "quote": "M - 82 now ran from Hesperia to Newaygo only."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The dated realignments establish distinct routing periods: the Shelby endpoint followed the late-1947-or-early-1948 change, while the document describes New Era in the 1963–1964 realignments and Hesperia in a later configuration.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Past extensions and truncations shifted the terminus as far west as New Era or Hesperia.",
+                "predicates": [
+                  {
+                    "quote": "Various extensions and truncations have shifted the terminus as far west as New Era or Hesperia in the past.",
+                    "meaning": "Multiple past extensions and truncations changed the highway’s terminus, with its westward reach described as New Era or Hesperia.",
+                    "operators": [
+                      "Various",
+                      "as far west as New Era or Hesperia",
+                      "in the past"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "In the realignment described in context, the highway was continued west to end in Shelby.",
+                "predicates": [
+                  {
+                    "quote": "Instead of heading northwesterly to Hart",
+                    "meaning": "For this realignment, heading northwesterly to Hart was the alternative not taken; this does not deny an earlier route to Hart.",
+                    "operators": [
+                      "Instead of"
+                    ]
+                  },
+                  {
+                    "quote": "it was continued west to end in Shelby.",
+                    "meaning": "The highway was continued west, with Shelby as its endpoint for this realignment.",
+                    "operators": [
+                      "was",
+                      "to end in Shelby"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left span describes changes over an unspecified past period; the right span describes the realignment west of Ferry dated in context to late 1947 or early 1948. Both concern M-82’s western routing, but they need not describe the same terminus at the same time. The text does not establish Shelby’s westward position relative to New Era or Hesperia. The left wording does not explicitly say those were the only past termini.",
+            "coverage_notes": "The right span’s Hart alternative is retained in the inventory. No additional target predicates are left unexamined."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 4,
+      "fresh_calls": 8,
+      "prompt_tokens": 16324,
+      "completion_tokens": 7052,
+      "reasoning_tokens": 3714,
+      "unique_candidates": 4
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "contextual_incompatibility": 1,
+      "compatible": 2
+    }
+  }
+}

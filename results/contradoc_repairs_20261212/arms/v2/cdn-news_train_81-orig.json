@@ -1,0 +1,221 @@
+{
+  "id": "cdn-news_train_81-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "dc4fd0e6245c7bff48df7391de66291b6272984f2cfe4b216821ae07b867f63a",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "At a news conference this afternoon, police confirmed the dead numbered two girls, five boys and the school's headmistress at Jokela High in Tuusula, a quiet town around 50 kilometers (30 miles) north of Helsinki.",
+            "start": 348,
+            "end": 561
+          },
+          "right": {
+            "quote": "The police said at this afternoon's press conference that they had been fired at when they arrived at the school at 11.45 p.m. local time (9.45 a.m. GMT).",
+            "start": 3288,
+            "end": 3442
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "At a news conference that afternoon, police confirmed that eight people had died at Jokela High: two girls, five boys and the headmistress.",
+          "At that afternoon’s press conference, police said they had been fired at when they arrived at the school at 11.45 p.m. local time (9.45 a.m. GMT)."
+        ],
+        "explanation": "The statements concern the same afternoon’s police press conference but report different things said there. The arrival described in the second statement precedes the conference; the text does not say it occurred that same afternoon. Any discrepancy between the two clock times in the second statement is internal to that statement, not a cross-target conflict.",
+        "coexistence": "Police could confirm the death toll and also report being fired at on arrival.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "At a news conference this afternoon, police confirmed the dead numbered two girls, five boys and the school's headmistress"
+            },
+            {
+              "source": "text",
+              "quote": "The police said at this afternoon's press conference that they had been fired at when they arrived at the school"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "He had no previous criminal record and had never threatened anyone from the school before, they added.",
+            "start": 995,
+            "end": 1097
+          },
+          "right": {
+            "quote": "Finnish media reported someone posted a message two weeks ago on the Web site, warning of a bloodbath at the school.",
+            "start": 1401,
+            "end": 1517
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Police said Auvinen had never previously threatened anyone from the school.",
+          "Finnish media reported that someone posted a message on the Web site two weeks ago warning of a bloodbath at the school."
+        ],
+        "explanation": "The report does not identify the person who posted the warning as Auvinen. A warning of a bloodbath also does not necessarily amount to a threat by its poster against someone from the school.",
+        "coexistence": "Someone other than Auvinen could have posted the warning, while Auvinen had never threatened anyone from the school.",
+        "interpretation": {
+          "alignment": "unclear",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Police said Auvinen is from Tuusula and who acted alone. He had no previous criminal record and had never threatened anyone from the school before, they added."
+            },
+            {
+              "source": "text",
+              "quote": "Finnish media reported someone posted a message two weeks ago on the Web site, warning of a bloodbath at the school."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The police said at this afternoon's press conference that they had been fired at when they arrived at the school at 11.45 p.m. local time (9.45 a.m. GMT).",
+            "start": 3288,
+            "end": 3442
+          },
+          "right": {
+            "quote": "Kiuru described how the headmistress used the public address system around noon to tell pupils to stay in classrooms.",
+            "start": 4677,
+            "end": 4794
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Police said they were fired at when they arrived at the school at 11:45 p.m. local time (9:45 a.m. GMT).",
+          "Kiuru described the headmistress telling pupils over the public address system around noon to stay in classrooms."
+        ],
+        "explanation": "The spans describe different events: police arriving and being fired at, and the headmistress making an announcement. Neither says the announcement occurred after the police arrived.",
+        "coexistence": "The headmistress could have made the announcement around noon and the police could have arrived at the stated time.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "when they arrived at the school at 11.45 p.m. local time (9.45 a.m. GMT)"
+            },
+            {
+              "source": "text",
+              "quote": "the headmistress used the public address system around noon to tell pupils to stay in classrooms"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "they had been fired at when they arrived at the school at 11.45 p.m. local time",
+            "start": 3346,
+            "end": 3425
+          },
+          "right": {
+            "quote": "(9.45 a.m. GMT)",
+            "start": 3426,
+            "end": 3441
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "external_knowledge",
+        "claims": [
+          "Police said they were fired at when they arrived at the school at 11.45 p.m. local time.",
+          "The parenthetical gives 9.45 a.m. GMT as the time of that arrival."
+        ],
+        "explanation": "The two times refer to the same arrival but use different time zones. Determining whether the stated conversion is wrong requires Finland’s offset from GMT, which the text does not supply.",
+        "coexistence": "Different time zones can show different clock times for the same event.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "they had been fired at when they arrived at the school at 11.45 p.m. local time (9.45 a.m. GMT)"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "they had been fired at when they arrived at the school at 11.45 p.m. local time",
+            "start": 3346,
+            "end": 3425
+          },
+          "right": {
+            "quote": "Kiuru described how the headmistress used the public address system around noon to tell pupils to stay in classrooms.",
+            "start": 4677,
+            "end": 4794
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Police said they were fired at when they arrived at the school at 11:45 p.m. local time.",
+          "Kiuru described the headmistress telling pupils over the public address system around noon to stay in classrooms."
+        ],
+        "explanation": "The times refer to different actions during the school shooting, not competing times for one event. The inconsistent GMT conversion attached to the police-arrival time is internal to that account, not a conflict with Kiuru’s account.",
+        "coexistence": "The headmistress could have made the announcement around noon and police could have arrived afterward.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "they had been fired at when they arrived at the school at 11.45 p.m. local time (9.45 a.m. GMT)"
+            },
+            {
+              "source": "text",
+              "quote": "Kiuru described how the headmistress used the public address system around noon to tell pupils to stay in classrooms."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "cached_calls": 7,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 5
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 4,
+      "external_knowledge": 1
+    }
+  }
+}

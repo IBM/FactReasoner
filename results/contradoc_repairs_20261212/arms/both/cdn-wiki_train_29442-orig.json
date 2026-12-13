@@ -1,0 +1,119 @@
+{
+  "id": "cdn-wiki_train_29442-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "8a56e0ef71010e720e30af5f7e39c03057293b020027ed5ea73a9c4bcfee7c64",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Plans were conceived during the late 1970s to push the highway further east to Highway 12 via Ravenshoe Road , resulting in a brief extension to Highway 11.",
+            "start": 760,
+            "end": 916
+          },
+          "right": {
+            "quote": "During the mid - 1970s , Highway 89 was extended east to Highway 11 at Fennell.",
+            "start": 3268,
+            "end": 3347
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The plans conceived in the late 1970s resulted in a brief extension of Highway 89 to Highway 11.",
+          "Highway 89 was extended east to Highway 11 at Fennell during the mid-1970s."
+        ],
+        "explanation": "On the normal reading that both spans describe the same eastward extension of Highway 89 to Highway 11, the timing conflicts: the left span makes the extension a result of plans conceived in the late 1970s, while the right dates the extension to the mid-1970s. The spans do not explicitly say it was the same extension, so this is not a logical incompatibility.",
+        "coexistence": "They could describe two different extensions to Highway 11, one in the mid-1970s and another resulting from the later plans, but the document does not establish a second such event.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Plans were conceived during the late 1970s to push the highway further east to Highway 12 via Ravenshoe Road , resulting in a brief extension to Highway 11."
+            },
+            {
+              "source": "text",
+              "quote": "During the mid - 1970s , Highway 89 was extended east to Highway 11 at Fennell."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Distinguishing the resulting extension from the mid-1970s extension would require an additional, unmentioned extension to Highway 11. The anchors establish the differing dates and causal wording, but not that distinction.",
+          "assumptions": [
+            "The two references to Highway 89 extending east to Highway 11 concern the same extension."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The plans conceived in the late 1970s resulted in a brief extension of Highway 89 to Highway 11.",
+                "predicates": [
+                  {
+                    "quote": "Plans were conceived during the late 1970s",
+                    "meaning": "Plans were formed in the late 1970s.",
+                    "operators": [
+                      "during the late 1970s"
+                    ]
+                  },
+                  {
+                    "quote": "to push the highway further east to Highway 12 via Ravenshoe Road",
+                    "meaning": "The plans aimed to extend Highway 89 farther east to Highway 12 by way of Ravenshoe Road; this describes an aim, not a completed extension to Highway 12.",
+                    "operators": [
+                      "to push"
+                    ]
+                  },
+                  {
+                    "quote": "resulting in a brief extension to Highway 11",
+                    "meaning": "The plans are presented as causing a short-lived extension of Highway 89 to Highway 11.",
+                    "operators": [
+                      "resulting in",
+                      "brief"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Highway 89 was extended east to Highway 11 at Fennell during the mid-1970s.",
+                "predicates": [
+                  {
+                    "quote": "During the mid - 1970s , Highway 89 was extended east to Highway 11 at Fennell.",
+                    "meaning": "An eastward extension of Highway 89 reached Highway 11 at Fennell in the mid-1970s.",
+                    "operators": [
+                      "During the mid - 1970s"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Highway 89 and an extension to Highway 11; the right span locates that endpoint at Fennell. The left span dates the conception of plans, not the resulting extension explicitly. Its causal phrase links those plans to an extension, whereas the right span dates an extension to the mid-1970s. The document describes a late-1970s Highway 12 proposal and an extension to Highway 11, but does not establish a second Highway 11 extension to resolve the timing.",
+            "coverage_notes": "The left span’s separate aim of reaching Highway 12 via Ravenshoe Road is inventoried but not selected: the right span asserts an extension only to Highway 11, not completion or cancellation of the Highway 12 aim. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

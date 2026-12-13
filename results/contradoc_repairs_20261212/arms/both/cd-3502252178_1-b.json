@@ -1,0 +1,822 @@
+{
+  "id": "cd-3502252178_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "b88d2a66bc589c1966789d6dd5ddd818b9cc80da52f14e7403e5ed64bb74433e",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The episode was written by a single writer, John Smith.",
+            "start": 192,
+            "end": 247
+          },
+          "right": {
+            "quote": "\" Sailor Mouth \" was directed by Andrew Overtoom , and was written by Walt Dohrn , Paul Tibbitt , and Merriwether Williams.",
+            "start": 3902,
+            "end": 4025
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The episode was written by a single writer, John Smith.",
+          "\" Sailor Mouth \" was written by Walt Dohrn, Paul Tibbitt, and Merriwether Williams."
+        ],
+        "explanation": "Both spans describe the writing of the same episode. One says John Smith was its single writer; the other credits three different people as writers. Those claims cannot both hold.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The episode was written by a single writer, John Smith."
+            },
+            {
+              "source": "text",
+              "quote": "\" Sailor Mouth \" was directed by Andrew Overtoom , and was written by Walt Dohrn , Paul Tibbitt , and Merriwether Williams."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The text supplies no distinction between writing tasks or versions of the episode. The separate directing credit does not reconcile the writer claims.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The episode was written by a single writer, John Smith.",
+                "predicates": [
+                  {
+                    "quote": "The episode was written by a single writer, John Smith.",
+                    "meaning": "John Smith was the episode’s sole writer.",
+                    "operators": [
+                      "a single writer"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "\" Sailor Mouth \" was written by Walt Dohrn, Paul Tibbitt, and Merriwether Williams.",
+                "predicates": [
+                  {
+                    "quote": "was directed by Andrew Overtoom",
+                    "meaning": "Andrew Overtoom directed the episode.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "was written by Walt Dohrn , Paul Tibbitt , and Merriwether Williams.",
+                    "meaning": "Walt Dohrn, Paul Tibbitt, and Merriwether Williams wrote the episode.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to writing the same episode. The left span limits its writers to one, John Smith; the right names three writers. Neither span identifies a separate writing task or period. Both are document-narrator assertions.",
+            "coverage_notes": "The right span also credits Andrew Overtoom with directing, a separate role."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Eventually , he loses the game and accidentally utters the swear word.",
+            "start": 2675,
+            "end": 2745
+          },
+          "right": {
+            "quote": "SpongeBob bursts through the front door and tells Mr. Krabs that Patrick said the swear word , Patrick then joins along.",
+            "start": 2837,
+            "end": 2957
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "SpongeBob accidentally utters the swear word after losing the game.",
+          "SpongeBob tells Mr. Krabs that Patrick said the swear word."
+        ],
+        "explanation": "The left span narrates SpongeBob uttering the word. The right span says SpongeBob told Mr. Krabs that Patrick said it; that report neither establishes that Patrick did so nor denies SpongeBob’s utterance.",
+        "coexistence": "SpongeBob can utter the word and later report that Patrick said it.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Eventually , he loses the game and accidentally utters the swear word."
+            },
+            {
+              "source": "text",
+              "quote": "SpongeBob bursts through the front door and tells Mr. Krabs that Patrick said the swear word , Patrick then joins along."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first assertion concerns SpongeBob’s own utterance; the second concerns what SpongeBob tells Mr. Krabs about Patrick. Neither assertion makes the speaker exclusive.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "SpongeBob accidentally utters the swear word after losing the game.",
+                "predicates": [
+                  {
+                    "quote": "Eventually , he loses the game",
+                    "meaning": "SpongeBob eventually loses the game of Eels and Escalators.",
+                    "operators": [
+                      "Eventually"
+                    ]
+                  },
+                  {
+                    "quote": "accidentally utters the swear word",
+                    "meaning": "SpongeBob utters the swear word unintentionally after losing.",
+                    "operators": [
+                      "accidentally"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "SpongeBob tells Mr. Krabs that Patrick said the swear word.",
+                "predicates": [
+                  {
+                    "quote": "SpongeBob bursts through the front door",
+                    "meaning": "SpongeBob bursts through the Krusty Krab’s front door.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "tells Mr. Krabs that Patrick said the swear word",
+                    "meaning": "SpongeBob makes a report to Mr. Krabs about Patrick.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Patrick said the swear word",
+                    "meaning": "Patrick uttered the swear word, according to SpongeBob’s report; the span does not independently assert that Patrick did so.",
+                    "operators": [
+                      "tells Mr. Krabs that"
+                    ]
+                  },
+                  {
+                    "quote": "Patrick then joins along",
+                    "meaning": "Patrick joins in after SpongeBob’s report; what he joins in saying is not specified in this span.",
+                    "operators": [
+                      "then"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the sequence following the Eels and Escalators game. The left span narrates SpongeBob’s utterance; the right attributes a claim about Patrick’s utterance to SpongeBob. The reported claim does not identify a separate occasion or say that SpongeBob did not utter the word. The surrounding account says Patrick was running to tell Mr. Krabs and later describes their explanations as gibberish; it does not establish exactly what Patrick says when he joins in.",
+            "coverage_notes": "The game loss, entrance through the door, act of telling Mr. Krabs, and Patrick joining in are retained in the inventories but are not the selected utterance comparison. There is no internal conflict within either target span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Eventually , Mr. Krabs stops their gibberish explanations , and takes SpongeBob and Patrick outside and makes them paint the Krusty Krab as punishment.",
+            "start": 2958,
+            "end": 3109
+          },
+          "right": {
+            "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job , but he hits his foot on a rock , throws the paint away and says all 13 swear words while complaining about his foot being injured.",
+            "start": 3110,
+            "end": 3299
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab as punishment.",
+          "Mr. Krabs is about to give SpongeBob and Patrick the painting job when he hits his foot on a rock."
+        ],
+        "explanation": "Both targets concern the same Krusty Krab painting punishment, but they do not make incompatible claims. The left describes Mr. Krabs making SpongeBob and Patrick paint; the right describes him as about to give them that job when he injures his foot. Being about to give a job does not assert that the job is never given or carried out.",
+        "coexistence": "The left gives an overall description of the punishment, while the right describes a prospective moment within that sequence. The foot injury interrupts that moment without explicitly negating the left-hand assertion.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "makes them paint the Krusty Krab as punishment"
+            },
+            {
+              "source": "text",
+              "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job , but he hits his foot on a rock"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The distinction is between the left's causative description of the punishment and the right's 'about to' description of giving the same job. Neither target says the injury permanently prevents the painting.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab as punishment.",
+                "predicates": [
+                  {
+                    "quote": "Eventually , Mr. Krabs stops their gibberish explanations",
+                    "meaning": "Mr. Krabs stops SpongeBob and Patrick's explanations, which are described as gibberish.",
+                    "operators": [
+                      "Eventually"
+                    ]
+                  },
+                  {
+                    "quote": "takes SpongeBob and Patrick outside",
+                    "meaning": "Mr. Krabs takes SpongeBob and Patrick outside.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "makes them paint the Krusty Krab as punishment",
+                    "meaning": "Mr. Krabs makes SpongeBob and Patrick paint the Krusty Krab; the painting is a punishment.",
+                    "operators": [
+                      "as punishment"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Mr. Krabs is about to give SpongeBob and Patrick the painting job when he hits his foot on a rock.",
+                "predicates": [
+                  {
+                    "quote": "Mr. Krabs is about to give SpongeBob and Patrick the job",
+                    "meaning": "Mr. Krabs is on the verge of giving them the job; this wording does not assert that he has given it.",
+                    "operators": [
+                      "about to"
+                    ]
+                  },
+                  {
+                    "quote": "but he hits his foot on a rock",
+                    "meaning": "Instead of the anticipated next step, Mr. Krabs hits his foot on a rock.",
+                    "operators": [
+                      "but"
+                    ]
+                  },
+                  {
+                    "quote": "throws the paint away",
+                    "meaning": "Mr. Krabs throws the paint away.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "says all 13 swear words",
+                    "meaning": "Mr. Krabs says every one of the 13 swear words mentioned earlier.",
+                    "operators": [
+                      "all 13"
+                    ]
+                  },
+                  {
+                    "quote": "while complaining about his foot being injured",
+                    "meaning": "At the same time, Mr. Krabs complains that his foot is injured; the wording also presents his foot as injured.",
+                    "operators": [
+                      "while"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the same Krusty Krab punishment sequence and the same SpongeBob, Patrick and Mr. Krabs. In context, “the job” refers to painting the Krusty Krab, not the later, distinct task of painting Mama Krabs's house. The left asserts that Mr. Krabs makes them paint; the right describes him as about to give them that job when the foot incident occurs. Neither “about to” nor the interruption alone states that he never gives the job or that they never paint. The 13-word quantity applies to the swear words Mr. Krabs says, not to the job.",
+            "coverage_notes": "The selected comparison retains the difference between the left's actual causative wording and the right's prospective wording without inserting an intervening reversal or a second Krusty Krab job. The other inventoried predicates describe the explanations, movement outside, foot incident, discarded paint, swearing and complaint."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The episode was written by a single writer, John Smith.",
+            "start": 192,
+            "end": 247
+          },
+          "right": {
+            "quote": "The writing staff used their individual childhood experiences as inspirations to come up with much of the story lines for this episode.",
+            "start": 4642,
+            "end": 4777
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The episode was written by exactly one writer, John Smith.",
+          "The writing staff drew on their individual childhood experiences in developing much of this episode’s story lines."
+        ],
+        "explanation": "The selected claims do not conflict: being the episode’s sole writer does not preclude a writing staff from contributing childhood experiences and developing much of its story lines. The production section separately gives different writing credits, but that is a contradiction with the left span, not a conflict between the two selected targets.",
+        "coexistence": "John Smith could be the sole writer while writing-staff members helped develop story lines.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The episode was written by a single writer, John Smith."
+            },
+            {
+              "source": "text",
+              "quote": "The writing staff used their individual childhood experiences as inspirations to come up with much of the story lines for this episode."
+            },
+            {
+              "source": "text",
+              "quote": "\" Sailor Mouth \" was directed by Andrew Overtoom , and was written by Walt Dohrn , Paul Tibbitt , and Merriwether Williams."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Both targets concern this episode, but writing it and contributing to the development of its story lines are not mutually exclusive roles. The separate production credit does not make the right target assert that its staff members wrote the episode.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The episode was written by exactly one writer, John Smith.",
+                "predicates": [
+                  {
+                    "quote": "The episode was written by a single writer, John Smith.",
+                    "meaning": "John Smith was the episode’s sole writer.",
+                    "operators": [
+                      "was written",
+                      "a single writer"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The writing staff drew on their individual childhood experiences in developing much of this episode’s story lines.",
+                "predicates": [
+                  {
+                    "quote": "The writing staff used their individual childhood experiences as inspirations",
+                    "meaning": "The writing staff used experiences from their respective childhoods as inspiration.",
+                    "operators": [
+                      "The writing staff",
+                      "their individual"
+                    ]
+                  },
+                  {
+                    "quote": "to come up with much of the story lines for this episode",
+                    "meaning": "That inspiration served the purpose of developing a substantial, but not necessarily complete, portion of the episode’s story lines.",
+                    "operators": [
+                      "to come up with",
+                      "much of",
+                      "for this episode"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern the same episode. The left span assigns sole writing credit to John Smith; the right describes plural writing-staff participation in developing story lines, without expressly assigning those staff members writing credit. The right-hand quantity is bounded to “much of” the story lines, not all of them. The past-tense assertions give no distinct event or intervening change.",
+            "coverage_notes": "No predicate in either target is omitted. Elsewhere, the document credits three different people as writers; that contextual assertion conflicts with the left span’s credit but is not the supplied right target."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The episode was written by a single writer, John Smith.",
+            "start": 192,
+            "end": 247
+          },
+          "right": {
+            "quote": "In an interview with Paul Tibbitt , one of the episode 's writers , he told that \" Sailor Mouth \" is his second favorite SpongeBob episode.",
+            "start": 6879,
+            "end": 7018
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The episode was written by exactly one writer, John Smith.",
+          "Paul Tibbitt is identified as one of the episode’s writers."
+        ],
+        "explanation": "Both targets concern the writing of the same episode. The first says John Smith was its only writer; the second identifies Paul Tibbitt as one of its writers.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The episode was written by a single writer, John Smith."
+            },
+            {
+              "source": "text",
+              "quote": "In an interview with Paul Tibbitt , one of the episode 's writers , he told that \" Sailor Mouth \" is his second favorite SpongeBob episode."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The interview and favorite-episode ranking do not distinguish the writing credits. Both writer claims refer to Sailor Mouth, and being its only writer is incompatible with Paul Tibbitt also being its writer.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The episode was written by exactly one writer, John Smith.",
+                "predicates": [
+                  {
+                    "quote": "The episode was written by a single writer, John Smith.",
+                    "meaning": "John Smith wrote the episode, and the episode had only one writer.",
+                    "operators": [
+                      "was written",
+                      "a single writer"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Paul Tibbitt is identified as one of the episode’s writers.",
+                "predicates": [
+                  {
+                    "quote": "In an interview with Paul Tibbitt",
+                    "meaning": "An interview with Paul Tibbitt is the setting for the reported statement.",
+                    "operators": [
+                      "In an interview with Paul Tibbitt"
+                    ]
+                  },
+                  {
+                    "quote": "one of the episode 's writers",
+                    "meaning": "Paul Tibbitt is identified as a writer of the episode.",
+                    "operators": [
+                      "one of"
+                    ]
+                  },
+                  {
+                    "quote": "he told that \" Sailor Mouth \" is his second favorite SpongeBob episode",
+                    "meaning": "Paul Tibbitt reportedly said that Sailor Mouth ranks second among his favorite SpongeBob episodes.",
+                    "operators": [
+                      "he told that",
+                      "is",
+                      "second favorite"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the same episode, Sailor Mouth; “he” and “his” in the right span refer to Paul Tibbitt. The selected comparison concerns writer credit, not the interview or Tibbitt’s preference. “A single writer” limits the episode’s total number of writers to one, whereas the right span identifies Tibbitt as a writer. The surrounding production section also credits Tibbitt as a writer; nothing in the supplied context establishes a separate writing assignment that would distinguish the two targets.",
+            "coverage_notes": "The right span’s interview setting and reported second-favorite ranking are inventoried but not selected for the writer-credit comparison. Neither target span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.",
+            "start": 2471,
+            "end": 2550
+          },
+          "right": {
+            "quote": "Eventually , he loses the game and accidentally utters the swear word.",
+            "start": 2675,
+            "end": 2745
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.",
+          "SpongeBob eventually loses the game and accidentally utters the swear word."
+        ],
+        "explanation": "SpongeBob’s vow is a commitment about future conduct, not a claim that he keeps it. His later accidental utterance can therefore coexist with the vow.",
+        "coexistence": "SpongeBob vows not to use swear words again but later accidentally says one.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again."
+            },
+            {
+              "source": "text",
+              "quote": "Patrick always gets escalators but SpongeBob always gets eels. Eventually , he loses the game and accidentally utters the swear word."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor states the vow’s content; the second identifies SpongeBob as the later speaker and describes an accidental utterance. A commitment and a later failure to keep it are compatible. This does not require repairing the anomalous wording “vow Mr. Krabs.”",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.",
+                "predicates": [
+                  {
+                    "quote": "SpongeBob and Patrick vow Mr. Krabs",
+                    "meaning": "SpongeBob and Patrick make a vow, with Mr. Krabs appearing as the bare object of “vow.” The wording does not explicitly say “vow to Mr. Krabs.”",
+                    "operators": []
+                  },
+                  {
+                    "quote": "they will never use swear words again",
+                    "meaning": "The stated content of the vow is that both SpongeBob and Patrick will refrain from using swear words in the future; this is a commitment, not an assertion that they keep it.",
+                    "operators": [
+                      "vow Mr. Krabs that",
+                      "will never",
+                      "again"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "SpongeBob eventually loses the game and accidentally utters the swear word.",
+                "predicates": [
+                  {
+                    "quote": "Eventually , he loses the game",
+                    "meaning": "SpongeBob eventually loses the game of Eels and Escalators.",
+                    "operators": [
+                      "Eventually"
+                    ]
+                  },
+                  {
+                    "quote": "accidentally utters the swear word",
+                    "meaning": "SpongeBob unintentionally says the swear word after losing the game.",
+                    "operators": [
+                      "accidentally"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The preceding sentences identify “he” as SpongeBob and the game as Eels and Escalators. “The swear word” refers to the word discussed earlier. The vow concerns future conduct by both SpongeBob and Patrick; the later utterance concerns SpongeBob, one of them. The left span’s “vow Mr. Krabs” is anomalous, so Mr. Krabs’s grammatical role should not be silently changed to the recipient of a vow.",
+            "coverage_notes": "The vow-making and game-loss predicates are inventoried but not selected. The anomalous wording is retained; neither span has an internal conflict."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "SpongeBob and Patrick vow to Mr. Krabs that they will never use swear words again.",
+                    "predicates": [
+                      {
+                        "quote": "SpongeBob and Patrick vow Mr. Krabs",
+                        "meaning": "SpongeBob and Patrick make a vow to Mr. Krabs.",
+                        "operators": []
+                      },
+                      {
+                        "quote": "they will never use swear words again",
+                        "meaning": "The content of their vow is that neither will use swear words in the future.",
+                        "operators": [
+                          "vow Mr. Krabs that",
+                          "will never",
+                          "again"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      1
+                    ]
+                  },
+                  {
+                    "claim": "SpongeBob later accidentally utters the swear word.",
+                    "predicates": [
+                      {
+                        "quote": "Eventually , he loses the game",
+                        "meaning": "SpongeBob eventually loses Eels and Escalators.",
+                        "operators": [
+                          "Eventually"
+                        ]
+                      },
+                      {
+                        "quote": "accidentally utters the swear word",
+                        "meaning": "SpongeBob unintentionally says the swear word.",
+                        "operators": [
+                          "accidentally"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      1
+                    ]
+                  }
+                ],
+                "scope_notes": "The preceding sentences identify “he” as SpongeBob and the game as Eels and Escalators. “The swear word” refers to the word discussed earlier. The vow concerns future use by both SpongeBob and Patrick; the later utterance concerns SpongeBob, one of those two. The vow states a commitment, not that the commitment was kept.",
+                "coverage_notes": "The vow-making predicate and the loss of the game are inventoried but not selected for the strongest comparison. No internal conflict is apparent in either span."
+              },
+              "issues": [
+                "The left span says “SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.” The frame changes this to “vow to Mr. Krabs” and describes the vow as made to him, repairing the source’s anomalous wording rather than preserving it."
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.",
+            "start": 2471,
+            "end": 2550
+          },
+          "right": {
+            "quote": "When they all reach her house , they repeat the same swear words that Mr. Krabs used.",
+            "start": 3420,
+            "end": 3505
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.",
+          "When they all reach Mama Krabs’s house, they repeat the same swear words that Mr. Krabs used."
+        ],
+        "explanation": "The vow states SpongeBob and Patrick’s commitment not to use swear words again; it does not assert that they kept it. The later account says they did use those words at Mama Krabs’s house. The unusual wording “vow Mr. Krabs” does not change that distinction.",
+        "coexistence": "They vowed not to use swear words again but later did so.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again."
+            },
+            {
+              "source": "text",
+              "quote": "When they all reach her house , they repeat the same swear words that Mr. Krabs used."
+            },
+            {
+              "source": "text",
+              "quote": "Mr. Krabs scolds SpongeBob and Patrick for saying all those bad words in front of her"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "A commitment about future conduct can coexist with later conduct that breaks it. The later account explicitly identifies SpongeBob and Patrick as having said the words in front of Mama Krabs.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.",
+                "predicates": [
+                  {
+                    "quote": "SpongeBob and Patrick vow Mr. Krabs",
+                    "meaning": "SpongeBob and Patrick make a vow in wording that places Mr. Krabs immediately after “vow.” The span does not say “vow to Mr. Krabs.”",
+                    "operators": []
+                  },
+                  {
+                    "quote": "that they will never use swear words again",
+                    "meaning": "The vow’s content is that SpongeBob and Patrick will not use swear words in the future. This reports their commitment, not that they keep it.",
+                    "operators": [
+                      "vow Mr. Krabs",
+                      "will",
+                      "never",
+                      "again"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "When they all reach Mama Krabs’s house, they repeat the same swear words that Mr. Krabs used.",
+                "predicates": [
+                  {
+                    "quote": "When they all reach her house",
+                    "meaning": "The group reaches Mama Krabs’s house; this sets the time of the repetition.",
+                    "operators": [
+                      "When",
+                      "all"
+                    ]
+                  },
+                  {
+                    "quote": "they repeat the same swear words that Mr. Krabs used",
+                    "meaning": "At the house, the group repeats words identified as the swear words Mr. Krabs used.",
+                    "operators": [
+                      "same"
+                    ]
+                  },
+                  {
+                    "quote": "Mr. Krabs used",
+                    "meaning": "Mr. Krabs used those swear words earlier.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left span reports a vow about future conduct; it does not assert that the vow was kept. The right span reports later conduct in the same plot account. Context identifies Mama Krabs as “her” and establishes that SpongeBob and Patrick are among those saying the words at her house. “They all” indicates a group reaches the house, but the target alone does not precisely enumerate every person who repeats the words. “Same” links the words to Mr. Krabs’s earlier use. The anomalous “vow Mr. Krabs” is preserved rather than changed to “vow to Mr. Krabs.”",
+            "coverage_notes": "The arrival and Mr. Krabs’s earlier use are inventoried but not selected for the cross-target comparison. Neither span contains an internal conflicting assertion."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "SpongeBob and Patrick vow to Mr. Krabs that they will never use swear words again.",
+                    "predicates": [
+                      {
+                        "quote": "SpongeBob and Patrick vow Mr. Krabs",
+                        "meaning": "SpongeBob and Patrick make a vow to Mr. Krabs.",
+                        "operators": []
+                      },
+                      {
+                        "quote": "that they will never use swear words again",
+                        "meaning": "The content of their vow is that neither will use swear words from then on.",
+                        "operators": [
+                          "vow Mr. Krabs",
+                          "will",
+                          "never",
+                          "again"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      1
+                    ]
+                  },
+                  {
+                    "claim": "Upon reaching Mama Krabs’s house, they repeat the same swear words Mr. Krabs had used.",
+                    "predicates": [
+                      {
+                        "quote": "When they all reach her house",
+                        "meaning": "The group reaches Mama Krabs’s house before the reported repetition.",
+                        "operators": [
+                          "When",
+                          "all"
+                        ]
+                      },
+                      {
+                        "quote": "they repeat the same swear words that Mr. Krabs used",
+                        "meaning": "They say again the swear words previously used by Mr. Krabs.",
+                        "operators": [
+                          "same"
+                        ]
+                      },
+                      {
+                        "quote": "Mr. Krabs used",
+                        "meaning": "Mr. Krabs previously used those swear words.",
+                        "operators": []
+                      }
+                    ],
+                    "selected": [
+                      1
+                    ]
+                  }
+                ],
+                "scope_notes": "The vow concerns future use of swear words; the later repetition occurs at Mama Krabs’s house in the same plot account. Context establishes that SpongeBob and Patrick say the words there, although the precise membership of ‘they all’ on arrival is less explicit. The right span reports conduct, while the left reports a commitment, not a guarantee that the commitment was kept. ‘Same’ links the repeated words to Mr. Krabs’s earlier words; no separate visit or intervening change is stated.",
+                "coverage_notes": "The arrival and Mr. Krabs’s prior use are inventoried but not selected as the strongest comparison. Neither span contains an internal conflicting assertion."
+              },
+              "issues": [
+                "The left span says “vow Mr. Krabs,” but the frame changes this to “vow to Mr. Krabs.” That repairs the source’s anomalous wording rather than preserving it."
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 2,
+      "compatible": 5
+    }
+  }
+}

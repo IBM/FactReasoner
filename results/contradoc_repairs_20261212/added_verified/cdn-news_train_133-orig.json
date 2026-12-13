@@ -1,0 +1,121 @@
+{
+  "id": "cdn-news_train_133-orig",
+  "fingerprint": "4fe25b1c0278dab1f44d948899950d502e2a8abbc8d75869a907a9bcd71165d3",
+  "result": {
+    "text_sha256": "31435cf8f73f48418a40747e6d6aa83a02018e8615b000887cc9a9ec2bb9984b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The Red Cross and other groups also were in the wings.",
+            "start": 7158,
+            "end": 7212
+          },
+          "right": {
+            "quote": "The Red Cross has set up 11 shelters in the area and housed 3,000 people Monday night.",
+            "start": 7317,
+            "end": 7403
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The Red Cross, along with other groups, was also in the wings.",
+          "The Red Cross has set up 11 shelters in the area."
+        ],
+        "explanation": "The Red Cross could be waiting to bring in volunteers while already operating shelters. The full document states what it was waiting to do, so the two selected claims do not conflict. The right span also says it housed 3,000 people Monday night; that assertion is preserved in the frames.",
+        "coexistence": "The Red Cross had set up 11 shelters and housed people, while waiting for the flames to die down before bringing in volunteers.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The Red Cross and other groups also were in the wings."
+            },
+            {
+              "source": "text",
+              "quote": "They and some other groups were waiting for the flames to die down before bringing in their volunteers."
+            },
+            {
+              "source": "text",
+              "quote": "The Red Cross has set up 11 shelters in the area and housed 3,000 people Monday night."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The intervening sentence specifies that the waiting concerned bringing in volunteers, not setting up shelters or housing people.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Red Cross, along with other groups, was also in the wings.",
+                "predicates": [
+                  {
+                    "quote": "The Red Cross and other groups also were in the wings.",
+                    "meaning": "The Red Cross and other groups were standing by. In context, they were waiting for the flames to die down before bringing in volunteers; the wording does not say they had done nothing else.",
+                    "operators": [
+                      "also",
+                      "were"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The Red Cross has set up 11 shelters in the area.",
+                "predicates": [
+                  {
+                    "quote": "The Red Cross has set up 11 shelters in the area",
+                    "meaning": "The Red Cross had established 11 shelters in the area by the time of the report.",
+                    "operators": [
+                      "has set up",
+                      "11 shelters"
+                    ]
+                  },
+                  {
+                    "quote": "housed 3,000 people Monday night.",
+                    "meaning": "The Red Cross housed 3,000 people on Monday night.",
+                    "operators": [
+                      "3,000 people",
+                      "Monday night"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the Red Cross during the same wildfire response. The first also includes other groups and, in context, concerns bringing in volunteers after the flames die down. The second reports shelters established by the time of the report and people housed on Monday night. Neither span attributes its assertions to a quoted speaker.",
+            "coverage_notes": "The right span's Monday-night housing assertion is retained but not selected. No internal conflict is asserted within either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4953,
+      "completion_tokens": 1118,
+      "reasoning_tokens": 502,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 28.759544792003
+}

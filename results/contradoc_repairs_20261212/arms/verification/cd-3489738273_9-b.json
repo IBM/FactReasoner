@@ -1,0 +1,129 @@
+{
+  "id": "cd-3489738273_9-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "15b458e0dec015bb329ab5793f4cde5ce208e7e9da4e51f90b83b1641b5aac84",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Listeriosis is caused by exposure to sunlight.",
+            "start": 1535,
+            "end": 1581
+          },
+          "right": {
+            "quote": "Listeriosis is a serious infection caused by eating food contaminated with listeria, and primarily affects the elderly, pregnant women, newborns and people with weakened immune systems, according to the CDC.",
+            "start": 3237,
+            "end": 3444
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Listeriosis is caused by exposure to sunlight.",
+          "According to the CDC, listeriosis is caused by eating food contaminated with listeria."
+        ],
+        "explanation": "The selected claims name different causes of listeriosis, but neither says its cause is the only one. They can coexist without changing the anomalous sunlight wording or relying on outside medical knowledge.",
+        "coexistence": "Exposure to sunlight and eating food contaminated with listeria are both stated as causes; neither statement excludes another cause.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Listeriosis is caused by exposure to sunlight."
+            },
+            {
+              "source": "text",
+              "quote": "Listeriosis is a serious infection caused by eating food contaminated with listeria, and primarily affects the elderly, pregnant women, newborns and people with weakened immune systems, according to the CDC."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Both statements concern listeriosis, but their causal descriptions are not explicitly exclusive. The second statement also attributes its description to the CDC; that attribution does not negate the first statement.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Listeriosis is caused by exposure to sunlight.",
+                "predicates": [
+                  {
+                    "quote": "Listeriosis is caused by exposure to sunlight.",
+                    "meaning": "Exposure to sunlight causes listeriosis.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "According to the CDC, listeriosis is caused by eating food contaminated with listeria.",
+                "predicates": [
+                  {
+                    "quote": "Listeriosis is a serious infection",
+                    "meaning": "Listeriosis is a serious infection.",
+                    "operators": [
+                      "according to the CDC"
+                    ]
+                  },
+                  {
+                    "quote": "caused by eating food contaminated with listeria",
+                    "meaning": "Eating food contaminated with listeria causes listeriosis.",
+                    "operators": [
+                      "according to the CDC"
+                    ]
+                  },
+                  {
+                    "quote": "food contaminated with listeria",
+                    "meaning": "The food in the causal description is contaminated with listeria.",
+                    "operators": [
+                      "according to the CDC"
+                    ]
+                  },
+                  {
+                    "quote": "primarily affects the elderly, pregnant women, newborns and people with weakened immune systems",
+                    "meaning": "Listeriosis chiefly affects the listed groups.",
+                    "operators": [
+                      "primarily",
+                      "according to the CDC"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans make general claims about listeriosis, not claims about a particular outbreak or time. The left gives sunlight exposure as a cause without attribution; the right gives eating contaminated food as a cause and attributes its sentence to the CDC. Neither span explicitly says its stated cause is the only cause.",
+            "coverage_notes": "The right span also classifies listeriosis as a serious infection, describes the food as contaminated with listeria, and identifies the groups it primarily affects. The sunlight wording is retained literally, despite its tension with the surrounding document’s account; it is not silently corrected."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3308,
+      "completion_tokens": 1210,
+      "reasoning_tokens": 548,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

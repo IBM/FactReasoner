@@ -1,0 +1,298 @@
+{
+  "id": "cd-3499318682_3-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "40509add31e8439d029fa98be5a8a3420b5e129691e2a4f5895a63d21c76e06e",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The film was released by Pathé on October 7 , 2007.",
+            "start": 925,
+            "end": 976
+          },
+          "right": {
+            "quote": "The five reel film was released through the Pathé Exchange as a Pathé Gold Rooster Play on October 7 , 1917.",
+            "start": 4422,
+            "end": 4530
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The film was released by Pathé on October 7, 2007.",
+          "The film was released through the Pathé Exchange as a Pathé Gold Rooster Play on October 7, 1917."
+        ],
+        "explanation": "Both spans concern the same film and give different dates for what, on a normal reading, is its release. One release event cannot occur on both October 7, 2007 and October 7, 1917. The five-reel description adds no conflict.",
+        "coexistence": "The dates could refer to two separate releases, but the text does not establish a second release event.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The film was released by Pathé on October 7 , 2007."
+            },
+            {
+              "source": "text",
+              "quote": "The five reel film was released through the Pathé Exchange as a Pathé Gold Rooster Play on October 7 , 1917."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Treating the Pathé release dated 2007 and the Pathé Exchange release dated 1917 as distinct events would reconcile the dates, but neither anchor identifies them as separate releases. The difference between “by Pathé” and “through the Pathé Exchange” does not itself establish that distinction.",
+          "assumptions": [
+            "The two date assertions refer to the same release event."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The film was released by Pathé on October 7, 2007.",
+                "predicates": [
+                  {
+                    "quote": "The film was released by Pathé on October 7 , 2007.",
+                    "meaning": "Pathé released the film on October 7, 2007.",
+                    "operators": [
+                      "on October 7 , 2007"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The film was released through the Pathé Exchange as a Pathé Gold Rooster Play on October 7, 1917.",
+                "predicates": [
+                  {
+                    "quote": "The five reel film",
+                    "meaning": "The film has five reels.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "was released through the Pathé Exchange as a Pathé Gold Rooster Play on October 7 , 1917.",
+                    "meaning": "The film was released through the Pathé Exchange, in the form or category of a Pathé Gold Rooster Play, on October 7, 1917.",
+                    "operators": [
+                      "on October 7 , 1917"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to The Heart of Ezra Greer and assert a date for its release. The surrounding text gives no intervening release event that would assign the two dates to separate releases. “By Pathé” and “through the Pathé Exchange” describe different release relationships; they are not silently treated as identical. The dates are asserted for the release, not merely for the film’s production.",
+            "coverage_notes": "The right span’s five-reel description is inventoried but is not part of the selected date comparison. Neither span contains a subordinate clause or an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Jack ultimately reveals that the child is his own.",
+            "start": 592,
+            "end": 642
+          },
+          "right": {
+            "quote": "Mary is romanced and gives birth to a fatherless child.",
+            "start": 1565,
+            "end": 1620
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Jack ultimately discloses that the child is his own.",
+          "Mary gives birth to a child described as fatherless."
+        ],
+        "explanation": "The targets concern the same child, but “fatherless” need not mean that the child has no biological father. Jack can be the child’s father while the child lacks a present father.",
+        "coexistence": "Jack is the child’s father, but he abandoned Mary before the birth; the child is described as fatherless in the sense of lacking a present father.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The wayward Mary was romanced and abandoned by Jack Denbeigh , later bearing his child."
+            },
+            {
+              "source": "text",
+              "quote": "Jack ultimately reveals that the child is his own."
+            },
+            {
+              "source": "text",
+              "quote": "Mary is romanced and gives birth to a fatherless child."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The account explicitly identifies the child as Jack’s and says Jack abandoned Mary before she bore the child. That supports reading “fatherless” as lacking a present father, rather than lacking a biological one.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Jack ultimately discloses that the child is his own.",
+                "predicates": [
+                  {
+                    "quote": "Jack ultimately reveals that the child is his own.",
+                    "meaning": "Jack makes a disclosure about the child.",
+                    "operators": [
+                      "ultimately",
+                      "reveals that"
+                    ]
+                  },
+                  {
+                    "quote": "the child is his own",
+                    "meaning": "The disclosed proposition is that the child is Jack’s own child.",
+                    "operators": [
+                      "reveals that"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Mary gives birth to a child described as fatherless.",
+                "predicates": [
+                  {
+                    "quote": "Mary is romanced",
+                    "meaning": "Mary is romanced.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "gives birth to a fatherless child",
+                    "meaning": "Mary gives birth to a child.",
+                    "operators": [
+                      "a"
+                    ]
+                  },
+                  {
+                    "quote": "a fatherless child",
+                    "meaning": "The child Mary gives birth to is described as fatherless.",
+                    "operators": [
+                      "a"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The context identifies Jack as the person who romanced Mary and connects these references to Mary’s child; it gives no basis for inventing another child. Jack’s disclosure occurs later in the narrated events than the birth. His being the child’s father and the description ‘fatherless’ pull in different directions if ‘fatherless’ means having no father; the word can also describe a child without a present or acknowledged father. The disclosure is attributed to Jack, while ‘fatherless’ is the plot narration’s description.",
+            "coverage_notes": "The unselected predicates retain Jack’s act of disclosure, Mary’s being romanced, and her giving birth. No conflict internal to either target span is needed for the selected comparison."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Mary is romanced and gives birth to a fatherless child.",
+            "start": 1565,
+            "end": 1620
+          },
+          "right": {
+            "quote": "Jack 's son is later injured in a coach accident and is taken to the hospital.",
+            "start": 2457,
+            "end": 2535
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Mary gives birth to a child described as fatherless.",
+          "Jack’s son is injured in a coach accident."
+        ],
+        "explanation": "The targets concern the same child, but “fatherless” can describe a child abandoned by her father without denying biological parentage. The document explicitly says Jack abandoned Mary and that she later bore his child.",
+        "coexistence": "Mary gives birth to a child whose father has abandoned her; that child is Jack’s son, who is later injured.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Mary is romanced and gives birth to a fatherless child."
+            },
+            {
+              "source": "text",
+              "quote": "Jack 's son is later injured in a coach accident and is taken to the hospital."
+            },
+            {
+              "source": "text",
+              "quote": "The wayward Mary was romanced and abandoned by Jack Denbeigh , later bearing his child."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The abandonment supplies a basis for calling the child fatherless in the sense of lacking a present father, while “bearing his child” identifies Jack as the father. The frame also preserves the other assertions: Mary is romanced, and Jack’s son is taken to the hospital.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mary gives birth to a child described as fatherless.",
+                "predicates": [
+                  {
+                    "quote": "Mary is romanced",
+                    "meaning": "Mary is the recipient of romantic attention; the surrounding account identifies Jack as the person who romances her.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "gives birth to a fatherless child",
+                    "meaning": "Mary gives birth to a child whom this span describes as fatherless.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Jack’s son is injured in a coach accident.",
+                "predicates": [
+                  {
+                    "quote": "Jack 's son is later injured in a coach accident",
+                    "meaning": "A child identified as Jack’s son is injured in a coach accident at a later point in the story.",
+                    "operators": [
+                      "later"
+                    ]
+                  },
+                  {
+                    "quote": "is taken to the hospital",
+                    "meaning": "Jack’s son is taken to the hospital following the injury.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding account connects Mary’s child and Jack’s son to the same child, and separately says Mary bore Jack’s child. The selected assertions concern that child at different points: birth and a later accident. “Fatherless” is the left span’s literal description; “Jack 's son” is the right span’s parentage description. Whether “fatherless” denies biological parentage or describes the father’s absence or abandonment remains uncertain; the surrounding account does not license silently replacing the word.",
+            "coverage_notes": "The unselected predicates state that Mary is romanced and that Jack’s son is taken to the hospital. The tension between “fatherless child” and the surrounding account’s identification of Jack as the child’s father also exists within the left span’s document context; it must not be treated by itself as a conflict between the supplied targets."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "compatible": 2
+    }
+  }
+}

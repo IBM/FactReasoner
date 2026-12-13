@@ -1,0 +1,211 @@
+{
+  "id": "cdn-3503017441_1-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "fbc25e37e54f4e2aa063d84deecfa94bcf88b093e1c6309dd9c22a4bc3298927",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "WASP - 44 is a G - type star in constellation Cetus without any planets in orbit.",
+            "start": 15,
+            "end": 96
+          },
+          "right": {
+            "quote": "There is one known planet in the orbit of WASP - 44 : WASP - 44b.",
+            "start": 3380,
+            "end": 3445
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "WASP - 44 is without any planets in orbit.",
+          "There is one known planet in the orbit of WASP - 44."
+        ],
+        "explanation": "The opening span says no planets orbit WASP - 44, while the later span says a known planet orbits that same star. A known orbiting planet is enough to contradict the claim that there are none.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "WASP - 44 is a G - type star in constellation Cetus without any planets in orbit."
+            },
+            {
+              "source": "text",
+              "quote": "There is one known planet in the orbit of WASP - 44 : WASP - 44b."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both spans explicitly refer to WASP - 44. The distinction between ‘any planets’ and ‘one known planet’ does not reconcile them: the latter asserts at least one orbiting planet. Neither span establishes a different time or referent.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "WASP - 44 is without any planets in orbit.",
+                "predicates": [
+                  {
+                    "quote": "is a G - type star",
+                    "meaning": "WASP - 44 is a G-type star.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "in constellation Cetus",
+                    "meaning": "WASP - 44 is in the constellation Cetus.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "without any planets in orbit",
+                    "meaning": "No planets orbit WASP - 44.",
+                    "operators": [
+                      "without any"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "There is one known planet in the orbit of WASP - 44.",
+                "predicates": [
+                  {
+                    "quote": "There is one known planet in the orbit of WASP - 44",
+                    "meaning": "One planet orbiting WASP - 44 is known; this does not assert that no other planets exist.",
+                    "operators": [
+                      "one known"
+                    ]
+                  },
+                  {
+                    "quote": "WASP - 44b",
+                    "meaning": "The known planet is identified as WASP - 44b.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected assertions concern planets orbiting the same star, WASP - 44. The left asserts none; the right asserts one known planet, which entails an orbiting planet without establishing the total number. Neither target assigns a distinct time or speaker to its assertion. The document's discovery account does not establish an intervening change of situation.",
+            "coverage_notes": "The unselected predicates identify the star's type and constellation and name the known planet. There is no conflict internal to either target span. The surrounding document also describes WASP - 44b as orbiting the star; that context does not change the opening span's literal negative assertion."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "WASP - 44b orbits its host star every 2. 4238039 days at a distance 0. 03473 AU",
+            "start": 3549,
+            "end": 3628
+          },
+          "right": {
+            "quote": "WASPA - 44b 's orbital eccentricity is fit to 0. 036",
+            "start": 3831,
+            "end": 3883
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "WASP - 44b orbits its host star every 2. 4238039 days at a distance of 0. 03473 AU.",
+          "WASPA - 44b 's orbital eccentricity is fit to 0. 036."
+        ],
+        "explanation": "The selected claims give a period and distance for an orbit and a fitted eccentricity. They do not give incompatible values for the same property, even if the anomalously named WASPA - 44b is understood to be WASP - 44b.",
+        "coexistence": "The stated orbital period and distance can coexist with the fitted eccentricity; the anomalous name need not be resolved to find no conflict.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "WASP - 44b orbits its host star every 2. 4238039 days at a distance 0. 03473 AU"
+            },
+            {
+              "source": "text",
+              "quote": "WASPA - 44b 's orbital eccentricity is fit to 0. 036"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "On the normal reading of the adjacent sentences, the names refer to the same planet, though the second spelling remains anomalous. Period, distance, and fitted eccentricity are distinct orbital properties; neither quoted assertion excludes the other.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "WASP - 44b orbits its host star every 2. 4238039 days at a distance of 0. 03473 AU.",
+                "predicates": [
+                  {
+                    "quote": "WASP - 44b orbits its host star every 2. 4238039 days",
+                    "meaning": "WASP - 44b orbits its host star with a period of 2. 4238039 days.",
+                    "operators": [
+                      "every 2. 4238039 days"
+                    ]
+                  },
+                  {
+                    "quote": "at a distance 0. 03473 AU",
+                    "meaning": "That orbit is at a distance of 0. 03473 AU from the host star.",
+                    "operators": [
+                      "at a distance 0. 03473 AU"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "WASPA - 44b 's orbital eccentricity is fit to 0. 036.",
+                "predicates": [
+                  {
+                    "quote": "WASPA - 44b 's orbital eccentricity is fit to 0. 036",
+                    "meaning": "An orbital-eccentricity fit assigns the value 0. 036 to WASPA - 44b; the span says the value is fitted, not that it is an exact measured value.",
+                    "operators": [
+                      "is fit to 0. 036"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left span gives an orbital period and distance for WASP - 44b; the right gives a fitted eccentricity for the literally named WASPA - 44b. Nearby context discusses WASP - 44b, but it does not establish whether the anomalous name denotes that planet or a different referent. No event time, speaker attribution, or conflicting value for the same orbital measure appears in these spans.",
+            "coverage_notes": "All substantive assertions in both spans are inventoried. The right span’s anomalous name is retained rather than repaired."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 7314,
+      "completion_tokens": 2881,
+      "reasoning_tokens": 1506,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

@@ -1,0 +1,757 @@
+{
+  "id": "cd-3499318680_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "6f904825c23a1e246eb6f19eca449ef6847a57ecb63b59d37bc079413c5b03d6",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "QuackShot was released to mostly positive reviews from video game journalists.",
+            "start": 588,
+            "end": 666
+          },
+          "right": {
+            "quote": "QuackShot was released to mostly negative reviews from video game journalists.",
+            "start": 6565,
+            "end": 6643
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "QuackShot was released to predominantly positive reviews from video game journalists.",
+          "QuackShot was released to predominantly negative reviews from video game journalists."
+        ],
+        "explanation": "Both targets describe QuackShot’s reviews from video game journalists at release. The same body of reviews cannot be mostly positive and mostly negative.",
+        "coexistence": "The claims could coexist only if they referred to different sets of reviews, a distinction neither target makes.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "QuackShot was released to mostly positive reviews from video game journalists."
+            },
+            {
+              "source": "text",
+              "quote": "QuackShot was released to mostly negative reviews from video game journalists."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Treating the claims as referring to separate regional releases or review populations would require an unstated division of the reviews. Neither target supplies one.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "QuackShot was released to predominantly positive reviews from video game journalists.",
+                "predicates": [
+                  {
+                    "quote": "QuackShot was released to mostly positive reviews from video game journalists.",
+                    "meaning": "At its release, QuackShot's reviews from video game journalists were predominantly positive.",
+                    "operators": [
+                      "was released",
+                      "mostly",
+                      "from video game journalists"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "QuackShot was released to predominantly negative reviews from video game journalists.",
+                "predicates": [
+                  {
+                    "quote": "QuackShot was released to mostly negative reviews from video game journalists.",
+                    "meaning": "At its release, QuackShot's reviews from video game journalists were predominantly negative.",
+                    "operators": [
+                      "was released",
+                      "mostly",
+                      "from video game journalists"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both assertions concern QuackShot's release and reviews from video game journalists. Neither target specifies a distinct release, period, or bounded subset of those reviews. “Mostly” describes the balance of positive or negative reviews, not a numerical score.",
+            "coverage_notes": "Each target contains one substantive assertion, and both are selected. The document's reception section also describes a mostly positive response; that context does not change the right target's literal negative predicate."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The key unlocks the hold of a Viking ship , which contains an ancient diary with the secret to locating the treasure.",
+            "start": 4569,
+            "end": 4686
+          },
+          "right": {
+            "quote": "After defeating a skeletal Viking warrior , Donald returns to the deck , where the captain informs him that the diary is hidden in ice near the South Pole",
+            "start": 4787,
+            "end": 4941
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The Viking ship or its hold contains an ancient diary with the secret to locating the treasure.",
+          "The captain informs Donald that the diary is hidden in ice near the South Pole."
+        ],
+        "explanation": "The first target places an ancient diary in the Viking ship or its hold; the second has the captain say that the diary is hidden in ice near the South Pole. The captain’s statement is a report, not by itself a narrator assertion of location, but the subsequent account has Donald return to the South Pole to reach the diary. On the normal reading that these are the same diary and distinct locations, the accounts conflict. Neither target says the diary was moved.",
+        "coexistence": "The diary could have been moved from the ship to the ice, but that would require an unmentioned event.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The key unlocks the hold of a Viking ship , which contains an ancient diary with the secret to locating the treasure."
+            },
+            {
+              "source": "text",
+              "quote": "After defeating a skeletal Viking warrior , Donald returns to the deck , where the captain informs him that the diary is hidden in ice near the South Pole"
+            },
+            {
+              "source": "text",
+              "quote": "Donald then returns to the South Pole , hitching a ride on one of Pete 's bird minions to reach the diary."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Treating the captain’s report as merely mistaken would reconcile the two selected statements in isolation, but the later account places Donald’s search for the diary at the South Pole. Reconciling that account with the ship’s earlier containment requires an unmentioned move or another added location distinction; sequence alone does not establish one.",
+          "assumptions": [
+            "The definite ‘the diary’ refers to the ancient diary in the ship.",
+            "The ship or its hold and the ice near the South Pole are distinct locations during the described episode."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Viking ship or its hold contains an ancient diary with the secret to locating the treasure.",
+                "predicates": [
+                  {
+                    "quote": "The key unlocks the hold of a Viking ship",
+                    "meaning": "The key unlocks the Viking ship’s hold.",
+                    "operators": [
+                      "The key",
+                      "a Viking ship"
+                    ]
+                  },
+                  {
+                    "quote": "which contains an ancient diary with the secret to locating the treasure",
+                    "meaning": "The Viking ship, or its hold, contains an ancient diary.",
+                    "operators": [
+                      "an ancient diary"
+                    ]
+                  },
+                  {
+                    "quote": "with the secret to locating the treasure",
+                    "meaning": "The diary has the secret to locating the treasure.",
+                    "operators": [
+                      "the secret",
+                      "the treasure"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The captain informs Donald that the diary is hidden in ice near the South Pole.",
+                "predicates": [
+                  {
+                    "quote": "After defeating a skeletal Viking warrior",
+                    "meaning": "Donald defeats a skeletal Viking warrior before returning to the deck.",
+                    "operators": [
+                      "After",
+                      "a skeletal Viking warrior"
+                    ]
+                  },
+                  {
+                    "quote": "Donald returns to the deck",
+                    "meaning": "Donald returns to the deck.",
+                    "operators": [
+                      "the deck"
+                    ]
+                  },
+                  {
+                    "quote": "where the captain informs him",
+                    "meaning": "On the deck, the captain informs Donald.",
+                    "operators": [
+                      "where",
+                      "the captain"
+                    ]
+                  },
+                  {
+                    "quote": "the captain informs him that the diary is hidden in ice near the South Pole",
+                    "meaning": "The captain tells Donald that the diary is hidden in ice near the South Pole; the diary’s location is presented as the captain’s report.",
+                    "operators": [
+                      "the captain informs him that",
+                      "the diary",
+                      "the South Pole"
+                    ]
+                  }
+                ],
+                "selected": [
+                  3
+                ]
+              }
+            ],
+            "scope_notes": "The definite ‘the diary’ in the captain’s report naturally refers to the ancient diary mentioned earlier. The left span places it in the ship or its hold; the right span reports a location in ice near the South Pole. The intervening account describes a haunted ship and Donald’s fight below decks, but does not say the diary was moved or introduce another diary. The right-hand location is attributed to the captain, unlike the narrator’s left-hand containment assertion. Whether the captain’s report is accurate is not established by these spans.",
+            "coverage_notes": "The key’s unlocking, the diary’s secret, Donald’s defeat of the warrior, his return to the deck, and the captain’s act of informing are inventoried but not selected as the strongest cross-target comparison. The left relative clause can grammatically attach to the ship or its hold; neither reading should be silently replaced with a different location."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The key unlocks the hold of a Viking ship , which contains an ancient diary with the secret to locating the treasure.",
+            "start": 4569,
+            "end": 4686
+          },
+          "right": {
+            "quote": "the captain informs him that the diary is hidden in ice near the South Pole",
+            "start": 4866,
+            "end": 4941
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The key unlocks a Viking ship’s hold, and the ship or its hold contains an ancient diary with a secret for locating the treasure.",
+          "The Viking captain tells Donald that the diary is hidden in ice near the South Pole."
+        ],
+        "explanation": "Both targets concern the same diary, but they do not establish mutually exclusive locations. The first says the ship or its hold contains the diary; the second reports what the captain says about where it is hidden. Neither target says the ship is elsewhere or that a diary in its hold cannot also be hidden in ice.",
+        "coexistence": "The diary can be contained in the Viking ship or its hold and hidden in ice near the South Pole; the captain’s statement is also a report rather than a second direct narration of its location.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The key unlocks the hold of a Viking ship , which contains an ancient diary with the secret to locating the treasure."
+            },
+            {
+              "source": "text",
+              "quote": "the captain informs him that the diary is hidden in ice near the South Pole"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Containment in the ship or its hold does not, by itself, exclude being hidden in ice near the South Pole. The ship’s location is unstated, and the latter location is attributed to the captain.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The key unlocks a Viking ship’s hold, and the ship or its hold contains an ancient diary with a secret for locating the treasure.",
+                "predicates": [
+                  {
+                    "quote": "The key unlocks the hold of a Viking ship",
+                    "meaning": "The previously found key unlocks the hold belonging to a Viking ship.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "which contains an ancient diary",
+                    "meaning": "The Viking ship or its hold contains an ancient diary; the relative pronoun does not make that attachment certain.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "an ancient diary with the secret to locating the treasure",
+                    "meaning": "The diary has a secret for locating the treasure; this does not assert that the treasure has been located.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The Viking captain tells Donald that the diary is hidden in ice near the South Pole.",
+                "predicates": [
+                  {
+                    "quote": "the captain informs him",
+                    "meaning": "The Viking captain informs Donald.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the diary is hidden in ice near the South Pole",
+                    "meaning": "According to what the captain tells Donald, the diary is hidden in ice near—not necessarily at—the South Pole.",
+                    "operators": [
+                      "the captain informs him that"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The definite phrase “the diary” refers back to the ancient diary; the text does not introduce a second diary. The left containment is narrated directly, while the right location is attributed to the captain. The ship’s location is unstated. The intervening narrative does not state that the diary was moved, and narrative order alone does not establish such a move or an exact common time for the two location descriptions.",
+            "coverage_notes": "The key’s unlocking of the hold, the diary’s secret, and the captain’s act of informing Donald are inventoried but are not the selected location comparison. No internal conflict in either target establishes a separate cross-target conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "QuackShot was released to mostly negative reviews from video game journalists.",
+            "start": 6565,
+            "end": 6643
+          },
+          "right": {
+            "quote": "QuackShot received a mostly positive response from critics upon release.",
+            "start": 6664,
+            "end": 6736
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "QuackShot was released to mostly negative reviews from video game journalists.",
+          "QuackShot received a mostly positive response from critics upon release."
+        ],
+        "explanation": "On the normal reading, both claims assess QuackShot’s critical reception at release: one says it was mostly negative, the other mostly positive. The targets do not explicitly establish that the critics and video game journalists are the same group, so the conflict depends on that alignment.",
+        "coexistence": "The claims could coexist if the critics whose response was mostly positive were a different group from the video game journalists whose reviews were mostly negative, but the text does not establish that distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "QuackShot was released to mostly negative reviews from video game journalists."
+            },
+            {
+              "source": "text",
+              "quote": "QuackShot received a mostly positive response from critics upon release."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Treating the claims as compatible requires an unestablished difference between the two reviewer populations or between the response and the reviews; both spans describe reception upon release.",
+          "assumptions": [
+            "The critics’ response reflects reviews by the same video game journalists described in the first target."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "QuackShot was released to mostly negative reviews from video game journalists.",
+                "predicates": [
+                  {
+                    "quote": "QuackShot was released to mostly negative reviews from video game journalists.",
+                    "meaning": "At its release, QuackShot received reviews from video game journalists that were mostly negative.",
+                    "operators": [
+                      "was released to",
+                      "mostly negative",
+                      "from video game journalists"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "QuackShot received a mostly positive response from critics upon release.",
+                "predicates": [
+                  {
+                    "quote": "QuackShot received a mostly positive response from critics upon release.",
+                    "meaning": "Critics’ response to QuackShot upon its release was mostly positive.",
+                    "operators": [
+                      "mostly positive",
+                      "from critics",
+                      "upon release"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern QuackShot’s reception at release; the document supplies no intervening release event. The left measures reviews from video game journalists, while the right describes a response from critics. Those populations and measures may overlap but are not explicitly identical. Neither span gives a review count or attributes its assessment to a named speaker.",
+            "coverage_notes": "Each span has one substantive reception assertion, including its release-time scope. Elsewhere, the document calls the reviews mostly positive; that does not change the left span’s literal negative wording. Neither target span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The game was also praised for its music and puzzles , as well as their clever use in the game.",
+            "start": 804,
+            "end": 898
+          },
+          "right": {
+            "quote": "Butt criticized Donald 's controls in certain situations in the game , as well as the difficulty of some levels and puzzles.",
+            "start": 7700,
+            "end": 7824
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "QuackShot's puzzles were praised.",
+          "Butt criticized the difficulty of some levels and puzzles in QuackShot."
+        ],
+        "explanation": "The two targets concern QuackShot's puzzles, but praise for the puzzles and criticism of their difficulty are not incompatible. The left target also praises the music and the clever use of music and puzzles; the right also reports Butt's criticism of controls and the difficulty of some levels.",
+        "coexistence": "The puzzles can be praised while Butt criticizes their difficulty.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The game was also praised for its music and puzzles , as well as their clever use in the game."
+            },
+            {
+              "source": "text",
+              "quote": "Butt criticized Donald 's controls in certain situations in the game , as well as the difficulty of some levels and puzzles."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The praise concerns the puzzles and their clever use; Butt's criticism concerns difficulty. These are different evaluative properties, so both assessments can hold without an added event or changed referent. The wording leaves open whether “some” also limits “puzzles.”",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "QuackShot's puzzles were praised.",
+                "predicates": [
+                  {
+                    "quote": "The game was also praised for its music",
+                    "meaning": "QuackShot's music was praised.",
+                    "operators": [
+                      "also"
+                    ]
+                  },
+                  {
+                    "quote": "The game was also praised for its music and puzzles",
+                    "meaning": "QuackShot's puzzles, as well as its music, were praised.",
+                    "operators": [
+                      "also"
+                    ]
+                  },
+                  {
+                    "quote": "The game was also praised for its music and puzzles , as well as their clever use in the game.",
+                    "meaning": "The clever use of the music and puzzles in QuackShot was praised.",
+                    "operators": [
+                      "also"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Butt criticized the difficulty of some levels and puzzles in QuackShot.",
+                "predicates": [
+                  {
+                    "quote": "Butt criticized Donald 's controls in certain situations in the game",
+                    "meaning": "Butt criticized Donald's controls in certain situations in QuackShot.",
+                    "operators": [
+                      "Butt",
+                      "in certain situations in the game"
+                    ]
+                  },
+                  {
+                    "quote": "Butt criticized Donald 's controls in certain situations in the game , as well as the difficulty of some levels and puzzles.",
+                    "meaning": "Butt criticized the difficulty of some of QuackShot's levels.",
+                    "operators": [
+                      "Butt",
+                      "some"
+                    ]
+                  },
+                  {
+                    "quote": "Butt criticized Donald 's controls in certain situations in the game , as well as the difficulty of some levels and puzzles.",
+                    "meaning": "Butt criticized the difficulty of puzzles in QuackShot. The wording leaves open whether “some” also limits the puzzles.",
+                    "operators": [
+                      "Butt",
+                      "some"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern QuackShot's reception, not separate games or events. The left span does not name an individual reviewer; the surrounding paragraph describes reviews by video game journalists. The right span attributes its criticisms to Butt. Praise of puzzles and criticism of their difficulty concern different evaluative properties. The right-hand quantity is bounded by “some”; its attachment to “puzzles” is uncertain. Neither target specifies a distinct review date.",
+            "coverage_notes": "The left span also praises music and the clever use of music and puzzles. The right span also criticizes controls in certain situations and the difficulty of some levels. No internal conflict appears within either target."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "making certain segments of the game unnecessarily difficult",
+            "start": 997,
+            "end": 1056
+          },
+          "right": {
+            "quote": "The game was also criticized for its lack of difficulty overall",
+            "start": 1058,
+            "end": 1121
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The controls made certain segments of QuackShot unnecessarily difficult.",
+          "The game was also criticized for an overall lack of difficulty."
+        ],
+        "explanation": "Difficulty caused by the controls in certain segments can coexist with criticism that the game lacks difficulty overall.",
+        "coexistence": "The game can be easy overall while its controls make particular segments unnecessarily difficult.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "making certain segments of the game unnecessarily difficult"
+            },
+            {
+              "source": "text",
+              "quote": "The game was also criticized for its lack of difficulty overall"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Certain segments” describes a limited part of the game; “overall” describes the game as a whole. Neither claim excludes the other.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The controls made certain segments of QuackShot unnecessarily difficult.",
+                "predicates": [
+                  {
+                    "quote": "making certain segments of the game unnecessarily difficult",
+                    "meaning": "The controls made some, but not necessarily all, segments of the game more difficult than necessary.",
+                    "operators": [
+                      "certain",
+                      "unnecessarily"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The game was also criticized for an overall lack of difficulty.",
+                "predicates": [
+                  {
+                    "quote": "The game was also criticized for its lack of difficulty overall",
+                    "meaning": "An unspecified critic or critics additionally criticized the game as lacking difficulty overall.",
+                    "operators": [
+                      "also",
+                      "lack of difficulty",
+                      "overall"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern QuackShot. The left attributes difficulty to the controls in certain segments; the right reports criticism of the game's difficulty overall. The right does not identify its critics, and the nearby IGN attribution does not explicitly attribute the left assertion to IGN. Neither span supplies a distinct time or event.",
+            "coverage_notes": "All substantive assertions in the supplied spans are inventoried. The left's bounded segment claim and the right's overall assessment have different scopes. Neither span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The game was also criticized for its lack of difficulty overall",
+            "start": 1058,
+            "end": 1121
+          },
+          "right": {
+            "quote": "Butt criticized Donald 's controls in certain situations in the game , as well as the difficulty of some levels and puzzles.",
+            "start": 7700,
+            "end": 7824
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The game was also criticized for lacking difficulty overall.",
+          "Butt criticized the difficulty of some levels and puzzles."
+        ],
+        "explanation": "The targets concern the same game, but they do not make incompatible claims. The left reports criticism of its lack of difficulty overall; the right says Butt criticized the difficulty of some levels and puzzles without specifying whether he found them too hard or too easy. The right frame also preserves his separate criticism of the controls.",
+        "coexistence": "A game can be insufficiently difficult overall while drawing criticism for the difficulty of particular levels or puzzles.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The game was also criticized for its lack of difficulty overall"
+            },
+            {
+              "source": "text",
+              "quote": "Butt criticized Donald 's controls in certain situations in the game , as well as the difficulty of some levels and puzzles."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Overall” evaluates the game as a whole, whereas “some levels and puzzles” identifies particular parts. The latter wording does not state the direction of Butt’s criticism.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The game was also criticized for lacking difficulty overall.",
+                "predicates": [
+                  {
+                    "quote": "The game was also criticized for its lack of difficulty overall",
+                    "meaning": "An unnamed critic or critics criticized the game for being insufficiently difficult overall.",
+                    "operators": [
+                      "also",
+                      "lack of",
+                      "overall"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Butt criticized the difficulty of some levels and puzzles.",
+                "predicates": [
+                  {
+                    "quote": "Butt criticized Donald 's controls in certain situations in the game",
+                    "meaning": "Butt criticized Donald’s controls in certain in-game situations.",
+                    "operators": [
+                      "Butt",
+                      "in certain situations in the game"
+                    ]
+                  },
+                  {
+                    "quote": "Butt criticized Donald 's controls in certain situations in the game , as well as the difficulty of some levels and puzzles.",
+                    "meaning": "Butt also criticized the difficulty of some levels and puzzles. The wording does not specify whether he found them too difficult or insufficiently difficult.",
+                    "operators": [
+                      "Butt",
+                      "some levels and puzzles"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern QuackShot. The left describes criticism of the game’s overall difficulty without naming a critic; the right attributes criticism of a subset of levels and puzzles to Butt. Neither span establishes when the criticism was made. Overall difficulty and the difficulty of some parts have different scopes, and the right span does not specify the direction of Butt’s criticism.",
+            "coverage_notes": "The unselected right predicate concerns controls, not difficulty. The left span has no other substantive assertion."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "the game is easy to complete",
+            "start": 7083,
+            "end": 7111
+          },
+          "right": {
+            "quote": "still need considerable skill to reach the treasure island",
+            "start": 8200,
+            "end": 8258
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "MegaTech magazine says the game is easy to complete.",
+          "Butt says the player will still need considerable skill to reach the treasure island."
+        ],
+        "explanation": "Both claims faithfully report their respective reviewers. Saying the game is easy to complete does not rule out needing considerable skill to reach a particular milestone; the text does not equate that milestone with completing the game.",
+        "coexistence": "Completing the game can be relatively easy while reaching the treasure island still requires considerable skill.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "the game is easy to complete"
+            },
+            {
+              "source": "text",
+              "quote": "still need considerable skill to reach the treasure island"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Ease of completion and the skill required for the specified milestone are different assessments that can both hold. Neither quote says that easy means no considerable skill is needed.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "MegaTech magazine says the game is easy to complete.",
+                "predicates": [
+                  {
+                    "quote": "the game is easy to complete",
+                    "meaning": "Completing QuackShot is easy, according to MegaTech magazine.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Butt says the player will still need considerable skill to reach the treasure island.",
+                "predicates": [
+                  {
+                    "quote": "still need considerable skill to reach the treasure island",
+                    "meaning": "The player will continue to need considerable skill for the prospective task of reaching the treasure island, according to Butt.",
+                    "operators": [
+                      "still"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both statements concern QuackShot, but have different speakers: MegaTech magazine and Damian Butt. The surrounding sentence places Butt’s statement after his observation that unlimited continues may make the game seem easy; its preceding “will” makes the need for skill prospective. Reaching the treasure island is a gameplay milestone, not expressly identical to completing the game. Neither target gives a numerical quantity or a date.",
+            "coverage_notes": "The right span’s infinitive “to reach the treasure island” specifies the task for which skill is needed; it does not assert that a player reaches it. There are no other substantive assertions within the two target spans or internal conflicts within either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "contextual_incompatibility": 2,
+      "compatible": 5
+    }
+  }
+}

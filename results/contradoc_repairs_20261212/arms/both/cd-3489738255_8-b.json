@@ -1,0 +1,287 @@
+{
+  "id": "cd-3489738255_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "3d6f48a4c0632b684dbe9db1b3fa495876f813cb6fe290eb18a8698da08cae8a",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "It started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth's shadow.",
+            "start": 142,
+            "end": 236
+          },
+          "right": {
+            "quote": "For the next hour and 45 minutes, that shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time.",
+            "start": 239,
+            "end": 351
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The eclipse started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth’s shadow.",
+          "For the next hour and 45 minutes, Earth’s shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time."
+        ],
+        "explanation": "The left span starts the eclipse and the moon’s entry into Earth’s shadow at 3:16 a.m. The right span describes the shadow moving across the moon for the next hour and 45 minutes and engulfing it at 4:58 a.m. On the same Pacific clock, 3:16 to 4:58 is only 1 hour and 42 minutes.",
+        "coexistence": "The duration could be approximate, or “the next hour and 45 minutes” could begin at an unstated earlier time, but neither distinction is established by the text.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth's shadow."
+            },
+            {
+              "source": "text",
+              "quote": "For the next hour and 45 minutes, that shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reconciliation would require treating the stated duration as approximate or supplying an earlier starting point for “the next hour and 45 minutes.” The spans provide neither.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The eclipse started at 3:16 a.m. Pacific Daylight Time, when the moon began moving into Earth’s shadow.",
+                "predicates": [
+                  {
+                    "quote": "It started at 3:16 a.m. Pacific Daylight Time",
+                    "meaning": "The eclipse started at the stated time.",
+                    "operators": [
+                      "at 3:16 a.m. Pacific Daylight Time"
+                    ]
+                  },
+                  {
+                    "quote": "when the moon began moving into Earth's shadow",
+                    "meaning": "The moon began moving into Earth’s shadow at the eclipse’s stated start.",
+                    "operators": [
+                      "when",
+                      "began"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "For the next hour and 45 minutes, Earth’s shadow will move across the moon and engulf it at 4:58 a.m. Pacific Time.",
+                "predicates": [
+                  {
+                    "quote": "For the next hour and 45 minutes, that shadow will move across the moon",
+                    "meaning": "Earth’s shadow will move across the moon over the next hour and 45 minutes.",
+                    "operators": [
+                      "For the next hour and 45 minutes",
+                      "will"
+                    ]
+                  },
+                  {
+                    "quote": "and engulf it at 4:58 a.m. Pacific Time",
+                    "meaning": "Earth’s shadow will engulf the moon at the stated time.",
+                    "operators": [
+                      "at 4:58 a.m. Pacific Time"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans describe the same eclipse and Earth’s shadow; the right span’s “it” is the moon, and “the next” follows the stated start. The times concern stages of that event, not its total-eclipse duration. From 3:16 to 4:58 is 1 hour and 42 minutes on the same Pacific clock, three minutes less than the stated hour and 45 minutes. The left specifies Pacific Daylight Time; the right says Pacific Time without specifying its offset.",
+            "coverage_notes": "All substantive assertions in both spans are inventoried. Neither span has an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "at least a partial eclipse will be visible across the nation",
+            "start": 570,
+            "end": 630
+          },
+          "right": {
+            "quote": "sunrise will interrupt the show on the East Coast",
+            "start": 636,
+            "end": 685
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "At least a partial view of the eclipse will be available across the nation.",
+          "Sunrise will interrupt viewing of that eclipse on the East Coast."
+        ],
+        "explanation": "The eclipse can be at least partially visible on the East Coast even though sunrise interrupts the viewing opportunity there. Visibility does not require an uninterrupted view.",
+        "coexistence": "The East Coast has at least a partial view of the eclipse, which sunrise interrupts.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "at least a partial eclipse will be visible across the nation"
+            },
+            {
+              "source": "text",
+              "quote": "But sunrise will interrupt the show on the East Coast."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“At least a partial” describes the extent of visibility; it does not promise that viewing lasts without interruption. Sunrise can interrupt that view on the East Coast.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "At least a partial view of the eclipse will be available across the nation.",
+                "predicates": [
+                  {
+                    "quote": "at least a partial eclipse will be visible across the nation",
+                    "meaning": "The eclipse will be visible to at least a partial extent across the nation.",
+                    "operators": [
+                      "at least",
+                      "will",
+                      "across the nation"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Sunrise will interrupt viewing of that eclipse on the East Coast.",
+                "predicates": [
+                  {
+                    "quote": "sunrise will interrupt the show on the East Coast",
+                    "meaning": "Sunrise will interrupt the eclipse-viewing opportunity on the East Coast.",
+                    "operators": [
+                      "will",
+                      "on the East Coast"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the same eclipse. In context, “the nation” refers to the United States and “the show” to viewing that eclipse. The left span specifies at least partial visibility across the nation, not an uninterrupted view or totality everywhere. The right span places an interruption on the East Coast without specifying when viewing there begins or how much is visible before sunrise.",
+            "coverage_notes": "No other substantive assertions occur within the two target spans."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "lunar eclipses typically happen only once every five years",
+            "start": 1279,
+            "end": 1337
+          },
+          "right": {
+            "quote": "The first was on April 15, 2014. The second was in September 2014",
+            "start": 1419,
+            "end": 1484
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Lunar eclipses typically happen only once every five years.",
+          "The first eclipse in the stated series of four was on April 15, 2014, and the second was in September 2014."
+        ],
+        "explanation": "The two dated eclipses occurred within 2014, while the other claim describes a typical frequency, not an exceptionless limit. The document explicitly presents the series of four as a contrast to that typical frequency.",
+        "coexistence": "The 2014 eclipses are members of the stated series of four, which the text contrasts with the usual frequency.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "NASA says lunar eclipses typically happen only once every five years, but this eclipse is the third in a series of four in a row, known as a \"tetrad.\""
+            },
+            {
+              "source": "text",
+              "quote": "The first was on April 15, 2014. The second was in September 2014"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The word \"typically\" allows exceptions, and \"but\" explicitly marks the series of four as a contrast to the usual frequency.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Lunar eclipses typically happen only once every five years.",
+                "predicates": [
+                  {
+                    "quote": "lunar eclipses typically happen only once every five years",
+                    "meaning": "The reported usual frequency of lunar eclipses is no more than one in a five-year period.",
+                    "operators": [
+                      "typically",
+                      "only once every five years"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The first eclipse in the stated series of four was on April 15, 2014, and the second was in September 2014.",
+                "predicates": [
+                  {
+                    "quote": "The first was on April 15, 2014",
+                    "meaning": "The first eclipse in the stated series of four was on April 15, 2014.",
+                    "operators": [
+                      "The first",
+                      "on April 15, 2014"
+                    ]
+                  },
+                  {
+                    "quote": "The second was in September 2014",
+                    "meaning": "The second eclipse in that series was in September 2014.",
+                    "operators": [
+                      "The second",
+                      "in September 2014"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding text attributes the typical-frequency statement to NASA and identifies the dated eclipses as the first two in a series of four. The dates place those two series members within 2014; the left span describes a typical frequency, not an exceptionless limit. No separate eclipse series is indicated.",
+            "coverage_notes": "All substantive assertions in both target spans are inventoried; neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 2
+    }
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "id": "cd-3503017435_4-b",
+  "fingerprint": "f2b08781859645920dc2af1061ac10e85dca42ed5aebb0d74eceeeb8dd9ebc6e",
+  "result": {
+    "text_sha256": "8edefc40b05117b2bd7aba95ff5ac3c369dce5f8af9325b87ab6e296795e17df",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "so he stayed with the team.",
+            "start": 1661,
+            "end": 1688
+          },
+          "right": {
+            "quote": "He instead signed a four - year , $ 13 million deal with the Colorado Avalanche.",
+            "start": 1755,
+            "end": 1835
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Hejda stayed with the Blue Jackets as a result of Columbus offering him a contract and his feeling valued by the organization.",
+          "Hejda instead signed a four-year, $13 million deal with the Colorado Avalanche."
+        ],
+        "explanation": "On the normal reading, both spans describe Hejda’s response to Columbus’s offer: he stayed with the Blue Jackets, yet instead signed with Colorado. The text does not establish a later reversal that would reconcile those accounts.",
+        "coexistence": "Hejda could have stayed initially and later changed course to sign with Colorado, but that would require an unmentioned reversal.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "was offered a contract by Columbus and felt that the organization valued him, so he stayed with the team."
+            },
+            {
+              "source": "text",
+              "quote": "Columbus had offered him a three - year , $ 7. 5 million contract. He instead signed a four - year , $ 13 million deal with the Colorado Avalanche."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "An initial stay followed by a later departure would let both statements be true, but neither span supplies that sequence; “instead” presents the Colorado deal as the alternative to the Columbus offer.",
+          "assumptions": [
+            "Both statements concern the same offseason decision about whether Hejda remained with Columbus, rather than two successive decisions."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Hejda stayed with the Blue Jackets as a result of Columbus offering him a contract and his feeling valued by the organization.",
+                "predicates": [
+                  {
+                    "quote": "so he stayed with the team.",
+                    "meaning": "Hejda remained with the Blue Jackets; “so” presents that as the result of the reasons given immediately before the span.",
+                    "operators": [
+                      "so"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Hejda instead signed a four-year, $13 million deal with the Colorado Avalanche.",
+                "predicates": [
+                  {
+                    "quote": "He instead signed a four - year , $ 13 million deal with the Colorado Avalanche.",
+                    "meaning": "Hejda signed a deal with Colorado lasting four years and worth $13 million; “instead” contrasts that choice with the Columbus offer described immediately before the span.",
+                    "operators": [
+                      "instead",
+                      "four - year",
+                      "$ 13 million"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“He” is Hejda, and “the team” is the Blue Jackets. Both spans concern his response to Columbus’s contract offer in the off-season. The text supplies no intervening reversal or separate contract decision. The four-year duration and $13 million amount describe the Colorado deal, not the earlier Columbus offer.",
+            "coverage_notes": "Each target span contains one substantive assertion. The surrounding statement that the Blue Jackets “parted ways” with Hejda is also at odds with the left span’s wording; it is context, not an additional predicate in either target."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "so he stayed with the team.",
+            "start": 1661,
+            "end": 1688
+          },
+          "right": {
+            "quote": "In order to replace the departed players , Columbus not only acquired James Wisniewski , but also signed ten - year NHL veteran Radek Martinek.",
+            "start": 2148,
+            "end": 2291
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Jan Hejda stayed with the Blue Jackets as a result of the circumstances described immediately before this span.",
+          "The players Columbus sought to replace had departed; in context, that group includes Jan Hejda."
+        ],
+        "explanation": "The left claim says Hejda stayed with Columbus because he was offered a contract and felt valued. The right claim treats him as one of the departed players Columbus sought to replace. On the normal reading of the same offseason account, those roster outcomes conflict. The surrounding text also says Hejda instead signed with Colorado, but that internal difficulty is not itself the cross-target conflict.",
+        "coexistence": "Hejda could have stayed briefly and departed later, but that would require an unmentioned change after the asserted stay; document order alone does not establish one.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Hejda, who played four of his first five NHL seasons with the Blue Jackets, was offered a contract by Columbus and felt that the organization valued him, so he stayed with the team."
+            },
+            {
+              "source": "text",
+              "quote": "During the off - season the Blue Jackets parted ways with defensemen Jan Hejda , Anton Stralman , Sami Lepisto and Mike Commodore."
+            },
+            {
+              "source": "text",
+              "quote": "In order to replace the departed players , Columbus not only acquired James Wisniewski , but also signed ten - year NHL veteran Radek Martinek."
+            },
+            {
+              "source": "text",
+              "quote": "He instead signed a four - year , $ 13 million deal with the Colorado Avalanche."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "A stay followed by a later departure could reconcile the selected claims, but no intervening departure after the asserted stay is stated. The explicit offseason list supplies Hejda as an antecedent for “the departed players.”",
+          "assumptions": [
+            "“The departed players” includes Hejda from the preceding offseason list.",
+            "The asserted stay and departure describe the same offseason roster decision, rather than separate periods."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Jan Hejda stayed with the Blue Jackets as a result of the circumstances described immediately before this span.",
+                "predicates": [
+                  {
+                    "quote": "so he stayed with the team.",
+                    "meaning": "Hejda stayed with Columbus; “so” links this to the preceding account that Columbus offered him a contract and he felt valued by the organization.",
+                    "operators": [
+                      "so"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The players Columbus sought to replace had departed; in context, that group includes Jan Hejda.",
+                "predicates": [
+                  {
+                    "quote": "the departed players",
+                    "meaning": "The players being replaced had departed. The contextual group includes Hejda, Stralman, Lepisto and Commodore.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "In order to replace the departed players",
+                    "meaning": "Replacing those players was Columbus’s purpose for the acquisitions that follow.",
+                    "operators": [
+                      "In order to"
+                    ]
+                  },
+                  {
+                    "quote": "Columbus not only acquired James Wisniewski",
+                    "meaning": "Columbus acquired James Wisniewski.",
+                    "operators": [
+                      "not only"
+                    ]
+                  },
+                  {
+                    "quote": "but also signed ten - year NHL veteran Radek Martinek.",
+                    "meaning": "Columbus also signed Radek Martinek, described as a ten-year NHL veteran.",
+                    "operators": [
+                      "but also",
+                      "ten - year"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“He” and “the team” in the left span refer to Hejda and Columbus. “The departed players” refers back to the offseason departures, including Hejda; it does not imply that Wisniewski or Martinek individually replaced him. Both spans concern the offseason account. Their document order alone establishes no departure after the asserted stay.",
+            "coverage_notes": "The right span also asserts Columbus’s replacement purpose, Wisniewski’s acquisition and Martinek’s signing and tenure; these are inventoried but not selected. The surrounding text itself says Columbus parted ways with Hejda and that he instead signed with Colorado, creating an internal difficulty for the left span’s assertion. That surrounding-text difficulty is distinct from the selected cross-target comparison."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 5570,
+      "completion_tokens": 3901,
+      "reasoning_tokens": 2340,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2
+    }
+  },
+  "seconds": 33.893879624898545
+}

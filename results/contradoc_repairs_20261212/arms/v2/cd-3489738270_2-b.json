@@ -1,0 +1,119 @@
+{
+  "id": "cd-3489738270_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "f0a7033fc4f7bc0fb103bd1e182ff7b2c4cc000c5333107a94b3da9106b7b7a5",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Shortly after the plane arrived in New York that evening, Felix was found somewhere on the grounds of Kennedy Airport, according to Etihad Airways.",
+            "start": 573,
+            "end": 720
+          },
+          "right": {
+            "quote": "Nearly one week later, Felix remains missing.",
+            "start": 1233,
+            "end": 1278
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "According to Etihad Airways, Felix was found on the grounds of Kennedy Airport shortly after the plane arrived in New York that evening.",
+          "Nearly one week later, Felix remained missing."
+        ],
+        "explanation": "The normal reading treats these as accounts of the same missing-cat episode: Felix was reportedly found, yet he is described as still missing nearly a week later. The text does not say that the earlier finding was merely a sighting or that Felix went missing again.",
+        "coexistence": "Felix could have been spotted without being recovered, or found and then lost again, but neither qualification is supplied.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Felix was found somewhere on the grounds of Kennedy Airport, according to Etihad Airways."
+            },
+            {
+              "source": "text",
+              "quote": "Nearly one week later, Felix remains missing."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The reported finding and the later missing status concern the same uninterrupted missing-cat episode.",
+            "Being found in the earlier report means more than an unrecovered sighting."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Shortly after the plane arrived in New York that evening, Felix was found somewhere on the grounds of Kennedy Airport, according to Etihad Airways.",
+            "start": 573,
+            "end": 720
+          },
+          "right": {
+            "quote": "Etihad Airways is investigating the incident and is working with ground handlers at the New York airport to help locate the missing cat.",
+            "start": 1629,
+            "end": 1765
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "According to Etihad Airways, Felix was found somewhere on Kennedy Airport grounds shortly after the plane arrived in New York.",
+          "Etihad Airways was working with airport ground handlers to locate Felix, who was missing."
+        ],
+        "explanation": "The text presents Felix’s disappearance as one continuing incident: nearly a week after his arrival, he “remains missing.” On that normal reading, a report that he was found shortly after arrival conflicts with the continuing effort to locate him. A later, separate disappearance could reconcile the statements, but the text does not supply one.",
+        "coexistence": "Felix could have been found shortly after arrival and subsequently gone missing again, but that requires an unreported event.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Shortly after the plane arrived in New York that evening, Felix was found somewhere on the grounds of Kennedy Airport, according to Etihad Airways."
+            },
+            {
+              "source": "text",
+              "quote": "Nearly one week later, Felix remains missing."
+            },
+            {
+              "source": "text",
+              "quote": "Etihad Airways is investigating the incident and is working with ground handlers at the New York airport to help locate the missing cat."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The reported finding and the continuing search concern the same uninterrupted episode of Felix being missing."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 5535,
+      "completion_tokens": 2418,
+      "reasoning_tokens": 1672,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2
+    }
+  }
+}

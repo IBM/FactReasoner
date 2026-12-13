@@ -1,0 +1,107 @@
+{
+  "id": "cd-3489738274_3-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "d8f1f96c642d8a82f1bfb5d1ef798127846f90e645c0e24ffc73d5626bb26e05",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Cassandra was diagnosed with Hodgkin lymphoma in September and medical experts gave her an 85% chance of survival if treated with chemotherapy.",
+            "start": 1076,
+            "end": 1219
+          },
+          "right": {
+            "quote": "Medical experts gave her a 50% chance of survival if treated with chemotherapy",
+            "start": 1298,
+            "end": 1376
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "When Cassandra was diagnosed with Hodgkin lymphoma in September, medical experts gave her an 85% chance of survival if treated with chemotherapy.",
+          "Medical experts gave Cassandra a 50% chance of survival if treated with chemotherapy."
+        ],
+        "explanation": "The two figures describe Cassandra’s chance of survival with chemotherapy. Read as reports of the same prognosis, 85% and 50% conflict. The text does not explicitly establish that they are the same assessment, however, so the conflict depends on that inferred alignment.",
+        "coexistence": "They could be estimates from different assessments or experts, but the text supplies no such distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Cassandra was diagnosed with Hodgkin lymphoma in September and medical experts gave her an 85% chance of survival if treated with chemotherapy."
+            },
+            {
+              "source": "text",
+              "quote": "Medical experts gave her a 50% chance of survival if treated with chemotherapy"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Both figures report the same prognostic assessment for Cassandra’s survival with chemotherapy."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "medical experts gave her an 85% chance of survival if treated with chemotherapy.",
+            "start": 1139,
+            "end": 1219
+          },
+          "right": {
+            "quote": "Medical experts gave her a 50% chance of survival if treated with chemotherapy",
+            "start": 1298,
+            "end": 1376
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Medical experts gave Cassandra an 85% chance of survival if treated with chemotherapy.",
+          "Medical experts gave Cassandra a 50% chance of survival if treated with chemotherapy."
+        ],
+        "explanation": "Both figures are presented as the medical experts’ survival estimate for Cassandra under the same treatment condition. On the normal reading that they report the same prognosis, 85% and 50% conflict. The text does not explicitly establish that they are the same assessment.",
+        "coexistence": "The figures could come from different assessments, but the text supplies no such distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "medical experts gave her an 85% chance of survival if treated with chemotherapy."
+            },
+            {
+              "source": "text",
+              "quote": "Medical experts gave her a 50% chance of survival if treated with chemotherapy"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two statements report the same survival assessment for Cassandra’s Hodgkin lymphoma, rather than distinct assessments."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2
+    }
+  }
+}

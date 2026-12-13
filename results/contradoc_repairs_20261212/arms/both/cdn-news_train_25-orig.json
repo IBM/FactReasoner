@@ -1,0 +1,113 @@
+{
+  "id": "cdn-news_train_25-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "799e457f0d3af9d4cf7bdd70dc52e969b1a45a1bfdc91d590dc979b39deb7baf",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "I thank the donor deeply.",
+            "start": 1072,
+            "end": 1097
+          },
+          "right": {
+            "quote": "Once you pay, it is discarded in a way, it is dispensable",
+            "start": 2414,
+            "end": 2471
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Lee says he deeply thanks the donor of his transplanted liver.",
+          "Noel says that, once a recipient pays, an unspecified “it” is, in a qualified sense, discarded and is dispensable."
+        ],
+        "explanation": "Lee’s thanks do not contradict Noel’s generic description of something as discarded and dispensable after payment. The text does not identify Noel’s “it” as Lee’s donor; even if it did, gratitude and dispensability are not mutually exclusive.",
+        "coexistence": "Lee can deeply thank his donor while Noel describes how paid transplant arrangements can treat an unspecified “it” as dispensable.",
+        "interpretation": {
+          "alignment": "unclear",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "I thank the donor deeply."
+            },
+            {
+              "source": "text",
+              "quote": "Once you pay, it is discarded in a way, it is dispensable"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Lee expresses gratitude to his particular donor. Noel speaks generically and leaves “it” unidentified. Neither statement asserts that gratitude prevents the treatment Noel describes.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Lee says he deeply thanks the donor of his transplanted liver.",
+                "predicates": [
+                  {
+                    "quote": "I thank the donor deeply.",
+                    "meaning": "Lee expresses deep thanks to the donor.",
+                    "operators": [
+                      "deeply"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Noel says that, once a recipient pays, an unspecified “it” is, in a qualified sense, discarded and is dispensable.",
+                "predicates": [
+                  {
+                    "quote": "Once you pay",
+                    "meaning": "Payment is the condition or point after which Noel describes what happens.",
+                    "operators": [
+                      "Once"
+                    ]
+                  },
+                  {
+                    "quote": "Once you pay, it is discarded in a way",
+                    "meaning": "Noel says that after payment, “it” is discarded, with the qualification “in a way.”",
+                    "operators": [
+                      "Once you pay",
+                      "in a way"
+                    ]
+                  },
+                  {
+                    "quote": "it is dispensable",
+                    "meaning": "Noel describes “it” as dispensable.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Lee speaks about his own liver donor, identified in context as an executed prisoner. Noel speaks generically about paying in the transplant trade. The referent of Noel’s “it” is uncertain: the preceding context discusses not having to care for someone one does not know, but the wording does not explicitly identify “it” as Lee’s donor. Payment in Noel’s statement is a condition, not an asserted later change in Lee’s feelings.",
+            "coverage_notes": "The selected comparison retains both Lee’s expressed gratitude and Noel’s descriptions of discarding and dispensability. Noel’s payment condition is inventoried separately; no other target-span assertions remain."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

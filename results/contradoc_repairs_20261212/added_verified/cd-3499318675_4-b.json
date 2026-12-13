@@ -1,0 +1,129 @@
+{
+  "id": "cd-3499318675_4-b",
+  "fingerprint": "cdb8adfd16126edb0c881a025ad2c2003548dbca047617d9111e277d8d7b121f",
+  "result": {
+    "text_sha256": "d78248ca87d4414b8bd849f33a43ba94f16cabf49a0db6a3c641176ae2043873",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "NY 31B did not begin at an intersection with its parent route, NY 31, in the Cayuga County village of Weedsport.",
+            "start": 128,
+            "end": 240
+          },
+          "right": {
+            "quote": "It served as a connector between NY 31 , its parent route , in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge.",
+            "start": 241,
+            "end": 392
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "NY 31B did not begin at an intersection with NY 31 in Weedsport.",
+          "NY 31B served as a connector between NY 31 in Weedsport and NY 5 in Elbridge."
+        ],
+        "explanation": "The left target denies that NY 31B began at an intersection with NY 31 in Weedsport. The right target says it connected NY 31 in Weedsport to NY 5 in Elbridge, but does not say where it began. Thus the two targets do not conflict. A later route-description sentence directly contradicts the left target, but that is not a conflict between the selected targets.",
+        "coexistence": "NY 31B could connect the named routes without beginning at an intersection with NY 31 in Weedsport.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "NY 31B did not begin at an intersection with its parent route, NY 31, in the Cayuga County village of Weedsport."
+            },
+            {
+              "source": "text",
+              "quote": "It served as a connector between NY 31 , its parent route , in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge."
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B began at an intersection with its parent route , NY 31 , in the Cayuga County village of Weedsport."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "A connection to NY 31 in Weedsport does not, by itself, locate NY 31B’s beginning at an intersection there. The later route-description sentence does locate its beginning there, contradicting the left target separately.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "NY 31B did not begin at an intersection with NY 31 in Weedsport.",
+                "predicates": [
+                  {
+                    "quote": "NY 31B did not begin at an intersection with its parent route, NY 31, in the Cayuga County village of Weedsport.",
+                    "meaning": "Negates NY 31B beginning at an intersection with NY 31 in Weedsport; it does not negate NY 31B having a beginning elsewhere.",
+                    "operators": [
+                      "did not"
+                    ]
+                  },
+                  {
+                    "quote": "its parent route, NY 31",
+                    "meaning": "NY 31 is identified as NY 31B’s parent route.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "NY 31B served as a connector between NY 31 in Weedsport and NY 5 in Elbridge.",
+                "predicates": [
+                  {
+                    "quote": "It served as a connector between NY 31 , its parent route , in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge.",
+                    "meaning": "NY 31B served as a connector between NY 31 in Weedsport and NY 5 in Elbridge. This does not specify where NY 31B began.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "its parent route",
+                    "meaning": "NY 31 is identified as NY 31B’s parent route.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NY 31 , its parent route , in the Cayuga County village of Weedsport",
+                    "meaning": "The NY 31 side of the stated connection is in Weedsport.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NY 5 in the Onondaga County town of Elbridge",
+                    "meaning": "The NY 5 side of the stated connection is in Elbridge.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“It” refers to NY 31B. Both targets describe the route, without distinct event, speaker, date, or quantity scopes. Being a connector between the named routes does not by itself specify which end was NY 31B’s beginning or whether that beginning was at an intersection.",
+            "coverage_notes": "The shared parent-route assertion and the endpoint locations are inventoried. Elsewhere in the document, the route description says NY 31B began at an intersection with NY 31 in Weedsport, the opposite of the left target’s literal negation. That is an internal document conflict, not an assertion made by the right target."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3144,
+      "completion_tokens": 1856,
+      "reasoning_tokens": 862,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 27.440812499960884
+}

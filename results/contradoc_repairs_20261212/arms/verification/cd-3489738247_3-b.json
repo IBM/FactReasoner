@@ -1,0 +1,143 @@
+{
+  "id": "cd-3489738247_3-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "cc9c8163a29ad8bb2a72a0d0aa4c411bb356fb5f16aed2f397f87f08cf87fac5",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "His case will be tried in Tianjin, a city near the Chinese capital, Beijing.",
+            "start": 1295,
+            "end": 1371
+          },
+          "right": {
+            "quote": "The president of China's supreme court recently told reporters there would be no trials for accused former leaders like Zhou.",
+            "start": 1371,
+            "end": 1496
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "Zhou Yongkang's case will be tried in Tianjin.",
+          "The president of China's supreme court recently told reporters that there would be no trials for accused former leaders like Zhou."
+        ],
+        "explanation": "The text says Zhou’s case will be tried, while reporting that the supreme court president said there would be no trials for accused former leaders like Zhou. Those prospective outcomes conflict, but the latter is attributed to the president rather than asserted as the narrator’s own prediction.",
+        "coexistence": "The president could have made the reported statement even if Zhou’s case will be tried; the text does not establish that his statement was correct.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "His case will be tried in Tianjin, a city near the Chinese capital, Beijing."
+            },
+            {
+              "source": "text",
+              "quote": "The president of China's supreme court recently told reporters there would be no trials for accused former leaders like Zhou."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“told reporters” explicitly makes the no-trials proposition the president’s reported statement. That attribution distinguishes it from the text’s unqualified prediction that Zhou’s case will be tried; it does not turn “no trials” into “no public trials” or establish a later change of position.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Zhou Yongkang's case will be tried in Tianjin.",
+                "predicates": [
+                  {
+                    "quote": "His case will be tried in Tianjin",
+                    "meaning": "Zhou Yongkang's case is to be tried in Tianjin.",
+                    "operators": [
+                      "will"
+                    ]
+                  },
+                  {
+                    "quote": "Tianjin, a city near the Chinese capital, Beijing",
+                    "meaning": "Tianjin is a city near Beijing.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the Chinese capital, Beijing",
+                    "meaning": "Beijing is China's capital.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The president of China's supreme court recently told reporters that there would be no trials for accused former leaders like Zhou.",
+                "predicates": [
+                  {
+                    "quote": "The president of China's supreme court recently told reporters there would be no trials for accused former leaders like Zhou.",
+                    "meaning": "The president of China's supreme court recently made this statement to reporters; the span attributes the prediction to that speaker.",
+                    "operators": [
+                      "recently",
+                      "told reporters"
+                    ]
+                  },
+                  {
+                    "quote": "there would be no trials for accused former leaders like Zhou",
+                    "meaning": "Within the president's reported statement, trials would not occur for accused former leaders of the class that includes Zhou.",
+                    "operators": [
+                      "would be no",
+                      "for accused former leaders like Zhou"
+                    ]
+                  },
+                  {
+                    "quote": "accused former leaders like Zhou",
+                    "meaning": "Zhou is presented as an accused former leader.",
+                    "operators": [
+                      "accused",
+                      "former",
+                      "like Zhou"
+                    ]
+                  },
+                  {
+                    "quote": "The president of China's supreme court",
+                    "meaning": "The speaker held the role of president of China's supreme court.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left span's “His” refers to Zhou. Both spans concern prospective trials, and the right span's class of accused former leaders expressly includes Zhou. The left is an unqualified prediction about his case; the right reports a recent statement by a different speaker about that class. The text does not establish a separate case, trial, or intervening change of position. The right-hand prediction remains attributed to the court president, so the spans need not represent the same speaker's commitment.",
+            "coverage_notes": "The unselected predicates identify the trial location and geography, the reported speaker's role, and Zhou's inclusion in the stated class. There is no internal conflict within either target span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3249,
+      "completion_tokens": 2067,
+      "reasoning_tokens": 1168,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "reported_disagreement": 1
+    }
+  }
+}

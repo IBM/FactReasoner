@@ -1,0 +1,119 @@
+{
+  "id": "cd-3499318685_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "a013999c9d23f5e3b0c341e429b012e1e71f20579937f83f788ba780ac64c6fc",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "On 18 May 1991 , the Zrinski Battalion was established as a special forces unit of the ZNG.",
+            "start": 3200,
+            "end": 3291
+          },
+          "right": {
+            "quote": "The Zrinski Battalion was established in Kumrovec on 18 May 1989.",
+            "start": 3967,
+            "end": 4032
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The Zrinski Battalion was established on 18 May 1991.",
+          "The Zrinski Battalion was established on 18 May 1989."
+        ],
+        "explanation": "Both targets assert an establishment date for the same explicitly named battalion: 18 May 1991 versus 18 May 1989. On the normal reading, they date the same establishment event differently.",
+        "coexistence": "The dates could coexist only if the battalion was established in 1989 and separately established as a ZNG unit in 1991; the text does not state that two-establishment history.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "On 18 May 1991 , the Zrinski Battalion was established as a special forces unit of the ZNG."
+            },
+            {
+              "source": "text",
+              "quote": "The Zrinski Battalion was established in Kumrovec on 18 May 1989."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The first anchor specifies a ZNG role and the second a Kumrovec location, but neither identifies a distinct earlier founding followed by a later re-establishment. Treating the two dates as separate events requires adding that history.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Zrinski Battalion was established on 18 May 1991.",
+                "predicates": [
+                  {
+                    "quote": "On 18 May 1991 , the Zrinski Battalion was established as a special forces unit of the ZNG.",
+                    "meaning": "The Zrinski Battalion was established on 18 May 1991.",
+                    "operators": [
+                      "On 18 May 1991"
+                    ]
+                  },
+                  {
+                    "quote": "as a special forces unit of the ZNG",
+                    "meaning": "It was established as a ZNG special forces unit.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The Zrinski Battalion was established on 18 May 1989.",
+                "predicates": [
+                  {
+                    "quote": "The Zrinski Battalion was established in Kumrovec on 18 May 1989.",
+                    "meaning": "The Zrinski Battalion was established on 18 May 1989.",
+                    "operators": [
+                      "on 18 May 1989"
+                    ]
+                  },
+                  {
+                    "quote": "in Kumrovec",
+                    "meaning": "Its establishment took place in Kumrovec.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both dates are asserted for the establishment of the same named battalion, not for separate deployments or reports. The document gives no basis for treating them as dates of two distinct establishments. The right-hand 1989 date is retained literally despite the surrounding 1991 chronology. No quantities or attributed speakers occur in the targets.",
+            "coverage_notes": "The left span also specifies the unit’s ZNG role; the right span specifies Kumrovec as its establishment location. Neither target contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4863,
+      "completion_tokens": 1547,
+      "reasoning_tokens": 892,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  }
+}

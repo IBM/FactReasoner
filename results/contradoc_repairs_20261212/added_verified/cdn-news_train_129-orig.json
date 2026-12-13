@@ -1,0 +1,191 @@
+{
+  "id": "cdn-news_train_129-orig",
+  "fingerprint": "b1dfdbfe0f5ecc3829c5733be7f3d7d18e4c7d746163126a5b4dbdb31dbddf10",
+  "result": {
+    "text_sha256": "085c18aeffb2d8e2b2f70c48861d5452dd3998e380421d7409b57ce5a4b7fc79",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Mary Jane was either Buster Brown's sweetheart",
+            "start": 1504,
+            "end": 1550
+          },
+          "right": {
+            "quote": "or sister, depending on which source you consult.",
+            "start": 1551,
+            "end": 1600
+          },
+          "proposal_samples": []
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "Mary Jane is described as possibly Buster Brown's sweetheart.",
+          "Mary Jane is alternatively described as Buster Brown's sister, depending on the source consulted."
+        ],
+        "explanation": "The sentence presents sweetheart and sister as alternative accounts of the same character’s relationship to Buster Brown, not as two unconditional assertions by the article.",
+        "coexistence": "Different sources describe Mary Jane as Buster Brown’s sweetheart or his sister.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Mary Jane was either Buster Brown's sweetheart or sister, depending on which source you consult."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The phrase “depending on which source you consult” explicitly makes the relationship source-dependent; the text does not say which source gives either account.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mary Jane is described as possibly Buster Brown's sweetheart.",
+                "predicates": [
+                  {
+                    "quote": "Mary Jane was either Buster Brown's sweetheart",
+                    "meaning": "Being Buster Brown's sweetheart is one stated alternative for Mary Jane's relationship to him.",
+                    "operators": [
+                      "either"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Mary Jane is alternatively described as Buster Brown's sister, depending on the source consulted.",
+                "predicates": [
+                  {
+                    "quote": "or sister, depending on which source you consult.",
+                    "meaning": "Being Buster Brown's sister is the other stated alternative for Mary Jane's relationship to him; the description is source-dependent.",
+                    "operators": [
+                      "or",
+                      "depending on which source you consult"
+                    ]
+                  },
+                  {
+                    "quote": "depending on which source you consult",
+                    "meaning": "The account of Mary Jane's relationship to Buster Brown varies with the source consulted.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding question concerns the character Mary Jane in the Buster Brown comic strip, not a real person behind the shoes. The two spans form one source-dependent either–or statement about her relationship to Buster Brown. Neither relationship is asserted unconditionally, and the text does not identify which source gives which account.",
+            "coverage_notes": "The right span's source-dependence is inventoried separately as predicate 1. There are no other substantive assertions within the target spans."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "French royalty invented the style in the 1500s",
+            "start": 4503,
+            "end": 4549
+          },
+          "right": {
+            "quote": "the competitive English tried to take credit for the fashion",
+            "start": 4650,
+            "end": 4710
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "French royalty invented the style of French cuffs in the 1500s.",
+          "The English tried to take credit for the fashion of French cuffs."
+        ],
+        "explanation": "Both claims concern French cuffs, but trying to take credit for a fashion does not entail having invented it. The two targets therefore do not conflict.",
+        "coexistence": "French royalty invented the style; the English later tried to claim credit for it without being its inventors.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "French royalty invented the style in the 1500s"
+            },
+            {
+              "source": "text",
+              "quote": "the competitive English tried to take credit for the fashion"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor asserts invention; the second asserts only an attempt to claim credit, not actual invention. No date for the English attempt is needed to reconcile them.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "French royalty invented the style of French cuffs in the 1500s.",
+                "predicates": [
+                  {
+                    "quote": "French royalty invented the style in the 1500s",
+                    "meaning": "French royalty invented the style identified in context as French cuffs.",
+                    "operators": [
+                      "in the 1500s"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The English tried to take credit for the fashion of French cuffs.",
+                "predicates": [
+                  {
+                    "quote": "the competitive English",
+                    "meaning": "The English are described as competitive.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "tried to take credit for the fashion",
+                    "meaning": "The English attempted to claim credit for the fashion; the wording does not say they succeeded or invented it.",
+                    "operators": [
+                      "tried to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "“The style” and “the fashion” refer to French cuffs. The invention is dated to the 1500s; the English attempt has no stated date. The speakers are the article’s narrator, not the English themselves. Seeking credit does not assert actual invention.",
+            "coverage_notes": "The right span’s description of the English as competitive is inventoried separately. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 8245,
+      "completion_tokens": 2117,
+      "reasoning_tokens": 1104,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "reported_disagreement": 1,
+      "compatible": 1
+    }
+  },
+  "seconds": 26.426453416934237
+}

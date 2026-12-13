@@ -1,0 +1,123 @@
+{
+  "id": "cdn-wiki_train_28933-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "e3732c9c38055ad48e07650628c27843d680d0df807b328d8f15accb8c637f53",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The integer binary logarithm can be interpreted as the zero - based index of the most significant 1 bit in the input.",
+            "start": 2153,
+            "end": 2270
+          },
+          "right": {
+            "quote": "The fls and flsl functions in the Linux kernel and in some versions of the libc software library also compute the binary logarithm ( rounded up to an integer , plus one ).",
+            "start": 2559,
+            "end": 2730
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The integer binary logarithm can be interpreted as the zero-based index of the input’s most significant 1 bit.",
+          "The fls and flsl functions also compute the binary logarithm rounded up to an integer, plus one."
+        ],
+        "explanation": "The left span gives a possible interpretation of the integer binary logarithm. The right describes what named functions compute, using a rounded-up, plus-one convention. It does not say those functions return the zero-based index described on the left, so the two claims can coexist.",
+        "coexistence": "The integer binary logarithm can be interpreted as a zero-based bit index while the named functions compute a differently described binary-logarithm-based result.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The integer binary logarithm can be interpreted as the zero - based index of the most significant 1 bit in the input."
+            },
+            {
+              "source": "text",
+              "quote": "The fls and flsl functions in the Linux kernel and in some versions of the libc software library also compute the binary logarithm ( rounded up to an integer , plus one )."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "A possible interpretation of the integer binary logarithm is not asserted to be the output convention of fls or flsl; the latter has its own explicit rounding and plus-one qualification.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The integer binary logarithm can be interpreted as the zero-based index of the input’s most significant 1 bit.",
+                "predicates": [
+                  {
+                    "quote": "The integer binary logarithm can be interpreted as the zero - based index of the most significant 1 bit in the input.",
+                    "meaning": "An available interpretation of the integer binary logarithm is the zero-based position of the input’s most significant 1 bit.",
+                    "operators": [
+                      "can be interpreted as",
+                      "zero - based",
+                      "most significant"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The fls and flsl functions also compute the binary logarithm rounded up to an integer, plus one.",
+                "predicates": [
+                  {
+                    "quote": "The fls and flsl functions in the Linux kernel and in some versions of the libc software library also compute the binary logarithm ( rounded up to an integer , plus one ).",
+                    "meaning": "The named functions compute a binary-logarithm-based result described as the logarithm rounded up to an integer and then increased by one.",
+                    "operators": [
+                      "also",
+                      "rounded up to an integer , plus one"
+                    ]
+                  },
+                  {
+                    "quote": "The fls and flsl functions in the Linux kernel",
+                    "meaning": "The named functions are described as being in the Linux kernel.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "in some versions of the libc software library",
+                    "meaning": "The named functions are also described as being in some, not necessarily all, versions of libc.",
+                    "operators": [
+                      "some versions of"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans discuss binary-logarithm-related computations, but the left describes a possible interpretation of the integer binary logarithm, while the right describes outputs of named functions. Neither span specifies an event, speaker, date, input value, or an identity between the left-hand interpretation and the right-hand functions’ output convention. The right-hand rounding and plus-one qualification must be retained; the surrounding discussion of rounding up or down does not select one convention for both spans.",
+            "coverage_notes": "The right-hand predicates locating the functions in the Linux kernel and some versions of libc are inventoried but are not part of the selected output comparison. No internal issue is asserted within either target span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4410,
+      "completion_tokens": 1420,
+      "reasoning_tokens": 639,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

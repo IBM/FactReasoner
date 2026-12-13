@@ -1,0 +1,379 @@
+{
+  "id": "cd-3499318677_2-b",
+  "fingerprint": "7078918ba18ea3d3f3bce38f20571d5a03b0e6bae38e8153939356985e385493",
+  "result": {
+    "text_sha256": "f2fc48b7a38ac86cdaa9144687eb10beb5d79a69968349750ce73184d39c8637",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The Victoria Aces defeated South Australia two games to nil in the championship series to win the tournament",
+            "start": 340,
+            "end": 448
+          },
+          "right": {
+            "quote": "There they were defeated two games to nil.",
+            "start": 6205,
+            "end": 6247
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The Victoria Aces defeated South Australia two games to nil in the championship series.",
+          "South Australia was defeated two games to nil in the championship series."
+        ],
+        "explanation": "The two selected claims describe the same result: Victoria defeated South Australia two games to nil. The left span also says Victoria won the tournament, which the frames preserve. A separate sentence elsewhere in the document gives the opposite result, but it is not one of the two selected targets.",
+        "coexistence": "Victoria defeated South Australia in the championship series; South Australia was defeated there.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The Victoria Aces defeated South Australia two games to nil in the championship series to win the tournament"
+            },
+            {
+              "source": "text",
+              "quote": "After defeating the Patriots two games to one in the semi - final series , South Australia progressed to the championship series against the Aces. There they were defeated two games to nil."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The preceding sentence identifies South Australia as ‘they’ and the championship series against the Aces as ‘There’. Its passive account of South Australia’s defeat is compatible with the left span’s account of Victoria’s victory.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Victoria Aces defeated South Australia two games to nil in the championship series.",
+                "predicates": [
+                  {
+                    "quote": "The Victoria Aces defeated South Australia two games to nil in the championship series",
+                    "meaning": "Victoria defeated South Australia by two games to nil in the championship series.",
+                    "operators": [
+                      "two games to nil",
+                      "in the championship series"
+                    ]
+                  },
+                  {
+                    "quote": "to win the tournament",
+                    "meaning": "Victoria won the tournament as a result of that championship-series victory.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "South Australia was defeated two games to nil in the championship series.",
+                "predicates": [
+                  {
+                    "quote": "There they were defeated two games to nil.",
+                    "meaning": "South Australia was defeated two games to nil there: in the championship series against the Aces. The sentence does not name the victor, but the preceding sentence identifies the Aces as its opponent.",
+                    "operators": [
+                      "There",
+                      "they",
+                      "two games to nil"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern the championship series. The preceding sentence resolves right-span ‘they’ to South Australia and ‘There’ to that series against the Aces. Neither target attributes its assertion to another speaker or establishes a second series.",
+            "coverage_notes": "The left span also asserts Victoria’s tournament win, inventoried at index 1. Elsewhere in the document, a sentence instead says South Australia defeated Victoria to win the tournament; that sentence is outside both supplied spans."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "this was the 22nd time the Claxton Shield had been awarded to a Victorian team.",
+            "start": 451,
+            "end": 530
+          },
+          "right": {
+            "quote": "South Australia defeated the Victoria Aces two games to nil in the championship series to win the tournament.",
+            "start": 5708,
+            "end": 5817
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The 2010 Claxton Shield was awarded to a Victorian team, the 22nd such award.",
+          "South Australia won the 2010 tournament by defeating the Victoria Aces two games to nil in the championship series."
+        ],
+        "explanation": "The left target links the 22nd award to the Victoria Aces’ stated championship victory. The right target says South Australia defeated those same Aces in the championship series and won the tournament. They give incompatible winners for the same tournament.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The Victoria Aces defeated South Australia two games to nil in the championship series to win the tournament ; this was the 22nd time the Claxton Shield had been awarded to a Victorian team."
+            },
+            {
+              "source": "text",
+              "quote": "South Australia defeated the Victoria Aces two games to nil in the championship series to win the tournament."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The left target’s “this” refers to the immediately stated Aces victory; the right target reverses the winner of that championship series and tournament. Both concern the 2010 Claxton Shield, with no separate event distinguishing them.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The 2010 Claxton Shield was awarded to a Victorian team, the 22nd such award.",
+                "predicates": [
+                  {
+                    "quote": "this was the 22nd time the Claxton Shield had been awarded to a Victorian team",
+                    "meaning": "The award associated with the just-described championship victory went to a Victorian team; it was the 22nd time a Victorian team had received the Claxton Shield.",
+                    "operators": [
+                      "this",
+                      "the 22nd time",
+                      "had been"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "South Australia won the 2010 tournament by defeating the Victoria Aces two games to nil in the championship series.",
+                "predicates": [
+                  {
+                    "quote": "South Australia defeated the Victoria Aces two games to nil in the championship series",
+                    "meaning": "South Australia beat the Victoria Aces in the championship series by two games to none.",
+                    "operators": [
+                      "two games to nil",
+                      "in the championship series"
+                    ]
+                  },
+                  {
+                    "quote": "to win the tournament",
+                    "meaning": "South Australia won the tournament as a result of that championship-series defeat of the Aces.",
+                    "operators": [
+                      "to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern the 2010 Claxton Shield championship, not separate tournaments or an intervening change of winner. The left span’s “this” refers to the preceding account of the Victoria Aces winning that championship; its 22nd-time count concerns awards to Victorian teams, not necessarily 22 wins by the Aces. The right span names South Australia as the tournament winner. Neither target attributes its assertion to a separate speaker.",
+            "coverage_notes": "All substantive target assertions are inventoried. Elsewhere in the document, the finals retelling says South Australia was defeated in the championship series; that contextual inconsistency does not reverse the right target’s literal assertion."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "This season each team held their home games at only one venue.",
+            "start": 3276,
+            "end": 3338
+          },
+          "right": {
+            "quote": "the finals series hosted by the Aces was held at La Trobe University as well.",
+            "start": 3948,
+            "end": 4025
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "In the 2010 season, each team held its home games at only one venue.",
+          "The Aces hosted the finals series, which was held at La Trobe University."
+        ],
+        "explanation": "The left target does not name the Aces’ home venue. The right target says where the Aces hosted the finals; it does not, by itself, establish that their home games used a second venue. Other qualifications to the one-venue statement in the document are not a conflict between these two targets.",
+        "coexistence": "The one-venue statement can concern the season’s home games, while the Aces-hosted finals took place at La Trobe University.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "This season each team held their home games at only one venue."
+            },
+            {
+              "source": "text",
+              "quote": "Though no further regular season games were moved , the finals series hosted by the Aces was held at La Trobe University as well."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The second anchor explicitly distinguishes regular-season games from the finals series. The left target supplies no venue for the Aces, so the finals venue alone does not establish a second home venue within the left target’s scope.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "In the 2010 season, each team held its home games at only one venue.",
+                "predicates": [
+                  {
+                    "quote": "This season each team held their home games at only one venue.",
+                    "meaning": "For each team, its home games during this season were held at no more than one venue.",
+                    "operators": [
+                      "This season",
+                      "each team",
+                      "only one venue"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The Aces hosted the finals series, which was held at La Trobe University.",
+                "predicates": [
+                  {
+                    "quote": "hosted by the Aces",
+                    "meaning": "The Aces hosted the finals series.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the finals series hosted by the Aces was held at La Trobe University as well.",
+                    "meaning": "That finals series took place at La Trobe University, as the previously mentioned moved game did.",
+                    "operators": [
+                      "as well"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the 2010 tournament. The left quantifies over each team’s home games during the season but does not name a venue. The right concerns the Aces-hosted finals series; “as well” links its venue to the previously mentioned moved game, not to a second finals series. The surrounding text distinguishes regular-season games from the finals, so the scope of “home games” matters. Neither target supplies a date for its games.",
+            "coverage_notes": "The surrounding venue account also describes a fifth-round New South Wales–Aces game moved from Geelong Baseball Park to La Trobe University and identifies a scheduled New South Wales venue exception. Those statements bear on the broad one-venue assertion, but they are not predicates of the right target. The document separately gives opposing accounts of the championship winner; that internal issue does not establish a conflict between these two targets."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "This season each team held their home games at only one venue.",
+            "start": 3276,
+            "end": 3338
+          },
+          "right": {
+            "quote": "was played with South Australia as the away team and Victoria Aces as the home team , despite being played at Norwood Oval , Adelaide , South Australia.",
+            "start": 4344,
+            "end": 4496
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "During this season, each team held its home games at only one venue.",
+          "The postponed game was played with Victoria Aces as the home team at Norwood Oval in Adelaide, South Australia."
+        ],
+        "explanation": "The frames preserve the away-team designation as well as Victoria’s home-team designation and the game’s location. The postponed game was a Victoria Aces home game played at Norwood Oval. The document also says the Aces hosted the championship series at La Trobe University. Those are two venues for Victoria home games in this season, contrary to the left target’s “only one venue.”",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "This season each team held their home games at only one venue."
+            },
+            {
+              "source": "text",
+              "quote": "A game postponed from Round 3 , held in Round 9 , was played with South Australia as the away team and Victoria Aces as the home team , despite being played at Norwood Oval , Adelaide , South Australia."
+            },
+            {
+              "source": "text",
+              "quote": "South Australia hosted the New South Wales Patriots at Norwood Oval , Adelaide , while the Victoria Aces hosted the championship series at La Trobe University , Melbourne."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Being designated the home team at Norwood does not make Norwood and La Trobe the same venue; the document separately says Victoria hosted the championship series at La Trobe. Both games belong to the season described by the one-venue assertion.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "During this season, each team held its home games at only one venue.",
+                "predicates": [
+                  {
+                    "quote": "This season each team held their home games at only one venue.",
+                    "meaning": "For each team, its home games during the season were held at a single venue.",
+                    "operators": [
+                      "This season",
+                      "each team",
+                      "only one venue"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The postponed game was played with Victoria Aces as the home team at Norwood Oval in Adelaide, South Australia.",
+                "predicates": [
+                  {
+                    "quote": "South Australia as the away team",
+                    "meaning": "South Australia was designated the away team for the game.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Victoria Aces as the home team",
+                    "meaning": "Victoria Aces was designated the home team for the game.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "being played at Norwood Oval , Adelaide , South Australia",
+                    "meaning": "The game took place at Norwood Oval in Adelaide, South Australia; the span presents this location as noteworthy despite the team designations.",
+                    "operators": [
+                      "despite"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The right span refers to one game postponed from Round 3 and played in Round 9, not to a separate game in each round. Its home-team designation and physical venue are distinct assertions. The left span quantifies over each team's home games during the season and does not itself name any team's sole venue. The surrounding account mentions other venues and a moved game, but those details should not silently change either target's wording.",
+            "coverage_notes": "The right span also designates South Australia the away team (predicate 0). The surrounding document describes an exception to its one-venue account and gives conflicting descriptions of the championship winner; those issues are not assertions made by the right target about this postponed game."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 4,
+      "fresh_calls": 8,
+      "prompt_tokens": 19075,
+      "completion_tokens": 9253,
+      "reasoning_tokens": 6412,
+      "unique_candidates": 4
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 2,
+      "logical_incompatibility": 2
+    }
+  },
+  "seconds": 76.56434162496589
+}

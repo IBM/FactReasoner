@@ -1,0 +1,71 @@
+{
+  "id": "cd-3489738273_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "3ace1238987e6c7b194b227a2dee69aed9522637175555139334e7a713447be1",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "This has been the second product recall in the 108-year history of Blue Bell Creameries",
+            "start": 1979,
+            "end": 2066
+          },
+          "right": {
+            "quote": "This has been the first product recall in the 108-year history of Blue Bell Creameries, the company said.",
+            "start": 3172,
+            "end": 3277
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The product recall being discussed was Blue Bell Creameries’ second in its 108-year history.",
+          "According to Blue Bell Creameries, the product recall being discussed was its first in its 108-year history."
+        ],
+        "explanation": "The two counts conflict if both uses of “This” refer to the recall under discussion, as their surrounding passages normally suggest. The text does not explicitly establish that the references are identical, so the conflict depends on that inference.",
+        "coexistence": "They could describe different recalls, but the surrounding text does not identify the later ‘This’ as referring to a different recall.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "This has been the second product recall in the 108-year history of Blue Bell Creameries"
+            },
+            {
+              "source": "text",
+              "quote": "This has been the first product recall in the 108-year history of Blue Bell Creameries, the company said."
+            },
+            {
+              "source": "text",
+              "quote": "In a statement on its website, Blue Bell said \"this recall in no way includes Blue Bell ice cream half gallons, pints, quarts, 3 gallons or other 3 oz. cups.\""
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Both uses of “This” refer to the same product recall."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

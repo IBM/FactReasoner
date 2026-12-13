@@ -10,15 +10,12 @@
 \subsection{Essay Quality: ASAP~2.0 Persuasive Essays}
 \label{app:asap}
 
-This analysis is exploratory: it was designed after the tests of Table~\ref{tab:ext-plan} were
-fixed, and a pilot informed it. Does the score track how good an argument is when nothing about the
-text was built for it? We read $\LCS$ on student essays that trained raters scored for overall
-quality, with claims extracted and relations mined. Truth values from checking each claim against
-the article the students wrote about give the source and strict worlds, but the headline result is
-read at the all-true world. The setting lies outside the one the score's guarantee covers. Every
-essay has its own claims, so essays are compared on the score's common scale, not by the coherence
-order. The question is correlational: is $\LCS$ higher for essays the raters scored higher, and does
-it tell us anything that essay length does not?
+This exploratory analysis supports Figure~\ref{fig:natural}d: it asks whether
+$\LCS$ tracks human essay quality beyond length and the number of mined
+relations. Each essay has its own claims, so the comparison is correlational
+and lies outside the fixed-claim guarantee. All principal results read every
+claim as true. A held-out pilot informed the design
+(App.~\ref{app:ext-analysis-status}).
 
 \paragraph{Data.} ASAP~2.0 \citep{crossley2025asap} has source-based persuasive essays by students
 in grades 6--10, each scored holistically from 1 (little mastery) to 6 (clear and consistent
@@ -45,26 +42,12 @@ words. The \asapPilotN{} essays of an earlier pilot are excluded.
   \asapSenseRestatement\% \sense{Restatement}, with almost no \sense{Refutation}. $\Lambda$ is
   computed exactly by variable elimination on each connected component (the largest has
   \asapLargestComp{} claims; induced width at most \asapMaxWidth), with flat priors.
-\item \textbf{Truth values.} Each claim is checked against a transcription of the article by a
-  three-vendor committee (GPT-6.1, Gemini~3.1 Pro, Claude Opus~5.5, majority of three), using
-  no outside knowledge. The majority labels are: \asapLabOpinion{} opinions or reasoning,
-  \asapLabSupported{} supported, \asapLabNotinsource{} factual but not in the article,
-  \asapLabContradicted{} contradicted, and \asapLabUnresolved{} without a majority. The three
-  models agree on \asapUnanimous\% of claims.
 \end{itemize}
+The comparisons use word count, claim count, relation count, the three score
+variants, the cohesion proxies of App.~\ref{app:baselines-def}, and G-Eval
+(GPT-6, five independent runs averaged).
 
-\paragraph{Worlds.} An essay's opinions and reasoning cannot be checked against the article, so they
-are assigned 1 in each evaluated committed world. This is a scoring convention, not a claim
-that all opinions are true. Assigning an opinion 0 can make an entailment to it from a true
-premise a conflict. We read $\LCS$ at three worlds:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{all true}: every claim true ($\xs=\one$), the reading without source verdicts;
-\item \emph{source}: a claim is false when the article contradicts it;
-\item \emph{strict}: a claim is also false when it is factual but not in the article, the binary
-  verdict convention of \S\ref{sec:setup} applied to factual claims only.
-\end{itemize}
-
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering\small
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -76,14 +59,9 @@ claims & \asapRhoClaims\asapCI{\asapRhoClaimsLo}{\asapRhoClaimsHi} & \asapParCla
 relations & \asapRhoRelations\asapCI{\asapRhoRelationsLo}{\asapRhoRelationsHi} & \asapParRelations\asapCI{\asapParRelationsLo}{\asapParRelationsHi} & \asapPwjRelations\asapCI{\asapPwjRelationsLo}{\asapPwjRelationsHi} & \aeAsapIpwRelations \\
 \midrule
 $\LCS$, all true & \asapRhoLcsAsserted\asapCI{\asapRhoLcsAssertedLo}{\asapRhoLcsAssertedHi} & \asapParLcsAsserted\asapCI{\asapParLcsAssertedLo}{\asapParLcsAssertedHi} & \asapPwjLcsAsserted\asapCI{\asapPwjLcsAssertedLo}{\asapPwjLcsAssertedHi} & \aeAsapIpwLcsAsserted\asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} \\
-$\LCS$, source & \asapRhoLcsSource\asapCI{\asapRhoLcsSourceLo}{\asapRhoLcsSourceHi} & \asapParLcsSource\asapCI{\asapParLcsSourceLo}{\asapParLcsSourceHi} & \asapPwjLcsSource\asapCI{\asapPwjLcsSourceLo}{\asapPwjLcsSourceHi} & \aeAsapIpwLcsSource \\
-$\LCS$, strict & \asapRhoLcsStrict\asapCI{\asapRhoLcsStrictLo}{\asapRhoLcsStrictHi} & \asapParLcsStrict\asapCI{\asapParLcsStrictLo}{\asapParLcsStrictHi} & \asapPwjLcsStrict\asapCI{\asapPwjLcsStrictLo}{\asapPwjLcsStrictHi} & \aeAsapIpwLcsStrict \\
 $\Lambda^{\perp}$, all true & \asapRhoIndepAsserted\asapCI{\asapRhoIndepAssertedLo}{\asapRhoIndepAssertedHi} & \asapParIndepAsserted\asapCI{\asapParIndepAssertedLo}{\asapParIndepAssertedHi} & \aeAsapPwjIndepAsserted\asapCI{\aeAsapPwjIndepAssertedLo}{\aeAsapPwjIndepAssertedHi} & \aeAsapIpwIndepAsserted \\
 $\Llin$, all true & \asapRhoLinAsserted\asapCI{\asapRhoLinAssertedLo}{\asapRhoLinAssertedHi} & \asapParLinAsserted\asapCI{\asapParLinAssertedLo}{\asapParLinAssertedHi} & \aeAsapPwjLinAsserted\asapCI{\aeAsapPwjLinAssertedLo}{\aeAsapPwjLinAssertedHi} & \aeAsapIpwLinAsserted \\
 $\Ssum$, all true & \asapRhoWsumAsserted\asapCI{\asapRhoWsumAssertedLo}{\asapRhoWsumAssertedHi} & \asapParWsumAsserted\asapCI{\asapParWsumAssertedLo}{\asapParWsumAssertedHi} & \aeAsapPwjWsumAsserted\asapCI{\aeAsapPwjWsumAssertedLo}{\aeAsapPwjWsumAssertedHi} & \aeAsapIpwWsumAsserted \\
-$\Lambda$ per claim, all true & \asapRhoLpcAsserted\asapCI{\asapRhoLpcAssertedLo}{\asapRhoLpcAssertedHi} & \asapParLpcAsserted\asapCI{\asapParLpcAssertedLo}{\asapParLpcAssertedHi} & & \aeAsapIpwLpcAsserted \\
-conflicts, all true & \asapRhoConflictsAsserted\asapCI{\asapRhoConflictsAssertedLo}{\asapRhoConflictsAssertedHi} & \asapParConflictsAsserted\asapCI{\asapParConflictsAssertedLo}{\asapParConflictsAssertedHi} & & \aeAsapIpwConflictsAsserted \\
-conflicts, strict & \asapRhoConflictsStrict\asapCI{\asapRhoConflictsStrictLo}{\asapRhoConflictsStrictHi} & \asapParConflictsStrict\asapCI{\asapParConflictsStrictLo}{\asapParConflictsStrictHi} & & \aeAsapIpwConflictsStrict \\
 \midrule
 RC proxy & \asapRhoDiscourseRc\asapCI{\asapRhoDiscourseRcLo}{\asapRhoDiscourseRcHi} & \asapParDiscourseRc\asapCI{\asapParDiscourseRcLo}{\asapParDiscourseRcHi} & & \aeAsapIpwDiscourseRc \\
 LC proxy & \asapRhoDiscourseLc\asapCI{\asapRhoDiscourseLcLo}{\asapRhoDiscourseLcHi} & \asapParDiscourseLc\asapCI{\asapParDiscourseLcLo}{\asapParDiscourseLcHi} & & \aeAsapIpwDiscourseLc \\
@@ -100,29 +78,6 @@ within score level (2{,}000 resamples; 1{,}000 for the reweighted column).}
 \label{tab:asap-corr}
 \end{table*}
 
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.0pt}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-score & 1 & 2 & 3 & 4 & 5 & 6 \\
-\midrule
-words & \asapLvlOneWords & \asapLvlTwoWords & \asapLvlThreeWords & \asapLvlFourWords & \asapLvlFiveWords & \asapLvlSixWords \\
-claims & \asapLvlOneClaims & \asapLvlTwoClaims & \asapLvlThreeClaims & \asapLvlFourClaims & \asapLvlFiveClaims & \asapLvlSixClaims \\
-relations (mean) & \asapLvlOneRels & \asapLvlTwoRels & \asapLvlThreeRels & \asapLvlFourRels & \asapLvlFiveRels & \asapLvlSixRels \\
-$\LCS$, all true & \asapLvlOneLcsAsserted & \asapLvlTwoLcsAsserted & \asapLvlThreeLcsAsserted & \asapLvlFourLcsAsserted & \asapLvlFiveLcsAsserted & \asapLvlSixLcsAsserted \\
-$\LCS$, strict & \asapLvlOneLcsStrict & \asapLvlTwoLcsStrict & \asapLvlThreeLcsStrict & \asapLvlFourLcsStrict & \asapLvlFiveLcsStrict & \asapLvlSixLcsStrict \\
-conflicts, strict (mean) & \asapLvlOneConfStrict & \asapLvlTwoConfStrict & \asapLvlThreeConfStrict & \asapLvlFourConfStrict & \asapLvlFiveConfStrict & \asapLvlSixConfStrict \\
-not in the article & \asapLvlOneNis & \asapLvlTwoNis & \asapLvlThreeNis & \asapLvlFourNis & \asapLvlFiveNis & \asapLvlSixNis \\
-\midrule
-in the release & \aeAsapPopOne & \aeAsapPopTwo & \aeAsapPopThree & \aeAsapPopFour & \aeAsapPopFive & \aeAsapPopSix \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{By score level.} Medians, except where marked as means; ``not in the article''
-is the mean share of an essay's claims that are factual but absent from the article. The last row
-is the prompt's own score distribution in the ASAP~2.0 release, which the reweighting uses.}
-\label{tab:asap-levels}
-\end{table}
 
 \paragraph{Removing length: partial rank correlation.} Let $r(\cdot)$ map a variable to its ranks
 over the $n=\asapEssays$ essays, with ties given their average rank. For a metric $m$ (here $\LCS$),
@@ -146,13 +101,13 @@ result:
   the remaining estimate generally conservative or causal.
 \item \textbf{It removes only the rank-linear part of the length effect.} A dependence on length
   that is not linear in rank, or that interacts with the score, can survive it. Nonlinear length
-  controls (cubic, binned) leave the picture unchanged (supplementary material); the within-tertile
-  correlations below are a weaker check, since length still varies within each third.
+  controls (cubic, binned) leave the picture unchanged (supplementary material).
 \end{itemize}
 
 \paragraph{Reweighting.} Sampling \asapPerLevel{} essays per level over-represents the extreme
-levels: the prompt has \aeAsapPop{} essays in the ASAP~2.0 release, distributed over the levels as in
-the last row of Table~\ref{tab:asap-levels}. Weighting each essay by its level's share of the
+levels: the prompt has \aeAsapPop{} essays in the release, with
+\aeAsapPopOne, \aeAsapPopTwo, \aeAsapPopThree, \aeAsapPopFour,
+\aeAsapPopFive{} and \aeAsapPopSix{} at levels 1--6, respectively. Weighting each essay by its level's share of the
 release over its share of the sample, with weighted ranks and weighted least squares, the partial
 correlation after length is \rvAsapIpwLcs{} \asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} for $\LCS$
 (1{,}000 resamples within level), \rvAsapIpwRel{} for the relation count, \rvAsapIpwWsum{} for
@@ -177,23 +132,7 @@ the cohesion proxies change little.
   \asapCI{\aeAsapDiffIndepLo}{\aeAsapDiffIndepHi}: these intervals do not resolve a difference in this sample.
 \item \textbf{The judges.} The difference between the partial correlations of $\LCS$ and of G-Eval
   is \asapRobDiffGeval{} \asapCI{\asapRobDiffGevalLo}{\asapRobDiffGevalHi}, so the two cannot be told
-  apart. A grader prompted with the six-point holistic rubric (GPT-6, three runs averaged) correlates
-  with the score at \asapRhoJudgeRubricGptSixSol{} and at \asapParJudgeRubricGptSixSol{} after
-  length, more than $\LCS$; with length and the grader both removed, $\LCS$ keeps
-  \asapPwrLcsAsserted{} \asapCI{\asapPwrLcsAssertedLo}{\asapPwrLcsAssertedHi}, $\Ssum$
-  \asapPwrWsumAsserted, $\Lambda^{\perp}$ \asapPwrIndepAsserted, $\Llin$ \asapPwrLinAsserted{} and
-  the relation count \asapPwrRelations. That grader's scale is compressed (its highest mean is
-  \aeAsapRubricMax{} and \aeAsapRubricFour{} of the \aeAsapRubricN{} essays get exactly 4), which
-  can leave length-related variation within its ties, so a second grader gives a 0--100 score under
-  the same rubric (three runs averaged). It correlates with the score at
-  \asapRhoJudgeRubricOneZeroZeroGptSixSol{} and at \asapParJudgeRubricOneZeroZeroGptSixSol{} after
-  length; with length and this grader removed, $\LCS$ keeps \asapPwrhLcsAsserted{}
-  \asapCI{\asapPwrhLcsAssertedLo}{\asapPwrhLcsAssertedHi}, the relation count
-  \asapPwrhRelations{}, $\Ssum$ \asapPwrhWsumAsserted, $\Lambda^{\perp}$ \asapPwrhIndepAsserted{}
-  and $\Llin$ \asapPwrhLinAsserted. The difference between the partial correlations of $\LCS$ and the
-  0--100 grader is \asapRobDiffRubricOneZeroZero{}
-  \asapCI{\asapRobDiffRubricOneZeroZeroLo}{\asapRobDiffRubricOneZeroZeroHi}: the mined relations
-  carry information the grader does not, and $\LCS$ carries no more than their count.
+  apart.
 \end{itemize}
 
 \paragraph{Additional findings.}
@@ -203,20 +142,15 @@ the cohesion proxies change little.
   \asapEssays{} essays. This is consistent with the predictive value of argument-structure
   features in essay scoring \citep{ghosh2016,wachsmuth2016,nguyen2018}; it does not isolate a
   benefit of the interaction term.
-\item \textbf{Checking claims against the article does not help.} Contradicting the article is
-  rare (\asapLabContradicted{} of \asapClaims{} claims), and the source world changes the
-  correlations little ($\asapParLcsSource$ after length). The strict world lowers them
-  ($\asapParLcsStrict$). Its conflicts, from reasoning to or from claims that are not in the
-  article, occur at every score level (Table~\ref{tab:asap-levels}), so they add noise to the
-  ordering rather than signal. An earlier pilot of \asapPilotN{} essays had suggested the
-  opposite: after length, the strict world correlated at $\asapPilotParStrict$, against
-  $\asapPilotParAsserted$ at the all-true world. The atomizer rule, added after that pilot, does
-  not explain the difference, since with it the two are $\asapPilotFixParStrict$ and
-  $\asapPilotFixParAsserted$. With \asapPilotN{} essays the intervals are wide (the strict world
-  with the rule gives
-  $\asapPilotFixParStrict$\asapCI{\asapPilotFixParStrictLo}{\asapPilotFixParStrictHi}) and
-  overlap those of Table~\ref{tab:asap-corr}; the pilot's ordering of the two worlds did not
-  replicate.
+\item \textbf{Source verification does not improve the association.} A separate
+  exploratory committee check (GPT-6.1, Gemini~3.1 Pro and Claude Opus~5.5;
+  majority of three, source article only) labels factual claims against the
+  article. Setting contradicted claims false leaves the partial
+  correlation nearly unchanged (\asapParLcsSource); also setting factual claims
+  absent from the source false lowers it (\asapParLcsStrict). Opinions remain
+  true by scoring convention in both settings. Only \asapLabContradicted{} of
+  \asapClaims{} claims are labelled contradicted. These model judgments do not
+  establish a benefit from factual verification for this essay comparison.
 \item \textbf{$\LCS$ nears its ceiling on good essays.} From level 4 up the median $\LCS$ is at
   least $\asapLvlFourLcsAsserted$, and the ordering there rests on small differences. $\Lambda$,
   the log probability ratio, far from its bound, gives the same correlations
@@ -238,7 +172,7 @@ The evidence has clear limits:
 \item one prompt, one miner and one atomizer, with an essay-specific atomizer rule;
 \item \asapPerLevel{} essays per level, which over-represents the extreme levels and inflates the
   unweighted correlations (the reweighting above corrects for it);
-\item truth values from a model committee, not from people;
+\item the supplementary source check uses model judgments, not human verdicts;
 \item correlations that are rank-linear, with length controlled only through its rank;
 \item a design that the pilot informed, although the pilot essays are not in the sample.
 \end{itemize}

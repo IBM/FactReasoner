@@ -1,0 +1,117 @@
+{
+  "id": "cdn-news_train_96-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "8ee6e1b76f3f47934c7012ff1fd41699d40da7b423218e57cf51407b147452a9",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "the state did nothing to protect him after the 1999 conviction of Keith Reynolds for domestic abuse -- even after prosecutors told him a hit had been put on his family.",
+            "start": 475,
+            "end": 643
+          },
+          "right": {
+            "quote": "\"I'm pretty sure I told one of them -- either him or his wife -- about the program. I can't remember if I gave them all the details.\" the prosecutor assigned to the case, who didn't want to be named, told CNN.",
+            "start": 1099,
+            "end": 1308
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The man says the state did nothing to protect him after Keith Reynolds’s 1999 domestic-abuse conviction, even after prosecutors told him a hit had been put on his family.",
+          "The prosecutor assigned to the case says they are pretty sure they told either the man or his wife about the witness protection program, but cannot remember whether they gave all the details."
+        ],
+        "explanation": "The claims concern the same case but different actions. Telling someone about a program, if it happened, does not establish that the state provided protection. The prosecutor also does not specify which spouse was told or when.",
+        "coexistence": "The prosecutor may have mentioned the program to the man or his wife without the state taking measures to protect him after the conviction.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "after the 1999 conviction of Keith Reynolds for domestic abuse"
+            },
+            {
+              "source": "text",
+              "quote": "the prosecutor assigned to the case"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "When asked if prosecutors had made the family aware of Colorado's witness protection program, the witness in the Reynolds case said, \"All they told us was maybe we should move.\"",
+            "start": 921,
+            "end": 1098
+          },
+          "right": {
+            "quote": "\"I'm pretty sure I told one of them -- either him or his wife -- about the program. I can't remember if I gave them all the details.\" the prosecutor assigned to the case, who didn't want to be named, told CNN.",
+            "start": 1099,
+            "end": 1308
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The witness said prosecutors told his family only that maybe they should move, not about Colorado’s witness protection program.",
+          "The prosecutor said he was pretty sure he told either the witness or his wife about the program, though he could not remember whether he gave all the details."
+        ],
+        "explanation": "On the normal reading, both accounts concern what prosecutors disclosed to the witness’s family in the Reynolds case. The witness’s account excludes a disclosure about the program, while the prosecutor tentatively recalls making one. The prosecutor’s uncertainty means this does not establish what was actually said.",
+        "coexistence": "They could coexist if the prosecutor misremembers, but the text does not establish that explanation.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "When asked if prosecutors had made the family aware of Colorado's witness protection program"
+            },
+            {
+              "source": "text",
+              "quote": "All they told us was maybe we should move."
+            },
+            {
+              "source": "text",
+              "quote": "I'm pretty sure I told one of them -- either him or his wife -- about the program."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The prosecutor’s recollection and the witness’s account cover the same disclosures to the witness or his wife."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 6672,
+      "completion_tokens": 3064,
+      "reasoning_tokens": 2160,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

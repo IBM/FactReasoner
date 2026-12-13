@@ -1,0 +1,111 @@
+{
+  "id": "cd-3488771839_6-b",
+  "fingerprint": "ea5cad7999f1247833d9a20c5a3efd2dac4cccae035eae6514cb92a01150fc71",
+  "result": {
+    "text_sha256": "a77bb42aa36c86eeacf52ad97c4b3bfec66c7944dda54f6eea9b37f0d0b7afb6",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dr Watson is called to tend Holmes, who is apparently dying of a rare disease contracted while he was on a case.",
+            "start": 0,
+            "end": 112
+          },
+          "right": {
+            "quote": "Holmes was never really dying.",
+            "start": 2419,
+            "end": 2449
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Watson is called to tend Holmes, who appears to be dying of a rare disease contracted while on a case.",
+          "Holmes was never really dying."
+        ],
+        "explanation": "The first span describes how Holmes appears, not his actual condition. The text later identifies his illness as feigned.",
+        "coexistence": "Holmes appeared to be dying, but was not really dying.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes, who is apparently dying of a rare disease contracted while he was on a case"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dr Watson is called to tend Holmes, who is apparently dying of a rare disease contracted while he was on a case.",
+            "start": 0,
+            "end": 112
+          },
+          "right": {
+            "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2450,
+            "end": 2531
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes appeared to be dying of a rare disease contracted while he was on a case.",
+          "Holmes feigned his illness to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The first span describes how Holmes appeared, not an established diagnosis. The surrounding text confirms that he was never really dying, so the feigned illness explains the appearance.",
+        "coexistence": "Holmes appeared ill because he was pretending to be ill.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "who is apparently dying of a rare disease contracted while he was on a case"
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 1,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 2,
+      "prompt_tokens": 3052,
+      "completion_tokens": 587,
+      "reasoning_tokens": 232,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 2
+    }
+  },
+  "seconds": 12.2327996250242
+}

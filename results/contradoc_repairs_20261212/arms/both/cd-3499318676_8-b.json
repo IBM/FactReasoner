@@ -1,0 +1,211 @@
+{
+  "id": "cd-3499318676_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "cb99042fc09df2a1013b0d2663d5167969fed074109bc1dc3197c97627fa2a7f",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "One of her paintings sold at a charity auction for A $ 22 @,@ 800.",
+            "start": 466,
+            "end": 532
+          },
+          "right": {
+            "quote": "In 2006 a commissioned work by Petrick was exhibited at Shalom College at the University of New South Wales as part of a charity fundraising exhibition. It sold for A $ 22 @,@ 000.",
+            "start": 3895,
+            "end": 4075
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "One of Petrick’s paintings sold at a charity auction for A $ 22 @,@ 800.",
+          "The commissioned work by Petrick that was exhibited in 2006 sold for A $ 22 @,@ 000."
+        ],
+        "explanation": "The two sale amounts differ, but the text does not identify the charity-auction painting as the commissioned work. A sale at a charity auction and a sale of a work exhibited for charity fundraising can concern different paintings.",
+        "coexistence": "The charity-auction painting sold for A $ 22 @,@ 800; the commissioned work exhibited at Shalom College sold for A $ 22 @,@ 000.",
+        "interpretation": {
+          "alignment": "unclear",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "One of her paintings sold at a charity auction for A $ 22 @,@ 800."
+            },
+            {
+              "source": "text",
+              "quote": "In 2006 a commissioned work by Petrick was exhibited at Shalom College at the University of New South Wales as part of a charity fundraising exhibition. It sold for A $ 22 @,@ 000."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“One of her paintings” and “a commissioned work by Petrick” do not establish the same artwork. The 2006 date attaches to the exhibition, not expressly to its sale; neither target supplies an identity linking the two sales.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "One of Petrick’s paintings sold at a charity auction for A $ 22 @,@ 800.",
+                "predicates": [
+                  {
+                    "quote": "One of her paintings sold at a charity auction for A $ 22 @,@ 800.",
+                    "meaning": "At least one of Petrick’s paintings sold at a charity auction for the stated amount.",
+                    "operators": [
+                      "One of her paintings",
+                      "A $ 22 @,@ 800"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The commissioned work by Petrick that was exhibited in 2006 sold for A $ 22 @,@ 000.",
+                "predicates": [
+                  {
+                    "quote": "In 2006 a commissioned work by Petrick was exhibited at Shalom College at the University of New South Wales as part of a charity fundraising exhibition.",
+                    "meaning": "A commissioned work by Petrick was exhibited at the stated venue in 2006 as part of a charity fundraising exhibition.",
+                    "operators": [
+                      "In 2006",
+                      "a commissioned work by Petrick",
+                      "as part of a charity fundraising exhibition"
+                    ]
+                  },
+                  {
+                    "quote": "It sold for A $ 22 @,@ 000.",
+                    "meaning": "That commissioned work sold for the stated amount.",
+                    "operators": [
+                      "It",
+                      "A $ 22 @,@ 000"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The amounts differ, but the targets do not establish that the painting sold at the charity auction is the commissioned work exhibited in 2006. The right span links its sale to the exhibited work; it dates the exhibition to 2006 without expressly dating the sale. The left span gives no sale date. Neither span attributes its sale assertion to a separate speaker.",
+            "coverage_notes": "The right span’s commissioned status, venue, exhibition date and fundraising purpose are retained in predicate 0. Elsewhere, the document records a highest auction price of $ 22 @,@ 800 set in May 2007; that does not itself identify the left span’s charity-auction sale or the right span’s exhibited work."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Her career remained stagnant despite her work being included in the National Gallery of Victoria 's 2006 Landmarks exhibition.",
+            "start": 3066,
+            "end": 3192
+          },
+          "right": {
+            "quote": "Her career received a significant boost when her work was included in the National Gallery of Victoria 's 2006 Landmarks exhibition and its catalogue",
+            "start": 3377,
+            "end": 3526
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Her career remained stagnant despite her work being included in the National Gallery of Victoria's 2006 Landmarks exhibition.",
+          "Her career received a significant boost when her work was included in the National Gallery of Victoria's 2006 Landmarks exhibition and its catalogue."
+        ],
+        "explanation": "Both claims concern Petrick’s career and her work’s inclusion in the same named exhibition. One says her career remained stagnant despite that inclusion; the other says it received a significant boost when her work was included. On the stated alignment, those career assessments conflict.",
+        "coexistence": "Her career might have remained stagnant at one point and received a boost later, but the text does not establish separate phases of this exhibition’s effect.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Her career remained stagnant despite her work being included in the National Gallery of Victoria 's 2006 Landmarks exhibition."
+            },
+            {
+              "source": "text",
+              "quote": "Her career received a significant boost when her work was included in the National Gallery of Victoria 's 2006 Landmarks exhibition and its catalogue"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "A stagnant period followed by a later boost would require an unstated timing distinction between the effects of the same exhibition inclusion. Mention of the catalogue does not itself establish that sequence.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Her career remained stagnant despite her work being included in the National Gallery of Victoria's 2006 Landmarks exhibition.",
+                "predicates": [
+                  {
+                    "quote": "Her career remained stagnant despite her work being included in the National Gallery of Victoria 's 2006 Landmarks exhibition.",
+                    "meaning": "Petrick's career continued to be stagnant in spite of the stated exhibition inclusion.",
+                    "operators": [
+                      "remained",
+                      "despite"
+                    ]
+                  },
+                  {
+                    "quote": "her work being included in the National Gallery of Victoria 's 2006 Landmarks exhibition",
+                    "meaning": "Petrick's work was included in the National Gallery of Victoria's 2006 Landmarks exhibition.",
+                    "operators": [
+                      "despite"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Her career received a significant boost when her work was included in the National Gallery of Victoria's 2006 Landmarks exhibition and its catalogue.",
+                "predicates": [
+                  {
+                    "quote": "Her career received a significant boost when her work was included in the National Gallery of Victoria 's 2006 Landmarks exhibition and its catalogue",
+                    "meaning": "Petrick's career received a significant boost at the time her work was included in the stated exhibition and its catalogue.",
+                    "operators": [
+                      "when"
+                    ]
+                  },
+                  {
+                    "quote": "her work was included in the National Gallery of Victoria 's 2006 Landmarks exhibition and its catalogue",
+                    "meaning": "Petrick's work was included in the National Gallery of Victoria's 2006 Landmarks exhibition.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "her work was included in the National Gallery of Victoria 's 2006 Landmarks exhibition and its catalogue",
+                    "meaning": "Petrick's work was also included in that exhibition's catalogue.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Petrick's career and identify the same named 2006 exhibition inclusion. The left describes continued stagnation despite that inclusion; the right places a significant boost when her work was included. The right also mentions the exhibition's catalogue. Neither span supplies a separate career episode or an intervening change.",
+            "coverage_notes": "Both spans' exhibition-inclusion assertions are inventoried. Catalogue inclusion is asserted only in the right span. No internal conflict is asserted within either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1,
+      "logical_incompatibility": 1
+    }
+  }
+}

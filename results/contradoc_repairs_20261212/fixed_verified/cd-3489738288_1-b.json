@@ -1,0 +1,163 @@
+{
+  "id": "cd-3489738288_1-b",
+  "fingerprint": "15f0747b01534ff95e00fa200ba93f03d8a8c57116188a4fe1e8cc4ca21fdc01",
+  "result": {
+    "text_sha256": "5a1f1a84746ac13af09969bff9cd5a3cbdd9b3549089a8512292b165792d36cb",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "At the Vatican, Holy Week began with Easter Sunday Mass last week and culminated in Palm Sunday with multiple celebrations in between to mark the final week of Christ's mortal life.",
+            "start": 997,
+            "end": 1178
+          },
+          "right": {
+            "quote": "Jesus rode on the back of a donkey into Jerusalem on Palm Sunday where crowds celebrated him as the Messiah and laid down palm branches in his path. But the crowd and the Romans turned on him in the course of the week, according to the Bible, leading to his crucifixion and resurrection.",
+            "start": 1178,
+            "end": 1465
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "At the Vatican, Holy Week culminated in Palm Sunday.",
+          "After Jesus's Palm Sunday entry, the crowd and the Romans turned on him during the week, leading to his crucifixion and resurrection, according to the Bible."
+        ],
+        "explanation": "The left claim describes when a Vatican observance culminated; the right describes events in Jesus’s life after his entry on Palm Sunday. They do not assert incompatible endpoints for the same week or event. The unusual Easter-Sunday-to-Palm-Sunday ordering in the left span is not, by itself, a conflict between the targets.",
+        "coexistence": "The Vatican celebrations marked Christ’s final mortal week, while the right span narrates events during that week. A celebration’s stated culmination need not be the endpoint of the events it marks.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "At the Vatican, Holy Week began with Easter Sunday Mass last week and culminated in Palm Sunday with multiple celebrations in between to mark the final week of Christ's mortal life."
+            },
+            {
+              "source": "text",
+              "quote": "Jesus rode on the back of a donkey into Jerusalem on Palm Sunday where crowds celebrated him as the Messiah and laid down palm branches in his path. But the crowd and the Romans turned on him in the course of the week, according to the Bible, leading to his crucifixion and resurrection."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“At the Vatican” locates the first claim in an observance, and “to mark the final week of Christ's mortal life” explicitly distinguishes that observance from the narrated events in Jerusalem.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "At the Vatican, Holy Week culminated in Palm Sunday.",
+                "predicates": [
+                  {
+                    "quote": "At the Vatican, Holy Week began with Easter Sunday Mass last week",
+                    "meaning": "The Vatican's Holy Week began with an Easter Sunday Mass in the preceding week.",
+                    "operators": [
+                      "At the Vatican",
+                      "last week"
+                    ]
+                  },
+                  {
+                    "quote": "culminated in Palm Sunday",
+                    "meaning": "That Holy Week reached its culmination on Palm Sunday.",
+                    "operators": [
+                      "Palm Sunday"
+                    ]
+                  },
+                  {
+                    "quote": "with multiple celebrations in between",
+                    "meaning": "Multiple celebrations occurred between the stated beginning and culmination.",
+                    "operators": [
+                      "multiple",
+                      "in between"
+                    ]
+                  },
+                  {
+                    "quote": "to mark the final week of Christ's mortal life",
+                    "meaning": "The celebrations marked what the passage calls the final week of Christ's mortal life.",
+                    "operators": [
+                      "the final week"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "After Jesus's Palm Sunday entry, the crowd and the Romans turned on him during the week, leading to his crucifixion and resurrection, according to the Bible.",
+                "predicates": [
+                  {
+                    "quote": "Jesus rode on the back of a donkey into Jerusalem on Palm Sunday",
+                    "meaning": "Jesus entered Jerusalem riding a donkey on Palm Sunday.",
+                    "operators": [
+                      "on Palm Sunday"
+                    ]
+                  },
+                  {
+                    "quote": "crowds celebrated him as the Messiah",
+                    "meaning": "Crowds celebrated Jesus as the Messiah.",
+                    "operators": [
+                      "crowds"
+                    ]
+                  },
+                  {
+                    "quote": "laid down palm branches in his path",
+                    "meaning": "The crowds laid palm branches in Jesus's path.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the crowd and the Romans turned on him in the course of the week, according to the Bible",
+                    "meaning": "The crowd and the Romans turned against Jesus during the week; this account is attributed to the Bible.",
+                    "operators": [
+                      "the crowd and the Romans",
+                      "in the course of the week",
+                      "according to the Bible"
+                    ]
+                  },
+                  {
+                    "quote": "leading to his crucifixion and resurrection",
+                    "meaning": "The narrated turn against Jesus led to his crucifixion and resurrection.",
+                    "operators": [
+                      "according to the Bible"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  3,
+                  4
+                ]
+              }
+            ],
+            "scope_notes": "The left span concerns a Vatican observance; the right narrates events in Jesus's life. The observance is said to mark his final mortal week, linking their subject matter without making them the same event. In the right span, “the crowd” refers back to the crowds at the Palm Sunday entry, and “But” presents the turn against him as a subsequent development during the week. The left span literally places Easter Sunday Mass at the beginning of its observance and Palm Sunday at its culmination; that wording must not be silently reversed. “Last week” dates the Mass as described, not Jesus's entry. The right span attributes the account of the turn and its consequences to the Bible.",
+            "coverage_notes": "The left span's Easter-Sunday-to-Palm-Sunday ordering is internally awkward in the document's account of Easter, but that internal issue alone does not establish a cross-target conflict. The right span does not explicitly name the Vatican observance or state its endpoint."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4680,
+      "completion_tokens": 2342,
+      "reasoning_tokens": 1266,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 34.22138145798817
+}

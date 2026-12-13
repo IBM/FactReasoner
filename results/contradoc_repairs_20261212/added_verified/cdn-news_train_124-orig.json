@@ -1,0 +1,207 @@
+{
+  "id": "cdn-news_train_124-orig",
+  "fingerprint": "098d81e5038b714d954fa8db8992888cd6039b1ac15d7fe1ea5f7337c96928a5",
+  "result": {
+    "text_sha256": "b60aff112ac7ae6ba4ab3dc84d0d331eab9413494212c59fef95a87a68f51cfc",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "an engine fell from a wing as it took off from Cape Town, South Africa, Wednesday",
+            "start": 93,
+            "end": 174
+          },
+          "right": {
+            "quote": "The jet had only been in the air about 10 minutes before the engine fell.",
+            "start": 622,
+            "end": 695
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "An engine fell from the aircraft’s wing as it took off from Cape Town on Wednesday.",
+          "The jet had been airborne for about 10 minutes before the engine fell."
+        ],
+        "explanation": "Both spans describe the same engine falling. The left places the fall as the aircraft took off; the right places it after the jet had been airborne for about 10 minutes. On the ordinary reading of “took off,” those timings conflict. The document also describes an engine failure as the nose wheel lifted, but that does not change either span’s assertion about when the engine fell.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "an engine fell from a wing as it took off from Cape Town, South Africa, Wednesday"
+            },
+            {
+              "source": "text",
+              "quote": "The jet had only been in the air about 10 minutes before the engine fell."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "A failure during takeoff and a later fall could coexist, but the left span says the engine fell as the aircraft took off; it does not merely say the engine failed then. Nor does the text establish a takeoff process lasting about 10 minutes after the jet became airborne.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "An engine fell from the aircraft’s wing as it took off from Cape Town on Wednesday.",
+                "predicates": [
+                  {
+                    "quote": "an engine fell from a wing as it took off from Cape Town, South Africa, Wednesday",
+                    "meaning": "An engine fell from a wing during the aircraft’s takeoff from Cape Town on Wednesday.",
+                    "operators": [
+                      "as it took off",
+                      "Wednesday"
+                    ]
+                  },
+                  {
+                    "quote": "it took off from Cape Town, South Africa, Wednesday",
+                    "meaning": "The aircraft took off from Cape Town on Wednesday.",
+                    "operators": [
+                      "Wednesday"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The jet had been airborne for about 10 minutes before the engine fell.",
+                "predicates": [
+                  {
+                    "quote": "The jet had only been in the air about 10 minutes before the engine fell.",
+                    "meaning": "The jet had been airborne for approximately 10 minutes by the time the engine fell.",
+                    "operators": [
+                      "only",
+                      "about 10 minutes",
+                      "before"
+                    ]
+                  },
+                  {
+                    "quote": "the engine fell",
+                    "meaning": "The engine fell.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the same flight and engine-loss event. The left places the fall 'as it took off'; the right measures about 10 minutes of airborne time before that fall. 'About' makes the duration approximate. The context does not establish a second engine-loss event or an intervening reversal, and it does not specify the precise duration meant by the takeoff process.",
+            "coverage_notes": "The departure and the engine fall are inventoried separately as well as within the selected temporal assertions. There is no internal conflict within either target span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "We heard something crash and bang, the plane veering left and right.",
+            "start": 697,
+            "end": 765
+          },
+          "right": {
+            "quote": "the captain heard a loud noise immediately followed by a yaw of the aircraft (sideways slippage) to the right",
+            "start": 1624,
+            "end": 1733
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Pelser described the plane as veering left and right during the incident.",
+          "The airline reported a rightward yaw of the aircraft immediately after the loud noise the captain heard."
+        ],
+        "explanation": "Pelser’s account includes both a crashing sound and veering left and right. The airline’s account includes the captain hearing a loud noise followed immediately by a rightward yaw. A rightward yaw can be part of the broader veering Pelser described; neither span says the aircraft moved only in the stated direction.",
+        "coexistence": "The aircraft yawed right immediately after the noise and also veered left during the incident.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "We heard something crash and bang, the plane veering left and right."
+            },
+            {
+              "source": "text",
+              "quote": "the captain heard a loud noise immediately followed by a yaw of the aircraft (sideways slippage) to the right"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The right-hand account specifies an immediate rightward movement. The left-hand account reports leftward and rightward veering without assigning a precise order to those movements.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Pelser described the plane as veering left and right during the incident.",
+                "predicates": [
+                  {
+                    "quote": "We heard something crash and bang",
+                    "meaning": "Pelser and others heard a crashing and banging sound.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the plane veering left and right",
+                    "meaning": "Pelser described the plane as veering in both directions.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The airline reported a rightward yaw of the aircraft immediately after the loud noise the captain heard.",
+                "predicates": [
+                  {
+                    "quote": "the captain heard a loud noise",
+                    "meaning": "The captain heard a loud noise.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "immediately followed by a yaw of the aircraft (sideways slippage) to the right",
+                    "meaning": "A rightward sideways movement of the aircraft occurred immediately after that noise.",
+                    "operators": [
+                      "immediately followed by"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both descriptions concern Flight CE723's takeoff incident. The left is Pelser's account; the right is attributed in the document to the airline. The right specifies the direction of a yaw immediately after a noise, while the left gives no order or precise timing for the leftward and rightward veering. The spans do not establish that each describes the aircraft's entire movement.",
+            "coverage_notes": "The sound reports are retained as predicates but not selected for the directional comparison. Neither span gives a quantity or contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 5290,
+      "completion_tokens": 3203,
+      "reasoning_tokens": 1919,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  },
+  "seconds": 34.33816000004299
+}

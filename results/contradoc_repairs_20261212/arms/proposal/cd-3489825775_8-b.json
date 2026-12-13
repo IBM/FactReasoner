@@ -1,0 +1,351 @@
+{
+  "id": "cd-3489825775_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "0f420b384b1101fad4aef781fd396ca4cffdb63e931dd6b2c5f729eb961eae3b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The company maintains that it is innocent.",
+            "start": 1406,
+            "end": 1448
+          },
+          "right": {
+            "quote": "The indictment alleges that as early as 2004, FedEx knew that it was delivering drugs to dealers and addicts.",
+            "start": 5261,
+            "end": 5370
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "FedEx maintains that it is innocent of the charges in this case.",
+          "The indictment alleges that, as early as 2004, FedEx knew it was delivering drugs to dealers and addicts."
+        ],
+        "explanation": "The claims concern FedEx and the same prosecution, but they report opposing parties’ positions on different propositions. Knowledge of deliveries does not, by itself, establish guilt; the text describes a common-carrier exception that FedEx invokes.",
+        "coexistence": "FedEx can maintain its innocence while the indictment alleges that it knew about the deliveries.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The company maintains that it is innocent."
+            },
+            {
+              "source": "text",
+              "quote": "The indictment alleges that as early as 2004, FedEx knew that it was delivering drugs to dealers and addicts."
+            },
+            {
+              "source": "text",
+              "quote": "the Controlled Substances Act and the Food, Drug, and Cosmetic Act allow common carriers to lawfully possess controlled substances, so long as it is in the usual course of their business."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Actual possession is when you have physical control over the contraband.",
+            "start": 1596,
+            "end": 1668
+          },
+          "right": {
+            "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law.",
+            "start": 2202,
+            "end": 2373
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Physical control over contraband constitutes actual possession.",
+          "A person can physically hold or carry an item containing contraband without legally possessing the contraband, actually or constructively, when unaware of what is inside."
+        ],
+        "explanation": "The first span makes physical control sufficient for actual possession. The second presents unwitting physical handling as an exception to actual possession. The courier example supplies the relevant contraband context; ignorance explains the exception but does not reconcile it with the first span’s unqualified definition.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Actual possession is when you have physical control over the contraband."
+            },
+            {
+              "source": "text",
+              "quote": "sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law."
+            },
+            {
+              "source": "text",
+              "quote": "couriers who routinely drive to your home, walk up to your door and hand you a package, completely ignorant about what is inside it."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "When you have a gun in your hand or drugs in your pocket, you \"actually\" possess those things.",
+            "start": 1669,
+            "end": 1763
+          },
+          "right": {
+            "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law.",
+            "start": 2202,
+            "end": 2373
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "When someone has a gun in hand or drugs in a pocket, they “actually” possess those things.",
+          "Sometimes someone can hold something in hand or have it in a vehicle without legally possessing it either actually or constructively."
+        ],
+        "explanation": "The first span gives examples of actual possession of a gun or drugs. The second allows exceptions in other circumstances; the surrounding text illustrates this with couriers who handle packages without knowing what is inside. It does not assert that the gun or drugs in the first examples are not possessed.",
+        "coexistence": "The general examples of possession and the courier exception can both hold.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "When you have a gun in your hand or drugs in your pocket, you \"actually\" possess those things."
+            },
+            {
+              "source": "text",
+              "quote": "Conversely, sometimes you can be holding something in your hand or have it in your vehicle, but not \"possess\" it either actually or constructively, in the eyes of the law."
+            },
+            {
+              "source": "text",
+              "quote": "couriers who routinely drive to your home, walk up to your door and hand you a package, completely ignorant about what is inside it"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The answer, according to FedEx, is not just \"No,\" but a \"No\" so conclusive that this case should never see a courtroom.",
+            "start": 1286,
+            "end": 1405
+          },
+          "right": {
+            "quote": "Obviously, the Department of Justice disagrees, which is why it has brought this criminal prosecution.",
+            "start": 4751,
+            "end": 4853
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "FedEx maintains that it should not be held liable for possessing what others send through its courier service and that the case should never reach a courtroom.",
+          "The Department of Justice disagrees with that position and has brought a criminal prosecution against FedEx."
+        ],
+        "explanation": "The spans concern the same FedEx case but attribute opposing legal positions to different parties. FedEx can seek dismissal while the DOJ prosecutes it.",
+        "coexistence": "The DOJ brought the case that FedEx says should be dismissed before it reaches a courtroom.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "should a courier service like FedEx be held liable for \"possessing\" what bad guys may send through the service?"
+            },
+            {
+              "source": "text",
+              "quote": "The answer, according to FedEx, is not just \"No,\" but a \"No\" so conclusive that this case should never see a courtroom."
+            },
+            {
+              "source": "text",
+              "quote": "Obviously, the Department of Justice disagrees, which is why it has brought this criminal prosecution."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The company maintains that it is innocent.",
+            "start": 1406,
+            "end": 1448
+          },
+          "right": {
+            "quote": "FedEx knew or should have known in specific instances that it was involving itself in suspicious drug activity.",
+            "start": 5615,
+            "end": 5726
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "FedEx maintains that it is innocent of the charges.",
+          "The DOJ argues that, in specific instances, FedEx knew or should have known it was involving itself in suspicious drug activity."
+        ],
+        "explanation": "These are positions attributed to different parties. Knowing or having reason to know of suspicious activity does not, by itself, negate FedEx’s claim of innocence of the charges.",
+        "coexistence": "FedEx can maintain its innocence while the DOJ argues that it had notice of suspicious activity.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The company maintains that it is innocent."
+            },
+            {
+              "source": "text",
+              "quote": "The DOJ is making the argument that even though FedEx carries and delivers whatever is handed to it by the public, FedEx knew or should have known in specific instances that it was involving itself in suspicious drug activity."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It's hard to imagine extending liability to common carriers for possession of contraband.",
+            "start": 4251,
+            "end": 4340
+          },
+          "right": {
+            "quote": "Obviously, the Department of Justice disagrees, which is why it has brought this criminal prosecution.",
+            "start": 4751,
+            "end": 4853
+          },
+          "proposal_samples": []
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "The author finds it hard to imagine holding common carriers liable for possessing contraband.",
+          "The Department of Justice disagrees with that skeptical view and has brought a criminal prosecution against FedEx."
+        ],
+        "explanation": "The spans express opposing positions on common-carrier liability, but the author does not claim that such liability is impossible. The prosecution also concerns allegations that FedEx knew or should have known about suspicious drug shipments, rather than merely transporting an unknown package.",
+        "coexistence": "The author can be skeptical of liability for common carriers generally while the DOJ pursues liability against FedEx based on alleged knowledge in specific instances.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It's hard to imagine extending liability to common carriers for possession of contraband."
+            },
+            {
+              "source": "text",
+              "quote": "Obviously, the Department of Justice disagrees, which is why it has brought this criminal prosecution."
+            },
+            {
+              "source": "text",
+              "quote": "FedEx knew or should have known in specific instances that it was involving itself in suspicious drug activity."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The bus driver would argue he has no reason to know if a particular passenger is carrying drugs.",
+            "start": 4434,
+            "end": 4530
+          },
+          "right": {
+            "quote": "But if the guy boards the bus with a Grateful Dead T-shirt and a set of bongos, shouldn't the driver at least have a hunch?",
+            "start": 4531,
+            "end": 4654
+          },
+          "proposal_samples": []
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "The bus driver would argue that he has no reason to know whether a particular passenger is carrying drugs.",
+          "The author asks whether the driver should at least have a hunch if that passenger boards wearing a Grateful Dead T-shirt and carrying bongos."
+        ],
+        "explanation": "The question challenges the driver's claimed lack of awareness, but a hunch is not knowledge. The two statements can coexist.",
+        "coexistence": "The driver could suspect that the passenger carries drugs without having reason to know that he does.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "a particular passenger is carrying drugs"
+            },
+            {
+              "source": "text",
+              "quote": "But if the guy boards the bus with a Grateful Dead T-shirt and a set of bongos, shouldn't the driver at least have a hunch?"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The answer is the same reason that the drug dealers deal drugs, and drug smugglers smuggle them: Money. Power.",
+            "start": 5834,
+            "end": 5944
+          },
+          "right": {
+            "quote": "The DOJ's underlying intentions are noble enough",
+            "start": 7075,
+            "end": 7123
+          },
+          "proposal_samples": []
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "The author says corporations are prosecuted for money and power.",
+          "The author says the DOJ’s underlying intentions in this case are noble: attacking the supply chain of the illegal drug market."
+        ],
+        "explanation": "The claims offer contrasting characterizations of the same prosecution, but they do not make its motives exclusive. A desire for money and power can coexist with an intention to disrupt illegal drug distribution.",
+        "coexistence": "The government could seek financial and institutional benefits while also pursuing an anti-drug objective.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Why do we prosecute inanimate objects that we can't even incarcerate? The answer is the same reason that the drug dealers deal drugs, and drug smugglers smuggle them: Money. Power."
+            },
+            {
+              "source": "text",
+              "quote": "The DOJ's underlying intentions are noble enough -- this is an attack on the supply line of the illegal drug market by attacking the actual supply chain."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 4,
+      "logical_incompatibility": 1,
+      "pragmatic_tension": 3
+    }
+  }
+}

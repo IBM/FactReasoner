@@ -1,0 +1,125 @@
+{
+  "id": "cd-3499318678_1-b",
+  "fingerprint": "18f282ca5d1bcfe1c2da33c7fd84384f4fa19795f04fc5e91122cea22db64506",
+  "result": {
+    "text_sha256": "e3307c2fd1f3ce5ea0444b969c933ad9a25da85692a7f6acef6a1122d4785148",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The image impedance of the input and output port of a section will generally not be the same.",
+            "start": 3116,
+            "end": 3209
+          },
+          "right": {
+            "quote": "However , for a mid - series section ( that is , a section from halfway through a series element to halfway through the next series element ) will have the same image impedance on both ports due to symmetry.",
+            "start": 3210,
+            "end": 3417
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The image impedances at a section’s input and output ports will generally differ.",
+          "A mid-series section will have the same image impedance on both ports due to symmetry."
+        ],
+        "explanation": "The left claim says port image impedances are generally unequal, not that they are unequal for every section. The right claim identifies a mid-series section whose port image impedances are equal. The definition and symmetry explanation are also preserved in the frames.",
+        "coexistence": "Sections generally have unequal port image impedances, while a mid-series section has equal port image impedances due to symmetry.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The image impedance of the input and output port of a section will generally not be the same."
+            },
+            {
+              "source": "text",
+              "quote": "However , for a mid - series section ( that is , a section from halfway through a series element to halfway through the next series element ) will have the same image impedance on both ports due to symmetry."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“Generally” leaves room for exceptions, and “However , for a mid - series section” explicitly introduces the narrower case. The text attributes equality in that case to symmetry.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The image impedances at a section’s input and output ports will generally differ.",
+                "predicates": [
+                  {
+                    "quote": "The image impedance of the input and output port of a section will generally not be the same.",
+                    "meaning": "A section’s input-port and output-port image impedances will generally be unequal; this does not say they are unequal for every section.",
+                    "operators": [
+                      "will",
+                      "generally not"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "A mid-series section will have the same image impedance on both ports due to symmetry.",
+                "predicates": [
+                  {
+                    "quote": "that is , a section from halfway through a series element to halfway through the next series element",
+                    "meaning": "The span defines a mid-series section by these endpoints.",
+                    "operators": [
+                      "that is"
+                    ]
+                  },
+                  {
+                    "quote": "will have the same image impedance on both ports due to symmetry.",
+                    "meaning": "For a mid-series section, the image impedances at its two ports will be equal, attributed to symmetry.",
+                    "operators": [
+                      "for a mid - series section",
+                      "will",
+                      "both ports",
+                      "due to symmetry"
+                    ]
+                  },
+                  {
+                    "quote": "due to symmetry",
+                    "meaning": "Symmetry is given as the reason for the equal port impedances.",
+                    "operators": [
+                      "due to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans discuss image impedance at section ports in the same exposition, with no distinct event or time asserted. The left assertion is general, not universal; the right concerns the specifically defined mid-series section. No quantity or separate speaker commitment changes that scope.",
+            "coverage_notes": "The right span’s definition and stated reason are inventoried but are not the selected equality comparison. The wording “for a mid - series section ... will have” is retained in meaning without positing another section or event. No internal conflict is asserted within either target."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4628,
+      "completion_tokens": 1315,
+      "reasoning_tokens": 621,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 28.048504499951378
+}

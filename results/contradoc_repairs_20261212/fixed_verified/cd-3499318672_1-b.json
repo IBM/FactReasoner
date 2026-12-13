@@ -1,0 +1,118 @@
+{
+  "id": "cd-3499318672_1-b",
+  "fingerprint": "894a54db4db97f78d780d2edb642c03a7e7626902ca1be26ef6ab93b3f60189c",
+  "result": {
+    "text_sha256": "fc8a43742aa00994f9d93b0b16a7449a02103fbeded83a1b775216a42c3b81bb",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "He did not have a guest - starring role on the television series The Bill in 2000.",
+            "start": 85,
+            "end": 167
+          },
+          "right": {
+            "quote": "In 2000 Boulter had a guest - starring role on the television series The Bill ; he portrayed \" Scott Parry \" in the episode , \" In Safe Hands \".",
+            "start": 1770,
+            "end": 1914
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Robert Boulter did not have a guest-starring role on The Bill in 2000.",
+          "Robert Boulter had a guest-starring role on The Bill in 2000."
+        ],
+        "explanation": "The left span denies that Robert Boulter had a guest-starring role on The Bill in 2000; the right span asserts that he did. The right span also says he portrayed Scott Parry in “In Safe Hands,” which the frames preserve.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He did not have a guest - starring role on the television series The Bill in 2000."
+            },
+            {
+              "source": "text",
+              "quote": "In 2000 Boulter had a guest - starring role on the television series The Bill ; he portrayed \" Scott Parry \" in the episode , \" In Safe Hands \"."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both statements concern Boulter, a guest-starring role on The Bill, and 2000. The denial is not limited to a different role or episode.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Robert Boulter did not have a guest-starring role on The Bill in 2000.",
+                "predicates": [
+                  {
+                    "quote": "He did not have a guest - starring role on the television series The Bill in 2000.",
+                    "meaning": "Robert Boulter had no guest-starring role on The Bill in 2000.",
+                    "operators": [
+                      "not",
+                      "in 2000"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Robert Boulter had a guest-starring role on The Bill in 2000.",
+                "predicates": [
+                  {
+                    "quote": "In 2000 Boulter had a guest - starring role on the television series The Bill",
+                    "meaning": "Robert Boulter had a guest-starring role on The Bill in 2000.",
+                    "operators": [
+                      "In 2000"
+                    ]
+                  },
+                  {
+                    "quote": "he portrayed \" Scott Parry \" in the episode , \" In Safe Hands \"",
+                    "meaning": "Boulter portrayed Scott Parry in the episode “In Safe Hands.”",
+                    "operators": [
+                      "In 2000"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“He” in the left span refers to Robert Boulter. Both selected predicates concern his guest-starring role on the same series in 2000; one negates that role and the other asserts it. The right span places the Scott Parry portrayal in that 2000 account. Other Bill roles mentioned in the document are dated 2002 and 2003 and do not change the selected time scope.",
+            "coverage_notes": "The right span’s Scott Parry and “In Safe Hands” assertion is inventoried but not needed for the strongest cross-target comparison. Neither target has an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4365,
+      "completion_tokens": 995,
+      "reasoning_tokens": 354,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 25.352906625019386
+}

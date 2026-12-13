@@ -1,0 +1,185 @@
+{
+  "id": "cd-3499318688_8-b",
+  "fingerprint": "7bd8a5c4d167c5368c5a3ee7cfa50da0216e711f5078371ca52714969a962b8a",
+  "result": {
+    "text_sha256": "db5f8296a6c1b5ac45a500fa8de27bc8dce922469b755790d69e07b9c7c1f0bb",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses",
+            "start": 713,
+            "end": 764
+          },
+          "right": {
+            "quote": "Across the island , the typhoon damaged 32 @,@ 745 houses",
+            "start": 4355,
+            "end": 4412
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Krosa damaged 32,000 houses in northern Luzon.",
+          "The typhoon damaged 32,745 houses across Luzon."
+        ],
+        "explanation": "The figures refer to different geographic scopes: northern Luzon and the island as a whole. The larger island-wide count does not contradict the northern Luzon count.",
+        "coexistence": "The island-wide count can include houses outside northern Luzon.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses"
+            },
+            {
+              "source": "text",
+              "quote": "Across the island , the typhoon damaged 32 @,@ 745 houses"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "including 3 @,@ 000 that were destroyed",
+            "start": 767,
+            "end": 806
+          },
+          "right": {
+            "quote": "including 3 @,@ 837 that were destroyed",
+            "start": 4415,
+            "end": 4454
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The summary reports that Krosa destroyed 3,000 houses in northern Luzon.",
+          "The detailed impact account reports that Krosa destroyed 3,837 houses across Luzon."
+        ],
+        "explanation": "The accounts normally refer to the same storm damage. The summary gives damaged-house figures in thousands—32,000 damaged versus 32,745 in the detailed account—supporting a coarse, truncated figure of 3,000 destroyed houses for the detailed count of 3,837.",
+        "coexistence": "The summary uses coarse thousands; the detailed account gives more precise counts.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses , including 3 @,@ 000 that were destroyed"
+            },
+            {
+              "source": "text",
+              "quote": "Across the island , the typhoon damaged 32 @,@ 745 houses , including 3 @,@ 837 that were destroyed"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "and caused four fatalities",
+            "start": 809,
+            "end": 835
+          },
+          "right": {
+            "quote": "Krosa didn't cause any fatalities in the Philippines",
+            "start": 4523,
+            "end": 4575
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Krosa caused four fatalities in northern Luzon.",
+          "Krosa caused no fatalities in the Philippines."
+        ],
+        "explanation": "Northern Luzon is in the Philippines, so four fatalities there cannot coexist with no fatalities in the Philippines from the same storm.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses , including 3 @,@ 000 that were destroyed , and caused four fatalities."
+            },
+            {
+              "source": "text",
+              "quote": "Overall , Krosa didn't cause any fatalities in the Philippines"
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "High winds and rainfall left P277 million ( PHP , $ 6. 4 million USD ) in damage.",
+            "start": 837,
+            "end": 918
+          },
+          "right": {
+            "quote": "and left P273 million ( PHP , $ 6. 4 million USD ) in damage.",
+            "start": 4577,
+            "end": 4638
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Krosa’s high winds and rainfall left P277 million in damage in the northern Luzon impact account.",
+          "Overall, Krosa left P273 million in damage in the Philippines."
+        ],
+        "explanation": "The accounts give different peso amounts for Krosa’s damage. The first appears in the northern Luzon summary, while the second is stated as the overall Philippine total. On the normal reading that the northern Luzon damage is included in that total, P277 million cannot exceed a P273 million total. That scope alignment is inferred rather than explicit.",
+        "coexistence": "Different accounting scopes or estimates could explain the figures, but the text does not establish such a distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses , including 3 @,@ 000 that were destroyed , and caused four fatalities. High winds and rainfall left P277 million ( PHP , $ 6. 4 million USD ) in damage."
+            },
+            {
+              "source": "text",
+              "quote": "Overall , Krosa didn't cause any fatalities in the Philippines, and left P273 million ( PHP , $ 6. 4 million USD ) in damage."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The P277 million figure covers damage included in the stated overall Philippine damage total, rather than a differently defined estimate."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 1,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 4,
+      "fresh_calls": 4,
+      "prompt_tokens": 8516,
+      "completion_tokens": 1961,
+      "reasoning_tokens": 1116,
+      "unique_candidates": 4
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 2,
+      "logical_incompatibility": 1,
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 27.494909542030655
+}

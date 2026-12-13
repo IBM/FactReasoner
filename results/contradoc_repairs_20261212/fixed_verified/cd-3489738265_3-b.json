@@ -1,0 +1,171 @@
+{
+  "id": "cd-3489738265_3-b",
+  "fingerprint": "04c5f395b00a8862ee1b09fb3b7d7081830da5ea436149cde5aa6cb2628c87d9",
+  "result": {
+    "text_sha256": "482a307e865d922dadeb86c66cf03fb964a79f5b3d748368f239d1f3543143c8",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Prosecutors accuse Durst of \"lying in wait\" and killing Berman, a crime writer and his longtime confidante, because she \"was a witness to a crime.\"",
+            "start": 1433,
+            "end": 1580
+          },
+          "right": {
+            "quote": "Durst has long maintained that he had nothing to do with Berman's death or his wife's disappearance.",
+            "start": 1787,
+            "end": 1887
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "Prosecutors accuse Durst of killing Berman.",
+          "Durst has long maintained that he had nothing to do with Berman’s death."
+        ],
+        "explanation": "The reported positions oppose each other about Durst’s involvement in Berman’s death, but the two spans attribute those positions to different parties. They can both be true as reports without establishing whether Durst killed her.",
+        "coexistence": "Prosecutors accused Durst of killing Berman while Durst maintained that he had nothing to do with her death.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Prosecutors accuse Durst of \"lying in wait\" and killing Berman"
+            },
+            {
+              "source": "text",
+              "quote": "Durst has long maintained that he had nothing to do with Berman's death or his wife's disappearance."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The anchors explicitly distinguish the prosecutors’ accusation from Durst’s denial; both concern Berman’s death.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Prosecutors accuse Durst of killing Berman.",
+                "predicates": [
+                  {
+                    "quote": "\"lying in wait\"",
+                    "meaning": "Prosecutors accuse Durst of lying in wait.",
+                    "operators": [
+                      "Prosecutors accuse Durst of"
+                    ]
+                  },
+                  {
+                    "quote": "killing Berman",
+                    "meaning": "Prosecutors accuse Durst of killing Berman.",
+                    "operators": [
+                      "Prosecutors accuse Durst of"
+                    ]
+                  },
+                  {
+                    "quote": "a crime writer",
+                    "meaning": "Berman was a crime writer.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "his longtime confidante",
+                    "meaning": "Berman was Durst’s longtime confidante.",
+                    "operators": [
+                      "his",
+                      "longtime"
+                    ]
+                  },
+                  {
+                    "quote": "she \"was a witness to a crime.\"",
+                    "meaning": "In the prosecutors’ account, Berman was a witness to a crime.",
+                    "operators": [
+                      "Prosecutors accuse Durst of",
+                      "was",
+                      "a crime"
+                    ]
+                  },
+                  {
+                    "quote": "because she \"was a witness to a crime.\"",
+                    "meaning": "Prosecutors attribute the alleged killing to Berman’s being a witness to a crime.",
+                    "operators": [
+                      "Prosecutors accuse Durst of",
+                      "because"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Durst has long maintained that he had nothing to do with Berman’s death.",
+                "predicates": [
+                  {
+                    "quote": "he had nothing to do with Berman's death",
+                    "meaning": "Durst has long maintained that he was not involved in Berman’s death.",
+                    "operators": [
+                      "Durst has long maintained that",
+                      "had",
+                      "nothing"
+                    ]
+                  },
+                  {
+                    "quote": "Berman's death",
+                    "meaning": "The wording presupposes Berman’s death.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "he had nothing to do with Berman's death or his wife's disappearance",
+                    "meaning": "Durst has long maintained that he was not involved in his wife’s disappearance either.",
+                    "operators": [
+                      "Durst has long maintained that",
+                      "had",
+                      "nothing",
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "his wife's disappearance",
+                    "meaning": "The wording identifies the disappeared person as Durst’s wife and presupposes her disappearance.",
+                    "operators": [
+                      "his"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The selected propositions concern the same Berman death: the context places her killing in 2000. Killing her would entail involvement in her death, but the left reports a prosecutors’ accusation and the right reports Durst’s longstanding denial. Both reports can be true as reports of opposing positions; neither span establishes the underlying event by itself. The wife is identified in context as Kathleen McCormack Durst, whose disappearance is a separate event in 1982.",
+            "coverage_notes": "The other left predicates describe alleged lying in wait, Berman’s roles, and the prosecutors’ stated witness-related motive. The other right predicates concern Berman’s death and Durst’s wife’s disappearance. None requires an intervening change in Durst’s position."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3326,
+      "completion_tokens": 1838,
+      "reasoning_tokens": 900,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "reported_disagreement": 1
+    }
+  },
+  "seconds": 27.448073499952443
+}

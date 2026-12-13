@@ -1,0 +1,224 @@
+{
+  "id": "cd-3488771884_2-b",
+  "fingerprint": "7a15f1fa79f5eac13fe4d57cba3225378ea859b5f36ca1874db922832da01238",
+  "result": {
+    "text_sha256": "4be0bf5494be9b1559ccdec6ff6d09383736c58ecc355dccf2d9c90ca8a341e4",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Captain John Beard is a man of about 30.",
+            "start": 367,
+            "end": 407
+          },
+          "right": {
+            "quote": "The skipper is Captain John Beard, a man of about 60.",
+            "start": 551,
+            "end": 604
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Captain John Beard is about 30 years old.",
+          "The skipper, Captain John Beard, is about 60 years old."
+        ],
+        "explanation": "Both spans explicitly name Captain John Beard in the account of Marlow’s first voyage. Describing him as about 30 and about 60 in that account gives incompatible ages; the document supplies no time shift that would reconcile them.",
+        "coexistence": "The ages could coexist if the descriptions referred to times roughly thirty years apart, but no such interval is stated.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Captain John Beard is a man of about 30."
+            },
+            {
+              "source": "text",
+              "quote": "The skipper is Captain John Beard, a man of about 60."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reconciling the ages requires an unmentioned change in when Beard is being described. The intervening account continues the same first voyage rather than establishing a decades-long interval.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Captain John Beard is about 30 years old.",
+                "predicates": [
+                  {
+                    "quote": "Captain John Beard",
+                    "meaning": "John Beard is identified as a captain.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "is a man of about 30",
+                    "meaning": "Captain John Beard is approximately 30 years old.",
+                    "operators": [
+                      "about 30"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The skipper, Captain John Beard, is about 60 years old.",
+                "predicates": [
+                  {
+                    "quote": "The skipper is Captain John Beard",
+                    "meaning": "The skipper of the Judea is identified as Captain John Beard.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a man of about 60",
+                    "meaning": "That skipper, Captain John Beard, is approximately 60 years old.",
+                    "operators": [
+                      "about 60"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both age descriptions name Captain John Beard in the account of Marlow’s first voyage on the Judea. The surrounding text supplies no intervening period of decades between them. Both ages are approximate, not exact. The assertions appear in the document’s narration; neither target attributes its age to a separate speaker.",
+            "coverage_notes": "The captain and skipper predicates are retained but not selected for the age comparison. Neither span contains a subordinate assertion or an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The ship leaves London loaded with sand ballast and heads north to the Senn river to pick up the cargo of coal.",
+            "start": 899,
+            "end": 1010
+          },
+          "right": {
+            "quote": "The Judea waits a month on the Tyne to be loaded with coal.",
+            "start": 1235,
+            "end": 1294
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The Judea heads north to the Senn river with the purpose of picking up its coal cargo.",
+          "The Judea waits a month on the Tyne for coal loading."
+        ],
+        "explanation": "The targets concern the same ship and coal cargo, but neither says coal was loaded at its named location. Heading toward the Senn river to pick it up does not contradict later waiting on the Tyne to be loaded.",
+        "coexistence": "The Judea could head toward the Senn river for coal and later wait on the Tyne for loading; the first target does not say it reached the Senn river or loaded coal there.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The ship leaves London loaded with sand ballast and heads north to the Senn river to pick up the cargo of coal."
+            },
+            {
+              "source": "text",
+              "quote": "The Judea waits a month on the Tyne to be loaded with coal."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first target states a direction of travel and a purpose; the second states a later wait and its purpose. Neither establishes an exclusive loading location or completed loading at the Senn river.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Judea heads north to the Senn river with the purpose of picking up its coal cargo.",
+                "predicates": [
+                  {
+                    "quote": "The ship leaves London",
+                    "meaning": "The Judea departs London.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "loaded with sand ballast",
+                    "meaning": "The Judea carries sand ballast when it leaves London.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "heads north to the Senn river",
+                    "meaning": "The Judea travels north toward the Senn river.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to pick up the cargo of coal",
+                    "meaning": "Picking up the coal cargo is the purpose of that journey; the phrase does not assert that pickup has occurred.",
+                    "operators": [
+                      "to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "claim": "The Judea waits a month on the Tyne for coal loading.",
+                "predicates": [
+                  {
+                    "quote": "The Judea waits a month on the Tyne",
+                    "meaning": "The Judea spends a month waiting on the Tyne.",
+                    "operators": [
+                      "a month"
+                    ]
+                  },
+                  {
+                    "quote": "to be loaded with coal",
+                    "meaning": "Coal loading is the purpose of the wait; the phrase does not itself assert that loading has occurred.",
+                    "operators": [
+                      "to be"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Judea and its coal cargo. The first describes a journey toward the Senn river; the second describes a month-long wait on the Tyne. The intervening account describes a difficult trip into port, but does not explicitly identify that port or establish whether the differently named locations denote one coal-loading site or different places. Neither purpose clause alone asserts completed loading.",
+            "coverage_notes": "The London departure and sand ballast are inventoried but are not part of the selected location-and-loading comparison. Neither span contains reported speech or an emotional description."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 6959,
+      "completion_tokens": 3093,
+      "reasoning_tokens": 1823,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  },
+  "seconds": 30.525051665958017
+}

@@ -1,0 +1,248 @@
+% Consolidated follow-up; Figure 3 retains the original relation miner.
+% Offline figures and numbers: scripts/arr_incompatibility_appendix.py.
+% Sources: results/incompatibility_v2_figure3a_20261212 and contradoc_repairs_20261212.
+\input{numbers_incompatibility}
+\input{numbers_contradoc_repairs}
+\clearpage
+\subsection{Dedicated Incompatibility Detection on ContraDoc and ChatProtect}
+\label{app:ext-incompatibility}
+
+Figure~\ref{fig:natural}a evaluates the original relation miner. Here we ask
+whether a dedicated incompatibility detector supplies missing graph constraints
+and improves the score's sensitivity to contradictory insertions. We distinguish
+candidate retrieval, incompatibility verification, sentence-graph representation,
+and the resulting score change. A shared experiment compares three graph
+variants on ChatProtect and ContraDoc. Dedicated detection improves insertion
+sensitivity, while replacement contradictions remain difficult. The comparison
+is exploratory: its protocol was fixed before its run, but the datasets include
+development examples. We summarize an unsuccessful repair follow-up below;
+its full ablation and debugging record remain in the experiment archive.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_incompatibility_graph_examples.pdf}
+\caption{\textbf{How the three policies change saved graphs.}
+Two ChatProtect examples, with abbreviated sentence labels and all nodes read
+as true. Original has no relations in these cases. (a) Different locations
+for the same named house receive a strict judgment, adding the conflict in both
+augmented variants. (b) The 1936/1937 joining dates receive a contextual judgment:
+only \emph{+ strict/contextual} adds the conflict, assuming the same joining
+event. Node $a_0$ supplies the biographical prefix and remains unlinked.
+Dashed factors have weight $0.72$; color marks provenance, not a different
+potential. Values are absolute scores of the full displayed graphs, not
+insertion differences. Original factors, when present, are retained.}
+\label{fig:incompatibility-graphs}
+\end{figure*}
+
+\paragraph{Datasets and readouts.}
+ChatProtect supplies two target sentences and a prefix for resolving references;
+ContraDoc requires blind search through a document. The corrected ChatProtect
+population contains \icCpPosPlanned{} contradictory and \icCpCleanPlanned{}
+consistent-addition pairs, excluding one demonstration pair included among
+the original 717 positives. ContraDoc contains \icCdInsPlanned{} insertion
+pairs, \icCdRepPlanned{} replacement positives and \icCdCleanPlanned{} clean
+documents. Only insertions provide the paired score-sensitivity test.
+Replacements are detection-only cases; clean documents measure document alarms,
+not responses to consistent insertions.
+
+We report raw span findings, findings mapped to graph factors, and changes in
+$\LCS$ separately. Positive ChatProtect recovery requires a conflict between the
+supplied targets; ContraDoc recovery requires touching the annotated edit.
+Overlap with an exactly located reference is an additional localization check.
+Finding an unrelated conflict elsewhere does not recover the annotated target.
+Neither localization nor a benchmark control alarm independently establishes
+semantic correctness. Complete shared comparisons retain \icCpN{} ChatProtect
+positive pairs, \icCtlN{} consistent pairs, \icCdInsN{} ContraDoc insertion pairs,
+\icCdRepN{} replacements and \icCdCleanN{} clean documents. Unavailable outputs
+remain missing rather than negative.
+
+\paragraph{Original, + strict, and + strict/contextual.}
+Table~\ref{tab:incompatibility-arms} defines the primary comparison. All variants
+retain the saved five-sample GPT-6 graph, including its sentence nodes, flat
+priors, support factors and original conflicts, and read every claim as true.
+The \emph{+} adds factors; it does not rerun the original miner.
+In particular, \emph{+ strict} restricts only new findings, without filtering
+the original relations. The augmented variants share candidate and verifier
+outputs and differ only in acceptance policy.
+
+\begin{table*}[!t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+Variant & Retained graph & Additional conflict factors \\
+\midrule
+Original & Saved five-sample GPT-6 graph & None. \\
++ strict & Entire original graph & Findings judged logically incompatible and passing sentence mapping and verification. \\
++ strict/contextual & Entire original graph & The same strict findings, plus contextual incompatibilities conditional on explicitly recorded alignment or scope assumptions. \\
+\bottomrule
+\end{tabularx}
+\caption{\textbf{The three primary graph variants.} Strict and contextual
+are detector judgments, not independent semantic certifications. Each new
+unordered pair receives at most one conflict factor; an existing conflict
+factor is never duplicated.}
+\label{tab:incompatibility-arms}
+\end{table*}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_incompatibility_sensitivity.pdf}
+\caption{\textbf{Dedicated detection increases insertion sensitivity.}
+Each group uses identical available pairs, with all claims read as true.
+Original uses the saved graph; + strict adds strict findings; +
+strict/contextual also admits explicitly conditional findings. Both retain
+every original factor. Blue/gray/orange denote falls/changes within $0.01$/rises;
+numbers are falls/total. One ChatProtect demonstration pair and two unavailable
+ContraDoc pairs are excluded. The final group measures score changes on
+consistent additions, distinct from detector alarms. This appendix comparison
+extends the original-miner results in Figure~\ref{fig:natural}a.}
+\label{fig:incompatibility-scores}
+\end{figure}
+
+\paragraph{Detection and graph construction.}
+The dedicated detector (implementation version \emph{v2}) uses GPT-6 in
+separate proposal and verification calls; the verifier does not receive the
+proposer's reasoning. ChatProtect's supplied pair is verified directly with its
+prefix. ContraDoc unions two blind searches, for repeated entities/events and
+for local or within-sentence constraints, each proposing at most 12 pairs.
+Search receives no gold labels, edit locations or references.
+Verification records literal witnesses, event/attribute alignment and any
+assumptions needed for incompatibility. The strict policy accepts
+logical-incompatibility judgments; strict/contextual (\texttt{combined} in
+the saved outputs) also accepts conflicts requiring explicit event-identity,
+time or exclusivity assumptions. Pragmatic tensions and reported disagreements
+are excluded. Grounded quotations do not guarantee a correct interpretation.
+The factors have incompatibility provenance, distinct from the taxonomy's
+drawn \sense{Refutation} relation.
+
+Both spans must map unambiguously to distinct sentence nodes. If they are
+shorter than complete sentences, a separate call to the same model must confirm
+the conflict between those sentences in context; both judgments must be strict
+for a strict edge. Within-node and unmappable findings stay in the detection
+ledger but cannot become graph factors. Every new pair receives a fixed,
+uncalibrated conflict weight of $0.72$; an existing contradiction or exclusion
+keeps its original factors. Strict and contextual additions use the same
+potential and weight. Contextual assumptions are recorded annotations, not
+separately inferred variables. Both insertion members are rescored, so adding
+conflicts to ContraDoc's pre-insertion document can also affect the paired
+difference.
+
+
+The saved examples in Figure~\ref{fig:incompatibility-graphs} illustrate the
+policy distinction. The location comparison is judged strict; the joining-date
+comparison requires identifying two mentions as the same event. These are
+examples of the detector's decisions, not independently adjudicated definitions
+of strict and contextual incompatibility.
+
+\paragraph{Insertion sensitivity.}
+Figure~\ref{fig:incompatibility-scores} extends the original-miner analysis of
+Figure~\ref{fig:natural}a using the same available pairs in every row.
+The fraction whose $\LCS$ falls by more than $\tau=0.01$ rises from
+\icCpOriginalPct\% under Original to \icCpStrictPct\% under + strict and
+\icCpCombinedPct\% under + strict/contextual on ChatProtect ($n=\icCpN$).
+The corresponding ContraDoc rates are \icCdOriginalPct\%, \icCdStrictPct\%
+and \icCdCombinedPct\% ($n=\icCdN$). Strict/contextual augmentation gains
+$+\icCpCombinedGain$ percentage points [\icCpCombinedGainLo,
+\icCpCombinedGainHi] and $+\icCdCombinedGain$ [\icCdCombinedGainLo,
+\icCdCombinedGainHi], respectively. The 95\% intervals use 2,000
+cluster-bootstrap draws (seed 20261216), resampling \icCpClusters{}
+ChatProtect topics or \icCdClusters{} ContraDoc sources.
+
+
+The gain primarily reflects a larger found group:
+\icCpPosOriginal/\icCpPosN{} becomes \icCpPosUnion/\icCpPosN{} on ChatProtect,
+and \icCdInsOriginal/\icCdInsN{} becomes \icCdInsUnion/\icCdInsN{} on
+ContraDoc insertions. Every found ChatProtect pair still falls; the conditional
+fall rate for found ContraDoc pairs remains about 89--91\%.
+Overall sensitivity is therefore more informative than the nearly all-blue
+found subset. Augmentation preserves old edges by design, so union recovery
+alone does not establish better detector accuracy.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_incompatibility_diagnostics.pdf}
+\caption{\textbf{Recovery, alarms and the remaining ContraDoc losses.}
+(a) Mapped target recovery on \icCdAllN{} positives, against graph alarms
+on \icCdCleanN{} clean documents. All three policies retain the original graph. (b) Strict/contextual candidate coverage, accepted span findings
+and mapped findings. Each line keeps its denominator through all stages.
+A candidate can touch the edited sentence while omitting its intended
+counterclaim; the proposal-to-acceptance drop therefore does not count
+demonstrated verifier errors.}
+\label{fig:incompatibility-diagnostics}
+\end{figure*}
+
+\paragraph{Control costs and robustness.}
+ChatProtect has one detector alarm among \icCpCleanN{} consistent pairs;
+their score decreases rise from \icCtlOriginalFalls/\icCtlN{} to
+\icCtlCombinedFalls/\icCtlN{}. ContraDoc's clean-document graph alarms rise
+from \icCdCleanOriginal/\icCdCleanN{} under Original to
+\icCdCleanStrictUnion/\icCdCleanN{} under + strict and
+\icCdCleanUnion/\icCdCleanN{} under + strict/contextual
+(Figure~\ref{fig:incompatibility-diagnostics}a). Thus the sensitivity gains
+come with additional alarms, especially on ContraDoc.
+
+Fixing the old-claim background and adding only post-insertion relations
+incident to the new claim preserves the gain: falls increase from 183 to 493
+on ChatProtect and from 87 to 130 on ContraDoc. At new-edge weights 0.5,
+0.72 and 0.9, strict/contextual augmentation gives 501, 504 and 504 ChatProtect
+falls, and 136, 143 and 150 ContraDoc falls. The ContraDoc effect size is
+weight-dependent. Assigning either outcome to both unavailable insertion pairs
+bounds its full-population fall rate at 80.3--81.5\%.
+
+
+\paragraph{Why ContraDoc replacements remain difficult.}
+Across ContraDoc positives, raw dedicated detection reaches the edit in
+\icCdAllRaw/\icCdAllN{} cases, falling to \icCdAllMapped/\icCdAllN{} after
+projection. It flags some conflict in 241 documents; treating all 241 as
+target recovery would overstate performance. Mapping both the edit and an
+exactly located reference succeeds in 141/347 evaluable documents.
+
+For replacements, \icCdRepNoProposal{} of \icCdRepN{} cases have no target
+candidate, \icCdRepRejected{} have only rejected target candidates,
+\icCdRepMappingLoss{} lose recovery during projection, and
+\icCdRepMapped{} yield mapped detections
+(Figure~\ref{fig:incompatibility-diagnostics}b). The insertion counts are
+\icCdInsNoProposal, \icCdInsRejected, \icCdInsMappingLoss{} and
+\icCdInsMapped{}. No completed search reaches its proposal limit.
+The rejection stage mixes poor candidate selection, interpretation errors
+and defensible compatibility judgments; touching the edit does not establish
+that the intended predicates were compared.
+
+An exploratory same-model audit finds scope errors involving reported
+disagreements, spelling variants, and fictional versus historical descriptions.
+Some clean documents contain plausible inconsistencies, while some positives
+admit compatible readings. Such assessments neither relabel the benchmarks nor
+provide independent human precision estimates.
+
+\paragraph{Repair follow-up.}
+A subsequent ContraDoc ablation crossed an additional blind proposal pass with
+a verifier that inventories literal predicates and scope before a separate
+same-model fidelity check. On the common \crRepRawN{} replacements,
+\crInsRawN{} insertions and \crCtlRawN{} clean controls, expanded proposals
+changed raw target recovery from \crRepRawBase{} to \crRepRawProposal{}
+and from \crInsRawBase{} to \crInsRawProposal{}, respectively, while clean
+alarms changed from \crCtlRawBase{} to \crCtlRawProposal{}.
+Revised verification reduced recovery to \crRepRawVerify{} and
+\crInsRawVerify{}, with \crCtlRawVerify{} alarms. Broader search added few
+detections, and the revised verifier traded recovery for fewer alarms.
+The complete-case populations exclude \crMissing{} documents lacking an arm;
+missing outputs are not negatives. This follow-up establishes no further
+score-sensitivity gain: the repaired graphs were not rescored, and the repairs
+were not tested on ChatProtect.
+
+\paragraph{Interpretation and reproducibility.}
+The original figure's counts were reproduced before augmentation. Matching
+calls are reused by text, prompt and model identity; exact inference succeeds
+on all available graphs at an induced-width limit of 22. The saved baseline
+and added detector are not cost-matched, and neither this comparison nor the
+repair follow-up is an untouched held-out evaluation.
+
+The results support the main paper's distinction between extraction and
+aggregation: supplying missing conflicts improves insertion sensitivity, with
+additional alarms and remaining losses from semantic interpretation and sentence
+representation. Strict and contextual findings should remain explicit.
+Simpler conflict-sensitive scores also benefit from added constraints, so the
+gains are not unique to $\LCS$. Sentence insertion changes the claim set and
+does not test fixed-claim monotonicity. Independent semantic judgments on new
+sources are needed to validate the added conflicts.
+
+\FloatBarrier

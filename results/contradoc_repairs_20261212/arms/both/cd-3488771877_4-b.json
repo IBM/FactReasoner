@@ -1,0 +1,314 @@
+{
+  "id": "cd-3488771877_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "15a4ff642c0e8cc1c034a672f4a451e0c81a3a4b0e589b06ff7bf1266dadc7d0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "William steals his father's dress-suit to avoid Lola.",
+            "start": 459,
+            "end": 512
+          },
+          "right": {
+            "quote": "William steals his fatherâs dress-suit and wears it to court Lola in the evenings at the home of the soon-regretful Parcher family.",
+            "start": 858,
+            "end": 991
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "William steals his father’s dress-suit with the purpose of avoiding Lola.",
+          "William steals his father’s dress-suit and wears it in the evenings with the purpose of courting Lola."
+        ],
+        "explanation": "On the normal reading that both mentions concern the same theft, William steals the suit to avoid Lola but then wears it to court her. Those purposes pull in opposite directions. They attach to different actions, so this is not a logical contradiction; reconciling them as a change of intention requires an unmentioned development.",
+        "coexistence": "William could have stolen the suit intending to avoid Lola, then changed his mind before wearing it to court her. The text does not establish that change.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "William steals his father's dress-suit to avoid Lola."
+            },
+            {
+              "source": "text",
+              "quote": "William steals his fatherâs dress-suit and wears it to court Lola in the evenings at the home of the soon-regretful Parcher family."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Avoidance is the stated purpose of stealing; courting is the stated purpose of wearing the suit. A change of purpose between those actions would let both hold, but neither quoted passage establishes one.",
+          "assumptions": [
+            "The two mentions refer to the same theft, rather than separate thefts.",
+            "William did not change his purpose between stealing and wearing the suit."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "William steals his father’s dress-suit with the purpose of avoiding Lola.",
+                "predicates": [
+                  {
+                    "quote": "William steals his father's dress-suit",
+                    "meaning": "William steals a dress-suit belonging to his father.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to avoid Lola",
+                    "meaning": "Avoiding Lola is William’s stated purpose for stealing the suit; the span does not say whether he succeeds.",
+                    "operators": [
+                      "to avoid Lola"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "William steals his father’s dress-suit and wears it in the evenings with the purpose of courting Lola.",
+                "predicates": [
+                  {
+                    "quote": "William steals his fatherâs dress-suit",
+                    "meaning": "William steals a dress-suit belonging to his father.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "wears it to court Lola in the evenings",
+                    "meaning": "William wears the stolen suit in the evenings for the purpose of courting Lola.",
+                    "operators": [
+                      "to court Lola",
+                      "in the evenings"
+                    ]
+                  },
+                  {
+                    "quote": "at the home of the soon-regretful Parcher family",
+                    "meaning": "The evening wearing and courting are situated at the Parcher family’s home; the family is described as becoming regretful soon.",
+                    "operators": [
+                      "soon-regretful"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans name William and his father’s dress-suit, within the same summer narrative. The first gives a purpose for stealing it; the second gives a purpose for wearing it in the evenings. Their stated purposes pull in opposite directions, but they attach to different actions. The document does not establish an intervening change of purpose or a second theft.",
+            "coverage_notes": "The Parcher home and the family’s impending regret have no counterpart in the left span. Neither span asserts that William actually avoided or successfully courted Lola."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "William steals his father's dress-suit to avoid Lola.",
+            "start": 459,
+            "end": 512
+          },
+          "right": {
+            "quote": "Like the other youths of his circle, he spends the summer pursuing Lola at picnics, dances and evening parties",
+            "start": 561,
+            "end": 671
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "William steals his father's dress-suit for the purpose of avoiding Lola.",
+          "William spends the summer pursuing Lola at picnics, dances and evening parties."
+        ],
+        "explanation": "The targets concern the same William and Lola, but a stated purpose for stealing the suit does not rule out pursuing Lola at other times during the summer. The later account of wearing the suit to court her does not, by itself, change the theft’s stated purpose.",
+        "coexistence": "William could intend the theft to help him avoid Lola on one occasion while pursuing her at summer gatherings.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "William steals his father's dress-suit to avoid Lola."
+            },
+            {
+              "source": "text",
+              "quote": "Like the other youths of his circle, he spends the summer pursuing Lola at picnics, dances and evening parties"
+            },
+            {
+              "source": "text",
+              "quote": "William steals his fatherâs dress-suit and wears it to court Lola in the evenings"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "A purpose attached to one theft and a pattern of pursuit over the summer can coexist. The later courtship use describes what William did with the suit; it need not be substituted for the stated purpose of taking it.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "William steals his father's dress-suit for the purpose of avoiding Lola.",
+                "predicates": [
+                  {
+                    "quote": "William steals his father's dress-suit",
+                    "meaning": "William takes a dress-suit belonging to his father.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to avoid Lola",
+                    "meaning": "Avoiding Lola is the stated purpose of that theft.",
+                    "operators": [
+                      "to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "William spends the summer pursuing Lola at picnics, dances and evening parties.",
+                "predicates": [
+                  {
+                    "quote": "Like the other youths of his circle",
+                    "meaning": "William's conduct is compared with that of other youths in his social circle.",
+                    "operators": [
+                      "Like",
+                      "other"
+                    ]
+                  },
+                  {
+                    "quote": "he spends the summer pursuing Lola at picnics, dances and evening parties",
+                    "meaning": "William pursues Lola over the summer at the listed kinds of gatherings.",
+                    "operators": [
+                      "the summer"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The pronoun 'he' refers to William, and both targets name the same Lola. The left target states a purpose for a theft; the right describes conduct over the summer. Neither target dates the theft precisely or says that its stated purpose persisted throughout the summer. The later account of William stealing the suit and wearing it to court Lola appears to concern the same suit and theft; document order alone does not establish a second theft or a change of purpose.",
+            "coverage_notes": "The theft and the comparison with other youths are inventoried but not selected. The later account's courtship use makes the left target's stated purpose awkward in the document context. It cannot silently replace 'to avoid Lola' with 'to court Lola'."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "They, in turn, constantly embarrass and humiliate him as they do not share his exalted opinion of his \"babytalk lady\".",
+            "start": 739,
+            "end": 857
+          },
+          "right": {
+            "quote": "His parents mostly smile tolerantly at Williamâs lovelorn condition",
+            "start": 1423,
+            "end": 1492
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "William’s family and friends constantly embarrass and humiliate him.",
+          "William’s parents mostly smile tolerantly at his lovelorn condition."
+        ],
+        "explanation": "The claims concern overlapping people, but they describe compatible responses. William’s family and friends can embarrass him without sharing his opinion of Lola, while his parents mostly smile tolerantly at his lovelorn condition. A tolerant smile does not rule out embarrassment.",
+        "coexistence": "His parents can be part of the group that embarrasses him and still mostly smile tolerantly at his infatuation.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "They, in turn, constantly embarrass and humiliate him as they do not share his exalted opinion of his \"babytalk lady\"."
+            },
+            {
+              "source": "text",
+              "quote": "His parents mostly smile tolerantly at Williamâs lovelorn condition"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The left describes the family and friends’ treatment of William and their opinion of Lola; the right describes the parents’ largely tolerant response to William’s condition. Neither response excludes the other.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "William’s family and friends constantly embarrass and humiliate him.",
+                "predicates": [
+                  {
+                    "quote": "They, in turn, constantly embarrass and humiliate him",
+                    "meaning": "William’s family and friends repeatedly embarrass and humiliate William.",
+                    "operators": [
+                      "in turn",
+                      "constantly"
+                    ]
+                  },
+                  {
+                    "quote": "as they do not share his exalted opinion of his \"babytalk lady\"",
+                    "meaning": "His family and friends do not share William’s exalted opinion of Lola; the clause gives a reason for their treatment of him.",
+                    "operators": [
+                      "as",
+                      "do not"
+                    ]
+                  },
+                  {
+                    "quote": "his exalted opinion of his \"babytalk lady\"",
+                    "meaning": "William holds Lola in exalted regard.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "William’s parents mostly smile tolerantly at his lovelorn condition.",
+                "predicates": [
+                  {
+                    "quote": "His parents mostly smile tolerantly at Williamâs lovelorn condition",
+                    "meaning": "William’s parents usually respond to his lovelorn condition with tolerant smiles.",
+                    "operators": [
+                      "mostly"
+                    ]
+                  },
+                  {
+                    "quote": "Williamâs lovelorn condition",
+                    "meaning": "William is lovelorn.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left span’s “They” refers to William’s family and friends, who are described as responding to his summer pursuit of Lola; his parents are a subset of that group. Both spans concern William’s infatuation with Lola during that summer, without establishing separate episodes or a change of attitude. “Constantly” characterizes embarrassment and humiliation, while “mostly” qualifies the parents’ tolerant smiles. Neither span says that smiling prevents embarrassing him. Both are narrator assertions, not quoted speech.",
+            "coverage_notes": "The left span also says the family and friends do not share William’s exalted opinion of Lola; the right span describes his condition, not whether his parents share that opinion. No internal conflict is asserted within either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "compatible": 2
+    }
+  }
+}

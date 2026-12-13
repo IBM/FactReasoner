@@ -1,0 +1,336 @@
+{
+  "id": "cd-3503017435_4-b",
+  "fingerprint": "719c780b7cdf028d81be3d5b2b45c12841a16d9b9f06c5c8cb4c9d956720875c",
+  "result": {
+    "text_sha256": "8edefc40b05117b2bd7aba95ff5ac3c369dce5f8af9325b87ab6e296795e17df",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "When Mason was injured in warm - ups late in the year , Columbus was without an active goaltender on their roster.",
+            "start": 217,
+            "end": 331
+          },
+          "right": {
+            "quote": "He served as the back - up to Allen York during the game",
+            "start": 643,
+            "end": 699
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "When Mason was injured in warm-ups late in the year, Columbus had no active goaltender on its roster.",
+          "Hunwick served as Allen York’s back-up during the game."
+        ],
+        "explanation": "The claims concern different times. Columbus was without an active goaltender when Mason was injured in warm-ups; the text then says the team signed Hunwick to remedy that situation, and he served as York’s back-up during the game.",
+        "coexistence": "Columbus lacked an active goaltender at the time of Mason’s injury, then signed Hunwick before he served as York’s back-up during the game.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "When Mason was injured in warm - ups late in the year , Columbus was without an active goaltender on their roster."
+            },
+            {
+              "source": "text",
+              "quote": "To remedy the situation , the team signed former University of Michigan goaltender Shawn Hunwick to a one - day , amateur tryout contract."
+            },
+            {
+              "source": "text",
+              "quote": "He served as the back - up to Allen York during the game"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“When Mason was injured” fixes the roster assertion at the injury; “To remedy the situation” explicitly introduces Hunwick’s signing before his back-up role during the game.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "When Mason was injured in warm-ups late in the year, Columbus had no active goaltender on its roster.",
+                "predicates": [
+                  {
+                    "quote": "Mason was injured in warm - ups late in the year",
+                    "meaning": "Mason sustained an injury during warm-ups late in the year.",
+                    "operators": [
+                      "late in the year"
+                    ]
+                  },
+                  {
+                    "quote": "When Mason was injured in warm - ups late in the year , Columbus was without an active goaltender on their roster.",
+                    "meaning": "At the time Mason was injured, Columbus had no active goaltender on its roster.",
+                    "operators": [
+                      "When Mason was injured in warm - ups late in the year",
+                      "without an active goaltender on their roster"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Hunwick served as Allen York’s back-up during the game.",
+                "predicates": [
+                  {
+                    "quote": "He served as the back - up to Allen York during the game",
+                    "meaning": "Hunwick was Allen York’s back-up during the game he had traveled to Columbus to make.",
+                    "operators": [
+                      "during the game"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left roster assertion is timed to Mason’s injury in warm-ups; the right role assertion is timed to the game. Context identifies “He” as Hunwick and links the game to the trip described after Columbus signed him to a one-day tryout. The spans do not establish that York or Hunwick was an active goaltender on Columbus’s roster at the moment Mason was injured. They also do not establish a separate game or a separate back-up role.",
+            "coverage_notes": "The left span’s injury assertion is inventoried but is not the selected comparison. The right span has no other substantive assertion. No internal conflict is asserted within either span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "During the off - season the Blue Jackets parted ways with defensemen Jan Hejda , Anton Stralman , Sami Lepisto and Mike Commodore.",
+            "start": 1377,
+            "end": 1507
+          },
+          "right": {
+            "quote": "Hejda, who played four of his first five NHL seasons with the Blue Jackets, was offered a contract by Columbus and felt that the organization valued him, so he stayed with the team.",
+            "start": 1507,
+            "end": 1688
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "During the off-season, the Blue Jackets parted ways with Jan Hejda, among the four named defensemen.",
+          "Hejda stayed with the Blue Jackets because he felt the organization valued him."
+        ],
+        "explanation": "The targets say that Hejda parted ways with the Blue Jackets and that he stayed with them. Read as accounts of the same off-season decision, those outcomes conflict. The right span does not expressly date his staying, however, so the conflict depends on aligning the decisions; the later statement that he signed with Colorado does not change what the right span says.",
+        "coexistence": "Hejda could have stayed after an earlier offer and parted ways in a later off-season, but that requires an otherwise unmentioned, separately timed decision.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "During the off - season the Blue Jackets parted ways with defensemen Jan Hejda , Anton Stralman , Sami Lepisto and Mike Commodore."
+            },
+            {
+              "source": "text",
+              "quote": "Hejda, who played four of his first five NHL seasons with the Blue Jackets, was offered a contract by Columbus and felt that the organization valued him, so he stayed with the team."
+            },
+            {
+              "source": "text",
+              "quote": "He instead signed a four - year , $ 13 million deal with the Colorado Avalanche."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The first anchor dates the parting to the off-season; the second gives no separate date for the offer and resulting stay. Playing four earlier seasons establishes prior tenure, not an earlier offer that caused a distinct decision to stay. The Colorado signing reinforces the awkward account but supplies no such earlier decision.",
+          "assumptions": [
+            "The offer and resulting decision to stay concern the same off-season team decision in which Hejda is said to have parted ways with the Blue Jackets."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "During the off-season, the Blue Jackets parted ways with Jan Hejda, among the four named defensemen.",
+                "predicates": [
+                  {
+                    "quote": "During the off - season the Blue Jackets parted ways with defensemen Jan Hejda , Anton Stralman , Sami Lepisto and Mike Commodore.",
+                    "meaning": "The Blue Jackets parted ways with each of the four named defensemen, including Hejda, during the off-season.",
+                    "operators": [
+                      "During the off - season"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Hejda stayed with the Blue Jackets because he felt the organization valued him.",
+                "predicates": [
+                  {
+                    "quote": "Hejda, who played four of his first five NHL seasons with the Blue Jackets",
+                    "meaning": "Hejda played four of his first five NHL seasons with the Blue Jackets.",
+                    "operators": [
+                      "four of his first five NHL seasons"
+                    ]
+                  },
+                  {
+                    "quote": "was offered a contract by Columbus",
+                    "meaning": "Columbus offered Hejda a contract.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "felt that the organization valued him",
+                    "meaning": "Hejda felt valued by the organization; this states his feeling.",
+                    "operators": [
+                      "felt that"
+                    ]
+                  },
+                  {
+                    "quote": "the organization valued him",
+                    "meaning": "That the organization valued Hejda is presented as the content of his feeling, not independently asserted.",
+                    "operators": [
+                      "felt that"
+                    ]
+                  },
+                  {
+                    "quote": "so he stayed with the team",
+                    "meaning": "Hejda stayed with the Blue Jackets as a result of feeling valued.",
+                    "operators": [
+                      "so"
+                    ]
+                  }
+                ],
+                "selected": [
+                  4
+                ]
+              }
+            ],
+            "scope_notes": "The named team and organization in the right span resolve to the Blue Jackets. The left span explicitly places parting ways in the off-season; the right span does not separately date staying, but presents the offer, feeling and staying as a causal sequence in the same adjacent account. The selected comparison is parting ways with Hejda versus his staying with that team. His four seasons are a bounded portion of his first five NHL seasons, not a claim about his entire tenure.",
+            "coverage_notes": "The right span also asserts Hejda's playing history, Columbus's offer and his attributed feeling. The following context says he instead signed with Colorado, which makes the passage's account of his staying awkward; it does not license silently changing the right span's predicate. No intervening reversal or separate stay is specified."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Hejda, who played four of his first five NHL seasons with the Blue Jackets, was offered a contract by Columbus and felt that the organization valued him, so he stayed with the team.",
+            "start": 1507,
+            "end": 1688
+          },
+          "right": {
+            "quote": "He instead signed a four - year , $ 13 million deal with the Colorado Avalanche.",
+            "start": 1755,
+            "end": 1835
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Hejda stayed with the Blue Jackets because he felt the organization valued him.",
+          "Hejda instead signed a four-year, $13 million deal with the Colorado Avalanche."
+        ],
+        "explanation": "Both selected claims concern Hejda’s outcome in the same off-season contract account. The left span says he stayed with the Blue Jackets because he felt valued; the right says he instead signed with Colorado, presenting that signing as the alternative to Columbus’s offer.",
+        "coexistence": "He could have stayed briefly and then signed with Colorado, but that would require an unmentioned later change.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "felt that the organization valued him, so he stayed with the team."
+            },
+            {
+              "source": "text",
+              "quote": "Columbus had offered him a three - year , $ 7. 5 million contract. He instead signed a four - year , $ 13 million deal with the Colorado Avalanche."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "A brief stay followed by a later departure would reconcile the outcomes only by adding a timing change or reversal that the text does not state. Mere sentence order does not establish one.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Hejda stayed with the Blue Jackets because he felt the organization valued him.",
+                "predicates": [
+                  {
+                    "quote": "played four of his first five NHL seasons with the Blue Jackets",
+                    "meaning": "Hejda played four of his first five NHL seasons for the Blue Jackets.",
+                    "operators": [
+                      "four of his first five NHL seasons"
+                    ]
+                  },
+                  {
+                    "quote": "was offered a contract by Columbus",
+                    "meaning": "Columbus offered Hejda a contract.",
+                    "operators": [
+                      "by Columbus"
+                    ]
+                  },
+                  {
+                    "quote": "felt that the organization valued him",
+                    "meaning": "Hejda felt that the Columbus organization valued him; the valuation is presented as his feeling.",
+                    "operators": [
+                      "felt that"
+                    ]
+                  },
+                  {
+                    "quote": "so he stayed with the team",
+                    "meaning": "Hejda stayed with the Blue Jackets as a result of feeling valued.",
+                    "operators": [
+                      "so"
+                    ]
+                  }
+                ],
+                "selected": [
+                  3
+                ]
+              },
+              {
+                "claim": "Hejda instead signed a four-year, $13 million deal with the Colorado Avalanche.",
+                "predicates": [
+                  {
+                    "quote": "He instead signed a four - year , $ 13 million deal with the Colorado Avalanche.",
+                    "meaning": "Hejda signed a deal with Colorado rather than taking the Columbus offer described immediately before this span; the Colorado deal had a four-year term and a stated value of $13 million.",
+                    "operators": [
+                      "instead",
+                      "four - year",
+                      "$ 13 million"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Hejda in the off-season contract account. “The team” in the left span is the Blue Jackets, and “He” in the right span is Hejda. “Instead” links the Colorado signing to the preceding Columbus offer; the text supplies no intervening reversal of the left span’s assertion that he stayed. The four-year term and $13 million value attach to the Colorado deal, not the Columbus offer.",
+            "coverage_notes": "The left span also asserts Hejda’s prior playing history, Columbus’s offer, and his feeling of being valued; those predicates are inventoried but not selected for the cross-target comparison. The surrounding account says the Blue Jackets parted ways with Hejda and gives a different term and value for their offer. That context does not erase or silently correct the left span’s literal assertion that he stayed."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 3,
+      "fresh_calls": 6,
+      "prompt_tokens": 8703,
+      "completion_tokens": 5275,
+      "reasoning_tokens": 2778,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 1,
+      "contextual_incompatibility": 1,
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 53.598054707981646
+}

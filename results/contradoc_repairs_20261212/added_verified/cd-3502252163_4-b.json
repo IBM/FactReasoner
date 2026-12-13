@@ -1,0 +1,151 @@
+{
+  "id": "cd-3502252163_4-b",
+  "fingerprint": "43bfe996c6f915fcf46ef6f80e9da71164721c0af611d133c1e6d5b7fd211df3",
+  "result": {
+    "text_sha256": "791f35cd4289aa8f159d2da60621bc24b4609abc133b59a897a10a8ef2a9574c",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The section between Newaygo and Howard City travels through Fremont",
+            "start": 158,
+            "end": 225
+          },
+          "right": {
+            "quote": "The road , now called Main Street , passes through the downtown area and M - 82 turns south along Stewart Avenue out of town. The highway rounds a curve and transitions to 72nd Street running eastward through more farm land. As the trunkline approaches Newaygo , the terrain becomes more wooded near the Muskegon River.",
+            "start": 1090,
+            "end": 1409
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The section of M - 82 between Newaygo and Howard City travels through Fremont.",
+          "M - 82 leaves Fremont and subsequently approaches Newaygo."
+        ],
+        "explanation": "The left span places Fremont on the Newaygo–Howard City section of M - 82. The right span describes M - 82 leaving Fremont before it approaches Newaygo. On the normal reading of the described route, those placements conflict. They could coexist if the highway returned to Fremont after Newaygo, but no such return is stated.",
+        "coexistence": "M - 82 passes through Fremont again after Newaygo, on its way to Howard City.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The section between Newaygo and Howard City travels through Fremont"
+            },
+            {
+              "source": "text",
+              "quote": "M - 82 turns south along Stewart Avenue out of town. The highway rounds a curve and transitions to 72nd Street running eastward through more farm land. As the trunkline approaches Newaygo"
+            },
+            {
+              "source": "text",
+              "quote": "South of downtown , M - 82 turns east again , independent of M - 37 , and runs along 82nd Street on the southern edge of the Manistee National Forest. The east end of M - 82 is at exit 118 on US 131 / M - 46 west of Howard City."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The proposed distinction is between the stated passage through Fremont before approaching Newaygo and an additional, unstated passage through Fremont after Newaygo. The document instead describes M - 82 proceeding east from Newaygo toward its Howard City end.",
+          "assumptions": [
+            "The two spans describe the same current route alignment and its ordinary progression, rather than an unstated second passage through Fremont."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The section of M - 82 between Newaygo and Howard City travels through Fremont.",
+                "predicates": [
+                  {
+                    "quote": "The section between Newaygo and Howard City travels through Fremont",
+                    "meaning": "The Newaygo-to-Howard City section of M - 82 passes through Fremont.",
+                    "operators": [
+                      "between Newaygo and Howard City"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "M - 82 leaves Fremont and subsequently approaches Newaygo.",
+                "predicates": [
+                  {
+                    "quote": "The road , now called Main Street , passes through the downtown area",
+                    "meaning": "The road, identified in context as M - 82, passes through downtown Fremont and is called Main Street at this point.",
+                    "operators": [
+                      "now"
+                    ]
+                  },
+                  {
+                    "quote": "M - 82 turns south along Stewart Avenue out of town",
+                    "meaning": "M - 82 turns south onto Stewart Avenue and leaves Fremont.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "The highway rounds a curve",
+                    "meaning": "M - 82 rounds a curve after leaving town.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "transitions to 72nd Street",
+                    "meaning": "M - 82 continues onto 72nd Street.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "running eastward through more farm land",
+                    "meaning": "On 72nd Street, the highway runs eastward through additional farmland.",
+                    "operators": [
+                      "more"
+                    ]
+                  },
+                  {
+                    "quote": "As the trunkline approaches Newaygo",
+                    "meaning": "The trunkline subsequently approaches Newaygo.",
+                    "operators": [
+                      "As"
+                    ]
+                  },
+                  {
+                    "quote": "the terrain becomes more wooded near the Muskegon River",
+                    "meaning": "Near the Muskegon River, the terrain becomes more wooded while the trunkline approaches Newaygo.",
+                    "operators": [
+                      "more",
+                      "near the Muskegon River"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  5
+                ]
+              }
+            ],
+            "scope_notes": "Both spans describe the route of M - 82, not separately dated trips. In the right span, 'the road,' 'the highway' and 'the trunkline' refer to M - 82; 'out of town' refers to Fremont. Its sequence places departure from Fremont before the approach to Newaygo. The left span instead places Fremont on the section between Newaygo and Howard City. The document supplies no intervening reversal or separate route event that would resolve that ordering.",
+            "coverage_notes": "All substantive assertions in the supplied spans are inventoried. The surrounding document also contains an internal polarity discrepancy about whether past extensions and truncations shifted the terminus as far west as New Era or Hesperia; it is outside these target spans and is not evidence for their comparison."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4248,
+      "completion_tokens": 2564,
+      "reasoning_tokens": 1536,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 31.716097916010767
+}

@@ -1,0 +1,648 @@
+{
+  "id": "cdn-wiki_train_29193-orig",
+  "fingerprint": "5d2018f475edf113ec3c02d1bdade5b65fc787bd8442a07b6efbc90105564638",
+  "result": {
+    "text_sha256": "061a50611e28f01ccdd791d5639b44ff6cb4bc2f033bc73cd8ce34ad87db3f01",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "This squadron was spotted in the early hours of 13 November by the patrolling British frigates HMS Diana and HMS Niobe , which gave chase. \n The French ships took shelter at the heavily fortified Iles Saint - Marcouf , sailing the following morning for the anchorage at Saint - Vaast - la - Hougue.",
+            "start": 678,
+            "end": 976
+          },
+          "right": {
+            "quote": "With the wind in the northeast , the French frigates were unable to pass Cape Barfleur under pursuit , and Rosseau instead turned his squadron towards the Iles Saint - Marcouf at 04 : 00 , using superior local knowledge to bypass the pursuing British ships. The heavily fortified islands had been under British control during the French Revolutionary Wars , but reverted to the French at the Peace of Amiens in 1802. Diana and Niobe attempted to intercept the French frigates before they came under the shelter of the guns , but were only able to fire two long - distance broadsides at the trailing Elisa. \n At 11 : 00 , Rosseau gave orders for the French frigates to sail once more , slipping away from the British ships which had drifted to the north and anchoring safely between the batteries at Saint - Vaast - la - Hougue and the island of Tatihou.",
+            "start": 3945,
+            "end": 4798
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The French ships sailed from shelter at the Iles Saint - Marcouf for the Saint - Vaast - la - Hougue anchorage the following morning.",
+          "At 11 : 00, Rosseau ordered the French frigates to sail again, and they reached the Saint - Vaast - la - Hougue anchorage."
+        ],
+        "explanation": "On the normal reading, both spans describe the same move from the islands to the Saint-Vaast-la-Hougue anchorage. The left places departure on the morning after the ships sheltered there, while the right places it at 11:00 in the 13 November sequence. That sequence follows the sighting early on 13 November and the turn toward the islands at 04:00.",
+        "coexistence": "They could be separate departures only if the frigates returned to the islands after reaching the anchorage and departed again the next morning; the document supplies no such return.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "This squadron was spotted in the early hours of 13 November"
+            },
+            {
+              "source": "text",
+              "quote": "The French ships took shelter at the heavily fortified Iles Saint - Marcouf , sailing the following morning for the anchorage at Saint - Vaast - la - Hougue."
+            },
+            {
+              "source": "text",
+              "quote": "Rosseau instead turned his squadron towards the Iles Saint - Marcouf at 04 : 00"
+            },
+            {
+              "source": "text",
+              "quote": "At 11 : 00 , Rosseau gave orders for the French frigates to sail once more , slipping away from the British ships which had drifted to the north and anchoring safely between the batteries at Saint - Vaast - la - Hougue and the island of Tatihou."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Treating the departures as different events requires an unmentioned return from the anchorage to the islands before a second departure. The quoted anchors establish no such event.",
+          "assumptions": [
+            "The two descriptions refer to the same departure from the islands toward the anchorage."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The French ships sailed from shelter at the Iles Saint - Marcouf for the Saint - Vaast - la - Hougue anchorage the following morning.",
+                "predicates": [
+                  {
+                    "quote": "This squadron was spotted in the early hours of 13 November by the patrolling British frigates HMS Diana and HMS Niobe",
+                    "meaning": "Diana and Niobe, British frigates on patrol, spotted the French squadron early on 13 November.",
+                    "operators": [
+                      "in the early hours of 13 November"
+                    ]
+                  },
+                  {
+                    "quote": "which gave chase",
+                    "meaning": "Diana and Niobe pursued the spotted squadron.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "The French ships took shelter at the heavily fortified Iles Saint - Marcouf",
+                    "meaning": "The French ships sheltered at the Iles Saint - Marcouf, described as heavily fortified.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "sailing the following morning for the anchorage at Saint - Vaast - la - Hougue",
+                    "meaning": "After taking shelter, the French ships sailed the following morning toward the Saint - Vaast - la - Hougue anchorage.",
+                    "operators": [
+                      "the following morning"
+                    ]
+                  }
+                ],
+                "selected": [
+                  3
+                ]
+              },
+              {
+                "claim": "At 11 : 00, Rosseau ordered the French frigates to sail again, and they reached the Saint - Vaast - la - Hougue anchorage.",
+                "predicates": [
+                  {
+                    "quote": "With the wind in the northeast",
+                    "meaning": "The wind was in the northeast.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the French frigates were unable to pass Cape Barfleur under pursuit",
+                    "meaning": "While being pursued, the French frigates could not pass Cape Barfleur.",
+                    "operators": [
+                      "were unable",
+                      "under pursuit"
+                    ]
+                  },
+                  {
+                    "quote": "Rosseau instead turned his squadron towards the Iles Saint - Marcouf at 04 : 00",
+                    "meaning": "Rather than passing Cape Barfleur, Rosseau turned his squadron toward the islands at 04:00.",
+                    "operators": [
+                      "instead",
+                      "at 04 : 00"
+                    ]
+                  },
+                  {
+                    "quote": "using superior local knowledge to bypass the pursuing British ships",
+                    "meaning": "Rosseau used superior local knowledge to get past the British ships pursuing him.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "The heavily fortified islands had been under British control during the French Revolutionary Wars",
+                    "meaning": "The islands, described as heavily fortified, were formerly under British control during the French Revolutionary Wars.",
+                    "operators": [
+                      "had been",
+                      "during the French Revolutionary Wars"
+                    ]
+                  },
+                  {
+                    "quote": "but reverted to the French at the Peace of Amiens in 1802",
+                    "meaning": "Control of the islands returned to the French at the Peace of Amiens in 1802.",
+                    "operators": [
+                      "at the Peace of Amiens in 1802"
+                    ]
+                  },
+                  {
+                    "quote": "Diana and Niobe attempted to intercept the French frigates",
+                    "meaning": "Diana and Niobe tried to intercept the French frigates; the wording does not assert that they succeeded.",
+                    "operators": [
+                      "attempted to"
+                    ]
+                  },
+                  {
+                    "quote": "before they came under the shelter of the guns",
+                    "meaning": "The attempted interception preceded the French frigates’ coming under the guns’ shelter.",
+                    "operators": [
+                      "before"
+                    ]
+                  },
+                  {
+                    "quote": "but were only able to fire two long - distance broadsides at the trailing Elisa",
+                    "meaning": "Diana and Niobe managed only two long-distance broadsides, directed at Elisa, which was trailing.",
+                    "operators": [
+                      "only able",
+                      "two"
+                    ]
+                  },
+                  {
+                    "quote": "At 11 : 00 , Rosseau gave orders for the French frigates to sail once more",
+                    "meaning": "At 11:00, Rosseau ordered the French frigates to sail again.",
+                    "operators": [
+                      "At 11 : 00",
+                      "once more"
+                    ]
+                  },
+                  {
+                    "quote": "slipping away from the British ships",
+                    "meaning": "The French frigates escaped the British ships.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "which had drifted to the north",
+                    "meaning": "The British ships had drifted north.",
+                    "operators": [
+                      "had"
+                    ]
+                  },
+                  {
+                    "quote": "anchoring safely between the batteries at Saint - Vaast - la - Hougue and the island of Tatihou",
+                    "meaning": "The French frigates anchored safely between the Saint - Vaast - la - Hougue batteries and Tatihou.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  9,
+                  12
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the same pursuit of Amazone and Elisa; the left span’s “This squadron” and “The French ships” refer to those frigates. The surrounding account places their detection early on 13 November, the turn toward the islands at 04:00, and the right span’s 11:00 sailing in that same day’s sequence. The left span calls the sailing after shelter “the following morning”; read relative to shelter early on 13 November, that points to 14 November, whereas the right span’s 11:00 belongs to the 13 November sequence. Neither span expressly supplies a second departure from the islands. The selected predicates concern the sailing toward the anchorage, not a separate role or event. The right span’s “two” counts broadsides, not ships or attempts.",
+            "coverage_notes": "The other predicates describe detection, pursuit, wind, inability to pass Cape Barfleur, Rosseau’s turn and means of bypassing pursuit, the islands’ fortification and historical control, an attempted interception and limited gunfire, the British ships’ drift, and the French frigates’ anchoring. They are retained in the inventory but are not the selected timing comparison. No internal conflict is identified within either target span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The French ships took shelter at the heavily fortified Iles Saint - Marcouf , sailing the following morning for the anchorage at Saint - Vaast - la - Hougue.",
+            "start": 819,
+            "end": 976
+          },
+          "right": {
+            "quote": "With the wind in the northeast , the French frigates were unable to pass Cape Barfleur under pursuit , and Rosseau instead turned his squadron towards the Iles Saint - Marcouf at 04 : 00 , using superior local knowledge to bypass the pursuing British ships. The heavily fortified islands had been under British control during the French Revolutionary Wars , but reverted to the French at the Peace of Amiens in 1802. Diana and Niobe attempted to intercept the French frigates before they came under the shelter of the guns , but were only able to fire two long - distance broadsides at the trailing Elisa. \n At 11 : 00 , Rosseau gave orders for the French frigates to sail once more , slipping away from the British ships which had drifted to the north and anchoring safely between the batteries at Saint - Vaast - la - Hougue and the island of Tatihou.",
+            "start": 3945,
+            "end": 4798
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "After taking shelter at the Iles Saint - Marcouf, the French ships sailed for the Saint - Vaast - la - Hougue anchorage the following morning.",
+          "At 11:00, Rosseau ordered the French frigates to sail again; they slipped away and anchored at Saint - Vaast - la - Hougue."
+        ],
+        "explanation": "The spans describe the same French frigates leaving the islands for the Saint-Vaast-la-Hougue anchorage. The left places that departure on the morning after they took shelter; the right normally places the 11:00 departure in the same sequence as the 04:00 turn toward the islands. On that aligned reading, the departures fall on different mornings.",
+        "coexistence": "The 11:00 order could have occurred the next morning, but that requires an unstated shift of day in the right span.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The French ships took shelter at the heavily fortified Iles Saint - Marcouf , sailing the following morning for the anchorage at Saint - Vaast - la - Hougue."
+            },
+            {
+              "source": "text",
+              "quote": "Rosseau instead turned his squadron towards the Iles Saint - Marcouf at 04 : 00"
+            },
+            {
+              "source": "text",
+              "quote": "At 11 : 00 , Rosseau gave orders for the French frigates to sail once more , slipping away from the British ships which had drifted to the north and anchoring safely between the batteries at Saint - Vaast - la - Hougue and the island of Tatihou."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reading the 11:00 order as occurring the morning after the 04:00 turn would match the left span’s “following morning,” but the right span does not mark a change of day between those times.",
+          "assumptions": [
+            "The two spans refer to the same departure from the islands toward the anchorage.",
+            "The right span’s 11:00 order occurred on the same morning as its 04:00 turn."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "After taking shelter at the Iles Saint - Marcouf, the French ships sailed for the Saint - Vaast - la - Hougue anchorage the following morning.",
+                "predicates": [
+                  {
+                    "quote": "The French ships took shelter at the heavily fortified Iles Saint - Marcouf",
+                    "meaning": "The French ships sheltered at the Iles Saint - Marcouf.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "heavily fortified Iles Saint - Marcouf",
+                    "meaning": "The Iles Saint - Marcouf were heavily fortified.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "sailing the following morning for the anchorage at Saint - Vaast - la - Hougue",
+                    "meaning": "The French ships sailed toward that anchorage on the morning after taking shelter.",
+                    "operators": [
+                      "the following morning"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "At 11:00, Rosseau ordered the French frigates to sail again; they slipped away and anchored at Saint - Vaast - la - Hougue.",
+                "predicates": [
+                  {
+                    "quote": "With the wind in the northeast",
+                    "meaning": "The wind was from the northeast.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the French frigates were unable to pass Cape Barfleur under pursuit",
+                    "meaning": "While pursued, the French frigates could not pass Cape Barfleur.",
+                    "operators": [
+                      "were unable",
+                      "under pursuit"
+                    ]
+                  },
+                  {
+                    "quote": "Rosseau instead turned his squadron towards the Iles Saint - Marcouf at 04 : 00",
+                    "meaning": "Rather than pass Cape Barfleur, Rosseau turned his squadron toward those islands at 04:00.",
+                    "operators": [
+                      "instead",
+                      "at 04 : 00"
+                    ]
+                  },
+                  {
+                    "quote": "using superior local knowledge to bypass the pursuing British ships",
+                    "meaning": "Rosseau used superior local knowledge to get past the pursuing British ships.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "The heavily fortified islands",
+                    "meaning": "The islands were heavily fortified.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "had been under British control during the French Revolutionary Wars",
+                    "meaning": "The islands had previously been under British control during those wars.",
+                    "operators": [
+                      "had been",
+                      "during the French Revolutionary Wars"
+                    ]
+                  },
+                  {
+                    "quote": "reverted to the French at the Peace of Amiens in 1802",
+                    "meaning": "Control of the islands returned to the French at the Peace of Amiens in 1802.",
+                    "operators": [
+                      "at the Peace of Amiens in 1802"
+                    ]
+                  },
+                  {
+                    "quote": "Diana and Niobe attempted to intercept the French frigates",
+                    "meaning": "Diana and Niobe tried to intercept the French frigates.",
+                    "operators": [
+                      "attempted"
+                    ]
+                  },
+                  {
+                    "quote": "before they came under the shelter of the guns",
+                    "meaning": "The attempted interception was before the French frigates reached the guns’ shelter.",
+                    "operators": [
+                      "before"
+                    ]
+                  },
+                  {
+                    "quote": "were only able to fire two long - distance broadsides at the trailing Elisa",
+                    "meaning": "Diana and Niobe could fire only two long-distance broadsides, directed at Elisa.",
+                    "operators": [
+                      "only",
+                      "two"
+                    ]
+                  },
+                  {
+                    "quote": "the trailing Elisa",
+                    "meaning": "Elisa was trailing.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "At 11 : 00 , Rosseau gave orders for the French frigates to sail once more",
+                    "meaning": "At 11:00 Rosseau ordered the French frigates to sail again.",
+                    "operators": [
+                      "At 11 : 00",
+                      "once more"
+                    ]
+                  },
+                  {
+                    "quote": "slipping away from the British ships",
+                    "meaning": "The French frigates slipped away from the British ships.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "which had drifted to the north",
+                    "meaning": "The British ships had drifted north.",
+                    "operators": [
+                      "had"
+                    ]
+                  },
+                  {
+                    "quote": "anchoring safely between the batteries at Saint - Vaast - la - Hougue and the island of Tatihou",
+                    "meaning": "The French frigates anchored safely between those batteries and Tatihou.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  11,
+                  12,
+                  14
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Amazone and Elisa moving from the Iles Saint - Marcouf to the Saint - Vaast - la - Hougue anchorage. In context, the 04:00 turn is on 13 November, after the pursuit began overnight on 12 November; the right span’s subsequent 11:00 order belongs to that same sequence. The left span says the sailing occurred the morning following the ships’ shelter at the islands. The right span attributes the order to Rosseau and separately describes the frigates’ departure and anchoring. Neither span supplies a separate sailing to this anchorage.",
+            "coverage_notes": "The remaining predicates describe wind, pursuit, fortifications, historical control, interception and the anchorage’s position. No internal conflict is identified in either span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "On 15 November , the British squadron attacked the anchored French ships , which were defended by shore batteries at La Hougue and Tatihou.",
+            "start": 1124,
+            "end": 1263
+          },
+          "right": {
+            "quote": "Joined by Malcolm and the remainder of the British force , four successive attacks were launched against Amazone , each one driven back by cannon fire.",
+            "start": 5577,
+            "end": 5728
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "On 15 November, the British squadron attacked the anchored French ships.",
+          "Four successive attacks were launched against Amazone."
+        ],
+        "explanation": "The left span says the British squadron attacked the anchored French ships on 15 November. The right span specifies four successive attacks against Amazone, one of those ships. Attacks against Amazone do not exclude an attack involving Elisa.",
+        "coexistence": "The four attacks against Amazone can be part of the British squadron’s attack on the anchored French ships.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "On 15 November , the British squadron attacked the anchored French ships , which were defended by shore batteries at La Hougue and Tatihou."
+            },
+            {
+              "source": "text",
+              "quote": "Joined by Malcolm and the remainder of the British force , four successive attacks were launched against Amazone , each one driven back by cannon fire."
+            },
+            {
+              "source": "text",
+              "quote": "At 22 : 00 on 12 November Amazone and Elisa sailed from Le Havre to unite with the force at Cherbourg"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The plural description does not specify that every attack targeted both ships; the four attacks against Amazone can coexist with it. The text identifies Amazone and Elisa as the French frigates involved.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "On 15 November, the British squadron attacked the anchored French ships.",
+                "predicates": [
+                  {
+                    "quote": "On 15 November , the British squadron attacked the anchored French ships",
+                    "meaning": "The British squadron attacked the French ships on 15 November.",
+                    "operators": [
+                      "On 15 November"
+                    ]
+                  },
+                  {
+                    "quote": "the anchored French ships",
+                    "meaning": "The French ships were anchored.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "which were defended by shore batteries at La Hougue and Tatihou",
+                    "meaning": "Shore batteries at La Hougue and Tatihou defended the French ships.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Four successive attacks were launched against Amazone.",
+                "predicates": [
+                  {
+                    "quote": "four successive attacks were launched against Amazone",
+                    "meaning": "Amazone was the target of four successive attacks.",
+                    "operators": [
+                      "four successive"
+                    ]
+                  },
+                  {
+                    "quote": "Joined by Malcolm and the remainder of the British force",
+                    "meaning": "Malcolm and the remainder of the British force joined the attacking force described in context.",
+                    "operators": [
+                      "the remainder of the British force"
+                    ]
+                  },
+                  {
+                    "quote": "each one driven back by cannon fire",
+                    "meaning": "Cannon fire drove back each of the four attacks.",
+                    "operators": [
+                      "each one"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The spans describe the 15 November attacks on the French ships at anchor. Context identifies Amazone as one of those ships. The right span specifies four attacks against Amazone; it does not state that no attack involved Elisa. The left span gives the date and describes the British squadron’s attack without counting its attempts. Neither span attributes its assertions to a separate speaker.",
+            "coverage_notes": "The other predicates concern the ships’ anchored position, their shore-battery defenses, reinforcement of the attacking force, and the repulse of each of the four attacks. No internal conflict is apparent in either span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "After four attempts to close with the French the British squadron , under heavy fire , withdrew.",
+            "start": 1264,
+            "end": 1360
+          },
+          "right": {
+            "quote": "The following day , Diana took advantage of the rising tide to attack the anchored Amazone , Captain Rosseau withdrawing deeper into the sheltered anchorage under protection from the batteries. Twice more Grant launched probing attacks on the French frigate , each time beaten off by heavy fire from the batteries. Joined by Malcolm and the remainder of the British force , four successive attacks were launched against Amazone , each one driven back by cannon fire.",
+            "start": 5262,
+            "end": 5728
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "After four attempts to close with the French, the British squadron withdrew under heavy fire.",
+          "Four successive attacks against Amazone were each driven back by cannon fire."
+        ],
+        "explanation": "The four attempts to close with the French can be the four attacks against Amazone. Being driven back by cannon fire is consistent with the British squadron subsequently withdrawing under heavy fire. The right span also describes Diana’s initial attack, Grant’s two further probing attacks, Rosseau’s withdrawal, and Malcolm joining the force; it does not establish that these form a separate set of four.",
+        "coexistence": "The four successive attacks against Amazone were the four attempts to close with the French; after they were repulsed, the British squadron withdrew.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "After four attempts to close with the French the British squadron , under heavy fire , withdrew."
+            },
+            {
+              "source": "text",
+              "quote": "Joined by Malcolm and the remainder of the British force , four successive attacks were launched against Amazone , each one driven back by cannon fire."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Amazone was a French ship, so the four attacks against her can be the four attempts to close with the French. Repulse and subsequent withdrawal describe compatible outcomes of those attempts.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "After four attempts to close with the French, the British squadron withdrew under heavy fire.",
+                "predicates": [
+                  {
+                    "quote": "After four attempts to close with the French",
+                    "meaning": "The British squadron made four attempts to close with the French ships before its withdrawal.",
+                    "operators": [
+                      "After",
+                      "four"
+                    ]
+                  },
+                  {
+                    "quote": "under heavy fire",
+                    "meaning": "The British squadron was under heavy fire.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the British squadron , under heavy fire , withdrew",
+                    "meaning": "The British squadron withdrew while under heavy fire.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "claim": "Four successive attacks against Amazone were each driven back by cannon fire.",
+                "predicates": [
+                  {
+                    "quote": "The following day , Diana took advantage of the rising tide to attack the anchored Amazone",
+                    "meaning": "On the day following the arrival of Donegal and Revenge, Diana used the rising tide to attack Amazone.",
+                    "operators": [
+                      "The following day"
+                    ]
+                  },
+                  {
+                    "quote": "the anchored Amazone",
+                    "meaning": "Amazone was anchored when Diana attacked.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Captain Rosseau withdrawing deeper into the sheltered anchorage under protection from the batteries",
+                    "meaning": "Captain Rosseau withdrew deeper into a sheltered anchorage protected by batteries.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Twice more Grant launched probing attacks on the French frigate",
+                    "meaning": "Grant launched two further probing attacks on the French frigate, Amazone.",
+                    "operators": [
+                      "Twice more"
+                    ]
+                  },
+                  {
+                    "quote": "each time beaten off by heavy fire from the batteries",
+                    "meaning": "Each of those two probing attacks was beaten off by heavy fire from the batteries.",
+                    "operators": [
+                      "each time"
+                    ]
+                  },
+                  {
+                    "quote": "Joined by Malcolm and the remainder of the British force",
+                    "meaning": "Malcolm and the rest of the British force joined the attackers.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "four successive attacks were launched against Amazone",
+                    "meaning": "Four successive attacks were launched against Amazone.",
+                    "operators": [
+                      "four"
+                    ]
+                  },
+                  {
+                    "quote": "each one driven back by cannon fire",
+                    "meaning": "Every one of those four attacks was driven back by cannon fire.",
+                    "operators": [
+                      "each one"
+                    ]
+                  }
+                ],
+                "selected": [
+                  6,
+                  7
+                ]
+              }
+            ],
+            "scope_notes": "Both spans narrate the 15 November action against the French ships at Saint-Vaast-la-Hougue; Amazone is one of those ships. “The following day” follows the reinforcements’ arrival on 14 November. The left counts attempts to close with the French, while the selected right predicates count attacks against Amazone. The right also describes Diana’s attack and two further probing attacks, but does not explicitly state whether its four successive attacks include those actions or follow them as a separate set. Neither span attributes these assertions to a quoted speaker.",
+            "coverage_notes": "The right span also asserts the rising tide, Amazone’s anchored position, Rosseau’s withdrawal into a battery-protected anchorage, Malcolm’s joining the force, and the repulse of Grant’s two probing attacks. No internal conflict is required to read those assertions literally."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 4,
+      "fresh_calls": 8,
+      "prompt_tokens": 24001,
+      "completion_tokens": 10213,
+      "reasoning_tokens": 5005,
+      "unique_candidates": 4
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2,
+      "compatible": 2
+    }
+  },
+  "seconds": 65.88794775004499
+}

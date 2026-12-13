@@ -1,0 +1,428 @@
+{
+  "id": "cd-3488771839_3-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "c94df03beb84fec02c17f7831d41e2fabda93ec061a4552b9bdb862718ed46dd",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dr Watson is called to tend Holmes, who is apparently dying of a rare disease contracted while he was on a case.",
+            "start": 0,
+            "end": 112
+          },
+          "right": {
+            "quote": "Holmes was never really dying.",
+            "start": 2452,
+            "end": 2482
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes appeared to be dying of a rare disease contracted while he was on a case.",
+          "Holmes was never really dying."
+        ],
+        "explanation": "The first span describes Holmes’s apparent condition, not an established diagnosis. The account later identifies his illness as feigned, so the appearance and the reality do not conflict.",
+        "coexistence": "Holmes appeared to be dying because he was feigning illness.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes, who is apparently dying of a rare disease contracted while he was on a case"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes, who is apparently dying of a rare disease contracted while he was on a case",
+            "start": 28,
+            "end": 111
+          },
+          "right": {
+            "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2483,
+            "end": 2564
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes appeared to be dying of a rare disease contracted while on a case.",
+          "Holmes feigned illness to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The first span describes how Holmes appeared, not an established illness. The account explicitly says he was never really dying and had feigned the illness.",
+        "coexistence": "Holmes’s apparent illness was the ruse described in the second span.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "apparently dying of a rare disease contracted while he was on a case"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Watson seek help immediately",
+            "start": 174,
+            "end": 202
+          },
+          "right": {
+            "quote": "Holmes demands that Watson wait several hours before seeking help.",
+            "start": 447,
+            "end": 513
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Watson seeks help immediately after hearing about Holmes’s illness.",
+          "Holmes demands that Watson wait several hours before seeking help, and Watson is forced to wait."
+        ],
+        "explanation": "On the normal reading, both spans concern Watson seeking help for Holmes’s illness. The first says he does so immediately; the second says he is made to wait several hours before doing so. The text does not establish a separate, earlier request for help.",
+        "coexistence": "Watson could have sought some help immediately and waited before seeking further help, but the text does not supply two distinct efforts.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Watson seek help immediately"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes demands that Watson wait several hours before seeking help. So, Watson is forced to wait"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The immediate help-seeking and the help-seeking Holmes delays are the same effort."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Watson seek help immediately",
+            "start": 174,
+            "end": 202
+          },
+          "right": {
+            "quote": "Holmes demands that Watson wait several hours before seeking help. So, Watson is forced to wait",
+            "start": 447,
+            "end": 542
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Watson seeks help immediately after hearing of Holmes’s illness.",
+          "Holmes makes Watson wait several hours before seeking help, and Watson waits."
+        ],
+        "explanation": "Both spans concern Watson seeking help for Holmes during the apparent illness. On the normal reading that they refer to the same attempt to get help, Watson cannot both seek it immediately and wait several hours before seeking it. The text does not explicitly establish that there was only one attempt.",
+        "coexistence": "Watson could have sought one kind of help immediately and waited before seeking further help, but the text does not establish a separate attempt.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Watson was shocked, having heard about his friend’s illness. Watson seek help immediately"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes demands that Watson wait several hours before seeking help. So, Watson is forced to wait"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The immediate and deferred seeking of help refer to the same attempt to obtain help for Holmes."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious.",
+            "start": 284,
+            "end": 371
+          },
+          "right": {
+            "quote": "Starving himself for three days,and the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse.",
+            "start": 2705,
+            "end": 2851
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes told Watson not to come near him because the illness was highly infectious.",
+          "Holmes starved himself for three days and claimed the disease was infectious to keep Watson from examining him and discovering his feigned illness."
+        ],
+        "explanation": "The later account explains why Holmes gave the earlier instruction; the earlier span reports his claim of infectiousness, not an independently established fact.",
+        "coexistence": "Holmes warned Watson away as part of his ruse.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious."
+            },
+            {
+              "source": "text",
+              "quote": "the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious.",
+            "start": 284,
+            "end": 371
+          },
+          "right": {
+            "quote": "the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse.",
+            "start": 2741,
+            "end": 2851
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes told Watson not to come near him, citing the illness as highly infectious.",
+          "Holmes claimed the disease was infectious to prevent Watson from examining him and discovering his ruse."
+        ],
+        "explanation": "The later account explains Holmes’s stated reason for keeping Watson away; it does not conflict with the fact that he gave Watson that reason.",
+        "coexistence": "Holmes warned Watson away by claiming an infectious illness, though his illness was feigned.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious."
+            },
+            {
+              "source": "text",
+              "quote": "the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+            "start": 1430,
+            "end": 1562
+          },
+          "right": {
+            "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2452,
+            "end": 2564
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "While hiding, Watson is led to believe that Holmes has been sickened by the illness that killed Smith’s nephew Victor.",
+          "Holmes was never really dying; he feigned illness to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The first span describes what seems to emerge to Watson during Smith’s visit. The later account reveals that Holmes’s illness was a ruse, explicitly saying he was not infected. Watson’s alarming impression and the later disclosure can both hold.",
+        "coexistence": "Watson believed Holmes had contracted the disease, but Holmes had feigned the illness.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "to the hiding Watson’s horror"
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was not infected by the little box"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+            "start": 1430,
+            "end": 1562
+          },
+          "right": {
+            "quote": "Holmes was not infected by the little box; he has enough enemies to know that he must always examine his mail carefully before he opens it.",
+            "start": 2565,
+            "end": 2704
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "While Watson was hiding, the encounter made it appear to him that Holmes had been sickened by the illness that killed Smith’s nephew Victor.",
+          "Holmes was not infected by the little ivory box sent to him."
+        ],
+        "explanation": "The account later corrects the apparent discovery that horrified Watson: Holmes’s illness was feigned. The first span describes what seemed to have emerged during the encounter, not an infection that the account ultimately maintains occurred.",
+        "coexistence": "Watson believed Holmes was ill; Holmes had staged the illness and had not been infected by the box.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was not infected by the little box"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Smith's attitude changes drastically.",
+            "start": 1160,
+            "end": 1197
+          },
+          "right": {
+            "quote": "Smith, still as arrogant as ever",
+            "start": 2234,
+            "end": 2266
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "After Watson explained that his errand was on behalf of Sherlock Holmes, Smith's attitude changed drastically.",
+          "When Smith argued that his word was as good as Holmes’s in court, he was still as arrogant as ever."
+        ],
+        "explanation": "Smith's changed response to Watson's errand does not imply that he ceased to be arrogant. The descriptions concern different aspects of his behavior.",
+        "coexistence": "Smith could become willing to visit Holmes while remaining arrogant.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Once Watson explains his errand on behalf of Sherlock Holmes, Smith's attitude changes drastically. Smith agrees to come to Baker Street within a half hour."
+            },
+            {
+              "source": "text",
+              "quote": "Smith, still as arrogant as ever, points out that his word is as good as Holmes’s in court"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "He then resolves to stay there and watch Holmes die.",
+            "start": 1753,
+            "end": 1805
+          },
+          "right": {
+            "quote": "Holmes was never really dying.",
+            "start": 2452,
+            "end": 2482
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Smith resolved to stay and watch Holmes die.",
+          "Holmes was never really dying."
+        ],
+        "explanation": "Smith’s resolution reflects what he expected to happen, not a fact that Holmes was dying. Holmes’s illness was feigned.",
+        "coexistence": "Smith intended to watch Holmes die, but Holmes was not actually dying.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He then resolves to stay there and watch Holmes die."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 8,
+      "contextual_incompatibility": 2
+    }
+  }
+}

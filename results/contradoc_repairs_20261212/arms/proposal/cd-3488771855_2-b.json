@@ -1,0 +1,226 @@
+{
+  "id": "cd-3488771855_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "05730c52be5ce7b64c8bdbec0f7da59f9bb597fdabe3da8080dba8f9b6da512c",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Buck is then sold to a pair of French-Canadian dispatchers from the Canadian government, FranĂ§ois and Perrault, who take him with them to the Klondike region of Canada.",
+            "start": 443,
+            "end": 612
+          },
+          "right": {
+            "quote": "Buck is sold to a pair of American dispatchers from the United States government, FranĂ§ois and Perrault.",
+            "start": 979,
+            "end": 1084
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Buck is sold to François and Perrault, described as French-Canadian dispatchers from the Canadian government.",
+          "Buck is sold to François and Perrault, described as American dispatchers from the United States government."
+        ],
+        "explanation": "Both spans name the same pair. On the normal reading, they describe Buck's sale to that pair and give conflicting accounts of the government the dispatchers are from. Their national descriptions alone need not be exclusive, but reconciling the government descriptions would require an unsupported dual affiliation; treating the sales as separate would likewise require an unsupported second sale to the same pair.",
+        "coexistence": "The accounts could coexist if the pair served both governments or Buck was sold to them twice, but the text supplies neither premise.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Buck is then sold to a pair of French-Canadian dispatchers from the Canadian government, FranĂ§ois and Perrault"
+            },
+            {
+              "source": "text",
+              "quote": "Buck is sold to a pair of American dispatchers from the United States government, FranĂ§ois and Perrault."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two descriptions of Buck's sale to François and Perrault refer to the same sale.",
+            "The descriptions of which government the pair are from refer to the same dispatching affiliation."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Buck eventually beats Spitz in a fight \"to the death\".",
+            "start": 818,
+            "end": 872
+          },
+          "right": {
+            "quote": "Spitz is killed by the pack after his defeat by Buck,",
+            "start": 874,
+            "end": 927
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Buck eventually defeats Spitz in a fight described as \"to the death\".",
+          "After Buck defeats Spitz, the pack kills Spitz."
+        ],
+        "explanation": "A fight \"to the death\" does not say that Buck personally kills Spitz. The pack can kill Spitz after Buck defeats him in that fight.",
+        "coexistence": "Buck defeats Spitz, and the pack then kills him.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Buck eventually beats Spitz in a fight \"to the death\"."
+            },
+            {
+              "source": "text",
+              "quote": "Spitz is killed by the pack after his defeat by Buck"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Buck eventually beats Spitz in a fight \"to the death\".",
+            "start": 818,
+            "end": 872
+          },
+          "right": {
+            "quote": "Spitz is killed by the pack after his defeat by Buck, and Buck eventually becomes the leader of the team.",
+            "start": 874,
+            "end": 979
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Buck eventually beats Spitz in a fight described as \"to the death\".",
+          "After Buck defeats Spitz, the pack kills Spitz, and Buck eventually becomes the team's leader."
+        ],
+        "explanation": "Calling the fight \"to the death\" does not say Buck personally kills Spitz. The account specifies that the pack kills him after Buck's victory.",
+        "coexistence": "Buck defeats Spitz in the fight; the pack then kills Spitz.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Buck eventually beats Spitz in a fight \"to the death\"."
+            },
+            {
+              "source": "text",
+              "quote": "Spitz is killed by the pack after his defeat by Buck"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "a pair of French-Canadian dispatchers",
+            "start": 464,
+            "end": 501
+          },
+          "right": {
+            "quote": "a pair of American dispatchers",
+            "start": 995,
+            "end": 1025
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Buck is sold to François and Perrault, described as French-Canadian dispatchers from the Canadian government.",
+          "Buck is sold to François and Perrault, described as American dispatchers from the United States government."
+        ],
+        "explanation": "The two passages normally describe the same sale to the same named pair, but assign them different government affiliations. A second sale to the pair or a change in their employment would reconcile the accounts, but the text supplies neither. French-Canadian and American identity alone need not be exclusive; the stronger conflict is the pair's affiliation in the apparent sale episode.",
+        "coexistence": "The accounts could coexist if they concern separate sales or different appointments, but that requires an unsupported additional premise.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Buck is then sold to a pair of French-Canadian dispatchers from the Canadian government, FranĂ§ois and Perrault"
+            },
+            {
+              "source": "text",
+              "quote": "Buck is sold to a pair of American dispatchers from the United States government, FranĂ§ois and Perrault"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two descriptions of Buck being sold to the same named pair refer to one sale and its associated dispatching assignment."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "dispatchers from the Canadian government, FranĂ§ois and Perrault",
+            "start": 490,
+            "end": 554
+          },
+          "right": {
+            "quote": "dispatchers from the United States government, FranĂ§ois and Perrault",
+            "start": 1014,
+            "end": 1083
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Buck is sold to FranĂ§ois and Perrault, described as dispatchers from the Canadian government.",
+          "Buck is sold to FranĂ§ois and Perrault, described as dispatchers from the United States government."
+        ],
+        "explanation": "Both passages name the same pair and normally describe the same sale of Buck to them. On that reading, they give conflicting government affiliations for the dispatchers. The text does not establish a second sale or a dual appointment, though either would make the accounts possible.",
+        "coexistence": "The accounts could coexist if the pair held appointments with both governments or Buck was sold to them twice, but the text supplies neither premise.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Buck is then sold to a pair of French-Canadian dispatchers from the Canadian government, FranĂ§ois and Perrault"
+            },
+            {
+              "source": "text",
+              "quote": "Buck is sold to a pair of American dispatchers from the United States government, FranĂ§ois and Perrault"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two descriptions of Buck being sold to FranĂ§ois and Perrault refer to the same sale.",
+            "The government affiliation stated in each description identifies the pair's dispatching appointment for that sale, rather than an additional simultaneous appointment."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 3,
+      "compatible": 2
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "id": "cd-3499318678_3-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "1835b058ac062fd5b0b8705a1f14bd99c7275bcf3bf4f635a9d8a92551e95a09",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Campbell 's filters were far superior to the simpler single element circuits that had been used previously.",
+            "start": 926,
+            "end": 1033
+          },
+          "right": {
+            "quote": "Campbell's filters were not superior to the simpler single element circuits that had been used previously.",
+            "start": 1184,
+            "end": 1290
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Campbell's filters were far superior to the simpler single-element circuits.",
+          "Campbell's filters were not superior to the simpler single-element circuits."
+        ],
+        "explanation": "The two spans compare the same filters with the same previously used circuits. One asserts that Campbell's filters were far superior; the other says they were not superior.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Campbell 's filters were far superior to the simpler single element circuits that had been used previously."
+            },
+            {
+              "source": "text",
+              "quote": "Campbell's filters were not superior to the simpler single element circuits that had been used previously."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "No distinction in the targets separates the filters, comparison circuits, or occasion of comparison. Both also preserve the assertion that the simpler circuits had been used previously.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Campbell's filters were far superior to the simpler single-element circuits.",
+                "predicates": [
+                  {
+                    "quote": "Campbell 's filters were far superior to the simpler single element circuits that had been used previously.",
+                    "meaning": "Campbell's filters were far superior to the specified simpler single-element circuits.",
+                    "operators": [
+                      "were",
+                      "far",
+                      "the"
+                    ]
+                  },
+                  {
+                    "quote": "the simpler single element circuits that had been used previously",
+                    "meaning": "The simpler single-element circuits had been used before the time of the comparison.",
+                    "operators": [
+                      "the",
+                      "had been",
+                      "previously"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Campbell's filters were not superior to the simpler single-element circuits.",
+                "predicates": [
+                  {
+                    "quote": "Campbell's filters were not superior to the simpler single element circuits that had been used previously.",
+                    "meaning": "Campbell's filters were not superior to the specified simpler single-element circuits.",
+                    "operators": [
+                      "were",
+                      "not",
+                      "the"
+                    ]
+                  },
+                  {
+                    "quote": "the simpler single element circuits that had been used previously",
+                    "meaning": "The simpler single-element circuits had been used before the time of the comparison.",
+                    "operators": [
+                      "the",
+                      "had been",
+                      "previously"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans compare Campbell's filters with the previously used simpler single-element circuits. Both use past-tense comparisons; neither specifies a different event, speaker, date or quantity. The first asserts superiority with the degree 'far'; the second negates superiority. The surrounding discussion of the filters' advantages does not change either literal predicate.",
+            "coverage_notes": "The prior use of the simpler circuits is inventoried in both frames but is not part of the selected comparison. Neither span contains a separate internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "cd-3489738263_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "73ed0c413b738163e0ff4b6c0c63f3ff1be8f6baa1d2920bda9e2815cf5bb7d5",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Memories Pizza in the New York town of Walkerton is finding out.",
+            "start": 74,
+            "end": 138
+          },
+          "right": {
+            "quote": "Social media unloaded on the pizzeria in the community of 2,100 people that few folks outside northern Indiana knew existed before this week.",
+            "start": 772,
+            "end": 913
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Memories Pizza is in the New York town of Walkerton.",
+          "Before this week, few people outside northern Indiana knew that the pizzeria's community existed."
+        ],
+        "explanation": "The left span places Walkerton in New York. The right span describes who knew the community existed before this week, not where the community is located. Those literal claims can both hold.",
+        "coexistence": "Memories Pizza can be in the town described as being in New York while few people outside northern Indiana previously knew that town existed.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Memories Pizza in the New York town of Walkerton is finding out."
+            },
+            {
+              "source": "text",
+              "quote": "Social media unloaded on the pizzeria in the community of 2,100 people that few folks outside northern Indiana knew existed before this week."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“New York town” specifies a location; “few folks outside northern Indiana knew existed” specifies the geographic distribution of prior awareness. The latter does not assert an Indiana location.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Memories Pizza is in the New York town of Walkerton.",
+                "predicates": [
+                  {
+                    "quote": "Memories Pizza in the New York town of Walkerton",
+                    "meaning": "Memories Pizza is located in Walkerton, which the span describes as a New York town.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "is finding out.",
+                    "meaning": "Memories Pizza is discovering the costs and gains of standing up for what one believes, as posed by the preceding questions.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Before this week, few people outside northern Indiana knew that the pizzeria's community existed.",
+                "predicates": [
+                  {
+                    "quote": "Social media unloaded on the pizzeria",
+                    "meaning": "The pizzeria received a wave of social-media reaction.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "in the community of 2,100 people",
+                    "meaning": "The pizzeria is in a community whose stated population is 2,100 people.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "that few folks outside northern Indiana knew existed before this week.",
+                    "meaning": "Before this week, few people outside northern Indiana knew that the community existed.",
+                    "operators": [
+                      "few",
+                      "outside northern Indiana",
+                      "before this week"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "The pizzeria is Memories Pizza, and the community refers to its locality. The 2,100 figure measures that community's population; “few” measures people outside northern Indiana who previously knew of it. “Before this week” scopes to that knowledge, not to the social-media reaction. The left span explicitly calls Walkerton a New York town. The right span uses northern Indiana as an awareness boundary; it does not explicitly state the community's location. Context can identify the pizzeria and locality but cannot change either geographic wording.",
+            "coverage_notes": "The left span's discovery predicate and the right span's social-media reaction are not the selected geographic comparison. The apparent geographic tension depends on inferring a location from the right span's awareness boundary."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3259,
+      "completion_tokens": 1810,
+      "reasoning_tokens": 1089,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

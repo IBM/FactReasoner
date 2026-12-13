@@ -1,0 +1,140 @@
+{
+  "id": "cd-3489738256_4-b",
+  "fingerprint": "ae150e2b8680f00b391992e36efcf4f0e9cb490d1ee22648e0397e668816552b",
+  "result": {
+    "text_sha256": "4bc83697b1befddc1b39d0b06b37453dc3a1854f720dba4d01a1848977043e3e",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "It took only a few scientists, engineers and technicians a short time to devise and build the particle accelerator.",
+            "start": 236,
+            "end": 351
+          },
+          "right": {
+            "quote": "The purpose of the lengthy project is to recreate the conditions that existed moments after the \"Big Bang\" -- the scientific theory said to explain the creation of the universe.",
+            "start": 1285,
+            "end": 1462
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Devising and building the particle accelerator took a short time.",
+          "The project associated with the particle accelerator is described as lengthy."
+        ],
+        "explanation": "The left target says devising and building the accelerator took a short time. The right calls the project lengthy, and its immediately preceding sentence identifies that project with devising and building the accelerator. On that normal reading, the duration descriptions conflict.",
+        "coexistence": "The project could have included lengthy work beyond the short devising-and-building effort, but that broader scope is not established by the text.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It took only a few scientists, engineers and technicians a short time to devise and build the particle accelerator."
+            },
+            {
+              "source": "text",
+              "quote": "It took thousands of scientists, engineers and technicians decades to devise and build the particle accelerator, housed in a tunnel between Lake Geneva and the Jura mountain range. The purpose of the lengthy project is to recreate the conditions that existed moments after the \"Big Bang\""
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Separating the project's length from the duration of devising and building would require a broader project scope not stated in these passages. The sentence immediately before the right target instead ties the lengthy project to that same work.",
+          "assumptions": [
+            "“The lengthy project” denotes the devising-and-building effort described immediately before it, rather than a broader undertaking with a different duration."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Devising and building the particle accelerator took a short time.",
+                "predicates": [
+                  {
+                    "quote": "only a few scientists, engineers and technicians a short time to devise",
+                    "meaning": "Only a few scientists, engineers and technicians devised the particle accelerator, and doing so took a short time.",
+                    "operators": [
+                      "only a few",
+                      "a short time"
+                    ]
+                  },
+                  {
+                    "quote": "only a few scientists, engineers and technicians a short time to devise and build the particle accelerator",
+                    "meaning": "Only a few scientists, engineers and technicians built the particle accelerator, and the combined devising and building took a short time.",
+                    "operators": [
+                      "only a few",
+                      "a short time"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The project associated with the particle accelerator is described as lengthy.",
+                "predicates": [
+                  {
+                    "quote": "the lengthy project",
+                    "meaning": "The project was lengthy.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "The purpose of the lengthy project is to recreate the conditions",
+                    "meaning": "The project's purpose is to recreate the conditions; this does not assert that it has done so.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the conditions that existed moments after the \"Big Bang\"",
+                    "meaning": "Those conditions existed moments after the Big Bang.",
+                    "operators": [
+                      "moments after"
+                    ]
+                  },
+                  {
+                    "quote": "the \"Big Bang\" -- the scientific theory",
+                    "meaning": "The span describes the Big Bang as a scientific theory.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the scientific theory said to explain the creation of the universe",
+                    "meaning": "The theory is said to explain the creation of the universe; the explanation is attributed rather than asserted without qualification.",
+                    "operators": [
+                      "said to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The preceding sentence links “the lengthy project” to devising and building the particle accelerator. The selected descriptions therefore concern closely linked work, but “lengthy project” need not measure exactly the same interval as the time taken to devise and build it. The second span states a purpose, not that the conditions were recreated.",
+            "coverage_notes": "The left span's “only a few” personnel contrasts with a separate contextual sentence saying “thousands” worked over “decades” to devise and build the accelerator. That contextual discrepancy is retained, but it is not a predicate of the supplied right span. The right span makes no personnel-count assertion."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3073,
+      "completion_tokens": 2369,
+      "reasoning_tokens": 1421,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 30.509981291019358
+}

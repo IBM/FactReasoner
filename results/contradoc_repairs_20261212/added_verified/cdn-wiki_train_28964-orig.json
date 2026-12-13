@@ -1,0 +1,110 @@
+{
+  "id": "cdn-wiki_train_28964-orig",
+  "fingerprint": "fd119ceb0caef7c0d28834ea178f4011c7df7ed9f89577b06912e74ccfd1b28c",
+  "result": {
+    "text_sha256": "127b757d8384f06c12fdffdfccee725bee93c6ecb7ebc49da4705e3b396e7436",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Nicole is one of five December Atlantic hurricanes on record.",
+            "start": 825,
+            "end": 886
+          },
+          "right": {
+            "quote": "The other five attained the intensity during the month",
+            "start": 4934,
+            "end": 4988
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Nicole is among a total of five December Atlantic hurricanes on record.",
+          "Five Atlantic hurricanes other than Nicole attained hurricane intensity during December."
+        ],
+        "explanation": "The left target counts Nicole among five December Atlantic hurricanes on record. The right target calls five hurricanes “other” than Nicole, placing at least six in that same group. The anomalous count cannot be reconciled without changing the wording or introducing a different group.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Nicole is one of five December Atlantic hurricanes on record."
+            },
+            {
+              "source": "text",
+              "quote": "When Nicole lasted into December as a hurricane , it was one of only five Atlantic hurricanes on record in the month. The other five attained the intensity during the month"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "“The other five” refers back to the December Atlantic hurricanes just counted as five including Nicole; it does not establish a separate population.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Nicole is among a total of five December Atlantic hurricanes on record.",
+                "predicates": [
+                  {
+                    "quote": "Nicole is one of five December Atlantic hurricanes on record.",
+                    "meaning": "Nicole is a member of a recorded group totaling five Atlantic hurricanes in December.",
+                    "operators": [
+                      "one of five",
+                      "December",
+                      "on record"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Five Atlantic hurricanes other than Nicole attained hurricane intensity during December.",
+                "predicates": [
+                  {
+                    "quote": "The other five attained the intensity during the month",
+                    "meaning": "Five others, excluding Nicole, attained hurricane intensity during December.",
+                    "operators": [
+                      "The other five",
+                      "during the month"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The preceding sentence anchors 'the intensity' to hurricane intensity and 'the month' to December. 'Other' excludes Nicole; it does not describe a later change in Nicole's status. The left count is five including Nicole, while the right asserts five others. The right sentence does not itself repeat 'on record', but its definite reference points back to the recorded December-hurricane group.",
+            "coverage_notes": "Each target has one substantive assertion. The right-hand continuation says the others 'included' four listed hurricanes, which does not make that list exhaustive. Its preceding sentence also says Nicole was one of only five, leaving the literal 'other five' anomalous; that wording has not been repaired."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3805,
+      "completion_tokens": 1296,
+      "reasoning_tokens": 749,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 27.967853749985807
+}

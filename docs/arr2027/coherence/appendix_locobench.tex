@@ -397,9 +397,8 @@ DeepSeek-V4.1-Flash, and Muse-Spark-Open and Llama-3.3-70B from Meta. On the ful
 \item the signed sum: \sThreeGraphDeepseekWsumIncPct\%, \sThreeGraphMuseWsumIncPct\% and
   \sThreeGraphLlamaWsumIncPct\% of the increases (GPT-6: \sThreeGraphGptWsumIncPct\%).
 \end{itemize}
-Two of the three extract as well as GPT-6. So GPT-6's near-perfect extraction does not come from
-sharing a vendor with the committee that wrote the gold relations, and Llama-3.3-70B's weaker
-graphs reflect that model. The explicit markers still favor any extractor that reads connectives,
+Two of the three extract as well as GPT-6: high extraction accuracy is not confined to vendors
+shared with the committee. Llama-3.3-70B's graphs are weaker in this comparison. The explicit markers still favor any extractor that reads connectives,
 so these results do not establish extraction accuracy on natural text. As
 Theorem~\ref{thm:mono} requires, every fall is again on a pair whose graphs are not ordered as
 declared.
@@ -410,7 +409,8 @@ GPT-6, DeepSeek-V4.1-Flash, Muse-Spark-Open, gpt-oss-120b and Llama-3.3-70B. The
 are DeepSeek-V4.1-Flash, Muse-Spark-Open, GLM-5.3, gpt-oss-120b and Llama-3.3-70B. DeepSeek,
 Muse-Spark-Open, GLM-5.3 and Llama-3.3-70B come from vendors outside the generator's and the
 committee's; none of them is used anywhere in the generation pipeline.
-The graph-level miners reason, at temperature $0.7$, as in \S\ref{sec:experiments}. The pairwise
+The graph-level miners reason; GPT-6 uses the provider-default temperature, and the other
+graph-level miners use $0.7$ (App.~\ref{app:miner-graph}). The pairwise
 miners do not, except that GLM-5.3 and Muse-Spark-Open run at their lowest reasoning effort, since
 neither can turn reasoning off. The
 pattern of Figure~\ref{fig:ladders} holds across vendors:
@@ -590,26 +590,7 @@ A sum with one support and one conflict term per pair of claims (the largest wei
 exactly the decisions of $\Ssum$ on every pair of every arm (GPT-6: \sThreeGraphGptDsumIncPct\% of the
 increases), since the ladders neither repeat a relation nor split one.
 
-\begin{table*}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}lccc@{}}
-  \toprule
-  Arm & asymmetry ($\Llin$ vs $\Ssum$) & per-relation information ($\Lambda^{\perp}$ vs $\Llin$) & interaction ($\LCS$ vs $\Lambda^{\perp}$) \\
-  \midrule
-  graph, GPT-6 & \mcAsymGptB:\mcAsymGptC, $p$ \mcAsymGptP{} (\mcAsymGptHolm) & \mcCurvGptB:\mcCurvGptC, \mcCurvGptP{} (\mcCurvGptHolm) & \mcInterGptB:\mcInterGptC, \mcInterGptP{} (\mcInterGptHolm) \\
-  graph, gpt-oss & \mcAsymOssB:\mcAsymOssC, \mcAsymOssP{} (\mcAsymOssHolm) & \mcCurvOssB:\mcCurvOssC, \mcCurvOssP{} (\mcCurvOssHolm) & \mcInterOssB:\mcInterOssC, \mcInterOssP{} (\mcInterOssHolm) \\
-  pair, gpt-oss & \mcAsymPairOssB:\mcAsymPairOssC, \mcAsymPairOssP{} (\mcAsymPairOssHolm) & \mcCurvPairOssB:\mcCurvPairOssC, \mcCurvPairOssP{} (\mcCurvPairOssHolm) & \mcInterPairOssB:\mcInterPairOssC, \mcInterPairOssP{} (\mcInterPairOssHolm) \\
-  pair, Llama & \mcAsymPairLlamaB:\mcAsymPairLlamaC, \mcAsymPairLlamaP{} (\mcAsymPairLlamaHolm) & \mcCurvPairLlamaB:\mcCurvPairLlamaC, \mcCurvPairLlamaP{} (\mcCurvPairLlamaHolm) & \mcInterPairLlamaB:\mcInterPairLlamaC, \mcInterPairLlamaP{} (\mcInterPairLlamaHolm) \\
-  \bottomrule
-  \end{tabular}
-\caption{\textbf{Exact tests of each step of the sequence} $\Ssum\to\Llin\to\Lambda^{\perp}\to\LCS$ on
-the mined arms' increases: discordant pairs (the richer score right and the simpler wrong : the
-reverse), two-sided McNemar $p$ and, in parentheses, Holm-adjusted over the \mcFamily{}
-tests. These pair-level $p$-values assume independent pairs and do not account for clustering
-within ladders.}
-\label{tab:mcnemar}
-\end{table*}
+
 
 \subsubsection{The Decomposition on LoCoBench}
 \label{app:decomp}
@@ -631,13 +612,6 @@ $I_\R$ (proof in App.~\ref{app:proof-decomp}).
   \dcAttrSumWins{} pairs $\Ssum$ gets right, \dcAttrSumWinsAsym{} turn at the asymmetry,
   \dcAttrSumWinsCurv{} at the per-relation information and \dcAttrSumWinsInter{} at the interaction;
   and \dcAttrLcsWinsAsym{} of the \dcAttrLcsWins{} that $\LCS$ gets right turns at the asymmetry.
-\item \textbf{Exact tests of each step.} Discordant increases (the richer score right and the
-  simpler wrong, against the reverse), exact two-sided McNemar $p$, and Holm over the Holm set of
-  \mcFamily{} tests (Table~\ref{tab:mcnemar}). These pair-level tests assume independent pairs,
-  which the three pairs of a ladder are not, so their $p$-values are diagnostic. Use the
-  family-level comparisons and family-bootstrap intervals for inference; sparse discordances
-  limit their precision. No pair-level comparison survives Holm adjustment. The direct comparison of $\LCS$ with $\Ssum$, outside that Holm set, is in
-  Table~\ref{tab:equiv}.
 \item \textbf{The refutation discount.} $I_\R$ does not depend on $\xs$. A refutation $a\con b$ of
   a falsehood $b$ by a true claim $a$ is satisfied at the verdict world, yet in the MRF it forbids
   $a=b=1$ and so lowers $\PR(a=1)$, as a relation that contested $a$ would. An inference $a\Rightarrow

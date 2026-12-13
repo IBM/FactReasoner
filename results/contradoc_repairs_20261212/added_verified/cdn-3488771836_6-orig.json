@@ -1,0 +1,127 @@
+{
+  "id": "cdn-3488771836_6-orig",
+  "fingerprint": "fcc7ef3cc3973ea2f81f393bb7edc454638fa0e1e09e22221cc574753f6d3eaa",
+  "result": {
+    "text_sha256": "f21f174fe352270151461fe8bdd262411ae72adbee73be0cb08056cb43441030",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The four orphan children of the house, Edward, Humphrey, Alice and Edith, are believed to have died in the flames.",
+            "start": 298,
+            "end": 412
+          },
+          "right": {
+            "quote": "However, they are saved by Jacob Armitage, a local verderer",
+            "start": 413,
+            "end": 472
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The four named orphan children are believed to have died in the flames; the span does not assert that they actually died.",
+          "Those children are saved by Jacob Armitage."
+        ],
+        "explanation": "The first span reports a belief that the children died; it does not assert their deaths. The second says they were saved. A mistaken belief and an actual rescue can coexist.",
+        "coexistence": "People believed the four children died in the flames, but Jacob Armitage saved them.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The four orphan children of the house, Edward, Humphrey, Alice and Edith, are believed to have died in the flames."
+            },
+            {
+              "source": "text",
+              "quote": "However, they are saved by Jacob Armitage, a local verderer"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“Are believed to have died” makes death the content of a belief, while “However, they are saved” asserts what happened to the same children.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The four named orphan children are believed to have died in the flames; the span does not assert that they actually died.",
+                "predicates": [
+                  {
+                    "quote": "The four orphan children of the house, Edward, Humphrey, Alice and Edith",
+                    "meaning": "Edward, Humphrey, Alice and Edith are the four orphan children of the house.",
+                    "operators": [
+                      "four"
+                    ]
+                  },
+                  {
+                    "quote": "are believed to have died in the flames",
+                    "meaning": "Unspecified people believe that the children died in the flames.",
+                    "operators": [
+                      "are believed to have"
+                    ]
+                  },
+                  {
+                    "quote": "to have died in the flames",
+                    "meaning": "The children's death in the flames is the content of the belief, not an independently asserted death.",
+                    "operators": [
+                      "are believed to have"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "claim": "Those children are saved by Jacob Armitage.",
+                "predicates": [
+                  {
+                    "quote": "However, they are saved by Jacob Armitage",
+                    "meaning": "In contrast to the belief that they died, Jacob Armitage saves the children.",
+                    "operators": [
+                      "However"
+                    ]
+                  },
+                  {
+                    "quote": "a local verderer",
+                    "meaning": "Jacob Armitage is a local verderer.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“They” refers to the four named children. In the document context, the flames are from the burning of Arnwood in 1647. The left span attributes the supposed deaths to an unspecified belief; the right span asserts a rescue in that same episode. Neither span identifies who held the belief.",
+            "coverage_notes": "The children's orphan status, their number and names, and Armitage's occupation are inventoried but not part of the selected comparison. There is no internal conflict in either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2521,
+      "completion_tokens": 1223,
+      "reasoning_tokens": 577,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 22.479085875093006
+}

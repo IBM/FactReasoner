@@ -1,0 +1,360 @@
+{
+  "id": "cd-3499318687_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "0d5bb1ee501262639c7ab27c8fdf82243188259b5c6f8a32e89dd826aa878c68",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Operation USA ( OpUSA , Operation California , or OpCal ) is a non profit humanitarian organization",
+            "start": 19,
+            "end": 118
+          },
+          "right": {
+            "quote": "Operation USA is a for-profit business.",
+            "start": 1407,
+            "end": 1446
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Operation USA is a non-profit organization.",
+          "Operation USA is a for-profit business."
+        ],
+        "explanation": "Both targets explicitly describe Operation USA. Calling the same entity non-profit and for-profit gives it incompatible profit statuses; the document supplies no change of status that would reconcile them.",
+        "coexistence": "Operation USA could have changed profit status between the descriptions, but that would require an unstated change.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Operation USA ( OpUSA , Operation California , or OpCal ) is a non profit humanitarian organization"
+            },
+            {
+              "source": "text",
+              "quote": "Operation USA is a for-profit business."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "A change from non-profit to for-profit would reconcile the descriptions, but neither target nor the document states such a change. Their order in the document does not establish one.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Operation USA is a non-profit organization.",
+                "predicates": [
+                  {
+                    "quote": "Operation USA ( OpUSA , Operation California , or OpCal )",
+                    "meaning": "OpUSA, Operation California, and OpCal are given as alternative names for Operation USA.",
+                    "operators": [
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "is a non profit humanitarian organization",
+                    "meaning": "Operation USA is an organization described as non-profit.",
+                    "operators": [
+                      "non profit"
+                    ]
+                  },
+                  {
+                    "quote": "humanitarian organization",
+                    "meaning": "Operation USA is described as a humanitarian organization.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Operation USA is a for-profit business.",
+                "predicates": [
+                  {
+                    "quote": "Operation USA is a for-profit business.",
+                    "meaning": "Operation USA is described as a business that operates for profit.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates describe Operation USA, with no stated date, event, speaker attribution, or quantity. The surrounding document presents Operation California as a name used by the organization, not as a separately identified business. Neither target states an intervening change in profit status.",
+            "coverage_notes": "The left span also supplies alternative names and describes the organization as humanitarian. Neither target span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It is exclusively privately funded , receiving no assistance from the United States Federal Government.",
+            "start": 333,
+            "end": 436
+          },
+          "right": {
+            "quote": "Operation USA collaborated with NASA 's Jet Propulsion Laboratory and the US National Laboratories at Lawrence Livermore and Los Alamos to develop new approaches to land mine detection",
+            "start": 1158,
+            "end": 1342
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Operation USA receives no assistance from the United States Federal Government.",
+          "Operation USA collaborated with NASA's Jet Propulsion Laboratory and the named US National Laboratories."
+        ],
+        "explanation": "Both claims concern Operation USA. Collaborating with the named laboratories does not, by itself, mean Operation USA received assistance from the United States Federal Government. The other assertions—exclusively private funding and the collaboration’s purpose—remain intact.",
+        "coexistence": "Operation USA could collaborate with the laboratories to develop approaches to land mine detection without receiving federal assistance.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It is exclusively privately funded , receiving no assistance from the United States Federal Government."
+            },
+            {
+              "source": "text",
+              "quote": "Operation USA collaborated with NASA 's Jet Propulsion Laboratory and the US National Laboratories at Lawrence Livermore and Los Alamos to develop new approaches to land mine detection"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor denies federal assistance and specifies private funding; the second asserts collaboration for a stated purpose, not receipt of assistance or funding. These propositions can coexist without an added event or role.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Operation USA receives no assistance from the United States Federal Government.",
+                "predicates": [
+                  {
+                    "quote": "It is exclusively privately funded",
+                    "meaning": "Operation USA's funding is entirely private.",
+                    "operators": [
+                      "exclusively"
+                    ]
+                  },
+                  {
+                    "quote": "receiving no assistance from the United States Federal Government",
+                    "meaning": "Operation USA receives no assistance from the United States Federal Government.",
+                    "operators": [
+                      "no"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Operation USA collaborated with NASA's Jet Propulsion Laboratory and the named US National Laboratories.",
+                "predicates": [
+                  {
+                    "quote": "Operation USA collaborated with NASA 's Jet Propulsion Laboratory and the US National Laboratories at Lawrence Livermore and Los Alamos",
+                    "meaning": "Operation USA worked jointly with NASA's Jet Propulsion Laboratory and the US National Laboratories at Lawrence Livermore and Los Alamos.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NASA 's Jet Propulsion Laboratory",
+                    "meaning": "The Jet Propulsion Laboratory is identified as NASA's.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the US National Laboratories at Lawrence Livermore and Los Alamos",
+                    "meaning": "The laboratories are identified as US National Laboratories at Lawrence Livermore and Los Alamos.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to develop new approaches to land mine detection",
+                    "meaning": "Developing new approaches to land mine detection was the purpose of the collaboration; completion is not expressly asserted.",
+                    "operators": [
+                      "to develop"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“It” refers to Operation USA. The funding and assistance assertions describe its status without a stated date; the collaboration is asserted in the past without a stated date. The collaborators include NASA's laboratory and the named US National Laboratories, but the span does not specify whether Operation USA received funding or other assistance from the United States Federal Government through that collaboration. No amount of funding or assistance is stated.",
+            "coverage_notes": "The private-funding predicate is distinct from the no-assistance predicate. The laboratory affiliations and the collaboration's purpose are retained; neither states that federal assistance was received."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Operation USA has been named one of America 's Best 100 Charities by Worth Magazine and , in October 2008 , was named the top - rated \" exclusively privately funded charity in the U.S. \" by Charity Navigator.",
+            "start": 949,
+            "end": 1157
+          },
+          "right": {
+            "quote": "Operation USA is a for-profit business.",
+            "start": 1407,
+            "end": 1446
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "In October 2008, Charity Navigator named Operation USA the top-rated “exclusively privately funded charity in the U.S.”",
+          "Operation USA is a for-profit business."
+        ],
+        "explanation": "The selected left claim reports Charity Navigator’s 2008 designation; the right directly asserts that Operation USA is a for-profit business. The designation is not an independent assertion that its charity description is accurate, so the two selected claims can both be true. The separate nonprofit statement elsewhere in the document conflicts with the right claim, but it is not a conflict between these targets.",
+        "coexistence": "Charity Navigator named Operation USA a top-rated charity in 2008, while the document asserts that Operation USA is a for-profit business; reporting the designation does not adopt its implied classification as fact.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Operation USA has been named one of America 's Best 100 Charities by Worth Magazine and , in October 2008 , was named the top - rated \" exclusively privately funded charity in the U.S. \" by Charity Navigator."
+            },
+            {
+              "source": "text",
+              "quote": "Operation USA is a for-profit business."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first target attributes a designation to Charity Navigator; the second makes a direct claim about the organization. Their coexistence does not require assuming a change of status between 2008 and the present. The left target also preserves Worth Magazine’s separate designation.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "In October 2008, Charity Navigator named Operation USA the top-rated “exclusively privately funded charity in the U.S.”",
+                "predicates": [
+                  {
+                    "quote": "Operation USA has been named one of America 's Best 100 Charities by Worth Magazine",
+                    "meaning": "Worth Magazine has named Operation USA as one among America’s Best 100 Charities.",
+                    "operators": [
+                      "has been named",
+                      "one of",
+                      "by Worth Magazine"
+                    ]
+                  },
+                  {
+                    "quote": "in October 2008 , was named the top - rated \" exclusively privately funded charity in the U.S. \" by Charity Navigator",
+                    "meaning": "Charity Navigator named Operation USA the top-rated entity under the quoted U.S. charity description in October 2008. This is an attributed designation, not a separate, unattributed assertion of legal status.",
+                    "operators": [
+                      "in October 2008",
+                      "was named",
+                      "top - rated",
+                      "exclusively privately funded",
+                      "in the U.S.",
+                      "by Charity Navigator"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Operation USA is a for-profit business.",
+                "predicates": [
+                  {
+                    "quote": "Operation USA is a for-profit business.",
+                    "meaning": "The span directly asserts that Operation USA is a business operated for profit.",
+                    "operators": [
+                      "is"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both targets refer to Operation USA. The selected left predicate is Charity Navigator’s October 2008 designation; the right is an unattributed present-tense assertion. The text does not establish that the designation and the asserted business status apply at the same time, nor does it establish a change between them. The attributed charity wording must not be silently converted into an independent legal-status assertion.",
+            "coverage_notes": "The unselected left predicate is Worth Magazine’s separate Best 100 Charities designation. Neither target contains an internal conflict. Elsewhere, the document calls Operation USA a nonprofit, but that contextual wording does not reverse the right target’s literal for-profit assertion."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "Worth Magazine has named Operation USA one of America’s Best 100 Charities.",
+                    "predicates": [
+                      {
+                        "quote": "Operation USA has been named one of America 's Best 100 Charities by Worth Magazine",
+                        "meaning": "Worth Magazine has given Operation USA a place among the charities it calls America’s Best 100.",
+                        "operators": [
+                          "has been named",
+                          "one of",
+                          "by Worth Magazine"
+                        ]
+                      },
+                      {
+                        "quote": "in October 2008 , was named the top - rated \" exclusively privately funded charity in the U.S. \" by Charity Navigator",
+                        "meaning": "Charity Navigator named Operation USA the top-rated organization in the quoted U.S. charity category in October 2008. The funding description is part of that attributed designation.",
+                        "operators": [
+                          "in October 2008",
+                          "was named",
+                          "top - rated",
+                          "exclusively",
+                          "in the U.S.",
+                          "by Charity Navigator"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      1
+                    ]
+                  },
+                  {
+                    "claim": "Operation USA is a for-profit business.",
+                    "predicates": [
+                      {
+                        "quote": "Operation USA is a for-profit business.",
+                        "meaning": "The span directly describes Operation USA as a business operated for profit.",
+                        "operators": [
+                          "is"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      0
+                    ]
+                  }
+                ],
+                "scope_notes": "Both targets concern Operation USA. The selected left predicate reports a designation by Charity Navigator in October 2008; the right predicate makes an unattributed, present-tense assertion. The spans do not establish whether the reported designation and the asserted business status apply at the same time. The quoted charity category should not be silently converted into an independent assertion of legal nonprofit status.",
+                "coverage_notes": "The other left predicate is Worth Magazine’s separate Best 100 designation. Neither target span contains an internal conflict. Elsewhere, the document calls Operation USA a nonprofit; that contextual assertion does not alter the literal for-profit predicate in the right target."
+              },
+              "issues": [
+                "The left frame’s claim selects Worth Magazine’s Best 100 designation, but selected [1] points to the separate October 2008 designation by Charity Navigator. The claim and selected predicate therefore identify different assertions; the selected comparison cannot be judged as framed."
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 2
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "id": "cd-3499318685_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "7476383797faee36b45d1f51c8121d766481b5a016451263c4e756e5d28123b4",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "By the end of 1991 , the unit 's personnel were tasked with setting up an additional special forces unit of the HV.",
+            "start": 722,
+            "end": 837
+          },
+          "right": {
+            "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV.",
+            "start": 5626,
+            "end": 5745
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "By the end of 1991, Zrinski Battalion personnel were tasked with setting up an additional HV special forces unit.",
+          "By the end of 1991, Zrinski Battalion personnel were not tasked with setting up an additional HV special forces unit."
+        ],
+        "explanation": "The spans make opposing assertions about whether the same battalion’s personnel had that task by the end of 1991. The account that personnel set up another unit does not reconcile the explicit denial that they were tasked with doing so.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "By the end of 1991 , the unit 's personnel were tasked with setting up an additional special forces unit of the HV."
+            },
+            {
+              "source": "text",
+              "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "In late 1991 , personnel of the Zrinski Battalion set up another special forces unit of the HV — the Matija Vlačić Battalion based in Opatija.",
+            "start": 5481,
+            "end": 5623
+          },
+          "right": {
+            "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV.",
+            "start": 5626,
+            "end": 5745
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "In late 1991, Zrinski Battalion personnel set up the Matija Vlačić Battalion, another HV special forces unit based in Opatija.",
+          "By the end of 1991, Zrinski Battalion personnel had not been tasked with setting up an additional HV special forces unit."
+        ],
+        "explanation": "The spans normally refer to the same unit-building effort, but carrying it out does not entail having been tasked with it. The earlier summary says the personnel were tasked; that conflicts with the right span, not with the left span’s claim that they set up the unit.",
+        "coexistence": "The personnel could have set up the battalion without having been tasked to do so.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In late 1991 , personnel of the Zrinski Battalion set up another special forces unit of the HV — the Matija Vlačić Battalion based in Opatija."
+            },
+            {
+              "source": "text",
+              "quote": "By the end of 1991 , the unit 's personnel were not tasked with setting up an additional special forces unit of the HV."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

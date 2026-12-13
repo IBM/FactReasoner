@@ -1,0 +1,115 @@
+{
+  "id": "cd-3488771855_4-b",
+  "fingerprint": "a89b19078ee6391184d7307609f8f037a6ed391697121e3e4f4e5d18a9e0f7dc",
+  "result": {
+    "text_sha256": "ef2240f16b53abcddf9a6e43f098b95d9e68c1e8a3e5a73dc2d3a016001857e3",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Spitz survives the attack by the pack after his defeat by Buck.",
+            "start": 818,
+            "end": 881
+          },
+          "right": {
+            "quote": "Buck eventually beats Spitz in a fight \"to the death\".",
+            "start": 882,
+            "end": 936
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Spitz survives the pack's attack after Buck defeats him.",
+          "Buck eventually defeats Spitz in a fight described as \"to the death\"."
+        ],
+        "explanation": "The spans normally describe the same defeat. In that reading, the fight ends in Spitz's death, while the left span says he survives the pack attack that follows his defeat. The surrounding text identifies the pack as the cause of his death. The conflict depends on reading these as one fatal episode rather than positing a separate pack attack.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Spitz survives the attack by the pack after his defeat by Buck."
+            },
+            {
+              "source": "text",
+              "quote": "Buck eventually beats Spitz in a fight \"to the death\"."
+            },
+            {
+              "source": "text",
+              "quote": "Spitz is killed by the pack after his defeat by Buck"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The defeat in both spans is the same fight.",
+            "The pack attack Spitz is said to survive is the fatal pack attack described immediately afterward, not a separate attack."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Buck eventually beats Spitz in a fight \"to the death\".",
+            "start": 882,
+            "end": 936
+          },
+          "right": {
+            "quote": "Spitz is killed by the pack after his defeat by Buck",
+            "start": 937,
+            "end": 989
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Buck eventually defeats Spitz in a fight described as \"to the death\".",
+          "The pack kills Spitz after Buck defeats him."
+        ],
+        "explanation": "The spans refer to the same defeat, but the first does not say Buck delivers the fatal blow. Buck can defeat Spitz in a fight with lethal stakes, and the pack can then kill Spitz. The separate statement that Spitz survives a pack attack conflicts with the second span, not with the first.",
+        "coexistence": "Buck defeats Spitz; the pack kills Spitz after the defeat.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Buck eventually beats Spitz in a fight \"to the death\"."
+            },
+            {
+              "source": "text",
+              "quote": "Spitz is killed by the pack after his defeat by Buck"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 1,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 2,
+      "prompt_tokens": 3539,
+      "completion_tokens": 1798,
+      "reasoning_tokens": 1362,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "compatible": 1
+    }
+  },
+  "seconds": 18.324668625020422
+}

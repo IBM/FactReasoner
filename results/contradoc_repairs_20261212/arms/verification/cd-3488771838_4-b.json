@@ -1,0 +1,126 @@
+{
+  "id": "cd-3488771838_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "7216ad1114358d8e1e1e8b1703a000eae2dfc51b5de5611cbbb62ff86ec7352f",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Tom Thumb discovers the food is plaster and finds it amusing.",
+            "start": 1146,
+            "end": 1207
+          },
+          "right": {
+            "quote": "The two smash every dish on the table â \"bang, bang, smash, smash!\" â and even try to burn one in the \"red-hot crinkly paper fire\" in the kitchen fireplace.",
+            "start": 1207,
+            "end": 1367
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Tom Thumb discovers that the doll’s-house food is plaster.",
+          "The two mice try to burn one of the dishes in the paper fire; the span does not say they succeed."
+        ],
+        "explanation": "Discovering that the food is plaster does not conflict with trying to burn a dish. The attempted burning is not said to succeed.",
+        "coexistence": "The mice encounter plaster food, smash the dishes, and try to burn one dish without necessarily succeeding.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Tom Thumb discovers the food is plaster and finds it amusing."
+            },
+            {
+              "source": "text",
+              "quote": "The two smash every dish on the table â \"bang, bang, smash, smash!\" â and even try to burn one in the \"red-hot crinkly paper fire\" in the kitchen fireplace."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first claim concerns what the food is made of; the second concerns an attempt to burn one of the dishes. Neither claim says the attempt succeeds or that amusement prevents the later smashing.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Tom Thumb discovers that the doll’s-house food is plaster.",
+                "predicates": [
+                  {
+                    "quote": "Tom Thumb discovers the food is plaster",
+                    "meaning": "Tom Thumb discovers that the food is made of plaster.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "finds it amusing",
+                    "meaning": "Tom Thumb finds it amusing; the wording does not specify whether “it” is the food or his discovery about it.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The two mice try to burn one of the dishes in the paper fire; the span does not say they succeed.",
+                "predicates": [
+                  {
+                    "quote": "The two smash every dish on the table â \"bang, bang, smash, smash!\"",
+                    "meaning": "Tom Thumb and Hunca Munca smash all the dishes on the table. The quoted sounds describe the smashing.",
+                    "operators": [
+                      "every dish on the table"
+                    ]
+                  },
+                  {
+                    "quote": "even try to burn one in the \"red-hot crinkly paper fire\" in the kitchen fireplace",
+                    "meaning": "The two mice additionally attempt to burn one of the dishes in the fire; success is not asserted.",
+                    "operators": [
+                      "even",
+                      "try to",
+                      "one"
+                    ]
+                  },
+                  {
+                    "quote": "the \"red-hot crinkly paper fire\" in the kitchen fireplace",
+                    "meaning": "The fire is described as a red-hot crinkly paper fire located in the kitchen fireplace.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the mice’s visit to the doll’s-house. “The two” refers to Tom Thumb and Hunca Munca, and “one” refers to a dish from the preceding sentence, not necessarily to the plaster food. The discovery, smashing, and attempted burning can occur in that visit; no successful burning or intervening reversal is stated.",
+            "coverage_notes": "The left span’s amusement and the right span’s smashing and fire description are retained in the inventory. Neither span says that amusement precludes smashing, or that an attempted burning succeeds. There is no internal conflict requiring a different event."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2913,
+      "completion_tokens": 1519,
+      "reasoning_tokens": 793,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "cd-3489738229_2-b",
+  "fingerprint": "89d62f2a4542e0bb2a1d226a9b2e42f75dc707c0e634bb43c477ec80205bb184",
+  "result": {
+    "text_sha256": "dcd661b6271a6b922d99f8d32b030a6506a895f26856c6dbdcfa2f9d4fef0cbc",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Since the 2010 explosion of our natural gas transmission pipeline in San Bruno",
+            "start": 1010,
+            "end": 1088
+          },
+          "right": {
+            "quote": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles, killing eight people and injuring more than 50 others.",
+            "start": 1418,
+            "end": 1546
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Tony Earley referred to the 2010 explosion of PG&E’s natural gas transmission pipeline in San Bruno.",
+          "The report says a section of PG&E pipeline exploded in Los Angeles on September 9, 2010, killing eight people and injuring more than 50."
+        ],
+        "explanation": "The opening identifies a PG&E pipeline rupture that killed eight people in San Bruno in September 2010. The two target spans are therefore normally read as accounts of that same explosion, but they place it in different cities. The text does not explicitly state that the spans describe the same event.",
+        "coexistence": "They could describe separate explosions, but that would require an additional event not supplied by the text.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "including the pipeline rupture that killed eight people in San Bruno in September 2010"
+            },
+            {
+              "source": "text",
+              "quote": "Since the 2010 explosion of our natural gas transmission pipeline in San Bruno"
+            },
+            {
+              "source": "text",
+              "quote": "On September 9, 2010, a section of PG&E pipeline exploded in Los Angeles, killing eight people and injuring more than 50 others."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The 2010 PG&E pipeline explosion in each target span is the same episode."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 1,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 1,
+      "prompt_tokens": 1411,
+      "completion_tokens": 539,
+      "reasoning_tokens": 249,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 12.721401582937688
+}

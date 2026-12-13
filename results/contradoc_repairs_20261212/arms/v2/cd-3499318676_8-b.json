@@ -1,0 +1,112 @@
+{
+  "id": "cd-3499318676_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "cb99042fc09df2a1013b0d2663d5167969fed074109bc1dc3197c97627fa2a7f",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "One of her paintings sold at a charity auction for A $ 22 @,@ 800.",
+            "start": 466,
+            "end": 532
+          },
+          "right": {
+            "quote": "In 2006 a commissioned work by Petrick was exhibited at Shalom College at the University of New South Wales as part of a charity fundraising exhibition. It sold for A $ 22 @,@ 000.",
+            "start": 3895,
+            "end": 4075
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "A painting by Josepha Petrick sold at a charity auction for A$22,800.",
+          "In 2006, a commissioned work by Petrick was exhibited at a charity fundraising exhibition at Shalom College and sold for A$22,000."
+        ],
+        "explanation": "The 2006 exhibition sale need not be the charity auction mentioned in the first span. The text separately records an auction price of $22,800 set in May 2007, supporting distinct sales rather than conflicting prices for one sale.",
+        "coexistence": "The work sold at the 2006 exhibition for A$22,000; a painting sold at a charity auction for A$22,800.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In 2006 a commissioned work by Petrick was exhibited at Shalom College at the University of New South Wales as part of a charity fundraising exhibition. It sold for A $ 22 @,@ 000."
+            },
+            {
+              "source": "text",
+              "quote": "As of the end of 2008 , the highest recorded auction price for an item of Petrick 's work was $ 22 @,@ 800 , set in May 2007."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Her career remained stagnant despite her work being included in the National Gallery of Victoria 's 2006 Landmarks exhibition.",
+            "start": 3066,
+            "end": 3192
+          },
+          "right": {
+            "quote": "Her career received a significant boost when her work was included in the National Gallery of Victoria 's 2006 Landmarks exhibition and its catalogue",
+            "start": 3377,
+            "end": 3526
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Josepha Petrick’s career remained stagnant despite her work being included in the National Gallery of Victoria’s 2006 Landmarks exhibition.",
+          "Josepha Petrick’s career received a significant boost when her work was included in the National Gallery of Victoria’s 2006 Landmarks exhibition and its catalogue."
+        ],
+        "explanation": "Both statements assess the effect of inclusion in the same named exhibition on Petrick’s career. One says her career remained stagnant despite that inclusion; the other says it received a significant boost when the inclusion occurred. Mentioning the catalogue does not establish a separate career episode.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Her career remained stagnant despite her work being included in the National Gallery of Victoria 's 2006 Landmarks exhibition."
+            },
+            {
+              "source": "text",
+              "quote": "Her career received a significant boost when her work was included in the National Gallery of Victoria 's 2006 Landmarks exhibition and its catalogue"
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 7680,
+      "completion_tokens": 2098,
+      "reasoning_tokens": 1260,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1,
+      "logical_incompatibility": 1
+    }
+  }
+}

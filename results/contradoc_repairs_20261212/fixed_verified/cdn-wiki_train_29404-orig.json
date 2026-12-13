@@ -1,0 +1,348 @@
+{
+  "id": "cdn-wiki_train_29404-orig",
+  "fingerprint": "f83a141ac3466603e2b792ed0e3f2627fda7e6b3cee2999f44ad2f8106f46774",
+  "result": {
+    "text_sha256": "07bde18714faea4e5c23563c0548459754172dddaacc715c3a86da9eff9e7e35",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The storm produced 45 tornadoes in the Southeast U.S. resulting in 12 fatalities",
+            "start": 313,
+            "end": 393
+          },
+          "right": {
+            "quote": "The first two tornadoes in the outbreak touched down after 10 : 00 p.m. CST on January 9 in Oklahoma and Louisiana.",
+            "start": 1836,
+            "end": 1951
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The storm produced 45 tornadoes in the Southeast U.S.",
+          "The outbreak’s first two tornadoes touched down after 10:00 p.m. CST on January 9 in Oklahoma and Louisiana."
+        ],
+        "explanation": "The document gives 45 tornadoes in the Southeast U.S. and also 45 for the completed outbreak, yet places one of that outbreak’s first tornadoes in Oklahoma. On the normal reading that these are the same 45 tornadoes, the counts conflict with Oklahoma’s location outside the Southeast.",
+        "coexistence": "The counts could coexist if the storm’s 45 Southeast tornadoes and the outbreak’s 45 tornadoes were different populations, but the document supplies no such distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The storm produced 45 tornadoes in the Southeast U.S. resulting in 12 fatalities"
+            },
+            {
+              "source": "text",
+              "quote": "The first two tornadoes in the outbreak touched down after 10 : 00 p.m. CST on January 9 in Oklahoma and Louisiana."
+            },
+            {
+              "source": "text",
+              "quote": "By the time the outbreak was done it had produced 45 tornadoes , killed 12 people , injured 377 and caused $ 42 million in damages."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reconciliation would require treating the two counts of 45 as referring to different tornado populations; no anchor establishes that distinction.",
+          "assumptions": [
+            "The storm’s 45 tornadoes and the completed outbreak’s 45 tornadoes are the same population.",
+            "Oklahoma is outside the Southeast U.S."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The storm produced 45 tornadoes in the Southeast U.S.",
+                "predicates": [
+                  {
+                    "quote": "The storm produced 45 tornadoes in the Southeast U.S.",
+                    "meaning": "The Great Storm of 1975 produced 45 tornadoes in the Southeast U.S.",
+                    "operators": [
+                      "45",
+                      "in the Southeast U.S."
+                    ]
+                  },
+                  {
+                    "quote": "resulting in 12 fatalities",
+                    "meaning": "Those tornadoes resulted in 12 deaths.",
+                    "operators": [
+                      "12"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The outbreak’s first two tornadoes touched down after 10:00 p.m. CST on January 9 in Oklahoma and Louisiana.",
+                "predicates": [
+                  {
+                    "quote": "The first two tornadoes in the outbreak touched down after 10 : 00 p.m. CST on January 9 in Oklahoma and Louisiana.",
+                    "meaning": "The earliest two tornadoes of this outbreak touched down after the stated time on January 9, in Oklahoma and Louisiana.",
+                    "operators": [
+                      "first two",
+                      "in the outbreak",
+                      "after 10 : 00 p.m. CST on January 9",
+                      "in Oklahoma and Louisiana"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The document treats the outbreak as part of this storm, so the targets concern the same storm and outbreak; no second event is indicated. The left-hand 45 is a tornado count with a stated Southeast U.S. location, whereas the right-hand two are the outbreak’s earliest tornadoes, with stated touchdown locations and time. The wider document also gives 45 as the completed outbreak’s total. The comparison depends on how the left-hand geographic scope applies to that total, including the Oklahoma touchdown; neither target alone specifies a separate count for Oklahoma.",
+            "coverage_notes": "The left-hand assertion of 12 fatalities is not compared with a fatality assertion in the right-hand span. No internal conflict is needed for the selected comparison."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The storm produced 45 tornadoes in the Southeast U.S. resulting in 12 fatalities",
+            "start": 313,
+            "end": 393
+          },
+          "right": {
+            "quote": "Illinois and Indiana each experienced three lunch - hour tornadoes.",
+            "start": 2437,
+            "end": 2504
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The storm produced 45 tornadoes in the Southeast U.S.",
+          "Illinois and Indiana each experienced three lunch-hour tornadoes."
+        ],
+        "explanation": "The left target places 45 tornadoes in the Southeast U.S. The document also gives 45 as the total for this outbreak, while the right target counts six of its tornadoes in Illinois and Indiana, outside the Southeast. The 12-fatality assertion has no conflicting counterpart.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The storm produced 45 tornadoes in the Southeast U.S. resulting in 12 fatalities"
+            },
+            {
+              "source": "text",
+              "quote": "Illinois and Indiana each experienced three lunch - hour tornadoes."
+            },
+            {
+              "source": "text",
+              "quote": "By the time the outbreak was done it had produced 45 tornadoes , killed 12 people , injured 377 and caused $ 42 million in damages."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "A storm with 45 tornadoes in the Southeast and six in Illinois and Indiana cannot have produced only 45 tornadoes in that same outbreak.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The storm produced 45 tornadoes in the Southeast U.S.",
+                "predicates": [
+                  {
+                    "quote": "The storm produced 45 tornadoes in the Southeast U.S.",
+                    "meaning": "The storm produced 45 tornadoes located in the Southeast U.S.",
+                    "operators": [
+                      "45",
+                      "in the Southeast U.S."
+                    ]
+                  },
+                  {
+                    "quote": "resulting in 12 fatalities",
+                    "meaning": "Those tornadoes resulted in 12 deaths.",
+                    "operators": [
+                      "resulting in",
+                      "12"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Illinois and Indiana each experienced three lunch-hour tornadoes.",
+                "predicates": [
+                  {
+                    "quote": "Illinois and Indiana each experienced three lunch - hour tornadoes.",
+                    "meaning": "Illinois experienced three tornadoes around lunchtime, and Indiana experienced three tornadoes around lunchtime.",
+                    "operators": [
+                      "each",
+                      "three",
+                      "lunch - hour"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the same storm and its tornado outbreak; the surrounding account places the Illinois and Indiana tornadoes on January 10. The right span counts three per state, or six across those two states. The left span locates its stated 45 tornadoes in the Southeast U.S., but does not say they occurred only there. Elsewhere the document calls 45 the outbreak-wide total. The right span makes no fatality assertion.",
+            "coverage_notes": "The left span’s assertion of 12 resulting fatalities has no corresponding assertion in the right span. The document’s outbreak-wide total creates a scope question for the left span’s geographic wording; neither target identifies a separate storm or outbreak."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The storm produced 45 tornadoes in the Southeast U.S. resulting in 12 fatalities",
+            "start": 313,
+            "end": 393
+          },
+          "right": {
+            "quote": "By the time the outbreak was done it had produced 45 tornadoes , killed 12 people , injured 377 and caused $ 42 million in damages.",
+            "start": 3449,
+            "end": 3580
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The storm produced 45 tornadoes in the Southeast U.S.",
+          "By the end of the outbreak, it had produced 45 tornadoes."
+        ],
+        "explanation": "The left target counts 45 storm-produced tornadoes in the Southeast U.S.; the right counts 45 for the outbreak as a whole. The document places one of the outbreak’s first tornadoes in Oklahoma. On the normal reading that the storm’s tornadoes and its outbreak share an inventory, the outbreak cannot have both 45 in the Southeast and a tornado outside it if its total is 45.",
+        "coexistence": "The counts could coexist only if the storm’s Southeast tornadoes and the outbreak’s tornadoes were different sets, a distinction the text does not establish.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The storm produced 45 tornadoes in the Southeast U.S. resulting in 12 fatalities"
+            },
+            {
+              "source": "text",
+              "quote": "By the time the outbreak was done it had produced 45 tornadoes , killed 12 people , injured 377 and caused $ 42 million in damages."
+            },
+            {
+              "source": "text",
+              "quote": "The first two tornadoes in the outbreak touched down after 10 : 00 p.m. CST on January 9 in Oklahoma and Louisiana."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "A separate, unmentioned set of storm-produced Southeast tornadoes would let both counts stand despite the outbreak’s Oklahoma tornado. The document does not identify such a separate set.",
+          "assumptions": [
+            "The storm’s tornado count and its tornado outbreak use the same inventory of tornadoes."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The storm produced 45 tornadoes in the Southeast U.S.",
+                "predicates": [
+                  {
+                    "quote": "The storm produced 45 tornadoes in the Southeast U.S.",
+                    "meaning": "The storm produced 45 tornadoes in the Southeast U.S.",
+                    "operators": [
+                      "45",
+                      "in the Southeast U.S."
+                    ]
+                  },
+                  {
+                    "quote": "resulting in 12 fatalities",
+                    "meaning": "The tornado-producing storm resulted in 12 deaths.",
+                    "operators": [
+                      "resulting in",
+                      "12"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "By the end of the outbreak, it had produced 45 tornadoes.",
+                "predicates": [
+                  {
+                    "quote": "the outbreak was done",
+                    "meaning": "The outbreak ended.",
+                    "operators": [
+                      "By the time"
+                    ]
+                  },
+                  {
+                    "quote": "it had produced 45 tornadoes",
+                    "meaning": "The outbreak had produced 45 tornadoes by its end; no geographic restriction is stated here.",
+                    "operators": [
+                      "By the time the outbreak was done",
+                      "had produced",
+                      "45"
+                    ]
+                  },
+                  {
+                    "quote": "killed 12 people",
+                    "meaning": "The outbreak killed 12 people.",
+                    "operators": [
+                      "By the time the outbreak was done",
+                      "12"
+                    ]
+                  },
+                  {
+                    "quote": "injured 377",
+                    "meaning": "The outbreak injured 377 people.",
+                    "operators": [
+                      "By the time the outbreak was done",
+                      "377"
+                    ]
+                  },
+                  {
+                    "quote": "caused $ 42 million in damages",
+                    "meaning": "The outbreak caused $42 million in damages.",
+                    "operators": [
+                      "By the time the outbreak was done",
+                      "$ 42 million"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "“The storm” and “the outbreak” refer in context to the Great Storm of 1975 and its tornado outbreak, not to separately established events. The left count is explicitly located in the Southeast U.S.; the right count covers the outbreak without a stated geographic limit. The document also describes tornadoes outside the Southeast, but the right span does not say where its 45 occurred. “By the time” sets an end-of-outbreak bound, not a later reversal. Both spans give 12 deaths; the left expresses a resulting-fatalities relation, while the right says the outbreak killed people. Neither span attributes its figures to a separate speaker or report.",
+            "coverage_notes": "The unselected death predicates have the same stated count. Only the right span asserts 377 injuries and $42 million in damages. No conflict internal to either target span is apparent."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 3,
+      "fresh_calls": 6,
+      "prompt_tokens": 15996,
+      "completion_tokens": 7008,
+      "reasoning_tokens": 4595,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2,
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 65.83043429197278
+}

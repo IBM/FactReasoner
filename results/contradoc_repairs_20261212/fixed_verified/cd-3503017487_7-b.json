@@ -1,0 +1,128 @@
+{
+  "id": "cd-3503017487_7-b",
+  "fingerprint": "8e080c3d07c734f4e9f91b9bab717c216df366670a0d5daaeb02be1ae40c817d",
+  "result": {
+    "text_sha256": "5bff3c0858a9e801a0e92db8245c8801abb1d48acdf151e9746f1fc7eb581c75",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The west gallery , which contained an organ , was installed in 1803.",
+            "start": 1472,
+            "end": 1540
+          },
+          "right": {
+            "quote": "At the west end of the church is a late - 18th - century musicians ' gallery , whose front panel has painted coats of arms.",
+            "start": 3557,
+            "end": 3680
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The west gallery was installed in 1803.",
+          "The musicians’ gallery at the west end of the church is described as late-18th-century."
+        ],
+        "explanation": "On the normal reading that both spans refer to the church’s west gallery, its installation in 1803 conflicts with describing the gallery as late-18th-century. That reading depends on identifying the two mentions and taking the period description to date the gallery itself.",
+        "coexistence": "The gallery could have existed in the late 18th century and been installed at the church in 1803, but that requires an unmentioned prior existence and later installation.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The west gallery , which contained an organ , was installed in 1803."
+            },
+            {
+              "source": "text",
+              "quote": "At the west end of the church is a late - 18th - century musicians ' gallery , whose front panel has painted coats of arms."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The spans give different dates for an apparently shared gallery. Making both dates apply requires the gallery to have existed before its stated 1803 installation; neither span establishes that history.",
+          "assumptions": [
+            "The musicians’ gallery at the west end is the west gallery installed in 1803.",
+            "“Late - 18th - century” dates the gallery itself, rather than a distinct feature of it."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The west gallery was installed in 1803.",
+                "predicates": [
+                  {
+                    "quote": "which contained an organ",
+                    "meaning": "The west gallery contained an organ.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "was installed in 1803",
+                    "meaning": "The west gallery was installed in 1803.",
+                    "operators": [
+                      "in 1803"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The musicians’ gallery at the west end of the church is described as late-18th-century.",
+                "predicates": [
+                  {
+                    "quote": "At the west end of the church is a late - 18th - century musicians ' gallery",
+                    "meaning": "A musicians’ gallery is at the west end of the church.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "late - 18th - century musicians ' gallery",
+                    "meaning": "The musicians’ gallery is described as late-18th-century.",
+                    "operators": [
+                      "late - 18th - century"
+                    ]
+                  },
+                  {
+                    "quote": "whose front panel has painted coats of arms",
+                    "meaning": "The musicians’ gallery’s front panel has painted coats of arms.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The document context supports reading both mentions as the church’s west gallery; it does not establish a second gallery. The left date applies to installation, while the right date describes the gallery. Neither span attributes its assertion to a speaker or supplies a quantity.",
+            "coverage_notes": "Unselected assertions concern the organ, the gallery’s location, and its painted front panel. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 5510,
+      "completion_tokens": 1609,
+      "reasoning_tokens": 863,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 27.43262145796325
+}

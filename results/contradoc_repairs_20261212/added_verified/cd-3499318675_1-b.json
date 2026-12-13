@@ -1,0 +1,150 @@
+{
+  "id": "cd-3499318675_1-b",
+  "fingerprint": "060cdde11792676f9aecb121987db528a0b7553cd5e9478e5b4c7145c999bd01",
+  "result": {
+    "text_sha256": "217a4d8e68572010e6f259b56066b7c2fd1d4555f23a709bbef5ae5261df7ac3",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "NY 31B continued on , intersecting several local highways before crossing into Onondaga County and terminating at an intersection with NY 5 in the town of Elbridge.",
+            "start": 1322,
+            "end": 1486
+          },
+          "right": {
+            "quote": "It did not serve as a connector between NY 31, its parent route, in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge.",
+            "start": 1490,
+            "end": 1646
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "NY 31B continued through Onondaga County and terminated at an intersection with NY 5 in Elbridge.",
+          "NY 31B did not serve as a connector between NY 31 in Weedsport and NY 5 in Elbridge."
+        ],
+        "explanation": "The targets concern the same NY 31B route. The left target places its terminus at NY 5 in Elbridge; the route description places its beginning at NY 31 in Weedsport. The right target denies that this route served as a connector between those endpoints, while the document also explicitly says it did.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "NY 31B began at an intersection with its parent route , NY 31 , in the Cayuga County village of Weedsport."
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B continued on , intersecting several local highways before crossing into Onondaga County and terminating at an intersection with NY 5 in the town of Elbridge."
+            },
+            {
+              "source": "text",
+              "quote": "It did not serve as a connector between NY 31, its parent route, in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge."
+            },
+            {
+              "source": "text",
+              "quote": "It served as a connector between NY 31 , its parent route , in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The same route is described as beginning at NY 31 and terminating at NY 5, and the document expressly affirms the connector relation that the right target denies. No distinct route or period is stated to separate the claims.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "NY 31B continued through Onondaga County and terminated at an intersection with NY 5 in Elbridge.",
+                "predicates": [
+                  {
+                    "quote": "NY 31B continued on",
+                    "meaning": "NY 31B continued along the route being described.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "intersecting several local highways",
+                    "meaning": "NY 31B intersected more than one local highway.",
+                    "operators": [
+                      "several"
+                    ]
+                  },
+                  {
+                    "quote": "before crossing into Onondaga County",
+                    "meaning": "NY 31B crossed into Onondaga County after the described local-highway intersections.",
+                    "operators": [
+                      "before"
+                    ]
+                  },
+                  {
+                    "quote": "terminating at an intersection with NY 5 in the town of Elbridge",
+                    "meaning": "NY 31B terminated where it intersected NY 5 in the town of Elbridge.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  2,
+                  3
+                ]
+              },
+              {
+                "claim": "NY 31B did not serve as a connector between NY 31 in Weedsport and NY 5 in Elbridge.",
+                "predicates": [
+                  {
+                    "quote": "It did not serve as a connector between NY 31, its parent route, in the Cayuga County village of Weedsport and NY 5 in the Onondaga County town of Elbridge.",
+                    "meaning": "NY 31B did not serve as a connector between NY 31 at Weedsport and NY 5 at Elbridge.",
+                    "operators": [
+                      "did not"
+                    ]
+                  },
+                  {
+                    "quote": "NY 31, its parent route",
+                    "meaning": "NY 31 was NY 31B’s parent route.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the Cayuga County village of Weedsport",
+                    "meaning": "Weedsport is a village in Cayuga County.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NY 5 in the Onondaga County town of Elbridge",
+                    "meaning": "The referenced NY 5 location is in Elbridge, a town in Onondaga County.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“It” refers to NY 31B. The route description identifies the same route as beginning at NY 31 in Weedsport and ending at NY 5 in Elbridge; the left span describes its approach to that endpoint. The right span denies the connector relation for those endpoints, rather than denying the endpoint intersection itself. Both targets concern the described route, with no stated separate event or period.",
+            "coverage_notes": "The left span’s several local-highway intersections are not the selected cross-target comparison. The right span’s parent-route and place assertions are retained separately; neither supplies an independent denial of a left-span predicate. No internal conflict occurs within either target."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 3,
+      "prompt_tokens": 5234,
+      "completion_tokens": 3813,
+      "reasoning_tokens": 2396,
+      "failed_attempts": 1,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 51.78660554101225
+}

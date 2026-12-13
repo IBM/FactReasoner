@@ -1,0 +1,147 @@
+{
+  "id": "cdn-news_train_124-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "b60aff112ac7ae6ba4ab3dc84d0d331eab9413494212c59fef95a87a68f51cfc",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Brendon Pelser said he saw pure terror in the faces of his fellow passengers after an engine fell from a wing as it took off from Cape Town, South Africa, Wednesday.",
+            "start": 10,
+            "end": 175
+          },
+          "right": {
+            "quote": "The jet had only been in the air about 10 minutes before the engine fell.",
+            "start": 622,
+            "end": 695
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Brendon Pelser said he saw terror among fellow passengers after an engine fell from the plane’s wing as it took off from Cape Town.",
+          "The jet had been in the air about 10 minutes before the engine fell."
+        ],
+        "explanation": "The references to the engine falling describe the same event. One span places the fall during takeoff; the other places it about 10 minutes after the jet became airborne.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "an engine fell from a wing as it took off from Cape Town"
+            },
+            {
+              "source": "text",
+              "quote": "The jet had only been in the air about 10 minutes before the engine fell."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The jet had only been in the air about 10 minutes before the engine fell.",
+            "start": 622,
+            "end": 695
+          },
+          "right": {
+            "quote": "An object had been sucked into the engine as the nose wheel lifted from the ground and officials are trying to identify it.",
+            "start": 1203,
+            "end": 1326
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The jet had been airborne for about 10 minutes when the engine fell.",
+          "An object was sucked into the engine as the nose wheel lifted from the ground."
+        ],
+        "explanation": "The spans date different events: the object entered the engine at takeoff, while the engine fell after about 10 minutes in the air. They do not say those events happened simultaneously.",
+        "coexistence": "The object was sucked in during takeoff, and the engine fell later in the flight.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The jet had only been in the air about 10 minutes before the engine fell."
+            },
+            {
+              "source": "text",
+              "quote": "An object had been sucked into the engine as the nose wheel lifted from the ground"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "\"We heard something crash and bang, the plane veering left and right.",
+            "start": 696,
+            "end": 765
+          },
+          "right": {
+            "quote": "As the nose wheel lifted from the ground, \"the captain heard a loud noise immediately followed by a yaw of the aircraft (sideways slippage) to the right,\" the airline said in a news release.",
+            "start": 1581,
+            "end": 1771
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Pelser said the passengers heard a crash and bang and the plane veered left and right.",
+          "The airline said the captain heard a loud noise as the nose wheel lifted, immediately followed by a yaw to the right."
+        ],
+        "explanation": "Both describe the same takeoff incident, but the airline specifies the aircraft’s direction immediately after the noise. Pelser’s account of veering left and right does not rule out an initial movement to the right.",
+        "coexistence": "The plane could have yawed right immediately after the noise and veered in both directions during the episode Pelser described.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "\"We heard something crash and bang, the plane veering left and right."
+            },
+            {
+              "source": "text",
+              "quote": "As the nose wheel lifted from the ground, \"the captain heard a loud noise immediately followed by a yaw of the aircraft (sideways slippage) to the right,\" the airline said in a news release."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "cached_calls": 5,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 2
+    }
+  }
+}

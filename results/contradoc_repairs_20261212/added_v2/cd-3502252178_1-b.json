@@ -1,0 +1,191 @@
+{
+  "id": "cd-3502252178_1-b",
+  "fingerprint": "e90e8c1058687f35aa92b1f8da714023d9332b87de2ad74bbcba562f75847ffe",
+  "result": {
+    "text_sha256": "b88d2a66bc589c1966789d6dd5ddd818b9cc80da52f14e7403e5ed64bb74433e",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The episode was written by a single writer, John Smith.",
+            "start": 192,
+            "end": 247
+          },
+          "right": {
+            "quote": "The writing staff used their individual childhood experiences as inspirations to come up with much of the story lines for this episode.",
+            "start": 4642,
+            "end": 4777
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The episode was written by a single writer, John Smith.",
+          "Members of the writing staff drew on their individual childhood experiences to develop much of the episode’s storylines."
+        ],
+        "explanation": "Both spans concern the same episode, but developing story ideas does not necessarily mean being its writer. A separate production sentence names three writers, but that is not a conflict between the two target spans.",
+        "coexistence": "Staff members could contribute story ideas while one person wrote the episode.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The episode was written by a single writer, John Smith."
+            },
+            {
+              "source": "text",
+              "quote": "The writing staff used their individual childhood experiences as inspirations to come up with much of the story lines for this episode."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The episode was written by a single writer, John Smith.",
+            "start": 192,
+            "end": 247
+          },
+          "right": {
+            "quote": "In an interview with Paul Tibbitt , one of the episode 's writers , he told that \" Sailor Mouth \" is his second favorite SpongeBob episode.",
+            "start": 6879,
+            "end": 7018
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "John Smith was the sole writer of the episode “Sailor Mouth.”",
+          "Paul Tibbitt was one of the writers of “Sailor Mouth.”"
+        ],
+        "explanation": "Both claims concern the writing of the same named episode. Calling John Smith its single writer excludes Paul Tibbitt from being one of its writers.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The episode was written by a single writer, John Smith."
+            },
+            {
+              "source": "text",
+              "quote": "Paul Tibbitt , one of the episode 's writers"
+            },
+            {
+              "source": "text",
+              "quote": "\" Sailor Mouth \" is his second favorite SpongeBob episode"
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.",
+            "start": 2471,
+            "end": 2550
+          },
+          "right": {
+            "quote": "Eventually , he loses the game and accidentally utters the swear word.",
+            "start": 2675,
+            "end": 2745
+          },
+          "proposal_samples": []
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "SpongeBob and Patrick vow to Mr. Krabs that they will never use swear words again.",
+          "After losing a game, SpongeBob accidentally utters a swear word."
+        ],
+        "explanation": "SpongeBob’s later utterance breaks the vow, but the vow reports what he promised, not that he succeeded in keeping it. The accidental use is surprising in light of the promise, not logically incompatible with it.",
+        "coexistence": "SpongeBob made the vow and then accidentally broke it.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again."
+            },
+            {
+              "source": "text",
+              "quote": "Eventually , he loses the game and accidentally utters the swear word."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again.",
+            "start": 2471,
+            "end": 2550
+          },
+          "right": {
+            "quote": "When they all reach her house , they repeat the same swear words that Mr. Krabs used.",
+            "start": 3420,
+            "end": 3505
+          },
+          "proposal_samples": []
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "SpongeBob and Patrick vow to Mr. Krabs that they will never use swear words again.",
+          "At Mama Krabs’s house, SpongeBob and Patrick repeat the swear words Mr. Krabs used."
+        ],
+        "explanation": "Repeating the words breaks their vow, but making a vow does not establish that they will keep it. The two events can both occur.",
+        "coexistence": "They make the vow and subsequently break it.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "SpongeBob and Patrick vow Mr. Krabs that they will never use swear words again."
+            },
+            {
+              "source": "text",
+              "quote": "When they all reach her house , they repeat the same swear words that Mr. Krabs used."
+            },
+            {
+              "source": "text",
+              "quote": "Mr. Krabs scolds SpongeBob and Patrick for saying all those bad words in front of her"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 1,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 4,
+      "fresh_calls": 4,
+      "prompt_tokens": 11184,
+      "completion_tokens": 1852,
+      "reasoning_tokens": 1090,
+      "unique_candidates": 4
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1,
+      "logical_incompatibility": 1,
+      "pragmatic_tension": 2
+    }
+  },
+  "seconds": 22.7202436249936
+}

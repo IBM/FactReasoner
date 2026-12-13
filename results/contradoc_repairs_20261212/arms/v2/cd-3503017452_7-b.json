@@ -1,0 +1,120 @@
+{
+  "id": "cd-3503017452_7-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "9d06c17381806bae0e9493d4696baab725bf357dd95b0f091a6a028a346c82a0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "between 735 and 2 @,@ 180 vehicles travel along the highway on an average day in 2012.",
+            "start": 366,
+            "end": 452
+          },
+          "right": {
+            "quote": "As few as 500 vehicles used the highway on an average day at its western terminus in Cornish.",
+            "start": 1935,
+            "end": 2028
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "In 2012, between 735 and 2,180 vehicles traveled along SR-61 on an average day.",
+          "As few as 500 vehicles used SR-61 on an average day at its western terminus in Cornish."
+        ],
+        "explanation": "The normal reading treats the western-terminus figure as part of the highway traffic account summarized for 2012. On that reading, 500 is below the stated minimum of 735. The text does not explicitly date the 500-vehicle figure, so the conflict depends on an inferred alignment rather than an established shared year.",
+        "coexistence": "The 500-vehicle figure could come from a different year's survey, but the text does not say that it does.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "between 735 and 2 @,@ 180 vehicles travel along the highway on an average day in 2012."
+            },
+            {
+              "source": "text",
+              "quote": "As few as 500 vehicles used the highway on an average day at its western terminus in Cornish."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The western-terminus figure refers to 2012, the year specified for the highway-wide range.",
+            "The highway-wide range includes traffic at the western terminus."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "At the intersection of SR - 23 ( 4800 West ) and 13400 North in the center of Cornish , SR - 61 departs east on 13400 North due east",
+            "start": 480,
+            "end": 612
+          },
+          "right": {
+            "quote": "The highway 's name changes from 13400 South to Center Street through Lewiston.",
+            "start": 1181,
+            "end": 1260
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "SR-61 departs east from the SR-23 intersection in Cornish on 13400 North.",
+          "The highway’s name changes from 13400 South to Center Street through Lewiston."
+        ],
+        "explanation": "The account describes SR-61 continuing east from Cornish toward Lewiston. On the normal reading, the name before the stated change to Center Street is the name given for that continuing road in Cornish, but the two spans give it as 13400 North and 13400 South. An unmentioned renaming between the towns could reconcile them, so the conflict depends on an inferred alignment rather than an explicitly identical location.",
+        "coexistence": "The road could change from 13400 North to 13400 South between Cornish and Lewiston, but the text does not report such a change.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "SR - 61 departs east on 13400 North due east"
+            },
+            {
+              "source": "text",
+              "quote": "Exiting Cornish , the highway crosses the Bear River and continues east through rural Cache County."
+            },
+            {
+              "source": "text",
+              "quote": "The highway 's name changes from 13400 South to Center Street through Lewiston."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The name given for SR-61 as it leaves Cornish remains its name on the approach to Lewiston, before the stated change to Center Street."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 5228,
+      "completion_tokens": 2481,
+      "reasoning_tokens": 1567,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2
+    }
+  }
+}

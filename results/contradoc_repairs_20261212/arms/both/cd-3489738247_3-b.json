@@ -1,0 +1,332 @@
+{
+  "id": "cd-3489738247_3-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "cc9c8163a29ad8bb2a72a0d0aa4c411bb356fb5f16aed2f397f87f08cf87fac5",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "His case will be tried in Tianjin, a city near the Chinese capital, Beijing.",
+            "start": 1295,
+            "end": 1371
+          },
+          "right": {
+            "quote": "The president of China's supreme court recently told reporters there would be no trials for accused former leaders like Zhou.",
+            "start": 1371,
+            "end": 1496
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "Zhou Yongkang's case will be tried in Tianjin.",
+          "The president of China's supreme court recently told reporters that there would be no trials for accused former leaders like Zhou."
+        ],
+        "explanation": "The text says Zhou’s case will be tried, while reporting that the supreme court president said there would be no trials for accused former leaders like Zhou. Those prospective outcomes conflict, but the latter is attributed to the president rather than asserted as the narrator’s own prediction.",
+        "coexistence": "The president could have made the reported statement even if Zhou’s case will be tried; the text does not establish that his statement was correct.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "His case will be tried in Tianjin, a city near the Chinese capital, Beijing."
+            },
+            {
+              "source": "text",
+              "quote": "The president of China's supreme court recently told reporters there would be no trials for accused former leaders like Zhou."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“told reporters” explicitly makes the no-trials proposition the president’s reported statement. That attribution distinguishes it from the text’s unqualified prediction that Zhou’s case will be tried; it does not turn “no trials” into “no public trials” or establish a later change of position.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Zhou Yongkang's case will be tried in Tianjin.",
+                "predicates": [
+                  {
+                    "quote": "His case will be tried in Tianjin",
+                    "meaning": "Zhou Yongkang's case is to be tried in Tianjin.",
+                    "operators": [
+                      "will"
+                    ]
+                  },
+                  {
+                    "quote": "Tianjin, a city near the Chinese capital, Beijing",
+                    "meaning": "Tianjin is a city near Beijing.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the Chinese capital, Beijing",
+                    "meaning": "Beijing is China's capital.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The president of China's supreme court recently told reporters that there would be no trials for accused former leaders like Zhou.",
+                "predicates": [
+                  {
+                    "quote": "The president of China's supreme court recently told reporters there would be no trials for accused former leaders like Zhou.",
+                    "meaning": "The president of China's supreme court recently made this statement to reporters; the span attributes the prediction to that speaker.",
+                    "operators": [
+                      "recently",
+                      "told reporters"
+                    ]
+                  },
+                  {
+                    "quote": "there would be no trials for accused former leaders like Zhou",
+                    "meaning": "Within the president's reported statement, trials would not occur for accused former leaders of the class that includes Zhou.",
+                    "operators": [
+                      "would be no",
+                      "for accused former leaders like Zhou"
+                    ]
+                  },
+                  {
+                    "quote": "accused former leaders like Zhou",
+                    "meaning": "Zhou is presented as an accused former leader.",
+                    "operators": [
+                      "accused",
+                      "former",
+                      "like Zhou"
+                    ]
+                  },
+                  {
+                    "quote": "The president of China's supreme court",
+                    "meaning": "The speaker held the role of president of China's supreme court.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left span's “His” refers to Zhou. Both spans concern prospective trials, and the right span's class of accused former leaders expressly includes Zhou. The left is an unqualified prediction about his case; the right reports a recent statement by a different speaker about that class. The text does not establish a separate case, trial, or intervening change of position. The right-hand prediction remains attributed to the court president, so the spans need not represent the same speaker's commitment.",
+            "coverage_notes": "The unselected predicates identify the trial location and geography, the reported speaker's role, and Zhou's inclusion in the stated class. There is no internal conflict within either target span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "there would be no trials for accused former leaders like Zhou",
+            "start": 1434,
+            "end": 1495
+          },
+          "right": {
+            "quote": "who has predicted a suspended death sentence for Zhou",
+            "start": 3709,
+            "end": 3762
+          },
+          "proposal_samples": []
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "The president of China’s supreme court reportedly said there would be no trials for accused former leaders like Zhou.",
+          "Lam has predicted a suspended death sentence for Zhou."
+        ],
+        "explanation": "The court president’s reported statement rules out trials for accused former leaders like Zhou, while Lam predicts a sentence for Zhou. A sentence prediction is surprising alongside a no-trials statement, but it does not assert that a trial or sentencing occurred. The two speakers’ statements can coexist without being an author-level contradiction.",
+        "coexistence": "The court president said there would be no trials; Lam nevertheless predicted a suspended death sentence. These are distinct speakers’ statements about Zhou’s future, not two asserted outcomes.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The president of China's supreme court recently told reporters there would be no trials for accused former leaders like Zhou."
+            },
+            {
+              "source": "text",
+              "quote": "said Lam, who has predicted a suspended death sentence for Zhou."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor reports a no-trials statement; the second reports Lam’s prediction, not an actual sentence or trial. Neither report establishes that its forecast came to pass.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The president of China’s supreme court reportedly said there would be no trials for accused former leaders like Zhou.",
+                "predicates": [
+                  {
+                    "quote": "there would be no trials for accused former leaders like Zhou",
+                    "meaning": "No trials were expected for the class of accused former leaders that includes Zhou. In context, this is what the president of China’s supreme court recently told reporters, not an independently established outcome.",
+                    "operators": [
+                      "would",
+                      "no",
+                      "accused former leaders like Zhou"
+                    ]
+                  },
+                  {
+                    "quote": "accused former leaders like Zhou",
+                    "meaning": "Zhou is treated as an example of an accused former leader.",
+                    "operators": [
+                      "accused",
+                      "former",
+                      "like Zhou"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Lam has predicted a suspended death sentence for Zhou.",
+                "predicates": [
+                  {
+                    "quote": "who has predicted a suspended death sentence for Zhou",
+                    "meaning": "Lam has made a prediction that Zhou would receive a suspended death sentence; the span does not say Zhou has received one.",
+                    "operators": [
+                      "has predicted",
+                      "a suspended death sentence"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both targets concern Zhou’s case. The first reports a recent statement to reporters by the president of China’s supreme court about future trials for a class including Zhou. The second reports Lam’s prediction about Zhou’s sentence. A predicted sentence is not an assertion that a trial or sentencing occurred. Document order supplies no intervening reversal, and the speakers’ commitments remain distinct.",
+            "coverage_notes": "The left span’s description of Zhou as an accused former leader is inventoried but is not the selected comparison. Neither span identifies a separate case or event."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "State media have cited his subsequent conviction as a prime example of Xi's resolve to clean up the party.",
+            "start": 3206,
+            "end": 3312
+          },
+          "right": {
+            "quote": "The former Chongqing Communist Party chief's supporters, however, have long called him a political victim",
+            "start": 3313,
+            "end": 3418
+          },
+          "proposal_samples": []
+        },
+        "verdict": "reported_disagreement",
+        "claims": [
+          "State media have cited Bo Xilai’s conviction as a prime example of Xi’s resolve to clean up the party.",
+          "Bo Xilai’s supporters have long called him a political victim."
+        ],
+        "explanation": "The spans attribute contrasting portrayals of Bo Xilai’s conviction to state media and to his supporters. They do not assert those portrayals as mutually exclusive facts.",
+        "coexistence": "State media can cite the conviction as an example of Xi’s resolve while Bo’s supporters call him a political victim.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Bo Xilai, a former Communist leader sentenced to life in prison for corruption in 2013."
+            },
+            {
+              "source": "text",
+              "quote": "State media have cited his subsequent conviction as a prime example of Xi's resolve to clean up the party."
+            },
+            {
+              "source": "text",
+              "quote": "The former Chongqing Communist Party chief's supporters, however, have long called him a political victim"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The same conviction receives different attributed characterizations. Calling Bo a political victim does not, by itself, negate that state media cited his conviction as an example of Xi’s resolve.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "State media have cited Bo Xilai’s conviction as a prime example of Xi’s resolve to clean up the party.",
+                "predicates": [
+                  {
+                    "quote": "State media have cited his subsequent conviction as a prime example of Xi's resolve to clean up the party.",
+                    "meaning": "State media have presented Bo Xilai’s conviction as a prime example of Xi’s resolve.",
+                    "operators": [
+                      "State media",
+                      "have",
+                      "subsequent",
+                      "as a prime example"
+                    ]
+                  },
+                  {
+                    "quote": "his subsequent conviction",
+                    "meaning": "Bo Xilai was convicted after his downfall.",
+                    "operators": [
+                      "subsequent"
+                    ]
+                  },
+                  {
+                    "quote": "Xi's resolve to clean up the party",
+                    "meaning": "The resolve attributed to Xi is directed toward cleaning up the party; the phrase does not assert that the cleaning is complete.",
+                    "operators": [
+                      "Xi's",
+                      "to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Bo Xilai’s supporters have long called him a political victim.",
+                "predicates": [
+                  {
+                    "quote": "The former Chongqing Communist Party chief's supporters, however, have long called him a political victim",
+                    "meaning": "Supporters of Bo Xilai have, over an extended period, described him as a political victim. The victim characterization is attributed to those supporters.",
+                    "operators": [
+                      "supporters",
+                      "however",
+                      "have long"
+                    ]
+                  },
+                  {
+                    "quote": "former Chongqing Communist Party chief",
+                    "meaning": "Bo Xilai formerly held the position of Chongqing Communist Party chief.",
+                    "operators": [
+                      "former"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Bo Xilai: context links “his subsequent conviction” to Bo’s conviction following his downfall, and “him” to the former Chongqing Communist Party chief. The left attributes an interpretation of that conviction to state media; the right attributes a characterization of Bo to his supporters. “Subsequent” orders the conviction after the downfall, while “have long” describes the duration of the supporters’ characterization. Neither span gives a quantity.",
+            "coverage_notes": "The selected comparison retains the distinct speakers and claims. The remaining predicates record the conviction, Xi’s stated objective, and Bo’s former position; neither span asserts that Xi completed the cleanup."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "reported_disagreement": 2,
+      "pragmatic_tension": 1
+    }
+  }
+}

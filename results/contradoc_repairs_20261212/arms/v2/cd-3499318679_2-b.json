@@ -1,0 +1,122 @@
+{
+  "id": "cd-3499318679_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "248fb89dcffdcf0d43d2c850ce3278ea77ce8f4f5f9af71c1f19264f7fe0d3fd",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Following the conclusion of hostilities , the squadron was disbanded in March 1946.",
+            "start": 591,
+            "end": 674
+          },
+          "right": {
+            "quote": "The squadron was disbanded in March 1947.",
+            "start": 6186,
+            "end": 6227
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Following the conclusion of hostilities, No. 20 Squadron was disbanded in March 1946.",
+          "No. 20 Squadron was disbanded in March 1947."
+        ],
+        "explanation": "The summary and history normally refer to the same postwar disbandment, but give different years. Reconciling them as two disbandments would require an intervening reactivation that the text does not supply.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Following the conclusion of hostilities , the squadron was disbanded in March 1946."
+            },
+            {
+              "source": "text",
+              "quote": "The squadron was disbanded in March 1947."
+            },
+            {
+              "source": "text",
+              "quote": "No. 20 Squadron flew its last mission , a transport flight to Balikpapan , on 21 January 1946 , and disbanded at Rathmines on 27 March."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Both dated statements refer to the same postwar disbandment."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The squadron was disbanded in March 1947.",
+            "start": 6186,
+            "end": 6227
+          },
+          "right": {
+            "quote": "No. 20 Squadron flew its last mission , a transport flight to Balikpapan , on 21 January 1946 , and disbanded at Rathmines on 27 March.",
+            "start": 6538,
+            "end": 6673
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "No. 20 Squadron was disbanded in March 1947.",
+          "No. 20 Squadron disbanded at Rathmines on 27 March 1946."
+        ],
+        "explanation": "Both statements refer to the squadron’s disbandment. The year of the second date is resolved by the preceding January 1946 date and the overview’s explicit statement that the squadron was disbanded in March 1946. That conflicts with March 1947.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The squadron was disbanded in March 1947."
+            },
+            {
+              "source": "text",
+              "quote": "Following the conclusion of hostilities , the squadron was disbanded in March 1946."
+            },
+            {
+              "source": "text",
+              "quote": "No. 20 Squadron flew its last mission , a transport flight to Balikpapan , on 21 January 1946 , and disbanded at Rathmines on 27 March."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 9875,
+      "completion_tokens": 1935,
+      "reasoning_tokens": 1174,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "logical_incompatibility": 1
+    }
+  }
+}

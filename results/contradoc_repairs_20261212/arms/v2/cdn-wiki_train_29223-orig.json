@@ -1,0 +1,113 @@
+{
+  "id": "cdn-wiki_train_29223-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "e5db51409ccacb3a40deb596d3470dc9d7ce86418034942032b775ad43ac6c52",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The ship was built by Palmers Shipbuilding and Iron Company",
+            "start": 126,
+            "end": 185
+          },
+          "right": {
+            "quote": "Resolution was built by Palmer Shipbuilding and Iron Company",
+            "start": 4205,
+            "end": 4265
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "HMS Resolution was built by Palmers Shipbuilding and Iron Company.",
+          "HMS Resolution was built by Palmer Shipbuilding and Iron Company."
+        ],
+        "explanation": "Both spans identify the builder of Resolution. The company names differ only by the final “s” in Palmer(s); neither claim says the named company was the ship’s exclusive builder or that the two names refer to different companies.",
+        "coexistence": "The names are spelling variants for the builder in these accounts.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The ship was built by Palmers Shipbuilding and Iron Company"
+            },
+            {
+              "source": "text",
+              "quote": "Resolution was built by Palmer Shipbuilding and Iron Company"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "She was launched in May 1892 and , after completing trials , was commissioned into the Channel Squadron the following December.",
+            "start": 232,
+            "end": 359
+          },
+          "right": {
+            "quote": "She underwent trials in December 1893 , and was commissioned at Portsmouth on 5 December of that year for service in the Channel Squadron.",
+            "start": 4419,
+            "end": 4557
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "HMS Resolution was commissioned into the Channel Squadron in December 1892, after completing trials.",
+          "HMS Resolution underwent trials in December 1893 and was commissioned at Portsmouth on 5 December 1893 for service in the Channel Squadron."
+        ],
+        "explanation": "“The following December” refers to the December after the stated May 1892 launch. The two passages normally describe the same Channel Squadron commissioning, but give it different years. Treating them as separate commissionings would require an additional event not supplied by the text.",
+        "coexistence": "They could describe separate commissionings, but the text does not establish that distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "She was launched in May 1892 and , after completing trials , was commissioned into the Channel Squadron the following December."
+            },
+            {
+              "source": "text",
+              "quote": "She underwent trials in December 1893 , and was commissioned at Portsmouth on 5 December of that year for service in the Channel Squadron."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The Channel Squadron commissioning described in each passage is the same event."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 8991,
+      "completion_tokens": 1860,
+      "reasoning_tokens": 1223,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "id": "cd-3488771884_2-b",
+  "fingerprint": "74610ec9b045afe7b5267d5ca465549efa43eeb007610dd7e5378e5346755dc0",
+  "result": {
+    "text_sha256": "4be0bf5494be9b1559ccdec6ff6d09383736c58ecc355dccf2d9c90ca8a341e4",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "no sailor will sail on a ship abandoned by rats",
+            "start": 2364,
+            "end": 2411
+          },
+          "right": {
+            "quote": "The Judea ships out to Bangkok",
+            "start": 2414,
+            "end": 2444
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "No sailor will sail on a ship abandoned by rats.",
+          "The Judea ships out to Bangkok."
+        ],
+        "explanation": "The left claim says no sailor will sail on a rat-abandoned ship. The account identifies the Judea as such a ship, brings in a new crew, and then says the Judea ships out. On the normal reading that sailors in that crew sailed aboard her, the claims conflict. That crew’s participation is contextual rather than stated in the selected right span.",
+        "coexistence": "They could coexist only if the Judea departed without any sailors aboard, or if the new crew did not sail on her; neither distinction is supplied by the text.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The rats abandon the reshipped barque and a new crew is brought in from Liverpool (because no sailor will sail on a ship abandoned by rats)."
+            },
+            {
+              "source": "text",
+              "quote": "The Judea ships out to Bangkok"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The text supplies no distinction between the rat-abandoned barque and the departing Judea. Reconciliation would require an unmentioned account of how the ship departed without sailors sailing on it.",
+          "assumptions": [
+            "The new crew included sailors who sailed aboard the Judea when it departed."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "No sailor will sail on a ship abandoned by rats.",
+                "predicates": [
+                  {
+                    "quote": "no sailor will sail on a ship abandoned by rats",
+                    "meaning": "No sailor will sail on any ship that rats have abandoned.",
+                    "operators": [
+                      "no sailor",
+                      "will",
+                      "a ship"
+                    ]
+                  },
+                  {
+                    "quote": "abandoned by rats",
+                    "meaning": "Rats abandoned the ship described in the condition.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The Judea ships out to Bangkok.",
+                "predicates": [
+                  {
+                    "quote": "The Judea ships out to Bangkok",
+                    "meaning": "The Judea departs for Bangkok; this does not assert that it arrives.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding account identifies the rat-abandoned barque as the Judea and says a new crew is brought in before the Judea ships out. The left assertion is phrased generally about sailors and ships abandoned by rats, but its stated reason concerns this ship. The right assertion describes a departure, not an arrival. The spans give no separate departure or intervening reversal of the rats’ abandonment.",
+            "coverage_notes": "The left span’s subordinate rat-abandonment predicate is retained. Its general assertion also sits awkwardly beside the contextual statement that a new crew is brought in; that contextual tension is not, by itself, a conflict between the two supplied spans. Neither span gives a date or number of sailors."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3425,
+      "completion_tokens": 1673,
+      "reasoning_tokens": 1023,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 31.2151489170501
+}

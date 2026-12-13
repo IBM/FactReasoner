@@ -1,0 +1,115 @@
+{
+  "id": "cd-3503017445_1-b",
+  "fingerprint": "15c37b2ba6f1c296590311b7301d05f452ac4f2b4de9c3859880b809eba85877",
+  "result": {
+    "text_sha256": "2d57d080c830f18e3d1db9b6e1f34dae67dfa00debd4e0e8c027663b613ceba3",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "she was launched on 8 June 1916.",
+            "start": 787,
+            "end": 819
+          },
+          "right": {
+            "quote": "Krasnyi Kavkaz began construction after World War I.",
+            "start": 1407,
+            "end": 1459
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The ship was launched on 8 June 1916.",
+          "Krasnyi Kavkaz began construction after World War I."
+        ],
+        "explanation": "Both claims concern the same ship. The account places its launch in 1916, after it had already been laid down, yet the right target says its construction began after World War I. The document also explicitly places the beginning of construction during World War I. Reading “began” as “resumed” would change the selected claim.",
+        "coexistence": "They could coexist only if “began construction” meant the start of a separate postwar phase rather than the start of the ship’s construction; that distinction is not asserted.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "she was launched on 8 June 1916."
+            },
+            {
+              "source": "text",
+              "quote": "Krasnyi Kavkaz began construction after World War I."
+            },
+            {
+              "source": "text",
+              "quote": "Laid down on 18 October 1913 at the Rossud Dockyard as Admiral Lazarev for the Imperial Russian Navy as a cruiser of the Svetlana class , she was launched on 8 June 1916."
+            },
+            {
+              "source": "text",
+              "quote": "Krasnyi Kavkaz ( from Russian : \" Красный Кавказ \" - \" Red Caucasus \" ) was a cruiser of the Soviet Navy that began construction during World War I"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The text describes an earlier construction history and a later modified design, but does not establish that “began construction” in the right target means a distinct postwar beginning. That reading would need an added distinction between construction starts.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The ship was launched on 8 June 1916.",
+                "predicates": [
+                  {
+                    "quote": "she was launched on 8 June 1916.",
+                    "meaning": "The ship was launched on that date.",
+                    "operators": [
+                      "on 8 June 1916"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Krasnyi Kavkaz began construction after World War I.",
+                "predicates": [
+                  {
+                    "quote": "Krasnyi Kavkaz began construction after World War I.",
+                    "meaning": "Construction of the ship began after World War I; the predicate is began, not resumed.",
+                    "operators": [
+                      "after World War I"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the same ship, named Admiral Lazarev at launch and later Krasnyi Kavkaz. Launch and the beginning of construction are different events; construction ordinarily begins before launch. The asserted launch date is in 1916, while the asserted construction start is after World War I.",
+            "coverage_notes": "Each span has one substantive assertion. Elsewhere, the document says the ship was laid down in 1913 and that construction was abandoned in 1917. That context does not change the right span’s literal assertion from ‘began’ to ‘resumed’. Neither target span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 5035,
+      "completion_tokens": 2146,
+      "reasoning_tokens": 1411,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 31.39565587497782
+}

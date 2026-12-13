@@ -1,0 +1,156 @@
+{
+  "id": "cd-3499318681_3-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "7716706255929b51d09dc08e5991205f34b97aa3180e75115300fa48a293d568",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The crater is named after Antarctic explorer Ernest Shackleton.",
+            "start": 562,
+            "end": 625
+          },
+          "right": {
+            "quote": "The crater is named after Arctic explorer Ernest Shackleton.",
+            "start": 3144,
+            "end": 3204
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Shackleton crater is named after Ernest Shackleton, described as an Antarctic explorer.",
+          "Shackleton crater is named after Ernest Shackleton, described as an Arctic explorer."
+        ],
+        "explanation": "Both spans identify the same namesake. Neither description says he explored only one polar region, so the descriptions are not mutually exclusive.",
+        "coexistence": "Ernest Shackleton could be described as an explorer of both regions.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The crater is named after Antarctic explorer Ernest Shackleton."
+            },
+            {
+              "source": "text",
+              "quote": "The crater is named after Arctic explorer Ernest Shackleton."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Peaks along the rim of the crater are almost continually illuminated by sunlight , spending about 80 – 90 % of each lunar orbit exposed to the Sun.",
+            "start": 1547,
+            "end": 1694
+          },
+          "right": {
+            "quote": "The location would promote self - sustainability for lunar residents , as perpetual sunlight on the south pole would provide energy for solar panels.",
+            "start": 8437,
+            "end": 8586
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Peaks along Shackleton’s rim receive sunlight for about 80–90% of each lunar orbit.",
+          "The proposed lunar-outpost location would benefit from perpetual sunlight on the south pole to power solar panels."
+        ],
+        "explanation": "The measured 80–90% applies to peaks along the crater rim. The statement about powering an outpost refers more broadly to sunlight on the south pole; it does not say that those particular peaks are illuminated without interruption.",
+        "coexistence": "South-polar sunlight could support solar panels even though the specified rim peaks have periods without sunlight.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Peaks along the rim of the crater are almost continually illuminated by sunlight , spending about 80 – 90 % of each lunar orbit exposed to the Sun."
+            },
+            {
+              "source": "text",
+              "quote": "The location would promote self - sustainability for lunar residents , as perpetual sunlight on the south pole would provide energy for solar panels."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Peaks along the rim of the crater are almost continually illuminated by sunlight , spending about 80 – 90 % of each lunar orbit exposed to the Sun.",
+            "start": 1547,
+            "end": 1694
+          },
+          "right": {
+            "quote": "perpetual sunlight on the south pole would provide energy for solar panels.",
+            "start": 8511,
+            "end": 8586
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Peaks along Shackleton’s rim receive sunlight for about 80–90% of each lunar orbit.",
+          "For the proposed outpost on Shackleton’s rim, perpetual sunlight on the south pole would provide energy for solar panels."
+        ],
+        "explanation": "If the outpost’s proposed solar power relies on the rim peaks described earlier, 80–90% illumination includes periods without sunlight and is not perpetual. The text does not explicitly identify the outpost site with those peaks, so the conflict depends on that inferred alignment.",
+        "coexistence": "The outpost could use a different rim site, but the text does not identify one with uninterrupted sunlight.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Peaks along the rim of the crater are almost continually illuminated by sunlight , spending about 80 – 90 % of each lunar orbit exposed to the Sun."
+            },
+            {
+              "source": "text",
+              "quote": "NASA has named the rim of Shackleton as a potential candidate for its lunar outpost"
+            },
+            {
+              "source": "text",
+              "quote": "perpetual sunlight on the south pole would provide energy for solar panels."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The sunlight proposed to power the rim outpost is the illumination of the rim peaks quantified earlier."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 5,
+      "prompt_tokens": 12517,
+      "completion_tokens": 3509,
+      "reasoning_tokens": 2584,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 2,
+      "contextual_incompatibility": 1
+    }
+  }
+}

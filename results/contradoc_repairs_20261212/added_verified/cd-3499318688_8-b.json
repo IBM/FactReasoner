@@ -1,0 +1,368 @@
+{
+  "id": "cd-3499318688_8-b",
+  "fingerprint": "7bd8a5c4d167c5368c5a3ee7cfa50da0216e711f5078371ca52714969a962b8a",
+  "result": {
+    "text_sha256": "db5f8296a6c1b5ac45a500fa8de27bc8dce922469b755790d69e07b9c7c1f0bb",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses",
+            "start": 713,
+            "end": 764
+          },
+          "right": {
+            "quote": "Across the island , the typhoon damaged 32 @,@ 745 houses",
+            "start": 4355,
+            "end": 4412
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Krosa damaged 32 @,@ 000 houses in northern Luzon.",
+          "The typhoon Krosa damaged 32 @,@ 745 houses across Luzon."
+        ],
+        "explanation": "The counts concern different geographic populations: 32,000 damaged houses in northern Luzon and 32,745 across the island. Both can be true.",
+        "coexistence": "The island-wide count includes 745 damaged houses outside northern Luzon.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses"
+            },
+            {
+              "source": "text",
+              "quote": "Across the island , the typhoon damaged 32 @,@ 745 houses"
+            },
+            {
+              "source": "text",
+              "quote": "High winds knocked down trees across Luzon"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The first count is explicitly limited to northern Luzon; the second covers Luzon as a whole. The document identifies Luzon as the island under discussion.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Krosa damaged 32 @,@ 000 houses in northern Luzon.",
+                "predicates": [
+                  {
+                    "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses",
+                    "meaning": "Krosa damaged 32,000 houses in northern Luzon.",
+                    "operators": [
+                      "In northern Luzon",
+                      "32 @,@ 000"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The typhoon Krosa damaged 32 @,@ 745 houses across Luzon.",
+                "predicates": [
+                  {
+                    "quote": "Across the island , the typhoon damaged 32 @,@ 745 houses",
+                    "meaning": "Krosa damaged 32,745 houses across Luzon.",
+                    "operators": [
+                      "Across the island",
+                      "32 @,@ 745"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The typhoon is Krosa, and the island is Luzon. Both spans concern house damage from the storm, with no separate event indicated. The left count is scoped to northern Luzon; the right count is scoped to Luzon as a whole. Neither span specifies a counting date or attributes its count to a named source. The wording does not say whether 32 @,@ 000 is rounded.",
+            "coverage_notes": "Each target span contains one substantive assertion and no subordinate assertion. The selected comparison preserves the different geographic populations and quantities."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "including 3 @,@ 000 that were destroyed",
+            "start": 767,
+            "end": 806
+          },
+          "right": {
+            "quote": "including 3 @,@ 837 that were destroyed",
+            "start": 4415,
+            "end": 4454
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The summary says 3 @,@ 000 houses in the reported damaged-house count were destroyed.",
+          "The impact account says 3 @,@ 837 houses in the reported damaged-house count were destroyed."
+        ],
+        "explanation": "The selected claims give different destroyed-house counts, but they do not necessarily count the same population: the summary concerns northern Luzon, while the impact account concerns the island as a whole.",
+        "coexistence": "3 @,@ 000 houses were destroyed in northern Luzon, and 3 @,@ 837 were destroyed across Luzon.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses , including 3 @,@ 000 that were destroyed"
+            },
+            {
+              "source": "text",
+              "quote": "High winds knocked down trees across Luzon"
+            },
+            {
+              "source": "text",
+              "quote": "Across the island , the typhoon damaged 32 @,@ 745 houses , including 3 @,@ 837 that were destroyed"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“In northern Luzon” limits the first count; “Across the island,” referring to Luzon, gives the second count a broader geographic scope. Neither figure needs to be treated as rounded for the claims to coexist.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The summary says 3 @,@ 000 houses in the reported damaged-house count were destroyed.",
+                "predicates": [
+                  {
+                    "quote": "including 3 @,@ 000 that were destroyed",
+                    "meaning": "The 3 @,@ 000 destroyed houses are included among the houses the preceding clause says Krosa damaged.",
+                    "operators": [
+                      "including",
+                      "3 @,@ 000"
+                    ]
+                  },
+                  {
+                    "quote": "3 @,@ 000 that were destroyed",
+                    "meaning": "3 @,@ 000 houses were destroyed.",
+                    "operators": [
+                      "3 @,@ 000",
+                      "were"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The impact account says 3 @,@ 837 houses in the reported damaged-house count were destroyed.",
+                "predicates": [
+                  {
+                    "quote": "including 3 @,@ 837 that were destroyed",
+                    "meaning": "The 3 @,@ 837 destroyed houses are included among the houses the preceding clause says the typhoon damaged.",
+                    "operators": [
+                      "including",
+                      "3 @,@ 837"
+                    ]
+                  },
+                  {
+                    "quote": "3 @,@ 837 that were destroyed",
+                    "meaning": "3 @,@ 837 houses were destroyed.",
+                    "operators": [
+                      "3 @,@ 837",
+                      "were"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both counts concern houses affected by Krosa in the Philippines; neither span identifies a different event or reporting source. In context, the left count is within 32 @,@ 000 damaged houses in northern Luzon, while the right is within 32 @,@ 745 damaged houses across the island. The selected figures count destroyed houses, not all damaged houses. Neither target contains an explicit approximation marker. The first occurs in a summary, however, so whether its 3 @,@ 000 is intended as an exact count or a rounded rendering of the later 3 @,@ 837 remains uncertain.",
+            "coverage_notes": "The inclusion predicates are inventoried separately from the selected destruction counts. Neither target contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "and caused four fatalities",
+            "start": 809,
+            "end": 835
+          },
+          "right": {
+            "quote": "Krosa didn't cause any fatalities in the Philippines",
+            "start": 4523,
+            "end": 4575
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Krosa caused four fatalities in northern Luzon.",
+          "Krosa caused no fatalities in the Philippines."
+        ],
+        "explanation": "The lead says Krosa caused four fatalities in northern Luzon, while the later account says it caused none in the Philippines. Northern Luzon is within the Philippines, so both claims cannot be true of the same storm.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses , including 3 @,@ 000 that were destroyed , and caused four fatalities."
+            },
+            {
+              "source": "text",
+              "quote": "Krosa didn't cause any fatalities in the Philippines"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both statements attribute fatalities to Krosa; the narrower location falls within the broader one. The text gives no distinct event or time period that would separate the counts.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Krosa caused four fatalities in northern Luzon.",
+                "predicates": [
+                  {
+                    "quote": "and caused four fatalities",
+                    "meaning": "In the lead’s account of northern Luzon, Krosa caused four deaths.",
+                    "operators": [
+                      "four"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Krosa caused no fatalities in the Philippines.",
+                "predicates": [
+                  {
+                    "quote": "Krosa didn't cause any fatalities in the Philippines",
+                    "meaning": "The later impact account says Krosa caused zero deaths in the Philippines.",
+                    "operators": [
+                      "didn't",
+                      "any"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left assertion is scoped by its sentence to northern Luzon; the right is introduced as an overall account of the Philippines. Northern Luzon is within the Philippines. Both assertions concern fatalities caused by Krosa, and the text supplies no distinct event or time period for them.",
+            "coverage_notes": "Neither target span contains another substantive predicate or an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "High winds and rainfall left P277 million ( PHP , $ 6. 4 million USD ) in damage.",
+            "start": 837,
+            "end": 918
+          },
+          "right": {
+            "quote": "and left P273 million ( PHP , $ 6. 4 million USD ) in damage.",
+            "start": 4577,
+            "end": 4638
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "High winds and rainfall from Krosa left P277 million in damage, also expressed as $6.4 million USD.",
+          "Krosa left P273 million in damage in the Philippines overall, also expressed as $6.4 million USD."
+        ],
+        "explanation": "On the normal reading, the P277 million attributed to wind and rain in northern Luzon is part of Krosa’s overall Philippine damage, yet it exceeds the stated overall figure of P273 million. That conflict depends on the figures using a common accounting basis; the text does not expressly establish one.",
+        "coexistence": "The figures could use different damage-accounting bases, but the text does not say that they do.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In northern Luzon , Krosa damaged 32 @,@ 000 houses , including 3 @,@ 000 that were destroyed , and caused four fatalities. High winds and rainfall left P277 million ( PHP , $ 6. 4 million USD ) in damage."
+            },
+            {
+              "source": "text",
+              "quote": "Overall , Krosa didn't cause any fatalities in the Philippines, and left P273 million ( PHP , $ 6. 4 million USD ) in damage."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Northern Luzon wind-and-rain damage would ordinarily be included in overall Philippine damage. Reconciling a larger northern Luzon figure with the smaller overall figure requires an unstated difference in how the two estimates were calculated.",
+          "assumptions": [
+            "The two peso figures use a common accounting basis, under which overall Philippine damage includes the northern Luzon wind-and-rain damage."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "High winds and rainfall from Krosa left P277 million in damage, also expressed as $6.4 million USD.",
+                "predicates": [
+                  {
+                    "quote": "High winds and rainfall left P277 million ( PHP , $ 6. 4 million USD ) in damage.",
+                    "meaning": "High winds and rainfall caused damage valued at P277 million, with $6.4 million USD given in parentheses.",
+                    "operators": [
+                      "P277 million ( PHP , $ 6. 4 million USD )"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Krosa left P273 million in damage in the Philippines overall, also expressed as $6.4 million USD.",
+                "predicates": [
+                  {
+                    "quote": "and left P273 million ( PHP , $ 6. 4 million USD ) in damage.",
+                    "meaning": "Krosa left damage valued at P273 million, with $6.4 million USD given in parentheses.",
+                    "operators": [
+                      "P273 million ( PHP , $ 6. 4 million USD )"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both amounts concern damage from Krosa’s Philippine impact; the surrounding text places the left assertion in northern Luzon and the right assertion in an overall Philippines statement. The left attributes damage to high winds and rainfall, while the right attributes it to Krosa. The peso figures differ, although both parentheticals give $6.4 million USD. The wording does not establish whether the two peso figures use precisely the same damage accounting scope.",
+            "coverage_notes": "Each target has one substantive damage assertion; neither contains a subordinate assertion. The nearby statements about fatalities are outside the supplied targets, so their internal discrepancy is not evidence of a conflict between these two targets."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 4,
+      "fresh_calls": 8,
+      "prompt_tokens": 15884,
+      "completion_tokens": 5427,
+      "reasoning_tokens": 2991,
+      "unique_candidates": 4
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 2,
+      "logical_incompatibility": 1,
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 54.8024395420216
+}

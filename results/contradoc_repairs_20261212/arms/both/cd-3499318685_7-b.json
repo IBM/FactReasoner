@@ -1,0 +1,131 @@
+{
+  "id": "cd-3499318685_7-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "f3567d284e762bc5cf94140ce1ac78553eca1656466a3670b982191ccbf2f504",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "In June 1991 , the Kumrovec SPU was transferred to Sljeme Peak north of Zagreb leaving Kumrovec base to the Zrinski Battalion , as well as the second special forces unit , the Frankopan Battalion.",
+            "start": 4135,
+            "end": 4331
+          },
+          "right": {
+            "quote": "The Kumrovec SPU remained at Kumrovec base, sharing it with the Zrinski Battalion and the Frankopan Battalion.",
+            "start": 6231,
+            "end": 6341
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "uncertain",
+        "claims": [
+          "In June 1991, the Kumrovec SPU was transferred to Sljeme Peak, leaving Kumrovec base to the Zrinski and Frankopan Battalions.",
+          "The Kumrovec SPU remained at Kumrovec base and shared it with the Zrinski and Frankopan Battalions."
+        ],
+        "explanation": "The targets name the same SPU and base. The June 1991 transfer, which left the base to the two battalions, conflicts with a reading that the SPU continued to occupy the base through that transfer. But the statement that it “remained” there gives no explicit date or duration, so the text does not establish that the two claims describe the same period.",
+        "coexistence": "The SPU could have shared the base before its June 1991 transfer, or returned later; neither timing is established by the text.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "In June 1991 , the Kumrovec SPU was transferred to Sljeme Peak north of Zagreb leaving Kumrovec base to the Zrinski Battalion , as well as the second special forces unit , the Frankopan Battalion."
+            },
+            {
+              "source": "text",
+              "quote": "The Kumrovec SPU remained at Kumrovec base, sharing it with the Zrinski Battalion and the Frankopan Battalion."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "An earlier period of sharing would place “remained” before the transfer; a later period would require an unmentioned return. Document order alone establishes neither distinction.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "In June 1991, the Kumrovec SPU was transferred to Sljeme Peak, leaving Kumrovec base to the Zrinski and Frankopan Battalions.",
+                "predicates": [
+                  {
+                    "quote": "In June 1991 , the Kumrovec SPU was transferred to Sljeme Peak north of Zagreb",
+                    "meaning": "The Kumrovec SPU was transferred to Sljeme Peak in June 1991.",
+                    "operators": [
+                      "In June 1991"
+                    ]
+                  },
+                  {
+                    "quote": "Sljeme Peak north of Zagreb",
+                    "meaning": "Sljeme Peak is north of Zagreb.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "leaving Kumrovec base to the Zrinski Battalion , as well as the second special forces unit , the Frankopan Battalion",
+                    "meaning": "The transfer left Kumrovec base to the Zrinski Battalion and the Frankopan Battalion.",
+                    "operators": [
+                      "In June 1991",
+                      "as well as"
+                    ]
+                  },
+                  {
+                    "quote": "the second special forces unit , the Frankopan Battalion",
+                    "meaning": "The Frankopan Battalion is described as the second special forces unit.",
+                    "operators": [
+                      "second"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "claim": "The Kumrovec SPU remained at Kumrovec base and shared it with the Zrinski and Frankopan Battalions.",
+                "predicates": [
+                  {
+                    "quote": "The Kumrovec SPU remained at Kumrovec base",
+                    "meaning": "The Kumrovec SPU continued to be at Kumrovec base.",
+                    "operators": [
+                      "remained"
+                    ]
+                  },
+                  {
+                    "quote": "sharing it with the Zrinski Battalion and the Frankopan Battalion",
+                    "meaning": "The Kumrovec SPU shared Kumrovec base with both named battalions.",
+                    "operators": [
+                      "sharing"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans name the Kumrovec SPU and Kumrovec base. The left dates its transfer and consequent leaving of the base to June 1991; the right gives no explicit date for the SPU's continued presence and sharing. Its position later in the document does not establish a return or a separate basing event. The selected comparison is the transfer away from the base versus remaining there and sharing it; the exact temporal scope of the right assertion is uncertain.",
+            "coverage_notes": "The left also locates Sljeme Peak north of Zagreb and calls the Frankopan Battalion the second special forces unit. Neither supplies a separate cross-target comparison. No internal conflict is asserted within either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "uncertain": 1
+    }
+  }
+}

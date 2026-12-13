@@ -1,0 +1,141 @@
+{
+  "id": "cdn-news_train_38-orig",
+  "fingerprint": "9bedbf4abb79c8fdf3612bdb11e9cdbe04bb969a1593a4d8e74691819b26dcfa",
+  "result": {
+    "text_sha256": "5df8f3f89e95f6db0d91b0a3b8a0b74c899cdb698d226c7c9039e86a66313162",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "As he spoke, he poured water on a tree he planted next to it.",
+            "start": 585,
+            "end": 646
+          },
+          "right": {
+            "quote": "But first, he says, he wants to walk to water the tree he planted next to his cousin's grave.",
+            "start": 3466,
+            "end": 3559
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Mohammed poured water on the tree while speaking at his cousin’s grave.",
+          "Mohammed says he wants to walk in order to water the tree by his cousin’s grave."
+        ],
+        "explanation": "The first span says Mohammed poured water on the tree; the second reports his wish to walk to water it. Wanting to walk for that purpose does not imply he had never watered it before or that he walked when he did so.",
+        "coexistence": "He poured water on the tree during the grave visit and later expressed a wish to walk to water it.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "As he spoke, he poured water on a tree he planted next to it."
+            },
+            {
+              "source": "text",
+              "quote": "But first, he says, he wants to walk to water the tree he planted next to his cousin's grave."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The completed action is pouring water; the later wish concerns walking to water the same tree. Neither span says watering can happen only once or that he walked during the earlier visit.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Mohammed poured water on the tree while speaking at his cousin’s grave.",
+                "predicates": [
+                  {
+                    "quote": "As he spoke",
+                    "meaning": "Mohammed was speaking during the described action.",
+                    "operators": [
+                      "As"
+                    ]
+                  },
+                  {
+                    "quote": "he poured water on a tree",
+                    "meaning": "Mohammed actually poured water on a tree.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a tree he planted next to it",
+                    "meaning": "Mohammed had planted that tree next to his cousin’s grave.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Mohammed says he wants to walk in order to water the tree by his cousin’s grave.",
+                "predicates": [
+                  {
+                    "quote": "he says",
+                    "meaning": "The following wish is attributed to Mohammed.",
+                    "operators": [
+                      "he says"
+                    ]
+                  },
+                  {
+                    "quote": "But first, he says, he wants to walk",
+                    "meaning": "Mohammed expresses a wish to walk as a priority before the later plans just described; this does not assert that he walks.",
+                    "operators": [
+                      "But first",
+                      "he says",
+                      "wants to"
+                    ]
+                  },
+                  {
+                    "quote": "he wants to walk to water the tree",
+                    "meaning": "Mohammed wants to walk for the purpose of watering the tree; watering here is an intended action, not an asserted completed one.",
+                    "operators": [
+                      "wants to",
+                      "to water"
+                    ]
+                  },
+                  {
+                    "quote": "the tree he planted next to his cousin's grave",
+                    "meaning": "Mohammed planted the tree next to his cousin’s grave.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to Mohammed and the tree by his cousin’s grave. The left describes a completed watering during an earlier grave visit; the right reports his later wish to walk for the purpose of watering it. The text does not require watering the tree to be a one-time event or require him to have walked when he poured water earlier. “But first” places his wish ahead of his stated later plans, not before the earlier visit.",
+            "coverage_notes": "Speaking, attribution, planting, and the wish to walk are retained in the inventories. The earlier account also says Mohammed maneuvered on crutches, which gives context for his wish to walk without changing the left span’s completed pouring into a completed walk."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3445,
+      "completion_tokens": 1609,
+      "reasoning_tokens": 827,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 31.27450479194522
+}

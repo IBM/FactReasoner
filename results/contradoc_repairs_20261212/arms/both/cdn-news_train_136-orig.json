@@ -1,0 +1,318 @@
+{
+  "id": "cdn-news_train_136-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "c7d4a0494a5c5b700e88bf2889a65dca33d620c28d6f7b14fd5c2181b4f40ef4",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The change in the weather also meant that firefighting aircraft -- grounded for most of the week by the winds -- could finally fly.",
+            "start": 1238,
+            "end": 1369
+          },
+          "right": {
+            "quote": "Helicopters were back in the air over the Lake Arrowhead, California, area after all air activity had been suspended because of extremely smoky skies.",
+            "start": 3105,
+            "end": 3255
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The change in the weather meant that firefighting aircraft could finally fly.",
+          "Helicopters were back in the air over the Lake Arrowhead area."
+        ],
+        "explanation": "The left says a weather change enabled firefighting aircraft to fly after winds had grounded them for most of the week. The right says helicopters resumed flying over Lake Arrowhead after smoky skies had suspended air activity there. The two causes are not stated to be exclusive, and the ability to fly is consistent with a reported return to flight.",
+        "coexistence": "Winds could have grounded firefighting aircraft for most of the week while smoky skies also caused a suspension of air activity near Lake Arrowhead; helicopters could then resume flying as conditions improved.",
+        "interpretation": {
+          "alignment": "unclear",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The change in the weather also meant that firefighting aircraft -- grounded for most of the week by the winds -- could finally fly."
+            },
+            {
+              "source": "text",
+              "quote": "Helicopters were back in the air over the Lake Arrowhead, California, area after all air activity had been suspended because of extremely smoky skies."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first span describes wind-related grounding and renewed ability to fly; the second describes a smoky-skies suspension followed by actual helicopter flights in a specified area. Those propositions coexist whether or not the helicopters were among the firefighting aircraft.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The change in the weather meant that firefighting aircraft could finally fly.",
+                "predicates": [
+                  {
+                    "quote": "The change in the weather",
+                    "meaning": "The weather changed; in context, conditions improved.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "firefighting aircraft -- grounded for most of the week by the winds --",
+                    "meaning": "Winds had kept firefighting aircraft grounded for most of that week.",
+                    "operators": [
+                      "for most of the week",
+                      "by the winds"
+                    ]
+                  },
+                  {
+                    "quote": "The change in the weather also meant that firefighting aircraft -- grounded for most of the week by the winds -- could finally fly.",
+                    "meaning": "The weather change enabled the previously grounded firefighting aircraft to fly.",
+                    "operators": [
+                      "also",
+                      "could",
+                      "finally"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Helicopters were back in the air over the Lake Arrowhead area.",
+                "predicates": [
+                  {
+                    "quote": "Helicopters were back in the air over the Lake Arrowhead, California, area",
+                    "meaning": "Helicopters had resumed flying over the specified area.",
+                    "operators": [
+                      "back",
+                      "over the Lake Arrowhead, California, area"
+                    ]
+                  },
+                  {
+                    "quote": "after all air activity had been suspended because of extremely smoky skies",
+                    "meaning": "Before that resumption, all air activity in the relevant area had been suspended, with extremely smoky skies given as the cause.",
+                    "operators": [
+                      "after",
+                      "all",
+                      "had been",
+                      "because of"
+                    ]
+                  },
+                  {
+                    "quote": "extremely smoky skies",
+                    "meaning": "The skies associated with the suspension were described as extremely smoky.",
+                    "operators": [
+                      "extremely"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both are narrator assertions about aircraft during the wildfires. The left describes a broader firefighting-aircraft capability following a weather change; the right reports helicopters flying over Lake Arrowhead following a local suspension. The text does not establish that the aircraft or the suspensions are identical. The prior suspension precedes the reported return to flight. Winds grounding aircraft for most of the week and smoky skies causing suspension of all air activity in the Lake Arrowhead context are not stated as exclusive causes.",
+            "coverage_notes": "The unselected predicates preserve the changed weather, wind-related grounding, earlier suspension and smoky-skies description. The strongest cross-target comparison is the enabled flight and reported return to flight; neither span specifies that every aircraft flew."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Winds that gusted as much as 101 mph on Sunday dropped to about 30 mph Wednesday evening.",
+            "start": 346,
+            "end": 435
+          },
+          "right": {
+            "quote": "\"Their drops are hitting their mark because the wind is not there,\" he said.",
+            "start": 1500,
+            "end": 1576
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The winds dropped to about 30 mph Wednesday evening.",
+          "McLean said the wind was not there, which is why the aircraft drops were hitting their mark."
+        ],
+        "explanation": "The article places both claims in its account of improving fire conditions. About 30 mph is not an absence of wind, so the claims conflict if McLean means the same wind at Wednesday evening. His remark does not specify when the aircraft drops occurred, so that alignment is inferred rather than explicit.",
+        "coexistence": "McLean could be describing drops at another time or place where the wind was absent, while winds were about 30 mph Wednesday evening; the text does not establish that distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Winds that gusted as much as 101 mph on Sunday dropped to about 30 mph Wednesday evening."
+            },
+            {
+              "source": "text",
+              "quote": "\"Their drops are hitting their mark because the wind is not there,\" he said."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reconciling literal absence of wind with a roughly 30 mph wind requires the drops to have occurred at a different time or place. Neither quoted span establishes that difference.",
+          "assumptions": [
+            "McLean's statement concerns the same wind, at the same place and Wednesday-evening time, as the approximately 30 mph reading."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The winds dropped to about 30 mph Wednesday evening.",
+                "predicates": [
+                  {
+                    "quote": "Winds that gusted as much as 101 mph on Sunday",
+                    "meaning": "The winds gusted up to 101 mph on Sunday.",
+                    "operators": [
+                      "as much as",
+                      "on Sunday"
+                    ]
+                  },
+                  {
+                    "quote": "dropped to about 30 mph Wednesday evening",
+                    "meaning": "Those winds dropped to approximately 30 mph Wednesday evening.",
+                    "operators": [
+                      "about",
+                      "Wednesday evening"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "McLean said the wind was not there, which is why the aircraft drops were hitting their mark.",
+                "predicates": [
+                  {
+                    "quote": "Their drops are hitting their mark",
+                    "meaning": "The firefighting aircraft’s drops are hitting their intended targets, according to McLean.",
+                    "operators": [
+                      "are",
+                      "he said"
+                    ]
+                  },
+                  {
+                    "quote": "because the wind is not there",
+                    "meaning": "McLean says the wind is not there and gives that as the reason the drops are hitting their mark.",
+                    "operators": [
+                      "because",
+                      "not",
+                      "he said"
+                    ]
+                  },
+                  {
+                    "quote": "he said",
+                    "meaning": "California Department of Forestry and Fire Protection Capt. Scott McLean said the quoted words.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left span measures winds on Sunday and Wednesday evening. The right span is McLean’s reported explanation of aircraft drops during the improved flying conditions; it gives no precise time for those drops. Its causal link is explicit. The context connects both spans to the wildfire response, but does not establish that the wind measured Wednesday evening is the wind at the moment McLean describes. “The wind is not there” is retained literally, without changing it to “the wind is weaker.”",
+            "coverage_notes": "The Sunday gusts, the drops hitting their mark, and McLean’s attribution are inventoried but not selected for the strongest cross-target comparison. Neither span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The rate of burning had slowed significantly by Wednesday.",
+            "start": 1577,
+            "end": 1635
+          },
+          "right": {
+            "quote": "Still, the fire damage increased to 434,543 acres, said Gov. Arnold Schwarzenegger.",
+            "start": 1636,
+            "end": 1719
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The rate of burning had slowed significantly by Wednesday.",
+          "Gov. Arnold Schwarzenegger said the fire damage increased to 434,543 acres."
+        ],
+        "explanation": "A slower rate of burning can coexist with an increase in the total acreage damaged. The two claims concern different measures, not opposing accounts of the same measure.",
+        "coexistence": "The fires continued to burn, but more slowly, so the total damaged acreage could still rise.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The rate of burning had slowed significantly by Wednesday."
+            },
+            {
+              "source": "text",
+              "quote": "Still, the fire damage increased to 434,543 acres, said Gov. Arnold Schwarzenegger."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first sentence describes the rate of burning by Wednesday; the second describes an increase in total damaged acreage. Neither says burning stopped.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The rate of burning had slowed significantly by Wednesday.",
+                "predicates": [
+                  {
+                    "quote": "The rate of burning had slowed significantly by Wednesday.",
+                    "meaning": "The wildfires were burning at a significantly slower rate by Wednesday.",
+                    "operators": [
+                      "had slowed",
+                      "significantly",
+                      "by Wednesday"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Gov. Arnold Schwarzenegger said the fire damage increased to 434,543 acres.",
+                "predicates": [
+                  {
+                    "quote": "Still, the fire damage increased to 434,543 acres, said Gov. Arnold Schwarzenegger.",
+                    "meaning": "Schwarzenegger reported that the cumulative area damaged by the fires rose to 434,543 acres.",
+                    "operators": [
+                      "Still",
+                      "increased to 434,543 acres",
+                      "said Gov. Arnold Schwarzenegger"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the Southern California wildfires. The left describes a rate by Wednesday; the right reports an increased cumulative acreage, without specifying the earlier acreage or the interval of increase. The governor is the attributed source for the right-hand figure.",
+            "coverage_notes": "No other substantive assertions occur within the supplied spans. The rate and cumulative acreage are different measures."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 2,
+      "contextual_incompatibility": 1
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "id": "cd-3488771913_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "96e6dac58e594d5eab7fd20f8cfad004299957d518fd2df61d46bcda3f07c227",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "her constant companion is Cap'n Bill Weedles, a retired sailor with a wooden leg.",
+            "start": 174,
+            "end": 255
+          },
+          "right": {
+            "quote": "Cap'n Bill Weedles rarely spends time with Trot.",
+            "start": 610,
+            "end": 658
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Cap'n Bill Weedles is Trot's constant companion.",
+          "Cap'n Bill Weedles rarely spends time with Trot."
+        ],
+        "explanation": "Both claims concern Cap'n Bill and Trot. Calling him her constant companion conflicts with saying he rarely spends time with her. The account that they spend many days together reinforces the conflict; no separate period is stated.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "her constant companion is Cap'n Bill Weedles, a retired sailor with a wooden leg."
+            },
+            {
+              "source": "text",
+              "quote": "Cap'n Bill Weedles rarely spends time with Trot."
+            },
+            {
+              "source": "text",
+              "quote": "Trot and Cap'n Bill spend many of their days roaming the beaches near home, or rowing and sailing along the coast."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The targets describe the same relationship without a stated time distinction. A constant companion ordinarily spends time with the person regularly, not rarely.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Cap'n Bill Weedles is Trot's constant companion.",
+                "predicates": [
+                  {
+                    "quote": "her constant companion is Cap'n Bill Weedles",
+                    "meaning": "Cap'n Bill Weedles is Trot's constant companion.",
+                    "operators": [
+                      "constant"
+                    ]
+                  },
+                  {
+                    "quote": "a retired sailor",
+                    "meaning": "Cap'n Bill Weedles is a retired sailor.",
+                    "operators": [
+                      "retired"
+                    ]
+                  },
+                  {
+                    "quote": "with a wooden leg",
+                    "meaning": "Cap'n Bill Weedles has a wooden leg.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Cap'n Bill Weedles rarely spends time with Trot.",
+                "predicates": [
+                  {
+                    "quote": "Cap'n Bill Weedles rarely spends time with Trot.",
+                    "meaning": "Cap'n Bill Weedles spends time with Trot infrequently.",
+                    "operators": [
+                      "rarely"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“Her” refers to Trot. Both selected predicates concern Trot and Cap'n Bill, with no stated separate period or event. “Constant companion” describes his relationship to her; “rarely” qualifies how often he spends time with her. The surrounding account says they spend many days together, but supplies no change in their relationship that would separate the target assertions in time.",
+            "coverage_notes": "The left span also asserts that Cap'n Bill is retired and has a wooden leg; neither is compared with a predicate in the right span. Neither target contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Trot and Cap'n Bill spend many of their days roaming the beaches near home, or rowing and sailing along the coast.",
+            "start": 395,
+            "end": 509
+          },
+          "right": {
+            "quote": "Cap'n Bill Weedles rarely spends time with Trot.",
+            "start": 610,
+            "end": 658
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Trot and Cap'n Bill spend many of their days together roaming beaches near home or rowing and sailing along the coast.",
+          "Cap'n Bill Weedles rarely spends time with Trot."
+        ],
+        "explanation": "The claims are in tension, but they do not specify incompatible quantities: many days spent together can still be a small fraction of the days available.",
+        "coexistence": "Across a long period, Bill and Trot could spend many days on the listed activities together while Bill spends time with her rarely relative to all days.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Her father is the captain of a sailing schooner, and her constant companion is Cap'n Bill Weedles, a retired sailor with a wooden leg."
+            },
+            {
+              "source": "text",
+              "quote": "Trot and Cap'n Bill spend many of their days roaming the beaches near home, or rowing and sailing along the coast."
+            },
+            {
+              "source": "text",
+              "quote": "Cap'n Bill Weedles rarely spends time with Trot."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Many of their days” gives no proportion of all available days; “rarely” describes frequency relative to opportunities. A large count and a low relative frequency can coexist, though the wording creates tension.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Trot and Cap'n Bill spend many of their days together roaming beaches near home or rowing and sailing along the coast.",
+                "predicates": [
+                  {
+                    "quote": "Trot and Cap'n Bill spend many of their days roaming the beaches near home, or rowing and sailing along the coast.",
+                    "meaning": "Trot and Cap'n Bill spend many of their days on the stated activities together. Beach roaming is an alternative to the grouped coastal activities of rowing and sailing; the sentence does not assign a separate number of days to each activity.",
+                    "operators": [
+                      "many of their days",
+                      "or"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Cap'n Bill Weedles rarely spends time with Trot.",
+                "predicates": [
+                  {
+                    "quote": "Cap'n Bill Weedles rarely spends time with Trot.",
+                    "meaning": "Cap'n Bill spends time with Trot infrequently.",
+                    "operators": [
+                      "rarely"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Cap'n Bill and Trot spending time together, but neither specifies a bounded period or a numerical frequency. The document supplies no intervening change that would place the statements in different periods. “Many of their days” counts days spent on the listed activities; “rarely” characterizes how often Bill spends time with Trot. Neither span is attributed to a speaker.",
+            "coverage_notes": "The left predicate includes beach roaming, rowing, and sailing, with their stated coordination. The context also calls Bill Trot's “constant companion”; that contextual description does not alter either target's literal wording. Neither target contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 5015,
+      "completion_tokens": 2677,
+      "reasoning_tokens": 1534,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

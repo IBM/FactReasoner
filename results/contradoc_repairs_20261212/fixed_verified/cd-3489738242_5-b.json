@@ -1,0 +1,176 @@
+{
+  "id": "cd-3489738242_5-b",
+  "fingerprint": "4a07d8c75592fdf6208e7d43186719f4b30f079db6d555a375c9891dd89b802d",
+  "result": {
+    "text_sha256": "9fb216479315d3d234ce8647ec86d0a96f154c7ed9125d38bb8893fa5d47b96c",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "That number includes 40 cell phones, though all those were badly damaged.",
+            "start": 1225,
+            "end": 1298
+          },
+          "right": {
+            "quote": "Robin believed that useful information could be retrieved from those phones, given their condition.",
+            "start": 1298,
+            "end": 1397
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "All 40 cell phones included in the reported number were badly damaged.",
+          "Robin believed useful information could be retrieved from those phones, given their condition."
+        ],
+        "explanation": "The same 40 phones were badly damaged, but that does not rule out Robin’s belief that useful information could still be retrieved from them. The text reports a belief about possibility, not a successful retrieval.",
+        "coexistence": "All 40 phones were badly damaged, and Robin believed useful information could nevertheless be retrieved from them.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "That number includes 40 cell phones, though all those were badly damaged."
+            },
+            {
+              "source": "text",
+              "quote": "Robin believed that useful information could be retrieved from those phones, given their condition."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“Those phones” refers to the 40 damaged phones. Bad damage and a belief that retrieval is possible can coexist; no change in their condition or actual retrieval is asserted.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "All 40 cell phones included in the reported number were badly damaged.",
+                "predicates": [
+                  {
+                    "quote": "That number includes 40 cell phones",
+                    "meaning": "The number of 470 personnel effects that Robin said authorities found at the site includes 40 cell phones.",
+                    "operators": [
+                      "That number",
+                      "40"
+                    ]
+                  },
+                  {
+                    "quote": "all those were badly damaged",
+                    "meaning": "Every one of those 40 cell phones was badly damaged.",
+                    "operators": [
+                      "all those"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Robin believed useful information could be retrieved from those phones, given their condition.",
+                "predicates": [
+                  {
+                    "quote": "Robin believed that useful information could be retrieved from those phones, given their condition.",
+                    "meaning": "Robin believed retrieval of useful information from the previously mentioned phones was possible, taking their condition into account. The sentence does not report that retrieval occurred.",
+                    "operators": [
+                      "Robin believed",
+                      "could",
+                      "those phones",
+                      "given their condition"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the same 40 phones. The damage assertion covers all 40; the retrieval proposition is attributed to Robin and expresses possibility, not an accomplished retrieval. The reported total is 470 personnel effects found at the site.",
+            "coverage_notes": "The left span also asserts that the 40 phones are included in that reported total. “Given their condition” does not assert that the phones were undamaged."
+          },
+          "fidelity_history": [
+            {
+              "frames": {
+                "frames": [
+                  {
+                    "claim": "All 40 cell phones included in the reported total were badly damaged.",
+                    "predicates": [
+                      {
+                        "quote": "That number includes 40 cell phones",
+                        "meaning": "The total of 470 personal effects that Robin said authorities found at the crash site includes 40 cell phones.",
+                        "operators": [
+                          "That number",
+                          "40"
+                        ]
+                      },
+                      {
+                        "quote": "all those were badly damaged",
+                        "meaning": "All 40 of those cell phones were badly damaged.",
+                        "operators": [
+                          "all those"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      1
+                    ]
+                  },
+                  {
+                    "claim": "Robin believed useful information could be retrieved from those 40 phones, given their condition.",
+                    "predicates": [
+                      {
+                        "quote": "Robin believed that useful information could be retrieved from those phones, given their condition.",
+                        "meaning": "Robin believed retrieval of useful information from the previously mentioned phones was possible, taking their condition into account; the sentence does not say retrieval occurred.",
+                        "operators": [
+                          "Robin believed",
+                          "could",
+                          "those phones",
+                          "given their condition"
+                        ]
+                      }
+                    ],
+                    "selected": [
+                      0
+                    ]
+                  }
+                ],
+                "scope_notes": "Both spans refer to the same 40 phones at the crash site. The damage assertion concerns every one of those phones; the retrieval proposition is Robin’s belief about a possibility, not a report that information was retrieved. “Given their condition” refers to the phones’ condition but does not state that they were undamaged.",
+                "coverage_notes": "The left span also asserts that the 40 phones are included in the reported total of 470 personal effects. The wording may make Robin’s belief seem surprising in light of the damage, but neither span states that damage makes retrieval impossible."
+              },
+              "issues": [
+                "The left frame changes the source’s anomalous wording, “470 personnel effects,” to “470 personal effects” in its predicate meaning and coverage note. The required predicate inventory must preserve the source wording rather than repair it."
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 4,
+      "prompt_tokens": 5403,
+      "completion_tokens": 2629,
+      "reasoning_tokens": 1453,
+      "fidelity_repairs": 1,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 51.126672915997915
+}

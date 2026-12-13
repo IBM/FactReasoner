@@ -1,0 +1,116 @@
+{
+  "id": "cd-3488771914_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "f92da05170da9b92df9f31d3a1b745a0987f0b7d24eb6e357c69cbb758bebd6f",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Moll learns that her mother-in-law is not related to her, which means her husband is not her half-brother.",
+            "start": 1221,
+            "end": 1327
+          },
+          "right": {
+            "quote": "Once in the colonies, Moll learns her mother has left her a plantation and that her own son (by her brother) is alive, as is her brother/husband.",
+            "start": 4571,
+            "end": 4716
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Moll learns that her Virginia husband’s mother is not related to her and that he is not her half-brother.",
+          "Moll later learns that her son by that husband—described as her brother—is alive, as is the brother/husband himself."
+        ],
+        "explanation": "Both spans refer to Moll’s Virginia husband. The first denies a maternal relationship and says he is not her half-brother; the second identifies him as her brother. On the stated family relationships, those claims cannot both hold.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Moll learns that her mother-in-law is not related to her, which means her husband is not her half-brother."
+            },
+            {
+              "source": "text",
+              "quote": "her own son (by her brother) is alive, as is her brother/husband"
+            },
+            {
+              "source": "text",
+              "quote": "She dissolves their marriage and after continuing to live with her brother for three years"
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "a banker Callum Murray, who while still married to an adulterous wife (a \"whore\"), proposes to Moll after she entrusts him with her herd of cattle.",
+            "start": 1963,
+            "end": 2110
+          },
+          "right": {
+            "quote": "She soon realises he expected to receive a great herd of cattle which she denies having",
+            "start": 2375,
+            "end": 2462
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Moll entrusts her herd of cattle to the banker Callum Murray, who proposes to her while still married.",
+          "Bretton expects to receive a great herd of cattle, but Moll denies having one."
+        ],
+        "explanation": "The first span describes Moll entrusting cattle to the banker; the second reports what Moll denies to Bretton. Her denial need not be true, and it concerns a *great* herd rather than necessarily any cattle at all. The spans therefore do not establish opposing facts about what she owns.",
+        "coexistence": "Moll can entrust cattle to the banker while denying to Bretton that she has a great herd.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "she entrusts him with her herd of cattle"
+            },
+            {
+              "source": "text",
+              "quote": "he expected to receive a great herd of cattle which she denies having"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 7490,
+      "completion_tokens": 3639,
+      "reasoning_tokens": 2852,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

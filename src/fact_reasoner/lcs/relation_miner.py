@@ -153,6 +153,9 @@ class MinedRelation:
     # The verbatim response span the model cited as drawing this link (Prompt A
     # v2). None under v1, which has no evidence slot.
     evidence_span: str | None = None
+    # Detected semantic incompatibilities have a different provenance from drawn
+    # discourse relations; their source spans and verification travel with them.
+    provenance: dict[str, Any] | None = None
 
     def to_edge_dict(self) -> dict[str, Any]:
         """Return the FactGraph edge dict for this relation (link=atom_atom)."""

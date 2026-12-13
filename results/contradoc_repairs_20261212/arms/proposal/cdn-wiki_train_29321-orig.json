@@ -1,0 +1,106 @@
+{
+  "id": "cdn-wiki_train_29321-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "c054cabc8ac8762f732485f79d5a21a4a1d5b833a15f01b3edc4f5889d917b75",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "MD 704 was completed as a divided highway when the portion east of US 50 was expanded in the late 1990s.",
+            "start": 906,
+            "end": 1010
+          },
+          "right": {
+            "quote": "MD 704 and MD 450 were relocated at their junction to make MD 704 part of the east – west axis of a more orthogonal intersection in 2000. This project was part of the expansion of the final segment of MD 704 and the adjacent portion of MD 450 to a divided highway.",
+            "start": 5995,
+            "end": 6259
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "MD 704 was completed as a divided highway when its portion east of US 50 was expanded in the late 1990s.",
+          "The 2000 relocation of MD 704 and MD 450 at their junction was part of expanding the final segment of MD 704 to a divided highway."
+        ],
+        "explanation": "The normal reading places work on MD 704’s final divided-highway segment in 2000, after the late-1990s completion asserted by the left span. The right span does not explicitly date completion, so the conflict depends on reading the 2000 project as part of the work needed to complete that segment.",
+        "coexistence": "The spans could coexist if the divided highway was completed in the late 1990s and the related junction relocation occurred in 2000, but the text does not establish that sequence.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "MD 704 was completed as a divided highway when the portion east of US 50 was expanded in the late 1990s."
+            },
+            {
+              "source": "text",
+              "quote": "MD 704 and MD 450 were relocated at their junction to make MD 704 part of the east – west axis of a more orthogonal intersection in 2000. This project was part of the expansion of the final segment of MD 704 and the adjacent portion of MD 450 to a divided highway."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The 2000 relocation was part of the work required to complete MD 704’s final divided-highway segment, rather than a related project undertaken after that completion."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "MD 704 was completed as a divided highway when the portion east of US 50 was expanded in the late 1990s.",
+            "start": 906,
+            "end": 1010
+          },
+          "right": {
+            "quote": "This project was part of the expansion of the final segment of MD 704 and the adjacent portion of MD 450 to a divided highway.",
+            "start": 6133,
+            "end": 6259
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "MD 704 was completed as a divided highway when the portion east of US 50 was expanded in the late 1990s.",
+          "The project that relocated the MD 704–MD 450 junction in 2000 was part of expanding the final segment of MD 704 and an adjacent portion of MD 450 to a divided highway."
+        ],
+        "explanation": "The normal reading places expansion of MD 704’s final segment within the 2000 project, conflicting with completion of MD 704 as a divided highway in the late 1990s. The text does not explicitly date completion of that final segment, so the conflict depends on that temporal inference.",
+        "coexistence": "The final segment could have been expanded before 2000 while the junction relocation occurred in 2000, but the text does not establish that sequence.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "MD 704 was completed as a divided highway when the portion east of US 50 was expanded in the late 1990s."
+            },
+            {
+              "source": "text",
+              "quote": "MD 704 and MD 450 were relocated at their junction to make MD 704 part of the east – west axis of a more orthogonal intersection in 2000. This project was part of the expansion of the final segment of MD 704 and the adjacent portion of MD 450 to a divided highway."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The final segment’s expansion was completed as part of the 2000 junction project, rather than having been completed in the late 1990s before that relocation."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "id": "cd-3489825761_5-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "c1fe36290020801df6a12109d21852041dad80f9033dcdedf2694a24fda13caf",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "He was a Native American with eagle feathers at a religious gathering of tribes.",
+            "start": 1225,
+            "end": 1305
+          },
+          "right": {
+            "quote": "But not in the eyes of the feds.",
+            "start": 1306,
+            "end": 1338
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Robert Soto was a Native American with eagle feathers at a tribal religious gathering.",
+          "Federal authorities did not recognize Soto’s tribe for purposes of allowing him to possess the feathers."
+        ],
+        "explanation": "The first span describes Soto’s Native American identity. The second refers to federal recognition, not a denial of that identity: the text says his tribe was not federally recognized.",
+        "coexistence": "Soto could be Native American while belonging to a tribe the federal government did not recognize.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He was a Native American with eagle feathers at a religious gathering of tribes. But not in the eyes of the feds."
+            },
+            {
+              "source": "text",
+              "quote": "a federal Fish and Wildlife Service agent found his tribe wasn't federally recognized"
+            },
+            {
+              "source": "text",
+              "quote": "The feds said no, because he wasn't from a recognized tribe."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Only a few states and the federal government provided kosher diets to inmates",
+            "start": 5104,
+            "end": 5181
+          },
+          "right": {
+            "quote": "At least 35 other states and the federal government, however, provided kosher diets to inmates.",
+            "start": 5804,
+            "end": 5899
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Only a few states and the federal government provided kosher diets to inmates.",
+          "At least 35 states other than Florida, as well as the federal government, provided kosher diets to inmates."
+        ],
+        "explanation": "Both statements concern how widely kosher diets were provided during the account of Rich’s prison case. On the normal reading that they describe the same period, “only a few states” conflicts with “at least 35 other states.” The text does not establish that the number grew between the statements.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Only a few states and the federal government provided kosher diets to inmates"
+            },
+            {
+              "source": "text",
+              "quote": "At least 35 other states and the federal government, however, provided kosher diets to inmates."
+            },
+            {
+              "source": "text",
+              "quote": "So Rich sued the state prison system in 2010"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two counts describe approximately the same period of Rich’s case, rather than an unreported expansion in provision of kosher diets."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 4,
+      "prompt_tokens": 9997,
+      "completion_tokens": 2155,
+      "reasoning_tokens": 1523,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

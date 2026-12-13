@@ -1,0 +1,253 @@
+{
+  "id": "cdn-news_train_165-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "908d180848194c1fb8ef6c49045181874373bc3f57b8685cfb7d04ca518e00ac",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Cassidy was one of three Philadelphia police officers shot in a four-day period last week.",
+            "start": 1348,
+            "end": 1438
+          },
+          "right": {
+            "quote": "Mariano Santiago was shot in the shoulder late last Tuesday as he approached a vehicle. He is in fair condition. Officer Sandra VanHinkle was shot early last Sunday and is out of the hospital and doing well, police say.",
+            "start": 1439,
+            "end": 1658
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Cassidy belonged to a group of three Philadelphia police officers shot within a four-day period last week.",
+          "Santiago was shot late last Tuesday, and VanHinkle was shot early last Sunday."
+        ],
+        "explanation": "On the normal reading that Santiago and VanHinkle are the other two officers in Cassidy’s three-officer group, their shootings span more than four days: late Tuesday to early Sunday. The conflict depends on that group identity, which the text implies by placing their accounts immediately after Cassidy’s but does not state explicitly.",
+        "coexistence": "The accounts could coexist if one of the two named officers was not in Cassidy’s three-officer group, but that requires a different, unmentioned group member.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Cassidy was one of three Philadelphia police officers shot in a four-day period last week."
+            },
+            {
+              "source": "text",
+              "quote": "Mariano Santiago was shot in the shoulder late last Tuesday as he approached a vehicle."
+            },
+            {
+              "source": "text",
+              "quote": "Officer Sandra VanHinkle was shot early last Sunday and is out of the hospital and doing well, police say."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Excluding Santiago or VanHinkle from the three-officer group would avoid comparing their Tuesday-to-Sunday span with its four-day period, but the text introduces no different group member.",
+          "assumptions": [
+            "Santiago and VanHinkle are the other two officers in Cassidy’s three-officer group."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Cassidy belonged to a group of three Philadelphia police officers shot within a four-day period last week.",
+                "predicates": [
+                  {
+                    "quote": "Cassidy was one of three Philadelphia police officers",
+                    "meaning": "Cassidy was a member of a group of three Philadelphia police officers.",
+                    "operators": [
+                      "one of three"
+                    ]
+                  },
+                  {
+                    "quote": "shot in a four-day period last week",
+                    "meaning": "The three officers in that group were shot within a four-day period in the preceding week.",
+                    "operators": [
+                      "a four-day period",
+                      "last week"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Santiago was shot late last Tuesday, and VanHinkle was shot early last Sunday.",
+                "predicates": [
+                  {
+                    "quote": "Mariano Santiago was shot in the shoulder late last Tuesday",
+                    "meaning": "Santiago was shot in the shoulder late on the preceding Tuesday.",
+                    "operators": [
+                      "late last Tuesday"
+                    ]
+                  },
+                  {
+                    "quote": "as he approached a vehicle",
+                    "meaning": "Santiago was approaching a vehicle when he was shot.",
+                    "operators": [
+                      "as"
+                    ]
+                  },
+                  {
+                    "quote": "He is in fair condition.",
+                    "meaning": "Santiago is currently in fair condition.",
+                    "operators": [
+                      "is"
+                    ]
+                  },
+                  {
+                    "quote": "Officer Sandra VanHinkle was shot early last Sunday",
+                    "meaning": "VanHinkle was shot early on the preceding Sunday.",
+                    "operators": [
+                      "early last Sunday"
+                    ]
+                  },
+                  {
+                    "quote": "is out of the hospital",
+                    "meaning": "VanHinkle is currently out of the hospital, according to police.",
+                    "operators": [
+                      "is",
+                      "police say"
+                    ]
+                  },
+                  {
+                    "quote": "doing well, police say",
+                    "meaning": "VanHinkle is currently doing well, according to police.",
+                    "operators": [
+                      "police say"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  3
+                ]
+              }
+            ],
+            "scope_notes": "The adjacent account presents Santiago and VanHinkle as the other officers in the three-officer group, though the right span does not explicitly say so. The left span assigns one four-day shooting period to that group; the right assigns Santiago's and VanHinkle's shootings to late last Tuesday and early last Sunday, respectively. Those phrases describe shooting times, not report dates. No intervening event or different group is stated.",
+            "coverage_notes": "The approach to a vehicle, Santiago's condition, and the police-attributed descriptions of VanHinkle's condition are inventoried but are not part of the selected time-period comparison. No internal conflict within either span is identified."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Lewis is suspected in the October 31 shooting of Philadelphia Police Officer Chuck Cassidy.",
+            "start": 1020,
+            "end": 1111
+          },
+          "right": {
+            "quote": "He didn't seem like the type that would hurt a fly.",
+            "start": 1830,
+            "end": 1881
+          },
+          "proposal_samples": []
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "Lewis is suspected in the October 31 shooting of Philadelphia Police Officer Chuck Cassidy.",
+          "Kiani Clark said Lewis did not seem like someone who would hurt even a fly."
+        ],
+        "explanation": "The report that Lewis was suspected in Cassidy’s shooting sits uneasily with Clark’s favorable impression of him, but neither claim says that Lewis committed the shooting or that Clark knew he could not hurt anyone.",
+        "coexistence": "Lewis can be suspected in the shooting while Clark recalls that he did not seem disposed to hurt even a fly.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Lewis is suspected in the October 31 shooting of Philadelphia Police Officer Chuck Cassidy."
+            },
+            {
+              "source": "text",
+              "quote": "Former co-workers of Lewis who spoke to WPVI said they were surprised by the allegations against him."
+            },
+            {
+              "source": "text",
+              "quote": "He didn't seem like the type that would hurt a fly."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Suspicion about an alleged act and a co-worker’s impression of Lewis’s disposition are different claims. Both can hold without establishing whether he shot Cassidy.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Lewis is suspected in the October 31 shooting of Philadelphia Police Officer Chuck Cassidy.",
+                "predicates": [
+                  {
+                    "quote": "Lewis is suspected in the October 31 shooting of Philadelphia Police Officer Chuck Cassidy.",
+                    "meaning": "Lewis is suspected in the specified shooting; this does not assert that he shot Cassidy.",
+                    "operators": [
+                      "is suspected",
+                      "October 31"
+                    ]
+                  },
+                  {
+                    "quote": "the October 31 shooting of Philadelphia Police Officer Chuck Cassidy",
+                    "meaning": "Philadelphia Police Officer Chuck Cassidy was shot on October 31.",
+                    "operators": [
+                      "October 31"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Kiani Clark said Lewis did not seem like someone who would hurt even a fly.",
+                "predicates": [
+                  {
+                    "quote": "He didn't seem like the type that would hurt a fly.",
+                    "meaning": "In Clark’s reported impression, Lewis did not appear disposed to hurt even a fly; the statement does not establish what he did.",
+                    "operators": [
+                      "didn't",
+                      "would",
+                      "a fly"
+                    ]
+                  },
+                  {
+                    "quote": "that would hurt a fly",
+                    "meaning": "Hurting a fly is a hypothetical trait of the type of person Clark said Lewis did not seem to be, not an assertion that Lewis hurt one.",
+                    "operators": [
+                      "would",
+                      "a fly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“He” refers to Lewis. The left span concerns suspicion about the October 31 shooting of Cassidy, not a finding that Lewis committed it. The right span is a former co-worker’s reported impression, quoted by Kiani Clark to WPVI; “would” concerns disposition rather than an actual act. “A fly” is part of the expression describing that disposition, not a count of victims. The spans use different speaker commitments and time scopes.",
+            "coverage_notes": "The left span’s shooting-event predicate and the right span’s embedded hypothetical harm predicate are inventoried separately. Neither supplies an additional act by Lewis."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "pragmatic_tension": 1
+    }
+  }
+}

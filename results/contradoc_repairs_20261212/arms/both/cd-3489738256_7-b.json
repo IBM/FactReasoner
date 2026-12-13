@@ -1,0 +1,123 @@
+{
+  "id": "cd-3489738256_7-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "548a13c9f276cb37060bf2d94d21e6d2a1b10c14f370119193f7388abed2d072",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The machine alone costs only one million euros (about $1.1 million).",
+            "start": 1169,
+            "end": 1237
+          },
+          "right": {
+            "quote": "The machine alone costs approximately three billion euros (about $3.3 billion), paid for by member countries of CERN and contributions by non-member nations.",
+            "start": 2321,
+            "end": 2478
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The LHC machine alone costs only one million euros.",
+          "The LHC machine alone costs approximately three billion euros."
+        ],
+        "explanation": "Both spans state the cost of the LHC machine alone. A cost of only one million euros conflicts with a cost of approximately three billion euros for that same machine.",
+        "coexistence": "They could coexist only if an unstated change in time or cost category distinguished the figures.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The machine alone costs only one million euros (about $1.1 million)."
+            },
+            {
+              "source": "text",
+              "quote": "The machine alone costs approximately three billion euros (about $3.3 billion), paid for by member countries of CERN and contributions by non-member nations."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Both statements say “the machine alone” costs the stated amount. Neither supplies a different time or cost category; reconciling the figures would require adding one.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The LHC machine alone costs only one million euros.",
+                "predicates": [
+                  {
+                    "quote": "The machine alone costs only one million euros",
+                    "meaning": "The cost of the machine itself is limited to one million euros.",
+                    "operators": [
+                      "alone",
+                      "only"
+                    ]
+                  },
+                  {
+                    "quote": "about $1.1 million",
+                    "meaning": "The stated one-million-euro cost is given as about $1.1 million.",
+                    "operators": [
+                      "about"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The LHC machine alone costs approximately three billion euros.",
+                "predicates": [
+                  {
+                    "quote": "The machine alone costs approximately three billion euros",
+                    "meaning": "The cost of the machine itself is approximately three billion euros.",
+                    "operators": [
+                      "alone",
+                      "approximately"
+                    ]
+                  },
+                  {
+                    "quote": "about $3.3 billion",
+                    "meaning": "The stated three-billion-euro cost is given as about $3.3 billion.",
+                    "operators": [
+                      "about"
+                    ]
+                  },
+                  {
+                    "quote": "paid for by member countries of CERN and contributions by non-member nations",
+                    "meaning": "Member countries of CERN pay for the machine, with contributions from non-member nations.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both definite references to “the machine” resolve in context to the LHC. Both figures are presented as costs of the machine alone; neither span specifies a different cost category or time. The dollar figures are approximate equivalents, not additional costs. The financing assertion appears only in the right span. No separate speaker is attributed to either cost statement.",
+            "coverage_notes": "The parenthetical currency equivalents and the right span’s financing assertion are inventoried but not selected for the strongest cross-target comparison. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  }
+}

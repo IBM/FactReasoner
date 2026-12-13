@@ -1,0 +1,164 @@
+{
+  "id": "cd-3489825774_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "d13b5a0de7bbe8814d757328b7d6537a30f083c2cfd3caa525f75656f7477e84",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "On Thursday, Gwen Nichols told CNN's Brian Todd that she saw Scott and Slager scuffling at the entrance to a vacant lot.",
+            "start": 3565,
+            "end": 3685
+          },
+          "right": {
+            "quote": "\"Mr. Scott never tried to fight,\" Santana said.",
+            "start": 4968,
+            "end": 5015
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "Gwen Nichols said she saw Scott and Slager scuffling at the entrance to a vacant lot.",
+          "Feidin Santana said Scott never tried to fight."
+        ],
+        "explanation": "The accounts concern the same encounter and suggest different impressions of Scott's conduct. But being involved in a scuffle does not necessarily mean Scott tried to fight; he could have been trying to get away while Slager grappled with him.",
+        "coexistence": "Scott was involved in a physical struggle while trying to escape rather than fight.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "she saw Scott and Slager scuffling at the entrance to a vacant lot"
+            },
+            {
+              "source": "text",
+              "quote": "\"Mr. Scott never tried to fight,\" Santana said."
+            },
+            {
+              "source": "text",
+              "quote": "He said he believes Scott was trying to get away."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "He had told investigators that he had tussled with Scott over his Taser and that he feared for his safety.",
+            "start": 3905,
+            "end": 4011
+          },
+          "right": {
+            "quote": "He said he didn't see Scott go after the Taser, as Slager initially claimed.",
+            "start": 4841,
+            "end": 4917
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Slager told investigators that he had tussled with Scott over his Taser and feared for his safety.",
+          "Santana said he did not see Scott go after the Taser, as Slager initially claimed."
+        ],
+        "explanation": "The accounts concern the same encounter, but Santana’s not seeing Scott go after the Taser does not establish that Scott did not do so. Slager’s reported claim that Scott went after the Taser is also consistent with his account of a tussle over it.",
+        "coexistence": "Santana could have missed part of the encounter that Slager described.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He had told investigators that he had tussled with Scott over his Taser and that he feared for his safety."
+            },
+            {
+              "source": "text",
+              "quote": "He said he didn't see Scott go after the Taser, as Slager initially claimed."
+            },
+            {
+              "source": "text",
+              "quote": "But the account from the witness who recorded the cell phone video, Feidin Santana, paints a different picture."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "He had told investigators that he had tussled with Scott over his Taser and that he feared for his safety.",
+            "start": 3905,
+            "end": 4011
+          },
+          "right": {
+            "quote": "\"Mr. Scott never tried to fight,\" Santana said.",
+            "start": 4968,
+            "end": 5015
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Slager told investigators that he had tussled with Scott over his Taser and feared for his safety.",
+          "Santana said Scott never tried to fight."
+        ],
+        "explanation": "Both accounts concern the encounter before Scott was shot. In context, Slager's reported Taser struggle presents Scott as actively fighting over the weapon, while Santana denies that Scott tried to fight. That conflict depends on reading the descriptions as referring to the same struggle and the Taser tussle as involving an attempt by Scott to fight; neither is established by the two spans alone.",
+        "coexistence": "Scott could have struggled to get away while Slager tried to use the Taser, without Scott trying to fight. But that is not how the article characterizes Slager's account of the Taser struggle.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He had told investigators that he had tussled with Scott over his Taser and that he feared for his safety."
+            },
+            {
+              "source": "text",
+              "quote": "He said he didn't see Scott go after the Taser, as Slager initially claimed. He said he believes Scott was trying to get away. \"Mr. Scott never tried to fight,\" Santana said."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The accounts describe the same pre-shooting physical encounter.",
+            "Slager's reported tussle over the Taser involved Scott trying to fight, rather than solely trying to escape or fend off its use."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 5,
+      "prompt_tokens": 12746,
+      "completion_tokens": 4250,
+      "reasoning_tokens": 3089,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "pragmatic_tension": 1,
+      "compatible": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

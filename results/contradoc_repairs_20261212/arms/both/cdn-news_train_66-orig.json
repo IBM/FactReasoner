@@ -1,0 +1,133 @@
+{
+  "id": "cdn-news_train_66-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "dfc4859ff5233605b592ae0a443848443db1fd3427a476a32ff00a0e4ac1a28b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "is the world's largest international multimedia news agency, with 196 bureaux serving approximately 131 countries",
+            "start": 1377,
+            "end": 1490
+          },
+          "right": {
+            "quote": "In 2006 Reuters filed over two and a half million news items, including 656,500 alerts, from 209 countries around the world",
+            "start": 1492,
+            "end": 1615
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "In the document’s present-day account, Reuters has 196 bureaux serving approximately 131 countries.",
+          "In 2006, Reuters filed over two and a half million news items from 209 countries around the world."
+        ],
+        "explanation": "The country counts describe different things: approximately 131 countries served by bureaux, and 209 countries from which Reuters filed news items in 2006. Neither count asserts that the two sets are identical.",
+        "coexistence": "Reuters could serve approximately 131 countries through its bureaux while filing news items from 209 countries.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "with 196 bureaux serving approximately 131 countries"
+            },
+            {
+              "source": "text",
+              "quote": "In 2006 Reuters filed over two and a half million news items, including 656,500 alerts, from 209 countries around the world"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The anchors explicitly distinguish countries served by bureaux from countries associated with the news items filed in 2006.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "In the document’s present-day account, Reuters has 196 bureaux serving approximately 131 countries.",
+                "predicates": [
+                  {
+                    "quote": "is the world's largest international multimedia news agency",
+                    "meaning": "Reuters is described as the world’s largest international multimedia news agency.",
+                    "operators": [
+                      "world's largest"
+                    ]
+                  },
+                  {
+                    "quote": "with 196 bureaux",
+                    "meaning": "Reuters has 196 bureaux.",
+                    "operators": [
+                      "196"
+                    ]
+                  },
+                  {
+                    "quote": "serving approximately 131 countries",
+                    "meaning": "The bureaux serve approximately 131 countries.",
+                    "operators": [
+                      "approximately 131"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "claim": "In 2006, Reuters filed over two and a half million news items from 209 countries around the world.",
+                "predicates": [
+                  {
+                    "quote": "In 2006 Reuters filed over two and a half million news items",
+                    "meaning": "Reuters filed more than two and a half million news items in 2006.",
+                    "operators": [
+                      "In 2006",
+                      "over two and a half million"
+                    ]
+                  },
+                  {
+                    "quote": "including 656,500 alerts",
+                    "meaning": "The filed news items included 656,500 alerts.",
+                    "operators": [
+                      "including",
+                      "656,500"
+                    ]
+                  },
+                  {
+                    "quote": "from 209 countries around the world",
+                    "meaning": "The news items Reuters filed in 2006 came from 209 countries around the world.",
+                    "operators": [
+                      "209"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Reuters. The left span belongs to a present-day description and counts bureaux and countries those bureaux serve. The right span describes news items filed in 2006 and counts countries those items came from. Countries served and countries of origin are different measures; the text does not establish that their sets are identical.",
+            "coverage_notes": "The left span’s largest-agency description and the right span’s 656,500-alert subset are inventoried but not part of the selected country-count comparison. No internal conflict is apparent in either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "id": "cd-3488771839_3-b",
+  "fingerprint": "f681c57a829937ea0a6139235c0e7de436b4e9278a043b8679e3ef2661a9ccce",
+  "result": {
+    "text_sha256": "c94df03beb84fec02c17f7831d41e2fabda93ec061a4552b9bdb862718ed46dd",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Smith's attitude changes drastically.",
+            "start": 1160,
+            "end": 1197
+          },
+          "right": {
+            "quote": "Smith, still as arrogant as ever",
+            "start": 2234,
+            "end": 2266
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Smith's attitude changes drastically after Watson explains his errand.",
+          "Smith is still as arrogant as ever when he challenges Holmes's word in court."
+        ],
+        "explanation": "Smith changes his response to Watson’s errand, but that does not require him to become less arrogant. The later description of his arrogance can therefore coexist with the earlier change in attitude.",
+        "coexistence": "Smith shifts from refusing visitors to agreeing to come to Baker Street, while remaining arrogant.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Although Smith refuses to see anyone, Watson forces his way in."
+            },
+            {
+              "source": "text",
+              "quote": "Smith's attitude changes drastically. Smith agrees to come to Baker Street within a half hour."
+            },
+            {
+              "source": "text",
+              "quote": "Smith, still as arrogant as ever, points out that his word is as good as Holmes’s in court"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The refusal and subsequent agreement establish a change in Smith’s willingness to respond to the errand. The later passage describes his continuing arrogance, a different aspect of his attitude.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Smith's attitude changes drastically after Watson explains his errand.",
+                "predicates": [
+                  {
+                    "quote": "Smith's attitude changes drastically.",
+                    "meaning": "Smith undergoes a substantial change in attitude; the span does not specify which aspect of his attitude changes.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Smith is still as arrogant as ever when he challenges Holmes's word in court.",
+                "predicates": [
+                  {
+                    "quote": "Smith, still as arrogant as ever",
+                    "meaning": "Smith remains arrogant to the degree characterized as usual for him.",
+                    "operators": [
+                      "still",
+                      "as ever"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Culverton Smith. The first describes his attitude after Watson explains his errand; the second describes his arrogance later, when he challenges Holmes's word. A substantial change in attitude toward Watson or the errand does not specify a change in arrogance. The text supplies no separate Smith or intervening reversal.",
+            "coverage_notes": "Both target spans' substantive assertions are inventoried. Neither span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "He then resolves to stay there and watch Holmes die.",
+            "start": 1753,
+            "end": 1805
+          },
+          "right": {
+            "quote": "Holmes was never really dying.",
+            "start": 2452,
+            "end": 2482
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Smith resolves to stay at Holmes’s location and watch what he expects to be Holmes’s death.",
+          "Holmes was not actually dying at any point during the apparent illness."
+        ],
+        "explanation": "Smith’s decision to watch Holmes die describes an intended outcome, not an actual death or a claim that Holmes was dying. Holmes’s condition can therefore be as stated in the second span.",
+        "coexistence": "Smith intended to remain and watch Holmes die, but Holmes was never really dying.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He then resolves to stay there and watch Holmes die."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "An intention to observe Holmes die does not entail that Holmes was actually dying. Smith’s decision to stay there remains part of the account.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Smith resolves to stay at Holmes’s location and watch what he expects to be Holmes’s death.",
+                "predicates": [
+                  {
+                    "quote": "He then resolves to stay there",
+                    "meaning": "After pocketing the box, Smith decides to remain where Holmes is.",
+                    "operators": [
+                      "then",
+                      "resolves to"
+                    ]
+                  },
+                  {
+                    "quote": "watch Holmes die",
+                    "meaning": "Smith intends to observe Holmes die. Holmes’s death is part of Smith’s intended scenario, not an assertion that Holmes dies.",
+                    "operators": [
+                      "resolves to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Holmes was not actually dying at any point during the apparent illness.",
+                "predicates": [
+                  {
+                    "quote": "Holmes was never really dying.",
+                    "meaning": "Holmes’s apparent condition was not, at any time, actual dying.",
+                    "operators": [
+                      "never",
+                      "really"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes during the same apparent illness. Context identifies “He” as Smith and “there” as Holmes’s location. Smith’s resolution concerns an anticipated outcome; the right span asserts Holmes’s actual condition. The text does not require an intervening change in Holmes’s condition.",
+            "coverage_notes": "The unselected left predicate is Smith’s decision to remain there. No internal conflict appears in either target span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 5353,
+      "completion_tokens": 2344,
+      "reasoning_tokens": 1331,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 2
+    }
+  },
+  "seconds": 31.23820545792114
+}

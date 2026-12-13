@@ -1,0 +1,785 @@
+{
+  "id": "cd-3488771839_5-b",
+  "fingerprint": "3335db1ff23d06579bcdaad9dcd76bcb286d913f2fdf3f43d5f8542ea382d77f",
+  "result": {
+    "text_sha256": "e676433c4e76ac357628330911abfa683b5ffa3636dd056e2fa26a10cb02b2bf",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Dr Watson is called to tend Holmes, who is apparently dying of a rare disease contracted while he was on a case.",
+            "start": 0,
+            "end": 112
+          },
+          "right": {
+            "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2457,
+            "end": 2538
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Holmes contracted a rare disease while he was on a case.",
+          "Holmes’s illness was feigned."
+        ],
+        "explanation": "The left span describes Holmes as having contracted a rare disease; the right calls the illness in this same episode feigned. His apparent dying could coexist with a real disease, but that does not reconcile a contracted disease with the illness itself being feigned.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "who is apparently dying of a rare disease contracted while he was on a case"
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "“Apparently” qualifies Holmes’s dying, not the description of the disease as contracted. Reconciling the selected claims would require treating the contracted disease and the feigned illness as different conditions, a distinction the document does not establish.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes contracted a rare disease while he was on a case.",
+                "predicates": [
+                  {
+                    "quote": "Dr Watson is called to tend Holmes",
+                    "meaning": "Watson is called to attend to Holmes; the caller is unspecified.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "who is apparently dying of a rare disease",
+                    "meaning": "Holmes appears to be dying from a rare disease; his dying is not asserted as certain.",
+                    "operators": [
+                      "apparently"
+                    ]
+                  },
+                  {
+                    "quote": "a rare disease contracted while he was on a case",
+                    "meaning": "The disease is described as rare and as contracted by Holmes during a case.",
+                    "operators": [
+                      "while he was on a case"
+                    ]
+                  },
+                  {
+                    "quote": "he was on a case",
+                    "meaning": "Holmes was working on a case at the time specified for the contraction.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Holmes’s illness was feigned.",
+                "predicates": [
+                  {
+                    "quote": "His feigned illness",
+                    "meaning": "Holmes’s illness was feigned rather than genuine.",
+                    "operators": [
+                      "feigned"
+                    ]
+                  },
+                  {
+                    "quote": "was a ruse",
+                    "meaning": "The feigned illness served as a deception.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to induce Smith to confess to his nephew’s murder",
+                    "meaning": "The ruse was intended to bring about Smith’s confession concerning the murder of Smith’s nephew; this purpose clause does not itself assert that he confessed.",
+                    "operators": [
+                      "to induce"
+                    ]
+                  },
+                  {
+                    "quote": "his nephew’s murder",
+                    "meaning": "Smith’s nephew was murdered.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to Holmes and the illness presented in the same episode. The left span qualifies his dying with “apparently”; it describes contraction of the disease without that qualifier. The right span describes the illness as feigned. Neither span attributes these assertions to a character’s speech. The purpose of the ruse is not an assertion that a confession occurred.",
+            "coverage_notes": "The call to Watson, Holmes’s apparent dying, and the case timing remain in the inventory but are not selected. The right span’s ruse, intended confession, and nephew’s murder are also retained. Later document context says Holmes was never really dying and was not infected by the box; it does not warrant silently changing the left span’s wording about contraction or inventing a second illness."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes, who is apparently dying of a rare disease contracted while he was on a case",
+            "start": 28,
+            "end": 111
+          },
+          "right": {
+            "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder.",
+            "start": 2457,
+            "end": 2538
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The span describes Holmes as apparently dying of a rare disease contracted while he was on a case.",
+          "Holmes’s illness was feigned as a ruse intended to induce Smith to confess to his nephew’s murder."
+        ],
+        "explanation": "The first span presents Holmes as apparently dying from a disease contracted during a case; it does not establish that he contracted one. The second identifies his displayed illness as feigned. These are an apparent account and a later explanation of the same episode, not incompatible assertions.",
+        "coexistence": "Holmes appeared to be dying of the described disease, but his displayed illness was a ruse.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes, who is apparently dying of a rare disease contracted while he was on a case"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "“Apparently” marks the initial account as an appearance, while the later explicit statement that Holmes was never really dying and that the illness was feigned establishes the appearance–reality distinction.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The span describes Holmes as apparently dying of a rare disease contracted while he was on a case.",
+                "predicates": [
+                  {
+                    "quote": "Holmes, who is apparently dying",
+                    "meaning": "Holmes appears to be dying; the span does not assert that he is actually dying.",
+                    "operators": [
+                      "apparently"
+                    ]
+                  },
+                  {
+                    "quote": "a rare disease",
+                    "meaning": "The disease given as the cause of his apparent dying is described as rare.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "a rare disease contracted while he was on a case",
+                    "meaning": "The span describes that disease as contracted during a case. It does not say that Holmes did not contract it.",
+                    "operators": [
+                      "while"
+                    ]
+                  },
+                  {
+                    "quote": "he was on a case",
+                    "meaning": "Holmes was on a case at the stated time of contraction.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Holmes’s illness was feigned as a ruse intended to induce Smith to confess to his nephew’s murder.",
+                "predicates": [
+                  {
+                    "quote": "His feigned illness",
+                    "meaning": "Holmes’s displayed illness was feigned.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "was a ruse",
+                    "meaning": "The feigned illness served as a ruse.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to induce Smith to confess to his nephew’s murder",
+                    "meaning": "The ruse was intended to induce Smith to confess; this purpose clause does not itself assert that he confessed.",
+                    "operators": [
+                      "to"
+                    ]
+                  },
+                  {
+                    "quote": "his nephew",
+                    "meaning": "The nephew referred to is Smith’s.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "his nephew’s murder",
+                    "meaning": "Smith’s nephew was murdered; the intended confession concerns that murder.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes’s displayed illness in the same episode; the context supplies no intervening illness. “Apparently” qualifies the left span’s account of dying and may affect how its disease description is understood, but it must not be silently replaced with “did not contract.” “While” locates the stated contraction during a case, not during a second illness. The right span calls the illness feigned and states a purpose, not a completed confession. “His nephew” refers to Smith’s nephew.",
+            "coverage_notes": "The selected comparison is the left span’s description of a disease contracted during a case against the right span’s description of the illness as feigned. The other predicates are retained above. Later context explicitly says Holmes was never really dying and was not infected by the box; it helps explain the ruse without erasing the left span’s wording."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious.",
+            "start": 255,
+            "end": 342
+          },
+          "right": {
+            "quote": "Starving himself for three days,and the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse.",
+            "start": 2679,
+            "end": 2825
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The span presents the illness as highly infectious as the reason Holmes gives for keeping Watson away.",
+          "The span describes the disease’s infectious nature as something claimed, in an account of Holmes’s ruse."
+        ],
+        "explanation": "The first span gives infectiousness as the reason Holmes uses to keep Watson away. The second identifies the disease’s infectious nature as a claim used in a ruse. They do not make conflicting assertions about whether Holmes actually had an infectious illness.",
+        "coexistence": "Holmes used a claim of infectiousness to prevent Watson from examining him and discovering the ruse.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious."
+            },
+            {
+              "source": "text",
+              "quote": "Starving himself for three days,and the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse."
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The later span expressly calls infectiousness a claim serving the ruse, distinguishing Holmes’s stated reason for the instruction from an assertion that he was actually infectious.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The span presents the illness as highly infectious as the reason Holmes gives for keeping Watson away.",
+                "predicates": [
+                  {
+                    "quote": "Holmes instructs Watson not to come near him",
+                    "meaning": "Holmes directs Watson to stay away from him.",
+                    "operators": [
+                      "instructs",
+                      "not"
+                    ]
+                  },
+                  {
+                    "quote": "because the illness is highly infectious",
+                    "meaning": "The span gives the illness’s high infectiousness as the reason for Holmes’s instruction.",
+                    "operators": [
+                      "because",
+                      "highly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The span describes the disease’s infectious nature as something claimed, in an account of Holmes’s ruse.",
+                "predicates": [
+                  {
+                    "quote": "Starving himself for three days",
+                    "meaning": "Holmes deprived himself of food for three days.",
+                    "operators": [
+                      "for three days"
+                    ]
+                  },
+                  {
+                    "quote": "the claim of the \"disease's\" infectious nature",
+                    "meaning": "A claim was made that the purported disease was infectious; this wording does not itself assert that it was infectious.",
+                    "operators": [
+                      "the claim of",
+                      "\"disease's\""
+                    ]
+                  },
+                  {
+                    "quote": "was to keep Watson from examining him",
+                    "meaning": "The stated purpose of the starvation and the claim was to prevent Watson from examining Holmes.",
+                    "operators": [
+                      "was to",
+                      "from"
+                    ]
+                  },
+                  {
+                    "quote": "and discovering the ruse",
+                    "meaning": "The same purpose included preventing Watson from discovering the ruse, which the span treats as existing.",
+                    "operators": [
+                      "and",
+                      "from"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes keeping Watson away during the same feigned-illness episode. The left gives infectiousness as a reason for Holmes’s instruction; the right attributes infectiousness to a claim used in the ruse. Neither target explicitly says that an actual disease was noninfectious. The three-day duration measures Holmes’s starvation, not the duration of the claim or Watson’s exclusion.",
+            "coverage_notes": "The left instruction and the right span’s starvation and preventive purposes remain inventoried but are not the selected comparison. The surrounding account says Holmes was not infected by the box; that does not, by itself, establish whether the purported illness was infectious."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious.",
+            "start": 255,
+            "end": 342
+          },
+          "right": {
+            "quote": "the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse.",
+            "start": 2715,
+            "end": 2825
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Holmes instructs Watson to stay away, giving the illness’s high infectiousness as the reason.",
+          "The claim that the disease was infectious was intended to stop Watson examining Holmes and discovering the ruse."
+        ],
+        "explanation": "The first span gives infectiousness as the reason for Holmes’s instruction; the second identifies the purpose of making that claim. A claimed reason and a motive for giving it can coexist. Neither span establishes that the disease itself was not infectious.",
+        "coexistence": "Holmes used the claim of infectiousness to keep Watson away and prevent him from discovering the ruse.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes instructs Watson not to come near him, because the illness is highly infectious."
+            },
+            {
+              "source": "text",
+              "quote": "the claim of the \"disease's\" infectious nature was to keep Watson from examining him and discovering the ruse."
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was never really dying. His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The later span expressly calls infectiousness a claim and states its purpose. The account of Holmes’s feigned illness supports that distinction without requiring a conclusion about whether the disease itself could be infectious.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes instructs Watson to stay away, giving the illness’s high infectiousness as the reason.",
+                "predicates": [
+                  {
+                    "quote": "Holmes instructs Watson not to come near him",
+                    "meaning": "Holmes tells Watson to avoid approaching Holmes.",
+                    "operators": [
+                      "instructs",
+                      "not"
+                    ]
+                  },
+                  {
+                    "quote": "because the illness is highly infectious",
+                    "meaning": "The sentence presents the illness as highly infectious and gives that as the reason for the instruction.",
+                    "operators": [
+                      "because",
+                      "highly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "The claim that the disease was infectious was intended to stop Watson examining Holmes and discovering the ruse.",
+                "predicates": [
+                  {
+                    "quote": "the claim of the \"disease's\" infectious nature",
+                    "meaning": "There was a claim that the supposed disease was infectious; this wording does not itself assert that it was infectious.",
+                    "operators": [
+                      "the claim of",
+                      "\"disease's\""
+                    ]
+                  },
+                  {
+                    "quote": "was to keep Watson from examining him",
+                    "meaning": "The claim was intended to prevent Watson from examining Holmes.",
+                    "operators": [
+                      "was to",
+                      "from"
+                    ]
+                  },
+                  {
+                    "quote": "and discovering the ruse",
+                    "meaning": "The claim was also intended to prevent Watson from discovering the ruse.",
+                    "operators": [
+                      "and"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Holmes’s instruction to Watson during the same feigned-illness episode; the later span explains the purpose of the infectiousness claim. The first span grammatically presents infectiousness as a reason, while the second characterizes infectiousness as something claimed. The document later says Holmes was never really dying and was not infected, but that does not, by itself, establish whether the disease described as infectious could be infectious.",
+            "coverage_notes": "All substantive assertions in both spans are inventoried. There is no separate target-internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes grows angry when Watson touches items",
+            "start": 625,
+            "end": 669
+          },
+          "right": {
+            "quote": "explaining that he doesn't mind his things being touched.",
+            "start": 670,
+            "end": 727
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "Holmes grows angry when Watson touches items.",
+          "Holmes explains that he does not mind his things being touched."
+        ],
+        "explanation": "Holmes’s anger when Watson touches items is awkward beside his explanation that he does not mind his things being touched. But the text does not say that the touching caused his anger, and the explanation reports what Holmes says about his attitude. These are not incompatible propositions.",
+        "coexistence": "Holmes can be angry at that moment while saying he does not mind his things being touched.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes grows angry when Watson touches items explaining that he doesn't mind his things being touched."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The anger is timed to Watson touching items; the negative statement concerns Holmes’s stated attitude toward his things being touched. Anger at that moment does not, by itself, negate that statement.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes grows angry when Watson touches items.",
+                "predicates": [
+                  {
+                    "quote": "Holmes grows angry when Watson touches items",
+                    "meaning": "Holmes becomes angry at the time Watson touches items; the wording does not expressly say the touching causes his anger.",
+                    "operators": [
+                      "when Watson touches items"
+                    ]
+                  },
+                  {
+                    "quote": "Watson touches items",
+                    "meaning": "Watson touches items.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Holmes explains that he does not mind his things being touched.",
+                "predicates": [
+                  {
+                    "quote": "explaining that he doesn't mind his things being touched.",
+                    "meaning": "Holmes explains that he does not mind his things being touched.",
+                    "operators": [
+                      "explaining that",
+                      "doesn't"
+                    ]
+                  },
+                  {
+                    "quote": "his things being touched",
+                    "meaning": "Touching Holmes’s things is the subject of his stated attitude; this phrase does not independently assert another touching event.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans occur in the same account of Watson waiting in Holmes’s room. The context identifies “he” and “his” as Holmes. It does not establish that every item Watson touches is one of Holmes’s things. The left describes Holmes’s emotional reaction; the right attributes a negative statement about minding touch to Holmes. Neither span specifies a separate occasion or a reversal of attitude.",
+            "coverage_notes": "The subordinate touching predicates are inventoried. The juxtaposition of anger and Holmes’s explanation is awkward, but the explanation’s negative polarity is retained rather than repaired."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Holmes grows angry when Watson touches items",
+            "start": 625,
+            "end": 669
+          },
+          "right": {
+            "quote": "he doesn't mind his things being touched",
+            "start": 686,
+            "end": 726
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "Holmes grows angry when Watson touches items.",
+          "Holmes does not mind his things being touched."
+        ],
+        "explanation": "Holmes’s anger when Watson touches items is surprising alongside his statement that he does not mind his things being touched. But anger on that occasion does not itself assert that he objects to the touching, so the claims are not incompatible.",
+        "coexistence": "Holmes can grow angry on the occasion of Watson touching items without objecting to his things being touched.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes grows angry when Watson touches items"
+            },
+            {
+              "source": "text",
+              "quote": "explaining that he doesn't mind his things being touched"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor describes Holmes’s emotional response when Watson touches items; the second gives Holmes’s stated attitude toward his things being touched. The text does not say that objection to the touching caused his anger.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Holmes grows angry when Watson touches items.",
+                "predicates": [
+                  {
+                    "quote": "Holmes grows angry when Watson touches items",
+                    "meaning": "Holmes becomes angry on the occasion of Watson touching items.",
+                    "operators": [
+                      "when Watson touches items"
+                    ]
+                  },
+                  {
+                    "quote": "Watson touches items",
+                    "meaning": "Watson touches items.",
+                    "operators": [
+                      "when"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Holmes does not mind his things being touched.",
+                "predicates": [
+                  {
+                    "quote": "he doesn't mind his things being touched",
+                    "meaning": "Holmes does not object to his things being touched.",
+                    "operators": [
+                      "doesn't"
+                    ]
+                  },
+                  {
+                    "quote": "his things being touched",
+                    "meaning": "Holmes’s things are touched; this phrase does not itself specify who touches them.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the room scene in which Watson touches items. Context resolves “he” and “his” to Holmes and presents the right-hand statement as Holmes’s explanation; it does not change “doesn't” to a positive assertion. The left describes Holmes’s emotional response on that occasion, while the right describes his stated attitude toward his things being touched. Neither span supplies a quantity or a separate dated event.",
+            "coverage_notes": "The left also asserts Watson’s touching, and the right presupposes touched things without naming the toucher. Those predicates are inventoried above. Anger and not minding are different predicates; the wording does not state a separate reason for Holmes’s anger."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+            "start": 1404,
+            "end": 1536
+          },
+          "right": {
+            "quote": "Holmes was not infected by the little box; he has enough enemies to know that he must always examine his mail carefully before he opens it.",
+            "start": 2539,
+            "end": 2678
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+          "Holmes was not infected by the little box."
+        ],
+        "explanation": "The left claim says Holmes was sickened by an illness; the right denies that the little box infected him. The left does not identify the box as the source, so the selected claims do not contradict each other. The later account of a feigned illness challenges the left claim, but that is not a conflict between these two selected claims.",
+        "coexistence": "Holmes could have been sickened by the illness without being infected by the little box.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Holmes has been sickened by the same illness that killed Smith’s nephew Victor"
+            },
+            {
+              "source": "text",
+              "quote": "Holmes was not infected by the little box"
+            },
+            {
+              "source": "text",
+              "quote": "His feigned illness was a ruse to induce Smith to confess to his nephew’s murder."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Sickening by an illness and infection by this particular box are different propositions. The left span supplies no source of the alleged sickening; the right excludes only the box. This does not turn the left span’s positive wording into a mere report of appearance.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "It soon emerges, to the hiding Watson’s horror, that Holmes has been sickened by the same illness that killed Smith’s nephew Victor.",
+                "predicates": [
+                  {
+                    "quote": "Holmes has been sickened by the same illness",
+                    "meaning": "The apparent revelation says Holmes has been made ill by the illness that killed Victor.",
+                    "operators": [
+                      "It soon emerges",
+                      "has been",
+                      "the same illness"
+                    ]
+                  },
+                  {
+                    "quote": "that killed Smith’s nephew Victor",
+                    "meaning": "That illness killed Victor.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Smith’s nephew Victor",
+                    "meaning": "Victor is Smith’s nephew.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the hiding Watson’s horror",
+                    "meaning": "Watson is hiding and is horrified by what emerges.",
+                    "operators": [
+                      "to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Holmes was not infected by the little box.",
+                "predicates": [
+                  {
+                    "quote": "Holmes was not infected by the little box",
+                    "meaning": "The little box did not infect Holmes.",
+                    "operators": [
+                      "was not",
+                      "by the little box"
+                    ]
+                  },
+                  {
+                    "quote": "he has enough enemies",
+                    "meaning": "Holmes has sufficiently many enemies for the caution described next.",
+                    "operators": [
+                      "enough"
+                    ]
+                  },
+                  {
+                    "quote": "he must always examine his mail carefully",
+                    "meaning": "Holmes knows he must carefully examine his mail on every relevant occasion.",
+                    "operators": [
+                      "to know that",
+                      "must always"
+                    ]
+                  },
+                  {
+                    "quote": "before he opens it",
+                    "meaning": "The required examination precedes opening the mail; this does not assert that he opened this particular box.",
+                    "operators": [
+                      "before"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates concern Holmes and the apparent illness in the same episode. The left attributes sickening to an illness, while the right denies infection by a particular box; those are different predicates and the right specifies a source. The surrounding account identifies the illness as feigned and the revelation to Watson as part of the ruse, but that context does not change the left span’s positive wording. No intervening infection or separate illness is established.",
+            "coverage_notes": "The left span also asserts that the illness killed Victor, that Victor is Smith’s nephew, and that the hiding Watson was horrified. The right span also gives Holmes’s enemies and his knowledge of a habitual precaution. The left’s literal assertion that Holmes was sickened sits uneasily with the surrounding account that he was never really dying and feigned illness; that internal issue is retained rather than used to alter either target."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 7,
+      "fresh_calls": 14,
+      "prompt_tokens": 20324,
+      "completion_tokens": 14149,
+      "reasoning_tokens": 8744,
+      "unique_candidates": 7
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 4,
+      "pragmatic_tension": 2
+    }
+  },
+  "seconds": 136.11801762494724
+}

@@ -1,0 +1,224 @@
+{
+  "id": "cd-3503017497_1-b",
+  "fingerprint": "3048380ce7043a2ad4460551710a6a2468ef740590cd67aca6220aa6522ddffe",
+  "result": {
+    "text_sha256": "fd40fac10d0495aa3276dddbb96a396d39ca5a177fdca47a315bac785880af43",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "L.A.M.B. is a fashion line by American singer Gwen Stefani , the lead vocalist of the rock band No Doubt.",
+            "start": 14,
+            "end": 119
+          },
+          "right": {
+            "quote": "L.A.M.B. is a fashion line by British actress Emma Watson.",
+            "start": 5096,
+            "end": 5154
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "L.A.M.B. is a fashion line by Gwen Stefani.",
+          "L.A.M.B. is a fashion line by Emma Watson."
+        ],
+        "explanation": "Both claims concern L.A.M.B., but saying a fashion line is “by” one person does not exclude another person from that relation. The document’s repeated association of the line with Stefani does not make the Watson statement exclusive or negate it.",
+        "coexistence": "L.A.M.B. can be a fashion line by both Gwen Stefani and Emma Watson.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "L.A.M.B. is a fashion line by American singer Gwen Stefani , the lead vocalist of the rock band No Doubt."
+            },
+            {
+              "source": "text",
+              "quote": "L.A.M.B. is a fashion line by British actress Emma Watson."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The two quoted “by” relations have the same subject but name different people; neither states that the relation is exclusive.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "L.A.M.B. is a fashion line by Gwen Stefani.",
+                "predicates": [
+                  {
+                    "quote": "L.A.M.B. is a fashion line by American singer Gwen Stefani",
+                    "meaning": "L.A.M.B. is a fashion line associated with Gwen Stefani by the stated “by” relation.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "American singer Gwen Stefani",
+                    "meaning": "Gwen Stefani is an American singer.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the lead vocalist of the rock band No Doubt",
+                    "meaning": "Gwen Stefani is the lead vocalist of No Doubt.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the rock band No Doubt",
+                    "meaning": "No Doubt is a rock band.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "L.A.M.B. is a fashion line by Emma Watson.",
+                "predicates": [
+                  {
+                    "quote": "L.A.M.B. is a fashion line by British actress Emma Watson",
+                    "meaning": "L.A.M.B. is a fashion line associated with Emma Watson by the stated “by” relation.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "British actress Emma Watson",
+                    "meaning": "Emma Watson is a British actress.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans name L.A.M.B. and use present-tense “is.” Their “by” relations name different people, but neither span says that only one person can stand in that relation to the line. Neither gives an event, date, quantity, or reported speaker. The surrounding document repeatedly associates the line with Stefani; that context does not change the literal Watson assertion.",
+            "coverage_notes": "The unselected predicates state each person’s occupation and, for Stefani, her role in No Doubt and the band’s genre. Neither span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The fashion line made a runway debut in the spring collection of 2004 and achieved mainstream success at New York Fashion Week in 2005.",
+            "start": 770,
+            "end": 905
+          },
+          "right": {
+            "quote": "Stefani described her first line , which debuted on September 16 , 2005 , as \" a little Sound of Music , some Orange County chola girl , some Rasta , and a bit of The Great Gatsby. \"",
+            "start": 5359,
+            "end": 5541
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The fashion line made a runway debut in the spring collection of 2004.",
+          "Stefani's first line debuted on September 16, 2005."
+        ],
+        "explanation": "On the normal reading that Stefani’s “first line” is L.A.M.B., its debut in September 2005 conflicts with its having made a runway debut in spring 2004. The left span’s separate assertion of mainstream success in 2005 does not resolve the debut dates.",
+        "coexistence": "The dates could coexist if “her first line” meant a different line or collection that debuted in 2005, but the text does not establish that distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The fashion line made a runway debut in the spring collection of 2004 and achieved mainstream success at New York Fashion Week in 2005."
+            },
+            {
+              "source": "text",
+              "quote": "Stefani described her first line , which debuted on September 16 , 2005 , as \" a little Sound of Music , some Orange County chola girl , some Rasta , and a bit of The Great Gatsby. \""
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Distinguishing the 2005 debut from the 2004 runway debut requires treating “her first line” as a different referent or giving its debut a narrower, unstated scope. Merely calling one a runway debut does not explain how the same line could first debut later.",
+          "assumptions": [
+            "Stefani’s “first line” refers to L.A.M.B., the fashion line said to have made its runway debut in 2004."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The fashion line made a runway debut in the spring collection of 2004.",
+                "predicates": [
+                  {
+                    "quote": "The fashion line made a runway debut in the spring collection of 2004",
+                    "meaning": "L.A.M.B. made a runway debut in the spring collection of 2004.",
+                    "operators": [
+                      "in the spring collection of 2004"
+                    ]
+                  },
+                  {
+                    "quote": "achieved mainstream success at New York Fashion Week in 2005",
+                    "meaning": "The fashion line achieved mainstream success at New York Fashion Week in 2005.",
+                    "operators": [
+                      "at New York Fashion Week in 2005"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Stefani's first line debuted on September 16, 2005.",
+                "predicates": [
+                  {
+                    "quote": "her first line , which debuted on September 16 , 2005",
+                    "meaning": "Stefani's first line debuted on September 16, 2005; the sentence does not specify that this was a runway debut.",
+                    "operators": [
+                      "first",
+                      "on September 16 , 2005"
+                    ]
+                  },
+                  {
+                    "quote": "Stefani described her first line , which debuted on September 16 , 2005 , as \" a little Sound of Music , some Orange County chola girl , some Rasta , and a bit of The Great Gatsby. \"",
+                    "meaning": "Stefani characterized her first line using the quoted comparisons; those comparisons are attributed to her.",
+                    "operators": [
+                      "Stefani described",
+                      "first"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The selected dates differ, but the left specifies the fashion line's runway debut while the right says that Stefani's 'first line' debuted, without specifying the kind of debut. Context does not establish whether 'first line' denotes the same thing as the fashion line or a particular collection. The two debut assertions therefore require that referent and event distinction to be checked, not silently assumed.",
+            "coverage_notes": "The left's 2005 mainstream-success assertion concerns success, not a debut. The right's quoted description is Stefani's characterization, not an independently asserted debut event. No internal conflict is established within either target."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 11058,
+      "completion_tokens": 3189,
+      "reasoning_tokens": 1650,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 1,
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 28.946484833024442
+}

@@ -1,0 +1,249 @@
+{
+  "id": "cd-3499318675_7-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "0d89a732366180dc356f6e43476d50b8ede477ef615d83d13e6449d2d790b0f8",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "What became NY 31B was not originally designated as NY 293 as part of the 1930 renumbering of state highways in New York.",
+            "start": 128,
+            "end": 249
+          },
+          "right": {
+            "quote": "What became NY 31B was originally designated as NY 293 as part of the 1930 renumbering of state highways in New York.",
+            "start": 1628,
+            "end": 1745
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "What became NY 31B was not originally designated as NY 293 as part of the 1930 New York state-highway renumbering.",
+          "What became NY 31B was originally designated as NY 293 as part of the 1930 New York state-highway renumbering."
+        ],
+        "explanation": "The two spans make opposite claims about whether the route that became NY 31B was originally designated NY 293 as part of the 1930 renumbering. The later renumbering to NY 31B does not change what its original designation was.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "What became NY 31B was not originally designated as NY 293 as part of the 1930 renumbering of state highways in New York."
+            },
+            {
+              "source": "text",
+              "quote": "What became NY 31B was originally designated as NY 293 as part of the 1930 renumbering of state highways in New York."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both statements identify the same later route, designation, and 1930 renumbering; one negates the original designation that the other affirms.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "What became NY 31B was not originally designated as NY 293 as part of the 1930 New York state-highway renumbering.",
+                "predicates": [
+                  {
+                    "quote": "What became NY 31B",
+                    "meaning": "The route in question later became NY 31B.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "What became NY 31B was not originally designated as NY 293 as part of the 1930 renumbering of state highways in New York.",
+                    "meaning": "The route's original designation in that renumbering was not NY 293.",
+                    "operators": [
+                      "not",
+                      "originally",
+                      "as part of the 1930 renumbering of state highways in New York"
+                    ]
+                  },
+                  {
+                    "quote": "the 1930 renumbering of state highways in New York",
+                    "meaning": "A renumbering of New York state highways occurred in 1930.",
+                    "operators": [
+                      "1930"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "What became NY 31B was originally designated as NY 293 as part of the 1930 New York state-highway renumbering.",
+                "predicates": [
+                  {
+                    "quote": "What became NY 31B",
+                    "meaning": "The route in question later became NY 31B.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "What became NY 31B was originally designated as NY 293 as part of the 1930 renumbering of state highways in New York.",
+                    "meaning": "The route's original designation in that renumbering was NY 293.",
+                    "operators": [
+                      "originally",
+                      "as part of the 1930 renumbering of state highways in New York"
+                    ]
+                  },
+                  {
+                    "quote": "the 1930 renumbering of state highways in New York",
+                    "meaning": "A renumbering of New York state highways occurred in 1930.",
+                    "operators": [
+                      "1930"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the route that later became NY 31B and to its original designation as part of the same 1930 renumbering. The first negates designation as NY 293; the second affirms it. The history's later renumbering to NY 31B circa 1933 does not supply an intervening reversal of what its original 1930 designation was.",
+            "coverage_notes": "Both spans also assert the route's later identity as NY 31B and refer to the 1930 renumbering. Those predicates are not selected because their wording aligns across the spans. The first span's negative wording is retained literally, rather than repaired to match the history."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County.",
+            "start": 549,
+            "end": 682
+          },
+          "right": {
+            "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it.",
+            "start": 2263,
+            "end": 2433
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The NY 31B designation was replaced by CR 31B in Cayuga County; the sentence also dates the designation’s removal to 1980.",
+          "The Cayuga County section of former NY 31B was designated CR 31B in the account that dates its transfer to April 1, 1981."
+        ],
+        "explanation": "The selected claims concern the same Cayuga County route, but they do not give incompatible dates for its CR 31B designation. The left span expressly dates removal of the NY 31B designation to 1980; it does not expressly date the Cayuga County replacement to 1980. The history distinguishes that removal from the later county transfer and CR 31B designation.",
+        "coexistence": "The NY 31B designation was removed in 1980, and the Cayuga County section was transferred and designated CR 31B on April 1, 1981.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The NY 31B designation was removed in 1980 and replaced by County Route 31B ( CR 31B ) in Cayuga County and CR 99 in Onondaga County."
+            },
+            {
+              "source": "text",
+              "quote": "NY 31B remained unchanged until January 2 , 1980 , when the NY 31B designation was removed."
+            },
+            {
+              "source": "text",
+              "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981 , and designated as CR 31B for the state route that preceded it."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The history explicitly dates removal of the state designation to January 2, 1980, while dating the Cayuga County transfer and CR 31B designation to April 1, 1981. The left span does not expressly assign its 1980 date to the replacement designation.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The NY 31B designation was replaced by CR 31B in Cayuga County; the sentence also dates the designation’s removal to 1980.",
+                "predicates": [
+                  {
+                    "quote": "The NY 31B designation was removed in 1980",
+                    "meaning": "The NY 31B designation was removed in 1980, not that the road itself was removed.",
+                    "operators": [
+                      "in 1980"
+                    ]
+                  },
+                  {
+                    "quote": "replaced by County Route 31B ( CR 31B ) in Cayuga County",
+                    "meaning": "CR 31B replaced the NY 31B designation in Cayuga County.",
+                    "operators": [
+                      "in Cayuga County"
+                    ]
+                  },
+                  {
+                    "quote": "and CR 99 in Onondaga County",
+                    "meaning": "CR 99 replaced the NY 31B designation in Onondaga County.",
+                    "operators": [
+                      "in Onondaga County"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The Cayuga County section of former NY 31B was designated CR 31B in the account that dates its transfer to April 1, 1981.",
+                "predicates": [
+                  {
+                    "quote": "The Cayuga County section of former NY 31B was transferred to the county one year later on April 1 , 1981",
+                    "meaning": "The former NY 31B section in Cayuga County was transferred to Cayuga County on April 1, 1981, one year after the Onondaga County section’s transfer described in context.",
+                    "operators": [
+                      "former",
+                      "one year later on April 1 , 1981"
+                    ]
+                  },
+                  {
+                    "quote": "and designated as CR 31B",
+                    "meaning": "That Cayuga County section was designated CR 31B. The coordinated clause follows the stated April 1, 1981 transfer date.",
+                    "operators": [
+                      "one year later on April 1 , 1981"
+                    ]
+                  },
+                  {
+                    "quote": "for the state route that preceded it",
+                    "meaning": "The CR 31B designation refers to the preceding state route, NY 31B.",
+                    "operators": [
+                      "that preceded it"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates concern the Cayuga County part of the same former route, not separate routes or events. The left sentence expressly dates removal of the NY 31B designation to 1980; whether that date also fixes the Cayuga County replacement is less explicit. The right sentence dates the Cayuga County transfer to April 1, 1981 and coordinates the CR 31B designation with it. The difference between removal and county transfer must be preserved rather than treated as an automatic reversal.",
+            "coverage_notes": "The left span also assigns CR 99 to the Onondaga County part. The right span also states the Cayuga County transfer and explains the CR 31B name by reference to its predecessor. Neither span contains reported speech or a numerical quantity beyond its dates."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 6414,
+      "completion_tokens": 3449,
+      "reasoning_tokens": 1554,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

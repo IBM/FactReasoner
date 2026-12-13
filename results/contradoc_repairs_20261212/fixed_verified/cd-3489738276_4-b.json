@@ -1,0 +1,218 @@
+{
+  "id": "cd-3489738276_4-b",
+  "fingerprint": "6659376a7a0193e25ad580f4240001ae1d3247972f513c438e93f0e691e1d90e",
+  "result": {
+    "text_sha256": "cc584566af9340d09df6e88fe59544081d6849e8443c0f905cfedda6d501f948",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Israel and the United States supported the Palestinians' efforts to join the body",
+            "start": 200,
+            "end": 281
+          },
+          "right": {
+            "quote": "Israel and the United States, neither of which is an ICC member, opposed the Palestinians' efforts to join the body.",
+            "start": 876,
+            "end": 992
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Israel and the United States supported the Palestinians' efforts to join the ICC.",
+          "Israel and the United States opposed the Palestinians' efforts to join the ICC."
+        ],
+        "explanation": "The two targets explicitly name the same actors and the same Palestinians’ efforts to join the ICC, but say those actors supported and opposed those efforts. The right span’s nonmembership assertion is separately preserved in the frames.",
+        "coexistence": "Israel and the United States could have changed their positions, but neither target states such a change.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Israel and the United States supported the Palestinians' efforts to join the body"
+            },
+            {
+              "source": "text",
+              "quote": "Israel and the United States, neither of which is an ICC member, opposed the Palestinians' efforts to join the body."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "A change from support to opposition would reconcile the claims, but it requires an unstated change in position; the order of the sentences does not establish one.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Israel and the United States supported the Palestinians' efforts to join the ICC.",
+                "predicates": [
+                  {
+                    "quote": "Israel and the United States supported the Palestinians' efforts to join the body",
+                    "meaning": "Both Israel and the United States supported the Palestinians' efforts to join the ICC.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Israel and the United States opposed the Palestinians' efforts to join the ICC.",
+                "predicates": [
+                  {
+                    "quote": "neither of which is an ICC member",
+                    "meaning": "Israel is not an ICC member, and the United States is not an ICC member.",
+                    "operators": [
+                      "neither of which"
+                    ]
+                  },
+                  {
+                    "quote": "Israel and the United States, neither of which is an ICC member, opposed the Palestinians' efforts to join the body",
+                    "meaning": "Both Israel and the United States opposed the Palestinians' efforts to join the ICC.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates concern the same two actors and the Palestinians' efforts to join the ICC. Neither target supplies a time distinction or a separate effort that would explain a change from support to opposition. The nonmembership assertion concerns Israel and the United States, not the Palestinians.",
+            "coverage_notes": "The right span's nonmembership assertion is inventoried but not selected for the cross-target comparison. Surrounding text reports opposition and later US statements, but it cannot change the left span's literal assertion of support."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Israel and the United States supported the Palestinians' efforts to join the body",
+            "start": 200,
+            "end": 281
+          },
+          "right": {
+            "quote": "\"As we have said repeatedly, we do not believe that Palestine is a state and therefore we do not believe that it is eligible to join the ICC,\" the State Department said in a statement.",
+            "start": 2551,
+            "end": 2735
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "pragmatic_tension",
+        "claims": [
+          "Israel and the United States supported the Palestinians’ efforts to join the International Criminal Court.",
+          "The State Department said that the United States did not believe Palestine was eligible to join the ICC, giving its stated nonbelief that Palestine was a state as the reason."
+        ],
+        "explanation": "The selected targets present a surprising stance, but not a cross-target contradiction. Supporting an effort to join does not require believing the applicant is eligible. The document separately says Israel and the United States opposed the efforts, but that is not a conflict between the two selected targets.",
+        "coexistence": "The United States could support the Palestinians’ effort to join while the State Department stated that it did not believe Palestine was eligible.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Israel and the United States supported the Palestinians' efforts to join the body"
+            },
+            {
+              "source": "text",
+              "quote": "we do not believe that Palestine is a state and therefore we do not believe that it is eligible to join the ICC"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first target concerns support for an effort; the second reports a belief about eligibility. Neither proposition rules out the other.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Israel and the United States supported the Palestinians’ efforts to join the International Criminal Court.",
+                "predicates": [
+                  {
+                    "quote": "Israel and the United States supported the Palestinians' efforts to join the body",
+                    "meaning": "Both Israel and the United States supported those efforts.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the Palestinians' efforts to join the body",
+                    "meaning": "The Palestinians were making efforts to join the International Criminal Court; this phrase does not itself assert that they joined.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The State Department said that the United States did not believe Palestine was eligible to join the ICC, giving its stated nonbelief that Palestine was a state as the reason.",
+                "predicates": [
+                  {
+                    "quote": "As we have said repeatedly",
+                    "meaning": "The speaker presents the position that follows as one it has stated repeatedly.",
+                    "operators": [
+                      "repeatedly"
+                    ]
+                  },
+                  {
+                    "quote": "we do not believe that Palestine is a state",
+                    "meaning": "The speaker denies believing that Palestine is a state; the wording does not directly assert that Palestine is not a state.",
+                    "operators": [
+                      "do not believe"
+                    ]
+                  },
+                  {
+                    "quote": "therefore we do not believe that it is eligible to join the ICC",
+                    "meaning": "The speaker consequently denies believing that Palestine is eligible to join the ICC; the wording does not directly assert ineligibility.",
+                    "operators": [
+                      "therefore",
+                      "do not believe"
+                    ]
+                  },
+                  {
+                    "quote": "the State Department said in a statement",
+                    "meaning": "The quoted position is attributed to the State Department in a statement.",
+                    "operators": [
+                      "the State Department said in a statement"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2,
+                  3
+                ]
+              }
+            ],
+            "scope_notes": "The left target concerns Palestinian efforts to join the ICC and attributes support to both Israel and the United States. The right target is a State Department statement about Palestine’s eligibility to join that same court; it reports a belief, not an eligibility ruling, and speaks for the United States rather than Israel. The surrounding account places the statement in January. Support for an effort and a stated belief about eligibility are different predicates, even when they concern the same accession.",
+            "coverage_notes": "The right target also attributes repeated prior statements and links its eligibility position to its stated nonbelief that Palestine is a state. Outside the left target, the document says Israel and the United States opposed the Palestinians’ efforts. That clashes with the left target’s word “supported”; it is a contextual issue, not a predicate supplied by the right target."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 6311,
+      "completion_tokens": 2681,
+      "reasoning_tokens": 1234,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "pragmatic_tension": 1
+    }
+  },
+  "seconds": 35.63733024999965
+}

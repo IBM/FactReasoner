@@ -1,0 +1,155 @@
+{
+  "id": "cdn-wiki_train_28918-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "fda5ef5787f0de0140dff52c68961a0f57a624b0df9e09089cb4435724946120",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Jack reads of his father 's death in the newspaper and learns of his father 's will.",
+            "start": 556,
+            "end": 640
+          },
+          "right": {
+            "quote": "Upon reading the paper , Jack sees an advertisement about the heir of the late Lord Stanley. He heads to Hotel Astor and learns that he has received his father 's entire fortune.",
+            "start": 1897,
+            "end": 2075
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Jack learns of his father's will.",
+          "Jack learns that he has received his father's entire fortune."
+        ],
+        "explanation": "The claims concern Jack and his father, Lord Stanley, but they do not conflict. Learning of a will does not preclude later learning that he has received the entire fortune.",
+        "coexistence": "Jack learns of his father's will; after seeing the advertisement and going to Hotel Astor, he learns that he has received the entire fortune.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Jack reads of his father 's death in the newspaper and learns of his father 's will."
+            },
+            {
+              "source": "text",
+              "quote": "Upon reading the paper , Jack sees an advertisement about the heir of the late Lord Stanley. He heads to Hotel Astor and learns that he has received his father 's entire fortune."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The first span says Jack learns of the will without specifying its terms. The second says he learns the extent of his inheritance after heading to Hotel Astor. Neither span says he had not already learned of the will.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Jack learns of his father's will.",
+                "predicates": [
+                  {
+                    "quote": "Jack reads of his father 's death in the newspaper",
+                    "meaning": "Jack reads news of his father's death in a newspaper.",
+                    "operators": [
+                      "in the newspaper"
+                    ]
+                  },
+                  {
+                    "quote": "his father 's death",
+                    "meaning": "Jack's father has died.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "learns of his father 's will",
+                    "meaning": "Jack learns about his father's will; the span does not specify what he learns from it.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Jack learns that he has received his father's entire fortune.",
+                "predicates": [
+                  {
+                    "quote": "Upon reading the paper",
+                    "meaning": "Jack reads the paper before or as he sees the advertisement.",
+                    "operators": [
+                      "Upon"
+                    ]
+                  },
+                  {
+                    "quote": "Jack sees an advertisement about the heir of the late Lord Stanley",
+                    "meaning": "Jack sees an advertisement concerning the heir of Lord Stanley.",
+                    "operators": [
+                      "Upon reading the paper"
+                    ]
+                  },
+                  {
+                    "quote": "the late Lord Stanley",
+                    "meaning": "Lord Stanley is deceased.",
+                    "operators": [
+                      "late"
+                    ]
+                  },
+                  {
+                    "quote": "He heads to Hotel Astor",
+                    "meaning": "Jack goes to Hotel Astor.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "learns that he has received his father 's entire fortune",
+                    "meaning": "Jack learns that he has received all of his father's fortune.",
+                    "operators": [
+                      "has received",
+                      "entire"
+                    ]
+                  },
+                  {
+                    "quote": "he has received his father 's entire fortune",
+                    "meaning": "Jack has received all of his father's fortune.",
+                    "operators": [
+                      "has received",
+                      "entire"
+                    ]
+                  }
+                ],
+                "selected": [
+                  4,
+                  5
+                ]
+              }
+            ],
+            "scope_notes": "In context, Jack's father is Lord Stanley in both spans, and the paper-reading and subsequent discovery can refer to the same sequence. The right span places the trip to Hotel Astor after Jack sees the advertisement. The left span does not say where Jack learns of the will, or specify its terms. The right span specifies the extent of the fortune but does not expressly say that the advertisement states those terms.",
+            "coverage_notes": "The newspaper report of the death, the advertisement about an heir, Lord Stanley's death, and the trip to Hotel Astor are retained in the inventories. Neither span supplies a conflicting date or a distinct father, death, or inheritance event."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4653,
+      "completion_tokens": 1638,
+      "reasoning_tokens": 800,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

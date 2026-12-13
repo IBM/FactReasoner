@@ -1,0 +1,120 @@
+{
+  "id": "cd-3503017438_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "f925040ee344d76421c44cfd0ace8a344dd369f53ebed8ea49e576c071e41859",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Nebraska Highway 88 ( N - 88 ) is a highway in northwestern Nebraska.",
+            "start": 25,
+            "end": 94
+          },
+          "right": {
+            "quote": "Nebraska Highway 88 is a highway in southeastern Nebraska.",
+            "start": 2179,
+            "end": 2237
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Nebraska Highway 88 is in northwestern Nebraska.",
+          "Nebraska Highway 88 is in southeastern Nebraska."
+        ],
+        "explanation": "Both spans name Nebraska Highway 88 and assign it different regional locations. Neither says the highway is exclusively within that region. The route description favors the northwestern characterization, but it does not make the two locative predicates logically exclusive.",
+        "coexistence": "The same highway can be in more than one region; the two statements need not describe mutually exclusive locations.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Nebraska Highway 88 ( N - 88 ) is a highway in northwestern Nebraska."
+            },
+            {
+              "source": "text",
+              "quote": "Nebraska Highway 88 is a highway in southeastern Nebraska."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "“In northwestern Nebraska” and “in southeastern Nebraska” do not assert that the highway lies only in the named region. The route description does not establish that either locative assertion is exclusive.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Nebraska Highway 88 is in northwestern Nebraska.",
+                "predicates": [
+                  {
+                    "quote": "Nebraska Highway 88 ( N - 88 )",
+                    "meaning": "The highway is also designated N - 88.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "is a highway",
+                    "meaning": "Nebraska Highway 88 is a highway.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "in northwestern Nebraska",
+                    "meaning": "Nebraska Highway 88 is located in northwestern Nebraska.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Nebraska Highway 88 is in southeastern Nebraska.",
+                "predicates": [
+                  {
+                    "quote": "is a highway",
+                    "meaning": "Nebraska Highway 88 is a highway.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "in southeastern Nebraska",
+                    "meaning": "Nebraska Highway 88 is located in southeastern Nebraska.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both present-tense statements name Nebraska Highway 88; neither attributes its location to a separate speaker or time. The route description identifies a route in northwestern Nebraska. It does not describe an extension into southeastern Nebraska or a later relocation. The literal southeastern predicate is retained rather than corrected from context. A highway could in principle extend across regions, so the regional words alone do not establish that its locations are exclusive.",
+            "coverage_notes": "Both spans also assert that the named road is a highway; the left supplies its N - 88 designation. The document’s route details bear on the location comparison but are not additional assertions within either target span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 3097,
+      "completion_tokens": 2276,
+      "reasoning_tokens": 1651,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

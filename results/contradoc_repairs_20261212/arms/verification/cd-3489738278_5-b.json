@@ -1,0 +1,264 @@
+{
+  "id": "cd-3489738278_5-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "6964bdc0d1c29d3161bd88f703250a5d7ef3ab03f37b5534d7126a23ea6b8bcb",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Sub-Saharan Africa saw a 28% increase in reported cases",
+            "start": 2182,
+            "end": 2237
+          },
+          "right": {
+            "quote": "Sub-Saharan Africa, for example, saw a 28% fall in reported cases",
+            "start": 2578,
+            "end": 2643
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Sub-Saharan Africa saw a 28% increase in reported cases.",
+          "Sub-Saharan Africa saw a 28% fall in reported cases."
+        ],
+        "explanation": "The spans give opposite changes for Sub-Saharan Africa, but neither specifies what the reported cases count. The surrounding discussion concerns death sentences near the increase and executions near the fall, so the two figures can describe different measures. The text does not explicitly identify the cases in either span.",
+        "coexistence": "Reported death-sentence cases could have increased while reported execution cases fell in Sub-Saharan Africa.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Sub-Saharan Africa saw a 28% increase in reported cases"
+            },
+            {
+              "source": "text",
+              "quote": "Sub-Saharan Africa, for example, saw a 28% fall in reported cases"
+            },
+            {
+              "source": "text",
+              "quote": "it also highlights a marked increase in the number of people sentenced to death in 2014"
+            },
+            {
+              "source": "text",
+              "quote": "most regions seeming to show reductions in the number of executions"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The region is the same, but opposite changes can coexist if the reported cases concern different measures. The adjacent sentencing and execution discussions support that reading without explicitly defining either use of “cases.”",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Sub-Saharan Africa saw a 28% increase in reported cases.",
+                "predicates": [
+                  {
+                    "quote": "Sub-Saharan Africa saw a 28% increase in reported cases",
+                    "meaning": "The number of reported cases in Sub-Saharan Africa increased by 28%. The span does not say what kind of cases they were.",
+                    "operators": [
+                      "Sub-Saharan Africa",
+                      "28%",
+                      "reported"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Sub-Saharan Africa saw a 28% fall in reported cases.",
+                "predicates": [
+                  {
+                    "quote": "Sub-Saharan Africa, for example, saw a 28% fall in reported cases",
+                    "meaning": "The number of reported cases in Sub-Saharan Africa fell by 28%; the region is offered as an example of the preceding discussion.",
+                    "operators": [
+                      "Sub-Saharan Africa",
+                      "for example",
+                      "28%",
+                      "reported"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Sub-Saharan Africa and give opposite changes for 'reported cases.' Neither span specifies the kind of case or a comparison period. The surrounding text places the first beside a rise in death sentences in 2014 versus 2013, and the second beside reductions in executions, including a comparison with 2013. Those contexts suggest different measures, but do not establish them explicitly. No speaker is named in either target span.",
+            "coverage_notes": "Each span has one substantive assertion and no subordinate clause. The increase and fall are preserved as written; neither is silently changed to fit the surrounding account."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The U.S. remains one of the worst offenders for imposing capital punishment, with only Iran (289+), Iraq (61+), and Saudi Arabia (90+) executing more people in 2014.",
+            "start": 3526,
+            "end": 3691
+          },
+          "right": {
+            "quote": "While figures are not available, Amnesty estimates that China also executes \"thousands\" of prisoners each year, \"more than the rest of the world put together.\"",
+            "start": 3692,
+            "end": 3851
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "In 2014, only Iran, Iraq and Saudi Arabia executed more people than the U.S.",
+          "Amnesty estimates that China executes thousands of prisoners each year—more than the rest of the world put together."
+        ],
+        "explanation": "On the normal reading that the annual estimate applies to 2014 and describes the actual comparison, China would have executed more people than the U.S. The left target says only three named countries did. The tension is contextual rather than a direct logical contradiction because the China figure is an estimate, not an available 2014 count.",
+        "coexistence": "The statements could coexist if Amnesty's estimate was inaccurate for 2014, or if the left-hand ranking was intended to cover only countries with available figures. Neither qualification appears in the left target's unqualified “only” claim.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "with only Iran (289+), Iraq (61+), and Saudi Arabia (90+) executing more people in 2014"
+            },
+            {
+              "source": "text",
+              "quote": "While figures are not available, Amnesty estimates that China also executes \"thousands\" of prisoners each year, \"more than the rest of the world put together.\""
+            },
+            {
+              "source": "text",
+              "quote": "Amnesty's figures do not include statistics on executions carried out in China, where information on the practice is regarded as a state secret."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "China's exclusion from Amnesty's published figures explains why its count is estimated, but does not itself limit the left target's categorical “only” to countries with available figures. Reconciling the literal claims requires that added limitation or an inaccurate estimate.",
+          "assumptions": [
+            "For the conflicting reading, Amnesty's annual estimate applies to 2014 and reflects China's actual ranking that year, rather than merely a possibly inaccurate estimate."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "In 2014, only Iran, Iraq and Saudi Arabia executed more people than the U.S.",
+                "predicates": [
+                  {
+                    "quote": "The U.S. remains one of the worst offenders for imposing capital punishment",
+                    "meaning": "The U.S. continues to be among the worst offenders in imposing capital punishment.",
+                    "operators": [
+                      "remains",
+                      "one of"
+                    ]
+                  },
+                  {
+                    "quote": "with only Iran (289+), Iraq (61+), and Saudi Arabia (90+) executing more people in 2014",
+                    "meaning": "Only those three countries executed more people than the U.S. in 2014.",
+                    "operators": [
+                      "only",
+                      "more",
+                      "in 2014"
+                    ]
+                  },
+                  {
+                    "quote": "Iran (289+)",
+                    "meaning": "Iran's 2014 execution count is given as at least 289.",
+                    "operators": [
+                      "289+",
+                      "in 2014"
+                    ]
+                  },
+                  {
+                    "quote": "Iraq (61+)",
+                    "meaning": "Iraq's 2014 execution count is given as at least 61.",
+                    "operators": [
+                      "61+",
+                      "in 2014"
+                    ]
+                  },
+                  {
+                    "quote": "Saudi Arabia (90+)",
+                    "meaning": "Saudi Arabia's 2014 execution count is given as at least 90.",
+                    "operators": [
+                      "90+",
+                      "in 2014"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Amnesty estimates that China executes thousands of prisoners each year—more than the rest of the world put together.",
+                "predicates": [
+                  {
+                    "quote": "While figures are not available",
+                    "meaning": "Figures for China's executions are unavailable.",
+                    "operators": [
+                      "While",
+                      "not"
+                    ]
+                  },
+                  {
+                    "quote": "Amnesty estimates that China also executes \"thousands\" of prisoners each year",
+                    "meaning": "Amnesty estimates that China, in addition to other countries, executes thousands of prisoners annually.",
+                    "operators": [
+                      "Amnesty estimates",
+                      "also",
+                      "\"thousands\"",
+                      "each year"
+                    ]
+                  },
+                  {
+                    "quote": "\"more than the rest of the world put together.\"",
+                    "meaning": "As part of Amnesty's estimate, China's annual executions exceed the combined annual executions of all other countries.",
+                    "operators": [
+                      "Amnesty estimates",
+                      "more than",
+                      "the rest of the world put together",
+                      "each year"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "scope_notes": "Both targets discuss executions by country. The left makes a 2014 comparison with the U.S.; the right reports Amnesty's recurring annual estimate for China. In context, the U.S. count is 35 in 2014, but the left target itself gives only the three other countries' lower bounds. An ordinary reading of “each year” encompasses 2014, yet the right supplies an attributed estimate, not an available China figure for that year. The left's “only” excludes China from its list of countries exceeding the U.S.; it does not say those countries have unique roles or exact counts.",
+            "coverage_notes": "The U.S. characterization, all three country-specific lower bounds, and the unavailability of figures are inventoried but not selected as the strongest comparison. No internal conflict in either target is needed for that comparison."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 7594,
+      "completion_tokens": 5316,
+      "reasoning_tokens": 3485,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 1,
+      "contextual_incompatibility": 1
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "id": "cd-3499318682_2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "c95b9206f8d207971b69430357daecef5bf8883d287bbb0b765c5a374cfebaa0",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The film focuses on Ezra Greer , a successful middle - aged man who searches for his college age daughter , Mary.",
+            "start": 157,
+            "end": 270
+          },
+          "right": {
+            "quote": "The film focuses on Ezra Greer, a struggling young man.",
+            "start": 359,
+            "end": 414
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The film focuses on Ezra Greer as a successful middle-aged man searching for his college-age daughter, Mary.",
+          "The film focuses on Ezra Greer as a struggling young man."
+        ],
+        "explanation": "Both spans describe Ezra Greer, but their age descriptions conflict on the normal reading that they describe him during the film’s central events. His financial circumstances can change: the plot says his money becomes exhausted. It supplies no comparable passage of time that would reconcile “young man” with “middle-aged man.”",
+        "coexistence": "Ezra could be struggling after having been successful, but treating the age descriptions as referring to different periods would require an unsupported time shift.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The film focuses on Ezra Greer , a successful middle - aged man who searches for his college age daughter , Mary."
+            },
+            {
+              "source": "text",
+              "quote": "The film focuses on Ezra Greer, a struggling young man."
+            },
+            {
+              "source": "text",
+              "quote": "The film follows Ezra Greer , a middle - aged man who has worked hard since his youth."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two descriptions of the film’s focus place Ezra’s age in the same central period of the story."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The film focuses on Ezra Greer, a struggling young man.",
+            "start": 359,
+            "end": 414
+          },
+          "right": {
+            "quote": "The film follows Ezra Greer , a middle - aged man who has worked hard since his youth.",
+            "start": 1257,
+            "end": 1343
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "The film focuses on Ezra Greer as a struggling young man.",
+          "The film follows Ezra Greer as a middle-aged man who has worked hard since his youth."
+        ],
+        "explanation": "Both spans characterize Ezra Greer in the film's story. Struggling financially is compatible with having worked hard, but describing him as a young man conflicts with describing him as middle-aged.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The film focuses on Ezra Greer, a struggling young man."
+            },
+            {
+              "source": "text",
+              "quote": "The film follows Ezra Greer , a middle - aged man who has worked hard since his youth."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Jack ultimately reveals that the child is his own.",
+            "start": 647,
+            "end": 697
+          },
+          "right": {
+            "quote": "On promise of marriage and wealth , Mary is romanced and gives birth to a fatherless child.",
+            "start": 1582,
+            "end": 1673
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Jack reveals that the child Mary left at his home is his own.",
+          "After being romanced on a promise of marriage and wealth, Mary gives birth to a fatherless child."
+        ],
+        "explanation": "The child is the same in both accounts. In context, “fatherless” describes a child whose father abandoned Mary, not a child without a biological father. Jack can therefore be the child's father.",
+        "coexistence": "Jack fathered Mary's child but abandoned her before the birth.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The wayward Mary was romanced and abandoned by Jack Denbeigh , later bearing his child."
+            },
+            {
+              "source": "text",
+              "quote": "Jack ultimately reveals that the child is his own."
+            },
+            {
+              "source": "text",
+              "quote": "Mary is romanced and gives birth to a fatherless child."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  }
+}

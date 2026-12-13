@@ -1,0 +1,206 @@
+{
+  "id": "cd-3489738237_5-b",
+  "fingerprint": "f501b65acbba9fb6bc31c6bf5c4eae7d3c6dab277f8e981f08f1c2c483a40d7b",
+  "result": {
+    "text_sha256": "9a3a88e22eae8c3bd52221d5872a461bcbd7700e3f0c829967e46fb46f96b246",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "\"Fast & Furious 6,\" debuted to a franchise-worst $30 million over the four-day Memorial Day weekend in 2012",
+            "start": 970,
+            "end": 1077
+          },
+          "right": {
+            "quote": "The last film, \"Fast & Furious 6,\" debuted to a franchise-best $117 million over the four-day Memorial Day weekend in 2012",
+            "start": 1501,
+            "end": 1623
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "\"Fast & Furious 6\" debuted to $30 million over the four-day Memorial Day weekend in 2012.",
+          "\"Fast & Furious 6\" debuted to $117 million over the four-day Memorial Day weekend in 2012."
+        ],
+        "explanation": "Both spans explicitly name \"Fast & Furious 6\" and assign different debut grosses to the same four-day Memorial Day weekend in 2012: $30 million versus $117 million. They also call that debut franchise-worst and franchise-best, respectively.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "\"Fast & Furious 6,\" debuted to a franchise-worst $30 million over the four-day Memorial Day weekend in 2012"
+            },
+            {
+              "source": "text",
+              "quote": "The last film, \"Fast & Furious 6,\" debuted to a franchise-best $117 million over the four-day Memorial Day weekend in 2012"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The film, debut measure, four-day period, and year are the same in both spans; the stated grosses and rankings conflict.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "\"Fast & Furious 6\" debuted to $30 million over the four-day Memorial Day weekend in 2012.",
+                "predicates": [
+                  {
+                    "quote": "\"Fast & Furious 6,\" debuted to a franchise-worst $30 million over the four-day Memorial Day weekend in 2012",
+                    "meaning": "The film's debut gross was $30 million for that four-day weekend.",
+                    "operators": [
+                      "$30 million",
+                      "four-day Memorial Day weekend in 2012"
+                    ]
+                  },
+                  {
+                    "quote": "franchise-worst",
+                    "meaning": "The debut was the franchise's lowest.",
+                    "operators": [
+                      "franchise-worst"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "\"Fast & Furious 6\" debuted to $117 million over the four-day Memorial Day weekend in 2012.",
+                "predicates": [
+                  {
+                    "quote": "The last film, \"Fast & Furious 6,\"",
+                    "meaning": "\"Fast & Furious 6\" is described as the preceding film in the series.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "\"Fast & Furious 6,\" debuted to a franchise-best $117 million over the four-day Memorial Day weekend in 2012",
+                    "meaning": "The film's debut gross was $117 million for that four-day weekend.",
+                    "operators": [
+                      "$117 million",
+                      "four-day Memorial Day weekend in 2012"
+                    ]
+                  },
+                  {
+                    "quote": "franchise-best",
+                    "meaning": "The debut was the franchise's highest.",
+                    "operators": [
+                      "franchise-best"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both selected assertions name the same film, debut measure, four-day Memorial Day weekend and year. The surrounding text presents them as the article's assertions, not as differently attributed reports; it supplies no separate debut event. The amounts apply to the four-day period, not the three-day figure mentioned after the right span.",
+            "coverage_notes": "The unselected franchise-worst and franchise-best predicates also differ in rank; the right span additionally identifies the film as the preceding installment. The $30 million wording is retained literally despite the surrounding account. The year is likewise retained as stated rather than repaired."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "\"Fast & Furious 6,\" debuted to a franchise-worst $30 million over the four-day Memorial Day weekend in 2012",
+            "start": 970,
+            "end": 1077
+          },
+          "right": {
+            "quote": "including $97.4 million for the three days",
+            "start": 1625,
+            "end": 1667
+          },
+          "proposal_samples": []
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "“Fast & Furious 6” debuted to a franchise-worst $30 million over the four-day Memorial Day weekend in 2012.",
+          "The same debut's three-day gross was $97.4 million, included within the four-day weekend gross described in the surrounding sentence."
+        ],
+        "explanation": "Both targets concern the debut of “Fast & Furious 6.” The left gives a $30 million gross for the four-day weekend, while the right says $97.4 million for three days included in that weekend. An included three-day gross cannot exceed the four-day gross.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "\"Fast & Furious 6,\" debuted to a franchise-worst $30 million over the four-day Memorial Day weekend in 2012"
+            },
+            {
+              "source": "text",
+              "quote": "The last film, \"Fast & Furious 6,\" debuted to a franchise-best $117 million over the four-day Memorial Day weekend in 2012, including $97.4 million for the three days"
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "The right-hand sentence explicitly identifies the film and places its $97.4 million three-day figure within the four-day weekend. Different measurement periods do not reconcile the figures because the three days are included in the four.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "“Fast & Furious 6” debuted to a franchise-worst $30 million over the four-day Memorial Day weekend in 2012.",
+                "predicates": [
+                  {
+                    "quote": "\"Fast & Furious 6,\" debuted to a franchise-worst $30 million over the four-day Memorial Day weekend in 2012",
+                    "meaning": "The film's debut gross over that four-day weekend in 2012 was $30 million, characterized as a franchise worst.",
+                    "operators": [
+                      "franchise-worst",
+                      "over the four-day Memorial Day weekend in 2012"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The same debut's three-day gross was $97.4 million, included within the four-day weekend gross described in the surrounding sentence.",
+                "predicates": [
+                  {
+                    "quote": "including $97.4 million for the three days",
+                    "meaning": "The three days accounted for $97.4 million as part of the debut's four-day weekend gross.",
+                    "operators": [
+                      "including",
+                      "for the three days"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both passages name or refer back to the debut of “Fast & Furious 6” over the four-day Memorial Day weekend in 2012. The right span's “the three days” is the three-day portion of that weekend; it is not a separate debut. The amounts measure grosses for different, nested periods. The surrounding right-hand sentence also states a $117 million four-day gross, but that figure is outside the right target span.",
+            "coverage_notes": "The left span's “franchise-worst” characterization is retained. The surrounding sentence's “franchise-best” characterization and $117 million four-day figure differ from the left span's wording and amount; neither has been substituted for a target predicate."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 5744,
+      "completion_tokens": 2793,
+      "reasoning_tokens": 1402,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 2
+    }
+  },
+  "seconds": 26.26512637489941
+}

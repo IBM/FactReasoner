@@ -1,0 +1,148 @@
+{
+  "id": "cd-3503017454_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "fb2d9347f8802df81cbac7b9e2bea237296b7a945413df97de52d5d208d81d54",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "It was formed in December 1943 at Batchelor , Northern Territory , as part of North - Western Area Command.",
+            "start": 98,
+            "end": 205
+          },
+          "right": {
+            "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943.",
+            "start": 1013,
+            "end": 1097
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "No. 79 Wing was formed in December 1943 at Batchelor, Northern Territory, as part of North-Western Area Command.",
+          "No. 79 Wing was established at Batchelor, Northern Territory, on 30 November 1943."
+        ],
+        "explanation": "Both spans describe No. 79 Wing's creation at Batchelor. On the normal reading, formation and establishment refer to the same event, but 30 November is not in December. The text does not distinguish two founding stages.",
+        "coexistence": "A formal establishment on 30 November followed by a separate formation in December is possible, but would require an unstated distinction between the events.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It was formed in December 1943 at Batchelor , Northern Territory , as part of North - Western Area Command."
+            },
+            {
+              "source": "text",
+              "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "Formed and established describe the same founding event."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It was formed in December 1943 at Batchelor , Northern Territory , as part of North - Western Area Command.",
+            "start": 98,
+            "end": 205
+          },
+          "right": {
+            "quote": "It was formed in December 1943 at Sydney, New South Wales.",
+            "start": 1098,
+            "end": 1156
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "No. 79 Wing was formed in December 1943 at Batchelor, Northern Territory, as part of North-Western Area Command.",
+          "No. 79 Wing was formed in December 1943 at Sydney, New South Wales."
+        ],
+        "explanation": "Both spans identify the wing's formation in December 1943 but give different locations for that formation. The separate statement that it was established at Batchelor on 30 November does not reconcile the two claims about where it was formed in December.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It was formed in December 1943 at Batchelor , Northern Territory , as part of North - Western Area Command."
+            },
+            {
+              "source": "text",
+              "quote": "It was formed in December 1943 at Sydney, New South Wales."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943.",
+            "start": 1013,
+            "end": 1097
+          },
+          "right": {
+            "quote": "It was formed in December 1943 at Sydney, New South Wales.",
+            "start": 1098,
+            "end": 1156
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "No. 79 Wing was established at Batchelor, Northern Territory, on 30 November 1943.",
+          "No. 79 Wing was formed in December 1943 at Sydney, New South Wales."
+        ],
+        "explanation": "“It” refers to No. 79 Wing. In these adjacent statements, “established” and “formed” describe the wing’s creation but assign it different dates and places.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "No. 79 Wing was established at Batchelor , Northern Territory , on 30 November 1943."
+            },
+            {
+              "source": "text",
+              "quote": "It was formed in December 1943 at Sydney, New South Wales."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "logical_incompatibility": 2
+    }
+  }
+}

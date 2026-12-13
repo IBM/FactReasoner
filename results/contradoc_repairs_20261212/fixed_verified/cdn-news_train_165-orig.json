@@ -1,0 +1,162 @@
+{
+  "id": "cdn-news_train_165-orig",
+  "fingerprint": "38437eb72b1b05aadf447425cefda18f1e6b9297505577e4aaf504291f762976",
+  "result": {
+    "text_sha256": "908d180848194c1fb8ef6c49045181874373bc3f57b8685cfb7d04ca518e00ac",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Cassidy was one of three Philadelphia police officers shot in a four-day period last week.",
+            "start": 1348,
+            "end": 1438
+          },
+          "right": {
+            "quote": "Mariano Santiago was shot in the shoulder late last Tuesday as he approached a vehicle. He is in fair condition. Officer Sandra VanHinkle was shot early last Sunday and is out of the hospital and doing well, police say.",
+            "start": 1439,
+            "end": 1658
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Cassidy belonged to a group of three Philadelphia police officers shot within a four-day period last week.",
+          "Santiago was shot late last Tuesday, and VanHinkle was shot early last Sunday."
+        ],
+        "explanation": "On the normal reading that Santiago and VanHinkle are the other two officers in Cassidy’s three-officer group, their shootings span more than four days: late Tuesday to early Sunday. The conflict depends on that group identity, which the text implies by placing their accounts immediately after Cassidy’s but does not state explicitly.",
+        "coexistence": "The accounts could coexist if one of the two named officers was not in Cassidy’s three-officer group, but that requires a different, unmentioned group member.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Cassidy was one of three Philadelphia police officers shot in a four-day period last week."
+            },
+            {
+              "source": "text",
+              "quote": "Mariano Santiago was shot in the shoulder late last Tuesday as he approached a vehicle."
+            },
+            {
+              "source": "text",
+              "quote": "Officer Sandra VanHinkle was shot early last Sunday and is out of the hospital and doing well, police say."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Excluding Santiago or VanHinkle from the three-officer group would avoid comparing their Tuesday-to-Sunday span with its four-day period, but the text introduces no different group member.",
+          "assumptions": [
+            "Santiago and VanHinkle are the other two officers in Cassidy’s three-officer group."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Cassidy belonged to a group of three Philadelphia police officers shot within a four-day period last week.",
+                "predicates": [
+                  {
+                    "quote": "Cassidy was one of three Philadelphia police officers",
+                    "meaning": "Cassidy was a member of a group of three Philadelphia police officers.",
+                    "operators": [
+                      "one of three"
+                    ]
+                  },
+                  {
+                    "quote": "shot in a four-day period last week",
+                    "meaning": "The three officers in that group were shot within a four-day period in the preceding week.",
+                    "operators": [
+                      "a four-day period",
+                      "last week"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "Santiago was shot late last Tuesday, and VanHinkle was shot early last Sunday.",
+                "predicates": [
+                  {
+                    "quote": "Mariano Santiago was shot in the shoulder late last Tuesday",
+                    "meaning": "Santiago was shot in the shoulder late on the preceding Tuesday.",
+                    "operators": [
+                      "late last Tuesday"
+                    ]
+                  },
+                  {
+                    "quote": "as he approached a vehicle",
+                    "meaning": "Santiago was approaching a vehicle when he was shot.",
+                    "operators": [
+                      "as"
+                    ]
+                  },
+                  {
+                    "quote": "He is in fair condition.",
+                    "meaning": "Santiago is currently in fair condition.",
+                    "operators": [
+                      "is"
+                    ]
+                  },
+                  {
+                    "quote": "Officer Sandra VanHinkle was shot early last Sunday",
+                    "meaning": "VanHinkle was shot early on the preceding Sunday.",
+                    "operators": [
+                      "early last Sunday"
+                    ]
+                  },
+                  {
+                    "quote": "is out of the hospital",
+                    "meaning": "VanHinkle is currently out of the hospital, according to police.",
+                    "operators": [
+                      "is",
+                      "police say"
+                    ]
+                  },
+                  {
+                    "quote": "doing well, police say",
+                    "meaning": "VanHinkle is currently doing well, according to police.",
+                    "operators": [
+                      "police say"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  3
+                ]
+              }
+            ],
+            "scope_notes": "The adjacent account presents Santiago and VanHinkle as the other officers in the three-officer group, though the right span does not explicitly say so. The left span assigns one four-day shooting period to that group; the right assigns Santiago's and VanHinkle's shootings to late last Tuesday and early last Sunday, respectively. Those phrases describe shooting times, not report dates. No intervening event or different group is stated.",
+            "coverage_notes": "The approach to a vehicle, Santiago's condition, and the police-attributed descriptions of VanHinkle's condition are inventoried but are not part of the selected time-period comparison. No internal conflict within either span is identified."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 2848,
+      "completion_tokens": 2238,
+      "reasoning_tokens": 1325,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  },
+  "seconds": 30.828453625086695
+}

@@ -1,0 +1,130 @@
+{
+  "id": "cdn-news_train_146-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "3b8c271beaaae7146466400d23ff47c0d3b556e2c03dd9520a3011badfe4ab80",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "While the fires still threatened some 25,000 homes, the burn rate in the region -- a measure made up of factors like wind speed, humidity and available fuel -- was significantly lower Thursday, a spokeswoman at the California Department of Forestry and Protection said.",
+            "start": 3344,
+            "end": 3613
+          },
+          "right": {
+            "quote": "In addition, the California Department of Forestry and Fire Protection considers the Rosa fire in Riverside County an arson case.",
+            "start": 5281,
+            "end": 5410
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "A spokeswoman at the California Department of Forestry and Protection said the regional burn rate was significantly lower Thursday.",
+          "The California Department of Forestry and Fire Protection considers the Rosa fire an arson case."
+        ],
+        "explanation": "A significantly lower regional burn rate can coexist with the department’s classification of one fire as an arson case. The claims concern different properties and do not assert opposing conclusions about the same event.",
+        "coexistence": "The region’s burn rate was significantly lower Thursday, while the Rosa fire was considered an arson case.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "the burn rate in the region -- a measure made up of factors like wind speed, humidity and available fuel -- was significantly lower Thursday, a spokeswoman at the California Department of Forestry and Protection said"
+            },
+            {
+              "source": "text",
+              "quote": "the California Department of Forestry and Fire Protection considers the Rosa fire in Riverside County an arson case"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor reports a regional burn-rate measure; the second reports an assessment of the Rosa fire’s cause. A lower regional measure does not preclude an arson classification for an individual fire. This does not require treating the differently worded department names as identical.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "A spokeswoman at the California Department of Forestry and Protection said the regional burn rate was significantly lower Thursday.",
+                "predicates": [
+                  {
+                    "quote": "While the fires still threatened some 25,000 homes",
+                    "meaning": "The fires continued to threaten approximately 25,000 homes.",
+                    "operators": [
+                      "While",
+                      "still",
+                      "some 25,000 homes"
+                    ]
+                  },
+                  {
+                    "quote": "the burn rate in the region -- a measure made up of factors like wind speed, humidity and available fuel -- was significantly lower Thursday, a spokeswoman at the California Department of Forestry and Protection said",
+                    "meaning": "A spokeswoman at the named department reported that the regional burn rate was significantly lower on Thursday. The comparison baseline is not stated in this span.",
+                    "operators": [
+                      "significantly lower Thursday",
+                      "a spokeswoman at the California Department of Forestry and Protection said"
+                    ]
+                  },
+                  {
+                    "quote": "a measure made up of factors like wind speed, humidity and available fuel",
+                    "meaning": "The burn rate is a measure incorporating factors including wind speed, humidity and available fuel; the list is illustrative.",
+                    "operators": [
+                      "like"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The California Department of Forestry and Fire Protection considers the Rosa fire an arson case.",
+                "predicates": [
+                  {
+                    "quote": "the California Department of Forestry and Fire Protection considers the Rosa fire in Riverside County an arson case",
+                    "meaning": "The named department classifies the Rosa fire as an arson case; this states the department’s assessment, not an unattributed finding that arson occurred.",
+                    "operators": [
+                      "considers"
+                    ]
+                  },
+                  {
+                    "quote": "the Rosa fire in Riverside County",
+                    "meaning": "The Rosa fire is located in Riverside County.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left span concerns Thursday’s regional burn rate and homes threatened by the fires; the right concerns the Rosa fire and its classification. The left attributes its burn-rate report to a spokeswoman at the California Department of Forestry and Protection; the right names the California Department of Forestry and Fire Protection. The names differ literally, but the spans do not establish whether they denote distinct agencies. The approximately 25,000 figure counts threatened homes, not fires or arson cases.",
+            "coverage_notes": "The threatened-home count and the burn-rate definition have no corresponding right-span assertion. The Rosa fire’s location has no corresponding left-span assertion. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4230,
+      "completion_tokens": 1455,
+      "reasoning_tokens": 641,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

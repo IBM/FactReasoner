@@ -5,7 +5,7 @@ docs/arr2027/coherence:
 
     numbers_argq.tex        macros, prefix \\aq (\\aqW... Webis, \\aqT... Touché)
     tab_argq_webis.tex      Webis: pair accuracy, length-matched accuracy, partial rho; both miners
-    tab_argq_touche.tex     Touché: AUC by fallacy group; both miners and the struct input
+    tab_argq_touche.tex     Touché: AUC by fallacy group; both miners on atomized comments
     tab_argq_mech.tex       Touché per type: false-claim shares, relations, violated supports
     figures/fig_argq.pdf    (a) Webis partial rho, (b) Webis pair accuracy, (c) Touché AUC
 
@@ -252,10 +252,8 @@ def write_touche_table(T, S):
     L += [r"\midrule", r"\multicolumn{6}{@{}l}{\textit{GPT-6 miner}} \\"]
     L += rows_for(T, "graph_gpt6", gpt[5:])
     L += rows_for(T, "graph_deepseek", [gpt[5], gpt[7], gpt[9]], "DeepSeek-V4.1 miner")
-    L += rows_for(S, "graph_gpt6", [gpt[5], gpt[7], ("Factual precision", "precision", "base"), gpt[9]],
-                  "GPT-6 miner, the dataset's own claim and supports as the claims")
-    L += rows_for(S, "graph_deepseek", [gpt[5], gpt[7], gpt[9]],
-                  "DeepSeek-V4.1 miner, the dataset's own claim and supports as the claims")
+    # The structured-input branch is preserved in saved results and the audit archive;
+    # the appendix reports the original-comment evaluation supporting the main limitation.
     L += [r"\bottomrule", r"\end{tabular}"]
     open(os.path.join(OUT, "tab_argq_touche.tex"), "w").write("\n".join(L) + "\n")
 

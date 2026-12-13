@@ -1,0 +1,609 @@
+{
+  "id": "cd-3502252164_8-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "91faf9210c532cf442ef8f3c9a691b39892f5054f2e21ee47e8e476fa0c01c7b",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Hurricane Beatriz was a Category 1 hurricane that killed four people after brushing the western coast of Mexico in June 2011.",
+            "start": 32,
+            "end": 157
+          },
+          "right": {
+            "quote": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico, with the center passing roughly 15 mi (20 km) south-southeast of La Fortuna, Mexico.",
+            "start": 3488,
+            "end": 3650
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Hurricane Beatriz brushed the western coast of Mexico in June 2011.",
+          "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico."
+        ],
+        "explanation": "The two claims concern Beatriz’s passage near Mexico. On the normal reading that the brushing in the first span refers to the June 21 morning passage described in the second, one asserts brushing and the other expressly denies it. The first span dates the brushing only to June 2011, however, so the conflict depends on that temporal alignment.",
+        "coexistence": "Beatriz could have brushed the coast at another time in June 2011, but that requires a distinct brushing time not established by the text.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Hurricane Beatriz was a Category 1 hurricane that killed four people after brushing the western coast of Mexico in June 2011."
+            },
+            {
+              "source": "text",
+              "quote": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico, with the center passing roughly 15 mi (20 km) south-southeast of La Fortuna, Mexico."
+            },
+            {
+              "source": "text",
+              "quote": "The following morning , Beatriz attained winds of 90 mph ( 150 km / h ) as it passed roughly 15 mi ( 20 km ) of Mexico."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The first span gives only a month for the brushing; the second denies it specifically throughout June 21 morning. Making both true requires placing the asserted brushing at another time. The document links the close coastal passage to the following morning but does not establish a separate brushing time.",
+          "assumptions": [
+            "The first span’s brushing refers to the June 21 morning coastal passage, rather than a separate time in June."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Hurricane Beatriz brushed the western coast of Mexico in June 2011.",
+                "predicates": [
+                  {
+                    "quote": "Hurricane Beatriz was a Category 1 hurricane",
+                    "meaning": "Beatriz was a hurricane classified as Category 1.",
+                    "operators": [
+                      "Category 1"
+                    ]
+                  },
+                  {
+                    "quote": "killed four people",
+                    "meaning": "Beatriz killed four people.",
+                    "operators": [
+                      "four"
+                    ]
+                  },
+                  {
+                    "quote": "after brushing the western coast of Mexico in June 2011",
+                    "meaning": "Beatriz brushed Mexico’s western coast in June 2011; the deaths are described as occurring afterward.",
+                    "operators": [
+                      "after",
+                      "in June 2011"
+                    ]
+                  }
+                ],
+                "selected": [
+                  2
+                ]
+              },
+              {
+                "claim": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico.",
+                "predicates": [
+                  {
+                    "quote": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico",
+                    "meaning": "Beatriz did not brush Mexico’s coast during the morning of June 21.",
+                    "operators": [
+                      "Throughout the morning of June 21",
+                      "did not"
+                    ]
+                  },
+                  {
+                    "quote": "with the center passing roughly 15 mi (20 km) south-southeast of La Fortuna, Mexico",
+                    "meaning": "Beatriz’s center passed approximately 15 miles (20 kilometers) south-southeast of La Fortuna, Mexico.",
+                    "operators": [
+                      "roughly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Beatriz’s passage near Mexico; the document places the June 21 passage in 2011. The first asserts brushing during June 2011, while the second denies brushing throughout the morning of June 21. The nearby-center measurement does not itself define whether the storm brushed the coast. The spans do not explicitly date every moment of the first span’s brushing assertion, so its temporal overlap with the morning-long denial is inferred from the shared passage context, not from document order or an invented second passage.",
+            "coverage_notes": "The Category 1 classification, four deaths, their stated timing after brushing, and the center’s approximate position are retained in the inventories but are not the selected predicate pair. Neither span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Originating from an area of disturbed weather on June 19 , several hundred miles south of Mexico , Beatriz gradually intensified.",
+            "start": 158,
+            "end": 287
+          },
+          "right": {
+            "quote": "On June 16 , 2011 , a trough situated off the southern coast of Guatemala showed signs of possible tropical cyclogenesis.",
+            "start": 1105,
+            "end": 1226
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Beatriz originated from an area of disturbed weather on June 19, several hundred miles south of Mexico.",
+          "On June 16, 2011, a trough off Guatemala’s southern coast showed signs that tropical cyclogenesis was possible."
+        ],
+        "explanation": "The June 16 trough showed signs that tropical cyclogenesis was possible; the other span places Beatriz’s origin from an area of disturbed weather on June 19. Earlier signs of possible development do not assert that Beatriz had already originated. The left span also says Beatriz gradually intensified, and the right locates the trough off Guatemala’s southern coast; neither creates a conflict.",
+        "coexistence": "The trough was part of the developing system showing signs of possible cyclogenesis on June 16, before Beatriz’s stated June 19 origin.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Originating from an area of disturbed weather on June 19 , several hundred miles south of Mexico , Beatriz gradually intensified."
+            },
+            {
+              "source": "text",
+              "quote": "On June 16 , 2011 , a trough situated off the southern coast of Guatemala showed signs of possible tropical cyclogenesis."
+            },
+            {
+              "source": "text",
+              "quote": "Though located within an area favoring development , the system remained broad and disorganized as it moved slowly west - northwestward."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The document distinguishes the broad, disorganized system showing potential for development from Beatriz’s later stated origin. It does not say a tropical cyclone existed on June 16.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Beatriz originated from an area of disturbed weather on June 19, several hundred miles south of Mexico.",
+                "predicates": [
+                  {
+                    "quote": "Originating from an area of disturbed weather on June 19 , several hundred miles south of Mexico",
+                    "meaning": "Beatriz originated from an area of disturbed weather; the span places that origin on June 19 and the area several hundred miles south of Mexico.",
+                    "operators": [
+                      "on June 19",
+                      "several hundred miles south of Mexico"
+                    ]
+                  },
+                  {
+                    "quote": "Beatriz gradually intensified.",
+                    "meaning": "Beatriz increased in intensity gradually.",
+                    "operators": [
+                      "gradually"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "On June 16, 2011, a trough off Guatemala’s southern coast showed signs that tropical cyclogenesis was possible.",
+                "predicates": [
+                  {
+                    "quote": "On June 16 , 2011 , a trough situated off the southern coast of Guatemala",
+                    "meaning": "A trough was situated off Guatemala’s southern coast on June 16, 2011.",
+                    "operators": [
+                      "On June 16 , 2011"
+                    ]
+                  },
+                  {
+                    "quote": "On June 16 , 2011 , a trough situated off the southern coast of Guatemala showed signs of possible tropical cyclogenesis.",
+                    "meaning": "On June 16, that trough showed indications that a tropical cyclone might form; the sentence does not say one had formed then.",
+                    "operators": [
+                      "On June 16 , 2011",
+                      "possible"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The comparison concerns the developing Beatriz system, but the predicates differ: an asserted origin on June 19 versus signs of possible cyclogenesis on June 16. The earlier signs do not themselves date Beatriz’s origin. The context describes a developing system, without requiring the June 16 signs to be a separate event. The location phrases describe the area of disturbed weather and the trough, respectively; the spans do not expressly establish that those are identical referents.",
+            "coverage_notes": "The left span also asserts gradual intensification. The right span also locates the trough off Guatemala’s southern coast. Neither additional predicate changes the selected comparison."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Heavy rains from the storm triggered significant flooding along the Sabana River in Acapulco , killing four people.",
+            "start": 832,
+            "end": 947
+          },
+          "right": {
+            "quote": "In the community of Amatillo , three people were killed after being washed away by flood waters.",
+            "start": 6192,
+            "end": 6288
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Flooding from the storm’s heavy rains along the Sabana River in Acapulco killed four people.",
+          "Three people in Amatillo were killed after flood waters washed them away."
+        ],
+        "explanation": "The two counts can coexist: four people were killed in flooding along the Sabana River in Acapulco, while three were killed in Amatillo. The text does not say these are exclusive counts or that they cover identical populations.",
+        "coexistence": "The three Amatillo deaths could be among the four deaths attributed to the Sabana River flooding, but that relationship is not established.",
+        "interpretation": {
+          "alignment": "unclear",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Heavy rains from the storm triggered significant flooding along the Sabana River in Acapulco , killing four people."
+            },
+            {
+              "source": "text",
+              "quote": "In the community of Amatillo , three people were killed after being washed away by flood waters."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first count is tied to flooding along the Sabana River in Acapulco; the second is tied to deaths in Amatillo. Different geographic descriptions and counts do not, by themselves, assert incompatible totals.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Flooding from the storm’s heavy rains along the Sabana River in Acapulco killed four people.",
+                "predicates": [
+                  {
+                    "quote": "Heavy rains from the storm triggered significant flooding along the Sabana River in Acapulco",
+                    "meaning": "Heavy rain caused by the storm triggered significant flooding at the stated location.",
+                    "operators": [
+                      "from the storm",
+                      "along the Sabana River in Acapulco"
+                    ]
+                  },
+                  {
+                    "quote": "killing four people",
+                    "meaning": "The stated rain-and-flooding event killed four people.",
+                    "operators": [
+                      "four people"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Three people in Amatillo were killed after flood waters washed them away.",
+                "predicates": [
+                  {
+                    "quote": "In the community of Amatillo , three people were killed",
+                    "meaning": "Three people were killed in Amatillo.",
+                    "operators": [
+                      "In the community of Amatillo",
+                      "three people"
+                    ]
+                  },
+                  {
+                    "quote": "after being washed away by flood waters",
+                    "meaning": "Flood waters washed those people away before they were killed.",
+                    "operators": [
+                      "after"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left count concerns deaths associated with the Sabana River flooding in Acapulco; the right count concerns deaths in Amatillo. The document places both in its account of Beatriz’s impacts, but the supplied spans do not establish that the two counts cover identical populations. Three deaths could be part of a four-person total; the text does not explicitly identify them as such. Neither span attributes its count to a speaker or gives a separate date.",
+            "coverage_notes": "The rain’s source, the flooding’s location and cause, and the Amatillo victims’ being washed away are retained in the inventory. The later mention of one drowning in San Agustín supplies context, but does not by itself establish how that death relates to either selected count."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Originating from an area of disturbed weather on June 19 , several hundred miles south of Mexico , Beatriz gradually intensified.",
+            "start": 158,
+            "end": 287
+          },
+          "right": {
+            "quote": "On June 18 , a Tropical Cyclone Formation Alert was issued for the system as it was expected to develop into a tropical depression within 24 hours.",
+            "start": 1432,
+            "end": 1579
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Beatriz originated from an area of disturbed weather on June 19.",
+          "On June 18, the system was expected to develop into a tropical depression within 24 hours."
+        ],
+        "explanation": "The claims do not conflict. The June 18 statement reports an expectation that the system would become a tropical depression within 24 hours; it does not say that Beatriz had already originated or become a depression. The June 19 statement describes Beatriz originating from disturbed weather. The other assertions in the spans—its location, gradual intensification, and issuance of the alert—are preserved in the frames.",
+        "coexistence": "A June 18 forecast about the system's development can coexist with the account of Beatriz originating from disturbed weather on June 19.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Originating from an area of disturbed weather on June 19 , several hundred miles south of Mexico , Beatriz gradually intensified."
+            },
+            {
+              "source": "text",
+              "quote": "On June 18 , a Tropical Cyclone Formation Alert was issued for the system as it was expected to develop into a tropical depression within 24 hours."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The right-hand claim is a forecast of development into a tropical depression, while the left-hand claim describes origin from disturbed weather. Neither says the forecast development had already occurred on June 18, and the predicates concern different stages.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Beatriz originated from an area of disturbed weather on June 19.",
+                "predicates": [
+                  {
+                    "quote": "Originating from an area of disturbed weather on June 19",
+                    "meaning": "Beatriz originated from an area of disturbed weather on June 19.",
+                    "operators": [
+                      "on June 19"
+                    ]
+                  },
+                  {
+                    "quote": "several hundred miles south of Mexico",
+                    "meaning": "The area from which Beatriz originated was several hundred miles south of Mexico.",
+                    "operators": [
+                      "several hundred miles"
+                    ]
+                  },
+                  {
+                    "quote": "Beatriz gradually intensified",
+                    "meaning": "Beatriz intensified gradually.",
+                    "operators": [
+                      "gradually"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "On June 18, the system was expected to develop into a tropical depression within 24 hours.",
+                "predicates": [
+                  {
+                    "quote": "On June 18 , a Tropical Cyclone Formation Alert was issued for the system",
+                    "meaning": "A Tropical Cyclone Formation Alert was issued for the system on June 18.",
+                    "operators": [
+                      "On June 18"
+                    ]
+                  },
+                  {
+                    "quote": "On June 18 , a Tropical Cyclone Formation Alert was issued for the system as it was expected to develop into a tropical depression within 24 hours",
+                    "meaning": "As of the June 18 alert, the system was expected to develop into a tropical depression within 24 hours; this states an expectation, not that development had already occurred.",
+                    "operators": [
+                      "On June 18",
+                      "was expected to",
+                      "within 24 hours"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern the system that became Beatriz. The left dates its origin from disturbed weather to June 19; the right dates an alert and a forecast to June 18. Origin from disturbed weather and development into a tropical depression are different predicates. The 24-hour bound applies to the expected development, not to the system’s origin. The right span does not identify who held the expectation.",
+            "coverage_notes": "The left span also locates the originating area and says Beatriz gradually intensified. The right span also reports issuance of the alert. No internal conflict is apparent in either target span."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Prior to Beatriz 's arrival in Mexico , hurricane watches and warnings were issued for coastal areas.",
+            "start": 660,
+            "end": 761
+          },
+          "right": {
+            "quote": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico, with the center passing roughly 15 mi (20 km) south-southeast of La Fortuna, Mexico.",
+            "start": 3488,
+            "end": 3650
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Beatriz’s arrival in Mexico is presupposed; hurricane watches and warnings were issued for coastal areas before that arrival.",
+          "Throughout the morning of June 21, Beatriz did not brush Mexico’s coast."
+        ],
+        "explanation": "The frames preserve both targets, including the watches and warnings and the center’s location. An arrival in Mexico does not, by itself, assert that Beatriz brushed the coast during the morning of June 21.",
+        "coexistence": "Beatriz could have arrived in the sense used by the first span without brushing the coast during the period denied by the second; the first span specifies neither the arrival’s time nor the physical contact it entailed.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Prior to Beatriz 's arrival in Mexico , hurricane watches and warnings were issued for coastal areas."
+            },
+            {
+              "source": "text",
+              "quote": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico, with the center passing roughly 15 mi (20 km) south-southeast of La Fortuna, Mexico."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first span presupposes an arrival but does not equate it with brushing the coast on the morning of June 21. The second denies only that coastal brushing during that morning.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Beatriz’s arrival in Mexico is presupposed; hurricane watches and warnings were issued for coastal areas before that arrival.",
+                "predicates": [
+                  {
+                    "quote": "Beatriz 's arrival in Mexico",
+                    "meaning": "The wording presupposes an arrival of Beatriz in Mexico, without specifying when or what physical contact that entailed.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "Prior to Beatriz 's arrival in Mexico , hurricane watches and warnings were issued for coastal areas.",
+                    "meaning": "Hurricane watches and warnings were issued for coastal areas before the stated arrival.",
+                    "operators": [
+                      "Prior to Beatriz 's arrival in Mexico"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Throughout the morning of June 21, Beatriz did not brush Mexico’s coast.",
+                "predicates": [
+                  {
+                    "quote": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico",
+                    "meaning": "Beatriz did not brush Mexico’s coast during the stated morning.",
+                    "operators": [
+                      "Throughout the morning of June 21",
+                      "did not"
+                    ]
+                  },
+                  {
+                    "quote": "with the center passing roughly 15 mi (20 km) south-southeast of La Fortuna, Mexico",
+                    "meaning": "Beatriz’s center passed at an approximate distance of 15 mi (20 km) south-southeast of La Fortuna during that morning.",
+                    "operators": [
+                      "roughly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The selected comparison is an arrival in Mexico versus a denial of brushing the coast throughout the morning of June 21. The left span gives no arrival time and does not say that arrival required the storm to brush the coast. The right span concerns coastal brushing during a bounded period, not every possible sense or time of arrival. Both refer to Beatriz; neither target attributes its assertion to a speaker.",
+            "coverage_notes": "The unselected left predicate concerns watches and warnings issued before the arrival; the unselected right predicate locates the storm’s center approximately relative to La Fortuna. Elsewhere, the document describes Beatriz as brushing Mexico’s western coast, but that contextual wording does not reverse the right span’s explicit negative or establish a conflict between the supplied targets."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico, with the center passing roughly 15 mi (20 km) south-southeast of La Fortuna, Mexico.",
+            "start": 3488,
+            "end": 3650
+          },
+          "right": {
+            "quote": "Centered just off the coast of Mexico , the system interacted with land and began weakening.",
+            "start": 3650,
+            "end": 3742
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico.",
+          "The system interacted with land while centered just off the coast of Mexico."
+        ],
+        "explanation": "The left span denies that Beatriz brushed the coast during the morning of June 21. The right says the offshore storm interacted with land and began weakening. Land interaction does not, by itself, establish that the storm brushed the coast; the claims can coexist without changing the left span’s negation.",
+        "coexistence": "Beatriz remained offshore and interacted with land without brushing the coast during the stated morning.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico, with the center passing roughly 15 mi (20 km) south-southeast of La Fortuna, Mexico."
+            },
+            {
+              "source": "text",
+              "quote": "Centered just off the coast of Mexico , the system interacted with land and began weakening."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The predicates differ: not brushing the coast does not rule out an offshore storm interacting with land. This does not depend on placing the interaction after the morning or inventing a change in course.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico.",
+                "predicates": [
+                  {
+                    "quote": "Throughout the morning of June 21, Beatriz did not brush the coast of Mexico",
+                    "meaning": "Beatriz did not brush Mexico’s coast during the stated morning.",
+                    "operators": [
+                      "Throughout the morning of June 21",
+                      "did not"
+                    ]
+                  },
+                  {
+                    "quote": "the center passing roughly 15 mi (20 km) south-southeast of La Fortuna, Mexico",
+                    "meaning": "Beatriz’s center passed approximately the stated distance and direction from La Fortuna.",
+                    "operators": [
+                      "roughly"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The system interacted with land while centered just off the coast of Mexico.",
+                "predicates": [
+                  {
+                    "quote": "Centered just off the coast of Mexico",
+                    "meaning": "The system’s center was just offshore from Mexico.",
+                    "operators": [
+                      "just off"
+                    ]
+                  },
+                  {
+                    "quote": "the system interacted with land",
+                    "meaning": "Beatriz interacted with land.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "began weakening",
+                    "meaning": "Beatriz started to weaken.",
+                    "operators": [
+                      "began"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to Beatriz near Mexico on June 21. The left expressly covers the morning; the right gives no separate date or event, and its placement does not establish an intervening reversal. An offshore center does not by itself rule out interaction between the storm and land. The text does not define precisely what counts as brushing the coast, so the relation between that negated predicate and land interaction remains uncertain.",
+            "coverage_notes": "The left’s approximate center position and the right’s onset of weakening are retained but not selected as the strongest comparison. Elsewhere, the document says Beatriz brushed Mexico’s coast; that contextual wording must not be used to reverse the left span’s explicit negation."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "compatible": 5
+    }
+  }
+}

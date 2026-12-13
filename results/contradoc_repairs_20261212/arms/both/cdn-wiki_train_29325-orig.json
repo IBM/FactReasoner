@@ -1,0 +1,126 @@
+{
+  "id": "cdn-wiki_train_29325-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "d542234b8e780e5c2633c5d3ce3bc6729bbaae9e7003c55a94caafd7c0409aff",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "He has been coach of the team since 2006 , during which time it has won five European championships",
+            "start": 213,
+            "end": 312
+          },
+          "right": {
+            "quote": "The team won five consecutive European championships , in 2003 , 2005 , 2007 , 2009 and 2011",
+            "start": 916,
+            "end": 1008
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Glinicki has coached the German women’s national team since 2006, and that team has won five European championships during his tenure.",
+          "The German women’s national team won five consecutive European championships, dated 2003, 2005, 2007, 2009 and 2011."
+        ],
+        "explanation": "On the normal reading that both spans count the same five championships, the dates 2003 and 2005 conflict with the claim that all five were won during Glinicki’s tenure as coach, which began in 2006. The text does not explicitly establish that the two sets of five are identical.",
+        "coexistence": "The team could have won two additional European championships during his coaching tenure that are not among the five consecutive titles dated in the right span, but those wins are not stated.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "He has been coach of the team since 2006 , during which time it has won five European championships"
+            },
+            {
+              "source": "text",
+              "quote": "The team won five consecutive European championships , in 2003 , 2005 , 2007 , 2009 and 2011"
+            },
+            {
+              "source": "text",
+              "quote": "He became assistant coach of the German women 's national wheelchair basketball team in 2003 , and then coach in 2006."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "The dated sequence supplies only three championships after 2006. Reconciling it with five won during his coaching tenure requires two other, unmentioned championship wins during that tenure; the assistant-coach period does not make the 2003 and 2005 wins part of his tenure as coach.",
+          "assumptions": [
+            "The five championships counted during his coaching tenure are the same five championships dated 2003, 2005, 2007, 2009 and 2011."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Glinicki has coached the German women’s national team since 2006, and that team has won five European championships during his tenure.",
+                "predicates": [
+                  {
+                    "quote": "He has been coach of the team since 2006",
+                    "meaning": "Glinicki has been coach of the German women’s national team from 2006 onward.",
+                    "operators": [
+                      "since 2006"
+                    ]
+                  },
+                  {
+                    "quote": "during which time it has won five European championships",
+                    "meaning": "The team has won five European championships during Glinicki’s coaching tenure.",
+                    "operators": [
+                      "during which time",
+                      "five"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "The German women’s national team won five consecutive European championships, dated 2003, 2005, 2007, 2009 and 2011.",
+                "predicates": [
+                  {
+                    "quote": "The team won five consecutive European championships",
+                    "meaning": "The team won a sequence of five consecutive European championships.",
+                    "operators": [
+                      "five",
+                      "consecutive"
+                    ]
+                  },
+                  {
+                    "quote": "in 2003 , 2005 , 2007 , 2009 and 2011",
+                    "meaning": "The five championships just described are dated 2003, 2005, 2007, 2009 and 2011, respectively.",
+                    "operators": [
+                      "in 2003 , 2005 , 2007 , 2009 and 2011"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans refer to the German women’s national team and its European championships. The left attaches its count of five to Glinicki’s tenure beginning in 2006; the right dates its five-title sequence, including titles in 2003 and 2005. The surrounding biography identifies those earlier years with his assistant-coach period, not his period as coach. Context presents the spans as descriptions of the team’s championship record, but the wording alone does not explicitly say that no other championships were won during his tenure.",
+            "coverage_notes": "All substantive assertions in both target spans are inventoried. Neither span contains an internal conflict."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1
+    }
+  }
+}

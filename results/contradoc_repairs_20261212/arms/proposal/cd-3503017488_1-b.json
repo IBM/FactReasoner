@@ -1,0 +1,112 @@
+{
+  "id": "cd-3503017488_1-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "9ee675ca32bd12d284d58c769ee8f6065a40f047222027ade4bdac6df1f16ec9",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "The road was removed from the state highway system in 1970.",
+            "start": 545,
+            "end": 604
+          },
+          "right": {
+            "quote": "SR 243 was added to the state highway system in 1970.",
+            "start": 3525,
+            "end": 3578
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The road from Banning to Idyllwild was removed from the state highway system in 1970.",
+          "SR 243 was added to the state highway system in 1970."
+        ],
+        "explanation": "The text identifies SR 243 as the Banning–Idyllwild highway. Its two accounts give opposite directions for the road’s state-highway status change in 1970. They could both be true if it was removed and added in separate actions that year, but the text supplies no such sequence.",
+        "coexistence": "Removal and addition in separate actions during 1970 would reconcile the claims, but requires an unstated timing distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "State Route 243 ( SR 243 ) , or the Banning - Idyllwild Panoramic Highway"
+            },
+            {
+              "source": "text",
+              "quote": "The road was removed from the state highway system in 1970."
+            },
+            {
+              "source": "text",
+              "quote": "SR 243 was added to the state highway system in 1970."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The two 1970 statements describe the same state-highway status change, rather than separate removal and addition actions within that year."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The road was removed from the state highway system in 1970.",
+            "start": 545,
+            "end": 604
+          },
+          "right": {
+            "quote": "The Division of Highways suggested deleting the highway in 1971.",
+            "start": 3579,
+            "end": 3643
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The Banning–Idyllwild road was removed from the state highway system in 1970.",
+          "The Division of Highways suggested deleting the highway in 1971."
+        ],
+        "explanation": "In context, the proposed deletion normally concerns the same highway’s place in the state highway system. That is difficult to reconcile with its having been removed in 1970. The suggestion does not explicitly say what the highway would be deleted from, so the conflict depends on that contextual inference.",
+        "coexistence": "The 1971 suggestion could have concerned a different kind of deletion, or the road could have been restored to the system after its removal, but the text supplies neither premise.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "The road was removed from the state highway system in 1970."
+            },
+            {
+              "source": "text",
+              "quote": "SR 243 was added to the state highway system in 1970. The Division of Highways suggested deleting the highway in 1971."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The 1971 suggestion concerned deleting the same highway from the state highway system and presupposed that it remained in that system after 1970."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2
+    }
+  }
+}

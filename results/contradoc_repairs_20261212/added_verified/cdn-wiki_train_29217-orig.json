@@ -1,0 +1,129 @@
+{
+  "id": "cdn-wiki_train_29217-orig",
+  "fingerprint": "080864b3cd19e47dd9367baf020eef62121a67ddf762ee0c98b8de10ad668d46",
+  "result": {
+    "text_sha256": "28ddb1e27e45b25038b4173d2af82335232d7a5ccc34c44cbe060e3c80113cba",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "10 is a greatest hits album by American Christian rock band MercyMe.",
+            "start": 30,
+            "end": 98
+          },
+          "right": {
+            "quote": "the idea shifted from a greatest - hits record to a celebration of the song 's ten - year anniversary",
+            "start": 2136,
+            "end": 2237
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "10 is a greatest hits album by MercyMe.",
+          "The idea shifted from a greatest-hits record to a celebration of the song’s ten-year anniversary."
+        ],
+        "explanation": "The targets concern the same album, but they make different assertions: one classifies the finished album as a greatest-hits album; the other describes a change in the proposed concept. Celebrating a song’s anniversary does not preclude releasing a greatest-hits album.",
+        "coexistence": "The band adopted an anniversary-celebration concept for an album that is also a greatest-hits album.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "10 is a greatest hits album by American Christian rock band MercyMe."
+            },
+            {
+              "source": "text",
+              "quote": "Around eight months before the release of 10 , the band had been approached by their label about producing a greatest - hits record."
+            },
+            {
+              "source": "text",
+              "quote": "the idea shifted from a greatest - hits record to a celebration of the song 's ten - year anniversary"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor classifies 10; the latter anchors identify the idea as concerning 10 and describe its changed concept. Neither says an anniversary celebration cannot take the form of a greatest-hits album.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "10 is a greatest hits album by MercyMe.",
+                "predicates": [
+                  {
+                    "quote": "10 is a greatest hits album",
+                    "meaning": "10 is classified as a greatest hits album.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "by American Christian rock band MercyMe",
+                    "meaning": "The album is by MercyMe; MercyMe is an American Christian rock band.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The idea shifted from a greatest-hits record to a celebration of the song’s ten-year anniversary.",
+                "predicates": [
+                  {
+                    "quote": "the idea shifted from a greatest - hits record to a celebration of the song 's ten - year anniversary",
+                    "meaning": "The proposed concept changed from a greatest-hits record to a celebration of the song’s ten-year anniversary.",
+                    "operators": [
+                      "from",
+                      "to"
+                    ]
+                  },
+                  {
+                    "quote": "a greatest - hits record",
+                    "meaning": "A greatest-hits record was the earlier proposed concept.",
+                    "operators": [
+                      "from"
+                    ]
+                  },
+                  {
+                    "quote": "the song 's ten - year anniversary",
+                    "meaning": "The anniversary being celebrated is the song’s tenth anniversary.",
+                    "operators": [
+                      "ten - year"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern 10. In context, the song is “I Can Only Imagine,” and the idea is the album concept discussed after the label approached the band. The left span classifies the album; the right reports a change in its proposed concept. The right span does not explicitly reclassify the finished album.",
+            "coverage_notes": "The left span’s band description and the right span’s earlier concept and anniversary are inventoried but not selected for the cross-target comparison. No internal conflict is asserted within either span."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4939,
+      "completion_tokens": 1169,
+      "reasoning_tokens": 474,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  },
+  "seconds": 26.10659333295189
+}

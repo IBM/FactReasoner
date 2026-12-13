@@ -1,0 +1,221 @@
+{
+  "id": "cd-3499318687_1-b",
+  "fingerprint": "48e94636803f062feb60b14601f259cfc2cb4df1af80888881891508057ad6e5",
+  "result": {
+    "text_sha256": "0d5bb1ee501262639c7ab27c8fdf82243188259b5c6f8a32e89dd826aa878c68",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Operation USA ( OpUSA , Operation California , or OpCal ) is a non profit humanitarian organization",
+            "start": 19,
+            "end": 118
+          },
+          "right": {
+            "quote": "Operation USA is a for-profit business.",
+            "start": 1407,
+            "end": 1446
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Operation USA is a non-profit organization.",
+          "Operation USA is a for-profit business."
+        ],
+        "explanation": "Both targets explicitly describe Operation USA. Calling the same entity non-profit and for-profit gives it incompatible profit statuses; the document supplies no change of status that would reconcile them.",
+        "coexistence": "Operation USA could have changed profit status between the descriptions, but that would require an unstated change.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Operation USA ( OpUSA , Operation California , or OpCal ) is a non profit humanitarian organization"
+            },
+            {
+              "source": "text",
+              "quote": "Operation USA is a for-profit business."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "A change from non-profit to for-profit would reconcile the descriptions, but neither target nor the document states such a change. Their order in the document does not establish one.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Operation USA is a non-profit organization.",
+                "predicates": [
+                  {
+                    "quote": "Operation USA ( OpUSA , Operation California , or OpCal )",
+                    "meaning": "OpUSA, Operation California, and OpCal are given as alternative names for Operation USA.",
+                    "operators": [
+                      "or"
+                    ]
+                  },
+                  {
+                    "quote": "is a non profit humanitarian organization",
+                    "meaning": "Operation USA is an organization described as non-profit.",
+                    "operators": [
+                      "non profit"
+                    ]
+                  },
+                  {
+                    "quote": "humanitarian organization",
+                    "meaning": "Operation USA is described as a humanitarian organization.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Operation USA is a for-profit business.",
+                "predicates": [
+                  {
+                    "quote": "Operation USA is a for-profit business.",
+                    "meaning": "Operation USA is described as a business that operates for profit.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates describe Operation USA, with no stated date, event, speaker attribution, or quantity. The surrounding document presents Operation California as a name used by the organization, not as a separately identified business. Neither target states an intervening change in profit status.",
+            "coverage_notes": "The left span also supplies alternative names and describes the organization as humanitarian. Neither target span contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "It is exclusively privately funded , receiving no assistance from the United States Federal Government.",
+            "start": 333,
+            "end": 436
+          },
+          "right": {
+            "quote": "Operation USA collaborated with NASA 's Jet Propulsion Laboratory and the US National Laboratories at Lawrence Livermore and Los Alamos to develop new approaches to land mine detection",
+            "start": 1158,
+            "end": 1342
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Operation USA receives no assistance from the United States Federal Government.",
+          "Operation USA collaborated with NASA's Jet Propulsion Laboratory and the named US National Laboratories."
+        ],
+        "explanation": "Both claims concern Operation USA. Collaborating with the named laboratories does not, by itself, mean Operation USA received assistance from the United States Federal Government. The other assertions—exclusively private funding and the collaboration’s purpose—remain intact.",
+        "coexistence": "Operation USA could collaborate with the laboratories to develop approaches to land mine detection without receiving federal assistance.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "It is exclusively privately funded , receiving no assistance from the United States Federal Government."
+            },
+            {
+              "source": "text",
+              "quote": "Operation USA collaborated with NASA 's Jet Propulsion Laboratory and the US National Laboratories at Lawrence Livermore and Los Alamos to develop new approaches to land mine detection"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor denies federal assistance and specifies private funding; the second asserts collaboration for a stated purpose, not receipt of assistance or funding. These propositions can coexist without an added event or role.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Operation USA receives no assistance from the United States Federal Government.",
+                "predicates": [
+                  {
+                    "quote": "It is exclusively privately funded",
+                    "meaning": "Operation USA's funding is entirely private.",
+                    "operators": [
+                      "exclusively"
+                    ]
+                  },
+                  {
+                    "quote": "receiving no assistance from the United States Federal Government",
+                    "meaning": "Operation USA receives no assistance from the United States Federal Government.",
+                    "operators": [
+                      "no"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "Operation USA collaborated with NASA's Jet Propulsion Laboratory and the named US National Laboratories.",
+                "predicates": [
+                  {
+                    "quote": "Operation USA collaborated with NASA 's Jet Propulsion Laboratory and the US National Laboratories at Lawrence Livermore and Los Alamos",
+                    "meaning": "Operation USA worked jointly with NASA's Jet Propulsion Laboratory and the US National Laboratories at Lawrence Livermore and Los Alamos.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "NASA 's Jet Propulsion Laboratory",
+                    "meaning": "The Jet Propulsion Laboratory is identified as NASA's.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the US National Laboratories at Lawrence Livermore and Los Alamos",
+                    "meaning": "The laboratories are identified as US National Laboratories at Lawrence Livermore and Los Alamos.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to develop new approaches to land mine detection",
+                    "meaning": "Developing new approaches to land mine detection was the purpose of the collaboration; completion is not expressly asserted.",
+                    "operators": [
+                      "to develop"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "“It” refers to Operation USA. The funding and assistance assertions describe its status without a stated date; the collaboration is asserted in the past without a stated date. The collaborators include NASA's laboratory and the named US National Laboratories, but the span does not specify whether Operation USA received funding or other assistance from the United States Federal Government through that collaboration. No amount of funding or assistance is stated.",
+            "coverage_notes": "The private-funding predicate is distinct from the no-assistance predicate. The laboratory affiliations and the collaboration's purpose are retained; neither states that federal assistance was received."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 4,
+      "prompt_tokens": 8089,
+      "completion_tokens": 2644,
+      "reasoning_tokens": 1372,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1,
+      "compatible": 1
+    }
+  },
+  "seconds": 27.139719084021635
+}

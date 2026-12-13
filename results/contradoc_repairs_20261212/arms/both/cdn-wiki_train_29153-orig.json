@@ -1,0 +1,117 @@
+{
+  "id": "cdn-wiki_train_29153-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "f5373805324bf5ac3b5d434b1ea6bd6f7bf5ed188b778da5d9ceea42269e0772",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Rex claims he is going to the beach",
+            "start": 6338,
+            "end": 6373
+          },
+          "right": {
+            "quote": "although he is really going to his best friend Cole 's house to work on a motorbike with him.",
+            "start": 6376,
+            "end": 6469
+          },
+          "proposal_samples": [
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Rex claims that he is going to the beach.",
+          "For that outing, Rex is really going to his best friend Cole's house."
+        ],
+        "explanation": "Both clauses concern Rex's destination for the same outing, but only the trip to Cole's house is presented as actual. Going to the beach is what Rex claims, not what the narrator affirms. The account also says Cole is his best friend and that Rex goes there to work on a motorbike with him.",
+        "coexistence": "Rex claims he is going to the beach while actually going to Cole's house.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Rex claims he is going to the beach , although he is really going to his best friend Cole 's house to work on a motorbike with him."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The contrast between “claims” and “really” explicitly distinguishes Rex's stated destination from his actual destination.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Rex claims that he is going to the beach.",
+                "predicates": [
+                  {
+                    "quote": "Rex claims he is going to the beach",
+                    "meaning": "Rex makes a claim about his destination.",
+                    "operators": [
+                      "claims"
+                    ]
+                  },
+                  {
+                    "quote": "he is going to the beach",
+                    "meaning": "Going to the beach is the destination Rex claims, not a destination the narrator independently affirms.",
+                    "operators": [
+                      "claims"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "For that outing, Rex is really going to his best friend Cole's house.",
+                "predicates": [
+                  {
+                    "quote": "although he is really going to his best friend Cole 's house",
+                    "meaning": "The narrator gives Cole's house as Rex's actual destination, contrasting it with his claim.",
+                    "operators": [
+                      "although",
+                      "really"
+                    ]
+                  },
+                  {
+                    "quote": "his best friend Cole",
+                    "meaning": "Cole is described as Rex's best friend.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "to work on a motorbike with him",
+                    "meaning": "Rex's purpose in going there is to work on a motorbike with Cole; this does not assert that the work has already happened.",
+                    "operators": [
+                      "to"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Context identifies both instances of “he” as Rex and links the clauses to the same described outing. The beach destination is attributed to Rex's claim; Cole's house is presented as the actual destination. Neither clause supplies a date or establishes that Rex makes no other trip.",
+            "coverage_notes": "The unselected predicates preserve the act of claiming, Cole's relationship to Rex, and the purpose of the visit."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "compatible": 1
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "id": "cd-3503017435_4-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "8edefc40b05117b2bd7aba95ff5ac3c369dce5f8af9325b87ab6e296795e17df",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "When Mason was injured in warm - ups late in the year , Columbus was without an active goaltender on their roster.",
+            "start": 217,
+            "end": 331
+          },
+          "right": {
+            "quote": "He served as the back - up to Allen York during the game",
+            "start": 643,
+            "end": 699
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "When Mason was injured in warm-ups, Columbus had no active goaltender on its roster.",
+          "Hunwick served as Allen York’s backup during the game."
+        ],
+        "explanation": "The passage normally reads as describing the game for which Hunwick was signed after Mason’s warm-up injury. Serving as Hunwick’s starting goaltender implies York was an active goaltender, at odds with the account that Columbus had none. The text does not establish whether York’s roster status changed between the injury and the game, so the conflict depends on an inferred timing and roster alignment.",
+        "coexistence": "York could have become active after Mason’s injury but before the game, but the text supplies no such change.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "When Mason was injured in warm - ups late in the year , Columbus was without an active goaltender on their roster."
+            },
+            {
+              "source": "text",
+              "quote": "To remedy the situation , the team signed former University of Michigan goaltender Shawn Hunwick to a one - day , amateur tryout contract."
+            },
+            {
+              "source": "text",
+              "quote": "He served as the back - up to Allen York during the game"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The game in which Hunwick backed up York was the game whose warm-ups Mason was injured in.",
+            "York was already an active roster goaltender when Mason was injured, rather than becoming active before the game."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "During the off - season the Blue Jackets parted ways with defensemen Jan Hejda , Anton Stralman , Sami Lepisto and Mike Commodore.",
+            "start": 1377,
+            "end": 1507
+          },
+          "right": {
+            "quote": "Hejda, who played four of his first five NHL seasons with the Blue Jackets, was offered a contract by Columbus and felt that the organization valued him, so he stayed with the team.",
+            "start": 1507,
+            "end": 1688
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "During the off-season, the Blue Jackets parted ways with Jan Hejda.",
+          "After Columbus offered Hejda a contract, he felt valued and stayed with the Blue Jackets."
+        ],
+        "explanation": "The claims give opposite outcomes for Hejda's relationship with Columbus in the off-season transaction account. The following sentence says he instead signed with Colorado, reinforcing that the offered contract did not result in his staying.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "During the off - season the Blue Jackets parted ways with defensemen Jan Hejda"
+            },
+            {
+              "source": "text",
+              "quote": "was offered a contract by Columbus and felt that the organization valued him, so he stayed with the team"
+            },
+            {
+              "source": "text",
+              "quote": "He instead signed a four - year , $ 13 million deal with the Colorado Avalanche."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Hejda, who played four of his first five NHL seasons with the Blue Jackets, was offered a contract by Columbus and felt that the organization valued him, so he stayed with the team.",
+            "start": 1507,
+            "end": 1688
+          },
+          "right": {
+            "quote": "He instead signed a four - year , $ 13 million deal with the Colorado Avalanche.",
+            "start": 1755,
+            "end": 1835
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Hejda was offered a contract by Columbus, felt valued by the organization, and stayed with the Blue Jackets.",
+          "Hejda instead signed a four-year, $13 million deal with the Colorado Avalanche."
+        ],
+        "explanation": "In the off-season transaction account, the two spans normally describe Hejda’s response to Columbus’s contract offer. Staying with Columbus conflicts with signing with Colorado instead. Treating the stays and signings as decisions at different times would require an additional episode not supplied by the text.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "was offered a contract by Columbus and felt that the organization valued him, so he stayed with the team."
+            },
+            {
+              "source": "text",
+              "quote": "Columbus had offered him a three - year , $ 7. 5 million contract. He instead signed a four - year , $ 13 million deal with the Colorado Avalanche."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The Columbus offer and Hejda’s response described in both spans are the same off-season decision."
+          ]
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 5,
+      "prompt_tokens": 6378,
+      "completion_tokens": 3025,
+      "reasoning_tokens": 1841,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 2,
+      "logical_incompatibility": 1
+    }
+  }
+}

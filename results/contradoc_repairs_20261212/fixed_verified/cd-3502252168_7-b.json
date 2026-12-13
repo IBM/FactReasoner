@@ -1,0 +1,113 @@
+{
+  "id": "cd-3502252168_7-b",
+  "fingerprint": "40cf116f8ea81b94973f2c2cc4eb7ffb0d38cb369f4ed6dcba575ac1436845c5",
+  "result": {
+    "text_sha256": "ee6e896ee37d23c1e66c31def89d1f639f4bdeef41b2241c98a580de9c40d726",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Capel Lligwy is in the city center of Anglesey near Llanallgo.",
+            "start": 1306,
+            "end": 1368
+          },
+          "right": {
+            "quote": "Capel Lligwy is in the Anglesey countryside near Llanallgo ; the parish church of St Gallgo , Llanallgo is about 0. 78 miles ( 1. 26 km ) away.",
+            "start": 3154,
+            "end": 3297
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Capel Lligwy is in the city center of Anglesey, near Llanallgo.",
+          "Capel Lligwy is in the Anglesey countryside, near Llanallgo."
+        ],
+        "explanation": "Both spans explicitly locate Capel Lligwy. On the literal reading, a city center and the countryside are incompatible descriptions of the same location. The anomalous phrase “city center of Anglesey” is retained as written.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Capel Lligwy is in the city center of Anglesey near Llanallgo."
+            },
+            {
+              "source": "text",
+              "quote": "Capel Lligwy is in the Anglesey countryside near Llanallgo ; the parish church of St Gallgo , Llanallgo is about 0. 78 miles ( 1. 26 km ) away."
+            }
+          ],
+          "reconciliation": "none",
+          "reconciliation_detail": "Both present-tense statements name Capel Lligwy and place it near Llanallgo; neither distinguishes a different time or location. The church-distance assertion does not resolve the conflicting location descriptions.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Capel Lligwy is in the city center of Anglesey, near Llanallgo.",
+                "predicates": [
+                  {
+                    "quote": "Capel Lligwy is in the city center of Anglesey near Llanallgo.",
+                    "meaning": "The chapel is located in what the text calls the city center of Anglesey and is near Llanallgo.",
+                    "operators": []
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Capel Lligwy is in the Anglesey countryside, near Llanallgo.",
+                "predicates": [
+                  {
+                    "quote": "Capel Lligwy is in the Anglesey countryside near Llanallgo",
+                    "meaning": "The chapel is located in the Anglesey countryside and is near Llanallgo.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "the parish church of St Gallgo , Llanallgo is about 0. 78 miles ( 1. 26 km ) away.",
+                    "meaning": "The parish church of St Gallgo in Llanallgo is approximately the stated distance from Capel Lligwy.",
+                    "operators": [
+                      "about"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both selected predicates describe the location of the same chapel in the document’s present-tense account. Both place it near Llanallgo. The comparison concerns the literal descriptions “city center of Anglesey” and “Anglesey countryside”; the anomalous city-center wording is retained, not corrected. Neither span supplies a date, speaker attribution, or separate location event. The right-hand distance is approximate and applies to the parish church relative to the chapel.",
+            "coverage_notes": "The right-hand distance predicate is inventoried but not selected for the location comparison. There are no other substantive assertions in the supplied spans."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 1,
+      "fresh_calls": 2,
+      "prompt_tokens": 4759,
+      "completion_tokens": 1142,
+      "reasoning_tokens": 491,
+      "unique_candidates": 1
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 1
+    }
+  },
+  "seconds": 24.868041416979395
+}

@@ -1,0 +1,147 @@
+{
+  "id": "cdn-wiki_train_29257-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "861d62b64b591369beb7fae56bb1a316db9f8c5a3074fa44012c67ff3005427f",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Here , Old Browncroft Boulevard ends and NY 286 narrows slightly to become a four - lane undivided highway. NY 286 continues eastward , leaving the Ellison Park area and intersecting Blossom Road.",
+            "start": 2678,
+            "end": 2874
+          },
+          "right": {
+            "quote": "Browncroft Boulevard was upgraded into a four - lane divided highway between the Sea Breeze Expressway ( NY 47 ) and Blossom Road during the mid - 1960s.",
+            "start": 5915,
+            "end": 6068
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "At White Village Drive, NY 286 becomes a four-lane undivided highway and continues east to Blossom Road.",
+          "During the mid-1960s, Browncroft Boulevard between the Sea Breeze Expressway and Blossom Road was upgraded into a four-lane divided highway."
+        ],
+        "explanation": "The undivided section described east of White Village Drive lies within the stretch described as upgraded to a divided highway. The accounts conflict on the normal reading that the upgrade remained in place, but the historical statement does not rule out an unmentioned subsequent change.",
+        "coexistence": "A later change back to an undivided highway would reconcile the descriptions, but the text supplies no such change.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Here , Old Browncroft Boulevard ends and NY 286 narrows slightly to become a four - lane undivided highway. NY 286 continues eastward , leaving the Ellison Park area and intersecting Blossom Road."
+            },
+            {
+              "source": "text",
+              "quote": "Browncroft Boulevard was upgraded into a four - lane divided highway between the Sea Breeze Expressway ( NY 47 ) and Blossom Road during the mid - 1960s."
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "assumptions": [
+            "The described stretch from White Village Drive to Blossom Road is part of the stretch described as upgraded.",
+            "The divided-highway configuration established by the upgrade persisted to the time of the route description."
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "New York State Route 286 ( NY 286 ) is an east – west state highway in the vicinity of the city of Rochester , New York , in the United States.",
+            "start": 34,
+            "end": 177
+          },
+          "right": {
+            "quote": "The portion of NY 286 in Wayne County is maintained by the county as County Route 203.",
+            "start": 4014,
+            "end": 4100
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "NY 286 is an east–west state highway near Rochester, New York.",
+          "Wayne County maintains the portion of NY 286 within the county as County Route 203."
+        ],
+        "explanation": "A state highway designation does not require state maintenance of every segment. The Wayne County segment can retain its NY 286 designation while being maintained by the county.",
+        "coexistence": "NY 286 is a state-designated route, and Wayne County maintains its segment as County Route 203.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "New York State Route 286 ( NY 286 ) is an east – west state highway"
+            },
+            {
+              "source": "text",
+              "quote": "The portion of NY 286 in Wayne County is maintained by the county as County Route 203."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The NY 286A designation was removed in the early 1970s and replaced with NY 941V , an unsigned reference route 2. 20 miles ( 3. 54 km ) in length.",
+            "start": 6367,
+            "end": 6513
+          },
+          "right": {
+            "quote": "Reference markers along Blossom Road still read \" 286A \".",
+            "start": 6514,
+            "end": 6571
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The NY 286A designation was removed in the early 1970s and replaced with NY 941V, an unsigned reference route 2.20 miles (3.54 km) long.",
+          "Reference markers along Blossom Road still read \"286A\"."
+        ],
+        "explanation": "The official designation and the text on physical reference markers are different attributes. Old markers can retain \"286A\" after the designation is removed.",
+        "coexistence": "NY 941V replaced the NY 286A designation, while reference markers along Blossom Road continued to display \"286A\".",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "placing NY 286 on Browncroft Boulevard and NY 286A on Blossom Road."
+            },
+            {
+              "source": "text",
+              "quote": "The NY 286A designation was removed in the early 1970s and replaced with NY 941V"
+            },
+            {
+              "source": "text",
+              "quote": "Reference markers along Blossom Road still read \" 286A \"."
+            }
+          ],
+          "reconciliation": "text_supported",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only",
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "compatible": 2
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "id": "cd-3488771835_m2-b",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "ed7d5dacb02635f44648d8f2d398350404f9cb31cd7dd4185a15f14f868ecfc2",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 4096, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Mrs. Frisby obtains medicine from her friend Mr. Ages, an older white mouse.",
+            "start": 328,
+            "end": 404
+          },
+          "right": {
+            "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible.",
+            "start": 1643,
+            "end": 1816
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Mrs. Frisby obtains medicine from Mr. Ages, an older white mouse.",
+          "Mr. Ages was one of two mice in a group of eight who did not survive the NIMH episode."
+        ],
+        "explanation": "The text identifies the same Mr. Ages in both spans. He cannot have failed to survive the earlier NIMH episode and subsequently give Mrs. Frisby medicine.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Mrs. Frisby obtains medicine from her friend Mr. Ages, an older white mouse."
+            },
+            {
+              "source": "text",
+              "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH"
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "the same cat who had killed her husband, Jonathan.",
+            "start": 504,
+            "end": 554
+          },
+          "right": {
+            "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible.",
+            "start": 1643,
+            "end": 1816
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Dragon, the farmer’s cat, killed Mrs. Frisby’s husband, Jonathan.",
+          "Jonathan Frisby and Mr. Ages were the two mice who did not survive among a group of eight mice who had been experimented on at NIMH, and they made the rats’ escape possible."
+        ],
+        "explanation": "The spans refer to the same Jonathan, but the second does not say when or how he died. His death at Dragon’s hands is therefore compatible with the statement that he did not survive. The separate inconsistency between Mr. Ages being alive elsewhere in the text and being named as not surviving is not a conflict between these targets.",
+        "coexistence": "Jonathan helped the rats escape and subsequently died when Dragon killed him.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "the same cat who had killed her husband, Jonathan."
+            },
+            {
+              "source": "text",
+              "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "assumptions": []
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible.",
+            "start": 1643,
+            "end": 1816
+          },
+          "right": {
+            "quote": "However, Mr. Ages has a broken leg and cannot dash to Dragon's bowl to put in the drug.",
+            "start": 2375,
+            "end": 2462
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "logical_incompatibility",
+        "claims": [
+          "Mr. Ages was one of two mice in a group of eight NIMH experimental mice who did not survive; the group made the rats' escape possible.",
+          "During preparations to move Mrs. Frisby's house, Mr. Ages has a broken leg and cannot dash to Dragon's bowl to put in the drug."
+        ],
+        "explanation": "Both spans name Mr. Ages. The first says he did not survive, while the second describes him alive and unable to perform a task because of his broken leg.",
+        "coexistence": null,
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Jonathan Frisby and Mr. Ages were the two mice who did not survive in a group of eight mice who had been part of the experiments at NIMH, and made the rats' escape possible."
+            },
+            {
+              "source": "text",
+              "quote": "However, Mr. Ages has a broken leg and cannot dash to Dragon's bowl to put in the drug."
+            }
+          ],
+          "reconciliation": "none",
+          "assumptions": []
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-v2",
+      "samples": 2,
+      "max_candidates": 12,
+      "mode": "document",
+      "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptance": "logical_incompatibility_only"
+    },
+    "stats": {
+      "fresh_calls": 5,
+      "prompt_tokens": 8088,
+      "completion_tokens": 3422,
+      "reasoning_tokens": 2339,
+      "proposal_limit_reached": 0,
+      "unique_candidates": 3
+    },
+    "has_incompatibility": true,
+    "has_contextual_incompatibility": false,
+    "verdict_counts": {
+      "logical_incompatibility": 2,
+      "compatible": 1
+    }
+  }
+}

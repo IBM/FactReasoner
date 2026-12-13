@@ -1,0 +1,230 @@
+{
+  "id": "cd-3488771855_4-b",
+  "fingerprint": "a89b19078ee6391184d7307609f8f037a6ed391697121e3e4f4e5d18a9e0f7dc",
+  "result": {
+    "text_sha256": "ef2240f16b53abcddf9a6e43f098b95d9e68c1e8a3e5a73dc2d3a016001857e3",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "Spitz survives the attack by the pack after his defeat by Buck.",
+            "start": 818,
+            "end": 881
+          },
+          "right": {
+            "quote": "Buck eventually beats Spitz in a fight \"to the death\".",
+            "start": 882,
+            "end": 936
+          },
+          "proposal_samples": []
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "Spitz survives the pack’s attack after Buck defeats him.",
+          "Buck eventually beats Spitz in a fight described as “to the death.”"
+        ],
+        "explanation": "On the normal reading that both spans refer to the same defeat, Buck beats Spitz in a fight to the death, yet Spitz survives a pack attack after that defeat. The surrounding statement that the pack kills Spitz after his defeat creates a further inconsistency, but is not itself the cross-target conflict.",
+        "coexistence": "The spans could describe separate defeats: Spitz survives a pack attack after an earlier defeat, then loses a later fight to the death. The text does not establish that distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Spitz survives the attack by the pack after his defeat by Buck."
+            },
+            {
+              "source": "text",
+              "quote": "Buck eventually beats Spitz in a fight \"to the death\"."
+            },
+            {
+              "source": "text",
+              "quote": "Spitz is killed by the pack after his defeat by Buck"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Reconciliation requires treating the two references to Buck defeating Spitz as different defeats, with the pack attack Spitz survives occurring between them. Neither “eventually” nor the surrounding text establishes two defeats.",
+          "assumptions": [
+            "The two target spans refer to the same defeat of Spitz by Buck.",
+            "In the fight described as “to the death,” Buck’s victory means Spitz dies in that fight."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Spitz survives the pack’s attack after Buck defeats him.",
+                "predicates": [
+                  {
+                    "quote": "Spitz survives the attack by the pack after his defeat by Buck.",
+                    "meaning": "Spitz survives an attack by the pack that occurs after Buck defeats him.",
+                    "operators": [
+                      "the attack",
+                      "after his defeat by Buck"
+                    ]
+                  },
+                  {
+                    "quote": "the attack by the pack",
+                    "meaning": "The pack attacks Spitz.",
+                    "operators": [
+                      "the"
+                    ]
+                  },
+                  {
+                    "quote": "his defeat by Buck",
+                    "meaning": "Buck defeats Spitz.",
+                    "operators": [
+                      "after"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "Buck eventually beats Spitz in a fight described as “to the death.”",
+                "predicates": [
+                  {
+                    "quote": "Buck eventually beats Spitz in a fight \"to the death\".",
+                    "meaning": "Buck defeats Spitz in a fight described as being to the death; the sentence does not expressly say who kills Spitz.",
+                    "operators": [
+                      "eventually",
+                      "\"to the death\""
+                    ]
+                  },
+                  {
+                    "quote": "a fight \"to the death\"",
+                    "meaning": "The fight is characterized as one to the death.",
+                    "operators": [
+                      "\"to the death\""
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Buck and Spitz. The left places a pack attack after Spitz’s defeat by Buck; the right describes Buck’s eventual defeat of Spitz in a fight. The surrounding narrative supports reading the defeat as the same one, but the pack attack and the fight are not thereby the same event. “To the death” characterizes the fight; it does not explicitly attribute Spitz’s death to Buck.",
+            "coverage_notes": "The surrounding sentence also says the pack kills Spitz after his defeat by Buck. That sits awkwardly beside the left span’s assertion that he survives the pack’s attack. The text does not establish a second pack attack or an intervening reversal, and that contextual issue is not itself a conflict between the two supplied targets."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Buck eventually beats Spitz in a fight \"to the death\".",
+            "start": 882,
+            "end": 936
+          },
+          "right": {
+            "quote": "Spitz is killed by the pack after his defeat by Buck",
+            "start": 937,
+            "end": 989
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Buck eventually beats Spitz in a fight described as “to the death.”",
+          "The pack kills Spitz after Buck defeats him."
+        ],
+        "explanation": "The targets concern the same defeat, but they do not give incompatible accounts of who killed Spitz. The first describes Buck’s fight with Spitz as “to the death”; the second says the pack killed Spitz after Buck defeated him. The first does not say Buck killed Spitz.",
+        "coexistence": "Buck defeats Spitz in a fight described as “to the death,” and the pack kills Spitz afterward.",
+        "interpretation": {
+          "alignment": "same_explicit",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Buck eventually beats Spitz in a fight \"to the death\"."
+            },
+            {
+              "source": "text",
+              "quote": "Spitz is killed by the pack after his defeat by Buck"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The fight’s description does not assign the killing to Buck. Defeat by Buck and a subsequent killing by the pack can coexist.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Buck eventually beats Spitz in a fight described as “to the death.”",
+                "predicates": [
+                  {
+                    "quote": "Buck eventually beats Spitz",
+                    "meaning": "Buck defeats Spitz.",
+                    "operators": [
+                      "eventually"
+                    ]
+                  },
+                  {
+                    "quote": "in a fight \"to the death\"",
+                    "meaning": "Their fight is described as being to the death; this wording does not explicitly say who kills Spitz.",
+                    "operators": [
+                      "\"to the death\""
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "claim": "The pack kills Spitz after Buck defeats him.",
+                "predicates": [
+                  {
+                    "quote": "Spitz is killed by the pack",
+                    "meaning": "The pack kills Spitz.",
+                    "operators": []
+                  },
+                  {
+                    "quote": "after his defeat by Buck",
+                    "meaning": "Buck defeats Spitz before the pack kills him.",
+                    "operators": [
+                      "after"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern Buck’s defeat of Spitz; the right span places the pack’s killing afterward. The left span calls the fight “to the death” but does not explicitly attribute the killing to Buck. Neither span supplies a separate fight or defeat.",
+            "coverage_notes": "The surrounding document also says Spitz survives a pack attack after his defeat by Buck. That awkward assertion is retained as contextual tension with the later account of the pack killing him; it is not a conflict between the two supplied target spans."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "supplied"
+    },
+    "stats": {
+      "supplied_candidates": 2,
+      "fresh_calls": 5,
+      "prompt_tokens": 8547,
+      "completion_tokens": 6504,
+      "reasoning_tokens": 4790,
+      "failed_attempts": 1,
+      "unique_candidates": 2
+    },
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "contextual_incompatibility": 1,
+      "compatible": 1
+    }
+  },
+  "seconds": 65.83196304203011
+}

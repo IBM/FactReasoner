@@ -1,0 +1,586 @@
+{
+  "id": "cdn-news_train_150-orig",
+  "fingerprint": "ae3f9ece8deaadcd640873c74d58a435fb02d7ad2d8c2c0cc986ab313f6d621d",
+  "detector": {
+    "text_sha256": "21a8f607610c1103107786c23f5d87ab5db5281ae034bf5a71eee8cdc156f721",
+    "model": "{\"backend\": \"openai\", \"base_url\": \"https://ete-litellm.ai-models.vpc.res.ibm.com/v1\", \"max_tokens\": 8192, \"model_id\": \"azure/gpt-6-sol\", \"name\": \"gpt-6-sol\", \"params\": null, \"temperature\": null}",
+    "findings": [
+      {
+        "candidate": {
+          "left": {
+            "quote": "On board were nearly 500 passengers who had bid thousands of dollars for the historical experience.",
+            "start": 243,
+            "end": 342
+          },
+          "right": {
+            "quote": "The bargain: US$560 for a single economy seat",
+            "start": 6291,
+            "end": 6336
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "Nearly 500 passengers on the maiden journey had bid thousands of dollars for the experience.",
+          "The bargain ticket price for the maiden passenger trip was US$560 for one economy seat."
+        ],
+        "explanation": "The left target describes what the passengers bid; the right gives a price for one economy seat. A bid of thousands of dollars is not necessarily the final price paid for that seat, and the right target does not identify its buyer or bid.",
+        "coexistence": "Passengers bid thousands for the experience, while one economy seat had a bargain price of US$560.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "On board were nearly 500 passengers who had bid thousands of dollars for the historical experience."
+            },
+            {
+              "source": "text",
+              "quote": "The bargain: US$560 for a single economy seat"
+            },
+            {
+              "source": "text",
+              "quote": "Ticket sales for maiden passenger trip between Singapore and Sydney"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The targets concern the same trip, but one states bids by passengers and the other states a price for a single seat. Neither equates that price with any passenger’s bid.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "Nearly 500 passengers on the maiden journey had bid thousands of dollars for the experience.",
+                "predicates": [
+                  {
+                    "quote": "On board were nearly 500 passengers",
+                    "meaning": "Nearly 500 passengers were on board the maiden passenger journey between Singapore and Sydney.",
+                    "operators": [
+                      "nearly 500"
+                    ]
+                  },
+                  {
+                    "quote": "who had bid thousands of dollars for the historical experience",
+                    "meaning": "The described passengers had bid thousands of dollars for that experience; the clause describes bids, not necessarily final ticket prices.",
+                    "operators": [
+                      "who",
+                      "had",
+                      "thousands of dollars"
+                    ]
+                  }
+                ],
+                "selected": [
+                  1
+                ]
+              },
+              {
+                "claim": "The bargain ticket price for the maiden passenger trip was US$560 for one economy seat.",
+                "predicates": [
+                  {
+                    "quote": "The bargain: US$560 for a single economy seat",
+                    "meaning": "The ticket-sales figures identify US$560 as the bargain price for one economy seat.",
+                    "operators": [
+                      "The bargain",
+                      "US$560",
+                      "a single"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding text places both spans in the maiden passenger trip between Singapore and Sydney. The left gives an approximate passenger count and describes those passengers’ earlier bids; the right prices one economy seat and does not identify its buyer or that buyer’s bid. A bid and a ticket price are different measures. Neither span expressly says that every person on board paid thousands of dollars.",
+            "coverage_notes": "The left span’s onboard count is inventoried but not selected for the price comparison. The right span contains no further substantive assertion."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Behind the 12 luxury suites there are 399 economy seats, ranked 10-abreast on the upper and lower decks, as well as 60 business class seats that are the biggest yet at 87 centimeters wide.",
+            "start": 2447,
+            "end": 2635
+          },
+          "right": {
+            "quote": "Seats: 555 (747 - 416)",
+            "start": 6031,
+            "end": 6053
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The Singapore Airlines A380 layout has 399 economy seats and 60 business class seats behind 12 luxury suites.",
+          "The aircraft figures list 555 seats for the A380 and 416 for the 747."
+        ],
+        "explanation": "The selected claims give seat figures at different scopes: the Singapore Airlines cabin configuration and the A380 aircraft figures. Neither target says that the 555 figure counts seats in that specific configuration. The left span also does not equate 12 suites with 12 seats.",
+        "coexistence": "The Singapore Airlines layout can have 399 economy seats and 60 business class seats behind 12 suites while the aircraft figures list 555 seats for the A380.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Singapore Airlines has opted instead for a configuration that, whilst offering luxury, also makes money."
+            },
+            {
+              "source": "text",
+              "quote": "Behind the 12 luxury suites there are 399 economy seats, ranked 10-abreast on the upper and lower decks, as well as 60 business class seats that are the biggest yet at 87 centimeters wide."
+            },
+            {
+              "source": "text",
+              "quote": "The Aircraft . Wingspan:"
+            },
+            {
+              "source": "text",
+              "quote": "Seats: 555 (747 - 416)"
+            }
+          ],
+          "reconciliation": "text_supported",
+          "reconciliation_detail": "The text identifies the left-hand figures as part of Singapore Airlines' chosen configuration; the right-hand figure appears under the general heading “The Aircraft.” No source anchor makes 555 the count for the Singapore Airlines layout.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Singapore Airlines A380 layout has 399 economy seats and 60 business class seats behind 12 luxury suites.",
+                "predicates": [
+                  {
+                    "quote": "Behind the 12 luxury suites there are 399 economy seats",
+                    "meaning": "The layout has 12 luxury suites, with 399 economy seats behind them.",
+                    "operators": [
+                      "12",
+                      "399"
+                    ]
+                  },
+                  {
+                    "quote": "ranked 10-abreast on the upper and lower decks",
+                    "meaning": "The economy seats are arranged ten abreast on the upper and lower decks.",
+                    "operators": [
+                      "10-abreast",
+                      "on the upper and lower decks"
+                    ]
+                  },
+                  {
+                    "quote": "as well as 60 business class seats",
+                    "meaning": "The layout also has 60 business class seats.",
+                    "operators": [
+                      "60"
+                    ]
+                  },
+                  {
+                    "quote": "that are the biggest yet at 87 centimeters wide",
+                    "meaning": "The business class seats are described as the biggest yet and as 87 centimeters wide.",
+                    "operators": [
+                      "biggest yet",
+                      "87 centimeters wide"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "claim": "The aircraft figures list 555 seats for the A380 and 416 for the 747.",
+                "predicates": [
+                  {
+                    "quote": "Seats: 555",
+                    "meaning": "The aircraft figures list the A380's seat count as 555.",
+                    "operators": [
+                      "555"
+                    ]
+                  },
+                  {
+                    "quote": "747 - 416",
+                    "meaning": "The parenthetical comparison lists 416 seats for the 747.",
+                    "operators": [
+                      "747 - 416"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The left span describes the Singapore Airlines cabin layout; the right span appears under the general heading “The Aircraft.” It does not say that 555 is the seat count for that particular layout. The 12 suites are not explicitly equated with 12 seats, so adding them to the two stated seat counts requires an assumption.",
+            "coverage_notes": "The ten-abreast, two-deck arrangement, business-seat width and superlative, and 747 comparison are inventoried but are not the selected seat-count comparison. Neither span specifies a date for its counts."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "The second is due to arrive next February with further deliveries later in 2008.",
+            "start": 2726,
+            "end": 2806
+          },
+          "right": {
+            "quote": "The jetliner to be delivered next spring will be used on one of the three daily flights between Singapore and London's Heathrow Airport.",
+            "start": 3288,
+            "end": 3424
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The second Singapore Airlines superjumbo is due to arrive next February.",
+          "A jetliner is to be delivered next spring."
+        ],
+        "explanation": "The February arrival of the second superjumbo and the spring delivery of a jetliner for Heathrow service do not conflict. The document does not identify the Heathrow jetliner as the second superjumbo, and the airline has multiple aircraft on order.",
+        "coexistence": "The Heathrow jetliner can be a different aircraft from the second superjumbo due to arrive in February.",
+        "interpretation": {
+          "alignment": "unclear",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Singapore Airlines has ordered 19 superjumbos for an estimated price tag of $5.7 billion. The second is due to arrive next February with further deliveries later in 2008."
+            },
+            {
+              "source": "text",
+              "quote": "The jetliner to be delivered next spring will be used on one of the three daily flights between Singapore and London's Heathrow Airport."
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "Multiple superjumbos are on order, with further deliveries expected in 2008. Nothing identifies the jetliner slated for spring delivery and Heathrow use as the second one due to arrive in February. The left span also retains its assertion of further deliveries; the right retains Heathrow use on one of three daily flights.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The second Singapore Airlines superjumbo is due to arrive next February.",
+                "predicates": [
+                  {
+                    "quote": "The second is due to arrive next February",
+                    "meaning": "The second of Singapore Airlines’ ordered superjumbos is expected to arrive in February following the article’s 2007 events.",
+                    "operators": [
+                      "The second",
+                      "is due to",
+                      "next February"
+                    ]
+                  },
+                  {
+                    "quote": "with further deliveries later in 2008",
+                    "meaning": "Additional superjumbos are to be delivered later in 2008.",
+                    "operators": [
+                      "further",
+                      "later in 2008"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "A jetliner is to be delivered next spring.",
+                "predicates": [
+                  {
+                    "quote": "The jetliner to be delivered next spring",
+                    "meaning": "The jetliner described as destined for the Heathrow service is to be delivered in the spring following the article’s 2007 events.",
+                    "operators": [
+                      "to be delivered",
+                      "next spring"
+                    ]
+                  },
+                  {
+                    "quote": "will be used on one of the three daily flights between Singapore and London's Heathrow Airport",
+                    "meaning": "That jetliner will serve one flight in the daily Singapore–Heathrow schedule.",
+                    "operators": [
+                      "will",
+                      "one of the three daily flights"
+                    ]
+                  },
+                  {
+                    "quote": "the three daily flights between Singapore and London's Heathrow Airport",
+                    "meaning": "The described Singapore–Heathrow schedule has three flights each day.",
+                    "operators": [
+                      "three",
+                      "daily"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "The surrounding account places both forward-looking descriptions after the October 2007 maiden trip. The left identifies the second ordered superjumbo; the right identifies a jetliner by its prospective delivery and Heathrow use. The text does not establish that these are the same aircraft. Arrival and delivery are different predicates, and neither document order nor their dates establishes an intervening event.",
+            "coverage_notes": "The left also asserts further deliveries later in 2008. The right also asserts prospective Heathrow use and a three-daily-flight schedule. Those predicates are inventoried but not selected for the timing comparison."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "One passenger paid $100,000 for the experience",
+            "start": 2920,
+            "end": 2966
+          },
+          "right": {
+            "quote": "Top ticket price: US$100,380",
+            "start": 6262,
+            "end": 6290
+          },
+          "proposal_samples": [
+            0
+          ]
+        },
+        "verdict": "compatible",
+        "claims": [
+          "One passenger paid $100,000 for the experience.",
+          "The top ticket price was US$100,380."
+        ],
+        "explanation": "The claims concern ticket sales for the maiden Singapore–Sydney passenger trip. A passenger paying $100,000 does not conflict with a top ticket price of US$100,380; the text does not say that passenger bought the highest-priced ticket.",
+        "coexistence": "The cited passenger paid $100,000, while the highest ticket price was US$100,380.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "One passenger paid $100,000 for the experience"
+            },
+            {
+              "source": "text",
+              "quote": "Ticket sales for maiden passenger trip between Singapore and Sydney Top ticket price: US$100,380"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "One payment can be lower than the top ticket price for the trip; neither anchor identifies the $100,000 payment as the top-priced ticket.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "One passenger paid $100,000 for the experience.",
+                "predicates": [
+                  {
+                    "quote": "One passenger paid $100,000 for the experience",
+                    "meaning": "A passenger paid $100,000 for the flight experience described in context. This does not say that the payment was the highest ticket price.",
+                    "operators": [
+                      "One"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The top ticket price was US$100,380.",
+                "predicates": [
+                  {
+                    "quote": "Top ticket price: US$100,380",
+                    "meaning": "The highest ticket price for the maiden passenger trip identified by the surrounding heading was US$100,380.",
+                    "operators": [
+                      "Top"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both spans concern ticket sales for the Singapore–Sydney maiden passenger trip described in the document. The left gives one passenger's payment; the right gives the maximum ticket price. The left does not identify that passenger as the holder of the top-priced ticket. Its currency is written '$', while the right explicitly says 'US$'.",
+            "coverage_notes": "Neither span contains another substantive assertion or an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "Emirates: 47",
+            "start": 5507,
+            "end": 5519
+          },
+          "right": {
+            "quote": "Emirates: 8",
+            "start": 5612,
+            "end": 5623
+          },
+          "proposal_samples": [
+            0,
+            1
+          ]
+        },
+        "verdict": "contextual_incompatibility",
+        "claims": [
+          "The Orders list gives Emirates a count of 47.",
+          "The Orders list gives Emirates a count of 8."
+        ],
+        "explanation": "The same Orders list gives Emirates two different counts. On the normal reading that both entries count the same orders for the same airline, 47 and 8 conflict. The text does not explicitly establish that the entries use the same counting basis, so the conflict is contextual rather than logical.",
+        "coexistence": "The entries could count different, unlabeled categories of Emirates orders, but the document does not identify such a distinction.",
+        "interpretation": {
+          "alignment": "inferred_same",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "Orders . Total: 185 orders (165 firm orders) 15 customers . Emirates: 47"
+            },
+            {
+              "source": "text",
+              "quote": "Emirates: 8"
+            }
+          ],
+          "reconciliation": "requires_added_assumption",
+          "reconciliation_detail": "Both entries appear under Orders, but neither labels a distinct category or period. Reconciling 47 with 8 requires assuming different counting populations; the total-versus-firm distinction is stated for the overall total, not for these Emirates entries.",
+          "assumptions": [
+            "Both Emirates entries count the same population of orders at the same time."
+          ],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The Orders list gives Emirates a count of 47.",
+                "predicates": [
+                  {
+                    "quote": "Emirates: 47",
+                    "meaning": "Emirates is listed with a count of 47 under Orders; the entry does not specify an order category or period.",
+                    "operators": [
+                      "47"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The Orders list gives Emirates a count of 8.",
+                "predicates": [
+                  {
+                    "quote": "Emirates: 8",
+                    "meaning": "Emirates is listed with a count of 8 under Orders; the entry does not specify an order category or period.",
+                    "operators": [
+                      "8"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              }
+            ],
+            "scope_notes": "Both entries name Emirates in the same Orders list, which also states 185 total orders and 165 firm orders. Neither entry specifies a separate category, period, or source. The text does not establish why Emirates appears twice or whether the counts measure precisely the same set of orders.",
+            "coverage_notes": "Each span has one substantive assertion; neither contains an internal conflict."
+          }
+        }
+      },
+      {
+        "candidate": {
+          "left": {
+            "quote": "it can carry 40 percent more passengers than other large aircraft",
+            "start": 1003,
+            "end": 1068
+          },
+          "right": {
+            "quote": "Seats: 555 (747 - 416)",
+            "start": 6031,
+            "end": 6053
+          },
+          "proposal_samples": []
+        },
+        "verdict": "compatible",
+        "claims": [
+          "The A380 can carry 40 percent more passengers than other large aircraft.",
+          "The key figures list 555 seats for the A380 and 416 for the 747."
+        ],
+        "explanation": "The 555 and 416 seat figures imply about 33.4% more listed seats for the A380 than for the 747. The 40% statement, however, compares passenger-carrying capability with other large aircraft generally; it does not identify the 747’s listed seat count as its baseline. Both claims can hold without changing either figure.",
+        "coexistence": "A general passenger-capacity comparison and a specific A380–747 comparison of listed seats use different measures and comparison scopes.",
+        "interpretation": {
+          "alignment": "different",
+          "anchor_quotes": [
+            {
+              "source": "text",
+              "quote": "it can carry 40 percent more passengers than other large aircraft"
+            },
+            {
+              "source": "text",
+              "quote": "Seats: 555 (747 - 416)"
+            }
+          ],
+          "reconciliation": "ordinary_compatible",
+          "reconciliation_detail": "The first anchor concerns passengers the A380 can carry relative to other large aircraft generally. The second gives listed seat counts for two specific aircraft. It does not say that 416 seats is the baseline for the 40% figure.",
+          "assumptions": [],
+          "fidelity_valid": true,
+          "fidelity_issues": [],
+          "literal_frames": {
+            "frames": [
+              {
+                "claim": "The A380 can carry 40 percent more passengers than other large aircraft.",
+                "predicates": [
+                  {
+                    "quote": "it can carry 40 percent more passengers than other large aircraft",
+                    "meaning": "The A380 has a stated passenger-carrying capability 40 percent greater than that of other large aircraft.",
+                    "operators": [
+                      "can",
+                      "40 percent more",
+                      "than other large aircraft"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0
+                ]
+              },
+              {
+                "claim": "The key figures list 555 seats for the A380 and 416 for the 747.",
+                "predicates": [
+                  {
+                    "quote": "Seats: 555",
+                    "meaning": "The A380 is listed as having 555 seats.",
+                    "operators": [
+                      "555"
+                    ]
+                  },
+                  {
+                    "quote": "747 - 416",
+                    "meaning": "The 747 is listed as having 416 seats.",
+                    "operators": [
+                      "416"
+                    ]
+                  }
+                ],
+                "selected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "scope_notes": "The left span concerns the A380's capability relative to other large aircraft generally; the right span gives seat counts for the A380 and the 747 specifically. Neither target dates its measure or states how many passengers were aboard a particular flight. The listed seat counts yield an increase of about 33.4 percent over the 747, but the spans do not establish that the left-hand comparison uses the 747's listed seat count as its baseline.",
+            "coverage_notes": "All substantive assertions in both target spans are inventoried. The comparison also differs in measure: passengers the aircraft can carry versus listed seats."
+          }
+        }
+      }
+    ],
+    "config": {
+      "version": "incompatibility-fidelity-v1",
+      "mode": "document",
+      "acceptance": "logical_incompatibility_only",
+      "semantic_repair_attempts": 1,
+      "candidate_source": "frozen_plus_repair"
+    },
+    "stats": {},
+    "has_incompatibility": false,
+    "has_contextual_incompatibility": true,
+    "verdict_counts": {
+      "compatible": 5,
+      "contextual_incompatibility": 1
+    }
+  }
+}
