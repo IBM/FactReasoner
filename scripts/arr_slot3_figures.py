@@ -67,9 +67,9 @@ ROWS = [
     ("header", "Our score: LCS at the verdict world", None),
     ("arm:gold:lambda", "gold graphs", "ours"),
     ("arm:graph_gpt6:lambda", "graph-level miner, GPT-6", "ours"),
-    ("arm:graph_gptoss:lambda", "graph-level miner, gpt-oss-120b", "ours"),
-    ("arm:pair_gptoss:lambda", "pairwise miner, gpt-oss-120b", "ours"),
-    ("arm:pair_llama:lambda", "pairwise miner, Llama-3.3-70B", "ours"),
+    ("arm:graph_gptoss:lambda", "graph-level miner, gpt-oss", "ours"),
+    ("arm:pair_gptoss:lambda", "pairwise miner, gpt-oss", "ours"),
+    ("arm:pair_llama:lambda", "pairwise miner, Llama 3.3", "ours"),
     ("header", "Simpler variants of LCS, GPT-6 graphs (Sec. 2.6)", None),
     ("arm:graph_gpt6:indep", r"$\Lambda^{\perp}$ (no interaction)", "variant"),
     ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{cl}}$ (no KL term)", "variant"),
@@ -172,9 +172,10 @@ def fig_ladders(d, out, spec=None, name="fig_ladders.pdf"):
     n = len(rows)
     fig, axes = plt.subplots(1, 3, figsize=(6.3, 0.172 * n + 0.75), sharey=True,
                              gridspec_kw={"wspace": 0.12, "width_ratios": [1.0, 0.6, 1.0]})
-    panels = [("inc", "ok", "(a) Increases: score rises (%)"),
+    n_inc, n_inv = (len(rows_for(d, "arm:gold:lambda", g)) for g in ("inc", "inv"))
+    panels = [("inc", "ok", f"(a) {n_inc} increases: score rises (%)"),
               ("inc", "falls", "(b) Increases: falls (%)"),
-              ("inv", "ok", "(c) Invariances kept (%)")]
+              ("inv", "ok", f"(c) {n_inv} invariances kept (%)")]
     H = 0.66
     for ax, (group, okkey, title) in zip(axes, panels):
         span = 62 if okkey == "falls" else 100

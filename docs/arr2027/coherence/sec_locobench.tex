@@ -25,24 +25,15 @@ every arm we also score three simpler variants of $\LCS$ (\S\ref{sec:decomp}). B
 precision, length, a discourse-marker count (App.~\ref{app:baselines-def}), lexical-cohesion proxies inspired by discourse metrics
 \citep{discoscore}, and LLM judges: G-Eval \citep{geval} and a direct 1--5 rating that see the
 response only (five runs, with GPT-6 and gpt-oss-120b) and a 1--5 rating given the claims and their
-verdicts. A pairwise judge given the verdicts is the strongest judge comparison
-(App.~\ref{app:judges},~\ref{app:loco-baselines}). Error bars are 95\% bootstrap intervals over
-families.
+verdicts (three runs); judge scores are means over runs. A pairwise judge given the verdicts is the
+strongest judge comparison (App.~\ref{app:judges},~\ref{app:loco-baselines}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=1\textwidth]{figures/fig_ladders.pdf}
 \caption{\textbf{Every score on LoCoBench's \sThreeNIncPairs{} declared increases and
-\sThreeNInvPairs{} declared invariances.} Share of Increase pairs on which the score rises (a)
-and falls (b; the rest tie), and of Invariance pairs it keeps (c); a random score gets about 50\% in
-(a) and (b). \emph{Blue:} $\LCS$ at the verdict world, one row per graph source; in (a) the dark part
-of a bar is the share that rises by more than $\tau=\sThreeTol$ on the $\LCS$ scale, and the light
-part the further share that rises by less. \emph{Green:} its simpler variants on GPT-6 graphs
-(\S\ref{sec:decomp}; all arms in Table~\ref{tab:signed}). \emph{Pink:} the pairwise judge given
-the verdicts, which returns a preference for the presented pair. \emph{Gray:} the baselines. In the $\LCS$
-rows GPT-6 only extracts relations; in the judge rows it judges coherence itself. Whiskers are 95\%
-bootstrap intervals over families. Judge scores are means over five runs (three for the 1--5 judge
-given verdicts); the pairwise judge is run once in each order.}
+\sThreeNInvPairs{} declared invariances} ($\tau=\sThreeTol$ on the $\LCS$ scale). Whiskers: 95\%
+bootstrap intervals over families; model names as in Table~\ref{tab:model-ids}.}
 \label{fig:ladders}
 \end{figure*}
 
@@ -58,9 +49,8 @@ given verdicts); the pairwise judge is run once in each order.}
 \sThreeNInvPairs{} Invariance pairs (Figure~\ref{fig:ladders}, first row). The \alGoldUnres{} smaller
 rises lie above $\LCS=\alGoldUnresLcsHi$, where the logistic compresses a step of
 \alGoldUnresStepMin--\alGoldUnresStepMax{} nats in $\Lambda$ below $\tau$ (App.~\ref{app:loco-bytype}).
-Both results check the implementation rather than measure accuracy: every gold increase pair is
-comparable and ordered as declared, so Theorem~\ref{thm:mono} forces the rise, and the rungs of an
-invariance ladder share one gold graph, so the score ties.
+Both check the implementation, not accuracy: Theorem~\ref{thm:mono} forces every gold rise, and
+the rungs of an invariance ladder share one gold graph.
 
 \paragraph{Mined graphs.} With mined relations
 (Figure~\ref{fig:ladders}, rows 2--5), $\LCS$ rises on \sThreeGraphGptLamIncPct\% of the increases
@@ -75,25 +65,23 @@ outside the guarantee: \sThreeGraphGptDomForward{} of the \sThreeNIncPairs{} are
 with GPT-6, but only \sThreeGraphOssDomForward, \sThreePairOssDomForward{} and
 \sThreePairLlamaDomForward{} with the other miners. On the incomparable pairs $\LCS$ still rises on
 \sThreeGraphGptDomIncomparableOk{} of \sThreeGraphGptDomIncomparable{} (GPT-6) to
-\sThreePairLlamaDomIncomparableOk{} of \sThreePairLlamaDomIncomparable{} (pairwise Llama). Panel~(c)
-measures pipeline stability: identical extracted graphs guarantee equal scores, although different
-graphs can also tie. $\LCS$ keeps \sThreeGraphGptLamInvPct\% of the invariance pairs with the GPT-6
+\sThreePairLlamaDomIncomparableOk{} of \sThreePairLlamaDomIncomparable{} (pairwise Llama).
+Invariance measures pipeline stability: $\LCS$ keeps \sThreeGraphGptLamInvPct\% of the invariance pairs with the GPT-6
 miner and at most \sThreeGraphOssLamInvPct\% with the other miners.
 
 
 
 
-\paragraph{Variants and baselines.} \emph{Variants (green).} On GPT-6 graphs $\Lambda^{\perp}$,
-$\Llin$ and $\Ssum$ rise on \sThreeGraphGptLinIncPct\% of the increases ($\LCS$: \sThreeGraphGptLamIncPct\%).
+\paragraph{Variants and baselines.} \emph{Variants (green; all arms in Table~\ref{tab:signed}).} On
+GPT-6 graphs $\Lambda^{\perp}$, $\Llin$ and $\Ssum$ rise on \sThreeGraphGptLinIncPct\% of the increases ($\LCS$: \sThreeGraphGptLamIncPct\%).
 With ties counted as half, each is equivalent to $\LCS$ within $\pm\rvEqMargin$ percentage points
 (App.~\ref{app:equiv}). They keep
 \sThreeGraphGptLinInvPct--\sThreeGraphGptWsumInvPct\% of the invariances ($\LCS$:
 \sThreeGraphGptLamInvPct\%). All four rank the
 \the\numexpr\sThreeGraphGptDomForward+\sThreeGraphGptDomBackward+\sThreeGraphGptDomEqual\relax{}
 comparable pairs alike and can differ only on the \sThreeGraphGptDomIncomparable{} incomparable
-ones ($\LCS$ rises on \sThreeGraphGptDomIncomparableOk, $\Ssum$ on \sThreeGraphGptDomWIncomparableOk),
-where their different weights for satisfaction and violation, and $\LCS$'s interaction term,
-can affect the ordering (App.~\ref{app:decomp}).
+ones ($\LCS$ rises on \sThreeGraphGptDomIncomparableOk, $\Ssum$ on \sThreeGraphGptDomWIncomparableOk;
+App.~\ref{app:decomp}).
 \emph{Text scores (gray).} Among the evaluated text baselines, none rises on more than
 \sThreeBCtlMarkersFullIncPct\% of the increases. Length and the cohesion proxies are at chance; the marker
 count solves \cp{conflict} and \cp{chain} by surface cues but falls on
@@ -108,6 +96,6 @@ judge, shown two rungs and the verdicts in both orders, sees the edit directly: 
 \fjPairVIncRise\% of the increases ($\pcLcsPairVInc$ points behind $\LCS$,
 \asapCI{\pcLcsPairVIncLo}{\pcLcsPairVIncHi}) and calls \fjPairVInvTie\% of the invariance pairs
 equal ($\LCS$: \sThreeGraphGptLamInvPct\% exactly, \sThreeGraphGptLamInvTolPct\% within $\tau$).
-This is a tradeoff: LCS detects more increases, while the pairwise judge preserves more
-invariances. It returns a preference, with two calls per pair; the graph pipeline uses five
-calls per response to produce reusable scores (Apps.~\ref{app:judges},~\ref{app:cost}).
+$\LCS$ thus detects more increases and the pairwise judge keeps more invariances; the judge returns
+only a preference, at two calls per pair, while the graph pipeline's five calls per response give
+reusable scores (Apps.~\ref{app:judges},~\ref{app:cost}).

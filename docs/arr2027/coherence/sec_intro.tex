@@ -14,11 +14,13 @@ each other and derives a falsehood from a truth. No per-claim check separates th
 
 Discourse coherence does not capture this distinction: it concerns the organization of a text rather
 than the truth of its claims and can be altered by reordering sentences \citep{grosz1995,barzilay}.
-\emph{Logical coherence}, by contrast, is a property of an argument: the degree to which the truth-functional
-relations it asserts among a fixed set of claims are satisfied by their truth values. Holding those relations and truth values fixed, it is
-invariant to reordering. This definition measures truth-functional agreement: an asserted
-inference between two true claims is satisfied even if its premise is irrelevant. Inferential
-validity and premise relevance require separate checks (App.~\ref{app:nonseq}).
+\emph{Logical coherence}, by contrast, is a property of an argument over a fixed set of claims and
+their truth values. Here \emph{logical} means truth-functional: a response is more coherent when its
+claims' truth values satisfy more of the relations it draws and violate fewer. As in material
+implication, a drawn support is violated only when its premise is true and its conclusion false, so
+the construct does not assess whether a premise is relevant or an inference valid. Holding the
+relations and truth values fixed, logical coherence is invariant to reordering. Inferential
+validity and premise relevance require separate checks (App.~\ref{app:nonseq} and~\ref{app:touche}).
 
 \input{figures/voyager-pair}
 
@@ -29,23 +31,19 @@ that the argument's relations provide for that world. LCS has a key monotonicity
 satisfied by the committed world increases the score, and adding a violated one decreases it. Consequently,
 the score rises when a falsehood is refuted and falls when a falsehood is entailed by truths.
 The resulting decomposition also yields \emph{clause evidence}, which retains monotonicity and
-presentation invariance without probabilistic inference. Our contribution is this order and
-score family; the experiments do not establish a general advantage for LCS's interaction term.
-The scores complement claim-level factuality. Our contributions are:
+presentation invariance without probabilistic inference. Our contributions are:
 
 \begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
 \item \textbf{A coherence order and a family of scores} (\S\ref{sec:framework}).
 We prove strict monotonicity under nonzero improving edits for fixed claims and verdicts,
 and characterize presentation invariance, additive evidence and graph interactions.
 \item \textbf{A controlled evaluation on LoCoBench} (\S\ref{sec:experiments}), a synthetic benchmark
-whose ladders edit argument structure over fixed claims. Gold graphs check the guarantees;
-mined graphs expose extraction errors. We compare additive scores and judges, including the
-pairwise judge's stronger invariance and LCS's higher increase rate.
-\item \textbf{An evaluation on natural text} (\S\ref{sec:exp-external}), on human-labeled datasets
-\emph{not} annotated for logical coherence: ContraDoc \citep{contradoc} and ChatProtect
-\citep{mundler2024}, which insert contradictions, SummEval \citep{summeval} coherence ratings,
-ASAP~2.0 \citep{crossley2025asap} essay scores, and paragraph-permuted LoCoBench and ContraDoc
-texts. These stress tests separate aggregation from detection and re-mining variability.
-Essay-quality associations are largely shared with the relation count; the contradiction
-experiments expose a mismatch between drawn relations and detected incompatibilities.
+whose ladders edit argument structure over fixed claims: gold graphs check the guarantees, mined
+graphs expose extraction errors, and LCS detects more increases while a pairwise judge keeps more
+invariances.
+\item \textbf{Stress tests on natural text} (\S\ref{sec:exp-external}) not annotated for logical
+coherence: inserted contradictions (ContraDoc, \citealp{contradoc}; ChatProtect,
+\citealp{mundler2024}), SummEval coherence ratings \citep{summeval}, ASAP~2.0 essay scores
+\citep{crossley2025asap} and permuted texts. They separate aggregation from detection and
+re-mining noise.
 \end{itemize}

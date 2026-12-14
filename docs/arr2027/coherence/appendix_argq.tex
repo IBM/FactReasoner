@@ -75,7 +75,8 @@ share of the \aqWPairs{} crowd preferences of logical quality a score orders the
 counts one half); ``matched'': the same on the \aqWMatched{} pairs whose lengths differ by less than
 20\%; ``partial $\rho$'': Spearman correlation with the logical-quality score, word count removed,
 within topic. 95\% bootstrap intervals resample arguments within topic. Words, factual precision and
-the judges do not depend on the miner and are shown once. The last row is the share the fitted
+the judges do not depend on the miner, and both miners score the same arguments, so their values are
+the same under both miners. The last row is the share the fitted
 quality scores themselves reach; this fitted reference is not an upper bound for every possible score.}
 \label{tab:argq-webis}
 \end{table*}
@@ -201,9 +202,38 @@ fallacies, again below factual precision (differences \aqTDiffHastyDs{}
 \asapCI{\aqTDiffHastyDsLo}{\aqTDiffHastyDsHi} and \aqTDiffRelevanceDs{}
 \asapCI{\aqTDiffRelevanceDsLo}{\aqTDiffRelevanceDsHi}).
 
-\paragraph{What this shows.} $\LCS$ is not a fallacy detector, and the reason is the definition:
-it asks whether the relations an argument draws agree with the truth values of its claims, not
-whether an inference is relevant or sufficient. The non-sequitur check (App.~\ref{app:nonseq})
-shows the same on controlled pairs. A broader assessment of argument quality would also need to evaluate how relevant and
-sufficient the premises are for their conclusions; these experiments do not establish a necessary
-or sufficient score threshold for a good argument.
+\paragraph{What this shows.} $\LCS$ is not a fallacy detector, and the reason goes deeper than
+which relations are mined. Three things stand in the way. \emph{(i)~The relations record what an
+argument asserts, not whether the assertion is warranted.} A valid reason and a fallacious one are
+both an Evidence link, weighted by how firmly the comment states it, so the supports drawn on
+fallacious comments and on their negatives have the same mean strength (\aqTStrFalGpt{} and
+\aqTStrNegGpt). \emph{(ii)~The definition of $\LCS$ leaves no room for the signal.} A support is
+violated only when its premise is true and its conclusion false. Yet \aqTSupOpinionGpt\% of the
+\aqTSupNGpt{} supports the GPT-6 miner draws end in a claim the committee labels an opinion, which
+the committed world sets true, and only \aqTSupFalseGpt\% end in a claim labelled false (DeepSeek:
+\aqTSupOpinionDs\% and \aqTSupFalseDs\%). Every other drawn support raises $\LCS$, valid or not,
+and a missing or insufficient support leaves it unchanged. This is the reading of material
+implication, under which a true conclusion follows from any premise. That paradox is what motivated
+relevance logic \citep{anderson1975}, and the fallacies of relevance are exactly the inferences it
+lets through. Whether an inference is valid or relevant
+asks whether its premise could hold while its conclusion fails. That is a question about truth
+assignments other than the committed one, so no choice of committed world or of relation type can
+express it. \emph{(iii)~The fallacious step is often missing from the claims.} The atomizer can state
+an appeal to authority as a true report (``the expert agrees that $P$'', where $P$ itself never
+becomes a claim), or reduce a rhetorical question that dismisses a topic to its true premise. Also,
+\aqTParentPct\% of the comments reply to a parent comment that the pipeline does not see, so a
+rebuttal that misses the claim it answers cannot be detected. Together these leave little to find
+in what is extracted. A logistic model trained with cross-validation on every feature of the claims,
+their labels and the mined graph reaches an AUC of only \aqTCeilRelevanceGpt{} on the relevance
+fallacies (\aqTCeilRelevanceDs{} with DeepSeek), against \aqTAucJudgeRelevance{} for the fallacy
+judge reading the comment. It does better on hasty generalizations and slippery slopes
+(\aqTCeilHastyGpt{} and \aqTCeilSlopeGpt), but the label counts alone do as well
+(\aqTCeilLabHastyGpt{} and \aqTCeilLabSlopeGpt). The cue is one of genre: fallacious hasty
+generalizations consist more of unverifiable anecdotes (\aqTUnvHastyFalGpt\% of their claims,
+against \aqTUnvHastyNegGpt\% for the negatives), and slippery slopes more of predictions, which the
+committee labels opinions (\aqTOpSlopeFalGpt\% against \aqTOpSlopeNegGpt\%). A consistency score
+cannot use a cue of this kind. The non-sequitur check (App.~\ref{app:nonseq}) shows the same on
+controlled pairs. A broader assessment of argument quality would need a second measure: how well the
+premises warrant their conclusions, computed on a reconstruction of the argument that states its
+implicit conclusion and the claim it answers. These experiments do not establish a necessary or
+sufficient score threshold for a good argument.

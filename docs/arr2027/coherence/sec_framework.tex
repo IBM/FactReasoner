@@ -27,9 +27,8 @@ Any decompose-then-verify pipeline can supply verdict polarity \citep{factscore,
 FactReasoner's posteriors \citep{factreasoner} thresholded at $\frac12$, so responses over the same
 claims are judged against one world; for both Voyager responses, $\xs=(1,1,1,0,0)$.
 
-We further assume that every claim $a_i$ has a prior probability $\pi_i\in(0,1)$. Label-only factuality pipelines give flat or uniform priors,
-$\pi_i=\frac12$, which we use in the main evaluations. The mathematical guarantees hold for any product prior with $\pi_i\in(0,1)$
-(App.~\ref{app:twostage}).
+Each claim also has a prior probability $\pi_i\in(0,1)$. The guarantees hold for any such product
+prior (App.~\ref{app:twostage}); we use the flat prior $\pi_i=\frac12$ that a label-only pipeline gives.
 
 \subsection{Relations and Their Sign}
 \label{sec:taxonomy}
@@ -68,12 +67,11 @@ factor and are dropped.
 \end{definition}
 
 
-The sign of a relation depends on its semantics and the verdicts of its incident claims.
-For example, Response~B in Figure~\ref{fig:voyager} has $\Rsup=\{a_1\Rightarrow a_2,\
-a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3,\ a_1\Rightarrow a_4\}$,
-while all relations in Response~A are supports. A contradiction between two true claims
-is a conflict, but between a true and a false claim it is a support because the assigned truth values satisfy the incompatibility. Conversely, an entailment from a true claim to a false claim is a
-conflict.
+The sign depends on the coupling and the verdicts: a contradiction between two true claims is a
+conflict, but between a true and a false claim a support, and an entailment from a true to a false
+claim is a conflict. Response~B in Figure~\ref{fig:voyager} has $\Rsup=\{a_1\Rightarrow a_2,\
+a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3,\ a_1\Rightarrow a_4\}$; all of
+Response~A's relations are supports.
 
 
 \subsection{Estimating Relations}
@@ -96,11 +94,9 @@ are described in App.~\ref{app:estimation}, and the verbatim prompts are in the 
 \subsection{The Coherence Markov Random Field}
 \label{sec:mrf}
 
-The proposed coherence Markov random field (MRF) has one binary variable $X_i$ per claim,
-such that $x_i=1$ indicates that claim $a_i$ is true. Each claim is assigned a prior
-factor $\phi_i(x_i)=\pi_i^{x_i}(1-\pi_i)^{1-x_i}$ and each relation $r$ is
-associated with a factor $\psi_r(x_{e_r})$ that penalizes exactly the
-joint truth assignments that the relation forbids:
+The coherence Markov random field (MRF) has one binary variable $X_i$ per claim with prior
+factor $\phi_i(x_i)=\pi_i^{x_i}(1-\pi_i)^{1-x_i}$, and for each relation $r$ a factor
+$\psi_r(x_{e_r})$ that penalizes exactly the joint truth assignments it forbids:
 \begin{equation}
 \psi_r(x_{e_r})=
 \begin{cases}
@@ -118,8 +114,6 @@ The resulting distribution over worlds is:
 where $\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$ and
 $Z_\R=\sum_{x\in\{0,1\}^n}\pi(x)\prod_{r\in\R}\psi_r(x_{e_r})$ is a
 normalization constant called the \emph{partition function}.
-Before normalization, each relation preserves the mass of satisfying worlds and multiplies
-the mass of violating worlds by $1-p_r$.
 
 
 
@@ -189,9 +183,8 @@ since $1-p_rq_r=\E_{\PR}[\psi_r]=Z_{\R\uplus\{r\}}/Z_\R$.
 The change is nonnegative for a support and nonpositive for a conflict, strictly when $p_r>0$.
 \end{lemma}
 
-In Lemma~\ref{lem:edit}, adding $r$ multiplies $\PR$ by $\psi_r$ and renormalizes which is equivalent to
-the virtual-evidence update in graphical models \citep{pearl1988,chan2005}. We now
-state the resulting monotonicity guarantee for $\LCS$ and $\Lambda$.
+Adding $r$ multiplies $\PR$ by $\psi_r$ and renormalizes, the virtual-evidence update of graphical
+models \citep{pearl1988,chan2005}. The lemma yields the guarantee:
 
 
 \begin{theorem}[Monotonicity]
@@ -206,9 +199,8 @@ score: deleting B's conflicts $a_2\con a_3$ and $a_1\Rightarrow a_4$, then addin
 $a_2\Rightarrow a_3$ and $a_2\con a_4$, gives $\LCS(A)>\LCS(B)$
 ($\vyALCS$ against $\vyBLCS$). On comparable graphs the converse also holds:
 $\LCS(\R)>\LCS(\R')$ iff $\R\scoh\R'$. Incomparable edits, such as adding both a support and
-a conflict, have no prescribed ordering; their score difference depends on weights and priors.
-No scalar score can recover the coherence order from every score comparison
-(App.~\ref{app:converse}).
+a conflict, have no prescribed ordering, and no scalar score can recover the coherence order from
+every comparison (App.~\ref{app:converse}).
 
 \subsection{LCS and Its Simpler Variants}
 \label{sec:decomp}
@@ -234,7 +226,10 @@ and (ii) $\Lambda(\R)=\Lambda^{\mathrm{cl}}(\R)-\mathrm{KL}(\pi\,\|\,\PR)$, wher
 Each part of Proposition~\ref{prop:decomp} gives a simpler score by dropping one term. Dropping the
 KL term in (ii) gives the \emph{clause evidence} $\Lambda^{\mathrm{cl}}$ of \eqref{eq:llin}, which
 scores each relation on its own: a satisfied relation earns $w_rv_r$ and a violated one costs
-$w_r(1-v_r)$. Dropping the interaction $I_\R$ in (i) gives the \emph{independent evidence}
+$w_r(1-v_r)$. The second sum is a \emph{consistency} term, charging only violations; the first, a
+\emph{support} term, credits every satisfied relation, a refutation of a falsehood as well as an
+inference between truths. The support term separates coherence from consistency: an empty graph
+violates nothing yet scores neutral. Dropping the interaction $I_\R$ in (i) gives the \emph{independent evidence}
 $\Lambda^{\perp}$, which scores each relation as if it were the only one. Setting every
 $v_r=\frac12$ in $\Lambda^{\mathrm{cl}}$ and replacing $w_r$ by $p_r$ gives, up to a factor of $2$,
 the \emph{signed sum} $\Ssum$, which charges a violation exactly what a satisfaction earns:
@@ -251,8 +246,6 @@ Its inference gains also depend on the surrounding graph: when the conclusion is
 unconnected, a relation that lowers the premise's probability reduces the inference's gain in
 $\Lambda$ (Lemma~\ref{lem:contested}). $\LCS$ and all three variants rank strictly comparable
 graphs alike (App.~\ref{app:converse}); they can disagree on incomparable graphs.
-We recommend clause evidence as a tractable default: it meets both requirements, and the
-completed evaluations do not establish an accuracy gain from interaction. Choose $\LCS$ for
-fixed-claim comparisons when a bounded weight-of-evidence reading is wanted; use $\Lambda$ to
-inspect gains in nats. This is a modeling choice, not an empirical superiority claim
-(App.~\ref{app:which}).
+Clause evidence is a tractable default: it meets both requirements, and the evaluations show no
+accuracy gain from interaction. $\LCS$ gives a bounded weight-of-evidence reading and $\Lambda$
+gains in nats; this is a modeling choice, not an empirical superiority claim (App.~\ref{app:which}).

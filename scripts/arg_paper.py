@@ -7,6 +7,9 @@ docs/arr2027/coherence:
     tab_argq_webis.tex      Webis: pair accuracy, length-matched accuracy, partial rho; both miners
     tab_argq_touche.tex     Touché: AUC by fallacy group; both miners on atomized comments
     tab_argq_mech.tex       Touché per type: false-claim shares, relations, violated supports
+
+The Touché diagnosis macros (where supports end, the cross-validated ceiling, parent comments)
+come from ``scripts/arg_lcs.py touche tall diagnose`` (results/ext/touche_tall/diagnosis.json).
     figures/fig_argq.pdf    (a) Webis partial rho, (b) Webis pair accuracy, (c) Touché AUC
 
 An arm or input that has not been scored yet shows as "--"; re-run after every new score.
@@ -14,6 +17,7 @@ An arm or input that has not been scored yet shows as "--"; re-run after every n
     .venv/bin/python scripts/arg_lcs.py webis w4 score
     .venv/bin/python scripts/arg_lcs.py touche tall score
     .venv/bin/python scripts/arg_lcs.py touche talls score
+    .venv/bin/python scripts/arg_lcs.py touche tall diagnose
     uv run --with matplotlib python scripts/arg_paper.py
 """
 
@@ -32,6 +36,7 @@ OUT = os.path.join(REPO, "docs", "arr2027", "coherence")
 WEBIS = os.path.join(REPO, "results", "ext", "webis_w4", "eval.json")
 TOUCHE = os.path.join(REPO, "results", "ext", "touche_tall", "eval.json")
 STRUCT = os.path.join(REPO, "results", "ext", "touche_talls", "eval.json")
+DIAG = os.path.join(REPO, "results", "ext", "touche_tall", "diagnosis.json")
 PILOT = os.path.join(REPO, "data", "ext", "touche-tpilot")
 ARMS = {"graph_gpt6": "Gpt", "graph_deepseek": "Ds"}
 GROUPS = ("hasty", "dilemma", "slope", "relevance", "all")
@@ -173,6 +178,34 @@ def touche_macros(M, T, S):
     M.add("aqTPilotHastyN", 5)
 
 
+def diagnosis_macros(M, D):
+    """Why LCS misses fallacies: where the drawn supports end, how often a comment replies to a
+    parent the pipeline never sees, and the cross-validated ceiling of the extracted representation."""
+    if not D:
+        return
+    M.add("aqTParentPct", f"{100 * D['parent_share']:.0f}")
+    for arm, suf in ARMS.items():
+        A = D["arms"].get(arm)
+        if not A:
+            continue
+        ends = A["support_targets"]["all"]
+        M.add(f"aqTSupN{suf}", intw(ends["n"]))
+        M.add(f"aqTSupOpinion{suf}", f"{100 * ends['opinion']:.0f}")
+        M.add(f"aqTSupFalse{suf}", f"{100 * ends['false']:.0f}")
+        M.add(f"aqTStrFal{suf}", pl(A["support_strength"]["1"]))
+        M.add(f"aqTStrNeg{suf}", pl(A["support_strength"]["0"]))
+        L = A["claim_labels"]
+        for g, lab, tag in (("hasty", "unverifiable", "UnvHasty"), ("slope", "opinion", "OpSlope")):
+            M.add(f"aqT{tag}Fal{suf}", f"{100 * L[f'{g}|1'][lab]:.0f}")
+            M.add(f"aqT{tag}Neg{suf}", f"{100 * L[f'{g}|0'][lab]:.0f}")
+        for g, G in GROUP_TAG.items():
+            C = A["ceiling"].get(g)
+            if C:
+                M.add(f"aqTCeil{G}{suf}", pl(C["all"]))
+                M.add(f"aqTCeilLab{G}{suf}", pl(C["labels"]))
+                M.add(f"aqTCeilGraph{G}{suf}", pl(C["graph"]))
+
+
 # ---------------------------------------------------------------------------- tables
 
 def cell(v, c=None, fmt=pl):
@@ -202,19 +235,18 @@ def write_webis_table(W):
     for label, key, kind in WEBIS_ROWS:
         row = [label]
         for arm in ARMS:
+            # Miner-independent rows (words, precision, judges) are filled from each arm's own
+            # evaluation; on Webis both arms score the same arguments, so the values coincide.
             s = W.get(arm, {}).get("all", {}).get("scorers", {}).get(key, {})
-            if key in ("words", "precision", GEVAL, DEFJ) and arm != "graph_gpt6":
-                row += ["", "", ""]  # miner-independent: shown once
-                continue
             row += [cell(s.get("acc", NAN), s.get("acc_ci")), cell(s.get("acc_matched", NAN), s.get("acc_matched_ci")),
                     cell(s.get("partial", NAN), s.get("partial_ci"), sg)]
         if kind == "ours" and not judge_done:
             L.append(r"\midrule")
             judge_done = True
         L.append(" & ".join(row) + r" \\")
-    a0 = next((W[a]["all"] for a in ARMS if a in W), None)
+    bt = [pl(W[a]["all"]["ceiling"]) if a in W else "--" for a in ARMS]
     L += [r"\midrule",
-          f"Fitted BT reference & {pl(a0['ceiling']) if a0 else '--'} & & & & & \\\\",
+          f"Fitted BT reference & {bt[0]} & & & {bt[1]} & & \\\\",
           r"\bottomrule", r"\end{tabular}"]
     open(os.path.join(OUT, "tab_argq_webis.tex"), "w").write("\n".join(L) + "\n")
 
@@ -433,6 +465,7 @@ def main() -> int:
     webis_macros(M, W)
     touche_macros(M, T, S)
     unjudged_macros(M)
+    diagnosis_macros(M, load(DIAG))
     open(os.path.join(OUT, "numbers_argq.tex"), "w").write("\n".join(M.lines) + "\n")
     write_webis_table(W)
     write_touche_table(T, S)

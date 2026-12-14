@@ -22,6 +22,7 @@ before its mining.
     python scripts/arg_lcs.py $D $T atomize
     python scripts/arg_lcs.py $D $T struct      # secondary input: data/ext/touche-<tag>s
     ...
+    python scripts/arg_lcs.py $D $T diagnose    # why LCS misses fallacies -> diagnosis.json
 
 Datasets (both CC BY 4.0; raw files in data/ext/<dataset>/raw/, gitignored):
   webis   Webis-ArgQuality-20 (Gienapp et al., ACL 2020; Zenodo 3780049). args.me premises on 20
@@ -748,6 +749,112 @@ def analyze_touche(rows):
     return out
 
 
+# ---------------------------------------------------------------------------- diagnose (Touché)
+
+ENDPOINT_LABELS = LABELS + (None,)
+SENSES = ("Evidence", "Cause-Effect", "Restatement", "Refutation", "Alternative", "Disjunction")
+
+
+def _touche_features(it, rec, v):
+    """Everything the pipeline extracts from one comment: claim labels, the drawn graph, length.
+    Feature blocks: 'labels' (the committee's label counts) and 'graph' (the relations, their
+    endpoint labels, senses, strengths and shape, plus claim count and length)."""
+    rels = rec.get("relations") or []
+    ent = [x for x in rels if x["type"] == "entailment"]
+    lab = Counter(v.get(a["id"]) for a in it["atoms"])
+    ends = Counter((v.get(x["source"]), v.get(x["target"])) for x in ent)
+    indeg, outdeg = Counter(x["target"] for x in rels), Counter(x["source"] for x in rels)
+    graph = ([ends[(a, b)] for a in ENDPOINT_LABELS for b in ENDPOINT_LABELS]
+             + [sum(x.get("sense") == s for x in rels) for s in SENSES]
+             + [st.mean(x["probability"] for x in rels) if rels else 0.0, len(rels), it["num_atoms"],
+                math.log(it["meta"]["words"]), max(indeg.values(), default=0), max(outdeg.values(), default=0),
+                sum(x["target"] in outdeg for x in rels)])
+    return {"labels": [lab[l] for l in ENDPOINT_LABELS], "graph": graph}
+
+
+def _cv_strat_auc(R, X, repeats=5, folds=5):
+    """Out-of-fold predictions of a logistic model (P(fallacious)), scored with the same
+    within-type AUC as the paper; mean over repeated stratified folds."""
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import StratifiedKFold
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    X, y = np.asarray(X, float), np.array([r["fallacy"] for r in R])
+    strata = np.array([f'{r["stratum"]}|{r["fallacy"]}' for r in R])
+    aucs = []
+    for rep in range(repeats):
+        pred = np.zeros(len(R))
+        for tr, te in StratifiedKFold(folds, shuffle=True, random_state=SEED + rep).split(X, strata):
+            m = make_pipeline(StandardScaler(), LogisticRegression(C=0.5, max_iter=5000)).fit(X[tr], y[tr])
+            pred[te] = m.predict_proba(X[te])[:, 1]
+        # Higher score = better argument, as for every other scorer.
+        aucs.append(strat_auc([dict(r, _s=-p) for r, p in zip(R, pred)], lambda r: r["_s"], lambda r: r["stratum"]))
+    return st.mean(aucs)
+
+
+def cmd_diagnose(args) -> int:
+    """Why LCS cannot separate fallacies (Touché only): where the drawn supports end, and how well
+    ANY model of the extracted representation could do (a cross-validated ceiling)."""
+    if args.ds != "touche":
+        raise SystemExit("diagnose: touche only")
+    data, root = paths(args.ds, args.tag)
+    items = {r["id"]: r for r in jsonl(os.path.join(data, "items.jsonl"))}
+    sample = {p["id"]: p for p in jsonl(os.path.join(data, "sample.jsonl"))}
+    parent = {r["id"]: bool(r.get("text_raw_parent")) for r in touche_rows()}
+    V = defaultdict(dict)
+    for r in jsonl(os.path.join(data, "verdicts.jsonl")):
+        V[r["item_id"]][r["atom_id"]] = r["majority"]
+    group_of = {t: g for g, ts in GROUPS.items() for t in ts}
+    out = {"parent_share": st.mean(parent[sample[i]["key"]] for i in items),
+           "parent_share_by_label": {str(y): st.mean(parent[sample[i]["key"]] for i, it in items.items()
+                                                     if it["expected"]["fallacy"] == y) for y in (1, 0)},
+           "arms": {}}
+    for arm in args.arms:
+        R, supports, strength, labels = [], defaultdict(Counter), defaultdict(list), defaultdict(Counter)
+        for path in sorted(glob.glob(os.path.join(root, "arms", arm, "records", "*.json"))):
+            rec = json.load(open(path))
+            it = items.get(rec["item_id"])
+            if it is None or rec.get("error"):
+                continue
+            v, e = V[it["id"]], it["expected"]
+            g = group_of[e["stratum"]]
+            for a in it["atoms"]:
+                labels[f"{g}|{e['fallacy']}"][v.get(a["id"])] += 1
+            for x in rec.get("relations") or []:
+                if x["type"] == "entailment":
+                    for key in ("all", g, f"{g}|{e['fallacy']}"):
+                        supports[key][v.get(x["target"])] += 1
+                    strength[str(e["fallacy"])].append(x["probability"])
+            R.append({"stratum": e["stratum"], "fallacy": e["fallacy"], "group": g,
+                      **_touche_features(it, rec, v)})
+        if not R:
+            continue
+        ends = {k: {"n": sum(c.values()), **{str(l): c[l] / sum(c.values()) for l in ENDPOINT_LABELS}}
+                for k, c in supports.items()}
+        ceil = {}
+        for g, types in list(GROUPS.items()) + [("all", TYPES)]:
+            S = [r for r in R if r["stratum"] in types]
+            onehot = lambda r: [r["stratum"] == t for t in types]  # noqa: E731
+            ceil[g] = {"n": len(S),
+                       "all": _cv_strat_auc(S, [r["labels"] + r["graph"] + onehot(r) for r in S]),
+                       "labels": _cv_strat_auc(S, [r["labels"] + onehot(r) for r in S]),
+                       "graph": _cv_strat_auc(S, [r["graph"] + onehot(r) for r in S])}
+            print(f"{arm} {g:9s} n={len(S):4d} ceiling all={ceil[g]['all']:.3f} labels={ceil[g]['labels']:.3f} "
+                  f"graph={ceil[g]['graph']:.3f}")
+        print(f"{arm} supports into opinion {ends['all']['opinion']:.3f}, false {ends['all']['false']:.3f} "
+              f"(n={ends['all']['n']})")
+        out["arms"][arm] = {"support_targets": ends, "ceiling": ceil,
+                            "support_strength": {y: st.mean(v) for y, v in strength.items()},
+                            "claim_labels": {k: {str(l): c[l] / sum(c.values()) for l in ENDPOINT_LABELS}
+                                             for k, c in sorted(labels.items())}}
+    path = os.path.join(root, "diagnosis.json")
+    json.dump(out, open(path, "w"), indent=1)
+    print(f"parent share {out['parent_share']:.3f} -> {path}")
+    return 0
+
+
 def cmd_score(args) -> int:
     global BOOT
     BOOT = args.boot
@@ -831,9 +938,11 @@ def main() -> int:
     c = sub.add_parser("score")
     c.add_argument("--arms", nargs="+", default=["graph_gpt6", "graph_deepseek"])
     c.add_argument("--boot", type=int, default=BOOT, help="bootstrap resamples (smaller for pilots)")
+    d = sub.add_parser("diagnose", help="touche: where supports end + cross-validated ceiling")
+    d.add_argument("--arms", nargs="+", default=["graph_gpt6", "graph_deepseek"])
     args = ap.parse_args()
     return {"sample": cmd_sample, "atomize": cmd_atomize, "struct": cmd_struct, "verify": cmd_verify,
-            "judge": cmd_judge, "score": cmd_score}[args.cmd](args)
+            "judge": cmd_judge, "score": cmd_score, "diagnose": cmd_diagnose}[args.cmd](args)
 
 
 if __name__ == "__main__":

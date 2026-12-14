@@ -119,7 +119,7 @@ def main() -> int:
         ax.add_patch(plt.Rectangle((x - 0.052, -1.3), 0.008, 0.5, transform=trf, color=c,
                                    linewidth=0, clip_on=False))
     ax.add_patch(plt.Rectangle((0, -1.3), 8, 0.5, color=LIGHT, linewidth=0, clip_on=False))
-    ax.text(11, -1.05, "no change", va="center", fontsize=FS, color=INK2)
+    ax.text(11, -1.05, r"no change ($\leq\tau$)", va="center", fontsize=FS, color=INK2)
     for head, members in groups:
         ys.append(y); labels.append(head); styles.append("head"); head_y = y
         y += 1
