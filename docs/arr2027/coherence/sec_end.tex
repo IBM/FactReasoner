@@ -3,13 +3,29 @@
 \label{sec:discussion}
 %% ============================================================================
 
-The coherence order formalizes improvements in the agreement of drawn relations with a committed
-truth assignment, and the coherence MRF turns it into LCS and simpler variants with proven
-monotonicity. LCS is bounded, with diminishing gains, and so robust to padding with
-restated support; clause evidence meets both requirements in linear time and performs alike in our
-evaluations, making it a cheaper alternative. LoCoBench exposes a tradeoff between detecting increases and keeping invariances, and the
-natural-text stress tests show the limits set by extraction semantics, recall and re-mining noise.
-The scores complement factuality and do not assess inferential validity.
+We formalized logical coherence as agreement between a response's claim relations 
+and claim truth values, and defined an ordering of relation graphs by coherence 
+improvements. Derived from a coherence MRF, LCS strictly increases under these improvements, 
+while its boundedness and diminishing gains limit the effects of redundant support. 
+Its decomposition enables linear-time variants, among which clause evidence preserves 
+monotonicity and invariance to equivalent encodings, with comparable empirical performance. 
+On LoCoBench, LCS with GPT-6 relations detects more coherence improvements than any 
+single-response baseline or the pairwise control, although extraction noise limits invariance. 
+On natural text, LCS decreases when contradictions are detected and remains distinct from 
+discourse coherence. LCS thus complements claim-level factuality by assessing whether a 
+response's relations agree with its facts, without claiming to establish inferential validity.
+
+% We formalized logical coherence as the agreement between the relations a response draws among its
+% claims and the truth values of those claims, and ordered relation graphs by coherence improvements.
+% LCS, read from a coherence MRF, strictly increases under every such improvement for fixed claims and
+% truth values; being bounded, with diminishing gains, it is also robust to padding with restated
+% support. Its decomposition yields linear-time variants, of which clause evidence keeps monotonicity
+% and invariance to equivalent encodings and performs alike in our evaluations. On LoCoBench, LCS
+% with GPT-6 relations detects more improvements than every single-response baseline and the pairwise
+% control, while extraction noise limits its invariance. On natural text, it falls on the
+% contradictions the miner finds and does not track discourse coherence. LCS thus complements
+% claim-level factuality: it assesses whether a response's relations agree with its facts, not
+% whether its inferences are valid.
 
 \section*{Limitations}\label{sec:limitations}
 
