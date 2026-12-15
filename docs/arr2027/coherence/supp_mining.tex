@@ -32,33 +32,102 @@ only sense that compiles to \con{}, and \sense{Contrast} and \sense{Concession} 
 \subsection{Prompts}
 \label{supp:prompts}
 
-Every prompt of App.~\ref{app:estimation}, verbatim.
+Every prompt used in the experiments reported in the paper, verbatim. The files are written from
+the code that sends them (\texttt{scripts/arr\_export\_prompts.py}), and a test fails if a file and
+the code differ. Fixed parts (the coherence definition, an added atomizer rule, the candidate limit)
+are filled in; per-item inputs are shown as placeholders: \verb|{{name}}| where the prompting
+library substitutes the variable, \verb|{name}| where the script formats the string, and
+\verb|<NAME>| for the incompatibility detector's JSON payload. In the incompatibility prompts, lines
+in square brackets are our annotations of how a call is assembled, not prompt text. Model names
+follow Table~\ref{tab:model-ids}; GPT-6 is GPT-6-Sol.
 
-\paragraph{Pairwise miner, Prompt~A.}
+\subsubsection{Relation Extraction}
+
+\paragraph{Pairwise miner, Prompt~A (sense and coupling).} App.~\ref{app:miner-pair}; gpt-oss,
+Llama~3.3 and the open-weight arms of App.~\ref{app:loco-mined}. \verb|{{response}}| is the full
+response, \verb|{{atom_a}}| and \verb|{{atom_b}}| the two claims. The confidence $c_r$ is the
+geometric-mean probability of the label tokens.
 \promptfile{prompts/PROMPT_PAIR_SENSE_V2.txt}
 
-\paragraph{Graph-level miner.}
+\paragraph{Pairwise miner, Prompt~B (strength).} Asked for every relation Prompt~A returns;
+\verb|{{coupling}}| is its coupling. The strength $g_r$ is $P(\texttt{Yes})$ renormalized over
+\texttt{Yes} and \texttt{No}, from the first token's top-5 log-probabilities.
+\promptfile{prompts/PROMPT_PAIR_STRENGTH.txt}
+
+\paragraph{Graph-level miner.} App.~\ref{app:miner-graph}; every graph-level arm on LoCoBench and on
+natural text. One user message per sample, $k=5$ samples; \verb|[RESPONSE_PLACEHOLDER]| is the
+response and \verb|[ATOMS_PLACEHOLDER]| the claims, numbered from~1.
 \promptfile{prompts/PROMPT_GRAPH_V2.txt}
 
-\paragraph{G-Eval (single response).}
+\subsubsection{Claims and Verdicts on Natural Text}
+
+\paragraph{Atomizer, essays.} App.~\ref{app:asap}; GPT-6. The FactReasoner atomizer's prompt with
+one added rule (the bullet beginning ``The paragraph is a student's essay''). \verb|{{response}}| is
+the essay.
+\promptfile{prompts/ATOMIZER_ESSAY.txt}
+
+\paragraph{Atomizer, arguments.} App.~\ref{app:argq}; GPT-6. The same prompt with two added rules;
+\verb|{{response}}| is a context line (\texttt{CONTEXT: Debate topic: \ldots} on Webis,
+\texttt{CONTEXT: Thread title: \ldots} on Touch\'e), a newline and the text.
+\promptfile{prompts/ATOMIZER_ARGUMENT.txt}
+
+\paragraph{Source-check committee, essays.} App.~\ref{app:asap}; GPT-6.1, Gemini~3.1 Pro and Claude
+Opus~5.5, majority of three. \verb|{source}| is the article the students read (not reproduced),
+\verb|{claims}| one line per claim, \texttt{aK: text}.
+\promptfile{prompts/COMMITTEE_ASAP_SOURCE.txt}
+
+\paragraph{Claim committee, arguments.} App.~\ref{app:argq}; the same three models, majority label.
+Version \texttt{2ddf4db4} (the first eight hexadecimal digits of the prompt's SHA-1), fixed after
+the pilot. \verb|{context}| is the debate topic or thread title, \verb|{text}| the argument,
+\verb|{claims}| as above.
+\promptfile{prompts/COMMITTEE_ARGUMENT.txt}
+
+\subsubsection{Verdicts on LoCoBench}
+
+\paragraph{Closed-book verifier.} App.~\ref{app:loco-verdicts}; GPT-6 and gpt-oss.
+\verb|{question}| is the family's question, \verb|{claim}| one claim.
+\promptfile{prompts/VERIFIER_CLOSED_BOOK.txt}
+
+\subsubsection{Judges and Baselines}
+
+\paragraph{G-Eval (single response).} App.~\ref{app:judges}; five runs, with GPT-6 and gpt-oss on
+LoCoBench and with GPT-6 on natural text.
 \promptfile{prompts/JUDGE_GEVAL.txt}
 
-\paragraph{Direct 1--5 rating (single response).}
+\paragraph{Direct 1--5 rating (single response).} App.~\ref{app:judges}; GPT-6 and gpt-oss, five runs.
 \promptfile{prompts/JUDGE_DIRECT.txt}
 
-\paragraph{1--5 rating with claims, verdicts and definition.}
+\paragraph{1--5 rating with claims, verdicts and definition.} App.~\ref{app:judges}; GPT-6, three runs.
+\verb|{claims}| lists the claims as \texttt{k. text [TRUE]} or \texttt{k. text [FALSE]}.
 \promptfile{prompts/JUDGE_VERDICT_ABS.txt}
 
-\paragraph{Pairwise judge with claims, verdicts and definition.}
+\paragraph{Pairwise judge with claims, verdicts and definition.} App.~\ref{app:judges}; GPT-6, asked
+in both orders. \verb|{claims}| as above; \verb|{a}| and \verb|{b}| are the two rungs.
 \promptfile{prompts/JUDGE_PAIRWISE_VERDICTS.txt}
 
-\paragraph{Pairwise judge, response only.}
-\promptfile{prompts/JUDGE_PAIRWISE.txt}
+\paragraph{Logical-quality judge, Webis.} App.~\ref{app:webis}; GPT-6, three runs averaged.
+\promptfile{prompts/JUDGE_WEBIS_LOGIC.txt}
 
-\paragraph{ASAP rubric grader (1--6).}
-\promptfile{prompts/GRADER_ASAP_RUBRIC.txt}
-The 0--100 essay grader of App.~\ref{app:asap} uses the same rubric with this final instruction:
-\promptfile{prompts/GRADER_ASAP_RUBRIC100.txt}
+\paragraph{Fallacy judge, Touch\'e.} App.~\ref{app:touche}; GPT-6, three runs averaged.
+\promptfile{prompts/JUDGE_TOUCHE_FALLACY.txt}
+
+\paragraph{NLI baseline.} App.~\ref{app:baselines-def} (NLI contradiction and ROSCOE
+self-consistency); gpt-oss, with the label's token probability as confidence.
+\promptfile{prompts/NLI_BASELINE.txt}
+
+\subsubsection{Incompatibility Detector}
+
+\paragraph{Proposal.} App.~\ref{app:ext-incompatibility}; GPT-6, two samples, at most 12
+candidates. Each sample starts with one of the two search foci.
+\promptfile{prompts/INCOMPAT_PROPOSE_V2.txt}
+
+\paragraph{Verification.} App.~\ref{app:ext-incompatibility}; GPT-6, one call per candidate, in
+document mode or, for a known pair of claims, in pair mode.
+\promptfile{prompts/INCOMPAT_VERIFY_V2.txt}
+
+\paragraph{Repair follow-up.} App.~\ref{app:ext-incompatibility}, ``Repair follow-up''; GPT-6. The
+literal-frame verifier, its fidelity check and repair, and the additional proposal pass.
+\promptfile{prompts/INCOMPAT_FIDELITY.txt}
 
 \FloatBarrier
 

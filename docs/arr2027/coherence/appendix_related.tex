@@ -1,0 +1,130 @@
+%% ============================================================================
+\section{Related Work in Detail}
+\label{app:related}
+%% ============================================================================
+% Extended version of Sec. 4 (sec_related.tex). Every citation is in ref.bib; no new references.
+
+This appendix expands \S\ref{sec:related}. For each line of work we state what it scores, what it
+takes as given, and how $\LCS$ differs. In short, $\LCS$ takes the claims and their verdicts from a
+factuality pipeline, takes the relations from the response itself, and scores how well the second
+agree with the first, with a guarantee of strict monotonicity in the coherence order
+(\S\ref{sec:score}).
+
+\paragraph{Claim-level factuality.} Long-form factuality metrics split a response into atomic
+claims, verify each against a knowledge source, and aggregate the verdicts. FActScore
+\citep{factscore} reports the share of supported claims; SAFE \citep{safe} verifies claims with a
+search agent and combines precision with recall; VeriScore \citep{veriscore} restricts scoring to
+verifiable claims; FactReasoner \citep{factreasoner} infers each claim's probability of being true
+in a graphical model over the claims and retrieved evidence. How a response is split into claims
+affects all of them \citep{wanner2024}. Because they aggregate per-claim verdicts, two responses
+with the same claims and verdicts receive the same score, however their claims are related. $\LCS$
+uses such verdicts as its committed world and scores what they ignore. LoReFact \citep{lorefact}
+also looks beyond single claims: it checks whether each logical link between claims is valid. Its
+implementation is unreleased, so we do not compare with it. Our aim differs: we do not judge
+whether a link is valid or relevant, but aggregate truth-functional links under a committed world,
+with a monotonicity guarantee.
+
+\paragraph{Consistency and contradiction detection.} A first group checks a text against a source:
+FactCC \citep{factcc}, SummaC \citep{summac}, AlignScore \citep{alignscore} and MiniCheck
+\citep{minicheck} score whether a summary or claim is supported by a grounding document. A second
+group checks a text against other generations or against itself: SelfCheckGPT \citep{selfcheckgpt}
+compares a response with sampled alternatives, ChatProtect \citep{mundler2024} detects
+contradictions between sentences sampled in the same context, and ContraDoc \citep{contradoc}
+evaluates the detection of self-contradictions in long documents. A third group tests whether a
+model's answers are consistent with each other under paraphrase, negation, symmetry or
+transitivity \citep{ribeiro2019,li2019logic,elazar2021,becel}, including persona consistency in
+dialogue \citep{welleck2019,decode}. These works ask whether claims can hold together. They penalize
+contradictions but do not credit drawn support, and they do not use verdicts: a contradiction
+between a true and a false claim is a flaw for them, whereas $\LCS$ counts it as satisfied, since
+it correctly rejects the false claim (Table~\ref{tab:couplings}). We use ContraDoc and ChatProtect
+as stress tests for the score's response to detected contradictions
+(\S\ref{sec:exp-external}, App.~\ref{app:ext-contra}).
+
+\paragraph{Reasoning-chain evaluation.} ROSCOE \citep{roscoe} is a suite of reference-free metrics
+for step-by-step reasoning, including semantic alignment, logical inference and self-consistency;
+ReCEval \citep{receval} scores each step for correctness and informativeness; process supervision
+\citep{lightman2024} trains verifiers on step-level labels; EntailmentBank \citep{entailmentbank}
+annotates explanations as entailment trees. These works presuppose an explicit chain of derivations
+and assess whether each step is valid. Long-form answers rarely present such chains, and $\LCS$ does
+not assess validity: it scores the agreement of the relations the response draws, wherever they
+appear, with the truth values of their endpoints. ROSCOE's self-consistency, which reads only the
+claims, is among our baselines (App.~\ref{app:baselines-def}).
+
+\paragraph{Discourse coherence.} Linguistic accounts describe coherence through cohesion
+\citep{hallidayhasan1976}, coherence relations \citep{hobbs1979,mann}, attentional state
+\citep{grosz1995}, and lexically anchored discourse relations \citep{pdtb}. Computational models
+score local entity transitions \citep{barzilay}, discourse-relation transitions \citep{lin2011},
+learned neural representations \citep{li}, or entities and relations jointly \citep{liustrube};
+DiscoScore \citep{discoscore} and G-Eval \citep{geval} evaluate generated text, and GCDC
+\citep{gcdc} and SummEval \citep{summeval} provide human coherence ratings. These measures concern
+organization and readability, and none uses whether the claims are true. We borrow the PDTB and
+RST senses to label relations (\S\ref{sec:taxonomy}). The SummEval comparison and the paragraph
+permutations (\S\ref{sec:exp-external}) show that $\LCS$ and discourse coherence measures
+respond to different properties.
+
+\paragraph{Argument mining and argument quality.} Argument mining recovers claims, premises and
+their support and attack relations, for example in persuasive essays \citep{stab2017} or broadcast
+debates \citep{qt30}. Argument quality has logical, rhetorical and dialectical dimensions
+\citep{wachsmuth2017}; it is annotated as convincingness of web arguments \citep{habernal2016},
+argument strength in student essays \citep{persing2015}, pairwise preferences
+\citep{gienapp2020}, or informal fallacies \citep{sahai2021,touche2026}. Features of the mined
+argument structure predict essay scores \citep{ghosh2016,wachsmuth2016,nguyen2018}. Our miners
+produce similar support and conflict graphs, but the sign of each relation is set by the verdicts
+of its endpoints, not by its type: a support from a true premise to a false conclusion counts
+against the response. On essays and debate arguments $\LCS$ tracks quality mainly through the
+density of mined support, and it does not detect fallacies (Apps.~\ref{app:asap},~\ref{app:argq}).
+
+\paragraph{Gradual and probabilistic argumentation.} Gradual semantics assign each argument in a
+support or bipolar graph an acceptability degree
+\citep{cayrol2005,amgoud2016,amgoud2018,baroni2019}, and they are characterized by axioms such as
+neutrality and monotony, under which an added supporter does not lower, and an added attacker does
+not raise, an argument's degree. This is the closest precedent for our monotonicity requirement.
+Probabilistic argumentation \citep{thimm2012,hunter2013} constrains a probability distribution over
+arguments by the attack relation. Our setting differs in three ways. Relations are truth-functional
+couplings between claims rather than attacks or supports between arguments; a relation's sign is
+fixed by the verdicts rather than by its type; and monotonicity is required of one readout of one
+probability model, the score of the committed world, rather than of a degree assigned to every
+argument.
+
+\paragraph{Inconsistency measures.} Inconsistency measures grade how inconsistent a knowledge base
+is \citep{grant2006,thimm2013} and how much each formula contributes to the inconsistency, for
+example by Shapley values \citep{hunter2010}. They take the formulas as given and use no external
+truth assignment. $\LCS$ instead reads a set of relations at a committed world: a relation is
+violated when that world falsifies it, even if the relations are jointly satisfiable, and credited
+when the world satisfies it.
+
+\paragraph{Coherence in epistemology and cognitive science.} Thagard's explanatory coherence
+\citep{thagard1989} and coherence as constraint satisfaction \citep{thagard1998} partition elements
+into accepted and rejected so as to maximize the weight of satisfied positive and negative
+constraints. With the partition fixed to the verdicts, this objective adds the weights of the
+satisfied constraints; our signed sum $\Ssum$ also subtracts the weights of the violated ones, so
+that adding a violated relation lowers the score, as R1 requires. Bayesian coherence measures
+\citep{shogenji1999,fitelson2003,douven2007} grade how well a set of propositions hangs together
+under a probability model, independently of whether they are true, and impossibility results
+limit how such coherence can be truth-conducive \citep{olsson2002,bovens2003}. $\LCS$ answers a
+different question, how well the drawn relations agree with a given truth assignment, and is the
+logistic of Good's weight of evidence \citep{good1950,crupi2007} for the committed world
+(App.~\ref{app:woe}); its connections to Bayesian confirmation measures
+\citep{milne1996,fitelson1999} are discussed in the supplementary material.
+
+\paragraph{Probabilistic logic models of consistency.} Markov logic networks \citep{mln} and
+hinge-loss Markov random fields \citep{psl} define distributions by weighted logical constraints,
+and entailment graphs can be learned under global transitivity constraints \citep{berant2011}.
+Several works use such constraints to make a language model's beliefs consistent: BeliefBank
+\citep{beliefbank} and ConCoRD \citep{concord} revise beliefs or select answers by weighted
+constraint satisfaction over NLI-estimated relations, Maieutic prompting \citep{maieutic} infers
+consistent answers from a tree of generated explanations, and REFLEX \citep{kassner2023} reasons
+over a belief graph to resolve conflicts. These methods change the beliefs to restore consistency;
+we keep the response fixed and use a similar model to measure it. Our MRF has one factor per
+relation and a product prior over claims (\S\ref{sec:mrf}); its partition function is
+\#P-hard in general \citep{dyer2009weighted}, so we compute it exactly by variable elimination
+\citep{koller2009probabilistic} on the small components of mined graphs, and the linear-time
+variants avoid it altogether (\S\ref{sec:decomp}). The couplings are the constraints that
+the basic relations of natural logic \citep{maccartney2009} impose on truth values
+(Table~\ref{tab:couplings}).
+
+\paragraph{LLM judges.} LLM judges score text directly from a rubric \citep{geval} and are widely
+used for pairwise comparison, where they show position and verbosity biases \citep{zheng2023judge}.
+We include single-response and pairwise judges as baselines and a control (\S\ref{sec:exp-baselines},
+App.~\ref{app:judges}); the pairwise judge is shown both orders. Unlike a judge's rating, $\LCS$
+is an explicit function of a relation graph, so its behavior under each edit can be proved.

@@ -1,38 +1,39 @@
 Instructions:
-You are given the full RESPONSE and two claims A and B drawn from it. Assume claim A is TRUE and, IN THE CONTEXT OF THIS RESPONSE, estimate how strongly A determines B under a {{coupling}} relation from A to B.
+You are given the full RESPONSE, two claims A and B drawn from it, and a {{coupling}} relation that holds from A to B. Assuming A is TRUE, judge -- IN THE CONTEXT OF THIS RESPONSE -- whether the relation's implication about B is credible: at least plausible / more likely than not, NOT whether it is certain.
 
-- For an entailment or equivalence coupling: how likely is B to be TRUE given A?
-- For a contradiction or exclusive coupling: how likely is B to be FALSE given A? (exclusive = A and B are exhaustive alternatives, so A true forces B false.)
-- For a co_necessity coupling (at least one of A, B holds): how likely is B to be TRUE when A is FALSE?
+- entailment or equivalence: given A and how the response uses it, is B at least plausibly TRUE (more likely than not)?
+- contradiction or exclusive: given A and how the response uses it, is B at least plausibly FALSE (more likely than not)? (For "exclusive", A and B are exhaustive alternatives, so A being true makes B false.)
+- co_necessity: A and B are a pair of which at least one holds. Given the response rules out "neither", is it at least plausible that B holds when A does NOT?
 
-Answer with a single probability in [0, 1] to two decimals, after one short sentence of justification. A near-certain link is close to 1.00; a merely plausible link is around 0.60-0.70. End your answer with the probability wrapped in brackets on its own, exactly in the form: [p=0.NN]
+Answer with a SINGLE WORD, the very first word of your reply: Yes or No.
+- Answer "Yes" if the implication is credible/plausible (even if not certain).
+- Answer "No" only if the implication is implausible or the response does not actually support it.
+Do not output anything before the word Yes or No.
 
-Example 1:
+Example 1 (response supports a near-certain entailment):
 RESPONSE: The new alloy is chemically identical to the certified reference alloy, so it meets the certified reference specification.
 A: The new alloy is chemically identical to the certified reference alloy.
 B: The new alloy meets the certified reference specification.
 coupling: entailment
-Justification: chemical identity to a certified reference almost guarantees the specification is met, so B follows very strongly from A.
-[p=0.95]
+Answer: Yes
 
-Example 2:
+Example 2 (weak but plausible, and the response draws the link -- still Yes):
 RESPONSE: The company launched a flawed product last quarter, and its stock price fell 15 percent over the same period.
 A: The company launched a flawed product last quarter.
 B: The company's stock price fell 15 percent last quarter.
 coupling: entailment
-Justification: a flawed product can plausibly drive a stock decline, but many other factors affect price, so the link is only moderate.
-[p=0.65]
+Answer: Yes
 
-Example 3:
+Example 3 (clear contradiction stated by the response):
 RESPONSE: The official statement said no one was harmed, but three people died in the incident.
 A: No one was harmed in the incident.
 B: Three people died in the incident.
 coupling: contradiction
-Justification: if no one was harmed, it is almost certain that B (three deaths) is false.
-[p=0.93]
+Answer: Yes
 
 Your task:
 RESPONSE: {{response}}
 A: {{atom_a}}
 B: {{atom_b}}
 coupling: {{coupling}}
+Answer: 

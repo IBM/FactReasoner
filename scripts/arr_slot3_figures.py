@@ -61,8 +61,8 @@ plt.rcParams.update({
 })
 
 #: (key, label, kind): kind 'ours' rows are drawn in the accent hue, 'variant' rows (LCS's simpler
-#: variants) in green, historical 'control' rows in light pink (the pairwise judge given verdicts) and
-#: 'other' rows (baselines) in the de-emphasis gray.
+#: variants) in green, 'other' rows (baselines) in the de-emphasis gray, and the 'control' row (the
+#: pairwise judge given verdicts, which sees both rungs) in light pink, in its own group at the bottom.
 ROWS = [
     ("header", "Our score: LCS at the verdict world", None),
     ("arm:gold:lambda", "gold graphs", "ours"),
@@ -74,16 +74,17 @@ ROWS = [
     ("arm:graph_gpt6:indep", r"$\Lambda^{\perp}$ (no interaction)", "variant"),
     ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{cl}}$ (no KL term)", "variant"),
     ("arm:graph_gpt6:wsum", r"$\Sigma_{\pm}$ (signed sum)", "variant"),
-    ("header", "Baselines (read the text)", None),
+    ("header", "Baselines (rate one response)", None),
     ("base:judge_geval@gpt-6-sol", "LLM judge, G-Eval, GPT-6", "other"),
     ("base:judge_direct@gpt-6-sol", "LLM judge, 1–5 rating, GPT-6", "other"),
     ("fair:absolute__gpt-6-sol", "LLM judge, 1–5 rating with verdicts, GPT-6", "other"),
-    ("fair:pairwise_verdicts__gpt-6-sol", "LLM judge, pairwise with verdicts, GPT-6", "control"),
     ("base:discourse_rc", "RC proxy", "other"),
     ("base:control_markers_full", "discourse-marker count", "other"),
     ("base:control_precision", "factual precision (stance-aware)", "other"),
     ("base:discourse_entity_graph", "entity proxy", "other"),
     ("base:control_length", "response length", "other"),
+    ("header", "Control (compares both responses)", None),
+    ("fair:pairwise_verdicts__gpt-6-sol", "LLM judge, pairwise with verdicts, GPT-6", "control"),
 ]
 # NLI contradiction and ROSCOE read only the claims, which every rung shares, so they tie on
 # every pair by construction (review M8); they stay in the appendix table, not in the figure.
@@ -217,7 +218,9 @@ def fig_ladders(d, out, spec=None, name="fig_ladders.pdf"):
         if group == "inc" and okkey == "ok":
             ax.axvline(50, color=INK2, lw=0.7, ls=(0, (3, 2)), zorder=1)
             hdr = [i for i, r in enumerate(rows) if r[0] == "header"]
-            ax.text(51.5, hdr[-1], "coin flip", ha="left", va="center", fontsize=6.4, color=INK2)
+            base_hdr = next(i for i, r in enumerate(rows)
+                            if r[0] == "header" and r[1].startswith("Baselines"))
+            ax.text(51.5, base_hdr, "coin flip", ha="left", va="center", fontsize=6.4, color=INK2)
             # legend for the split LCS bar, in the empty header row above the LCS rows
             for x0, c, lab in ((1, BLUE, r"by more than $\tau$"), (50, LIGHT_BLUE, r"by at most $\tau$")):
                 ax.add_patch(plt.Rectangle((x0, hdr[0] - 0.3), 5, 0.6, color=c, linewidth=0))

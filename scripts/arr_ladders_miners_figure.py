@@ -224,9 +224,8 @@ def model_table(paper):
              r"\toprule", r"Short name & Full model name \\", r"\midrule"]
     lines += [short + " & " + full + r" \\" for short, full in MODEL_NAMES.items()]
     lines += [r"\bottomrule", r"\end{tabularx}",
-              r"\caption{Model-name mapping shared with \citet{anonlocobench}. Short names are used "
-              r"throughout this appendix. A model name does not specify its reasoning or sampling "
-              r"settings; those are stated separately in Apps.~\ref{app:judges} and~\ref{app:loco-mined}.}",
+              r"\caption{Models used in the evaluation. Temperature: $0.7$ for graph-level "
+              r"miners except GPT-6, default otherwise.}",
               r"\label{tab:model-ids}", r"\end{table*}"]
     (paper / "tab_model_names.tex").write_text("\n".join(lines) + "\n")
 

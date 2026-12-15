@@ -54,7 +54,7 @@ def main() -> int:
     files["EVAL_GRAPH_MINER"] = graph_miner.PROMPT_GRAPH_V2
     files["EVAL_PAIR_A"] = lcs_prompts.build_sense_coupling_prompt(
         variant="v2", menu="slot3", taxonomy="v2")
-    files["EVAL_PAIR_B"] = lcs_prompts.build_strength_prompt()
+    files["EVAL_PAIR_B"] = lcs_prompts.build_surrogate_strength_prompt()
     files["EVAL_JUDGE_GEVAL"] = judges.GEVAL_COHERENCE_PROMPT
     files["EVAL_JUDGE_DIRECT"] = judges.DIRECT_COHERENCE_PROMPT
     # Judges that see the truth values, and the pairwise judge (scripts/run_fair_judges.py).

@@ -3,7 +3,7 @@
 \label{sec-experiments}
 \label{sec-locobench}
 
-\paragraph{Data.} LoCoBench \citep{anonlocobench} builds \emph{coherence ladders}: responses over
+\paragraph{Data.} LoCoBench builds \emph{coherence ladders}: responses over
 fixed claims that differ only in argument structure, with gold relation graphs. Each of its
 \sThreeFamilies{} families is an expert answer written as a template with \emph{slots}; a slot
 joins two claims, and its fillers draw no link, a support or a conflict between them.
@@ -15,25 +15,30 @@ permutes paragraphs and \cp{control} rewords one entailment. A three-vendor mode
 the gold relations pair by pair, and a ladder is admitted only if its gold graphs are ordered as
 declared, by at least $0.05$ nats in $\Lambda$. The \sThreeLadders{} ladders have \sThreeItems{}
 distinct responses (ladders share rungs) of \alClaimsMin--\alClaimsMax{} claims,
-\alFalseMin--\alFalseMax{} of them false; factuality labels give the verdict world. Each ladder gives three rung pairs (App.~\ref{app:loco-data}).
+\alFalseMin--\alFalseMax{} of them false; factuality labels give the verdict world.
+% Each ladder gives three rung pairs (App.~\ref{app:loco-data}).
 
-\paragraph{Setup.} The ladders induce \sThreeNIncPairs{} \emph{Increase} and \sThreeNInvPairs{}
-\emph{Invariance} comparisons. A score must rise on an Increase pair and stay equal on an Invariance pair, up to a
-relative tie tolerance of $\sThreeRelTie$ (App.~\ref{app:setup-details}). An \emph{arm} fixes the graph
-source: the \cp{gold} relations or one of four mining configurations, read at the verdict world. On
-every arm we also score three simpler variants of $\LCS$ (\S\ref{sec:decomp}). Baselines are factual
-precision, length, a discourse-marker count (App.~\ref{app:baselines-def}), lexical-cohesion proxies inspired by discourse metrics
-\citep{discoscore}, and LLM judges: G-Eval \citep{geval} and a direct 1--5 rating that see the
-response only (five runs, with GPT-6 and gpt-oss-120b) and a 1--5 rating given the claims and their
-verdicts (three runs); judge scores are means over runs. A pairwise judge given the verdicts is the
-strongest judge comparison (App.~\ref{app:judges},~\ref{app:loco-baselines}).
+\paragraph{Setup.}
+The ladders yield \sThreeNIncPairs{} \emph{Increase} and \sThreeNInvPairs{} \emph{Invariance} comparisons. 
+A score must increase on the former and remain unchanged on the latter, within a small relative tie 
+tolerance (App.~\ref{app:setup-details}). We evaluate $\LCS$ and its three variants using 
+either \cp{gold} relations or relations extracted by a miner--LLM combination. Baselines include 
+factual precision, length, discourse-marker count, lexical-cohesion proxies inspired by 
+discourse metrics \citep{discoscore}, and LLM judges. G-Eval \citep{geval} and a direct 1--5 judge assess 
+responses alone (five runs each), while a verdict-aware judge also receives the claims and 
+their verdicts (three runs). All competitors assign reusable scores to individual responses. 
+As a control, we include a verdict-aware pairwise judge that compares both rungs directly, providing 
+a reference for the difficulty of single-response evaluation. Figure \ref{fig:ladders} shows the results
+obtained with a subset of relation miners and LLM judges; complete results are in App.~\ref{app:loco-mined}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=1\textwidth]{figures/fig_ladders.pdf}
 \caption{\textbf{Every score on LoCoBench's \sThreeNIncPairs{} declared increases and
 \sThreeNInvPairs{} declared invariances} ($\tau=\sThreeTol$ on the $\LCS$ scale). Whiskers: 95\%
-bootstrap intervals over families; model names as in Table~\ref{tab:model-ids}.}
+bootstrap intervals over families. The pairwise judge (pink) compares both rungs and is a control,
+not a competitor. Complete results are in
+Figure~\ref{fig:ladders-miners} (App.~\ref{app:loco-mined}).}
 \label{fig:ladders}
 \end{figure*}
 
@@ -44,31 +49,28 @@ bootstrap intervals over families; model names as in Table~\ref{tab:model-ids}.}
 \label{sec:exp-polarity}
 \label{sec:exp-baselines}
 
-\paragraph{Gold graphs.} $\LCS$ rises on all \sThreeNIncPairs{} Increase pairs,
-\sThreeGoldLamIncTol{} of them by more than $\tau=\sThreeTol$ on the $\LCS$ scale, and keeps all
-\sThreeNInvPairs{} Invariance pairs (Figure~\ref{fig:ladders}, first row). The \alGoldUnres{} smaller
-rises lie above $\LCS=\alGoldUnresLcsHi$, where the logistic compresses a step of
-\alGoldUnresStepMin--\alGoldUnresStepMax{} nats in $\Lambda$ below $\tau$ (App.~\ref{app:loco-bytype}).
-Both check the implementation, not accuracy: Theorem~\ref{thm:mono} forces every gold rise, and
-the rungs of an invariance ladder share one gold graph.
+\paragraph{Gold graphs.}
+We can see that $\LCS$ increases on all \sThreeNIncPairs{} \emph{Increase} pairs, exceeding the 
+tolerance $\tau=\sThreeTol$ on \sThreeGoldLamIncTol{} of them, and preserves 
+all \sThreeNInvPairs{} \emph{Invariance} pairs (Figure~\ref{fig:ladders}, first row). 
+The remaining \alGoldUnres{} increases occur above $\LCS=\alGoldUnresLcsHi$, where 
+the logistic function compresses gains of \alGoldUnresStepMin--\alGoldUnresStepMax{} 
+nats in $\Lambda$ to less than $\tau$. These results validate the implementation 
+rather than establish empirical accuracy: Theorem~\ref{thm:mono} guarantees monotonicity, 
+while invariance rungs share the same gold graph.
 
-\paragraph{Mined graphs.} With mined relations
-(Figure~\ref{fig:ladders}, rows 2--5), $\LCS$ rises on \sThreeGraphGptLamIncPct\% of the increases
-with the GPT-6 graph-level miner, \sThreeGraphOssLamIncPct\% with gpt-oss-120b, and
-\sThreePairOssLamIncPct\% and \sThreePairLlamaLamIncPct\% with the pairwise miners, and falls on
-\the\numexpr(\sThreeGraphGptDomIncomparableFalls+\sThreeGraphGptDomBackwardFalls)*100/\sThreeNIncPairs\relax\%, \the\numexpr(\sThreeGraphOssDomIncomparableFalls+\sThreeGraphOssDomBackwardFalls)*100/\sThreeNIncPairs\relax\%, \the\numexpr(\sThreePairOssDomIncomparableFalls+\sThreePairOssDomBackwardFalls)*100/\sThreeNIncPairs\relax\% and
-\the\numexpr(\sThreePairLlamaDomIncomparableFalls+\sThreePairLlamaDomBackwardFalls)*100/\sThreeNIncPairs\relax\%. Splitting the pairs by how their mined graphs compare explains the
-spread (Figure~\ref{fig:dominance}, App.~\ref{app:loco-mined}). On pairs whose graphs are ordered as declared,
-Theorem~\ref{thm:mono} forces the rise, and $\LCS$ rises on all but one numerical tie; every fall
-lies on a pair whose graphs are incomparable or ordered backwards. Weaker miners leave more pairs
-outside the guarantee: \sThreeGraphGptDomForward{} of the \sThreeNIncPairs{} are ordered as declared
-with GPT-6, but only \sThreeGraphOssDomForward, \sThreePairOssDomForward{} and
-\sThreePairLlamaDomForward{} with the other miners. On the incomparable pairs $\LCS$ still rises on
-\sThreeGraphGptDomIncomparableOk{} of \sThreeGraphGptDomIncomparable{} (GPT-6) to
-\sThreePairLlamaDomIncomparableOk{} of \sThreePairLlamaDomIncomparable{} (pairwise Llama).
-Invariance measures pipeline stability: $\LCS$ keeps \sThreeGraphGptLamInvPct\% of the invariance pairs with the GPT-6
-miner and at most \sThreeGraphOssLamInvPct\% with the other miners.
 
+\paragraph{Mined graphs.} With mined relations (Figure~\ref{fig:ladders}, rows 2--5), $\LCS$
+rises on \sThreeGraphGptLamIncPct\% of the increases with the GPT-6 graph-level miner and on
+\sThreePairLlamaLamIncPct--\sThreeGraphOssLamIncPct\% with the other miners. The gap comes from
+the mined graphs, not from the score (Figure~\ref{fig:dominance}, App.~\ref{app:loco-mined}). When
+a pair's mined graphs are ordered as declared, Theorem~\ref{thm:mono} guarantees the rise, and
+$\LCS$ rises on all such pairs but one numerical tie. Every fall lies on a pair whose mined graphs
+are incomparable or ordered backwards. GPT-6 orders most pairs as declared
+(\sThreeGraphGptDomForward{} of \sThreeNIncPairs), the other miners far fewer. Invariance pairs
+test the stability of the whole pipeline, since mining a reordered or reworded response may yield a
+different graph: $\LCS$ keeps \sThreeGraphGptLamInvPct\% of them with GPT-6 and at most
+\sThreeGraphOssLamInvPct\% with the other miners.
 
 
 
@@ -81,8 +83,9 @@ true; $\tau=\aeTau$). Whiskers: 95\% bootstrap intervals; pair counts in parenth
 \label{fig:natural}
 \end{figure*}
 
-\paragraph{Variants and baselines.} \emph{Variants (green; all arms in Table~\ref{tab:signed}).} On
-GPT-6 graphs $\Lambda^{\perp}$, $\Llin$ and $\Ssum$ rise on \sThreeGraphGptLinIncPct\% of the increases ($\LCS$: \sThreeGraphGptLamIncPct\%).
+\paragraph{Variants and baselines.} \emph{Variants (green).} On
+GPT-6 graphs $\Lambda^{\perp}$, $\Llin$ and $\Ssum$ rise on \sThreeGraphGptLinIncPct\% of 
+the increases ($\LCS$: \sThreeGraphGptLamIncPct\%).
 With ties counted as half, each is equivalent to $\LCS$ within $\pm\rvEqMargin$ percentage points
 (App.~\ref{app:equiv}). They keep
 \sThreeGraphGptLinInvPct--\sThreeGraphGptWsumInvPct\% of the invariances ($\LCS$:
@@ -97,14 +100,14 @@ count solves \cp{conflict} and \cp{chain} by surface cues but falls on
 \sThreeBCtlMarkersFullSignFalls{} \cp{sign} pairs; factual precision ties on all
 \rvSignDeriveN{} \cp{sign} steps that change only a relation, where $\LCS$ rises on every one
 (App.~\ref{app:sign-steps}). Precision and the entity proxy keep nearly every invariance
-(\sThreeBCtlPrecisionInv{} and \sThreeBDiscEGInv) only because they rarely move. \emph{LLM judges (gray).} For $\LCS$, GPT-6 only extracts relations; a judge asks it
-for the judgment itself. Rating one response at a time, GPT-6 judges rise on
+(\sThreeBCtlPrecisionInv{} and \sThreeBDiscEGInv) only because they rarely move. \emph{LLM judges (gray).} 
+Rating one response at a time, GPT-6 judges rise on
 \sThreeBGevalGptIncPct--\fjAbsIncRise\% of the increases and fall on
-\sThreeBDirectGptIncFallsPct--\fjAbsIncFall\%, even given the verdicts. \emph{Pairwise judge (pink).} A pairwise
-judge, shown two rungs and the verdicts in both orders, sees the edit directly: it prefers the declared rung on
-\fjPairVIncRise\% of the increases ($\pcLcsPairVInc$ points behind $\LCS$,
-\asapCI{\pcLcsPairVIncLo}{\pcLcsPairVIncHi}) and calls \fjPairVInvTie\% of the invariance pairs
-equal ($\LCS$: \sThreeGraphGptLamInvPct\% exactly, \sThreeGraphGptLamInvTolPct\% within $\tau$).
-$\LCS$ thus detects more increases and the pairwise judge keeps more invariances; the judge returns
-only a preference, at two calls per pair, while the graph pipeline's five calls per response give
-reusable scores (Apps.~\ref{app:judges},~\ref{app:cost}).
+\sThreeBDirectGptIncFallsPct--\fjAbsIncFall\%, even when given the claim verdicts. \emph{Control (pink).} The pairwise
+judge compares two responses instead of rating one. It is a control that gauges how hard the task
+is for single-response evaluators: shown both rungs, it prefers the declared one on
+\fjPairVIncRise\% of the increases and calls \fjPairVInvTie\% of the invariance pairs equal. 
+Thus $\LCS$, though it rates one response at a time, detects even more
+increases than the control (\sThreeGraphGptLamIncPct\% with GPT-6 graphs) and far more than the other
+single-response evaluators; it keeps fewer invariances, because re-mining a response may change its
+graph.
