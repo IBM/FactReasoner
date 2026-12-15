@@ -6,7 +6,7 @@
 We formalized logical coherence as agreement between a response's claim relations 
 and claim truth values, and defined an ordering of relation graphs by coherence 
 improvements. Derived from a coherence MRF, LCS strictly increases under these improvements, 
-while its boundedness and diminishing gains limit the effects of redundant support. 
+while its boundedness and the diminishing gains of $\Lambda$ limit the effects of redundant support. 
 Its decomposition enables linear-time variants, among which clause evidence preserves 
 monotonicity and invariance to equivalent encodings, with comparable empirical performance. 
 On LoCoBench, LCS with GPT-6 relations detects more coherence improvements than any 
@@ -56,8 +56,8 @@ functional form of the score.
 pipeline is only as good as its miner. Weaker miners leave more LoCoBench pairs outside the guarantee
 (\sThreeGraphGptDomForward{} of the \sThreeNIncPairs{} increases are ordered as declared with GPT-6,
 \sThreePairLlamaDomForward{} with the pairwise Llama miner), and because re-extraction changes the
-graph, $\LCS$ keeps only \sThreeGraphGptLamInvPct\% of the invariance pairs with GPT-6 and at most
-\sThreeGraphOssLamInvPct\% with the other miners. On natural text the miner finds only
+graph, $\LCS$ keeps only \sThreeGraphGptLamInvPct--\sThreeGraphMuseLamInvPct\% of the invariance pairs with
+the GPT-6, DeepSeek and Muse graph-level miners and at most \sThreeGraphOssLamInvPct\% with the others. On natural text the miner finds only
 \extCdRecallInsertGpt\% and \extCpConfStrongGpt\% of the inserted ContraDoc and ChatProtect
 contradictions, and re-mining the same text alone moves
 \the\numexpr100-\extSecNoiseInvGpt\relax\% of ContraDoc scores beyond $\tau$. The miner also
@@ -74,7 +74,7 @@ pipeline's errors: a wrong verdict can flip the sign of the relations at that cl
 gold graphs, flipping one verdict of a claim with a relation moves $\LCS$ by a median of
 \flipMedian{}, and the change grows with the claim's degree (App.~\ref{app:loco-verdicts}). Verdicts
 are binary, so a claim the evidence neither supports nor refutes is treated as false. The main
-evaluations take the committed world as given with flat priors (App.~\ref{app:priors} examines
+evaluations take the committed world as given with flat priors (Apps.~\ref{app:twostage} and~\ref{app:priors} examine
 non-flat priors and soft verdicts). Most natural-text tests read the all-true world, and where
 verdicts exist (ContraDoc, a ChatProtect subset, ExpertQA) the analyses do not establish a benefit
 from reading the verdict world (App.~\ref{app:ext-further}).

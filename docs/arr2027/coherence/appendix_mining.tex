@@ -9,7 +9,7 @@ $p_r=c_r\cdot g_r$ (Eq.~\ref{eq:decomp}), clipped to at most $1-10^{-6}$. Every 
 reproduced verbatim in the supplementary material.
 
 Table~\ref{tab:model-ids} reproduces the model-name mapping of \citet{anonlocobench}.
-We use these short names throughout the appendix, including its tables and figures;
+We use these short names throughout the paper, including its tables and figures;
 reasoning and sampling settings are specified separately below.
 \input{tab_model_names}
 
@@ -79,7 +79,7 @@ and the dependencies between generation, admission and mining.
 \subsection{LLM Judges}
 \label{app:judges}
 
-\paragraph{Single-response judges.} The two single-response judges of \S\ref{sec:experiments},
+\paragraph{Single-response judges.} The two response-only judges of \S\ref{sec:experiments},
 G-Eval and the direct 1--5 rating, see the response only, not its claims or verdicts. G-Eval \citep{geval} uses the SummEval coherence rubric as published;
 the direct judge asks for a 1--5 rating of logical coherence. Each response is rated five times, as
 independent samples with response caching disabled. The GPT-6 judges sample an integer rating; the
@@ -88,11 +88,12 @@ why they almost never tie.
 
 \paragraph{Judges given more information.} Two further GPT-6 conditions test whether judges improve
 with more information: an absolute 1--5 rating given the claims marked TRUE or FALSE and our
-definition of logical coherence (three runs averaged); and a pairwise judge, given the same
+definition of logical coherence (three runs averaged), a single-response baseline; and, as a
+control rather than a baseline, a pairwise judge, given the same
 claims, verdicts and definition, asked which of two rungs is more coherent, once in each order. A pair
 counts as a rise when the net preference over the two orders favors the declared rung, and as a tie
-when it is zero. Response caching was disabled. Figure~\ref{fig:ladders} shows the 1--5 rating given the verdicts and the pairwise judge given
-the verdicts.
+when it is zero. Response caching was disabled. Figure~\ref{fig:ladders} shows all three GPT-6 single-response judges among the baselines and
+the pairwise judge, in its own group, as a control.
 
 \paragraph{Expanded single-response sweep.} Figure~\ref{fig:ladders-miners} and Table~\ref{tab:baselines} report the ten-model
 sweep of \citet{anonlocobench}, with G-Eval, direct 1--5 and verdict-aware 1--5 ratings for
@@ -134,7 +135,7 @@ with the tie rule of App.~\ref{app:setup-details}.
   probability over claim pairs $(a_j,a_i)$, $j<i$, from the same NLI model. This and the previous
   baseline read only the claims, not the response, so both tie on every LoCoBench pair by
   construction. They are omitted from Figure~\ref{fig:ladders}, as are the claim count, LC
-  proxy and the signed count (Tables~\ref{tab:baselines} and~\ref{tab:signed}).
+  proxy, the short-lexicon marker count and the signed count (Tables~\ref{tab:baselines} and~\ref{tab:signed}).
 \item \textbf{Marker counts}: inference markers minus incompatibility markers, counted as whole
   words, case-insensitively, in the response text. The \emph{short} lexicon has the inference
   markers \emph{because, therefore, thus, hence, as a result, in consequence, consequently, which
@@ -201,5 +202,5 @@ tokens per response are \rfGptInput/\rfGptOutput{} for GPT-6 and
 \rfGptMineMedian{} and \rfOssMineMedian{} seconds, respectively. Those timings include mining and
 the evaluation wrapper, come from different backend runs, and do not provide a controlled
 latency comparison with the judges. They place local scoring cost in context; we make no
-monetary-cost claim. The new profiling and sensitivity checks use only saved graphs and make
+monetary-cost claim. The profiling and weight-sensitivity checks use only saved graphs and make
 no model calls.

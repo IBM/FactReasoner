@@ -72,7 +72,7 @@ $\tau$ therefore takes a step of about $\tau/[\LCS(1-\LCS)]$ nats:
 \item $\vaTauHalf$ nats at $\LCS=\frac12$;
 \item $\vaTauEnd$ nats at $\LCS=0.01$ or $0.99$;
 \item far more than any single relation can supply when $\LCS$ is pinned near $0$, as on the
-  pairwise arms (App.~\ref{app:which}).
+  pairwise arms (App.~\ref{app:loco-mined}).
 \end{itemize}
 This is why the gold increases that fall below $\tau$ all lie near the ends of the scale, and why
 the LoCoBench evaluation decides ties on $\LCS$ with a relative rather than an absolute tolerance
@@ -100,13 +100,13 @@ weights $w_r$, and
 the weighted number of clauses $\xs$ satisfies, minus its prior expectation.
 
 \paragraph{What (i) and (v) mean.} Under flat priors a violated \ent{}, \cnc{} or \con{} costs
-exactly three times what a satisfied one earns, and an \eqv{} or \exc{} exactly as much; the main
-text calls this the asymmetry. By (v), the effect of a table on $\Llin$ is graph-free: it raises
+exactly three times what a satisfied one earns, and an \eqv{} or \exc{} exactly as much; App.~\ref{app:var-sum}
+calls this the asymmetry. By (v), the effect of a table on $\Llin$ is graph-free: it raises
 $\Llin$ when its committed log-potential exceeds the prior mean log-potential and lowers it otherwise, in every graph.
 So under $\Llin$ any positive table has a fixed direction, and the necessity of two-valued tables
 (Theorem~\ref{thm:necessity}) is specific to the log-ratio readout $\Lambda$: on random graphs and
 tables, $\Lambda$ moves against the direction of (v) in \vaTabLamDisagree{} of \vaTabTrials{} cases
-(\S\ref{app:verify}). R1 is stated for the coherence order of Def.~\ref{def:order}, which only
+(\S\ref{supp:verify}). R1 is stated for the coherence order of Def.~\ref{def:order}, which only
 two-valued tables define.
 
 \paragraph{No saturation, and confident priors.} $\Llin$ counts copies in full: one, two and five
@@ -161,9 +161,8 @@ compose multiplicatively break it; splitting a relation into disjoint cells, suc
   prior mass it rules out ($v_r$ instead of $\frac12$) and by $w_r$ instead of $p_r$. This is the
   step that makes the score depend on the priors, and the step that gains R2 (Prop.~\ref{prop:clause}).
 \item \emph{$\Llin\to\Lambda^{\perp}$: the per-relation information.} Each relation pays its own
-  information $\KL_r\ge0$, so $\lambda_r\le\Llin_r$: a support earns less than its clause term and is
-  capped at $-\log(1-v_r)$, and a conflict costs more than $w_r(1-v_r)$ (Prop.~\ref{prop:indep}). The
-  step loses R2, and it neither saturates copies nor discounts contested premises, since each term
+  information $\KL_r\ge0$, which caps supports and raises costs (Prop.~\ref{prop:indep}; see
+  above). The step loses R2, and it neither saturates copies nor discounts contested premises, since each term
   still ignores the rest of the graph.
 \item \emph{$\Lambda^{\perp}\to\Lambda$: the interaction.} $-I_\R$ adds what the relations' violation
   events have in common. It restores R2, bounds accumulated support, and yields three effects: \emph{saturation}
@@ -175,12 +174,10 @@ when both weights are positive, $I_\R>0$ exactly when $\pi(E_1\cap E_2)>v_1v_2$ 
 overlap (copies, two inferences from one premise, an inference and a contradiction aimed at its
 premise) make the relations redundant, and disjoint ones (the links $a\Rightarrow b$, $b\Rightarrow c$
 of a chain, which need $b=0$ and $b=1$) make them reinforce. $I_\R<0$ on \vaINegPct\% of the random
-graphs of \S\ref{app:verify} and on Response~A ($I_\R=\vaAI$).
+graphs of \S\ref{supp:verify} and on Response~A ($I_\R=\vaAI$).
 
-\paragraph{Saturation over copies.} Two copies of one relation have the same violation event, so
-$\pi(E_1\cap E_2)=v>v^2$ and $I_\R>0$ by the two-relation criterion; this holds for supports and for
-conflicts, since $I_\R$ does not depend on $\xs$. A second copy of a support therefore earns less than
-the first (Prop.~\ref{prop:props}(vii)), and a second copy of a conflict costs more. $m$ copies of a
+\paragraph{Saturation over copies.} Copies share one violation event, so a second copy of a support earns less
+than the first and a second copy of a conflict costs more (App.~\ref{app:further}). $m$ copies of a
 support of weight $p$ act as one of weight $1-(1-p)^m$, so $\Lambda$ converges to $-\log(1-v)$ as
 $m\to\infty$. For $a\Rightarrow b$ at $0.9$ (flat priors, $\xs=\one$), one to five copies give
 $\Lambda=\vaCopyLamOne$, $\vaCopyLamTwo$, $\vaCopyLamThree$, $\vaCopyLamFour$, $\vaCopyLamFive$, against
@@ -257,7 +254,7 @@ column reads $\sigma(\E_\rho\Lambda)$; App.~\ref{app:priors} and Table~\ref{tab:
 results for every condition.
 
 \subsection{Worked Examples}
-\label{app:var-examples}
+\label{supp:var-examples}
 
 \begin{table*}[t]
 \centering\small
@@ -314,7 +311,7 @@ Table~\ref{tab:var-examples} gives every score and its per-relation terms for th
 In all three, the leave-one-out terms $\Delta_r$ have the relations' signs but do not sum to
 $\Lambda$.
 
-\subsection{What Would Change the Recommendation}
+\subsection{What the Human Study Tests}
 \label{supp:change}
 
 The unfinished human study (App.~\ref{app:human}) tests preferences associated with the
@@ -324,8 +321,8 @@ interaction effects in $\Lambda$.
 \item \emph{Premise doubt:} the same conflict, aimed at the premise of an inference or at an idle
   claim (Lemma~\ref{lem:contested}).
 \end{itemize}
-Evidence of these preferences could motivate LCS for the tested edit types, subject to
-uncertainty and generalization beyond the sample. Indifference would provide no additional
-reason to pay for the partition function. No such finding is available in this draft, and the
+Evidence of these preferences would support the interactions of LCS for the tested edit types,
+subject to uncertainty and generalization beyond the sample; indifference would favor the cheaper
+clause evidence. No such finding is available in this draft, and the
 study does not make clause evidence a closed-form expression for LCS: the two remain distinct
-scores. The current recommendation is in App.~\ref{app:which}.
+scores. App.~\ref{app:which} compares the scores.

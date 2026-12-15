@@ -29,7 +29,8 @@ PAPER = ROOT / "docs/arr2027/coherence"
 RESULTS = ROOT / "results/arr2027_slot3_test"
 BLUE, LIGHT_BLUE = "#246cb4", "#b5d5ef"
 ORANGE, LIGHT_ORANGE = "#bf6021", "#efceb1"
-GREEN, PURPLE, GRAY = "#398365", "#8762a6", "#b6b6b1"
+GREEN, GRAY = "#398365", "#b6b6b1"
+PINK = "#f5b0cc"  # the pairwise control, as in Figure 2 (arr_slot3_figures.PINK)
 INK, GRID = "#252525", "#e3e3df"
 PROTOCOLS = [("geval", "G-Eval", "#707070"),
              ("direct", "Direct 1–5", "#ba7428"),
@@ -84,7 +85,7 @@ def collect(eval_path):
                         ("control_precision", "Factual precision")]:
         add(f"base:{name}", label, "precision" if name == "control_precision" else "surface",
             d["pairs_baseline"][name])
-    add("fair:pairwise_verdicts__gpt-6-sol", "GPT-6 pairwise judge", "control",
+    add("fair:pairwise_verdicts__gpt-6-sol", "LLM judge, pairwise with verdicts, GPT-6", "control",
         d["fair_pairs"]["pairwise_verdicts__gpt-6-sol"])
 
     for model, label in SWEEP_NAMES.items():
@@ -156,7 +157,7 @@ def draw(data, out):
 
     def plot_row(row, pos, height=.49):
         colors = {"gold": BLUE, "graph": BLUE, "pair": ORANGE, "variant": GREEN,
-                  "surface": GRAY, "precision": GRAY, "control": PURPLE,
+                  "surface": GRAY, "precision": GRAY, "control": PINK,
                   "judge": dict((p, c) for p, _, c in PROTOCOLS).get(row.get("protocol"))}
         color = colors[row["kind"]]
         for ax, field in zip(axes, ("rise", "fall", "kept")):
@@ -175,14 +176,19 @@ def draw(data, out):
 
     groups = [("LCS / gold", "gold", BLUE), ("LCS / graph-level miners", "graph", BLUE),
               ("LCS / pairwise miners", "pair", ORANGE), ("Variants / GPT-6 graphs", "variant", GREEN),
-              ("Surface baselines", "surface", INK), ("Verdict-aware comparators", ("precision", "control"), INK)]
-    for title, kinds, color in groups:
+              ("Baselines (rate one response)", ("surface", "precision"), INK)]
+
+    def group(title, kinds, color=INK):
+        nonlocal y
         header(title, color)
         for row in rows:
             if row["kind"] in ([kinds] if isinstance(kinds, str) else kinds):
                 ticks.append(y); labels.append(row["label"])
                 plot_row(row, y)
                 y += .72
+
+    for title, kinds, color in groups:
+        group(title, kinds, color)
     header("Single-response LLM judges")
     for model, label in SWEEP_NAMES.items():
         y += .36
@@ -191,6 +197,8 @@ def draw(data, out):
             row = next(r for r in rows if r["key"] == f"sw:{protocol}:{model}")
             plot_row(row, y+offset, height=.32)
         y += 1.13
+    # The pairwise judge compares both rungs (an easier task): a control, kept apart as in Figure 2.
+    group("Control (compares both responses)", "control")
     for ax, title in zip(axes, ("(a) Increases: rise (%)", "(b) Fall (%)", "(c) Invariances kept (%)")):
         ax.set_xlim(0, 68 if ax is axes[1] else 113)
         ax.set_xticks([0, 25, 50] if ax is axes[1] else [0, 25, 50, 75, 100])

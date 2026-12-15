@@ -110,6 +110,13 @@ def render_report(report, out):
         for field, key in [("Input", "prompt_tokens"), ("Output", "completion_tokens")]:
             value = usage[key]["median"]
             values[field] = (f"{value:,.0f}" if value.is_integer() else f"{value:,.1f}").replace(",", "{,}")
+        # Weight sensitivity quoted in the appendix prose: the range of the increase rate over the
+        # betas, and the most decisions any rescaling changes.
+        by_beta = {float(k): v for k, v in report["arms"][arm]["sensitivity"].items()}
+        rates = [100 * by_beta[b]["increases"] / 540 for b in BETAS]
+        values["SensIncMin"] = f"{min(rates):.1f}"
+        values["SensIncMax"] = f"{max(rates):.1f}"
+        values["SensChangedMax"] = str(max(by_beta[b]["changed_increase_decisions"] for b in (0.5, 1.5)))
         for field, value in values.items():
             macros.append("\\newcommand{\\" + prefix + field + "}{" + value + "}")
     out.mkdir(parents=True, exist_ok=True)

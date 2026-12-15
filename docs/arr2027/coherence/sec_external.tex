@@ -27,7 +27,7 @@ $\LCS$ decreases by more than $\tau$ in \aePct{\aeCdFoundLcsTauDecGpt}{\aeCdFoun
 ContraDoc pairs and all ChatProtect pairs, and rarely increases. When missed, 
 changes are less predictable: on ContraDoc, $\LCS$ decreases in \aePct{\aeCdMissedLcsTauDecGpt}{\aeCdMissedNGpt}\% of 
 pairs and increases in \aePct{\aeCdMissedLcsTauIncGpt}{\aeCdMissedNGpt}\%, sometimes due to 
-spurious support relations. Consistent insertions mostly increase $\LCS$ (\aePct{\aeCpCtlLcsTauIncGpt}{\aeCpCtlNGpt}\%) 
+spurious support relations. Consistent ChatProtect insertions mostly increase $\LCS$ (\aePct{\aeCpCtlLcsTauIncGpt}{\aeCpCtlNGpt}\%) 
 and rarely decrease it (\aePct{\aeCpCtlLcsTauDecGpt}{\aeCpCtlNGpt}\%). Thus, $\LCS$ responds as expected to 
 detected incompatibilities, but detection remains a bottleneck: the miner identifies 
 only \extCdRecallInsertGpt\% of ContraDoc and \extCpConfStrongGpt\% of ChatProtect 
@@ -47,7 +47,7 @@ $\extSeNonEmptyRhoCohGpt$ on the \extSeNonEmptyNGpt{} with a relation (the other
 have none and score $\frac12$). Restatements explain the slight negative sign: experts
 penalize the redundancy ($\rho=\extSeCountRestateRhoCohGpt$ for their number), while $\LCS$ counts
 a restatement of a true claim as a support. With restatement relations dropped, $\LCS$ agrees
-moderately with the ratings on the summaries with a relation ($\rho=\extSeNoRestateNonEmptyRhoCohGpt$).
+moderately with the ratings on the summaries with a relation ($\rho=\extSeNoRestateNonEmptyRhoCohGpt$; App.~\ref{app:ext-logical}).
 
 \paragraph{Paragraph reordering.} Reordering paragraphs should not
 change a score, but even re-scoring the same text can. We therefore score each text twice, along
@@ -60,11 +60,11 @@ alone already moves most scores beyond $\tau$ (App.~\ref{app:ext-order}). For G-
 (\extLmJudgePermInv\% against \extLmJudgeNoiseInv\%, and \extSecJudgePermInv\% against
 \extSecJudgeNoiseInv\%), so the judge reacts to the order itself.
 
-\paragraph{Essay and argument quality.} ASAP~2.0 has \asapEssays{} persuasive essays scored
-1--6 by trained raters. Longer essays score higher (word count alone: $\rho=\asapRhoWords$), so
+\paragraph{Essay and argument quality.} We use \asapEssays{} ASAP~2.0 persuasive essays on one
+prompt, scored 1--6 by trained raters. Longer essays score higher (word count alone: $\rho=\asapRhoWords$), so
 Figure~\ref{fig:natural}d reports partial correlations with length removed. $\LCS$
 (\asapParLcsAsserted) and clause evidence (\asapParLinAsserted) track the score about as well as
-the relation count and G-Eval (\asapParRelations{} each); the claim count does not
+the relation count and G-Eval (\asapParRelations{} and \asapParJudgeGevalGptSixSol); the claim count does not
 (\asapParClaims). $\LCS$ correlates with the relation count at \rvAsapRhoLcsRel{} and the essays
 have almost no conflicts, so most of the signal is the density of mined support, a known predictor
 of essay scores \citep{ghosh2016,wachsmuth2016,nguyen2018}. With the count also removed (last row),

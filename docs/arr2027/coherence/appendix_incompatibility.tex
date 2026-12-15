@@ -36,7 +36,7 @@ ChatProtect supplies two target sentences and a prefix for resolving references;
 ContraDoc requires blind search through a document. The corrected ChatProtect
 population contains \icCpPosPlanned{} contradictory and \icCpCleanPlanned{}
 consistent-addition pairs, excluding one demonstration pair included among
-the original 717 positives. ContraDoc contains \icCdInsPlanned{} insertion
+the original \aeCpAllNGpt{} positives. ContraDoc contains \icCdInsPlanned{} insertion
 pairs, \icCdRepPlanned{} replacement positives and \icCdCleanPlanned{} clean
 documents. Only insertions provide the paired score-sensitivity test.
 Replacements are detection-only cases; clean documents measure document alarms,
@@ -86,7 +86,7 @@ factor is never duplicated.}
 \caption{\textbf{Dedicated detection increases insertion sensitivity.}
 Each group shares available pairs and reads all claims as true. Original uses the saved
 graph; + strict adds strict findings; + strict/contextual also adds conditional findings.
-Both retain every original factor. Blue/gray/orange: falls/changes within $0.01$/rises;
+Both retain every original factor. Blue/gray/orange: falls/changes within $\tau=\aeTau$/rises;
 labels: falls/total. Excluded: one ChatProtect demonstration pair and two unavailable
 ContraDoc pairs. The final group reports score changes on consistent additions, not
 detector alarms. This extends the original-miner results in Figure~\ref{fig:natural}a.}
@@ -128,7 +128,7 @@ contextual decisions on two saved graphs.
 \paragraph{Insertion sensitivity.}
 Figure~\ref{fig:incompatibility-scores} extends the original-miner analysis of
 Figure~\ref{fig:natural}a using the same available pairs in every row.
-The fraction whose $\LCS$ falls by more than $\tau=0.01$ rises from
+The fraction whose $\LCS$ falls by more than $\tau=\aeTau$ rises from
 \icCpOriginalPct\% under Original to \icCpStrictPct\% under + strict and
 \icCpCombinedPct\% under + strict/contextual on ChatProtect ($n=\icCpN$).
 The corresponding ContraDoc rates are \icCdOriginalPct\%, \icCdStrictPct\%
@@ -144,7 +144,8 @@ The gain primarily reflects a larger found group:
 \icCpPosOriginal/\icCpPosN{} becomes \icCpPosUnion/\icCpPosN{} on ChatProtect,
 and \icCdInsOriginal/\icCdInsN{} becomes \icCdInsUnion/\icCdInsN{} on
 ContraDoc insertions. Every found ChatProtect pair still falls; the conditional
-fall rate for found ContraDoc pairs remains about 89--91\%.
+fall rate for found ContraDoc pairs stays near 90\% (\icCdFoundOriginalFallPct\% under Original,
+\icCdFoundCombinedFallPct\% under + strict/contextual).
 Overall sensitivity is therefore more informative than the nearly all-blue
 found subset. Augmentation preserves old edges by design, so union recovery
 alone does not establish better detector accuracy.
@@ -173,20 +174,20 @@ from \icCdCleanOriginal/\icCdCleanN{} under Original to
 come with additional alarms, especially on ContraDoc.
 
 Fixing the old-claim background and adding only post-insertion relations
-incident to the new claim preserves the gain: falls increase from 183 to 493
-on ChatProtect and from 87 to 130 on ContraDoc. At new-edge weights 0.5,
-0.72 and 0.9, strict/contextual augmentation gives 501, 504 and 504 ChatProtect
-falls, and 136, 143 and 150 ContraDoc falls. The ContraDoc effect size is
+incident to the new claim preserves the gain: falls increase from \icCpFixedOriginalFalls{} to \icCpFixedCombinedFalls{}
+on ChatProtect and from \icCdFixedOriginalFalls{} to \icCdFixedCombinedFalls{} on ContraDoc. At new-edge weights 0.5,
+0.72 and 0.9, strict/contextual augmentation gives \icCpCombinedFallsWLo, \icCpCombinedFallsWMid{} and \icCpCombinedFallsWHi{} ChatProtect
+falls, and \icCdCombinedFallsWLo, \icCdCombinedFallsWMid{} and \icCdCombinedFallsWHi{} ContraDoc falls. The ContraDoc effect size is
 weight-dependent. Assigning either outcome to both unavailable insertion pairs
-bounds its full-population fall rate at 80.3--81.5\%.
+bounds its full-population fall rate at \icCdCombinedBoundLo--\icCdCombinedBoundHi\%.
 
 
 \paragraph{Why ContraDoc replacements remain difficult.}
 Across ContraDoc positives, raw dedicated detection reaches the edit in
 \icCdAllRaw/\icCdAllN{} cases, falling to \icCdAllMapped/\icCdAllN{} after
-projection. It flags some conflict in 241 documents; treating all 241 as
+projection. It flags some conflict in \icCdAllRawDocument{} documents; treating all \icCdAllRawDocument{} as
 target recovery would overstate performance. Mapping both the edit and an
-exactly located reference succeeds in 141/347 evaluable documents.
+exactly located reference succeeds in \icCdAllMappedReference/\icCdAllReferenceN{} evaluable documents.
 
 For replacements, \icCdRepNoProposal{} of \icCdRepN{} cases have no target
 candidate, \icCdRepRejected{} have only rejected target candidates,

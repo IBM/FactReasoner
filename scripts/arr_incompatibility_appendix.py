@@ -73,6 +73,27 @@ def extract(results):
         macros[f"ic{name}NoProposal"] = r["complete"] - c["proposed_target"]
         macros[f"ic{name}Rejected"] = c["proposed_target"] - c["raw_target"]
         macros[f"ic{name}MappingLoss"] = c["raw_target"] - c["mapped_target"]
+    # Robustness of the gains (appendix "Control costs and robustness"): the fixed old-claim
+    # background, the new-edge weight sweep, and the full-population bounds on ContraDoc.
+    for name, ds in (("Cp", "chatprotect"), ("Cd", "contradoc")):
+        fixed = report["scores"][f"0.72:fixed_background:{ds}:positive"]
+        for arm, suffix in (("original", "Original"), ("augment_combined", "Combined")):
+            macros[f"ic{name}Fixed{suffix}Falls"] = fixed[arm]["common_lcs"]["fall"]
+        for weight, suffix in (("0.5", "WLo"), ("0.72", "WMid"), ("0.9", "WHi")):
+            swept = report["scores"][f"{weight}:independent_background:{ds}:positive"]
+            macros[f"ic{name}CombinedFalls{suffix}"] = swept["augment_combined"]["common_lcs"]["fall"]
+    assert macros["icCpCombinedFallsWMid"] == macros["icCpCombinedFalls"]
+    cd = scores["Cd"]
+    for bound, v in zip(("Lo", "Hi"), cd["augment_combined"]["full_sample_fall_bounds"]):
+        macros[f"icCdCombinedBound{bound}"] = percentage(Decimal(str(v)) * cd["augment_combined"]["planned_n"],
+                                                       cd["augment_combined"]["planned_n"])
+    for arm, suffix in (("original", "Original"), ("augment_combined", "Combined")):
+        found = cd[arm]["subsets"]["found"]["lcs"]
+        macros[f"icCdFound{suffix}FallPct"] = percentage(found["fall"], found["n"])
+    combined = detection["CdAll"]["combined"]
+    macros["icCdAllRawDocument"] = combined["raw_document"]
+    macros["icCdAllReferenceN"] = combined["reference_n"]
+    macros["icCdAllMappedReference"] = combined["mapped_reference"]
     macros["icCalls"] = f"{report['budget']['attempts']:,}".replace(",", "{,}")
     macros["icTokensM"] = f"{report['budget']['reported_tokens'] / 1e6:.2f}"
     macros["icFilteredJobs"] = validation["counts"]["failed_jobs"]

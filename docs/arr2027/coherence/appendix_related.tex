@@ -35,8 +35,9 @@ model's answers are consistent with each other under paraphrase, negation, symme
 transitivity \citep{ribeiro2019,li2019logic,elazar2021,becel}, including persona consistency in
 dialogue \citep{welleck2019,decode}. These works ask whether claims can hold together. They penalize
 contradictions but do not credit drawn support, and they do not use verdicts: a contradiction
-between a true and a false claim is a flaw for them, whereas $\LCS$ counts it as satisfied, since
-it correctly rejects the false claim (Table~\ref{tab:couplings}). We use ContraDoc and ChatProtect
+between a true and a false claim is a flaw for them, whereas $\LCS$ counts a drawn refutation of
+the false claim as satisfied (Table~\ref{tab:couplings}); when the text merely juxtaposes the two,
+this credit is a limitation (App.~\ref{app:ext-further}). We use ContraDoc and ChatProtect
 as stress tests for the score's response to detected contradictions
 (\S\ref{sec:exp-external}, App.~\ref{app:ext-contra}).
 
@@ -69,10 +70,10 @@ debates \citep{qt30}. Argument quality has logical, rhetorical and dialectical d
 argument strength in student essays \citep{persing2015}, pairwise preferences
 \citep{gienapp2020}, or informal fallacies \citep{sahai2021,touche2026}. Features of the mined
 argument structure predict essay scores \citep{ghosh2016,wachsmuth2016,nguyen2018}. Our miners
-produce similar support and conflict graphs, but the sign of each relation is set by the verdicts
-of its endpoints, not by its type: a support from a true premise to a false conclusion counts
-against the response. On essays and debate arguments $\LCS$ tracks quality mainly through the
-density of mined support, and it does not detect fallacies (Apps.~\ref{app:asap},~\ref{app:argq}).
+produce similar support and conflict graphs, but the sign of each relation is set by its coupling
+together with the verdicts of its endpoints, not by its type alone: a support from a true premise to a false conclusion counts
+against the response. On essays $\LCS$ tracks quality mainly through the
+density of mined support, on debate arguments more weakly, and it does not detect fallacies (Apps.~\ref{app:asap},~\ref{app:argq}).
 
 \paragraph{Gradual and probabilistic argumentation.} Gradual semantics assign each argument in a
 support or bipolar graph an acceptability degree
@@ -81,8 +82,8 @@ neutrality and monotony, under which an added supporter does not lower, and an a
 not raise, an argument's degree. This is the closest precedent for our monotonicity requirement.
 Probabilistic argumentation \citep{thimm2012,hunter2013} constrains a probability distribution over
 arguments by the attack relation. Our setting differs in three ways. Relations are truth-functional
-couplings between claims rather than attacks or supports between arguments; a relation's sign is
-fixed by the verdicts rather than by its type; and monotonicity is required of one readout of one
+couplings between claims rather than attacks or supports between arguments; a relation's sign
+depends on the verdicts as well as its coupling; and monotonicity is required of one readout of one
 probability model, the score of the committed world, rather than of a degree assigned to every
 argument.
 
@@ -125,6 +126,6 @@ the basic relations of natural logic \citep{maccartney2009} impose on truth valu
 
 \paragraph{LLM judges.} LLM judges score text directly from a rubric \citep{geval} and are widely
 used for pairwise comparison, where they show position and verbosity biases \citep{zheng2023judge}.
-We include single-response and pairwise judges as baselines and a control (\S\ref{sec:exp-baselines},
+We include single-response judges as baselines and a verdict-aware pairwise judge as a control (\S\ref{sec:exp-baselines},
 App.~\ref{app:judges}); the pairwise judge is shown both orders. Unlike a judge's rating, $\LCS$
 is an explicit function of a relation graph, so its behavior under each edit can be proved.
