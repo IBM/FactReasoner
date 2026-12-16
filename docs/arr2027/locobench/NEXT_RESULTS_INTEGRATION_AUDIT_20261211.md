@@ -33,7 +33,7 @@ materials remain pending and unchanged.
 
 ## Rendering and checks
 
-`scripts/locobench_next_paper.py` reads the checked results and generates `numbers_next.tex`,
+`scripts/archive/locobench/locobench_next_paper.py` reads the checked results and generates `numbers_next.tex`,
 `tab_next_*.tex`, four `fig_next_*.pdf` assets and `next_presentation_data.json`. Three checked
 figures are copied unchanged; the context figure reverses the sign and interval endpoints
 of full-minus-local differences to show gains from shorter views. There is no new inference.

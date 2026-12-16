@@ -79,7 +79,8 @@ inferential tests. It writes thematic figures, macros, tables and
 values. New coverage/recovery summaries are descriptive. Legacy figures retain
 checked assets and provenance in `presentation_data.json` and
 `next_presentation_data.json`. Their old renderers describe earlier layouts and
-should not overwrite consolidated manuscript sources.
+should not overwrite consolidated manuscript sources; unused ones are in
+`scripts/archive/locobench/` (see its README).
 
 Every number in the hand-written prose is a macro. `numbers_text.tex`,
 `numbers_design.tex` and `numbers_study.tex` are generated from `numbers_spec.json`

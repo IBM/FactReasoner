@@ -1153,7 +1153,7 @@ def write_table(res, path=TABLE):
 
 
 def figure_rows(res, compact=False):
-    """Rows of the reference figure (drawn by ``locobench_figures.py``), each with its point value
+    """Rows of the reference figure (drawn by ``archive/locobench/locobench_figures.py``), each with its point value
     and 95% cluster-bootstrap interval on every panel. Text baselines, composites and graph scores
     are the main-table systems. The LLM judges are every sweep model, in its reasoning
     configuration where it has one, with all five protocols, split into judges of one response
