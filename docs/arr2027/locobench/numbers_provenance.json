@@ -1,0 +1,4338 @@
+{
+ "macros": {
+  "dzAltPromptTemplatesWord": {
+   "display": "two",
+   "expr": "sum(k!='baseline' for k in d['rating_prompt_templates'])",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+   "value": 2
+  },
+  "dzBackgroundChecksWord": {
+   "display": "two",
+   "expr": "int(re.search(r'''background=sorted\\(positives-edited,key=lambda p:tuple\\(sorted\\(idtopos\\[a\\] for a in p\\)\\)\\)\\[:(\\d+)\\]''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 2
+  },
+  "dzBackgroundSentinelsWord": {
+   "display": "two",
+   "expr": "int(re.search(r'''background=sorted\\(positives-edited,key=lambda p:tuple\\(sorted\\(idtopos\\[a\\] for a in p\\)\\)\\)\\[:(\\d+)\\]''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 2
+  },
+  "dzBackgroundSentinelsWordTwo": {
+   "display": "two",
+   "expr": "int(re.search(r'''sentinels=sorted\\(positives-\\{target\\},key=lambda p:tuple\\(sorted\\(pos\\[a\\] for a in p\\)\\)\\)\\[:(\\d+)\\]''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_712_construction.py",
+   "value": 2
+  },
+  "dzBandModerateHi": {
+   "display": "0.84",
+   "expr": "BAND_RANGE['moderate'][1]",
+   "format": ".2f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 0.84
+  },
+  "dzBandModerateLo": {
+   "display": "0.60",
+   "expr": "BAND_RANGE['moderate'][0]",
+   "format": ".2f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 0.6
+  },
+  "dzBandModerateMid": {
+   "display": "0.72",
+   "expr": "round(sum(BAND_RANGE['moderate']) / 2, 4)",
+   "format": ".2f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 0.72
+  },
+  "dzBandStrongHi": {
+   "display": "1",
+   "expr": "BAND_RANGE['strong'][1]",
+   "format": "g",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 1.0
+  },
+  "dzBandStrongLo": {
+   "display": "0.85",
+   "expr": "BAND_RANGE['strong'][0]",
+   "format": ".2f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 0.85
+  },
+  "dzBandStrongMid": {
+   "display": "0.925",
+   "expr": "round(sum(BAND_RANGE['strong']) / 2, 4)",
+   "format": ".3f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 0.925
+  },
+  "dzBandWeakHi": {
+   "display": "0.59",
+   "expr": "BAND_RANGE['weak'][1]",
+   "format": ".2f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 0.59
+  },
+  "dzBandWeakLo": {
+   "display": "0.35",
+   "expr": "BAND_RANGE['weak'][0]",
+   "format": ".2f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 0.35
+  },
+  "dzBandWeakMid": {
+   "display": "0.47",
+   "expr": "round(sum(BAND_RANGE['weak']) / 2, 4)",
+   "format": ".2f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 0.47
+  },
+  "dzBaseWordsMax": {
+   "display": "650",
+   "expr": "WORDS[1]",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+   "value": 650
+  },
+  "dzBaseWordsMin": {
+   "display": "380",
+   "expr": "WORDS[0]",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+   "value": 380
+  },
+  "dzBootDrawsNext": {
+   "display": "5{,}000",
+   "expr": "d['collection']['bootstrap_draws']",
+   "format": ",",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5000
+  },
+  "dzBootSeedRef": {
+   "display": "0",
+   "expr": "d['entity_intervals']['seed']",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/figure3_surface_data.json",
+   "value": 0
+  },
+  "dzCiLevel": {
+   "display": "95",
+   "expr": "round(100 - 2 * float(re.search(r'np\\.percentile\\(bs, (\\d+\\.?\\d*)\\)\\),', text).group(1)))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_reference.py",
+   "value": 95
+  },
+  "dzCiLevelEight": {
+   "display": "95",
+   "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+   "format": ".0f",
+   "kind": "design",
+   "source": "scripts/locobench_712_analysis.py",
+   "value": 95
+  },
+  "dzCiLevelEleven": {
+   "display": "95",
+   "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1))))",
+   "format": ".0f",
+   "kind": "design",
+   "source": "scripts/locobench_next_common.py",
+   "value": 95
+  },
+  "dzCiLevelFive": {
+   "display": "95",
+   "expr": "round(100 - 2 * float(re.search(r'lo=float\\(np\\.percentile\\(good, (\\d+\\.?\\d*)\\)\\)', text).group(1)))",
+   "format": ".0f",
+   "kind": "design",
+   "source": "scripts/locobench_experiments_analysis.py",
+   "value": 95
+  },
+  "dzCiLevelFour": {
+   "display": "95",
+   "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+   "format": ".0f",
+   "kind": "design",
+   "source": "scripts/locobench_712_analysis.py",
+   "value": 95
+  },
+  "dzCiLevelNine": {
+   "display": "95",
+   "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1))))",
+   "format": ".0f",
+   "kind": "design",
+   "source": "scripts/locobench_next_common.py",
+   "value": 95
+  },
+  "dzCiLevelSeven": {
+   "display": "95",
+   "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+   "format": ".0f",
+   "kind": "design",
+   "source": "scripts/locobench_712_analysis.py",
+   "value": 95
+  },
+  "dzCiLevelSix": {
+   "display": "95",
+   "expr": "round(100 - 2 * float(re.search(r'lo=float\\(np\\.percentile\\(good, (\\d+\\.?\\d*)\\)\\)', text).group(1)))",
+   "format": ".0f",
+   "kind": "design",
+   "source": "scripts/locobench_experiments_analysis.py",
+   "value": 95
+  },
+  "dzCiLevelTen": {
+   "display": "95",
+   "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+   "format": ".0f",
+   "kind": "design",
+   "source": "scripts/locobench_712_analysis.py",
+   "value": 95
+  },
+  "dzCiLevelThree": {
+   "display": "95",
+   "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1))))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_next_common.py",
+   "value": 95
+  },
+  "dzCiLevelTwelve": {
+   "display": "95",
+   "expr": "round(100 - 2 * float(re.search(r'lo=float\\(np\\.percentile\\(good, (\\d+\\.?\\d*)\\)\\)', text).group(1)))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments_analysis.py",
+   "value": 95
+  },
+  "dzCiLevelTwo": {
+   "display": "95",
+   "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_712_analysis.py",
+   "value": 95
+  },
+  "dzClaimOrderPermutationsWord": {
+   "display": "two",
+   "expr": "len({l['condition'] for l in d['ladders'] if l['experiment']=='E8'})-1",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+   "value": 2
+  },
+  "dzClaimPermutationsWord": {
+   "display": "two",
+   "expr": "len({k.split('/')[1] for k in d['contrasts'] if k.startswith('E8/permutation_')})",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+   "value": 2
+  },
+  "dzCoarseAnchors": {
+   "display": "1/3/5",
+   "expr": "[int(x) for x in re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).groups()]",
+   "format": "join",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": [
+    1,
+    3,
+    5
+   ]
+  },
+  "dzCoarseScaleMax": {
+   "display": "5",
+   "expr": "d['scales'][0]",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 5
+  },
+  "dzCoarseScaleMaxFour": {
+   "display": "5",
+   "expr": "min(d['scales'])",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 5
+  },
+  "dzCoarseScaleMaxThree": {
+   "display": "5",
+   "expr": "min(d['scales'])",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 5
+  },
+  "dzCoarseScaleMaxTwo": {
+   "display": "5",
+   "expr": "int(re.search(r'''r = rng\\.integers\\((\\d+), (\\d+), size=\\(200_000, 2, k\\)\\)''', text).group(2)) - 1",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_reference.py",
+   "value": 5
+  },
+  "dzCoarseScaleMin": {
+   "display": "1",
+   "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 1
+  },
+  "dzCoarseScaleMinEight": {
+   "display": "1",
+   "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 1
+  },
+  "dzCoarseScaleMinFive": {
+   "display": "1",
+   "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 1
+  },
+  "dzCoarseScaleMinFour": {
+   "display": "1",
+   "expr": "min(d['scales'])-4",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 1
+  },
+  "dzCoarseScaleMinNine": {
+   "display": "1",
+   "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 1
+  },
+  "dzCoarseScaleMinSeven": {
+   "display": "1",
+   "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 1
+  },
+  "dzCoarseScaleMinSix": {
+   "display": "1",
+   "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 1
+  },
+  "dzCoarseScaleMinThree": {
+   "display": "1",
+   "expr": "min(d['scales'])-4",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 1
+  },
+  "dzCoarseScaleMinTwo": {
+   "display": "1",
+   "expr": "int(re.search(r'''r = rng\\.integers\\((\\d+), (\\d+), size=\\(200_000, 2, k\\)\\)''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_reference.py",
+   "value": 1
+  },
+  "dzCommitteeSizeWord": {
+   "display": "three",
+   "expr": "len(d['committee'])",
+   "format": "word",
+   "kind": "design",
+   "source": "data/locobench-slot3-test/config.json",
+   "value": 3
+  },
+  "dzConcessionFactor": {
+   "display": "0.55",
+   "expr": "1 - DEFAULT_CONCESSION_DISCOUNT",
+   "format": ".2f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locoeval/gold_graph.py",
+   "value": 0.55
+  },
+  "dzConnectiveCount": {
+   "display": "35",
+   "expr": "len(set(re.findall(r'\"(\\w+)\"', re.search(r'_CONNECTIVES = frozenset\\(\\s*\\[(.*?)\\]', text, re.S).group(1))))",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+   "value": 35
+  },
+  "dzControlWordingsWord": {
+   "display": "three",
+   "expr": "len(re.findall(r'\"\\w+\"', re.search(r'\"control\": Role\\(\"control\", \\(1, 1\\), \\(([^)]*)\\)', text).group(1)))",
+   "format": "word",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 3
+  },
+  "dzCueBaselineCountWord": {
+   "display": "five",
+   "expr": "sum(r.get('kind')=='text' for r in d['figures']['fig_benchmark_evaluators'])",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 5
+  },
+  "dzDecoyCellsWord": {
+   "display": "two",
+   "expr": "d['populations']['E4_decoy_cells_per_family']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 2
+  },
+  "dzDecoyCellsWordCap": {
+   "display": "Two",
+   "expr": "d['populations']['E4_decoy_cells_per_family']",
+   "format": "Word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 2
+  },
+  "dzDecoyRepeatAggregatesWord": {
+   "display": "two",
+   "expr": "1+int(d['nominal_evaluator_requests']['E4_second_aggregates']>0)",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 2
+  },
+  "dzDistanceCellsWord": {
+   "display": "six",
+   "expr": "d['populations']['E5_distance_cells_per_family']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 6
+  },
+  "dzDistanceCellsWordCap": {
+   "display": "Six",
+   "expr": "d['populations']['E5_distance_cells_per_family']",
+   "format": "Word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 6
+  },
+  "dzExGraphCallsPerAggregateWord": {
+   "display": "five",
+   "expr": "d['graph_samples_per_aggregate']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 5
+  },
+  "dzExRatingsPerAggregateWord": {
+   "display": "three",
+   "expr": "d['ratings_per_aggregate']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 3
+  },
+  "dzExRepeatAggregatesWord": {
+   "display": "three",
+   "expr": "d['independent_aggregates']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 3
+  },
+  "dzExRepeatGraphCallsTotalWord": {
+   "display": "fifteen",
+   "expr": "d['graph_samples_per_aggregate']*d['independent_aggregates']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 15
+  },
+  "dzExRepeatRatingCallsTotalWordCap": {
+   "display": "Nine",
+   "expr": "d['ratings_per_aggregate']*d['independent_aggregates']",
+   "format": "Word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 9
+  },
+  "dzExactEqualityRelTol": {
+   "display": "10^{-10}",
+   "expr": "float(re.search(r'''eps=(1e-\\d+)\\*max\\(abs\\(a\\),abs\\(b\\)\\)''', text).group(1))",
+   "format": "pow10",
+   "kind": "design",
+   "source": "scripts/locobench_next_common.py",
+   "value": 1e-10
+  },
+  "dzFamilyResponsesWord": {
+   "display": "five",
+   "expr": "max([len({i for l in f['ladders'] for i in l['item_ids']}) for f in d['families']])",
+   "format": "word",
+   "kind": "design",
+   "source": "data/locobench-slot3-test/families.json",
+   "value": 5
+  },
+  "dzFamilyResponsesWordTwo": {
+   "display": "five",
+   "expr": "max([len({i for l in f['ladders'] for i in l['item_ids']}) for f in d['families']])",
+   "format": "word",
+   "kind": "design",
+   "source": "data/locobench-slot3-test/families.json",
+   "value": 5
+  },
+  "dzFarMaxWords": {
+   "display": "180",
+   "expr": "int(re.search(r'''lo,hi=\\((\\d+),(\\d+)\\) if layout=='near' else \\((\\d+),(\\d+)\\)''', text).group(4))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 180
+  },
+  "dzFarMinWords": {
+   "display": "120",
+   "expr": "int(re.search(r'''lo,hi=\\((\\d+),(\\d+)\\) if layout=='near' else \\((\\d+),(\\d+)\\)''', text).group(3))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 120
+  },
+  "dzFillerRewrites": {
+   "display": "twice",
+   "expr": "['never', 'once', 'twice', 'three times'][FILLER_ATTEMPTS]",
+   "format": "str",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+   "value": "twice"
+  },
+  "dzFillerSentencesMaxWord": {
+   "display": "two",
+   "expr": "re.search(r'filler is (\\w+) or (\\w+) complete sentences', text).group(2)",
+   "format": "str",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/PROMPT_S4.txt",
+   "value": "two"
+  },
+  "dzFillerSentencesMinWord": {
+   "display": "one",
+   "expr": "re.search(r'filler is (\\w+) or (\\w+) complete sentences', text).group(1)",
+   "format": "str",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/PROMPT_S4.txt",
+   "value": "one"
+  },
+  "dzFinalBootDraws": {
+   "display": "5{,}000",
+   "expr": "d['collection']['bootstrap_draws']",
+   "format": ",",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+   "value": 5000
+  },
+  "dzFinalClaimOrderViewsWord": {
+   "display": "three",
+   "expr": "len(d['selected_families'][0]['claim_order_views'])+1",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 3
+  },
+  "dzFinalExtraRepeatsWord": {
+   "display": "four",
+   "expr": "max(x['repeat'] for x in d)",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+   "value": 4
+  },
+  "dzFinalNominalRequests": {
+   "display": "62{,}400",
+   "expr": "d['nominal_maximum']",
+   "format": ",",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/request_totals.json",
+   "value": 62400
+  },
+  "dzFinalRatingSamplesWord": {
+   "display": "five",
+   "expr": "d['collection']['rating_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+   "value": 5
+  },
+  "dzFinalRepeatsWord": {
+   "display": "five",
+   "expr": "max(x['repeat'] for x in d)+1",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+   "value": 5
+  },
+  "dzFinalSeed": {
+   "display": "20261211",
+   "expr": "d['seed']",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+   "value": 20261211
+  },
+  "dzFineAnchors": {
+   "display": "0/50/100",
+   "expr": "[int(x) for x in re.search(r'''if scale==5 else\\s+'(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)'\\)''', text).groups()]",
+   "format": "join",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": [
+    0,
+    50,
+    100
+   ]
+  },
+  "dzFineScaleMax": {
+   "display": "100",
+   "expr": "d['collection']['rating_scale'][1]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 100
+  },
+  "dzFineScaleMaxEight": {
+   "display": "100",
+   "expr": "d['scales'][1]-1",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 100
+  },
+  "dzFineScaleMaxFive": {
+   "display": "100",
+   "expr": "d['scales'][1]-1",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 100
+  },
+  "dzFineScaleMaxFour": {
+   "display": "100",
+   "expr": "d['collection']['rating_scale'][1]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 100
+  },
+  "dzFineScaleMaxNine": {
+   "display": "100",
+   "expr": "d['collection']['rating_scale'][1]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 100
+  },
+  "dzFineScaleMaxSeven": {
+   "display": "100",
+   "expr": "d['scales'][1]-1",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 100
+  },
+  "dzFineScaleMaxSix": {
+   "display": "100",
+   "expr": "d['scales'][1]-1",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 100
+  },
+  "dzFineScaleMaxThree": {
+   "display": "100",
+   "expr": "d['collection']['rating_scale'][1]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 100
+  },
+  "dzFineScaleMaxTwo": {
+   "display": "100",
+   "expr": "d['scales'][1]-1",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 100
+  },
+  "dzFineScaleMin": {
+   "display": "0",
+   "expr": "d['collection']['rating_scale'][0]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 0
+  },
+  "dzFineScaleMinEight": {
+   "display": "0",
+   "expr": "d['scales'][1]-101",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 0
+  },
+  "dzFineScaleMinFive": {
+   "display": "0",
+   "expr": "d['scales'][1]-101",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 0
+  },
+  "dzFineScaleMinFour": {
+   "display": "0",
+   "expr": "d['collection']['rating_scale'][0]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 0
+  },
+  "dzFineScaleMinNine": {
+   "display": "0",
+   "expr": "d['collection']['rating_scale'][0]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 0
+  },
+  "dzFineScaleMinSeven": {
+   "display": "0",
+   "expr": "d['scales'][1]-101",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 0
+  },
+  "dzFineScaleMinSix": {
+   "display": "0",
+   "expr": "d['scales'][1]-101",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 0
+  },
+  "dzFineScaleMinThree": {
+   "display": "0",
+   "expr": "d['collection']['rating_scale'][0]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 0
+  },
+  "dzFineScaleMinTwo": {
+   "display": "0",
+   "expr": "int(re.search(r'''if scale==5 else\\s+'(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)'\\)''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 0
+  },
+  "dzFixedConfirmPct": {
+   "display": "75",
+   "expr": "round(SV1_MIN_CONFIRMED * 100)",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+   "value": 75
+  },
+  "dzFluencyMin": {
+   "display": "4",
+   "expr": "THRESHOLDS['v3_min_score']",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/validate.py",
+   "value": 4
+  },
+  "dzFluencyMinThree": {
+   "display": "4",
+   "expr": "int(re.search(r'''or value\\['fluency'\\]<(\\d+):flags\\.append\\('fluency'\\)''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 4
+  },
+  "dzFluencyMinTwo": {
+   "display": "4",
+   "expr": "int(re.search(r'''or r\\['fluency'\\]<(\\d+):return False''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 4
+  },
+  "dzFluencyScaleMax": {
+   "display": "5",
+   "expr": "int(re.search(r'''\"fluency\": (\\d+)-(\\d+),''', text).group(2))",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/PROMPT_V3.txt",
+   "value": 5
+  },
+  "dzFluencyScaleMaxThree": {
+   "display": "5",
+   "expr": "int(re.search(r'''Fluency is (\\d+)--(\\d+);''', text).group(2))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 5
+  },
+  "dzFluencyScaleMaxTwo": {
+   "display": "5",
+   "expr": "int(re.search(r'''Give fluency (\\d+)--(\\d+) \\(''', text).group(2))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 5
+  },
+  "dzFreshCallsWord": {
+   "display": "five",
+   "expr": "d['collection']['graph_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzFreshGraphSamplesWord": {
+   "display": "five",
+   "expr": "d['collection']['graph_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzFreshModelsWord": {
+   "display": "three",
+   "expr": "len(d['models'])",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 3
+  },
+  "dzFreshRatingSamplesWord": {
+   "display": "five",
+   "expr": "d['collection']['rating_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzFullReleaseCallsWord": {
+   "display": "five",
+   "expr": "d['collection']['graph_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzFullReleaseCallsWordCap": {
+   "display": "Five",
+   "expr": "d['collection']['graph_samples']",
+   "format": "Word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzGeneratorMaxTokens": {
+   "display": "16{,}384",
+   "expr": "d['construction']['generator_max_tokens']",
+   "format": ",",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 16384
+  },
+  "dzGraphMaxTokens": {
+   "display": "16{,}000",
+   "expr": "d['graph_max_tokens']",
+   "format": ",",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 16000
+  },
+  "dzGraphMaxTokensTwo": {
+   "display": "16{,}000",
+   "expr": "d['collection']['graph_max_tokens']",
+   "format": ",",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 16000
+  },
+  "dzHolmAlpha": {
+   "display": "0.05",
+   "expr": "float(re.search(r'passes Holm correction at (\\d\\.\\d+)\\.', text).group(1))",
+   "format": ".2f",
+   "kind": "design",
+   "source": "scripts/locobench_next_report.py",
+   "value": 0.05
+  },
+  "dzIndependentAggregatesWord": {
+   "display": "three",
+   "expr": "d['independent_aggregates']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 3
+  },
+  "dzLayoutParagraphsMax": {
+   "display": "5",
+   "expr": "int(re.search(r'''LAYOUT_REQUIREMENTS\\[_t\\] = \"Organize the answer into (\\d+)-(\\d+) paragraphs\\.\"''', text).group(2))",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/prompts.py",
+   "value": 5
+  },
+  "dzLayoutParagraphsMin": {
+   "display": "3",
+   "expr": "int(re.search(r'''LAYOUT_REQUIREMENTS\\[_t\\] = \"Organize the answer into (\\d+)-(\\d+) paragraphs\\.\"''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/prompts.py",
+   "value": 3
+  },
+  "dzLcsNoiseTol": {
+   "display": "0.01",
+   "expr": "TOL",
+   "format": ".2f",
+   "kind": "design",
+   "source": "scripts/arr_slot3_eval.py",
+   "value": 0.01
+  },
+  "dzLlamaValidatorTemperature": {
+   "display": "0.7",
+   "expr": "[v for v in d['construction']['validators'] if v['name']=='llama'][0]['params']['temperature']",
+   "format": "str",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 0.7
+  },
+  "dzLocalPrimaryTestsWord": {
+   "display": "six",
+   "expr": "len(d['formal_primary_tests']['E5a'])",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 6
+  },
+  "dzLocalRungsWord": {
+   "display": "three",
+   "expr": "d['populations']['E5_local_rungs']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 3
+  },
+  "dzLocalViewsWord": {
+   "display": "three",
+   "expr": "1+d['populations']['E5_new_input_conditions']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 3
+  },
+  "dzLocalWindowNeighboursWord": {
+   "display": "one",
+   "expr": "int(re.search(r'''lo=max\\(0,min\\(indices\\)-(\\d+)\\);hi=min\\(len\\(boundaries\\)-1,max\\(indices\\)\\+(\\d+)\\)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 1
+  },
+  "dzLocalWordBudget": {
+   "display": "150",
+   "expr": "int(re.search(r'''assert words\\(needed\\)<=(\\d+),.oracle_overflow''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_712_inputs.py",
+   "value": 150
+  },
+  "dzLocalWordBudgetTwo": {
+   "display": "150",
+   "expr": "int(re.search(r'''assert words\\(needed\\)<=(\\d+),.oracle_overflow''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_712_inputs.py",
+   "value": 150
+  },
+  "dzMatchedCellsWord": {
+   "display": "six",
+   "expr": "d['populations']['E4_ladder_cells_per_family']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 6
+  },
+  "dzMatchedCellsWordCap": {
+   "display": "Six",
+   "expr": "d['populations']['E4_ladder_cells_per_family']",
+   "format": "Word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 6
+  },
+  "dzMatchedLengthsWord": {
+   "display": "two",
+   "expr": "d['populations']['E4_ladder_cells_per_family']//d['populations']['E5_local_rungs']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 2
+  },
+  "dzMatchedLongExtraWordsWord": {
+   "display": "twelve",
+   "expr": "d['construction']['long_extra_words_per_slot']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 12
+  },
+  "dzMaxAttemptsWord": {
+   "display": "three",
+   "expr": "d['max_call_attempts']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 3
+  },
+  "dzMaxAttemptsWordTwo": {
+   "display": "three",
+   "expr": "d['collection']['max_attempts_per_key']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 3
+  },
+  "dzMaxFixedDistanceWord": {
+   "display": "five",
+   "expr": "MAX_FIXED_DISTANCE",
+   "format": "word",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 5
+  },
+  "dzMinStepNats": {
+   "display": "0.05",
+   "expr": "MIN_STEP",
+   "format": ".2f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 0.05
+  },
+  "dzMinerTemperature": {
+   "display": "0.7",
+   "expr": "float(re.search(r'''self\\.temperature = (\\d+\\.\\d+) if temperature is None else temperature''', text).group(1))",
+   "format": ".1f",
+   "kind": "design",
+   "source": "src/fact_reasoner/locoeval/graph_miner.py",
+   "value": 0.7
+  },
+  "dzNearMaxWords": {
+   "display": "30",
+   "expr": "int(re.search(r'''lo,hi=\\((\\d+),(\\d+)\\) if layout=='near' else \\((\\d+),(\\d+)\\)''', text).group(2))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 30
+  },
+  "dzNearMinWords": {
+   "display": "0",
+   "expr": "int(re.search(r'''lo,hi=\\((\\d+),(\\d+)\\) if layout=='near' else \\((\\d+),(\\d+)\\)''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 0
+  },
+  "dzNextBootDraws": {
+   "display": "5{,}000",
+   "expr": "d['bootstrap_protocol']['draws']",
+   "format": ",",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 5000
+  },
+  "dzNextDistancePerCellWord": {
+   "display": "two",
+   "expr": "len({x['within_cell_rank'] for x in d['selected_families'] if x['distance_subpanel']})",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_selection.json",
+   "value": 2
+  },
+  "dzNextFamiliesPerCellWord": {
+   "display": "four",
+   "expr": "max([len([x for x in d['selected_families'] if (x['primary'], x['domain']) == c]) for c in {(y['primary'], y['domain']) for y in d['selected_families']}])",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_selection.json",
+   "value": 4
+  },
+  "dzNextGraphSamplesWord": {
+   "display": "five",
+   "expr": "d['collection']['graph_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzNextGraphSamplesWordCap": {
+   "display": "Five",
+   "expr": "d['collection']['graph_samples']",
+   "format": "Word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzNextModelsWord": {
+   "display": "three",
+   "expr": "len(d['models'])",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 3
+  },
+  "dzNextNominalRequests": {
+   "display": "63{,}120",
+   "expr": "d['total_nominal_evaluator_requests']",
+   "format": ",",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 63120
+  },
+  "dzNextPilotFamilies": {
+   "display": "12",
+   "expr": "len(d['pilot_families'])",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_selection.json",
+   "value": 12
+  },
+  "dzNextRatingSamplesWord": {
+   "display": "five",
+   "expr": "d['collection']['rating_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzNextRatingSamplesWordCap": {
+   "display": "Five",
+   "expr": "d['collection']['rating_samples']",
+   "format": "Word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzNextSeed": {
+   "display": "20261210",
+   "expr": "d['seed']",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_selection.json",
+   "value": 20261210
+  },
+  "dzNextSeedTwo": {
+   "display": "20261210",
+   "expr": "d['bootstrap_protocol']['seed']",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 20261210
+  },
+  "dzNliMaxTokens": {
+   "display": "256",
+   "expr": "int(re.search(r'''truncation=True, max_length=(\\d+), return_tensors=''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "scripts/locobench_response_nli.py",
+   "value": 256
+  },
+  "dzNounProxyMinLettersWord": {
+   "display": "four",
+   "expr": "int(re.search(r'''if len\\(word\\) < (\\d+) or word in _STOP:''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "src/fact_reasoner/coherence_baselines/discourse.py",
+   "value": 4
+  },
+  "dzOrderCandidatesWord": {
+   "display": "four",
+   "expr": "ORDER_CANDIDATES",
+   "format": "word",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+   "value": 4
+  },
+  "dzOrderLayoutParagraphsMin": {
+   "display": "4",
+   "expr": "re.search(r'Write (\\d)-(\\d) SELF', text).group(1)",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/INSERT_S4_LAYOUT_ORDER.txt",
+   "value": "4"
+  },
+  "dzOrderParagraphsMax": {
+   "display": "5",
+   "expr": "re.search(r'Write (\\d)-(\\d) SELF', text).group(2)",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/INSERT_S4_LAYOUT_ORDER.txt",
+   "value": "5"
+  },
+  "dzOrderParagraphsMin": {
+   "display": "4",
+   "expr": "MIN_PARAGRAPHS['ORDER']",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+   "value": 4
+  },
+  "dzOssTemperature": {
+   "display": "0.7",
+   "expr": "[m for m in d['models'] if m['name']=='gptoss'][0]['params']['temperature']",
+   "format": "str",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 0.7
+  },
+  "dzOssTemperatureTwo": {
+   "display": "0.7",
+   "expr": "[m for m in d['models'] if m['key']=='gptoss'][0]['params']['temperature']",
+   "format": "str",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 0.7
+  },
+  "dzPairCallsPerOrderWordCap": {
+   "display": "One",
+   "expr": "int(re.search(r'''n_pair_calls = (\\d+) \\* \\(res\\[\"full_inc\"\\] \\+ res\\[\"full_inv\"\\]\\)''', text).group(1)) // 2",
+   "format": "Word",
+   "kind": "design",
+   "source": "scripts/locobench_reference.py",
+   "value": 1
+  },
+  "dzPairJaccard": {
+   "display": "0.2",
+   "expr": "float(re.search(r'''discourse_gate_threshold: float = (\\d+\\.\\d+),''', text).group(1))",
+   "format": ".1f",
+   "kind": "design",
+   "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+   "value": 0.2
+  },
+  "dzPairSentenceSpan": {
+   "display": "2",
+   "expr": "int(re.search(r'''discourse_sentence_span: int = (\\d+),''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+   "value": 2
+  },
+  "dzPairSentenceSpanMin": {
+   "display": "0",
+   "expr": "int(re.search(r'''and (\\d+) <= sj - si <= discourse_sentence_span''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+   "value": 0
+  },
+  "dzPairWindowWord": {
+   "display": "four",
+   "expr": "d['config']['window']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/arr2027_slot3_test/arms/pair_gptoss/results.json",
+   "value": 4
+  },
+  "dzParagraphsMax": {
+   "display": "5",
+   "expr": "re.search(r'into (\\d)-(\\d) paragraphs', text).group(2)",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/INSERT_S4_LAYOUT_CONFLICT.txt",
+   "value": "5"
+  },
+  "dzParagraphsMin": {
+   "display": "3",
+   "expr": "int(re.search(r'''elif npar < MIN_PARAGRAPHS\\.get\\(primary, (\\d+)\\):''', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+   "value": 3
+  },
+  "dzPlanClaimsAim": {
+   "display": "12",
+   "expr": "int(re.search(r'Select \\d+-\\d+ claims; aim for (\\d+)', text).group(1))",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/PROMPT_S3.txt",
+   "value": 12
+  },
+  "dzPlanClaimsMax": {
+   "display": "14",
+   "expr": "N_ATOMS[1]",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 14
+  },
+  "dzPlanClaimsMin": {
+   "display": "10",
+   "expr": "N_ATOMS[0]",
+   "format": "d",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 10
+  },
+  "dzPoolClaims": {
+   "display": "26",
+   "expr": "re.search(r'Generate exactly (\\d+) atomic claims', text).group(1)",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/PROMPT_P2.txt",
+   "value": "26"
+  },
+  "dzPrefixBudgetFiveWord": {
+   "display": "five",
+   "expr": "d['collection']['prefix_budgets'][2]",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzPrefixBudgetOneWord": {
+   "display": "one",
+   "expr": "d['collection']['prefix_budgets'][0]",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 1
+  },
+  "dzPrefixBudgetThreeWord": {
+   "display": "three",
+   "expr": "d['collection']['prefix_budgets'][1]",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 3
+  },
+  "dzPrefixBudgets": {
+   "display": "1",
+   "expr": "d['collection']['prefix_budgets'][0]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 1
+  },
+  "dzPrefixBudgetsFive": {
+   "display": "5",
+   "expr": "d['collection']['prefix_budgets'][2]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzPrefixBudgetsFour": {
+   "display": "3",
+   "expr": "d['collection']['prefix_budgets'][1]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 3
+  },
+  "dzPrefixBudgetsList": {
+   "display": "1, 3 and 5",
+   "expr": "', '.join([str(b) for b in d['collection']['prefix_budgets'][:-1]]) + ' and ' + str(d['collection']['prefix_budgets'][-1])",
+   "format": "str",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": "1, 3 and 5"
+  },
+  "dzPrefixBudgetsThree": {
+   "display": "5",
+   "expr": "d['collection']['prefix_budgets'][2]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 5
+  },
+  "dzPrefixBudgetsTwo": {
+   "display": "3",
+   "expr": "d['collection']['prefix_budgets'][1]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 3
+  },
+  "dzPrimaryArmsWord": {
+   "display": "four",
+   "expr": "len(re.findall(r'\"(\\w+)\"', re.search(r'for arm in \\(([^)]*)\\):\\n\\s+rows = E\\.dominance_rows\\(ladders, scores\\[arm\\]\\)', text).group(1)))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_reference.py",
+   "value": 4
+  },
+  "dzPromptPrimaryTestsWord": {
+   "display": "six",
+   "expr": "sum(k.startswith('analysis/contrasts:E12/') for k in d['evidence'])",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 6
+  },
+  "dzPromptWordsMax": {
+   "display": "520",
+   "expr": "re.search(r'Aim for (\\d+)-(\\d+) words', text).group(2)",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/PROMPT_S4.txt",
+   "value": "520"
+  },
+  "dzPromptWordsMin": {
+   "display": "420",
+   "expr": "re.search(r'Aim for (\\d+)-(\\d+) words', text).group(1)",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/PROMPT_S4.txt",
+   "value": "420"
+  },
+  "dzRandomRunsFiveWord": {
+   "display": "five",
+   "expr": "int(re.search(r'''for k in \\((\\d+), (\\d+)\\):\\s+r = rng\\.integers\\(''', text).group(2))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_reference.py",
+   "value": 5
+  },
+  "dzRandomRunsThreeWord": {
+   "display": "three",
+   "expr": "int(re.search(r'''for k in \\((\\d+), (\\d+)\\):\\s+r = rng\\.integers\\(''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_reference.py",
+   "value": 3
+  },
+  "dzRareSensesWord": {
+   "display": "two",
+   "expr": "int(re.search(r'''def rare_senses_for\\(index: int, k: int = (\\d+)\\)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 2
+  },
+  "dzRatingAlternativesWordCap": {
+   "display": "Two",
+   "expr": "len([k for k in d['rating_prompt_templates'] if k!='baseline'])",
+   "format": "Word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 2
+  },
+  "dzRatingMaxTokens": {
+   "display": "4{,}096",
+   "expr": "d['rating_max_tokens']",
+   "format": ",",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 4096
+  },
+  "dzRatingMaxTokensTwo": {
+   "display": "4{,}096",
+   "expr": "d['collection']['rating_max_tokens']",
+   "format": ",",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 4096
+  },
+  "dzRatingPromptAlternativesWord": {
+   "display": "two",
+   "expr": "len(d['rating_prompt_templates'])-1",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 2
+  },
+  "dzRatingPromptsWord": {
+   "display": "three",
+   "expr": "len(d['rating_prompt_templates'])",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 3
+  },
+  "dzRatingScaleMax": {
+   "display": "100",
+   "expr": "d['collection']['rating_scale'][1]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 100
+  },
+  "dzRatingScaleMaxTwo": {
+   "display": "100",
+   "expr": "d['collection']['rating_scale'][1]",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+   "value": 100
+  },
+  "dzRatingScaleMin": {
+   "display": "0",
+   "expr": "d['collection']['rating_scale'][0]",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 0
+  },
+  "dzRatingScaleMinTwo": {
+   "display": "0",
+   "expr": "d['collection']['rating_scale'][0]",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+   "value": 0
+  },
+  "dzRefGraphSamplesWord": {
+   "display": "five",
+   "expr": "int(re.search(r':k(\\d+)', d['config']['arms'][0]).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "results/arr2027_slot3_test/arms/graph_gpt6/results.json",
+   "value": 5
+  },
+  "dzRefGraphSamplesWordCap": {
+   "display": "Five",
+   "expr": "int(re.search(r':k(\\d+)', d['config']['arms'][0]).group(1))",
+   "format": "Word",
+   "kind": "design",
+   "source": "results/arr2027_slot3_test/arms/graph_gpt6/results.json",
+   "value": 5
+  },
+  "dzRefGraphSamplesWordCapTwo": {
+   "display": "Five",
+   "expr": "d['graph_k']",
+   "format": "Word",
+   "kind": "design",
+   "source": "results/arr2027_slot3_test/arms/graph_gpt6/records/locobench-slot3-test-f001-t0__mined_gpt-6-sol_graph_k5-tv2.json",
+   "value": 5
+  },
+  "dzRefJudgeRunsWord": {
+   "display": "five",
+   "expr": "d[0]['diagnostics']['seeds']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/arr2027_slot3_test/baselines/judge__gpt-6-sol__geval.shard0.jsonl",
+   "value": 5
+  },
+  "dzRefRatingRunsWordCap": {
+   "display": "Three",
+   "expr": "len(d)//len({r['key'][0] for r in d})",
+   "format": "Word",
+   "kind": "design",
+   "source": "results/arr2027_slot3_test/fair_judges/absolute__gpt-6-sol.jsonl",
+   "value": 3
+  },
+  "dzRefTruthRatingRunsWord": {
+   "display": "three",
+   "expr": "int(d['labels']['absverd'].rsplit(',',1)[1])",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 3
+  },
+  "dzRelTie": {
+   "display": "10^{-10}",
+   "expr": "REL_TIE",
+   "format": "pow10",
+   "kind": "design",
+   "source": "scripts/arr_slot3_eval.py",
+   "value": 1e-10
+  },
+  "dzRepeatAggregatesWord": {
+   "display": "five",
+   "expr": "len({r['repeat'] for r in d['request_manifest']})",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+   "value": 5
+  },
+  "dzRepeatAggregatesWordCap": {
+   "display": "Five",
+   "expr": "max([len(r['rounds']) for r in d])",
+   "format": "Word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/repeat_observations.json",
+   "value": 5
+  },
+  "dzRepeatAggregatesWordCapTwo": {
+   "display": "Five",
+   "expr": "len({r['repeat'] for r in d['request_manifest']})",
+   "format": "Word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+   "value": 5
+  },
+  "dzRepeatGraphCallsWord": {
+   "display": "five",
+   "expr": "d['collection']['graph_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 5
+  },
+  "dzRepeatRatingCallsWord": {
+   "display": "five",
+   "expr": "d['collection']['rating_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 5
+  },
+  "dzRestateRunWordsWord": {
+   "display": "six",
+   "expr": "int(re.search(r'''key = \" \"\\.join\\(w\\[(\\d+):(\\d+)\\] if len\\(w\\) > \\2 else w\\)''', text).group(2)) - int(re.search(r'''key = \" \"\\.join\\(w\\[(\\d+):(\\d+)\\] if len\\(w\\) > \\2 else w\\)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 6
+  },
+  "dzRunSensitivityAggregatesWord": {
+   "display": "two",
+   "expr": "int(re.search(r'''pairs=np\\.array\\(list\\(combinations\\(range\\(5\\),(\\d+)\\)\\)\\)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_712_analysis.py",
+   "value": 2
+  },
+  "dzRunSensitivityAggregatesWordThree": {
+   "display": "two",
+   "expr": "len(PAIRS[0])",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_experiments_analysis.py",
+   "value": 2
+  },
+  "dzRunSensitivityAggregatesWordTwo": {
+   "display": "two",
+   "expr": "int(re.search(r'''pairs=np\\.array\\(list\\(combinations\\(range\\(5\\),(\\d+)\\)\\)\\)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_712_analysis.py",
+   "value": 2
+  },
+  "dzRungsWord": {
+   "display": "three",
+   "expr": "d['populations']['E5_local_rungs']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 3
+  },
+  "dzScoreClipRange": {
+   "display": "[0,1]",
+   "expr": "'[{:g},{:g}]'.format(*[float(x) for x in re.search(r'score=max\\((\\d+\\.\\d+), min\\((\\d+\\.\\d+), float\\(raw\\)\\)\\),', text).groups()])",
+   "format": "str",
+   "kind": "design",
+   "source": "src/fact_reasoner/coherence_baselines/discourse.py",
+   "value": "[0,1]"
+  },
+  "dzSeedNext": {
+   "display": "20261210",
+   "expr": "d['seed']",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 20261210
+  },
+  "dzSelectionCallsWord": {
+   "display": "five",
+   "expr": "d['collection']['graph_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 5
+  },
+  "dzSelectionMaxWords": {
+   "display": "150",
+   "expr": "d['evidence']['original_manifest/selection_audit:automatic']['max_words']",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 150
+  },
+  "dzSelectionMaxWordsTwo": {
+   "display": "150",
+   "expr": "d['evidence']['original_manifest/selection_audit:oracle']['max_words']",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 150
+  },
+  "dzSelectionPrimaryTestsWord": {
+   "display": "three",
+   "expr": "len([k for k in d['contrasts'] if k.startswith('E11a/') and k.endswith('/lcs')])",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+   "value": 3
+  },
+  "dzSelectorMinTokenCharsWord": {
+   "display": "two",
+   "expr": "int(re.search(r'''if len\\(t\\)>=(\\d+)\\]''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_712_inputs.py",
+   "value": 2
+  },
+  "dzSemanticDistanceCellsWord": {
+   "display": "four",
+   "expr": "len(re.findall(r\"'\\w+-(?:near|far)'\", re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(1) + re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(2)))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_712_construction.py",
+   "value": 4
+  },
+  "dzSemanticDistanceCellsWordCap": {
+   "display": "Four",
+   "expr": "len(re.findall(r\"'\\w+-(?:near|far)'\", re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(1) + re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(2)))",
+   "format": "Word",
+   "kind": "design",
+   "source": "scripts/locobench_712_construction.py",
+   "value": 4
+  },
+  "dzSemanticDistanceStatesWord": {
+   "display": "two",
+   "expr": "len(re.findall(r\"'\\w+-near'\", re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(1)))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_712_construction.py",
+   "value": 2
+  },
+  "dzSemanticPairCellsWord": {
+   "display": "two",
+   "expr": "len(re.findall(r\"'\\w+'\", re.search(r\"\"\"groups=\\[\\('pair',\\[(.*?)\\],'increase'\\)\\] if arm=='E7'\"\"\", text).group(1)))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_712_construction.py",
+   "value": 2
+  },
+  "dzSemanticPairCellsWordCap": {
+   "display": "Two",
+   "expr": "len(re.findall(r\"'\\w+'\", re.search(r\"\"\"groups=\\[\\('pair',\\[(.*?)\\],'increase'\\)\\] if arm=='E7'\"\"\", text).group(1)))",
+   "format": "Word",
+   "kind": "design",
+   "source": "scripts/locobench_712_construction.py",
+   "value": 2
+  },
+  "dzSemanticTestFamilies": {
+   "display": "48",
+   "expr": "d['counts']['E7']['families']",
+   "format": "d",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 48
+  },
+  "dzSenseCountWord": {
+   "display": "ten",
+   "expr": "len(SLOT_SENSES) + len(re.findall(r'\"[^\"]+\"', re.search(r'PLAN_SENSES = SLOT_SENSES \\+ \\((.*?)\\)', text, re.S).group(1)))",
+   "format": "word",
+   "kind": "design",
+   "source": "src/fact_reasoner/locobench/slots.py",
+   "value": 10
+  },
+  "dzSevenAggregatesWord": {
+   "display": "three",
+   "expr": "d['independent_aggregates']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 3
+  },
+  "dzSevenBootDraws": {
+   "display": "2{,}000",
+   "expr": "d['bootstrap_draws']",
+   "format": ",",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 2000
+  },
+  "dzSevenFamiliesPerCellWord": {
+   "display": "three",
+   "expr": "d['families_per_type_domain']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 3
+  },
+  "dzSevenGraphSamplesWord": {
+   "display": "five",
+   "expr": "d['graph_samples_per_aggregate']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 5
+  },
+  "dzSevenRatingsPerAggregateWord": {
+   "display": "three",
+   "expr": "d['ratings_per_aggregate']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 3
+  },
+  "dzSevenSeed": {
+   "display": "20261209",
+   "expr": "d['seed']",
+   "format": "d",
+   "kind": "design",
+   "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+   "value": 20261209
+  },
+  "dzSevenTwelveCallsWord": {
+   "display": "five",
+   "expr": "d['collection']['graph_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 5
+  },
+  "dzSevenTwelveCallsWordThree": {
+   "display": "five",
+   "expr": "d['collection']['rating_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 5
+  },
+  "dzSevenTwelveCallsWordTwo": {
+   "display": "five",
+   "expr": "d['collection']['rating_samples']",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 5
+  },
+  "dzSevenTwelveModelsWord": {
+   "display": "three",
+   "expr": "len(d['evaluator_models'])",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 3
+  },
+  "dzSurfaceBaselinesWord": {
+   "display": "five",
+   "expr": "len(SURFACE_NAMES)",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_presentation.py",
+   "value": 5
+  },
+  "dzSurfaceBaselinesWordCap": {
+   "display": "Five",
+   "expr": "len(SURFACE_NAMES)",
+   "format": "Word",
+   "kind": "design",
+   "source": "scripts/locobench_presentation.py",
+   "value": 5
+  },
+  "dzSurfaceCellsWord": {
+   "display": "nine",
+   "expr": "len(REGIMES)*3",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 9
+  },
+  "dzSurfaceClaimsWord": {
+   "display": "two",
+   "expr": "re.search(r'the (\\w+) supplied claim meanings', text).group(1)",
+   "format": "str",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/prompts/EXPERIMENT_GENERATION.txt",
+   "value": "two"
+  },
+  "dzSurfaceLongExtraWordsWord": {
+   "display": "twelve",
+   "expr": "int(re.search(r'''targets=\\{'short':target,'long':target\\+(\\d+),''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 12
+  },
+  "dzSurfaceRegimesWord": {
+   "display": "three",
+   "expr": "len(REGIMES)",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 3
+  },
+  "dzSurfaceShortLongCellsWord": {
+   "display": "six",
+   "expr": "int(re.search(r'''short_long = \\[f for f, cells in byfamily\\.items\\(\\) if all\\(\\(i, v\\) in cells for i in range\\((\\d+)\\) for v in \\(([^)]*)\\)\\)\\]''', text).group(1)) * len(re.findall(r\"'\\w+'\", re.search(r'''short_long = \\[f for f, cells in byfamily\\.items\\(\\) if all\\(\\(i, v\\) in cells for i in range\\((\\d+)\\) for v in \\(([^)]*)\\)\\)\\]''', text).group(2)))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_experiments_analysis.py",
+   "value": 6
+  },
+  "dzSweepFrontierRunsWord": {
+   "display": "one",
+   "expr": "int(re.search(r'''if paid and args\\.runs != (\\d+):''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/run_judge_sweep.py",
+   "value": 1
+  },
+  "dzSweepFrontierRunsWordFour": {
+   "display": "one",
+   "expr": "int(re.search(r'''runs = (\\d+) if judge\\[\"open\"\\] else (\\d+)''', text).group(2))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_reference.py",
+   "value": 1
+  },
+  "dzSweepFrontierRunsWordThree": {
+   "display": "one",
+   "expr": "int(re.search(r'''if paid and args\\.runs != (\\d+):''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/run_judge_sweep.py",
+   "value": 1
+  },
+  "dzSweepFrontierRunsWordTwo": {
+   "display": "one",
+   "expr": "int(re.search(r'''if paid and args\\.runs != (\\d+):''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/run_judge_sweep.py",
+   "value": 1
+  },
+  "dzSweepMaxAttemptsWord": {
+   "display": "three",
+   "expr": "int(re.search(r'''r\\.add_argument\\(\"--max-attempts\", type=int, default=(\\d+)\\)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/run_judge_sweep.py",
+   "value": 3
+  },
+  "dzSweepMaxTokens": {
+   "display": "16{,}000",
+   "expr": "int(re.search(r'''r\\.add_argument\\(\"--max-tokens\", type=int, default=(\\d+)\\)''', text).group(1))",
+   "format": ",",
+   "kind": "design",
+   "source": "scripts/run_judge_sweep.py",
+   "value": 16000
+  },
+  "dzSweepModelsWord": {
+   "display": "ten",
+   "expr": "len(re.findall(r'\"[^\"]+\"', re.search(r'SWEEP_NAMES = dict\\(zip\\(\\[(.*?)\\]', text, re.S).group(1)))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_model_names.py",
+   "value": 10
+  },
+  "dzSweepOpenRunsWord": {
+   "display": "three",
+   "expr": "int(re.search(r'''r\\.add_argument\\(\"--runs\", type=int, default=(\\d+)\\)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/run_judge_sweep.py",
+   "value": 3
+  },
+  "dzSweepOpenRunsWordCap": {
+   "display": "Three",
+   "expr": "int(re.search(r'''runs = (\\d+) if judge\\[\"open\"\\] else (\\d+)''', text).group(1))",
+   "format": "Word",
+   "kind": "design",
+   "source": "scripts/locobench_reference.py",
+   "value": 3
+  },
+  "dzSweepOpenRunsWordTwo": {
+   "display": "three",
+   "expr": "int(re.search(r'''r\\.add_argument\\(\"--runs\", type=int, default=(\\d+)\\)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/run_judge_sweep.py",
+   "value": 3
+  },
+  "dzSweepPromptsWord": {
+   "display": "three",
+   "expr": "len({k.split(':')[1] for k in d['rates'] if k.startswith('sw:') and k.split(':')[1] in ('geval','direct','absverd')})",
+   "format": "word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/reference_results.json",
+   "value": 3
+  },
+  "dzTokenMinLengthWord": {
+   "display": "one",
+   "expr": "int(re.search(r'''if t not in _STOPWORDS and len\\(t\\) > (\\d+)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+   "value": 1
+  },
+  "dzUnitAttemptsWord": {
+   "display": "three",
+   "expr": "d['construction']['unit_attempts']",
+   "format": "word",
+   "kind": "design",
+   "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+   "value": 3
+  },
+  "dzValidatorCountWordCap": {
+   "display": "Three",
+   "expr": "len(d['validators'])",
+   "format": "Word",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+   "value": 3
+  },
+  "dzValidatorMaxTokens": {
+   "display": "8{,}192",
+   "expr": "d['construction']['validator_max_tokens']",
+   "format": ",",
+   "kind": "design",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 8192
+  },
+  "dzValidatorQuorumWord": {
+   "display": "two",
+   "expr": "int(re.search(r'''admitted=sum\\(votes\\.values\\(\\)\\)>=(\\d+)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_experiments.py",
+   "value": 2
+  },
+  "dzValidatorQuorumWordThree": {
+   "display": "two",
+   "expr": "int(re.search(r'''passed\\[cell\\]=sum\\(v\\['pass_'\\] for v in votes\\)>=(\\d+)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_712_construction.py",
+   "value": 2
+  },
+  "dzValidatorQuorumWordTwo": {
+   "display": "two",
+   "expr": "int(re.search(r'''cellpass\\[name\\]=sum\\(votes\\)>=(\\d+)''', text).group(1))",
+   "format": "word",
+   "kind": "design",
+   "source": "scripts/locobench_next_construction.py",
+   "value": 2
+  },
+  "dzWeightClipExp": {
+   "display": "1-10^{-6}",
+   "expr": "'1-10^{%d}' % round(math.log10(float(re.search(r'^P_MAX = 1\\.0 - (\\S+)$', text, re.M).group(1))))",
+   "format": "str",
+   "kind": "design",
+   "source": "src/fact_reasoner/lcs/variants.py",
+   "value": "1-10^{-6}"
+  },
+  "sdAddendumAnnotator": {
+   "display": "fifth",
+   "expr": "int(re.search(r'\\*\\*Annotator (\\d+) \\(D8\\)\\.\\*\\*', text).group(1))",
+   "format": "ordinal",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": 5
+  },
+  "sdAdmittedPerCombo": {
+   "display": "7",
+   "expr": "N_ADMITTED_PER_COMBO",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 7
+  },
+  "sdAlpha": {
+   "display": "0.05",
+   "expr": "float(re.search(r'''def cluster_boot_rate\\(clusters, n_boot=10_000, seed=\\d+, alpha=(\\d+\\.\\d+)\\)''', text).group(1))",
+   "format": ".2f",
+   "kind": "study",
+   "source": "scripts/locobench_study_analyze.py",
+   "value": 0.05
+  },
+  "sdAnnotatorsWithAddendumWord": {
+   "display": "five",
+   "expr": "len(ANNOTATORS)+1",
+   "format": "word",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 5
+  },
+  "sdAnnotatorsWord": {
+   "display": "four",
+   "expr": "len(ANNOTATORS)",
+   "format": "word",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 4
+  },
+  "sdAttentionChecksWord": {
+   "display": "six",
+   "expr": "len(re.findall(r'\\(\"\\w+\", \"\\w+\"\\)', re.search(r'check_combos = \\[(.*?)\\]', text, re.S).group(1))) + int(re.search(r'''for c in range\\((\\d+)\\):  # an identical pair''', text).group(1))",
+   "format": "word",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 6
+  },
+  "sdAttentionFailMaxWord": {
+   "display": "two",
+   "expr": "int(re.search(r'''\\{a for a, f in fails\\.items\\(\\) if f >= (\\d+)\\}''', text).group(1))",
+   "format": "word",
+   "kind": "study",
+   "source": "scripts/locobench_study_analyze.py",
+   "value": 2
+  },
+  "sdCiLevel": {
+   "display": "95",
+   "expr": "int(re.search(r'''Rates are reported with Wilson (\\d+)% intervals''', text).group(1))",
+   "format": "d",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": 95
+  },
+  "sdCombos": {
+   "display": "10",
+   "expr": "len(COMBOS)",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 10
+  },
+  "sdControlShare": {
+   "display": "half",
+   "expr": "{2: 'half', 3: 'a third', 4: 'a quarter'}[[round((a + b) / b) for a, b in [[int(x) for x in re.search(r'gives (\\d+) Increase pairs \\(\\d+ per type\\)\\s+and (\\d+) Invariance pairs', text).groups()]]][0]]",
+   "format": "str",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": "half"
+  },
+  "sdFamiliesPerType": {
+   "display": "8",
+   "expr": "N_FAMILIES_PER_TYPE",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 8
+  },
+  "sdFillersPerAnnotator": {
+   "display": "75",
+   "expr": "(N_ADMITTED_PER_COMBO+N_REJECTED_PER_COMBO)*len(COMBOS)*3//len(ANNOTATORS)",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 75
+  },
+  "sdFillersPerFamilyMaxWord": {
+   "display": "one",
+   "expr": "re.search(r'At most (\\w+) filler per family', text).group(1)",
+   "format": "str",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": "one"
+  },
+  "sdHOneNull": {
+   "display": "0.80",
+   "expr": "H1_NULL",
+   "format": ".2f",
+   "kind": "study",
+   "source": "scripts/locobench_study_analyze.py",
+   "value": 0.8
+  },
+  "sdHOnePower": {
+   "display": "0.89",
+   "expr": "float(re.search(r'''power (\\d\\.\\d+) / (\\d\\.\\d+) / (\\d\\.\\d+) at true rates of (\\d\\.\\d+) / (\\d\\.\\d+) / (\\d\\.\\d+)''', text).group(2))",
+   "format": ".2f",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": 0.89
+  },
+  "sdHOnePowerRate": {
+   "display": "0.92",
+   "expr": "float(re.search(r'''power (\\d\\.\\d+) / (\\d\\.\\d+) / (\\d\\.\\d+) at true rates of (\\d\\.\\d+) / (\\d\\.\\d+) / (\\d\\.\\d+)''', text).group(5))",
+   "format": ".2f",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": 0.92
+  },
+  "sdHThreeNull": {
+   "display": "0.5",
+   "expr": "float(re.search(r'''\"passes\": h3c\\[1\\] > (\\d+\\.\\d+),''', text).group(1))",
+   "format": ".1f",
+   "kind": "study",
+   "source": "scripts/locobench_study_analyze.py",
+   "value": 0.5
+  },
+  "sdHTwoNull": {
+   "display": "0.5",
+   "expr": "float(re.search(r'''and H2\\[name\\]\\[\"agree_cluster_ci\"\\]\\[1\\] > (\\d+\\.\\d+)\\)''', text).group(1))",
+   "format": ".1f",
+   "kind": "study",
+   "source": "scripts/locobench_study_analyze.py",
+   "value": 0.5
+  },
+  "sdLinkOptionsWord": {
+   "display": "eight",
+   "expr": "len(LINK_OPTIONS)",
+   "format": "word",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 8
+  },
+  "sdLoadHoursCapWord": {
+   "display": "five",
+   "expr": "int(re.search(r'''At most (\\d+) hours per annotator in total; the projected total is\\s+(\\d+(?:\\.\\d+)?)-(\\d+) hours''', text).group(1))",
+   "format": "word",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": 5
+  },
+  "sdLoadHoursHigh": {
+   "display": "4",
+   "expr": "int(re.search(r'''At most (\\d+) hours per annotator in total; the projected total is\\s+(\\d+(?:\\.\\d+)?)-(\\d+) hours''', text).group(3))",
+   "format": "d",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": 4
+  },
+  "sdLoadHoursLow": {
+   "display": "3.5",
+   "expr": "float(re.search(r'''At most (\\d+) hours per annotator in total; the projected total is\\s+(\\d+(?:\\.\\d+)?)-(\\d+) hours''', text).group(2))",
+   "format": ".1f",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": 3.5
+  },
+  "sdPairsPerAnnotator": {
+   "display": "108",
+   "expr": "2*N_FAMILIES_PER_TYPE*len(TASK2_TYPES)*3*3//len(ANNOTATORS)",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 108
+  },
+  "sdPracticeMinutes": {
+   "display": "20",
+   "expr": "int(re.search(r'''\\*\\*practice\\*\\*\\s+projects \\(about (\\d+) minutes\\)''', text).group(1))",
+   "format": "d",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/brief.md",
+   "value": 20
+  },
+  "sdRatersPerItemWord": {
+   "display": "three",
+   "expr": "RATERS",
+   "format": "word",
+   "kind": "study",
+   "source": "scripts/locobench_study_analyze.py",
+   "value": 3
+  },
+  "sdRejectedPerCombo": {
+   "display": "3",
+   "expr": "N_REJECTED_PER_COMBO",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 3
+  },
+  "sdSessionMinutes": {
+   "display": "90",
+   "expr": "int(re.search(r'''in sessions of at most (\\d+) minutes''', text).group(1))",
+   "format": "d",
+   "kind": "study",
+   "source": "docs/arr2027/locobench/study/preregistration.md",
+   "value": 90
+  },
+  "sdTaskOneAdmitted": {
+   "display": "70",
+   "expr": "N_ADMITTED_PER_COMBO*len(COMBOS)",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 70
+  },
+  "sdTaskOneFillers": {
+   "display": "100",
+   "expr": "(N_ADMITTED_PER_COMBO+N_REJECTED_PER_COMBO)*len(COMBOS)",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 100
+  },
+  "sdTaskOneFillersReduced": {
+   "display": "80",
+   "expr": "sum(REDUCED)*len(COMBOS)",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 80
+  },
+  "sdTaskOneRejected": {
+   "display": "30",
+   "expr": "N_REJECTED_PER_COMBO*len(COMBOS)",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 30
+  },
+  "sdTaskTwoFamilies": {
+   "display": "24",
+   "expr": "N_FAMILIES_PER_TYPE*len(TASK2_TYPES)",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 24
+  },
+  "sdTaskTwoIncPairs": {
+   "display": "72",
+   "expr": "N_FAMILIES_PER_TYPE*len(TASK2_TYPES)*3",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 72
+  },
+  "sdTaskTwoInvPairs": {
+   "display": "72",
+   "expr": "N_FAMILIES_PER_TYPE*len(TASK2_TYPES)*3",
+   "format": "d",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 72
+  },
+  "sdTriplesWord": {
+   "display": "four",
+   "expr": "math.comb(len(ANNOTATORS), int(re.search(r'''TRIPLES = list\\(itertools\\.combinations\\(ANNOTATORS, (\\d+)\\)\\)''', text).group(1)))",
+   "format": "word",
+   "kind": "study",
+   "source": "scripts/locobench_study_build.py",
+   "value": 4
+  },
+  "txClaimOrderFamilies": {
+   "display": "48",
+   "expr": "d['counts']['E8']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 48
+  },
+  "txClaimOrderGptLcsDiff": {
+   "display": "+6.9",
+   "expr": "d['evidence']['analysis/contrasts:E8/gpt6/lcs']['value']",
+   "format": "signed1",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 6.944444444444445
+  },
+  "txClaimOrderIncFamilies": {
+   "display": "36",
+   "expr": "d['evidence']['analysis/contrasts:E8/gpt6/lcs']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 36
+  },
+  "txClaimOrderMuseLcsDiff": {
+   "display": "+11.1",
+   "expr": "d['evidence']['analysis/contrasts:E8/muse_none/lcs']['value']",
+   "format": "signed1",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 11.11111111111111
+  },
+  "txClaimOrderOssLcsDiff": {
+   "display": "-1.4",
+   "expr": "d['evidence']['analysis/contrasts:E8/gptoss/lcs']['value']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": -1.3888888888888888
+  },
+  "txControlPairs": {
+   "display": "708",
+   "expr": "d['rates']['lcsgpt']['CONTROL_n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/reference_results.json",
+   "value": 708
+  },
+  "txCueDiscEgInv": {
+   "display": "99.7",
+   "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['disceg']['inv'][0]",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 99.66216216216216
+  },
+  "txCueDiscEgSep": {
+   "display": "49.7",
+   "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['disceg']['sep'][0]",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 49.73900984317651
+  },
+  "txCueDiscRcJoint": {
+   "display": "20.0",
+   "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['discrc']['joint'][0]",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 20.0
+  },
+  "txCueLenJoint": {
+   "display": "30.6",
+   "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['length']['joint'][0]",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 30.555555555555557
+  },
+  "txCueMarkFullJoint": {
+   "display": "48.9",
+   "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['markersfull']['joint'][0]",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 48.888888888888886
+  },
+  "txCuePrecInv": {
+   "display": "99.8",
+   "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['precision']['inv'][0]",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 99.77477477477477
+  },
+  "txCuePrecSep": {
+   "display": "60.7",
+   "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['precision']['sep'][0]",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 60.65148481815149
+  },
+  "txDecoyAdmittedNum": {
+   "display": "9",
+   "expr": "d['admission']['decoy']['admitted_units']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 9
+  },
+  "txDecoyAdmittedWord": {
+   "display": "nine",
+   "expr": "d['admission']['decoy']['admitted_units']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 9
+  },
+  "txDecoyCandidates": {
+   "display": "48",
+   "expr": "d['admission']['decoy']['candidate_units']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 48
+  },
+  "txDecoyChainWord": {
+   "display": "two",
+   "expr": "d['admission']['decoy']['types']['CHAIN']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 2
+  },
+  "txDecoyConflictWord": {
+   "display": "four",
+   "expr": "d['admission']['decoy']['types']['CONFLICT']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 4
+  },
+  "txDecoyGeneratorsWord": {
+   "display": "one",
+   "expr": "len([k for k in d['summaries'] if k.startswith('E4b/pair/gpt6/5/generator=')])",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 1
+  },
+  "txDecoyPairsWord": {
+   "display": "nine",
+   "expr": "d['summaries']['E4b/pair/gpt6/5/ALL_INCREASE']['families']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 9
+  },
+  "txDecoyRepeatFamiliesWord": {
+   "display": "one",
+   "expr": "d['stability']['E4b/identical_text_repeat/gpt6/lcs']['families']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 1
+  },
+  "txDecoySignWord": {
+   "display": "three",
+   "expr": "d['admission']['decoy']['types']['SIGN']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 3
+  },
+  "txDistanceAdmitted": {
+   "display": "0",
+   "expr": "d['admission']['distance']['admitted_units']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 0
+  },
+  "txDistanceCandidates": {
+   "display": "24",
+   "expr": "d['admission']['distance']['candidate_units']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 24
+  },
+  "txExInformationPairs": {
+   "display": "108",
+   "expr": "d['figures']['fig_controls_information']['gpt6/rating_claims_5-minus-rating_text_5']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 108
+  },
+  "txExInklingClaimsPairs": {
+   "display": "106",
+   "expr": "d['figures']['fig_controls_information']['inkling_off/rating_claims_101-minus-rating_text_101']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 106
+  },
+  "txExInklingResolutionControlPairs": {
+   "display": "142",
+   "expr": "d['figures']['fig_controls_resolution']['inkling_off/CONTROL']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 142
+  },
+  "txExInklingResolutionIncPairs": {
+   "display": "106",
+   "expr": "d['figures']['fig_controls_resolution']['inkling_off/increase']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 106
+  },
+  "txExInklingResolutionOrderPairs": {
+   "display": "32",
+   "expr": "d['figures']['fig_controls_resolution']['inkling_off/ORDER']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 32
+  },
+  "txExInklingTruthPairs": {
+   "display": "104",
+   "expr": "d['figures']['fig_controls_information']['inkling_off/rating_truth_101-minus-rating_claims_101']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 104
+  },
+  "txExModelCountWord": {
+   "display": "seven",
+   "expr": "len(d['models'])",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/collection_status.json",
+   "value": 7
+  },
+  "txExModelCountWordTwo": {
+   "display": "seven",
+   "expr": "len({k.split('/')[0] for k in d['figures']['fig_controls_repeats']})",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 7
+  },
+  "txExResolutionControlBelowZeroWord": {
+   "display": "seven",
+   "expr": "sum(v['hi']<0 for k,v in d['figures']['fig_controls_resolution'].items() if k.endswith('/CONTROL'))",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 7
+  },
+  "txExResolutionControlPairs": {
+   "display": "144",
+   "expr": "d['figures']['fig_controls_resolution']['gpt6/CONTROL']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 144
+  },
+  "txExResolutionIncPairs": {
+   "display": "108",
+   "expr": "d['figures']['fig_controls_resolution']['gpt6/increase']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 108
+  },
+  "txExResolutionOrderIncludeZeroWord": {
+   "display": "two",
+   "expr": "sum(v['lo']<=0<=v['hi'] for k,v in d['figures']['fig_controls_resolution'].items() if k.endswith('/ORDER'))",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 2
+  },
+  "txExResolutionOrderPairs": {
+   "display": "36",
+   "expr": "d['figures']['fig_controls_resolution']['gpt6/ORDER']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 36
+  },
+  "txExResolutionPositiveIntervalsWordCap": {
+   "display": "Six",
+   "expr": "sum(v['lo']>0 for k,v in d['figures']['fig_controls_resolution'].items() if k.endswith('/increase'))",
+   "format": "Word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 6
+  },
+  "txExTruthFineIncludeZeroWord": {
+   "display": "seven",
+   "expr": "sum(v['lo']<=0<=v['hi'] for k,v in d['figures']['fig_controls_information'].items() if k.endswith('rating_truth_101-minus-rating_claims_101'))",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 7
+  },
+  "txExampleSlotsWord": {
+   "display": "four",
+   "expr": "len(d['families']['f009']['artifacts']['plan']['slots'])",
+   "format": "word",
+   "kind": "result",
+   "source": "data/locobench-slot3-test/state.json",
+   "value": 4
+  },
+  "txExtractionHistoricalExtractorsWord": {
+   "display": "three",
+   "expr": "sum(k.startswith('graph_') for k in d['saved_input_inventory']['historical_records'])",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/next_experiments_design.json",
+   "value": 3
+  },
+  "txExtractionLcsMaxError": {
+   "display": "8.3\\times10^{-16}",
+   "expr": "d['max_saved_lcs_error']",
+   "format": "sci",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/extraction/analysis.json",
+   "value": 8.326672684688674e-16
+  },
+  "txFigPairwiseControlsWord": {
+   "display": "one",
+   "expr": "sum(x['kind']=='pairwise' for x in d['figures']['fig_benchmark_evaluators'])",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 1
+  },
+  "txFigSurfaceBaselinesWord": {
+   "display": "five",
+   "expr": "sum(x['kind']=='text' for x in d['figures']['fig_benchmark_evaluators'])",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/presentation_data.json",
+   "value": 5
+  },
+  "txFillerSentencesOverMaxWord": {
+   "display": "four",
+   "expr": "sorted({len([s for s in re.split(r'(?<=[.!?])\\s+', t.strip()) if s]) for f in d['families'].values() for fs in f['artifacts']['fillers'].values() for t in fs.values()} - {1, 2})[-1]",
+   "format": "word",
+   "kind": "result",
+   "source": "data/locobench-slot3-test/state.json",
+   "value": 4
+  },
+  "txFillerSentencesOverMinWord": {
+   "display": "three",
+   "expr": "sorted({len([s for s in re.split(r'(?<=[.!?])\\s+', t.strip()) if s]) for f in d['families'].values() for fs in f['artifacts']['fillers'].values() for t in fs.values()} - {1, 2})[0]",
+   "format": "word",
+   "kind": "result",
+   "source": "data/locobench-slot3-test/state.json",
+   "value": 3
+  },
+  "txFinalClaimOrderFamilies": {
+   "display": "48",
+   "expr": "d['counts']['E8']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 48
+  },
+  "txFinalClaimOrderInc": {
+   "display": "36",
+   "expr": "sum(x['E8'] and x['primary']!='ORDER' for x in d['selected_families'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 36
+  },
+  "txFinalClaimOrderKeys": {
+   "display": "40{,}800",
+   "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E8'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+   "value": 40800
+  },
+  "txFinalClaimOrderOrder": {
+   "display": "12",
+   "expr": "sum(x['E8'] and x['primary']=='ORDER' for x in d['selected_families'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 12
+  },
+  "txFinalClaimOrderSharedWord": {
+   "display": "three",
+   "expr": "d['counts']['E8']['questions_seen_in_prior_panels']",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 3
+  },
+  "txFinalDevKeys": {
+   "display": "336",
+   "expr": "d['development_evaluator_keys']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/request_totals.json",
+   "value": 336
+  },
+  "txFinalDevKeysTwo": {
+   "display": "336",
+   "expr": "sum([r['task'] in ('graph','rating') and str(r['key'][2]).startswith('DEV') and r['ok'] for r in d])",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+   "value": 336
+  },
+  "txFinalEvaluatorAttempts": {
+   "display": "52{,}434",
+   "expr": "sum([r['task'] in ('graph','rating') and not str(r['key'][2]).startswith('DEV') for r in d])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+   "value": 52434
+  },
+  "txFinalFailedAttempts": {
+   "display": "114",
+   "expr": "sum([r['task'] in ('graph','rating') and not str(r['key'][2]).startswith('DEV') and not r['ok'] for r in d])",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+   "value": 114
+  },
+  "txFinalGenerateAttempts": {
+   "display": "98",
+   "expr": "sum(r['task']=='generate' for r in d)",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+   "value": 98
+  },
+  "txFinalHolmClaimOrderWord": {
+   "display": "three",
+   "expr": "sum(1 for k,v in d['contrasts'].items() if k.startswith('E8/') and v.get('p_holm') is not None)",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+   "value": 3
+  },
+  "txFinalHolmPromptWord": {
+   "display": "six",
+   "expr": "sum(1 for k,v in d['contrasts'].items() if k.startswith('E12/') and v.get('p_holm') is not None)",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+   "value": 6
+  },
+  "txFinalHolmSelectionWord": {
+   "display": "three",
+   "expr": "sum(1 for k,v in d['contrasts'].items() if k.startswith('E11a/') and v.get('p_holm') is not None)",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+   "value": 3
+  },
+  "txFinalInputMaps": {
+   "display": "1{,}224",
+   "expr": "d['input_maps_checked']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+   "value": 1224
+  },
+  "txFinalKeysClaimOrder": {
+   "display": "40{,}800",
+   "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E8'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+   "value": 40800
+  },
+  "txFinalKeysPrompt": {
+   "display": "7{,}200",
+   "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E12'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+   "value": 7200
+  },
+  "txFinalKeysSelection": {
+   "display": "4{,}320",
+   "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E11a'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+   "value": 4320
+  },
+  "txFinalPeakEndpoint": {
+   "display": "24",
+   "expr": "max(d['peak_endpoint_concurrency'].values())",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+   "value": 24
+  },
+  "txFinalPeakGlobal": {
+   "display": "64",
+   "expr": "d['peak_global_concurrency']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+   "value": 64
+  },
+  "txFinalPlannedKeys": {
+   "display": "52{,}320",
+   "expr": "d['planned_test_keys']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+   "value": 52320
+  },
+  "txFinalPlannedKeysTwo": {
+   "display": "52{,}320",
+   "expr": "d['test_evaluator_keys']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/request_totals.json",
+   "value": 52320
+  },
+  "txFinalProbeAttempts": {
+   "display": "18",
+   "expr": "sum(r['task']=='probe' for r in d)",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+   "value": 18
+  },
+  "txFinalPromptKeys": {
+   "display": "7{,}200",
+   "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E12'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+   "value": 7200
+  },
+  "txFinalProviderAttempts": {
+   "display": "53{,}183",
+   "expr": "d['provider_attempts']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+   "value": 53183
+  },
+  "txFinalQuestions": {
+   "display": "60",
+   "expr": "len({x['question'] for x in d['selected_families']})",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 60
+  },
+  "txFinalRepeatFamilies": {
+   "display": "32",
+   "expr": "d['counts']['E10_repeat']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 32
+  },
+  "txFinalRepeatInc": {
+   "display": "24",
+   "expr": "sum(x['E10_repeat'] and x['primary']!='ORDER' for x in d['selected_families'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 24
+  },
+  "txFinalRepeatOrderWord": {
+   "display": "eight",
+   "expr": "sum(x['E10_repeat'] and x['primary']=='ORDER' for x in d['selected_families'])",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 8
+  },
+  "txFinalSelectionFamilies": {
+   "display": "24",
+   "expr": "d['counts']['E11_local']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 24
+  },
+  "txFinalSelectionKeys": {
+   "display": "4{,}320",
+   "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E11a'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+   "value": 4320
+  },
+  "txFinalSmallPanelSharedWord": {
+   "display": "two",
+   "expr": "d['counts']['E10_repeat']['questions_seen_in_prior_panels']",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 2
+  },
+  "txFinalSuccessKeys": {
+   "display": "52{,}320",
+   "expr": "d['successful_test_keys']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+   "value": 52320
+  },
+  "txFinalTokens": {
+   "display": "133{,}433{,}883",
+   "expr": "d['accounted_tokens']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+   "value": 133433883
+  },
+  "txFinalValidateCalls": {
+   "display": "306",
+   "expr": "sum(r['task']=='validate' for r in d)",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+   "value": 306
+  },
+  "txFreshFormalTestsWord": {
+   "display": "nine",
+   "expr": "len(d['formal_primary_tests']['E6'])",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 9
+  },
+  "txFreshHolmBound": {
+   "display": "0.01",
+   "expr": "min([b for M in [max([d['formal_primary_tests']['E6'][m + '/ALL_INCREASE']['p_holm'] for m in ('gpt6', 'gptoss', 'muse_none')])] for b in (0.001, 0.01, 0.05) if b > M])",
+   "format": ".2f",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 0.01
+  },
+  "txFreshIncFamilies": {
+   "display": "180",
+   "expr": "d['summaries']['E6/full/gpt6/5/ALL_INCREASE']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 180
+  },
+  "txFreshIncQuestions": {
+   "display": "175",
+   "expr": "d['formal_primary_tests']['E6']['gpt6/ALL_INCREASE']['clusters']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 175
+  },
+  "txLocalFamilies": {
+   "display": "48",
+   "expr": "d['summaries']['E5a/full/gpt6/5/ALL_INCREASE']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 48
+  },
+  "txLocalFamiliesThree": {
+   "display": "48",
+   "expr": "d['admission']['local']['admitted_units']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 48
+  },
+  "txLocalFamiliesTwo": {
+   "display": "48",
+   "expr": "d['admission']['local']['admitted_units']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 48
+  },
+  "txLocalNontrivialFamilies": {
+   "display": "48",
+   "expr": "min(v['nontrivial_view_subgroup']['families'] for k,v in d['paired_conditions'].items() if k.startswith('E5a'))",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 48
+  },
+  "txMatchedAdmittedNum": {
+   "display": "0",
+   "expr": "d['admission']['matched']['admitted_units']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 0
+  },
+  "txMatchedCandidates": {
+   "display": "48",
+   "expr": "d['admission']['matched']['candidate_units']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 48
+  },
+  "txMaxTemplateParagraphsWord": {
+   "display": "six",
+   "expr": "max([len([q for q in re.split(r'\\n\\s*\\n', f['artifacts']['template']) if q.strip()]) for f in d['families'].values()])",
+   "format": "word",
+   "kind": "result",
+   "source": "data/locobench-slot3-test/state.json",
+   "value": 6
+  },
+  "txNextCompleteGroups": {
+   "display": "4{,}500",
+   "expr": "d['complete_five_call_groups']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+   "value": 4500
+  },
+  "txNextCompleteGroupsTwo": {
+   "display": "4{,}500",
+   "expr": "d['reference_scores_checked']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+   "value": 4500
+  },
+  "txNextDecoyAdmitted": {
+   "display": "9",
+   "expr": "d['admission']['decoy']['admitted_units']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 9
+  },
+  "txNextDecoyCalls": {
+   "display": "540",
+   "expr": "sum(j['population']=='controls' and j['key'][4]==0 for j in d['jobs'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/request_manifest.json",
+   "value": 540
+  },
+  "txNextDecoyRepeatCalls": {
+   "display": "60",
+   "expr": "sum(j['population']=='controls' and j['key'][4]==1 for j in d['jobs'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/request_manifest.json",
+   "value": 60
+  },
+  "txNextDistanceFamilies": {
+   "display": "24",
+   "expr": "sum(x['distance_subpanel'] for x in d['selected_families'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/next_experiments_selection.json",
+   "value": 24
+  },
+  "txNextEvaluatorAttempts": {
+   "display": "45{,}171",
+   "expr": "sum(r['task'] in ('graph','rating') for r in d)",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+   "value": 45171
+  },
+  "txNextFailedAttempts": {
+   "display": "171",
+   "expr": "d['failed_attempts_retained']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+   "value": 171
+  },
+  "txNextFamiliesPerType": {
+   "display": "16",
+   "expr": "len([x for x in d['selected_families'] if x['primary'] == 'CHAIN'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/next_experiments_selection.json",
+   "value": 16
+  },
+  "txNextFullCalls": {
+   "display": "35{,}760",
+   "expr": "sum(j['population']=='full' for j in d['jobs'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/request_manifest.json",
+   "value": 35760
+  },
+  "txNextGenerateAttempts": {
+   "display": "455",
+   "expr": "sum(r['task']=='generate' for r in d)",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+   "value": 455
+  },
+  "txNextGenerateCalls": {
+   "display": "454",
+   "expr": "sum(r['task']=='generate' and r['ok'] for r in d)",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+   "value": 454
+  },
+  "txNextHolmFullTestsWord": {
+   "display": "nine",
+   "expr": "len(d['formal_primary_tests']['E6'])",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 9
+  },
+  "txNextHolmLocalTestsWord": {
+   "display": "six",
+   "expr": "len(d['formal_primary_tests']['E5a'])",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 6
+  },
+  "txNextIncFamilies": {
+   "display": "180",
+   "expr": "d['summaries']['E6/full/gpt6/5/ALL_INCREASE']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/analysis.json",
+   "value": 180
+  },
+  "txNextLocalCalls": {
+   "display": "8{,}640",
+   "expr": "sum(j['population']=='local' for j in d['jobs'])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/request_manifest.json",
+   "value": 8640
+  },
+  "txNextPanelFamilies": {
+   "display": "48",
+   "expr": "len(d['selected_families'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/next_experiments_selection.json",
+   "value": 48
+  },
+  "txNextPlannedKeys": {
+   "display": "45{,}000",
+   "expr": "d['planned_keys']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+   "value": 45000
+  },
+  "txNextPlannedKeysTwo": {
+   "display": "45{,}000",
+   "expr": "d['successful_keys']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+   "value": 45000
+  },
+  "txNextProbeAttempts": {
+   "display": "20",
+   "expr": "sum(r['task']=='probe' for r in d)",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+   "value": 20
+  },
+  "txNextPromptFiles": {
+   "display": "2{,}996",
+   "expr": "d['unique_prompt_files_verified']",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+   "value": 2996
+  },
+  "txNextReferenceDiscrepancy": {
+   "display": "7.8\\times10^{-16}",
+   "expr": "d['max_reference_lcs_discrepancy']",
+   "format": "sci",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+   "value": 7.771561172376096e-16
+  },
+  "txNextRepeatFamilies": {
+   "display": "12",
+   "expr": "sum(x['repeat_subpanel'] for x in d['selected_families'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/next_experiments_selection.json",
+   "value": 12
+  },
+  "txNextValidateAttempts": {
+   "display": "3{,}049",
+   "expr": "sum(r['task']=='validate' for r in d)",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+   "value": 3049
+  },
+  "txNextValidateCalls": {
+   "display": "3{,}020",
+   "expr": "sum(r['task']=='validate' and r['ok'] for r in d)",
+   "format": ",",
+   "kind": "result",
+   "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+   "value": 3020
+  },
+  "txOrderPairs": {
+   "display": "180",
+   "expr": "d['rates']['lcsgpt']['ORDER_n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/reference_results.json",
+   "value": 180
+  },
+  "txOtherClusters": {
+   "display": "16",
+   "expr": "d['subgroups']['absverd']['other']['clusters']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 16
+  },
+  "txOtherLadders": {
+   "display": "17",
+   "expr": "d['subgroups']['absverd']['other']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 17
+  },
+  "txOtherPairs": {
+   "display": "51",
+   "expr": "int(d['subgroups']['absverd']['other']['n'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 51
+  },
+  "txOtherRatingRise": {
+   "display": "31",
+   "expr": "d['subgroups']['absverd']['other']['value']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 31.372549019607842
+  },
+  "txPairControlEqual": {
+   "display": "629",
+   "expr": "d['pairwise']['pairverd']['groups']['CONTROL']['counts']['equal_both']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 629
+  },
+  "txPairIncCancel": {
+   "display": "22",
+   "expr": "d['pairwise']['pairverd']['groups']['inc']['counts']['cancel']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 22
+  },
+  "txPairIncConsistent": {
+   "display": "504",
+   "expr": "d['pairwise']['pairverd']['groups']['inc']['counts']['same_preference']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 504
+  },
+  "txPairIncEqualWord": {
+   "display": "two",
+   "expr": "d['pairwise']['pairverd']['groups']['inc']['counts']['equal_both']",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 2
+  },
+  "txPairIncMixed": {
+   "display": "12",
+   "expr": "d['pairwise']['pairverd']['groups']['inc']['counts']['mixed']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 12
+  },
+  "txPairOrderEqual": {
+   "display": "179",
+   "expr": "d['pairwise']['pairverd']['groups']['ORDER']['counts']['equal_both']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 179
+  },
+  "txPairOssLambdaSep": {
+   "display": "61",
+   "expr": "d['graphs']['pair_gptoss']['lambda']['sep']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 61.17909576242909
+  },
+  "txPairOssWSep": {
+   "display": "61",
+   "expr": "d['graphs']['pair_gptoss']['weight_of_evidence']['sep']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 61.0716966966967
+  },
+  "txPanelIncPairs": {
+   "display": "108",
+   "expr": "d['e3']['systems']['gpt6/lcs']['increase']['r']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 108
+  },
+  "txPoolClaimsOverMax": {
+   "display": "28",
+   "expr": "sorted({len(f['artifacts']['claims']) for f in d['families'].values()} - {26})[-1]",
+   "format": "d",
+   "kind": "result",
+   "source": "data/locobench-slot3-test/state.json",
+   "value": 28
+  },
+  "txPoolClaimsOverMin": {
+   "display": "27",
+   "expr": "sorted({len(f['artifacts']['claims']) for f in d['families'].values()} - {26})[0]",
+   "format": "d",
+   "kind": "result",
+   "source": "data/locobench-slot3-test/state.json",
+   "value": 27
+  },
+  "txPromptFamilies": {
+   "display": "24",
+   "expr": "d['evidence']['analysis/contrasts:E12/gpt6/structured']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 24
+  },
+  "txPromptOssParaphrasedGain": {
+   "display": "25.0",
+   "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['value']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 25.0
+  },
+  "txPromptOssParaphrasedHi": {
+   "display": "41.7",
+   "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['hi']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 41.666666666666664
+  },
+  "txPromptOssParaphrasedLo": {
+   "display": "8.3",
+   "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['lo']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 8.333333333333334
+  },
+  "txPromptOssParaphrasedP": {
+   "display": "0.070",
+   "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['p_raw']",
+   "format": ".3f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 0.0703125
+  },
+  "txPromptOssParaphrasedPHolm": {
+   "display": "0.422",
+   "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['p_holm']",
+   "format": ".3f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 0.421875
+  },
+  "txPromptOssStructuredGain": {
+   "display": "16.7",
+   "expr": "d['evidence']['analysis/contrasts:E12/gptoss/structured']['value']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 16.666666666666668
+  },
+  "txPromptResponses": {
+   "display": "120",
+   "expr": "sum(k.startswith('E12/baseline/') for k in d['inputs'])",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+   "value": 120
+  },
+  "txReadingsExtraLinkRatersWord": {
+   "display": "two",
+   "expr": "sum([len(r.get('other_links') or []) > 0 for r in [x for x in d['families']['f075']['artifacts']['filler_log'] if x['slot']=='S1' and x['kind']=='conflict' and x['attempt']==0][0]['readings']])",
+   "format": "word",
+   "kind": "result",
+   "source": "data/locobench-slot3-test/state.json",
+   "value": 2
+  },
+  "txRefCallsGraphGptSixPlanned": {
+   "display": "5{,}960",
+   "expr": "sum([r['graph_k'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/graph_gpt6/records/*.json",
+   "value": 5960
+  },
+  "txRefCallsGraphGptSixRequests": {
+   "display": "5{,}964",
+   "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/graph_gpt6/records/*.json",
+   "value": 5964
+  },
+  "txRefCallsGraphGptSixValid": {
+   "display": "5{,}960",
+   "expr": "sum([r['graph_samples'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/graph_gpt6/records/*.json",
+   "value": 5960
+  },
+  "txRefCallsGraphGptossPlanned": {
+   "display": "5{,}960",
+   "expr": "sum([r['graph_k'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/graph_gptoss/records/*.json",
+   "value": 5960
+  },
+  "txRefCallsGraphGptossRequests": {
+   "display": "6{,}054",
+   "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/graph_gptoss/records/*.json",
+   "value": 6054
+  },
+  "txRefCallsGraphGptossValid": {
+   "display": "5{,}960",
+   "expr": "sum([r['graph_samples'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/graph_gptoss/records/*.json",
+   "value": 5960
+  },
+  "txRefCallsGraphLlamaPlanned": {
+   "display": "5{,}960",
+   "expr": "sum([r['graph_k'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/graph_llama/records/*.json",
+   "value": 5960
+  },
+  "txRefCallsGraphLlamaRequests": {
+   "display": "7{,}403",
+   "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/graph_llama/records/*.json",
+   "value": 7403
+  },
+  "txRefCallsGraphLlamaValid": {
+   "display": "5{,}908",
+   "expr": "sum([r['graph_samples'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/graph_llama/records/*.json",
+   "value": 5908
+  },
+  "txRefCallsPairGptossRequests": {
+   "display": "36{,}120",
+   "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/pair_gptoss/records/*.json",
+   "value": 36120
+  },
+  "txRefCallsPairLlamaRequests": {
+   "display": "37{,}513",
+   "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/pair_llama/records/*.json",
+   "value": 37513
+  },
+  "txRefDirectGptCalls": {
+   "display": "5{,}960",
+   "expr": "sum([r['diagnostics']['runs_scored'] for rows in files.values() for r in rows])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/baselines/judge__gpt-6-sol__direct.shard*.jsonl",
+   "value": 5960
+  },
+  "txRefDirectOssCalls": {
+   "display": "5{,}960",
+   "expr": "sum([r['diagnostics']['runs_scored'] for rows in files.values() for r in rows])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/baselines/judge__gpt-oss-120b__direct.shard*.jsonl",
+   "value": 5960
+  },
+  "txRefGevalGptCalls": {
+   "display": "5{,}960",
+   "expr": "sum([r['diagnostics']['runs_scored'] for rows in files.values() for r in rows])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/baselines/judge__gpt-6-sol__geval.shard*.jsonl",
+   "value": 5960
+  },
+  "txRefGevalOssCalls": {
+   "display": "5{,}960",
+   "expr": "sum([r['diagnostics']['runs_scored'] for rows in files.values() for r in rows])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/baselines/judge__gpt-oss-120b__geval.shard*.jsonl",
+   "value": 5960
+  },
+  "txRefPairControlCallsPlanned": {
+   "display": "2{,}856",
+   "expr": "len({str(r['key']) for r in d})",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/fair_judges/pairwise_verdicts__gpt-6-sol.jsonl",
+   "value": 2856
+  },
+  "txRefPairControlCallsValid": {
+   "display": "2{,}856",
+   "expr": "len({str(r['key']) for r in d if r.get('ok')})",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/fair_judges/pairwise_verdicts__gpt-6-sol.jsonl",
+   "value": 2856
+  },
+  "txRefPairTextCallsPlanned": {
+   "display": "2{,}856",
+   "expr": "len({str(r['key']) for r in d})",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/fair_judges/pairwise__gpt-6-sol.jsonl",
+   "value": 2856
+  },
+  "txRefPairTextCallsValid": {
+   "display": "2{,}854",
+   "expr": "len({str(r['key']) for r in d if r.get('ok')})",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/fair_judges/pairwise__gpt-6-sol.jsonl",
+   "value": 2854
+  },
+  "txRefPairsPairGptoss": {
+   "display": "28{,}249",
+   "expr": "sum([r['num_pairs_scored'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/pair_gptoss/records/*.json",
+   "value": 28249
+  },
+  "txRefPairsPairLlama": {
+   "display": "28{,}249",
+   "expr": "sum([r['num_pairs_scored'] for r in files.values()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/arms/pair_llama/records/*.json",
+   "value": 28249
+  },
+  "txRefRatingCallsPlanned": {
+   "display": "3{,}576",
+   "expr": "len({r['key'][0] for r in d}) * len({r['key'][1] for r in d})",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/fair_judges/absolute__gpt-6-sol.jsonl",
+   "value": 3576
+  },
+  "txRefRatingCallsValid": {
+   "display": "3{,}576",
+   "expr": "len({str(r['key']) for r in d if r.get('ok')})",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/fair_judges/absolute__gpt-6-sol.jsonl",
+   "value": 3576
+  },
+  "txRepeatControlFamilies": {
+   "display": "32",
+   "expr": "d['evidence']['analysis/repeats:gpt6/lcs/CONTROL']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 32
+  },
+  "txRepeatFamilies": {
+   "display": "32",
+   "expr": "d['counts']['E10_repeat']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 32
+  },
+  "txRepeatOrderFamiliesWord": {
+   "display": "eight",
+   "expr": "d['evidence']['analysis/repeats:gpt6/lcs/ORDER']['families']",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 8
+  },
+  "txRepeatResponses": {
+   "display": "160",
+   "expr": "len({r['input_id'] for r in d['request_manifest'] if r['repeat']>=1})",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+   "value": 160
+  },
+  "txSelectionAutoCoverage": {
+   "display": "41.0",
+   "expr": "100*d['evidence']['original_manifest/selection_audit:automatic']['mean_target_sentence_coverage']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 40.97222222222222
+  },
+  "txSelectionAutoTargetRecovery": {
+   "display": "42.7",
+   "expr": "d['evidence']['extraction_diagnostics:local/automatic/gpt6/target']['value']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 42.70833333333333
+  },
+  "txSelectionAutoWords": {
+   "display": "140.7",
+   "expr": "d['evidence']['original_manifest/selection_audit:automatic']['mean_words']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 140.72222222222223
+  },
+  "txSelectionEligibleFamilies": {
+   "display": "24",
+   "expr": "d['local_admission']['eligible_families']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+   "value": 24
+  },
+  "txSelectionFamilies": {
+   "display": "24",
+   "expr": "d['contrasts']['E11a/gpt6/lcs']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+   "value": 24
+  },
+  "txSelectionFamiliesThree": {
+   "display": "24",
+   "expr": "d['evidence']['analysis/summaries:E11a/oracle/gpt6/lcs/ALL_INCREASE/joint']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 24
+  },
+  "txSelectionFamiliesTwo": {
+   "display": "24",
+   "expr": "d['counts']['E11_local']['families']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+   "value": 24
+  },
+  "txSelectionGptOracleLcs": {
+   "display": "100",
+   "expr": "d['evidence']['analysis/summaries:E11a/oracle/gpt6/lcs/ALL_INCREASE/joint']['value']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 100.0
+  },
+  "txSelectionGptOracleWilsonHi": {
+   "display": "100.0",
+   "expr": "d['evidence']['analysis/summaries:E11a/oracle/gpt6/lcs/ALL_INCREASE/joint']['wilson_95'][1]",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 100.0
+  },
+  "txSelectionGptOracleWilsonLo": {
+   "display": "86.2",
+   "expr": "d['evidence']['analysis/summaries:E11a/oracle/gpt6/lcs/ALL_INCREASE/joint']['wilson_95'][0]",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 86.20237953250198
+  },
+  "txSelectionOracleCoverage": {
+   "display": "100",
+   "expr": "100*d['evidence']['original_manifest/selection_audit:oracle']['mean_target_sentence_coverage']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 100.0
+  },
+  "txSelectionOracleTargetRecovery": {
+   "display": "100",
+   "expr": "d['evidence']['extraction_diagnostics:local/oracle/gpt6/target']['value']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 100.0
+  },
+  "txSelectionOracleWords": {
+   "display": "110.9",
+   "expr": "d['evidence']['original_manifest/selection_audit:oracle']['mean_words']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+   "value": 110.875
+  },
+  "txSemanticAdmitted": {
+   "display": "0",
+   "expr": "d['E7']['admitted']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+   "value": 0
+  },
+  "txSemanticCandidates": {
+   "display": "12",
+   "expr": "d['E7']['candidates']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+   "value": 12
+  },
+  "txSemanticDistanceAdmitted": {
+   "display": "0",
+   "expr": "d['E11b']['admitted']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+   "value": 0
+  },
+  "txSemanticDistanceCandidates": {
+   "display": "6",
+   "expr": "d['E11b']['candidates']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+   "value": 6
+  },
+  "txSemanticDistanceCandidatesWord": {
+   "display": "six",
+   "expr": "d['E11b']['candidates']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+   "value": 6
+  },
+  "txSevenConstrGeminiValidate": {
+   "display": "324",
+   "expr": "d['coverage']['groups']['gemini31/-/validate/-/-']['attempts']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 324
+  },
+  "txSevenConstrGptSixOneGenerate": {
+   "display": "151",
+   "expr": "d['coverage']['groups']['gpt61/-/generate/-/-']['attempts']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 151
+  },
+  "txSevenConstrLlamaValidate": {
+   "display": "332",
+   "expr": "d['coverage']['groups']['llama/-/validate/-/-']['attempts']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 332
+  },
+  "txSevenConstrLunaValidate": {
+   "display": "324",
+   "expr": "d['coverage']['groups']['luna/-/validate/-/-']['attempts']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 324
+  },
+  "txSevenConstrOpusFiveGenerate": {
+   "display": "48",
+   "expr": "d['coverage']['groups']['opus5/-/generate/-/-']['attempts']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 48
+  },
+  "txSevenControlLadders": {
+   "display": "48",
+   "expr": "sum(l['type']=='CONTROL' for f in d['families'] for l in f['ladders'])",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/panel.json",
+   "value": 48
+  },
+  "txSevenControlPairs": {
+   "display": "144",
+   "expr": "sum(3 for f in d['families'] for l in f['ladders'] if l['type']=='CONTROL')",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/panel.json",
+   "value": 144
+  },
+  "txSevenFamilies": {
+   "display": "48",
+   "expr": "len(d['families'])",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/panel.json",
+   "value": 48
+  },
+  "txSevenImprovingPairs": {
+   "display": "108",
+   "expr": "sum(3 for f in d['families'] for l in f['ladders'] if l['declared']=='increase')",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/panel.json",
+   "value": 108
+  },
+  "txSevenIncLadders": {
+   "display": "36",
+   "expr": "sum(l['declared']=='increase' for f in d['families'] for l in f['ladders'])",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/panel.json",
+   "value": 36
+  },
+  "txSevenInklingDisabledCallsWord": {
+   "display": "four",
+   "expr": "d['coverage']['discontinued']['inkling_disabled']['valid']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 4
+  },
+  "txSevenInklingMissingWord": {
+   "display": "seven",
+   "expr": "d['models']['inkling_off']['exhausted']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/collection_status.json",
+   "value": 7
+  },
+  "txSevenOrderLadders": {
+   "display": "12",
+   "expr": "sum(l['type']=='ORDER' for f in d['families'] for l in f['ladders'])",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/panel.json",
+   "value": 12
+  },
+  "txSevenOrderPairs": {
+   "display": "36",
+   "expr": "sum(3 for f in d['families'] for l in f['ladders'] if l['type']=='ORDER')",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/panel.json",
+   "value": 36
+  },
+  "txSevenOssMissingWord": {
+   "display": "one",
+   "expr": "d['models']['gptoss']['exhausted']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/collection_status.json",
+   "value": 1
+  },
+  "txSevenResponses": {
+   "display": "240",
+   "expr": "len(d['items'])",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/panel.json",
+   "value": 240
+  },
+  "txSignCompPlusRiseFirst": {
+   "display": "1",
+   "expr": "d['steps']['compplus']['SIGN:01']['counts']['r']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 1
+  },
+  "txSignCompPlusRiseSecond": {
+   "display": "53",
+   "expr": "d['steps']['compplus']['SIGN:12']['counts']['r']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 53
+  },
+  "txSignLcsGptRiseFirst": {
+   "display": "60",
+   "expr": "d['steps']['lcsgpt']['SIGN:01']['counts']['r']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 60
+  },
+  "txSignLcsGptRiseSecond": {
+   "display": "50",
+   "expr": "d['steps']['lcsgpt']['SIGN:12']['counts']['r']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 50
+  },
+  "txSignNoPrecRiseSecondWord": {
+   "display": "seven",
+   "expr": "d['stance_precision']['SIGN:12']['stance_changes']-d['stance_precision']['SIGN:12']['precision_rises']",
+   "format": "word",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 7
+  },
+  "txSignPrecRiseSecond": {
+   "display": "53",
+   "expr": "d['stance_precision']['SIGN:12']['precision_rises']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 53
+  },
+  "txSignStanceChangeSecond": {
+   "display": "60",
+   "expr": "d['stance_precision']['SIGN:12']['stance_changes']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 60
+  },
+  "txSignStepN": {
+   "display": "60",
+   "expr": "int(d['steps']['compplus']['SIGN:01']['n'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 60
+  },
+  "txSignStepNFour": {
+   "display": "60",
+   "expr": "int(d['steps']['lcsgpt']['SIGN:12']['n'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 60
+  },
+  "txSignStepNThree": {
+   "display": "60",
+   "expr": "int(d['steps']['lcsgpt']['SIGN:01']['n'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 60
+  },
+  "txSignStepNTwo": {
+   "display": "60",
+   "expr": "int(d['steps']['compplus']['SIGN:12']['n'])",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 60
+  },
+  "txSixParagraphTemplatesWordCap": {
+   "display": "One",
+   "expr": "sum([len([q for q in re.split(r'\\n\\s*\\n', f['artifacts']['template']) if q.strip()]) == 6 for f in d['families'].values()])",
+   "format": "Word",
+   "kind": "result",
+   "source": "data/locobench-slot3-test/state.json",
+   "value": 1
+  },
+  "txSurfaceFamilies": {
+   "display": "36",
+   "expr": "len({k.rsplit('-r',1)[0] for k in d})",
+   "format": "d",
+   "kind": "result",
+   "source": "data/locobench-arr-controls-v1/candidates.json",
+   "value": 36
+  },
+  "txSurfaceFloorKept": {
+   "display": "99",
+   "expr": "math.floor(min(d['rates']['precision']['inv_kept'], d['rates']['disceg']['inv_kept']))",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/reference_results.json",
+   "value": 99
+  },
+  "txSurfaceGlmLcsRise": {
+   "display": "100",
+   "expr": "d['e1']['systems']['glm/lcs']['matched_short']['increase']['r']['value']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 100.0
+  },
+  "txSurfaceGlmPairedCommonPairsWord": {
+   "display": "five",
+   "expr": "d['e1']['paired_crossings']['glm/lcs']['matched_long-minus-matched_short']['n']",
+   "format": "word",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 5
+  },
+  "txSurfaceMarkerParaphrases": {
+   "display": "65",
+   "expr": "sum(m['kind']=='marker_paraphrase' for m in d['surface_audit']['mechanical_checks'])",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 65
+  },
+  "txSurfacePairedCommonPairs": {
+   "display": "12",
+   "expr": "d['e1']['paired_crossings']['gpt6/lcs']['matched_long-minus-matched_short']['n']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 12
+  },
+  "txSurfacePassageVersions": {
+   "display": "396",
+   "expr": "d['surface_audit']['candidate_fillers']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_20261209/analysis.json",
+   "value": 396
+  },
+  "txSurfacePassages": {
+   "display": "132",
+   "expr": "len({k.split('|')[0] for k in d['attempts']})",
+   "format": "d",
+   "kind": "result",
+   "source": "data/locobench-arr-controls-v1/generation.json",
+   "value": 132
+  },
+  "txSweepAnsweredKeys": {
+   "display": "153{,}609",
+   "expr": "len({path + str(r['key']) for path, rows in files.items() for r in rows if r.get('ok')})",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/sweep/*__*.jsonl",
+   "value": 153609
+  },
+  "txSweepHaikuAbsVerdJointN": {
+   "display": "179",
+   "expr": "d['rates']['sw:absverd:claude-haiku-5-5']['joint_n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/reference_results.json",
+   "value": 179
+  },
+  "txSweepHaikuDirectJointN": {
+   "display": "179",
+   "expr": "d['rates']['sw:direct:claude-haiku-5-5']['joint_n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/reference_results.json",
+   "value": 179
+  },
+  "txSweepHaikuGevalJointN": {
+   "display": "178",
+   "expr": "d['rates']['sw:geval:claude-haiku-5-5']['joint_n']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/reference_results.json",
+   "value": 178
+  },
+  "txSweepPlannedKeys": {
+   "display": "153{,}672",
+   "expr": "sum([len({str(r['key']) for r in rows}) if path.split('/')[-1].split('__')[0] in ('pair', 'pairverd') else len({r['key'][0] for r in rows}) * len({r['key'][1] for r in rows}) for path, rows in files.items()])",
+   "format": ",",
+   "kind": "result",
+   "source": "results/arr2027_slot3_test/sweep/*__*.jsonl",
+   "value": 153672
+  },
+  "txTransferAdmitted": {
+   "display": "0",
+   "expr": "d['E9']['admitted']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+   "value": 0
+  },
+  "txTransferCandidates": {
+   "display": "12",
+   "expr": "d['E9']['candidates']",
+   "format": "d",
+   "kind": "result",
+   "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+   "value": 12
+  },
+  "txVariantSignedRiseGain": {
+   "display": "1.1",
+   "expr": "d['graphs']['graph_gpt6']['weighted']['rise_minus_lcs']['value']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 1.1111111111111112
+  },
+  "txVariantSignedRiseGainHi": {
+   "display": "2.7",
+   "expr": "d['graphs']['graph_gpt6']['weighted']['rise_minus_lcs']['hi']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 2.7028434684684677
+  },
+  "txVariantSignedRiseGainLo": {
+   "display": "0.0",
+   "expr": "d['graphs']['graph_gpt6']['weighted']['rise_minus_lcs']['lo']",
+   "format": ".1f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 0.0
+  },
+  "txWorldClusters": {
+   "display": "159",
+   "expr": "d['subgroups']['absverd']['world']['clusters']",
+   "format": "d",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 159
+  },
+  "txWorldRatingDiff": {
+   "display": "26",
+   "expr": "d['subgroups']['absverd']['difference']['value']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 26.296162636833873
+  },
+  "txWorldRatingDiffEqualType": {
+   "display": "26",
+   "expr": "d['subgroups']['absverd']['equal_overlap_type_difference']['value']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 25.850246531361083
+  },
+  "txWorldRatingDiffEqualTypeHi": {
+   "display": "41",
+   "expr": "d['subgroups']['absverd']['equal_overlap_type_difference']['hi']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 40.98477625665417
+  },
+  "txWorldRatingDiffEqualTypeLo": {
+   "display": "11",
+   "expr": "d['subgroups']['absverd']['equal_overlap_type_difference']['lo']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 11.201483704749947
+  },
+  "txWorldRatingDiffHi": {
+   "display": "42",
+   "expr": "d['subgroups']['absverd']['difference']['hi']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 42.38184588690661
+  },
+  "txWorldRatingDiffLo": {
+   "display": "9",
+   "expr": "d['subgroups']['absverd']['difference']['lo']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 8.9877200656723
+  },
+  "txWorldRatingRise": {
+   "display": "58",
+   "expr": "d['subgroups']['absverd']['world']['value']",
+   "format": ".0f",
+   "kind": "result",
+   "source": "docs/arr2027/locobench/review_followup.json",
+   "value": 57.668711656441715
+  }
+ },
+ "renderer_sha256": "9daa6198fbc2ade6775a8800ee1475c9a57d177cc70d43e5aaed3ee4b9c64298",
+ "source_sha256": {
+  "data/locobench-arr-controls-v1/candidates.json": "dcf11454ad40fe85d457856253b9fd58735ad10652a00d540ebf259180457637",
+  "data/locobench-arr-controls-v1/generation.json": "4c731d7fc6fc882998fd869d7b497902a92d729aaaa8620cb179ad74a281546e",
+  "data/locobench-slot3-test/config.json": "f55b88d63646b915ec0bc43e6aec5989bc664f3bfd1e33adf63ec4d1f3063b90",
+  "data/locobench-slot3-test/families.json": "623c4ad222e59b56886b8aaaaf2fee78da53e1536cf3a233759058fd58f32732",
+  "data/locobench-slot3-test/state.json": "2d5e8d0d15c0a564b7f225c121a9ffdaf9ce0fd254a9d5da598e471061ae2937",
+  "docs/arr2027/locobench/consolidated_presentation_data.json": "6c0fb0cd33c0cf17ea5be0965b8db8de99dcee95b331b1ab3723cba8504d56dd",
+  "docs/arr2027/locobench/experiments_7_12_design.json": "362be646940ade5bee2bf758e9623dfd219a0d9aad798c2eaf0123032164eaa3",
+  "docs/arr2027/locobench/experiments_7_12_selection.json": "3f46a42ef085ae2e638defe7035009aac902ae2be2ab70788c02c45da867291f",
+  "docs/arr2027/locobench/figure3_surface_data.json": "cc647514eb3f0a497af614fcfeb1af578f47490d2125c36a2e2440217cbbedb6",
+  "docs/arr2027/locobench/next_experiments_design.json": "dd5722f2bcb04ee2e9058383446ad89551e4cac5042a6e42c4a4596cd3c81910",
+  "docs/arr2027/locobench/next_experiments_selection.json": "bc7a789023005364c884551b8ebc7837ff72323d1caf3bb51d005199d5a0934a",
+  "docs/arr2027/locobench/presentation_data.json": "cc04bd18df8f6ce62eeb22cfb22ffa5107566e2fea650ebb5c4cb5fbc1fa523d",
+  "docs/arr2027/locobench/prompts/EXPERIMENT_GENERATION.txt": "b703ee51a5b7b68e45c52626f0a70fc3766de5af6f691311783f9187ec893aad",
+  "docs/arr2027/locobench/prompts/INSERT_S4_LAYOUT_CONFLICT.txt": "5e14c97e13306e3b0bf6a06062d306c978cce6b41184b5bd38a23022cb586fbf",
+  "docs/arr2027/locobench/prompts/INSERT_S4_LAYOUT_ORDER.txt": "4afb7a5cfb69bd6276f0f18451a981ada70d46be02bd15ea2db447b5c6cd4871",
+  "docs/arr2027/locobench/prompts/PROMPT_P2.txt": "d51c545b3a0548656a551954e2a8503a4e64967a4cec784eef07aae0d81f9c51",
+  "docs/arr2027/locobench/prompts/PROMPT_S3.txt": "32a5f02159cbe5a5833d04c5a967c735fcf7fbe269c1df6de95d659f034db0a4",
+  "docs/arr2027/locobench/prompts/PROMPT_S4.txt": "8b52c6ed8f505f2b34e3dbac210633834863b238643c6ab79fbe013cf586dee2",
+  "docs/arr2027/locobench/prompts/PROMPT_V3.txt": "4a774b150f6c040a7b25107745bf8bfec618c25c00778c368b58daa39bdd5dd1",
+  "docs/arr2027/locobench/reference_results.json": "f83af5e0c821e9ecf70e8970c260200e5910c574acaeb44d7bb08e5716aa1961",
+  "docs/arr2027/locobench/review_followup.json": "fcf039c1538ea2927429ba2724f78da1940d1fb4ac9d974a6015a5d3b9018f3a",
+  "docs/arr2027/locobench/study/brief.md": "600016f237e863c70f0fa0d32f27c56605184a6ba6162d44a63c8de23800da8e",
+  "docs/arr2027/locobench/study/preregistration.md": "930e0d87506298b096260c796f68feefee448aaed47b22b28af2c06416757151",
+  "results/arr2027_slot3_test/arms/graph_gpt6/records/locobench-slot3-test-f001-t0__mined_gpt-6-sol_graph_k5-tv2.json": "e9d014918f6e7362e1266ed30fcc69b2394cc34835af85c261bdeff392af20e8",
+  "results/arr2027_slot3_test/arms/graph_gpt6/results.json": "b3fe964c8c2b54264adc476f214f75c5b6d063b6556965ee1d3a364d5bbb98eb",
+  "results/arr2027_slot3_test/arms/pair_gptoss/results.json": "9ad55c85738f6acff1e65844fb5e918fcb5039df4664aa3392544b68d0496516",
+  "results/arr2027_slot3_test/baselines/judge__gpt-6-sol__geval.shard0.jsonl": "e8c7baea748d318eea05a138f4084236d1c04392f3fca7ce447dc636d1301a3f",
+  "results/arr2027_slot3_test/fair_judges/absolute__gpt-6-sol.jsonl": "4916a28a031e4c52eee9f1eca7c129d722f7f14bc0568073e12b1fee77bdd83b",
+  "results/arr2027_slot3_test/fair_judges/pairwise__gpt-6-sol.jsonl": "1c6039fc6b4e1dbe77426f7819a79c86453cc8e35f82a0930472d2b52f12bf7a",
+  "results/arr2027_slot3_test/fair_judges/pairwise_verdicts__gpt-6-sol.jsonl": "eec8803248a7139ff29d2b2d878013c1865e9eb995a16e7ed288c576613d61ce",
+  "results/locobench_arr_experiments_20261209/analysis.json": "03676170920e5d259a59aa32407de2da1070e7bf2fe563ad8895847949a50c60",
+  "results/locobench_arr_experiments_20261209/collection_status.json": "e98556231af379cd98a24e81b4b7ae1127a7622d94533c71f5b89cac1ed34fc5",
+  "results/locobench_arr_experiments_20261209/frozen_config.json": "41220109f7b0299cbf5f1992fc1ea49af0ec5c6df98297a7b0fb7cf145637ebd",
+  "results/locobench_arr_experiments_20261209/panel.json": "88c06ea21cf521635a02813e620e3115cc43df42174c5f167d2c973b8660e4c6",
+  "results/locobench_arr_experiments_7_12_20261211/analysis.json": "77533fb6fa9cb09b93b68a3a5be1a2954ff6e559cde629244aebcdb36d90e0de",
+  "results/locobench_arr_experiments_7_12_20261211/calls.jsonl": "7092616442c68a0f05d1a97a4ff573110abd0a7df2b529c039e96b64f65597b2",
+  "results/locobench_arr_experiments_7_12_20261211/coverage.json": "3c83d00c9193bd2d1299cb2abc1f1e63e9bc0e9705c86141a53c44e5adfe531c",
+  "results/locobench_arr_experiments_7_12_20261211/development_gates.json": "00d18a163a2fcb94c3c1a13226ad11f826e1bbec1319de3f473d05c831450daa",
+  "results/locobench_arr_experiments_7_12_20261211/final_verification.json": "69dbec36b54212206f304274dd04264bd72b11857f51ce539a8143af6079cdcd",
+  "results/locobench_arr_experiments_7_12_20261211/original_manifest.json": "ef6964ae3e606d3c13c59ebda7d4082fff3823a93b1c83f112355e8c3af53cd9",
+  "results/locobench_arr_experiments_7_12_20261211/repeat_observations.json": "c8d010e592072b0e226816ef24ce6c05f105c1ebf004490c12d8f6d68ebdf743",
+  "results/locobench_arr_experiments_7_12_20261211/request_totals.json": "92404a8ce6f8c8565ab710c62e0d74960b99a657df0cbf5e54f3d46b6f9a69db",
+  "results/locobench_arr_experiments_7_12_20261211/runtime_config.json": "8a9e5717beb0f997bbea03de1eff81f7667dfb82d6ed4fffba90324456dc8300",
+  "results/locobench_arr_next_package_20261210/analysis.json": "fd079ce5a4aee025db3c638b857be7a74541c35eb13eda6a50b1844dc12fd7cd",
+  "results/locobench_arr_next_package_20261210/calls.jsonl": "0a7fa0e824d062062269bfbf28cb2a595b86d11e1938c6371bcb69fd68d08b2e",
+  "results/locobench_arr_next_package_20261210/extraction/analysis.json": "4f2d9c60437d6ef0709b82be1f9ad3d997463f79d2b69d10b94f0bf85e569c10",
+  "results/locobench_arr_next_package_20261210/final_verification.json": "f3371bef202247a6884a137b9b64699db1f3dfc1344ecf554a13dff3b3a34380",
+  "results/locobench_arr_next_package_20261210/frozen_design.json": "a9667a137dae76aec9a7ce1ff335ba1dad7711ee376dd767af38e7934cbbf6a6",
+  "results/locobench_arr_next_package_20261210/request_manifest.json": "406fe8eb3670e154ea6fb9115b87ce5f5b60eb5db770d506a0edba475c11077f",
+  "scripts/arr_slot3_eval.py": "7e07178e7ccdfac123d2245cb39279f63d2ccc635e6202ab24caa475d0e82ba6",
+  "scripts/locobench_712_analysis.py": "643483221fb345b7454f441d2a0a075ff1fa606100f3d7223efcb7b3b3af8ae9",
+  "scripts/locobench_712_construction.py": "62acf718e138d6f8f68077ff10d361106756d04fd25f682ac0e98e4a2b575587",
+  "scripts/locobench_712_inputs.py": "314e7d8551f0679143226c5a539049f2432a40a3ec9dfb6db90e434e323db797",
+  "scripts/locobench_experiments.py": "241c31c7308ff47e06b3b2d796573e76512070ddef6ec59ff99a75693235eb52",
+  "scripts/locobench_experiments_analysis.py": "0b334d99ba363eafab80e0b3108a6d791ace38f64e00eb52e9af1843c454effd",
+  "scripts/locobench_model_names.py": "6a3702e13ff116c0c315a14aa5bd1eeff401c433db7913b1a257879bf302a585",
+  "scripts/locobench_next_common.py": "7f84d4f2650d969ecb226b9a9d4837895313f9e2d6d4c929cae3cbbbcabb44d0",
+  "scripts/locobench_next_construction.py": "866487301bffbe04b1abd9289c31a441b6c1dc217ca081b3ef00c121da2df44a",
+  "scripts/locobench_next_report.py": "2b515e7b803f2ca664a26a66873950f2825cf685ddeba363c11e0b10426c1795",
+  "scripts/locobench_presentation.py": "83c4fce5049f6bd96f0a1d51b5f59b1e5d964d114ee7b4be2fa00035ee02d691",
+  "scripts/locobench_reference.py": "c05b3f9377e3727ae552ea388ab05a6f78c1c80593a7d7849041c16c2917c499",
+  "scripts/locobench_response_nli.py": "f107b137b9aa55db4b4743d2fc4a3bfdd07cc7d8b586fe3783e7ae367cf71e0a",
+  "scripts/locobench_study_analyze.py": "5e9169ab213495c21e1c5b3edd8403551106726610b18dbf0452373d6dace34b",
+  "scripts/locobench_study_build.py": "b669e1579563d09bd20255964f197c0315ba65f141435464e06546eee1c86e03",
+  "scripts/run_judge_sweep.py": "8bf44d120486384a693ed4c7959df83d707cdab01ab3b047b98729a5187d7a27",
+  "src/fact_reasoner/coherence_baselines/discourse.py": "2682b057c08cf01c0ddfefe7c3c05dcae2e6640f82b85d3b6402c4d7acb608c0",
+  "src/fact_reasoner/lcs/candidate_pairs.py": "51924fd6d9cfa2c1aaeda7da03f0bc1b72be71471d15215ef5bf546bab06ffed",
+  "src/fact_reasoner/lcs/variants.py": "a654150806b2b8cf8d1231770765324d9f1ed74d373e661173790bf38bc63c44",
+  "src/fact_reasoner/locobench/pipeline_slot3.py": "f3b012594f100283ddda487e3371dfa3b2e6e26aa34db727ba046d70e967efff",
+  "src/fact_reasoner/locobench/prompts.py": "56cf848aabe7ba7ef8433584f4810f3dfeff466e3490fca6b2f2e22da43c36fd",
+  "src/fact_reasoner/locobench/slots.py": "7cc29e914c093dc51cb5e91c39b699fdb520587bbf01dac13c59164dd7e731ed",
+  "src/fact_reasoner/locobench/validate.py": "2de1ba166bf39a17b8a37c4f11502289be5a897701cdf26e178f6c2a664dbf64",
+  "src/fact_reasoner/locoeval/gold_graph.py": "45066b36098bd9040c45c3cf6dfffb084d68a3d3a841c93c5e8a3a72a9ec838e",
+  "src/fact_reasoner/locoeval/graph_miner.py": "f809337d938321e350d8f5761cfe6963d1ca97b033ec7898b9653244d333a1e1"
+ },
+ "spec_sha256": "3dd6d099eb3f6d9a6b88c7e5ca1bda6a4c7ada0ff3992af8360a04b4a06d0de0"
+}

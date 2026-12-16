@@ -1,0 +1,4835 @@
+[
+ {
+  "macro": "dzSweepModelsWord",
+  "kind": "design",
+  "source": "scripts/locobench_model_names.py",
+  "expr": "len(re.findall(r'\"[^\"]+\"', re.search(r'SWEEP_NAMES = dict\\(zip\\(\\[(.*?)\\]', text, re.S).group(1)))",
+  "format": "word",
+  "expect": "ten",
+  "note": "Number word; macro must render as a word (or rephrase)."
+ },
+ {
+  "macro": "dzFreshCallsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['graph_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": "rating_samples is also 5 (d['collection']['rating_samples'])."
+ },
+ {
+  "macro": "dzFreshModelsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "len(d['models'])",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzSurfaceBaselinesWord",
+  "kind": "design",
+  "source": "scripts/locobench_presentation.py",
+  "expr": "len(SURFACE_NAMES)",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "txDecoyPairsWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['summaries']['E4b/pair/gpt6/5/ALL_INCREASE']['families']",
+  "format": "word",
+  "expect": "nine",
+  "note": "ladders field also 9; same for gptoss/muse_none keys. appendix_controls hard-codes /9 too."
+ },
+ {
+  "macro": "txDecoyGeneratorsWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "len([k for k in d['summaries'] if k.startswith('E4b/pair/gpt6/5/generator=')])",
+  "format": "word",
+  "expect": "one",
+  "note": "Only generator=gpt61 summary exists among admitted decoys."
+ },
+ {
+  "macro": "txPanelIncPairs",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['e3']['systems']['gpt6/lcs']['increase']['r']['n']",
+  "format": "d",
+  "expect": "108",
+  "note": "Full first-panel denominator (36 increasing ladders x 3); every non-GLM system has n=108."
+ },
+ {
+  "macro": "dzOrderParagraphsMin",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+  "expr": "MIN_PARAGRAPHS['ORDER']",
+  "format": "d",
+  "expect": "4",
+  "note": "Also the prompt lower bound in prompts/INSERT_S4_LAYOUT_ORDER.txt (\"Write 4-5\")."
+ },
+ {
+  "macro": "dzOrderParagraphsMax",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/INSERT_S4_LAYOUT_ORDER.txt",
+  "expr": "re.search(r'Write (\\d)-(\\d) SELF', text).group(2)",
+  "format": "d",
+  "expect": "5",
+  "note": "Upper bound exists only in the prompt; the structure check enforces only a minimum."
+ },
+ {
+  "macro": "dzMinStepNats",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "MIN_STEP",
+  "format": ".2f",
+  "expect": "0.05",
+  "note": ""
+ },
+ {
+  "macro": "dzSweepOpenRunsWord",
+  "kind": "design",
+  "source": "scripts/run_judge_sweep.py",
+  "expr": "int(re.search(r'''r\\.add_argument\\(\"--runs\", type=int, default=(\\d+)\\)''', text).group(1))",
+  "format": "word",
+  "expect": "three",
+  "note": "Not saved in a JSON; run_judge_sweep.py --runs default=3; saved sweep jsonl has 3 run indices per item (results/arr2027_slot3_test/sweep/*.jsonl, key[1] in 0..2)."
+ },
+ {
+  "macro": "dzSweepFrontierRunsWord",
+  "kind": "design",
+  "source": "scripts/run_judge_sweep.py",
+  "expr": "int(re.search(r'''if paid and args\\.runs != (\\d+):''', text).group(1))",
+  "format": "word",
+  "expect": "one",
+  "note": ""
+ },
+ {
+  "macro": "dzRefGraphSamplesWord",
+  "kind": "design",
+  "source": "results/arr2027_slot3_test/arms/graph_gpt6/results.json",
+  "expr": "int(re.search(r':k(\\d+)', d['config']['arms'][0]).group(1))",
+  "format": "word",
+  "expect": "five",
+  "note": "Also GraphMinerConfig k=5 in src/fact_reasoner/locoeval/graph_miner.py."
+ },
+ {
+  "macro": "dzSurfaceBaselinesWordCap",
+  "kind": "design",
+  "source": "scripts/locobench_presentation.py",
+  "expr": "len(SURFACE_NAMES)",
+  "format": "Word",
+  "expect": "Five",
+  "note": ""
+ },
+ {
+  "macro": "dzCiLevel",
+  "kind": "design",
+  "source": "scripts/locobench_reference.py",
+  "expr": "round(100 - 2 * float(re.search(r'np\\.percentile\\(bs, (\\d+\\.?\\d*)\\)\\),', text).group(1)))",
+  "format": "d",
+  "expect": "95",
+  "note": "No saved JSON field; percentile bounds hard-coded in locobench_reference.py (lines ~430, 503)."
+ },
+ {
+  "macro": "dzSweepFrontierRunsWordTwo",
+  "kind": "design",
+  "source": "scripts/run_judge_sweep.py",
+  "expr": "int(re.search(r'''if paid and args\\.runs != (\\d+):''', text).group(1))",
+  "format": "word",
+  "expect": "one",
+  "note": "Figure caption."
+ },
+ {
+  "macro": "txSurfaceFloorKept",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/reference_results.json",
+  "expr": "math.floor(min(d['rates']['precision']['inv_kept'], d['rates']['disceg']['inv_kept']))",
+  "format": "d",
+  "expect": "99",
+  "note": "Lower bound: precision 99.77, entity 99.66 (rfPrecInv/rfDiscEgInv round to 100). Floor, not round."
+ },
+ {
+  "macro": "dzFreshGraphSamplesWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['graph_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzFreshRatingSamplesWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['rating_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMin",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['rating_scale'][0]",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMax",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['rating_scale'][1]",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "dzRepeatAggregatesWordCap",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/repeat_observations.json",
+  "expr": "max([len(r['rounds']) for r in d])",
+  "format": "Word",
+  "expect": "Five",
+  "note": "Protocol: canonical repeat 0 + four additional (experiments_7_12_design.json nominal_evaluator_requests.E10b_four_additional_repeats); EXPERIMENTS_7_12_PROTOCOL l.22 \"five independent complete aggregates\"."
+ },
+ {
+  "macro": "dzCoarseScaleMin",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+  "format": "d",
+  "expect": "1",
+  "note": "frozen_config scales=[5,101]; endpoint implied."
+ },
+ {
+  "macro": "dzCoarseScaleMax",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][0]",
+  "format": "d",
+  "expect": "5",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMinTwo",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''if scale==5 else\\s+'(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)'\\)''', text).group(1))",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMaxTwo",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][1]-1",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "dzClaimPermutationsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+  "expr": "len({k.split('/')[1] for k in d['contrasts'] if k.startswith('E8/permutation_')})",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "dzRatingAlternativesWordCap",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "len([k for k in d['rating_prompt_templates'] if k!='baseline'])",
+  "format": "Word",
+  "expect": "Two",
+  "note": ""
+ },
+ {
+  "macro": "txLocalFamilies",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['summaries']['E5a/full/gpt6/5/ALL_INCREASE']['families']",
+  "format": "d",
+  "expect": "48",
+  "note": "Planned size also next_experiments_design.json populations.E5_local_families=48."
+ },
+ {
+  "macro": "txSelectionFamilies",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+  "expr": "d['contrasts']['E11a/gpt6/lcs']['families']",
+  "format": "d",
+  "expect": "24",
+  "note": "Same for gptoss/muse_none; local_admission.eligible_families=24; selection counts.E11_local.families=24. Figure caption."
+ },
+ {
+  "macro": "dzLocalWordBudget",
+  "kind": "design",
+  "source": "scripts/locobench_712_inputs.py",
+  "expr": "int(re.search(r'''assert words\\(needed\\)<=(\\d+),.oracle_overflow''', text).group(1))",
+  "format": "d",
+  "expect": "150",
+  "note": "Not a named constant or JSON field; also EXPERIMENTS_7_12_PROTOCOL_20261211.md l.279. Suggest adding a named constant."
+ },
+ {
+  "macro": "dzSelectionCallsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['graph_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": "rating_samples also 5."
+ },
+ {
+  "macro": "dzCiLevelTwo",
+  "kind": "design",
+  "source": "scripts/locobench_712_analysis.py",
+  "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+  "format": "d",
+  "expect": "95",
+  "note": ""
+ },
+ {
+  "macro": "dzSelectionPrimaryTestsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+  "expr": "len([k for k in d['contrasts'] if k.startswith('E11a/') and k.endswith('/lcs')])",
+  "format": "word",
+  "expect": "three",
+  "note": "Renamed from dzFreshModelsWordCap: counts the E11a primary LCS contrasts (one per model); the occurrence (sec_results.tex:92, 'All three primary tests') is lowercase, so format word."
+ },
+ {
+  "macro": "dzLocalWordBudgetTwo",
+  "kind": "design",
+  "source": "scripts/locobench_712_inputs.py",
+  "expr": "int(re.search(r'''assert words\\(needed\\)<=(\\d+),.oracle_overflow''', text).group(1))",
+  "format": "d",
+  "expect": "150",
+  "note": ""
+ },
+ {
+  "macro": "dzBandWeakLo",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "BAND_RANGE['weak'][0]",
+  "format": ".2f",
+  "expect": "0.35",
+  "note": ""
+ },
+ {
+  "macro": "dzBandWeakHi",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "BAND_RANGE['weak'][1]",
+  "format": ".2f",
+  "expect": "0.59",
+  "note": ""
+ },
+ {
+  "macro": "dzBandWeakMid",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "round(sum(BAND_RANGE['weak']) / 2, 4)",
+  "format": ".2f",
+  "expect": "0.47",
+  "note": ""
+ },
+ {
+  "macro": "dzBandModerateLo",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "BAND_RANGE['moderate'][0]",
+  "format": ".2f",
+  "expect": "0.60",
+  "note": ""
+ },
+ {
+  "macro": "dzBandModerateHi",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "BAND_RANGE['moderate'][1]",
+  "format": ".2f",
+  "expect": "0.84",
+  "note": ""
+ },
+ {
+  "macro": "dzBandModerateMid",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "round(sum(BAND_RANGE['moderate']) / 2, 4)",
+  "format": ".2f",
+  "expect": "0.72",
+  "note": ""
+ },
+ {
+  "macro": "dzBandStrongLo",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "BAND_RANGE['strong'][0]",
+  "format": ".2f",
+  "expect": "0.85",
+  "note": ""
+ },
+ {
+  "macro": "dzBandStrongMid",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "round(sum(BAND_RANGE['strong']) / 2, 4)",
+  "format": ".3f",
+  "expect": "0.925",
+  "note": ""
+ },
+ {
+  "macro": "txExampleSlotsWord",
+  "kind": "result",
+  "source": "data/locobench-slot3-test/state.json",
+  "expr": "len(d['families']['f009']['artifacts']['plan']['slots'])",
+  "format": "word",
+  "expect": "four",
+  "note": ""
+ },
+ {
+  "macro": "dzControlWordingsWord",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "len(re.findall(r'\"\\w+\"', re.search(r'\"control\": Role\\(\"control\", \\(1, 1\\), \\(([^)]*)\\)', text).group(1)))",
+  "format": "word",
+  "expect": "three",
+  "note": "CONTROL slot kinds para1..para3 (check_template requires three distinct para fillers)."
+ },
+ {
+  "macro": "txReadingsExtraLinkRatersWord",
+  "kind": "result",
+  "source": "data/locobench-slot3-test/state.json",
+  "expr": "sum([len(r.get('other_links') or []) > 0 for r in [x for x in d['families']['f075']['artifacts']['filler_log'] if x['slot']=='S1' and x['kind']=='conflict' and x['attempt']==0][0]['readings']])",
+  "format": "word",
+  "expect": "two",
+  "note": "Table caption; example from examples/readings_f075.tex (locobench_paper_examples.readings)."
+ },
+ {
+  "macro": "dzMaxFixedDistanceWord",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "MAX_FIXED_DISTANCE",
+  "format": "word",
+  "expect": "five",
+  "note": "Also PROMPT_S3 \"within 5 positions\"."
+ },
+ {
+  "macro": "dzParagraphsMin",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+  "expr": "int(re.search(r'''elif npar < MIN_PARAGRAPHS\\.get\\(primary, (\\d+)\\):''', text).group(1))",
+  "format": "d",
+  "expect": "3",
+  "note": "Default is an inline literal in _template_ok; also prompts/INSERT_S4_LAYOUT_CONFLICT.txt \"3-5\"."
+ },
+ {
+  "macro": "dzParagraphsMax",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/INSERT_S4_LAYOUT_CONFLICT.txt",
+  "expr": "re.search(r'into (\\d)-(\\d) paragraphs', text).group(2)",
+  "format": "d",
+  "expect": "5",
+  "note": "DISAGREES with text: the structure check (pipeline_slot3._template_ok) enforces only a paragraph minimum; 5 is the prompt request. Consistent with \"One template has six paragraphs\"."
+ },
+ {
+  "macro": "dzBaseWordsMin",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+  "expr": "WORDS[0]",
+  "format": "d",
+  "expect": "380",
+  "note": ""
+ },
+ {
+  "macro": "dzBaseWordsMax",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+  "expr": "WORDS[1]",
+  "format": "d",
+  "expect": "650",
+  "note": ""
+ },
+ {
+  "macro": "dzPromptWordsMin",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/PROMPT_S4.txt",
+  "expr": "re.search(r'Aim for (\\d+)-(\\d+) words', text).group(1)",
+  "format": "d",
+  "expect": "420",
+  "note": ""
+ },
+ {
+  "macro": "dzPromptWordsMax",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/PROMPT_S4.txt",
+  "expr": "re.search(r'Aim for (\\d+)-(\\d+) words', text).group(2)",
+  "format": "d",
+  "expect": "520",
+  "note": ""
+ },
+ {
+  "macro": "txSixParagraphTemplatesWordCap",
+  "kind": "result",
+  "source": "data/locobench-slot3-test/state.json",
+  "expr": "sum([len([q for q in re.split(r'\\n\\s*\\n', f['artifacts']['template']) if q.strip()]) == 6 for f in d['families'].values()])",
+  "format": "Word",
+  "expect": "One",
+  "note": "Computed from release state.json (all 240 families admitted); paragraph split as slots.paragraphs. Template paragraph count equals base-splice count (fillers contain no blank lines). Counts release templates whose paragraph count equals the maximum (6); paragraph split as slots.paragraphs. Template paragraph count equals base-splice count (fillers contain no blank lines)."
+ },
+ {
+  "macro": "txMaxTemplateParagraphsWord",
+  "kind": "result",
+  "source": "data/locobench-slot3-test/state.json",
+  "expr": "max([len([q for q in re.split(r'\\n\\s*\\n', f['artifacts']['template']) if q.strip()]) for f in d['families'].values()])",
+  "format": "word",
+  "expect": "six",
+  "note": ""
+ },
+ {
+  "macro": "txPoolClaimsOverMin",
+  "kind": "result",
+  "source": "data/locobench-slot3-test/state.json",
+  "expr": "sorted({len(f['artifacts']['claims']) for f in d['families'].values()} - {26})[0]",
+  "format": "d",
+  "expect": "27",
+  "note": "Pool sizes: 226x26, 12x27, 2x28 (len(artifacts.claims)). No saved analysis field."
+ },
+ {
+  "macro": "txPoolClaimsOverMax",
+  "kind": "result",
+  "source": "data/locobench-slot3-test/state.json",
+  "expr": "sorted({len(f['artifacts']['claims']) for f in d['families'].values()} - {26})[-1]",
+  "format": "d",
+  "expect": "28",
+  "note": ""
+ },
+ {
+  "macro": "dzPoolClaims",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/PROMPT_P2.txt",
+  "expr": "re.search(r'Generate exactly (\\d+) atomic claims', text).group(1)",
+  "format": "d",
+  "expect": "26",
+  "note": ""
+ },
+ {
+  "macro": "dzFillerSentencesMinWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/PROMPT_S4.txt",
+  "expr": "re.search(r'filler is (\\w+) or (\\w+) complete sentences', text).group(1)",
+  "format": "str",
+  "expect": "one",
+  "note": "Prompt wording only; no constant."
+ },
+ {
+  "macro": "dzFillerSentencesMaxWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/PROMPT_S4.txt",
+  "expr": "re.search(r'filler is (\\w+) or (\\w+) complete sentences', text).group(2)",
+  "format": "str",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "txFillerSentencesOverMinWord",
+  "kind": "result",
+  "source": "data/locobench-slot3-test/state.json",
+  "expr": "sorted({len([s for s in re.split(r'(?<=[.!?])\\s+', t.strip()) if s]) for f in d['families'].values() for fs in f['artifacts']['fillers'].values() for t in fs.values()} - {1, 2})[0]",
+  "format": "word",
+  "expect": "three",
+  "note": "Admitted fillers (1,680): 1229x1, 427x2, 18x3, 6x4 sentences with splitter (?<=[.!?])\\s+ (abbreviations could inflate counts)."
+ },
+ {
+  "macro": "txFillerSentencesOverMaxWord",
+  "kind": "result",
+  "source": "data/locobench-slot3-test/state.json",
+  "expr": "sorted({len([s for s in re.split(r'(?<=[.!?])\\s+', t.strip()) if s]) for f in d['families'].values() for fs in f['artifacts']['fillers'].values() for t in fs.values()} - {1, 2})[-1]",
+  "format": "word",
+  "expect": "four",
+  "note": ""
+ },
+ {
+  "macro": "dzRestateRunWordsWord",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "int(re.search(r'''key = \" \"\\.join\\(w\\[(\\d+):(\\d+)\\] if len\\(w\\) > \\2 else w\\)''', text).group(2)) - int(re.search(r'''key = \" \"\\.join\\(w\\[(\\d+):(\\d+)\\] if len\\(w\\) > \\2 else w\\)''', text).group(1))",
+  "format": "word",
+  "expect": "six",
+  "note": "Inline slice, not a named constant (words 2-7 of the claim; claims of <=7 words use all words)."
+ },
+ {
+  "macro": "dzCommitteeSizeWord",
+  "kind": "design",
+  "source": "data/locobench-slot3-test/config.json",
+  "expr": "len(d['committee'])",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzFluencyMin",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/validate.py",
+  "expr": "THRESHOLDS['v3_min_score']",
+  "format": "d",
+  "expect": "4",
+  "note": ""
+ },
+ {
+  "macro": "dzFluencyScaleMax",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/PROMPT_V3.txt",
+  "expr": "int(re.search(r'''\"fluency\": (\\d+)-(\\d+),''', text).group(2))",
+  "format": "d",
+  "expect": "5",
+  "note": ""
+ },
+ {
+  "macro": "dzFixedConfirmPct",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+  "expr": "round(SV1_MIN_CONFIRMED * 100)",
+  "format": "d",
+  "expect": "75",
+  "note": ""
+ },
+ {
+  "macro": "dzFillerRewrites",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+  "expr": "['never', 'once', 'twice', 'three times'][FILLER_ATTEMPTS]",
+  "format": "str",
+  "expect": "twice",
+  "note": "raw 2 rendered as \"twice\"; needs word-form macro or rephrase \"rewritten up to N times\". FILLER_ATTEMPTS=2 rendered as the multiplicative word; the list is a display table (generator lacks a 'times' format)."
+ },
+ {
+  "macro": "dzOrderCandidatesWord",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/pipeline_slot3.py",
+  "expr": "ORDER_CANDIDATES",
+  "format": "word",
+  "expect": "four",
+  "note": ""
+ },
+ {
+  "macro": "dzFamilyResponsesWord",
+  "kind": "design",
+  "source": "data/locobench-slot3-test/families.json",
+  "expr": "max([len({i for l in f['ladders'] for i in l['item_ids']}) for f in d['families']])",
+  "format": "word",
+  "expect": "five",
+  "note": "Families with CONTROL have 5 distinct responses (lbFullFamilyItems/lbFullFamilies=1180/236); 4 families have 3. Table caption."
+ },
+ {
+  "macro": "dzFamilyResponsesWordTwo",
+  "kind": "design",
+  "source": "data/locobench-slot3-test/families.json",
+  "expr": "max([len({i for l in f['ladders'] for i in l['item_ids']}) for f in d['families']])",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzBootSeedRef",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/figure3_surface_data.json",
+  "expr": "d['entity_intervals']['seed']",
+  "format": "d",
+  "expect": "0",
+  "note": "Reference bootstrap Boot(seed=0) in locobench_reference.py; resamples there = 2000 (already \\rfBoot)."
+ },
+ {
+  "macro": "txControlPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/reference_results.json",
+  "expr": "d['rates']['lcsgpt']['CONTROL_n']",
+  "format": "d",
+  "expect": "708",
+  "note": "= 3*lbNControl."
+ },
+ {
+  "macro": "txOrderPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/reference_results.json",
+  "expr": "d['rates']['lcsgpt']['ORDER_n']",
+  "format": "d",
+  "expect": "180",
+  "note": "= 3*lbNOrder."
+ },
+ {
+  "macro": "dzCoarseScaleMinTwo",
+  "kind": "design",
+  "source": "scripts/locobench_reference.py",
+  "expr": "int(re.search(r'''r = rng\\.integers\\((\\d+), (\\d+), size=\\(200_000, 2, k\\)\\)''', text).group(1))",
+  "format": "d",
+  "expect": "1",
+  "note": ""
+ },
+ {
+  "macro": "dzCoarseScaleMaxTwo",
+  "kind": "design",
+  "source": "scripts/locobench_reference.py",
+  "expr": "int(re.search(r'''r = rng\\.integers\\((\\d+), (\\d+), size=\\(200_000, 2, k\\)\\)''', text).group(2)) - 1",
+  "format": "d",
+  "expect": "5",
+  "note": ""
+ },
+ {
+  "macro": "dzRandomRunsFiveWord",
+  "kind": "design",
+  "source": "scripts/locobench_reference.py",
+  "expr": "int(re.search(r'''for k in \\((\\d+), (\\d+)\\):\\s+r = rng\\.integers\\(''', text).group(2))",
+  "format": "word",
+  "expect": "five",
+  "note": "Matches GPT-6 G-Eval/direct five runs and truth-aware three runs."
+ },
+ {
+  "macro": "dzRandomRunsThreeWord",
+  "kind": "design",
+  "source": "scripts/locobench_reference.py",
+  "expr": "int(re.search(r'''for k in \\((\\d+), (\\d+)\\):\\s+r = rng\\.integers\\(''', text).group(1))",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzLcsNoiseTol",
+  "kind": "design",
+  "source": "scripts/arr_slot3_eval.py",
+  "expr": "TOL",
+  "format": ".2f",
+  "expect": "0.01",
+  "note": ""
+ },
+ {
+  "macro": "dzSweepPromptsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/reference_results.json",
+  "expr": "len({k.split(':')[1] for k in d['rates'] if k.startswith('sw:') and k.split(':')[1] in ('geval','direct','absverd')})",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzSweepOpenRunsWordTwo",
+  "kind": "design",
+  "source": "scripts/run_judge_sweep.py",
+  "expr": "int(re.search(r'''r\\.add_argument\\(\"--runs\", type=int, default=(\\d+)\\)''', text).group(1))",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzSweepFrontierRunsWordThree",
+  "kind": "design",
+  "source": "scripts/run_judge_sweep.py",
+  "expr": "int(re.search(r'''if paid and args\\.runs != (\\d+):''', text).group(1))",
+  "format": "word",
+  "expect": "one",
+  "note": ""
+ },
+ {
+  "macro": "dzSweepMaxTokens",
+  "kind": "design",
+  "source": "scripts/run_judge_sweep.py",
+  "expr": "int(re.search(r'''r\\.add_argument\\(\"--max-tokens\", type=int, default=(\\d+)\\)''', text).group(1))",
+  "format": ",",
+  "expect": "16{,}000",
+  "note": "Not logged per run; configs/locobench_sweep.json _doc mentions \"16k tokens\". Macro should emit 16{,}000."
+ },
+ {
+  "macro": "dzSweepMaxAttemptsWord",
+  "kind": "design",
+  "source": "scripts/run_judge_sweep.py",
+  "expr": "int(re.search(r'''r\\.add_argument\\(\"--max-attempts\", type=int, default=(\\d+)\\)''', text).group(1))",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "txSweepHaikuGevalJointN",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/reference_results.json",
+  "expr": "d['rates']['sw:geval:claude-haiku-5-5']['joint_n']",
+  "format": "d",
+  "expect": "178",
+  "note": ""
+ },
+ {
+  "macro": "txSweepHaikuDirectJointN",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/reference_results.json",
+  "expr": "d['rates']['sw:direct:claude-haiku-5-5']['joint_n']",
+  "format": "d",
+  "expect": "179",
+  "note": ""
+ },
+ {
+  "macro": "txSweepHaikuAbsVerdJointN",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/reference_results.json",
+  "expr": "d['rates']['sw:absverd:claude-haiku-5-5']['joint_n']",
+  "format": "d",
+  "expect": "179",
+  "note": ""
+ },
+ {
+  "macro": "txPairOrderEqual",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['pairwise']['pairverd']['groups']['ORDER']['counts']['equal_both']",
+  "format": "d",
+  "expect": "179",
+  "note": ""
+ },
+ {
+  "macro": "txPairControlEqual",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['pairwise']['pairverd']['groups']['CONTROL']['counts']['equal_both']",
+  "format": "d",
+  "expect": "629",
+  "note": ""
+ },
+ {
+  "macro": "txPairIncConsistent",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['pairwise']['pairverd']['groups']['inc']['counts']['same_preference']",
+  "format": "d",
+  "expect": "504",
+  "note": ""
+ },
+ {
+  "macro": "txPairIncEqualWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['pairwise']['pairverd']['groups']['inc']['counts']['equal_both']",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "txPairIncCancel",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['pairwise']['pairverd']['groups']['inc']['counts']['cancel']",
+  "format": "d",
+  "expect": "22",
+  "note": ""
+ },
+ {
+  "macro": "txPairIncMixed",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['pairwise']['pairverd']['groups']['inc']['counts']['mixed']",
+  "format": "d",
+  "expect": "12",
+  "note": ""
+ },
+ {
+  "macro": "txFreshIncFamilies",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['summaries']['E6/full/gpt6/5/ALL_INCREASE']['families']",
+  "format": "d",
+  "expect": "180",
+  "note": ""
+ },
+ {
+  "macro": "txFreshIncQuestions",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['formal_primary_tests']['E6']['gpt6/ALL_INCREASE']['clusters']",
+  "format": "d",
+  "expect": "175",
+  "note": "Also E6 summary paired.lcs_minus_rating.joint.clusters=175."
+ },
+ {
+  "macro": "txFreshFormalTestsWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "len(d['formal_primary_tests']['E6'])",
+  "format": "word",
+  "expect": "nine",
+  "note": "3 models x (ALL_INCREASE, CONTROL, ORDER)."
+ },
+ {
+  "macro": "txWorldClusters",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['world']['clusters']",
+  "format": "d",
+  "expect": "159",
+  "note": ""
+ },
+ {
+  "macro": "txOtherLadders",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['other']['families']",
+  "format": "d",
+  "expect": "17",
+  "note": ""
+ },
+ {
+  "macro": "txOtherPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "int(d['subgroups']['absverd']['other']['n'])",
+  "format": "d",
+  "expect": "51",
+  "note": ""
+ },
+ {
+  "macro": "txOtherClusters",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['other']['clusters']",
+  "format": "d",
+  "expect": "16",
+  "note": ""
+ },
+ {
+  "macro": "dzRefTruthRatingRunsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "int(d['labels']['absverd'].rsplit(',',1)[1])",
+  "format": "word",
+  "expect": "three",
+  "note": "Label 'GPT-6 / Truth rating, 3'."
+ },
+ {
+  "macro": "txWorldRatingRise",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['world']['value']",
+  "format": ".0f",
+  "expect": "58",
+  "note": ""
+ },
+ {
+  "macro": "txOtherRatingRise",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['other']['value']",
+  "format": ".0f",
+  "expect": "31",
+  "note": ""
+ },
+ {
+  "macro": "txWorldRatingDiff",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['difference']['value']",
+  "format": ".0f",
+  "expect": "26",
+  "note": ""
+ },
+ {
+  "macro": "txWorldRatingDiffLo",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['difference']['lo']",
+  "format": ".0f",
+  "expect": "9",
+  "note": ""
+ },
+ {
+  "macro": "txWorldRatingDiffHi",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['difference']['hi']",
+  "format": ".0f",
+  "expect": "42",
+  "note": ""
+ },
+ {
+  "macro": "txWorldRatingDiffEqualType",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['equal_overlap_type_difference']['value']",
+  "format": ".0f",
+  "expect": "26",
+  "note": ""
+ },
+ {
+  "macro": "txWorldRatingDiffEqualTypeLo",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['equal_overlap_type_difference']['lo']",
+  "format": ".0f",
+  "expect": "11",
+  "note": ""
+ },
+ {
+  "macro": "txWorldRatingDiffEqualTypeHi",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['subgroups']['absverd']['equal_overlap_type_difference']['hi']",
+  "format": ".0f",
+  "expect": "41",
+  "note": ""
+ },
+ {
+  "macro": "dzWeightClipExp",
+  "kind": "design",
+  "source": "src/fact_reasoner/lcs/variants.py",
+  "expr": "'1-10^{%d}' % round(math.log10(float(re.search(r'^P_MAX = 1\\.0 - (\\S+)$', text, re.M).group(1))))",
+  "format": "str",
+  "expect": "1-10^{-6}",
+  "note": "Emit exponent (-6) and typeset 1-10^{dzWeightClipExp}; strength.py _EPS=1e-6 is the same guard for claim-pair weights. P_MAX = 1.0 - 1e-6 is a BinOp (not a literal); exponent parsed from the source, rendered as 1-10^{-6} (inside math)."
+ },
+ {
+  "macro": "dzRefGraphSamplesWordCap",
+  "kind": "design",
+  "source": "results/arr2027_slot3_test/arms/graph_gpt6/results.json",
+  "expr": "int(re.search(r':k(\\d+)', d['config']['arms'][0]).group(1))",
+  "format": "Word",
+  "expect": "Five",
+  "note": ""
+ },
+ {
+  "macro": "dzMinerTemperature",
+  "kind": "design",
+  "source": "src/fact_reasoner/locoeval/graph_miner.py",
+  "expr": "float(re.search(r'''self\\.temperature = (\\d+\\.\\d+) if temperature is None else temperature''', text).group(1))",
+  "format": ".1f",
+  "expect": "0.7",
+  "note": "Inline default, not a named constant; results/arr2027_slot3_test/README.md arms table also says temperature 0.7."
+ },
+ {
+  "macro": "dzPairWindowWord",
+  "kind": "design",
+  "source": "results/arr2027_slot3_test/arms/pair_gptoss/results.json",
+  "expr": "d['config']['window']",
+  "format": "word",
+  "expect": "four",
+  "note": "candidate_pairs.select window=4 default."
+ },
+ {
+  "macro": "dzPairJaccard",
+  "kind": "design",
+  "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+  "expr": "float(re.search(r'''discourse_gate_threshold: float = (\\d+\\.\\d+),''', text).group(1))",
+  "format": ".1f",
+  "expect": "0.2",
+  "note": ""
+ },
+ {
+  "macro": "dzPairSentenceSpanMin",
+  "kind": "design",
+  "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+  "expr": "int(re.search(r'''and (\\d+) <= sj - si <= discourse_sentence_span''', text).group(1))",
+  "format": "d",
+  "expect": "0",
+  "note": "Lower end is definitional (same sentence)."
+ },
+ {
+  "macro": "dzPairSentenceSpan",
+  "kind": "design",
+  "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+  "expr": "int(re.search(r'''discourse_sentence_span: int = (\\d+),''', text).group(1))",
+  "format": "d",
+  "expect": "2",
+  "note": ""
+ },
+ {
+  "macro": "dzTokenMinLengthWord",
+  "kind": "design",
+  "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+  "expr": "int(re.search(r'''if t not in _STOPWORDS and len\\(t\\) > (\\d+)''', text).group(1))",
+  "format": "word",
+  "expect": "one",
+  "note": ""
+ },
+ {
+  "macro": "dzConnectiveCount",
+  "kind": "design",
+  "source": "src/fact_reasoner/lcs/candidate_pairs.py",
+  "expr": "len(set(re.findall(r'\"(\\w+)\"', re.search(r'_CONNECTIVES = frozenset\\(\\s*\\[(.*?)\\]', text, re.S).group(1))))",
+  "format": "d",
+  "expect": "35",
+  "note": "Verified 35 unique entries by literal_eval of the frozenset list."
+ },
+ {
+  "macro": "dzSenseCountWord",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "len(SLOT_SENSES) + len(re.findall(r'\"[^\"]+\"', re.search(r'PLAN_SENSES = SLOT_SENSES \\+ \\((.*?)\\)', text, re.S).group(1)))",
+  "format": "word",
+  "expect": "ten",
+  "note": "PLAN_SENSES = SLOT_SENSES(2) + 8; matches 10 rows of Table tab:senses."
+ },
+ {
+  "macro": "dzPrimaryArmsWord",
+  "kind": "design",
+  "source": "scripts/locobench_reference.py",
+  "expr": "len(re.findall(r'\"(\\w+)\"', re.search(r'for arm in \\(([^)]*)\\):\\n\\s+rows = E\\.dominance_rows\\(ladders, scores\\[arm\\]\\)', text).group(1)))",
+  "format": "word",
+  "expect": "four",
+  "note": "Arms of the dominance split in locobench_reference.py (graph_gpt6, graph_gptoss, pair_gptoss, pair_llama)."
+ },
+ {
+  "macro": "dzNextGraphSamplesWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['graph_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": "Row refers to the fresh five-call full-release comparison (graph and rating samples are both 5)."
+ },
+ {
+  "macro": "txFigPairwiseControlsWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "sum(x['kind']=='pairwise' for x in d['figures']['fig_benchmark_evaluators'])",
+  "format": "word",
+  "expect": "one",
+  "note": "Count of pairwise evaluators in the main figure."
+ },
+ {
+  "macro": "txFigSurfaceBaselinesWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "sum(x['kind']=='text' for x in d['figures']['fig_benchmark_evaluators'])",
+  "format": "word",
+  "expect": "five",
+  "note": "discrc, markersfull, precision, disceg, length (kind=text in main figure). Note Table tab:config lists factual precision separately from the four text-only proxies."
+ },
+ {
+  "macro": "txExModelCountWord",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/collection_status.json",
+  "expr": "len(d['models'])",
+  "format": "word",
+  "expect": "seven",
+  "note": "exModelCount=7"
+ },
+ {
+  "macro": "dzFinalRepeatsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+  "expr": "max(x['repeat'] for x in d)+1",
+  "format": "word",
+  "expect": "five",
+  "note": "Also scripts/locobench_712_inputs.py:124 range(5)."
+ },
+ {
+  "macro": "dzPrefixBudgets",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['prefix_budgets'][0]",
+  "format": "d",
+  "expect": "1",
+  "note": "Whole token \"1/3/5\" = \"/\".join(prefix_budgets)."
+ },
+ {
+  "macro": "dzPrefixBudgetsTwo",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['prefix_budgets'][1]",
+  "format": "d",
+  "expect": "3",
+  "note": ""
+ },
+ {
+  "macro": "dzPrefixBudgetsThree",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['prefix_budgets'][2]",
+  "format": "d",
+  "expect": "5",
+  "note": ""
+ },
+ {
+  "macro": "dzRefGraphSamplesWordCapTwo",
+  "kind": "design",
+  "source": "results/arr2027_slot3_test/arms/graph_gpt6/records/locobench-slot3-test-f001-t0__mined_gpt-6-sol_graph_k5-tv2.json",
+  "expr": "d['graph_k']",
+  "format": "Word",
+  "expect": "Five",
+  "note": "Reference graph miners use graph_k=5 (miner_config.k)."
+ },
+ {
+  "macro": "dzSweepOpenRunsWordCap",
+  "kind": "design",
+  "source": "scripts/locobench_reference.py",
+  "expr": "int(re.search(r'''runs = (\\d+) if judge\\[\"open\"\\] else (\\d+)''', text).group(1))",
+  "format": "Word",
+  "expect": "Three",
+  "note": "Also configs/locobench_sweep.json _doc."
+ },
+ {
+  "macro": "dzSweepFrontierRunsWordFour",
+  "kind": "design",
+  "source": "scripts/locobench_reference.py",
+  "expr": "int(re.search(r'''runs = (\\d+) if judge\\[\"open\"\\] else (\\d+)''', text).group(2))",
+  "format": "word",
+  "expect": "one",
+  "note": ""
+ },
+ {
+  "macro": "dzRefRatingRunsWordCap",
+  "kind": "design",
+  "source": "results/arr2027_slot3_test/fair_judges/absolute__gpt-6-sol.jsonl",
+  "expr": "len(d)//len({r['key'][0] for r in d})",
+  "format": "Word",
+  "expect": "Three",
+  "note": "scripts/run_fair_judges.py --seeds default 3; 3576 rows / 1192 items."
+ },
+ {
+  "macro": "dzNextRatingSamplesWordCap",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['rating_samples']",
+  "format": "Word",
+  "expect": "Five",
+  "note": ""
+ },
+ {
+  "macro": "dzRatingScaleMin",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['rating_scale'][0]",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "dzRatingScaleMax",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['rating_scale'][1]",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "dzPairCallsPerOrderWordCap",
+  "kind": "design",
+  "source": "scripts/locobench_reference.py",
+  "expr": "int(re.search(r'''n_pair_calls = (\\d+) \\* \\(res\\[\"full_inc\"\\] \\+ res\\[\"full_inv\"\\]\\)''', text).group(1)) // 2",
+  "format": "Word",
+  "expect": "One",
+  "note": "Could be kept literal (protocol definition). n_pair_calls = 2 * (full_inc + full_inv): two orders (ij, ji) per pair, so one call per order = 2 // 2."
+ },
+ {
+  "macro": "dzRefJudgeRunsWord",
+  "kind": "design",
+  "source": "results/arr2027_slot3_test/baselines/judge__gpt-6-sol__geval.shard0.jsonl",
+  "expr": "d[0]['diagnostics']['seeds']",
+  "format": "word",
+  "expect": "five",
+  "note": "All four baseline judge files have seeds=5, runs_scored=5 for all 1,192 items."
+ },
+ {
+  "macro": "dzSevenSeed",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['seed']",
+  "format": "d",
+  "expect": "20261209",
+  "note": ""
+ },
+ {
+  "macro": "dzSevenFamiliesPerCellWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['families_per_type_domain']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "txSevenFamilies",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/panel.json",
+  "expr": "len(d['families'])",
+  "format": "d",
+  "expect": "48",
+  "note": ""
+ },
+ {
+  "macro": "txSevenResponses",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/panel.json",
+  "expr": "len(d['items'])",
+  "format": "d",
+  "expect": "240",
+  "note": ""
+ },
+ {
+  "macro": "txSevenIncLadders",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/panel.json",
+  "expr": "sum(l['declared']=='increase' for f in d['families'] for l in f['ladders'])",
+  "format": "d",
+  "expect": "36",
+  "note": ""
+ },
+ {
+  "macro": "txSevenOrderLadders",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/panel.json",
+  "expr": "sum(l['type']=='ORDER' for f in d['families'] for l in f['ladders'])",
+  "format": "d",
+  "expect": "12",
+  "note": ""
+ },
+ {
+  "macro": "txSevenControlLadders",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/panel.json",
+  "expr": "sum(l['type']=='CONTROL' for f in d['families'] for l in f['ladders'])",
+  "format": "d",
+  "expect": "48",
+  "note": ""
+ },
+ {
+  "macro": "txSevenImprovingPairs",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/panel.json",
+  "expr": "sum(3 for f in d['families'] for l in f['ladders'] if l['declared']=='increase')",
+  "format": "d",
+  "expect": "108",
+  "note": "3 rung pairs per 3-rung ladder; cross-check presentation_data fig_controls_resolution gpt6/increase n=108."
+ },
+ {
+  "macro": "txSevenOrderPairs",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/panel.json",
+  "expr": "sum(3 for f in d['families'] for l in f['ladders'] if l['type']=='ORDER')",
+  "format": "d",
+  "expect": "36",
+  "note": "cross-check presentation_data fig_controls_repeats gpt6/lcs/ORDER expected_pairs=36."
+ },
+ {
+  "macro": "txSevenControlPairs",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/panel.json",
+  "expr": "sum(3 for f in d['families'] for l in f['ladders'] if l['type']=='CONTROL')",
+  "format": "d",
+  "expect": "144",
+  "note": ""
+ },
+ {
+  "macro": "dzSevenBootDraws",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['bootstrap_draws']",
+  "format": ",",
+  "expect": "2{,}000",
+  "note": "Same value as rfBoot (2{,}000) but rfBoot is the reference family bootstrap; keep a separate macro."
+ },
+ {
+  "macro": "dzSevenRatingsPerAggregateWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['ratings_per_aggregate']",
+  "format": "word",
+  "expect": "three",
+  "note": "Two occurrences (\"three-rating\", \"all three\")."
+ },
+ {
+  "macro": "dzSevenGraphSamplesWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['graph_samples_per_aggregate']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzRelTie",
+  "kind": "design",
+  "source": "scripts/arr_slot3_eval.py",
+  "expr": "REL_TIE",
+  "format": "pow10",
+  "expect": "10^{-10}",
+  "note": "Inline math design constant."
+ },
+ {
+  "macro": "dzSevenAggregatesWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['independent_aggregates']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "txSevenInklingMissingWord",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/collection_status.json",
+  "expr": "d['models']['inkling_off']['exhausted']",
+  "format": "word",
+  "expect": "seven",
+  "note": "analysis.json coverage.groups: inkling_off rating groups exhausted 1+1+4+1=7 (all ratings)."
+ },
+ {
+  "macro": "txSevenOssMissingWord",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/collection_status.json",
+  "expr": "d['models']['gptoss']['exhausted']",
+  "format": "word",
+  "expect": "one",
+  "note": "analysis.json coverage.groups gptoss/extension/pair/truth exhausted=1."
+ },
+ {
+  "macro": "txNextPanelFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/next_experiments_selection.json",
+  "expr": "len(d['selected_families'])",
+  "format": "d",
+  "expect": "48",
+  "note": ""
+ },
+ {
+  "macro": "dzNextFamiliesPerCellWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_selection.json",
+  "expr": "max([len([x for x in d['selected_families'] if (x['primary'], x['domain']) == c]) for c in {(y['primary'], y['domain']) for y in d['selected_families']}])",
+  "format": "word",
+  "expect": "four",
+  "note": "selection_rule: take first four."
+ },
+ {
+  "macro": "txNextFamiliesPerType",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/next_experiments_selection.json",
+  "expr": "len([x for x in d['selected_families'] if x['primary'] == 'CHAIN'])",
+  "format": "d",
+  "expect": "16",
+  "note": "All three types are 16."
+ },
+ {
+  "macro": "dzNextSeed",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_selection.json",
+  "expr": "d['seed']",
+  "format": "d",
+  "expect": "20261210",
+  "note": ""
+ },
+ {
+  "macro": "dzNextDistancePerCellWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_selection.json",
+  "expr": "len({x['within_cell_rank'] for x in d['selected_families'] if x['distance_subpanel']})",
+  "format": "word",
+  "expect": "two",
+  "note": "Distance uses ranks 0 and 1 per cell (note field)."
+ },
+ {
+  "macro": "txNextDistanceFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/next_experiments_selection.json",
+  "expr": "sum(x['distance_subpanel'] for x in d['selected_families'])",
+  "format": "d",
+  "expect": "24",
+  "note": ""
+ },
+ {
+  "macro": "txNextRepeatFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/next_experiments_selection.json",
+  "expr": "sum(x['repeat_subpanel'] for x in d['selected_families'])",
+  "format": "d",
+  "expect": "12",
+  "note": ""
+ },
+ {
+  "macro": "dzNextRatingSamplesWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['rating_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzConcessionFactor",
+  "kind": "design",
+  "source": "src/fact_reasoner/locoeval/gold_graph.py",
+  "expr": "1 - DEFAULT_CONCESSION_DISCOUNT",
+  "format": ".2f",
+  "expect": "0.55",
+  "note": "WORDING: the saved discount constant is 0.45 (records: miner_config.concession_discount=0.45); 0.55 is the retained multiplier 1-0.45. Text calling 0.55 \"the discount\" disagrees with the saved name."
+ },
+ {
+  "macro": "txNextPlannedKeys",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+  "expr": "d['planned_keys']",
+  "format": ",",
+  "expect": "45{,}000",
+  "note": "successful_keys also 45000."
+ },
+ {
+  "macro": "txNextFullCalls",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/request_manifest.json",
+  "expr": "sum(j['population']=='full' for j in d['jobs'])",
+  "format": ",",
+  "expect": "35{,}760",
+  "note": "Also next_experiments_design nominal_evaluator_requests.E6_full_release."
+ },
+ {
+  "macro": "txNextLocalCalls",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/request_manifest.json",
+  "expr": "sum(j['population']=='local' for j in d['jobs'])",
+  "format": ",",
+  "expect": "8{,}640",
+  "note": ""
+ },
+ {
+  "macro": "txNextDecoyCalls",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/request_manifest.json",
+  "expr": "sum(j['population']=='controls' and j['key'][4]==0 for j in d['jobs'])",
+  "format": ",",
+  "expect": "540",
+  "note": "key[4] is repeat index."
+ },
+ {
+  "macro": "txNextDecoyRepeatCalls",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/request_manifest.json",
+  "expr": "sum(j['population']=='controls' and j['key'][4]==1 for j in d['jobs'])",
+  "format": ",",
+  "expect": "60",
+  "note": ""
+ },
+ {
+  "macro": "txNextCompleteGroups",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+  "expr": "d['complete_five_call_groups']",
+  "format": ",",
+  "expect": "4{,}500",
+  "note": ""
+ },
+ {
+  "macro": "txNextFailedAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+  "expr": "d['failed_attempts_retained']",
+  "format": "d",
+  "expect": "171",
+  "note": "calls.jsonl: graph False 89 + rating False 82 = 171."
+ },
+ {
+  "macro": "dzNextBootDraws",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['bootstrap_protocol']['draws']",
+  "format": ",",
+  "expect": "5{,}000",
+  "note": ""
+ },
+ {
+  "macro": "dzNextSeedTwo",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['bootstrap_protocol']['seed']",
+  "format": "d",
+  "expect": "20261210",
+  "note": ""
+ },
+ {
+  "macro": "txNextHolmFullTestsWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "len(d['formal_primary_tests']['E6'])",
+  "format": "word",
+  "expect": "nine",
+  "note": ""
+ },
+ {
+  "macro": "txNextHolmLocalTestsWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "len(d['formal_primary_tests']['E5a'])",
+  "format": "word",
+  "expect": "six",
+  "note": ""
+ },
+ {
+  "macro": "txFinalQuestions",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "len({x['question'] for x in d['selected_families']})",
+  "format": "d",
+  "expect": "60",
+  "note": ""
+ },
+ {
+  "macro": "txFinalClaimOrderFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "d['counts']['E8']['families']",
+  "format": "d",
+  "expect": "48",
+  "note": ""
+ },
+ {
+  "macro": "txFinalClaimOrderInc",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "sum(x['E8'] and x['primary']!='ORDER' for x in d['selected_families'])",
+  "format": "d",
+  "expect": "36",
+  "note": ""
+ },
+ {
+  "macro": "txFinalClaimOrderOrder",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "sum(x['E8'] and x['primary']=='ORDER' for x in d['selected_families'])",
+  "format": "d",
+  "expect": "12",
+  "note": ""
+ },
+ {
+  "macro": "txFinalRepeatFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "d['counts']['E10_repeat']['families']",
+  "format": "d",
+  "expect": "32",
+  "note": ""
+ },
+ {
+  "macro": "txFinalRepeatInc",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "sum(x['E10_repeat'] and x['primary']!='ORDER' for x in d['selected_families'])",
+  "format": "d",
+  "expect": "24",
+  "note": ""
+ },
+ {
+  "macro": "txFinalRepeatOrderWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "sum(x['E10_repeat'] and x['primary']=='ORDER' for x in d['selected_families'])",
+  "format": "word",
+  "expect": "eight",
+  "note": ""
+ },
+ {
+  "macro": "txFinalSelectionFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "d['counts']['E11_local']['families']",
+  "format": "d",
+  "expect": "24",
+  "note": "E12 also 24 (counts.E12.families)."
+ },
+ {
+  "macro": "txFinalClaimOrderSharedWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "d['counts']['E8']['questions_seen_in_prior_panels']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "txFinalSmallPanelSharedWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "d['counts']['E10_repeat']['questions_seen_in_prior_panels']",
+  "format": "word",
+  "expect": "two",
+  "note": "E10_repeat, E11_local, E11_distance, E12 all =2."
+ },
+ {
+  "macro": "dzFinalExtraRepeatsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+  "expr": "max(x['repeat'] for x in d)",
+  "format": "word",
+  "expect": "four",
+  "note": "five repeats minus canonical; design key E10b_four_additional_repeats."
+ },
+ {
+  "macro": "txFinalSuccessKeys",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+  "expr": "d['successful_test_keys']",
+  "format": ",",
+  "expect": "52{,}320",
+  "note": ""
+ },
+ {
+  "macro": "txFinalPlannedKeys",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+  "expr": "d['planned_test_keys']",
+  "format": ",",
+  "expect": "52{,}320",
+  "note": ""
+ },
+ {
+  "macro": "txFinalClaimOrderKeys",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+  "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E8'])",
+  "format": ",",
+  "expect": "40{,}800",
+  "note": "= E8 canonical (incl. repeats) 26,400 + two permutations 14,400."
+ },
+ {
+  "macro": "txFinalSelectionKeys",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+  "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E11a'])",
+  "format": ",",
+  "expect": "4{,}320",
+  "note": ""
+ },
+ {
+  "macro": "txFinalPromptKeys",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+  "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E12'])",
+  "format": ",",
+  "expect": "7{,}200",
+  "note": ""
+ },
+ {
+  "macro": "dzFinalBootDraws",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+  "expr": "d['collection']['bootstrap_draws']",
+  "format": ",",
+  "expect": "5{,}000",
+  "note": ""
+ },
+ {
+  "macro": "dzFinalSeed",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+  "expr": "d['seed']",
+  "format": "d",
+  "expect": "20261211",
+  "note": ""
+ },
+ {
+  "macro": "dzFinalClaimOrderViewsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "len(d['selected_families'][0]['claim_order_views'])+1",
+  "format": "word",
+  "expect": "three",
+  "note": "canonical + permutation_1 + permutation_2."
+ },
+ {
+  "macro": "txFinalHolmClaimOrderWord",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+  "expr": "sum(1 for k,v in d['contrasts'].items() if k.startswith('E8/') and v.get('p_holm') is not None)",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "txFinalHolmSelectionWord",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+  "expr": "sum(1 for k,v in d['contrasts'].items() if k.startswith('E11a/') and v.get('p_holm') is not None)",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "txFinalHolmPromptWord",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+  "expr": "sum(1 for k,v in d['contrasts'].items() if k.startswith('E12/') and v.get('p_holm') is not None)",
+  "format": "word",
+  "expect": "six",
+  "note": ""
+ },
+ {
+  "macro": "dzOssTemperature",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "[m for m in d['models'] if m['name']=='gptoss'][0]['params']['temperature']",
+  "format": "str",
+  "expect": "0.7",
+  "note": ""
+ },
+ {
+  "macro": "dzRatingMaxTokens",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['rating_max_tokens']",
+  "format": ",",
+  "expect": "4{,}096",
+  "note": ""
+ },
+ {
+  "macro": "dzGraphMaxTokens",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['graph_max_tokens']",
+  "format": ",",
+  "expect": "16{,}000",
+  "note": ""
+ },
+ {
+  "macro": "txSevenInklingDisabledCallsWord",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['coverage']['discontinued']['inkling_disabled']['valid']",
+  "format": "word",
+  "expect": "four",
+  "note": "valid=4 of recorded_attempts=5 (calls-cb-inkling-disabled.jsonl has 5 rows, one HTTP 502 retried). Amendment f7399bbc... also says \"four-call\"."
+ },
+ {
+  "macro": "dzMaxAttemptsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['max_call_attempts']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzOssTemperatureTwo",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "[m for m in d['models'] if m['key']=='gptoss'][0]['params']['temperature']",
+  "format": "str",
+  "expect": "0.7",
+  "note": ""
+ },
+ {
+  "macro": "dzGraphMaxTokensTwo",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['graph_max_tokens']",
+  "format": ",",
+  "expect": "16{,}000",
+  "note": ""
+ },
+ {
+  "macro": "dzRatingMaxTokensTwo",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['rating_max_tokens']",
+  "format": ",",
+  "expect": "4{,}096",
+  "note": ""
+ },
+ {
+  "macro": "dzNextGraphSamplesWordCap",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['graph_samples']",
+  "format": "Word",
+  "expect": "Five",
+  "note": ""
+ },
+ {
+  "macro": "dzMaxAttemptsWordTwo",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['max_attempts_per_key']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzLlamaValidatorTemperature",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "[v for v in d['construction']['validators'] if v['name']=='llama'][0]['params']['temperature']",
+  "format": "str",
+  "expect": "0.7",
+  "note": "Inventory token \"0.7.\" includes trailing period."
+ },
+ {
+  "macro": "dzGeneratorMaxTokens",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['construction']['generator_max_tokens']",
+  "format": ",",
+  "expect": "16{,}384",
+  "note": ""
+ },
+ {
+  "macro": "dzValidatorMaxTokens",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['construction']['validator_max_tokens']",
+  "format": ",",
+  "expect": "8{,}192",
+  "note": ""
+ },
+ {
+  "macro": "dzBackgroundChecksWord",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''background=sorted\\(positives-edited,key=lambda p:tuple\\(sorted\\(idtopos\\[a\\] for a in p\\)\\)\\)\\[:(\\d+)\\]''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": "Code constant, not in a JSON."
+ },
+ {
+  "macro": "txNextPlannedKeysTwo",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+  "expr": "d['successful_keys']",
+  "format": ",",
+  "expect": "45{,}000",
+  "note": ""
+ },
+ {
+  "macro": "txNextPromptFiles",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+  "expr": "d['unique_prompt_files_verified']",
+  "format": ",",
+  "expect": "2{,}996",
+  "note": ""
+ },
+ {
+  "macro": "txNextCompleteGroupsTwo",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+  "expr": "d['reference_scores_checked']",
+  "format": ",",
+  "expect": "4{,}500",
+  "note": "complete_five_call_groups also 4500."
+ },
+ {
+  "macro": "txNextReferenceDiscrepancy",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/final_verification.json",
+  "expr": "d['max_reference_lcs_discrepancy']",
+  "format": "sci",
+  "expect": "7.8\\times10^{-16}",
+  "note": "raw 7.771561172376096e-16."
+ },
+ {
+  "macro": "dzRareSensesWord",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "int(re.search(r'''def rare_senses_for\\(index: int, k: int = (\\d+)\\)''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": "Generator constant."
+ },
+ {
+  "macro": "dzLayoutParagraphsMin",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/prompts.py",
+  "expr": "int(re.search(r'''LAYOUT_REQUIREMENTS\\[_t\\] = \"Organize the answer into (\\d+)-(\\d+) paragraphs\\.\"''', text).group(1))",
+  "format": "d",
+  "expect": "3",
+  "note": "Verbatim quotation of prompt text; recommend keeping literal (macro would misquote the prompt if changed)."
+ },
+ {
+  "macro": "dzLayoutParagraphsMax",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/prompts.py",
+  "expr": "int(re.search(r'''LAYOUT_REQUIREMENTS\\[_t\\] = \"Organize the answer into (\\d+)-(\\d+) paragraphs\\.\"''', text).group(2))",
+  "format": "d",
+  "expect": "5",
+  "note": "Verbatim prompt quotation; keep literal."
+ },
+ {
+  "macro": "dzCoarseScaleMinThree",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "min(d['scales'])-4",
+  "format": "d",
+  "expect": "1",
+  "note": "Scale endpoints of EVAL_JUDGE_DIRECT; also prompts/EVAL_JUDGE_DIRECT.txt. frozen_config scales [5,101] = number of levels."
+ },
+ {
+  "macro": "dzCoarseScaleMaxThree",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "min(d['scales'])",
+  "format": "d",
+  "expect": "5",
+  "note": ""
+ },
+ {
+  "macro": "dzCoarseScaleMinFour",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "min(d['scales'])-4",
+  "format": "d",
+  "expect": "1",
+  "note": ""
+ },
+ {
+  "macro": "dzCoarseScaleMaxFour",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "min(d['scales'])",
+  "format": "d",
+  "expect": "5",
+  "note": ""
+ },
+ {
+  "macro": "dzCoarseAnchors",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "[int(x) for x in re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).groups()]",
+  "format": "join",
+  "expect": "1/3/5",
+  "note": "Inventory splits into 1, 3, 5. Verbatim anchors of the prompt."
+ },
+ {
+  "macro": "dzFineAnchors",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "[int(x) for x in re.search(r'''if scale==5 else\\s+'(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)'\\)''', text).groups()]",
+  "format": "join",
+  "expect": "0/50/100",
+  "note": "Inventory splits into 0, 50, 100."
+ },
+ {
+  "macro": "dzSurfaceClaimsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/EXPERIMENT_GENERATION.txt",
+  "expr": "re.search(r'the (\\w+) supplied claim meanings', text).group(1)",
+  "format": "str",
+  "expect": "two",
+  "note": "Structural (a relation has two endpoints); likely keep literal / math."
+ },
+ {
+  "macro": "dzAltPromptTemplatesWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+  "expr": "sum(k!='baseline' for k in d['rating_prompt_templates'])",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "dzRatingScaleMinTwo",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+  "expr": "d['collection']['rating_scale'][0]",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "dzRatingScaleMaxTwo",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+  "expr": "d['collection']['rating_scale'][1]",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "dzFinalRatingSamplesWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/runtime_config.json",
+  "expr": "d['collection']['rating_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "txVariantSignedRiseGain",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['graphs']['graph_gpt6']['weighted']['rise_minus_lcs']['value']",
+  "format": ".1f",
+  "expect": "1.1",
+  "note": "\"weighted\" key = signed sum; reference GPT-6 graphs."
+ },
+ {
+  "macro": "txVariantSignedRiseGainLo",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['graphs']['graph_gpt6']['weighted']['rise_minus_lcs']['lo']",
+  "format": ".1f",
+  "expect": "0.0",
+  "note": ""
+ },
+ {
+  "macro": "txVariantSignedRiseGainHi",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['graphs']['graph_gpt6']['weighted']['rise_minus_lcs']['hi']",
+  "format": ".1f",
+  "expect": "2.7",
+  "note": "raw 2.7028"
+ },
+ {
+  "macro": "txPairOssLambdaSep",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['graphs']['pair_gptoss']['lambda']['sep']",
+  "format": ".0f",
+  "expect": "61",
+  "note": ""
+ },
+ {
+  "macro": "txPairOssWSep",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['graphs']['pair_gptoss']['weight_of_evidence']['sep']",
+  "format": ".0f",
+  "expect": "61",
+  "note": ""
+ },
+ {
+  "macro": "dzPrefixBudgetsFour",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['prefix_budgets'][1]",
+  "format": "d",
+  "expect": "3",
+  "note": ""
+ },
+ {
+  "macro": "dzPrefixBudgetsFive",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['prefix_budgets'][2]",
+  "format": "d",
+  "expect": "5",
+  "note": ""
+ },
+ {
+  "macro": "txNextIncFamilies",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['summaries']['E6/full/gpt6/5/ALL_INCREASE']['families']",
+  "format": "d",
+  "expect": "180",
+  "note": "Caption. Same for all models/prefixes; equals lbNConflict+lbNChain+lbNSign."
+ },
+ {
+  "macro": "dzCiLevelThree",
+  "kind": "design",
+  "source": "scripts/locobench_next_common.py",
+  "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1))))",
+  "format": "d",
+  "expect": "95",
+  "note": "Caption."
+ },
+ {
+  "macro": "txFinalPlannedKeysTwo",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/request_totals.json",
+  "expr": "d['test_evaluator_keys']",
+  "format": ",",
+  "expect": "52{,}320",
+  "note": ""
+ },
+ {
+  "macro": "txFinalDevKeys",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/request_totals.json",
+  "expr": "d['development_evaluator_keys']",
+  "format": "d",
+  "expect": "336",
+  "note": "runtime_config development_evaluator_requests 12+324."
+ },
+ {
+  "macro": "txFinalTokens",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+  "expr": "d['accounted_tokens']",
+  "format": ",",
+  "expect": "133{,}433{,}883",
+  "note": ""
+ },
+ {
+  "macro": "txFinalPeakGlobal",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+  "expr": "d['peak_global_concurrency']",
+  "format": "d",
+  "expect": "64",
+  "note": "Observed peak (equals design cap max_global_workers=64)."
+ },
+ {
+  "macro": "txFinalPeakEndpoint",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+  "expr": "max(d['peak_endpoint_concurrency'].values())",
+  "format": "d",
+  "expect": "24",
+  "note": "All endpoints 24 (cap max_workers_per_endpoint=24)."
+ },
+ {
+  "macro": "txFinalInputMaps",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+  "expr": "d['input_maps_checked']",
+  "format": ",",
+  "expect": "1{,}224",
+  "note": ""
+ },
+ {
+  "macro": "txRefCallsGraphGptSixPlanned",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/graph_gpt6/records/*.json",
+  "expr": "sum([r['graph_k'] for r in files.values()])",
+  "format": ",",
+  "expect": "5{,}960",
+  "note": ""
+ },
+ {
+  "macro": "txRefCallsGraphGptSixValid",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/graph_gpt6/records/*.json",
+  "expr": "sum([r['graph_samples'] for r in files.values()])",
+  "format": ",",
+  "expect": "5{,}960",
+  "note": ""
+ },
+ {
+  "macro": "txRefCallsGraphGptSixRequests",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/graph_gpt6/records/*.json",
+  "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+  "format": ",",
+  "expect": "5{,}964",
+  "note": "num_call_exceptions sum = 4"
+ },
+ {
+  "macro": "txRefCallsGraphGptossPlanned",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/graph_gptoss/records/*.json",
+  "expr": "sum([r['graph_k'] for r in files.values()])",
+  "format": ",",
+  "expect": "5{,}960",
+  "note": ""
+ },
+ {
+  "macro": "txRefCallsGraphGptossValid",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/graph_gptoss/records/*.json",
+  "expr": "sum([r['graph_samples'] for r in files.values()])",
+  "format": ",",
+  "expect": "5{,}960",
+  "note": ""
+ },
+ {
+  "macro": "txRefCallsGraphGptossRequests",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/graph_gptoss/records/*.json",
+  "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+  "format": ",",
+  "expect": "6{,}054",
+  "note": "num_call_exceptions sum = 84"
+ },
+ {
+  "macro": "txRefCallsGraphLlamaPlanned",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/graph_llama/records/*.json",
+  "expr": "sum([r['graph_k'] for r in files.values()])",
+  "format": ",",
+  "expect": "5{,}960",
+  "note": ""
+ },
+ {
+  "macro": "txRefCallsGraphLlamaValid",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/graph_llama/records/*.json",
+  "expr": "sum([r['graph_samples'] for r in files.values()])",
+  "format": ",",
+  "expect": "5{,}908",
+  "note": "Fewer samples than planned for some items."
+ },
+ {
+  "macro": "txRefCallsGraphLlamaRequests",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/graph_llama/records/*.json",
+  "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+  "format": ",",
+  "expect": "7{,}403",
+  "note": "num_call_exceptions sum = 0"
+ },
+ {
+  "macro": "txRefPairsPairGptoss",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/pair_gptoss/records/*.json",
+  "expr": "sum([r['num_pairs_scored'] for r in files.values()])",
+  "format": ",",
+  "expect": "28{,}249",
+  "note": ""
+ },
+ {
+  "macro": "txRefCallsPairGptossRequests",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/pair_gptoss/records/*.json",
+  "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+  "format": ",",
+  "expect": "36{,}120",
+  "note": "No fixed planned count: windowed w=4 pair policy with Prompt A + B; exceptions=0."
+ },
+ {
+  "macro": "txRefPairsPairLlama",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/pair_llama/records/*.json",
+  "expr": "sum([r['num_pairs_scored'] for r in files.values()])",
+  "format": ",",
+  "expect": "28{,}249",
+  "note": ""
+ },
+ {
+  "macro": "txRefCallsPairLlamaRequests",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/arms/pair_llama/records/*.json",
+  "expr": "sum([r['num_llm_calls'] for r in files.values()])",
+  "format": ",",
+  "expect": "37{,}513",
+  "note": "No fixed planned count: windowed w=4 pair policy with Prompt A + B; exceptions=0."
+ },
+ {
+  "macro": "txRefRatingCallsPlanned",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/fair_judges/absolute__gpt-6-sol.jsonl",
+  "expr": "len({r['key'][0] for r in d}) * len({r['key'][1] for r in d})",
+  "format": ",",
+  "expect": "3{,}576",
+  "note": "Planned = items x seeds (1192 x 3, run_fair_judges --seeds default 3), reconstructed from the saved keys."
+ },
+ {
+  "macro": "txRefRatingCallsValid",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/fair_judges/absolute__gpt-6-sol.jsonl",
+  "expr": "len({str(r['key']) for r in d if r.get('ok')})",
+  "format": ",",
+  "expect": "3{,}576",
+  "note": "rows=3576 (retries included), unique keys=3576"
+ },
+ {
+  "macro": "txRefPairControlCallsPlanned",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/fair_judges/pairwise_verdicts__gpt-6-sol.jsonl",
+  "expr": "len({str(r['key']) for r in d})",
+  "format": ",",
+  "expect": "2{,}856",
+  "note": "Planned = 2*(540 increasing + 888 invariant pairs) = every (pair, order) key, all of which were attempted (locobench_reference.sweep_coverage counts tried keys the same way)."
+ },
+ {
+  "macro": "txRefPairControlCallsValid",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/fair_judges/pairwise_verdicts__gpt-6-sol.jsonl",
+  "expr": "len({str(r['key']) for r in d if r.get('ok')})",
+  "format": ",",
+  "expect": "2{,}856",
+  "note": "rows=2857 (retries included), unique keys=2856"
+ },
+ {
+  "macro": "txRefPairTextCallsPlanned",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/fair_judges/pairwise__gpt-6-sol.jsonl",
+  "expr": "len({str(r['key']) for r in d})",
+  "format": ",",
+  "expect": "2{,}856",
+  "note": "Planned = 2*(540 increasing + 888 invariant pairs) = every (pair, order) key, all of which were attempted."
+ },
+ {
+  "macro": "txRefPairTextCallsValid",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/fair_judges/pairwise__gpt-6-sol.jsonl",
+  "expr": "len({str(r['key']) for r in d if r.get('ok')})",
+  "format": ",",
+  "expect": "2{,}854",
+  "note": "rows=2882 (retries included), unique keys=2856"
+ },
+ {
+  "macro": "txRefGevalGptCalls",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/baselines/judge__gpt-6-sol__geval.shard*.jsonl",
+  "expr": "sum([r['diagnostics']['runs_scored'] for rows in files.values() for r in rows])",
+  "format": ",",
+  "expect": "5{,}960",
+  "note": "planned=5960; superseded cached runs in baselines/superseded-cached excluded"
+ },
+ {
+  "macro": "txRefDirectGptCalls",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/baselines/judge__gpt-6-sol__direct.shard*.jsonl",
+  "expr": "sum([r['diagnostics']['runs_scored'] for rows in files.values() for r in rows])",
+  "format": ",",
+  "expect": "5{,}960",
+  "note": "planned=5960; superseded cached runs in baselines/superseded-cached excluded"
+ },
+ {
+  "macro": "txRefGevalOssCalls",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/baselines/judge__gpt-oss-120b__geval.shard*.jsonl",
+  "expr": "sum([r['diagnostics']['runs_scored'] for rows in files.values() for r in rows])",
+  "format": ",",
+  "expect": "5{,}960",
+  "note": "planned=5960; superseded cached runs in baselines/superseded-cached excluded"
+ },
+ {
+  "macro": "txRefDirectOssCalls",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/baselines/judge__gpt-oss-120b__direct.shard*.jsonl",
+  "expr": "sum([r['diagnostics']['runs_scored'] for rows in files.values() for r in rows])",
+  "format": ",",
+  "expect": "5{,}960",
+  "note": "planned=5960; superseded cached runs in baselines/superseded-cached excluded"
+ },
+ {
+  "macro": "txSweepPlannedKeys",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/sweep/*__*.jsonl",
+  "expr": "sum([len({str(r['key']) for r in rows}) if path.split('/')[-1].split('__')[0] in ('pair', 'pairverd') else len({r['key'][0] for r in rows}) * len({r['key'][1] for r in rows}) for path, rows in files.items()])",
+  "format": ",",
+  "expect": "153{,}672",
+  "note": "Planned per file as in locobench_reference.sweep_coverage: pairwise files plan every (pair, order) key; rating files plan items x runs (3 open-weight, 1 frontier), reconstructed from the saved keys (every planned key was tried)."
+ },
+ {
+  "macro": "txSweepAnsweredKeys",
+  "kind": "result",
+  "source": "results/arr2027_slot3_test/sweep/*__*.jsonl",
+  "expr": "len({path + str(r['key']) for path, rows in files.items() for r in rows if r.get('ok')})",
+  "format": ",",
+  "expect": "153{,}609",
+  "note": "tried keys=153672; unanswered=63"
+ },
+ {
+  "macro": "txNextEvaluatorAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+  "expr": "sum(r['task'] in ('graph','rating') for r in d)",
+  "format": ",",
+  "expect": "45{,}171",
+  "note": "22,500 graph + 22,500 rating ok; 89 graph + 82 rating failed."
+ },
+ {
+  "macro": "dzNextNominalRequests",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['total_nominal_evaluator_requests']",
+  "format": ",",
+  "expect": "63{,}120",
+  "note": "Before construction admission; realized 45,000 because matched/distance arms admitted 0."
+ },
+ {
+  "macro": "txNextGenerateCalls",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+  "expr": "sum(r['task']=='generate' and r['ok'] for r in d)",
+  "format": ",",
+  "expect": "454",
+  "note": "105 development (pilot) + 349 test; 1 failed. Ceiling 468 (resource_ledger limits)."
+ },
+ {
+  "macro": "txNextGenerateAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+  "expr": "sum(r['task']=='generate' for r in d)",
+  "format": ",",
+  "expect": "455",
+  "note": ""
+ },
+ {
+  "macro": "txNextValidateCalls",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+  "expr": "sum(r['task']=='validate' and r['ok'] for r in d)",
+  "format": ",",
+  "expect": "3{,}020",
+  "note": "164 development + 2,856 test (span_scope_v2); 29 failed. Ceiling 6,264."
+ },
+ {
+  "macro": "txNextValidateAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+  "expr": "sum(r['task']=='validate' for r in d)",
+  "format": ",",
+  "expect": "3{,}049",
+  "note": ""
+ },
+ {
+  "macro": "txNextProbeAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/calls.jsonl",
+  "expr": "sum(r['task']=='probe' for r in d)",
+  "format": "d",
+  "expect": "20",
+  "note": "12 ok, 8 failed (local DNS)."
+ },
+ {
+  "macro": "txNextDecoyAdmitted",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['decoy']['admitted_units']",
+  "format": "d",
+  "expect": "9",
+  "note": "candidate_units=48; matched/distance admitted 0."
+ },
+ {
+  "macro": "txFinalProviderAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/final_verification.json",
+  "expr": "d['provider_attempts']",
+  "format": ",",
+  "expect": "53{,}183",
+  "note": "final_verification.provider_attempts; scope (evaluator only vs incl. construction) not documented in the file."
+ },
+ {
+  "macro": "dzFinalNominalRequests",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/request_totals.json",
+  "expr": "d['nominal_maximum']",
+  "format": ",",
+  "expect": "62{,}400",
+  "note": "Includes E7/E9/E11b arms that admitted nothing."
+ },
+ {
+  "macro": "txFinalKeysClaimOrder",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+  "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E8'])",
+  "format": ",",
+  "expect": "40{,}800",
+  "note": ""
+ },
+ {
+  "macro": "txFinalKeysSelection",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+  "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E11a'])",
+  "format": ",",
+  "expect": "4{,}320",
+  "note": ""
+ },
+ {
+  "macro": "txFinalKeysPrompt",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/coverage.json",
+  "expr": "sum([sum(x['successful_samples'].values()) for x in d if x['experiment']=='E12'])",
+  "format": ",",
+  "expect": "7{,}200",
+  "note": ""
+ },
+ {
+  "macro": "txFinalEvaluatorAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+  "expr": "sum([r['task'] in ('graph','rating') and not str(r['key'][2]).startswith('DEV') for r in d])",
+  "format": ",",
+  "expect": "52{,}434",
+  "note": "failed attempts = 114"
+ },
+ {
+  "macro": "txFinalFailedAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+  "expr": "sum([r['task'] in ('graph','rating') and not str(r['key'][2]).startswith('DEV') and not r['ok'] for r in d])",
+  "format": "d",
+  "expect": "114",
+  "note": ""
+ },
+ {
+  "macro": "txFinalDevKeysTwo",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+  "expr": "sum([r['task'] in ('graph','rating') and str(r['key'][2]).startswith('DEV') and r['ok'] for r in d])",
+  "format": "d",
+  "expect": "336",
+  "note": "matches request_totals.development_evaluator_keys"
+ },
+ {
+  "macro": "txFinalGenerateAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+  "expr": "sum(r['task']=='generate' for r in d)",
+  "format": "d",
+  "expect": "98",
+  "note": "E7 36, E9 36 (+2 failed), E9plan 8, E11b 18 ok; ceiling 540. All failed arms; no admitted test data."
+ },
+ {
+  "macro": "txFinalValidateCalls",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+  "expr": "sum(r['task']=='validate' for r in d)",
+  "format": "d",
+  "expect": "306",
+  "note": "E7 126, E9 54, E9plan 18, E11b 108; ceiling 4,050."
+ },
+ {
+  "macro": "txFinalProbeAttempts",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/calls.jsonl",
+  "expr": "sum(r['task']=='probe' for r in d)",
+  "format": "d",
+  "expect": "18",
+  "note": "final_verification.provider_attempts=53,183 = all 53,192 call rows minus the 9 failed probes."
+ },
+ {
+  "macro": "dzFullReleaseCallsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['graph_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": "E6 full release uses 5 graph and 5 rating calls (graph_samples == rating_samples == 5)"
+ },
+ {
+  "macro": "dzExactEqualityRelTol",
+  "kind": "design",
+  "source": "scripts/locobench_next_common.py",
+  "expr": "float(re.search(r'''eps=(1e-\\d+)\\*max\\(abs\\(a\\),abs\\(b\\)\\)''', text).group(1))",
+  "format": "pow10",
+  "expect": "10^{-10}",
+  "note": "No JSON copy; constant lives only in code. Inline math."
+ },
+ {
+  "macro": "dzFullReleaseCallsWordCap",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['graph_samples']",
+  "format": "Word",
+  "expect": "Five",
+  "note": ""
+ },
+ {
+  "macro": "dzPrefixBudgetOneWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['prefix_budgets'][0]",
+  "format": "word",
+  "expect": "one",
+  "note": ""
+ },
+ {
+  "macro": "dzPrefixBudgetThreeWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['prefix_budgets'][1]",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzPrefixBudgetFiveWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['prefix_budgets'][2]",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "txRepeatResponses",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+  "expr": "len({r['input_id'] for r in d['request_manifest'] if r['repeat']>=1})",
+  "format": "d",
+  "expect": "160",
+  "note": "Also stated in EXPERIMENTS_7_12_PROTOCOL_20261211.md line 83 (24 increasing + 8 ORDER + 32 CONTROL ladders)"
+ },
+ {
+  "macro": "txRepeatFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "d['counts']['E10_repeat']['families']",
+  "format": "d",
+  "expect": "32",
+  "note": "Equals len({r[family_id]}) over repeat>=1 requests in original_manifest.json"
+ },
+ {
+  "macro": "dzRepeatAggregatesWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+  "expr": "len({r['repeat'] for r in d['request_manifest']})",
+  "format": "word",
+  "expect": "five",
+  "note": "repeat 0 aliases E8 canonical; repeats 1-4 new (original_manifest repeat_alias)"
+ },
+ {
+  "macro": "dzRepeatGraphCallsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['graph_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzRepeatRatingCallsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['rating_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMinThree",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['rating_scale'][0]",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMaxThree",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['rating_scale'][1]",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "txRepeatControlFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/repeats:gpt6/lcs/CONTROL']['families']",
+  "format": "d",
+  "expect": "32",
+  "note": "same for all models/methods; source analysis.json repeats[*/CONTROL].families"
+ },
+ {
+  "macro": "txRepeatOrderFamiliesWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/repeats:gpt6/lcs/ORDER']['families']",
+  "format": "word",
+  "expect": "eight",
+  "note": ""
+ },
+ {
+  "macro": "dzRepeatAggregatesWordCapTwo",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+  "expr": "len({r['repeat'] for r in d['request_manifest']})",
+  "format": "Word",
+  "expect": "Five",
+  "note": ""
+ },
+ {
+  "macro": "dzCiLevelFour",
+  "kind": "design",
+  "source": "scripts/locobench_712_analysis.py",
+  "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+  "format": ".0f",
+  "expect": "95",
+  "note": "No JSON field; interval level is a code constant (same in locobench_next_analysis.py, locobench_experiments.py)"
+ },
+ {
+  "macro": "dzFineScaleMinFour",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['rating_scale'][0]",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMaxFour",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['rating_scale'][1]",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "dzRunSensitivityAggregatesWord",
+  "kind": "design",
+  "source": "scripts/locobench_712_analysis.py",
+  "expr": "int(re.search(r'''pairs=np\\.array\\(list\\(combinations\\(range\\(5\\),(\\d+)\\)\\)\\)''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "dzRunSensitivityAggregatesWordTwo",
+  "kind": "design",
+  "source": "scripts/locobench_712_analysis.py",
+  "expr": "int(re.search(r'''pairs=np\\.array\\(list\\(combinations\\(range\\(5\\),(\\d+)\\)\\)\\)''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "dzExRepeatGraphCallsTotalWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['graph_samples_per_aggregate']*d['independent_aggregates']",
+  "format": "word",
+  "expect": "fifteen",
+  "note": ""
+ },
+ {
+  "macro": "dzExRepeatAggregatesWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['independent_aggregates']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzExGraphCallsPerAggregateWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['graph_samples_per_aggregate']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzExRepeatRatingCallsTotalWordCap",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['ratings_per_aggregate']*d['independent_aggregates']",
+  "format": "Word",
+  "expect": "Nine",
+  "note": ""
+ },
+ {
+  "macro": "dzCoarseScaleMinFive",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+  "format": "d",
+  "expect": "1",
+  "note": "frozen_config scales=[5,101] gives the point count, not the minimum"
+ },
+ {
+  "macro": "dzExRatingsPerAggregateWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['ratings_per_aggregate']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzCoarseScaleMinSix",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+  "format": "d",
+  "expect": "1",
+  "note": ""
+ },
+ {
+  "macro": "dzRunSensitivityAggregatesWordThree",
+  "kind": "design",
+  "source": "scripts/locobench_experiments_analysis.py",
+  "expr": "len(PAIRS[0])",
+  "format": "word",
+  "expect": "two",
+  "note": "Seven-model repeat study; same value as E10b dzRunSensitivityAggregates; also uses arr_slot3_eval REL_TIE for equality PAIRS = ((0, 1), (0, 2), (1, 2)): two-of-three inner run resample in nested_repeat()."
+ },
+ {
+  "macro": "txExModelCountWordTwo",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "len({k.split('/')[0] for k in d['figures']['fig_controls_repeats']})",
+  "format": "word",
+  "expect": "seven",
+  "note": ""
+ },
+ {
+  "macro": "dzCoarseScaleMinSeven",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+  "format": "d",
+  "expect": "1",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMinFive",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][1]-101",
+  "format": "d",
+  "expect": "0",
+  "note": "scales[1]=101 points: 0..100"
+ },
+ {
+  "macro": "dzFineScaleMaxFive",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][1]-1",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "dzCoarseScaleMinEight",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+  "format": "d",
+  "expect": "1",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMinSix",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][1]-101",
+  "format": "d",
+  "expect": "0",
+  "note": "scales[1]=101 points: 0..100"
+ },
+ {
+  "macro": "dzFineScaleMaxSix",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][1]-1",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "dzCiLevelFive",
+  "kind": "design",
+  "source": "scripts/locobench_experiments_analysis.py",
+  "expr": "round(100 - 2 * float(re.search(r'lo=float\\(np\\.percentile\\(good, (\\d+\\.?\\d*)\\)\\)', text).group(1)))",
+  "format": ".0f",
+  "expect": "95",
+  "note": ""
+ },
+ {
+  "macro": "txExResolutionIncPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "d['figures']['fig_controls_resolution']['gpt6/increase']['n']",
+  "format": "d",
+  "expect": "108",
+  "note": "same n for all models except inkling_off"
+ },
+ {
+  "macro": "txExResolutionOrderPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "d['figures']['fig_controls_resolution']['gpt6/ORDER']['n']",
+  "format": "d",
+  "expect": "36",
+  "note": ""
+ },
+ {
+  "macro": "txExResolutionControlPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "d['figures']['fig_controls_resolution']['gpt6/CONTROL']['n']",
+  "format": "d",
+  "expect": "144",
+  "note": ""
+ },
+ {
+  "macro": "txExInklingResolutionIncPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "d['figures']['fig_controls_resolution']['inkling_off/increase']['n']",
+  "format": "d",
+  "expect": "106",
+  "note": ""
+ },
+ {
+  "macro": "txExInklingResolutionOrderPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "d['figures']['fig_controls_resolution']['inkling_off/ORDER']['n']",
+  "format": "d",
+  "expect": "32",
+  "note": ""
+ },
+ {
+  "macro": "txExInklingResolutionControlPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "d['figures']['fig_controls_resolution']['inkling_off/CONTROL']['n']",
+  "format": "d",
+  "expect": "142",
+  "note": ""
+ },
+ {
+  "macro": "txExResolutionPositiveIntervalsWordCap",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "sum(v['lo']>0 for k,v in d['figures']['fig_controls_resolution'].items() if k.endswith('/increase'))",
+  "format": "Word",
+  "expect": "Six",
+  "note": "existing macro renders digit 6; prose uses word"
+ },
+ {
+  "macro": "txExResolutionControlBelowZeroWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "sum(v['hi']<0 for k,v in d['figures']['fig_controls_resolution'].items() if k.endswith('/CONTROL'))",
+  "format": "word",
+  "expect": "seven",
+  "note": "equals exModelCount (7); a count macro is safer"
+ },
+ {
+  "macro": "txExResolutionOrderIncludeZeroWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "sum(v['lo']<=0<=v['hi'] for k,v in d['figures']['fig_controls_resolution'].items() if k.endswith('/ORDER'))",
+  "format": "word",
+  "expect": "two",
+  "note": "gptoss/ORDER hi is exactly 0.0, counted as including zero (nemotron is the other)"
+ },
+ {
+  "macro": "dzCiLevelSix",
+  "kind": "design",
+  "source": "scripts/locobench_experiments_analysis.py",
+  "expr": "round(100 - 2 * float(re.search(r'lo=float\\(np\\.percentile\\(good, (\\d+\\.?\\d*)\\)\\)', text).group(1)))",
+  "format": ".0f",
+  "expect": "95",
+  "note": ""
+ },
+ {
+  "macro": "txExInformationPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "d['figures']['fig_controls_information']['gpt6/rating_claims_5-minus-rating_text_5']['n']",
+  "format": "d",
+  "expect": "108",
+  "note": "all contrasts except Inkling at 0-100 have n=108"
+ },
+ {
+  "macro": "dzFineScaleMinSeven",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][1]-101",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMaxSeven",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][1]-1",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "txExInklingClaimsPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "d['figures']['fig_controls_information']['inkling_off/rating_claims_101-minus-rating_text_101']['n']",
+  "format": "d",
+  "expect": "106",
+  "note": ""
+ },
+ {
+  "macro": "txExInklingTruthPairs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "d['figures']['fig_controls_information']['inkling_off/rating_truth_101-minus-rating_claims_101']['n']",
+  "format": "d",
+  "expect": "104",
+  "note": ""
+ },
+ {
+  "macro": "dzCoarseScaleMinNine",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''anchor=\\('(\\d+) \\(lowest\\), (\\d+) \\(intermediate\\), and (\\d+) \\(highest\\)' if scale==5 else''', text).group(1))",
+  "format": "d",
+  "expect": "1",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMinEight",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][1]-101",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMaxEight",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['scales'][1]-1",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "txExTruthFineIncludeZeroWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "sum(v['lo']<=0<=v['hi'] for k,v in d['figures']['fig_controls_information'].items() if k.endswith('rating_truth_101-minus-rating_claims_101'))",
+  "format": "word",
+  "expect": "seven",
+  "note": ""
+ },
+ {
+  "macro": "txClaimOrderFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "d['counts']['E8']['families']",
+  "format": "d",
+  "expect": "48",
+  "note": "= 48 canonical CONTROL ladders in original_manifest.json"
+ },
+ {
+  "macro": "dzClaimOrderPermutationsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+  "expr": "len({l['condition'] for l in d['ladders'] if l['experiment']=='E8'})-1",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "dzSevenTwelveCallsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['graph_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": "rating_samples is also 5"
+ },
+ {
+  "macro": "txClaimOrderIncFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E8/gpt6/lcs']['families']",
+  "format": "d",
+  "expect": "36",
+  "note": "source A7 contrasts[E8/*/lcs].families; same for all three models"
+ },
+ {
+  "macro": "dzCiLevelSeven",
+  "kind": "design",
+  "source": "scripts/locobench_712_analysis.py",
+  "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+  "format": ".0f",
+  "expect": "95",
+  "note": ""
+ },
+ {
+  "macro": "txClaimOrderGptLcsDiff",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E8/gpt6/lcs']['value']",
+  "format": "signed1",
+  "expect": "+6.9",
+  "note": ""
+ },
+ {
+  "macro": "txClaimOrderOssLcsDiff",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E8/gptoss/lcs']['value']",
+  "format": ".1f",
+  "expect": "-1.4",
+  "note": "inline math $-1.4$; render inside math or with \\textminus"
+ },
+ {
+  "macro": "txClaimOrderMuseLcsDiff",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E8/muse_none/lcs']['value']",
+  "format": "signed1",
+  "expect": "+11.1",
+  "note": ""
+ },
+ {
+  "macro": "txPromptFamilies",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E12/gpt6/structured']['families']",
+  "format": "d",
+  "expect": "24",
+  "note": "= experiments_7_12_selection counts.E12.families"
+ },
+ {
+  "macro": "dzSevenTwelveCallsWordTwo",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['rating_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzRatingPromptsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "len(d['rating_prompt_templates'])",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzCiLevelEight",
+  "kind": "design",
+  "source": "scripts/locobench_712_analysis.py",
+  "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+  "format": ".0f",
+  "expect": "95",
+  "note": ""
+ },
+ {
+  "macro": "dzPromptPrimaryTestsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "sum(k.startswith('analysis/contrasts:E12/') for k in d['evidence'])",
+  "format": "word",
+  "expect": "six",
+  "note": "3 models x 2 alternative prompts"
+ },
+ {
+  "macro": "txPromptResponses",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/original_manifest.json",
+  "expr": "sum(k.startswith('E12/baseline/') for k in d['inputs'])",
+  "format": "d",
+  "expect": "120",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMinNine",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['rating_scale'][0]",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "dzFineScaleMaxNine",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['rating_scale'][1]",
+  "format": "d",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "dzSevenTwelveCallsWordThree",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "d['collection']['rating_samples']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "dzRatingPromptAlternativesWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "len(d['rating_prompt_templates'])-1",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "txPromptOssStructuredGain",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E12/gptoss/structured']['value']",
+  "format": ".1f",
+  "expect": "16.7",
+  "note": ""
+ },
+ {
+  "macro": "txPromptOssParaphrasedGain",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['value']",
+  "format": ".1f",
+  "expect": "25.0",
+  "note": ""
+ },
+ {
+  "macro": "txPromptOssParaphrasedLo",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['lo']",
+  "format": ".1f",
+  "expect": "8.3",
+  "note": ""
+ },
+ {
+  "macro": "txPromptOssParaphrasedHi",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['hi']",
+  "format": ".1f",
+  "expect": "41.7",
+  "note": ""
+ },
+ {
+  "macro": "txPromptOssParaphrasedP",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['p_raw']",
+  "format": ".3f",
+  "expect": "0.070",
+  "note": "inline math"
+ },
+ {
+  "macro": "txPromptOssParaphrasedPHolm",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/contrasts:E12/gptoss/paraphrased']['p_holm']",
+  "format": ".3f",
+  "expect": "0.422",
+  "note": "inline math"
+ },
+ {
+  "macro": "txLocalFamiliesTwo",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['local']['admitted_units']",
+  "format": "d",
+  "expect": "48",
+  "note": "candidate_units also 48, excluded []"
+ },
+ {
+  "macro": "dzLocalRungsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['populations']['E5_local_rungs']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzLocalViewsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "1+d['populations']['E5_new_input_conditions']",
+  "format": "word",
+  "expect": "three",
+  "note": "full + passages + windows"
+ },
+ {
+  "macro": "dzLocalWindowNeighboursWord",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''lo=max\\(0,min\\(indices\\)-(\\d+)\\);hi=min\\(len\\(boundaries\\)-1,max\\(indices\\)\\+(\\d+)\\)''', text).group(1))",
+  "format": "word",
+  "expect": "one",
+  "note": "code constant only"
+ },
+ {
+  "macro": "txLocalFamiliesThree",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['local']['admitted_units']",
+  "format": "d",
+  "expect": "48",
+  "note": ""
+ },
+ {
+  "macro": "dzCiLevelNine",
+  "kind": "design",
+  "source": "scripts/locobench_next_common.py",
+  "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1))))",
+  "format": ".0f",
+  "expect": "95",
+  "note": "locobench_next_analysis.py uses C.Bootstrap.estimate (locobench_next_common.py) for its intervals."
+ },
+ {
+  "macro": "dzNextModelsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "len(d['models'])",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "txLocalNontrivialFamilies",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "min(v['nontrivial_view_subgroup']['families'] for k,v in d['paired_conditions'].items() if k.startswith('E5a'))",
+  "format": "d",
+  "expect": "48",
+  "note": "all 18 E5a paired conditions report 48"
+ },
+ {
+  "macro": "dzLocalPrimaryTestsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "len(d['formal_primary_tests']['E5a'])",
+  "format": "word",
+  "expect": "six",
+  "note": "3 models x 2 local views"
+ },
+ {
+  "macro": "txSelectionFamiliesTwo",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "d['counts']['E11_local']['families']",
+  "format": "d",
+  "expect": "24",
+  "note": ""
+ },
+ {
+  "macro": "dzSelectionMaxWords",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['original_manifest/selection_audit:automatic']['max_words']",
+  "format": "d",
+  "expect": "150",
+  "note": "also hard-coded in scripts/locobench_712_inputs.py lines 38-47"
+ },
+ {
+  "macro": "txSelectionEligibleFamilies",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/analysis.json",
+  "expr": "d['local_admission']['eligible_families']",
+  "format": "d",
+  "expect": "24",
+  "note": "candidate 24, excluded []; also results/.../local_view_admission.json"
+ },
+ {
+  "macro": "txSelectionFamiliesThree",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/summaries:E11a/oracle/gpt6/lcs/ALL_INCREASE/joint']['families']",
+  "format": "d",
+  "expect": "24",
+  "note": ""
+ },
+ {
+  "macro": "dzSelectionMaxWordsTwo",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['original_manifest/selection_audit:oracle']['max_words']",
+  "format": "d",
+  "expect": "150",
+  "note": ""
+ },
+ {
+  "macro": "dzCiLevelTen",
+  "kind": "design",
+  "source": "scripts/locobench_712_analysis.py",
+  "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(vals,(\\.\\d+)\\)\\)', text).group(1))))",
+  "format": ".0f",
+  "expect": "95",
+  "note": ""
+ },
+ {
+  "macro": "txSelectionGptOracleLcs",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/summaries:E11a/oracle/gpt6/lcs/ALL_INCREASE/joint']['value']",
+  "format": ".0f",
+  "expect": "100",
+  "note": "lo=hi=100, degenerate_bootstrap true"
+ },
+ {
+  "macro": "txSelectionGptOracleWilsonLo",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/summaries:E11a/oracle/gpt6/lcs/ALL_INCREASE/joint']['wilson_95'][0]",
+  "format": ".1f",
+  "expect": "86.2",
+  "note": ""
+ },
+ {
+  "macro": "txSelectionGptOracleWilsonHi",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['analysis/summaries:E11a/oracle/gpt6/lcs/ALL_INCREASE/joint']['wilson_95'][1]",
+  "format": ".1f",
+  "expect": "100.0",
+  "note": ""
+ },
+ {
+  "macro": "dzSevenTwelveModelsWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "len(d['evaluator_models'])",
+  "format": "word",
+  "expect": "three",
+  "note": "= number of E11a/*/lcs contrasts"
+ },
+ {
+  "macro": "txSelectionAutoCoverage",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "100*d['evidence']['original_manifest/selection_audit:automatic']['mean_target_sentence_coverage']",
+  "format": ".1f",
+  "expect": "41.0",
+  "note": ""
+ },
+ {
+  "macro": "txSelectionOracleCoverage",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "100*d['evidence']['original_manifest/selection_audit:oracle']['mean_target_sentence_coverage']",
+  "format": ".0f",
+  "expect": "100",
+  "note": ""
+ },
+ {
+  "macro": "txSelectionAutoWords",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['original_manifest/selection_audit:automatic']['mean_words']",
+  "format": ".1f",
+  "expect": "140.7",
+  "note": ""
+ },
+ {
+  "macro": "txSelectionOracleWords",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['original_manifest/selection_audit:oracle']['mean_words']",
+  "format": ".1f",
+  "expect": "110.9",
+  "note": ""
+ },
+ {
+  "macro": "txSelectionAutoTargetRecovery",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['extraction_diagnostics:local/automatic/gpt6/target']['value']",
+  "format": ".1f",
+  "expect": "42.7",
+  "note": "identical (42.708) for gpt6, gptoss, muse_none; script should assert equality or the prose must change"
+ },
+ {
+  "macro": "txSelectionOracleTargetRecovery",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/consolidated_presentation_data.json",
+  "expr": "d['evidence']['extraction_diagnostics:local/oracle/gpt6/target']['value']",
+  "format": ".0f",
+  "expect": "100",
+  "note": "100.0 for all three models"
+ },
+ {
+  "macro": "dzSelectorMinTokenCharsWord",
+  "kind": "design",
+  "source": "scripts/locobench_712_inputs.py",
+  "expr": "int(re.search(r'''if len\\(t\\)>=(\\d+)\\]''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": "code constant only"
+ },
+ {
+  "macro": "txExtractionLcsMaxError",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/extraction/analysis.json",
+  "expr": "d['max_saved_lcs_error']",
+  "format": "sci",
+  "expect": "8.3\\times10^{-16}",
+  "note": "MISMATCH: saved value 8.326672684688674e-16 rounds to 8.3e-16 (REPORT.md/HANDOFF say 8.33e-16). 8.4 is only a ceil-to-1-decimal upper bound; recommend 8.3 (format mantissa {:.1f}) or explicit ceil. Inline math. Corrected 2026-12-16: the text said 8.4 (a rounded-up bound); the saved maximum is 8.33e-16."
+ },
+ {
+  "macro": "dzBootDrawsNext",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['collection']['bootstrap_draws']",
+  "format": ",",
+  "expect": "5{,}000",
+  "note": "also analysis.json bootstrap_protocol.draws; locobench_next_common.py Bootstrap draws=5000"
+ },
+ {
+  "macro": "dzSeedNext",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "d['seed']",
+  "format": "d",
+  "expect": "20261210",
+  "note": "also analysis.json bootstrap_protocol.seed; locobench_next_common.SEED"
+ },
+ {
+  "macro": "dzCiLevelEleven",
+  "kind": "design",
+  "source": "scripts/locobench_next_common.py",
+  "expr": "round(100 * (float(re.search(r'hi=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1)) - float(re.search(r'lo=float\\(np\\.quantile\\(v,(\\.\\d+)\\)\\)', text).group(1))))",
+  "format": ".0f",
+  "expect": "95",
+  "note": "locobench_next_extraction.py uses C.Bootstrap (locobench_next_common.py) for its intervals."
+ },
+ {
+  "macro": "txExtractionHistoricalExtractorsWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "sum(k.startswith('graph_') for k in d['saved_input_inventory']['historical_records'])",
+  "format": "word",
+  "expect": "three",
+  "note": "graph_gpt6, graph_gptoss, graph_llama"
+ },
+ {
+  "macro": "dzCueBaselineCountWord",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "sum(r.get('kind')=='text' for r in d['figures']['fig_benchmark_evaluators'])",
+  "format": "word",
+  "expect": "five",
+  "note": "Number of text baselines plotted in fig_benchmark_evaluators (discrc, markersfull, precision, disceg, length)."
+ },
+ {
+  "macro": "dzNounProxyMinLettersWord",
+  "kind": "design",
+  "source": "src/fact_reasoner/coherence_baselines/discourse.py",
+  "expr": "int(re.search(r'''if len\\(word\\) < (\\d+) or word in _STOP:''', text).group(1))",
+  "format": "word",
+  "expect": "four",
+  "note": "Inline constant in discourse.py (also locobench_reference.py:601 len(w) > 3)."
+ },
+ {
+  "macro": "txCueMarkFullJoint",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['markersfull']['joint'][0]",
+  "format": ".1f",
+  "expect": "48.9",
+  "note": "Joint pass of markersfull; identical to reference_results.json rates.markersfull.joint. Existing rf*Joint macros are integer-rounded, so a one-decimal macro is needed."
+ },
+ {
+  "macro": "txCueLenJoint",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['length']['joint'][0]",
+  "format": ".1f",
+  "expect": "30.6",
+  "note": "Joint pass of length; identical to reference_results.json rates.length.joint. Existing rf*Joint macros are integer-rounded, so a one-decimal macro is needed."
+ },
+ {
+  "macro": "txCueDiscRcJoint",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['discrc']['joint'][0]",
+  "format": ".1f",
+  "expect": "20.0",
+  "note": "Joint pass of discrc; identical to reference_results.json rates.discrc.joint. Existing rf*Joint macros are integer-rounded, so a one-decimal macro is needed."
+ },
+ {
+  "macro": "txCuePrecInv",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['precision']['inv'][0]",
+  "format": ".1f",
+  "expect": "99.8",
+  "note": "Kept rate; identical to reference_results.json rates.precision.inv_kept."
+ },
+ {
+  "macro": "txCueDiscEgInv",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['disceg']['inv'][0]",
+  "format": ".1f",
+  "expect": "99.7",
+  "note": "Kept rate; identical to reference_results.json rates.disceg.inv_kept."
+ },
+ {
+  "macro": "txCuePrecSep",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['precision']['sep'][0]",
+  "format": ".1f",
+  "expect": "60.7",
+  "note": "Separation; identical to reference_results.json rates.precision.sep."
+ },
+ {
+  "macro": "txCueDiscEgSep",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "{r['key']:r for r in d['figures']['fig_benchmark_evaluators']}['disceg']['sep'][0]",
+  "format": ".1f",
+  "expect": "49.7",
+  "note": "Separation; identical to reference_results.json rates.disceg.sep."
+ },
+ {
+  "macro": "dzNliMaxTokens",
+  "kind": "design",
+  "source": "scripts/locobench_response_nli.py",
+  "expr": "int(re.search(r'''truncation=True, max_length=(\\d+), return_tensors=''', text).group(1))",
+  "format": "d",
+  "expect": "256",
+  "note": "Inline argument; hoist to a named constant (or the macro script parses it)."
+ },
+ {
+  "macro": "txSignStanceChangeSecond",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['stance_precision']['SIGN:12']['stance_changes']",
+  "format": "d",
+  "expect": "60",
+  "note": "stance_changes == n == 60 (all SIGN ladders); lbNSign=60 has the same value and the \"all ladders\" meaning. Script can assert stance_changes == n and reuse lbNSign."
+ },
+ {
+  "macro": "txSignPrecRiseSecond",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['stance_precision']['SIGN:12']['precision_rises']",
+  "format": "d",
+  "expect": "53",
+  "note": "Also steps.precision[\"SIGN:12\"].counts.r == 53."
+ },
+ {
+  "macro": "txSignCompPlusRiseFirst",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['steps']['compplus']['SIGN:01']['counts']['r']",
+  "format": "d",
+  "expect": "1",
+  "note": "\"composite\" = post-hoc composite (compplus), defined at line 39."
+ },
+ {
+  "macro": "txSignStepN",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "int(d['steps']['compplus']['SIGN:01']['n'])",
+  "format": "d",
+  "expect": "60",
+  "note": "Per-step SIGN ladder count; equals lbNSign."
+ },
+ {
+  "macro": "txSignCompPlusRiseSecond",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['steps']['compplus']['SIGN:12']['counts']['r']",
+  "format": "d",
+  "expect": "53",
+  "note": ""
+ },
+ {
+  "macro": "txSignStepNTwo",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "int(d['steps']['compplus']['SIGN:12']['n'])",
+  "format": "d",
+  "expect": "60",
+  "note": ""
+ },
+ {
+  "macro": "txSignLcsGptRiseFirst",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['steps']['lcsgpt']['SIGN:01']['counts']['r']",
+  "format": "d",
+  "expect": "60",
+  "note": ""
+ },
+ {
+  "macro": "txSignStepNThree",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "int(d['steps']['lcsgpt']['SIGN:01']['n'])",
+  "format": "d",
+  "expect": "60",
+  "note": ""
+ },
+ {
+  "macro": "txSignLcsGptRiseSecond",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['steps']['lcsgpt']['SIGN:12']['counts']['r']",
+  "format": "d",
+  "expect": "50",
+  "note": ""
+ },
+ {
+  "macro": "txSignStepNFour",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "int(d['steps']['lcsgpt']['SIGN:12']['n'])",
+  "format": "d",
+  "expect": "60",
+  "note": ""
+ },
+ {
+  "macro": "txSignNoPrecRiseSecondWord",
+  "kind": "result",
+  "source": "docs/arr2027/locobench/review_followup.json",
+  "expr": "d['stance_precision']['SIGN:12']['stance_changes']-d['stance_precision']['SIGN:12']['precision_rises']",
+  "format": "word",
+  "expect": "seven",
+  "note": "60 stance changes minus 53 precision rises. \"Already retracted elsewhere\" is an explanation, not a saved field."
+ },
+ {
+  "macro": "txSurfaceFamilies",
+  "kind": "result",
+  "source": "data/locobench-arr-controls-v1/candidates.json",
+  "expr": "len({k.rsplit('-r',1)[0] for k in d})",
+  "format": "d",
+  "expect": "36",
+  "note": "Distinct families among the 324 candidates (data README also states 36)."
+ },
+ {
+  "macro": "txSurfacePassages",
+  "kind": "result",
+  "source": "data/locobench-arr-controls-v1/generation.json",
+  "expr": "len({k.split('|')[0] for k in d['attempts']})",
+  "format": "d",
+  "expect": "132",
+  "note": "Unique family:slot:state passages before the |regime suffix; analysis surface_audit.candidate_fillers/3 = 132 as well."
+ },
+ {
+  "macro": "dzSurfaceRegimesWord",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "len(REGIMES)",
+  "format": "word",
+  "expect": "three",
+  "note": "REGIMES = ('short','long','original_length')."
+ },
+ {
+  "macro": "dzSurfaceLongExtraWordsWord",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''targets=\\{'short':target,'long':target\\+(\\d+),''', text).group(1))",
+  "format": "word",
+  "expect": "twelve",
+  "note": "Inline constant; not in frozen_config.json."
+ },
+ {
+  "macro": "txSurfacePassageVersions",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['surface_audit']['candidate_fillers']",
+  "format": "d",
+  "expect": "396",
+  "note": "possible_fillers is also 396 (all passed)."
+ },
+ {
+  "macro": "dzValidatorQuorumWord",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''admitted=sum\\(votes\\.values\\(\\)\\)>=(\\d+)''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": "Inline constant; three validators per frozen_config.json."
+ },
+ {
+  "macro": "dzFluencyMinTwo",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''or r\\['fluency'\\]<(\\d+):return False''', text).group(1))",
+  "format": "d",
+  "expect": "4",
+  "note": ""
+ },
+ {
+  "macro": "dzFluencyScaleMaxTwo",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "int(re.search(r'''Give fluency (\\d+)--(\\d+) \\(''', text).group(2))",
+  "format": "d",
+  "expect": "5",
+  "note": ""
+ },
+ {
+  "macro": "txSurfaceMarkerParaphrases",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "sum(m['kind']=='marker_paraphrase' for m in d['surface_audit']['mechanical_checks'])",
+  "format": "d",
+  "expect": "65",
+  "note": "Admitted original-length marker-paraphrase contrasts; same audit as exMarkerChanged (47)."
+ },
+ {
+  "macro": "dzCiLevelTwelve",
+  "kind": "design",
+  "source": "scripts/locobench_experiments_analysis.py",
+  "expr": "round(100 - 2 * float(re.search(r'lo=float\\(np\\.percentile\\(good, (\\d+\\.?\\d*)\\)\\)', text).group(1)))",
+  "format": "d",
+  "expect": "95",
+  "note": "Percentile-bootstrap level = 100 - 2*2.5; same constant used across appendices."
+ },
+ {
+  "macro": "txSurfaceFullFamiliesIsZero",
+  "kind": "assert",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "len(d['surface_audit']['complete_factorial_families'])",
+  "format": "d",
+  "expect": "0",
+  "note": "exFullFamilies = 0; prose \"No\". Script can assert == 0."
+ },
+ {
+  "macro": "dzSurfaceCellsWord",
+  "kind": "design",
+  "source": "scripts/locobench_experiments.py",
+  "expr": "len(REGIMES)*3",
+  "format": "word",
+  "expect": "nine",
+  "note": "3 regimes x 3 rungs (tab_experiments_admission caption)."
+ },
+ {
+  "macro": "dzSurfaceShortLongCellsWord",
+  "kind": "design",
+  "source": "scripts/locobench_experiments_analysis.py",
+  "expr": "int(re.search(r'''short_long = \\[f for f, cells in byfamily\\.items\\(\\) if all\\(\\(i, v\\) in cells for i in range\\((\\d+)\\) for v in \\(([^)]*)\\)\\)\\]''', text).group(1)) * len(re.findall(r\"'\\w+'\", re.search(r'''short_long = \\[f for f, cells in byfamily\\.items\\(\\) if all\\(\\(i, v\\) in cells for i in range\\((\\d+)\\) for v in \\(([^)]*)\\)\\)\\]''', text).group(2)))",
+  "format": "word",
+  "expect": "six",
+  "note": "surface_audit.complete_short_long_families == [] confirms none pass. Complete short/long cells: range(3) rungs x ('short', 'long') regimes, as in the complete_short_long_families audit."
+ },
+ {
+  "macro": "txSurfacePairedCommonPairs",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['e1']['paired_crossings']['gpt6/lcs']['matched_long-minus-matched_short']['n']",
+  "format": "d",
+  "expect": "12",
+  "note": "n == 12 for every non-GLM model and both crossings; script should assert uniformity."
+ },
+ {
+  "macro": "txSurfaceGlmPairedCommonPairsWord",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['e1']['paired_crossings']['glm/lcs']['matched_long-minus-matched_short']['n']",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "txSurfaceGlmLcsRise",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['e1']['systems']['glm/lcs']['matched_short']['increase']['r']['value']",
+  "format": ".0f",
+  "expect": "100",
+  "note": "matched_short and matched_long both 100.0. exSurfaceLcsRiseMax = 100.0 (one decimal) is a different statistic (max over models)."
+ },
+ {
+  "macro": "dzIndependentAggregatesWord",
+  "kind": "design",
+  "source": "results/locobench_arr_experiments_20261209/frozen_config.json",
+  "expr": "d['independent_aggregates']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzRungsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['populations']['E5_local_rungs']",
+  "format": "word",
+  "expect": "three",
+  "note": "Ladder rung count; E4_ladder_cells_per_family (6) / 2 lengths also gives 3."
+ },
+ {
+  "macro": "dzMatchedLengthsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['populations']['E4_ladder_cells_per_family']//d['populations']['E5_local_rungs']",
+  "format": "word",
+  "expect": "two",
+  "note": "short and long; no explicit field."
+ },
+ {
+  "macro": "dzMatchedCellsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['populations']['E4_ladder_cells_per_family']",
+  "format": "word",
+  "expect": "six",
+  "note": ""
+ },
+ {
+  "macro": "dzMatchedLongExtraWordsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['construction']['long_extra_words_per_slot']",
+  "format": "word",
+  "expect": "twelve",
+  "note": ""
+ },
+ {
+  "macro": "dzDecoyCellsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['populations']['E4_decoy_cells_per_family']",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "dzUnitAttemptsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['construction']['unit_attempts']",
+  "format": "word",
+  "expect": "three",
+  "note": ""
+ },
+ {
+  "macro": "dzNextPilotFamilies",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_selection.json",
+  "expr": "len(d['pilot_families'])",
+  "format": "d",
+  "expect": "12",
+  "note": "construction_freeze.json development_report.total_units = 36 = 12 families x 3 kinds."
+ },
+ {
+  "macro": "dzValidatorQuorumWordTwo",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''cellpass\\[name\\]=sum\\(votes\\)>=(\\d+)''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": "construction_freeze.json admission: \">=2/3 whole-response validator readings\"."
+ },
+ {
+  "macro": "dzBackgroundSentinelsWord",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''background=sorted\\(positives-edited,key=lambda p:tuple\\(sorted\\(idtopos\\[a\\] for a in p\\)\\)\\)\\[:(\\d+)\\]''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "dzFluencyMinThree",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''or value\\['fluency'\\]<(\\d+):flags\\.append\\('fluency'\\)''', text).group(1))",
+  "format": "d",
+  "expect": "4",
+  "note": ""
+ },
+ {
+  "macro": "dzFluencyScaleMaxThree",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''Fluency is (\\d+)--(\\d+);''', text).group(2))",
+  "format": "d",
+  "expect": "5",
+  "note": ""
+ },
+ {
+  "macro": "txMatchedAdmittedIsZero",
+  "kind": "assert",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['matched']['admitted_units']",
+  "format": "d",
+  "expect": "0",
+  "note": "Zero as prose; script can assert == 0."
+ },
+ {
+  "macro": "txDecoyAdmittedWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['decoy']['admitted_units']",
+  "format": "word",
+  "expect": "nine",
+  "note": ""
+ },
+ {
+  "macro": "txDecoyChainWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['decoy']['types']['CHAIN']",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "txDecoyConflictWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['decoy']['types']['CONFLICT']",
+  "format": "word",
+  "expect": "four",
+  "note": ""
+ },
+ {
+  "macro": "txDecoySignWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['decoy']['types']['SIGN']",
+  "format": "word",
+  "expect": "three",
+  "note": "\"all from GPT-6.1\": admission.decoy.generators == {\"gpt61\": 9}."
+ },
+ {
+  "macro": "txDecoyAdmittedNum",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['decoy']['admitted_units']",
+  "format": "d",
+  "expect": "9",
+  "note": "Digit form of the admitted decoy-pair count (line 160 \"nine\")."
+ },
+ {
+  "macro": "txDecoyRepeatFamiliesWord",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['stability']['E4b/identical_text_repeat/gpt6/lcs']['families']",
+  "format": "word",
+  "expect": "one",
+  "note": "families == 1 for all nine E4b stability entries (3 models x 3 scores)."
+ },
+ {
+  "macro": "dzDecoyRepeatAggregatesWord",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "1+int(d['nominal_evaluator_requests']['E4_second_aggregates']>0)",
+  "format": "word",
+  "expect": "two",
+  "note": "Primary aggregate plus one second aggregate (E4_second_aggregates); no explicit count field. stability[...][\"pairs\"] == 2 counts the two decoy texts, not aggregates."
+ },
+ {
+  "macro": "dzMatchedCellsWordCap",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['populations']['E4_ladder_cells_per_family']",
+  "format": "Word",
+  "expect": "Six",
+  "note": "Hand-written table tab:construction-summary."
+ },
+ {
+  "macro": "txMatchedAdmittedNum",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['matched']['admitted_units']",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "txMatchedCandidates",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['matched']['candidate_units']",
+  "format": "d",
+  "expect": "48",
+  "note": "= frozen_design populations.E4_families (48)."
+ },
+ {
+  "macro": "dzDecoyCellsWordCap",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['populations']['E4_decoy_cells_per_family']",
+  "format": "Word",
+  "expect": "Two",
+  "note": ""
+ },
+ {
+  "macro": "txDecoyCandidates",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['decoy']['candidate_units']",
+  "format": "d",
+  "expect": "48",
+  "note": ""
+ },
+ {
+  "macro": "dzDistanceCellsWordCap",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['populations']['E5_distance_cells_per_family']",
+  "format": "Word",
+  "expect": "Six",
+  "note": ""
+ },
+ {
+  "macro": "txDistanceAdmitted",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['distance']['admitted_units']",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "txDistanceCandidates",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "d['admission']['distance']['candidate_units']",
+  "format": "d",
+  "expect": "24",
+  "note": ""
+ },
+ {
+  "macro": "dzSemanticPairCellsWordCap",
+  "kind": "design",
+  "source": "scripts/locobench_712_construction.py",
+  "expr": "len(re.findall(r\"'\\w+'\", re.search(r\"\"\"groups=\\[\\('pair',\\[(.*?)\\],'increase'\\)\\] if arm=='E7'\"\"\", text).group(1)))",
+  "format": "Word",
+  "expect": "Two",
+  "note": ""
+ },
+ {
+  "macro": "txSemanticAdmitted",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E7']['admitted']",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "txSemanticCandidates",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E7']['candidates']",
+  "format": "d",
+  "expect": "12",
+  "note": ""
+ },
+ {
+  "macro": "txTransferAdmitted",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E9']['admitted']",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "txTransferCandidates",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E9']['candidates']",
+  "format": "d",
+  "expect": "12",
+  "note": "6 development plan slots x 2 writers (experiments_7_12_selection.json development_transfer_plan_slots)."
+ },
+ {
+  "macro": "txSemanticDistanceAdmitted",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E11b']['admitted']",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "txSemanticDistanceCandidates",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E11b']['candidates']",
+  "format": "d",
+  "expect": "6",
+  "note": ""
+ },
+ {
+  "macro": "dzNearMinWords",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''lo,hi=\\((\\d+),(\\d+)\\) if layout=='near' else \\((\\d+),(\\d+)\\)''', text).group(1))",
+  "format": "d",
+  "expect": "0",
+  "note": "Also in the generation prompt, lines 144-145."
+ },
+ {
+  "macro": "dzNearMaxWords",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''lo,hi=\\((\\d+),(\\d+)\\) if layout=='near' else \\((\\d+),(\\d+)\\)''', text).group(2))",
+  "format": "d",
+  "expect": "30",
+  "note": ""
+ },
+ {
+  "macro": "dzFarMinWords",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''lo,hi=\\((\\d+),(\\d+)\\) if layout=='near' else \\((\\d+),(\\d+)\\)''', text).group(3))",
+  "format": "d",
+  "expect": "120",
+  "note": ""
+ },
+ {
+  "macro": "dzFarMaxWords",
+  "kind": "design",
+  "source": "scripts/locobench_next_construction.py",
+  "expr": "int(re.search(r'''lo,hi=\\((\\d+),(\\d+)\\) if layout=='near' else \\((\\d+),(\\d+)\\)''', text).group(4))",
+  "format": "d",
+  "expect": "180",
+  "note": ""
+ },
+ {
+  "macro": "dzDistanceCellsWord",
+  "kind": "design",
+  "source": "results/locobench_arr_next_package_20261210/frozen_design.json",
+  "expr": "d['populations']['E5_distance_cells_per_family']",
+  "format": "word",
+  "expect": "six",
+  "note": ""
+ },
+ {
+  "macro": "dzSemanticPairCellsWord",
+  "kind": "design",
+  "source": "scripts/locobench_712_construction.py",
+  "expr": "len(re.findall(r\"'\\w+'\", re.search(r\"\"\"groups=\\[\\('pair',\\[(.*?)\\],'increase'\\)\\] if arm=='E7'\"\"\", text).group(1)))",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "dzValidatorCountWordCap",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_design.json",
+  "expr": "len(d['validators'])",
+  "format": "Word",
+  "expect": "Three",
+  "note": ""
+ },
+ {
+  "macro": "dzValidatorQuorumWordThree",
+  "kind": "design",
+  "source": "scripts/locobench_712_construction.py",
+  "expr": "int(re.search(r'''passed\\[cell\\]=sum\\(v\\['pass_'\\] for v in votes\\)>=(\\d+)''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "dzBackgroundSentinelsWordTwo",
+  "kind": "design",
+  "source": "scripts/locobench_712_construction.py",
+  "expr": "int(re.search(r'''sentinels=sorted\\(positives-\\{target\\},key=lambda p:tuple\\(sorted\\(pos\\[a\\] for a in p\\)\\)\\)\\[:(\\d+)\\]''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": ""
+ },
+ {
+  "macro": "txSemanticAdmittedIsZero",
+  "kind": "assert",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E7']['admitted']",
+  "format": "d",
+  "expect": "0",
+  "note": "Zero as prose."
+ },
+ {
+  "macro": "dzSemanticTestFamilies",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/experiments_7_12_selection.json",
+  "expr": "d['counts']['E7']['families']",
+  "format": "d",
+  "expect": "48",
+  "note": ""
+ },
+ {
+  "macro": "txTransferAdmittedIsZero",
+  "kind": "assert",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E9']['admitted']",
+  "format": "d",
+  "expect": "0",
+  "note": "Zero as prose."
+ },
+ {
+  "macro": "dzSemanticDistanceStatesWord",
+  "kind": "design",
+  "source": "scripts/locobench_712_construction.py",
+  "expr": "len(re.findall(r\"'\\w+-near'\", re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(1)))",
+  "format": "word",
+  "expect": "two",
+  "note": "E11b groups: near ['A-near','B-near'] and far ['A-far','B-far']: two states (A, B) crossed with two layouts."
+ },
+ {
+  "macro": "txSemanticDistanceAdmittedIsZero",
+  "kind": "assert",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E11b']['admitted']",
+  "format": "d",
+  "expect": "0",
+  "note": ""
+ },
+ {
+  "macro": "txSemanticDistanceCandidatesWord",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_7_12_20261211/development_gates.json",
+  "expr": "d['E11b']['candidates']",
+  "format": "word",
+  "expect": "six",
+  "note": ""
+ },
+ {
+  "macro": "sdLinkOptionsWord",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "len(LINK_OPTIONS)",
+  "format": "word",
+  "expect": "eight",
+  "note": ""
+ },
+ {
+  "macro": "sdTaskOneFillers",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "(N_ADMITTED_PER_COMBO+N_REJECTED_PER_COMBO)*len(COMBOS)",
+  "format": "d",
+  "expect": "100",
+  "note": "Prereg section 3 \"Task 1, fillers (100)\"."
+ },
+ {
+  "macro": "sdTaskOneAdmitted",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "N_ADMITTED_PER_COMBO*len(COMBOS)",
+  "format": "d",
+  "expect": "70",
+  "note": ""
+ },
+ {
+  "macro": "sdAdmittedPerCombo",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "N_ADMITTED_PER_COMBO",
+  "format": "d",
+  "expect": "7",
+  "note": ""
+ },
+ {
+  "macro": "sdCombos",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "len(COMBOS)",
+  "format": "d",
+  "expect": "10",
+  "note": ""
+ },
+ {
+  "macro": "sdTaskOneRejected",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "N_REJECTED_PER_COMBO*len(COMBOS)",
+  "format": "d",
+  "expect": "30",
+  "note": ""
+ },
+ {
+  "macro": "sdRejectedPerCombo",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "N_REJECTED_PER_COMBO",
+  "format": "d",
+  "expect": "3",
+  "note": ""
+ },
+ {
+  "macro": "sdFillersPerFamilyMaxWord",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "re.search(r'At most (\\w+) filler per family', text).group(1)",
+  "format": "str",
+  "expect": "one",
+  "note": "Protocol rule; enforced in the build sampler, no named constant."
+ },
+ {
+  "macro": "sdTaskTwoFamilies",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "N_FAMILIES_PER_TYPE*len(TASK2_TYPES)",
+  "format": "d",
+  "expect": "24",
+  "note": ""
+ },
+ {
+  "macro": "sdFamiliesPerType",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "N_FAMILIES_PER_TYPE",
+  "format": "d",
+  "expect": "8",
+  "note": ""
+ },
+ {
+  "macro": "sdTaskTwoIncPairs",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "N_FAMILIES_PER_TYPE*len(TASK2_TYPES)*3",
+  "format": "d",
+  "expect": "72",
+  "note": "3 rung pairs per primary ladder; prereg section 3 confirms 72."
+ },
+ {
+  "macro": "sdTaskTwoInvPairs",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "N_FAMILIES_PER_TYPE*len(TASK2_TYPES)*3",
+  "format": "d",
+  "expect": "72",
+  "note": "3 rung pairs per CONTROL ladder."
+ },
+ {
+  "macro": "sdRatersPerItemWord",
+  "kind": "study",
+  "source": "scripts/locobench_study_analyze.py",
+  "expr": "RATERS",
+  "format": "word",
+  "expect": "three",
+  "note": "Also len(TRIPLES[0]) in the build script."
+ },
+ {
+  "macro": "sdAnnotatorsWord",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "len(ANNOTATORS)",
+  "format": "word",
+  "expect": "four",
+  "note": ""
+ },
+ {
+  "macro": "sdTriplesWord",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "math.comb(len(ANNOTATORS), int(re.search(r'''TRIPLES = list\\(itertools\\.combinations\\(ANNOTATORS, (\\d+)\\)\\)''', text).group(1)))",
+  "format": "word",
+  "expect": "four",
+  "note": ""
+ },
+ {
+  "macro": "sdFillersPerAnnotator",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "(N_ADMITTED_PER_COMBO+N_REJECTED_PER_COMBO)*len(COMBOS)*3//len(ANNOTATORS)",
+  "format": "d",
+  "expect": "75",
+  "note": "Cross-check: bundles/annotator_k/task1_fillers.json has 79 = 75 + 4 attention fillers; prereg section 3 states 75."
+ },
+ {
+  "macro": "sdPairsPerAnnotator",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "2*N_FAMILIES_PER_TYPE*len(TASK2_TYPES)*3*3//len(ANNOTATORS)",
+  "format": "d",
+  "expect": "108",
+  "note": "Cross-check: task2_pairs.json has 110 = 108 + 2 identical-pair checks; prereg section 3 states 108."
+ },
+ {
+  "macro": "sdAnnotatorsWithAddendumWord",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "len(ANNOTATORS)+1",
+  "format": "word",
+  "expect": "five",
+  "note": "Four registered annotators plus annotator 5 (D8)."
+ },
+ {
+  "macro": "sdAttentionChecksWord",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "len(re.findall(r'\\(\"\\w+\", \"\\w+\"\\)', re.search(r'check_combos = \\[(.*?)\\]', text, re.S).group(1))) + int(re.search(r'''for c in range\\((\\d+)\\):  # an identical pair''', text).group(1))",
+  "format": "word",
+  "expect": "six",
+  "note": "Local variables in build(), not module constants; prereg sections 3 and 7 state 6 (4 + 2)."
+ },
+ {
+  "macro": "sdAttentionFailMaxWord",
+  "kind": "study",
+  "source": "scripts/locobench_study_analyze.py",
+  "expr": "int(re.search(r'''\\{a for a, f in fails\\.items\\(\\) if f >= (\\d+)\\}''', text).group(1))",
+  "format": "word",
+  "expect": "two",
+  "note": "Prereg section 7: \"2 or more of their 6\"."
+ },
+ {
+  "macro": "sdPracticeMinutes",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/brief.md",
+  "expr": "int(re.search(r'''\\*\\*practice\\*\\*\\s+projects \\(about (\\d+) minutes\\)''', text).group(1))",
+  "format": "d",
+  "expect": "20",
+  "note": "Only in the annotator brief; not in prereg or scripts."
+ },
+ {
+  "macro": "sdHOneNull",
+  "kind": "study",
+  "source": "scripts/locobench_study_analyze.py",
+  "expr": "H1_NULL",
+  "format": ".2f",
+  "expect": "0.80",
+  "note": "Hand-written Table tab:study."
+ },
+ {
+  "macro": "sdHTwoNull",
+  "kind": "study",
+  "source": "scripts/locobench_study_analyze.py",
+  "expr": "float(re.search(r'''and H2\\[name\\]\\[\"agree_cluster_ci\"\\]\\[1\\] > (\\d+\\.\\d+)\\)''', text).group(1))",
+  "format": ".1f",
+  "expect": "0.5",
+  "note": "Inline constant; prereg section 6 H2 \"above 0.5\"."
+ },
+ {
+  "macro": "sdHThreeNull",
+  "kind": "study",
+  "source": "scripts/locobench_study_analyze.py",
+  "expr": "float(re.search(r'''\"passes\": h3c\\[1\\] > (\\d+\\.\\d+),''', text).group(1))",
+  "format": ".1f",
+  "expect": "0.5",
+  "note": "Inline constant; prereg section 6 H3."
+ },
+ {
+  "macro": "sdAlpha",
+  "kind": "study",
+  "source": "scripts/locobench_study_analyze.py",
+  "expr": "float(re.search(r'''def cluster_boot_rate\\(clusters, n_boot=10_000, seed=\\d+, alpha=(\\d+\\.\\d+)\\)''', text).group(1))",
+  "format": ".2f",
+  "expect": "0.05",
+  "note": "Prereg section 6 heading \"alpha = 0.05\"."
+ },
+ {
+  "macro": "sdCiLevel",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "int(re.search(r'''Rates are reported with Wilson (\\d+)% intervals''', text).group(1))",
+  "format": "d",
+  "expect": "95",
+  "note": "= 100*(1-alpha)."
+ },
+ {
+  "macro": "sdHOnePower",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "float(re.search(r'''power (\\d\\.\\d+) / (\\d\\.\\d+) / (\\d\\.\\d+) at true rates of (\\d\\.\\d+) / (\\d\\.\\d+) / (\\d\\.\\d+)''', text).group(2))",
+  "format": ".2f",
+  "expect": "0.89",
+  "note": "Only in the prereg text; no script computes it. Parse prereg or keep a cited constant."
+ },
+ {
+  "macro": "sdHOnePowerRate",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "float(re.search(r'''power (\\d\\.\\d+) / (\\d\\.\\d+) / (\\d\\.\\d+) at true rates of (\\d\\.\\d+) / (\\d\\.\\d+) / (\\d\\.\\d+)''', text).group(5))",
+  "format": ".2f",
+  "expect": "0.92",
+  "note": ""
+ },
+ {
+  "macro": "sdLoadHoursLow",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "float(re.search(r'''At most (\\d+) hours per annotator in total; the projected total is\\s+(\\d+(?:\\.\\d+)?)-(\\d+) hours''', text).group(2))",
+  "format": ".1f",
+  "expect": "3.5",
+  "note": ""
+ },
+ {
+  "macro": "sdLoadHoursHigh",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "int(re.search(r'''At most (\\d+) hours per annotator in total; the projected total is\\s+(\\d+(?:\\.\\d+)?)-(\\d+) hours''', text).group(3))",
+  "format": "d",
+  "expect": "4",
+  "note": ""
+ },
+ {
+  "macro": "sdSessionMinutes",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "int(re.search(r'''in sessions of at most (\\d+) minutes''', text).group(1))",
+  "format": "d",
+  "expect": "90",
+  "note": ""
+ },
+ {
+  "macro": "sdLoadHoursCapWord",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "int(re.search(r'''At most (\\d+) hours per annotator in total; the projected total is\\s+(\\d+(?:\\.\\d+)?)-(\\d+) hours''', text).group(1))",
+  "format": "word",
+  "expect": "five",
+  "note": ""
+ },
+ {
+  "macro": "sdTaskOneFillersReduced",
+  "kind": "study",
+  "source": "scripts/locobench_study_build.py",
+  "expr": "sum(REDUCED)*len(COMBOS)",
+  "format": "d",
+  "expect": "80",
+  "note": "REDUCED = (6, 2) per combination."
+ },
+ {
+  "macro": "dzBandStrongHi",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "BAND_RANGE['strong'][1]",
+  "format": "g",
+  "expect": "1",
+  "note": "Upper end of the strong band, inline math [0.85,1]."
+ },
+ {
+  "macro": "txFreshHolmBound",
+  "kind": "result",
+  "source": "results/locobench_arr_next_package_20261210/analysis.json",
+  "expr": "min([b for M in [max([d['formal_primary_tests']['E6'][m + '/ALL_INCREASE']['p_holm'] for m in ('gpt6', 'gptoss', 'muse_none')])] for b in (0.001, 0.01, 0.05) if b > M])",
+  "format": ".2f",
+  "expect": "0.01",
+  "note": "Reported bound 'adjusted p<0.01': smallest of the conventional thresholds 0.001/0.01/0.05 above the largest Holm p of the three E6 joint-pass tests (raw max 0.0018). The threshold ladder is display logic (a 'bound' format would replace it)."
+ },
+ {
+  "macro": "dzPrefixBudgetsList",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/next_experiments_design.json",
+  "expr": "', '.join([str(b) for b in d['collection']['prefix_budgets'][:-1]]) + ' and ' + str(d['collection']['prefix_budgets'][-1])",
+  "format": "str",
+  "expect": "1, 3 and 5",
+  "note": "Figure caption (fig:next-budget): 'Labels 1, 3 and 5'. Prose list built in expr (no list format)."
+ },
+ {
+  "macro": "dzHolmAlpha",
+  "kind": "design",
+  "source": "scripts/locobench_next_report.py",
+  "expr": "float(re.search(r'passes Holm correction at (\\d\\.\\d+)\\.', text).group(1))",
+  "format": ".2f",
+  "expect": "0.05",
+  "note": "PROSE ONLY: no saved Holm level in any config/JSON; parsed from the report sentence in locobench_next_report.py (also results/locobench_arr_next_package_20261210/REPORT.md). The 7-12 package (appendix_judge_inputs) records no level at all; same 0.05 convention."
+ },
+ {
+  "macro": "dzScoreClipRange",
+  "kind": "design",
+  "source": "src/fact_reasoner/coherence_baselines/discourse.py",
+  "expr": "'[{:g},{:g}]'.format(*[float(x) for x in re.search(r'score=max\\((\\d+\\.\\d+), min\\((\\d+\\.\\d+), float\\(raw\\)\\)\\),', text).groups()])",
+  "format": "str",
+  "expect": "[0,1]",
+  "note": "Clip bounds of stored scores (discourse.py score=max(0.0, min(1.0, float(raw)))); inline math."
+ },
+ {
+  "macro": "txCuePrecJointIsZero",
+  "kind": "assert",
+  "source": "docs/arr2027/locobench/presentation_data.json",
+  "expr": "max([r['joint'][0] for r in d['figures']['fig_benchmark_evaluators'] if r['key'] in ('precision', 'disceg')] + [len([r for r in d['figures']['fig_benchmark_evaluators'] if r['key'] in ('precision', 'disceg')]) - 2])",
+  "format": "g",
+  "expect": "0",
+  "note": "Prose 'zero joint pass' for factual precision and the entity proxy (keys precision, disceg); also checks both rows exist. Word stays in the text."
+ },
+ {
+  "macro": "dzSemanticDistanceCellsWordCap",
+  "kind": "design",
+  "source": "scripts/locobench_712_construction.py",
+  "expr": "len(re.findall(r\"'\\w+-(?:near|far)'\", re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(1) + re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(2)))",
+  "format": "Word",
+  "expect": "Four",
+  "note": "E11b unit: ['A-near','B-near'] + ['A-far','B-far'] = four texts. Sentence-initial table cell."
+ },
+ {
+  "macro": "dzSemanticDistanceCellsWord",
+  "kind": "design",
+  "source": "scripts/locobench_712_construction.py",
+  "expr": "len(re.findall(r\"'\\w+-(?:near|far)'\", re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(1) + re.search(r'''else \\[\\('near',\\[(.*?)\\],'increase'\\),\\('far',\\[(.*?)\\],'increase'\\)\\]''', text).group(2)))",
+  "format": "word",
+  "expect": "four",
+  "note": "E11b unit: two states x near/far = four texts."
+ },
+ {
+  "macro": "sdAddendumAnnotator",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "int(re.search(r'\\*\\*Annotator (\\d+) \\(D8\\)\\.\\*\\*', text).group(1))",
+  "format": "ordinal",
+  "expect": "fifth",
+  "note": "PROSE: the addendum annotator's number from preregistration section 3 (D8); also locobench_study_analyze.py docstring."
+ },
+ {
+  "macro": "sdControlShare",
+  "kind": "study",
+  "source": "docs/arr2027/locobench/study/preregistration.md",
+  "expr": "{2: 'half', 3: 'a third', 4: 'a quarter'}[[round((a + b) / b) for a, b in [[int(x) for x in re.search(r'gives (\\d+) Increase pairs \\(\\d+ per type\\)\\s+and (\\d+) Invariance pairs', text).groups()]]][0]]",
+  "format": "str",
+  "expect": "half",
+  "note": "PROSE: Task 2 = 72 Increase + 72 Invariance (CONTROL) pairs (prereg section 3); share 72/144 rendered as a fraction word via a display table (no 'fraction' format). Code: family_pairs() takes C(3,2) pairs from each of the primary and CONTROL ladders."
+ },
+ {
+  "macro": "txSevenConstrGptSixOneGenerate",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['coverage']['groups']['gpt61/-/generate/-/-']['attempts']",
+  "format": "d",
+  "expect": "151",
+  "note": "New call table (seven-model extension construction calls)."
+ },
+ {
+  "macro": "txSevenConstrOpusFiveGenerate",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['coverage']['groups']['opus5/-/generate/-/-']['attempts']",
+  "format": "d",
+  "expect": "48",
+  "note": "New call table (seven-model extension construction calls)."
+ },
+ {
+  "macro": "txSevenConstrGeminiValidate",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['coverage']['groups']['gemini31/-/validate/-/-']['attempts']",
+  "format": "d",
+  "expect": "324",
+  "note": "New call table (seven-model extension construction calls)."
+ },
+ {
+  "macro": "txSevenConstrLunaValidate",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['coverage']['groups']['luna/-/validate/-/-']['attempts']",
+  "format": "d",
+  "expect": "324",
+  "note": "New call table (seven-model extension construction calls)."
+ },
+ {
+  "macro": "txSevenConstrLlamaValidate",
+  "kind": "result",
+  "source": "results/locobench_arr_experiments_20261209/analysis.json",
+  "expr": "d['coverage']['groups']['llama/-/validate/-/-']['attempts']",
+  "format": "d",
+  "expect": "332",
+  "note": "New call table (seven-model extension construction calls)."
+ },
+ {
+  "macro": "dzPlanClaimsMin",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "N_ATOMS[0]",
+  "format": "d",
+  "expect": "10",
+  "note": "Plan check: number of selected claims (slots.py N_ATOMS)."
+ },
+ {
+  "macro": "dzPlanClaimsMax",
+  "kind": "design",
+  "source": "src/fact_reasoner/locobench/slots.py",
+  "expr": "N_ATOMS[1]",
+  "format": "d",
+  "expect": "14",
+  "note": "Plan check: number of selected claims (slots.py N_ATOMS)."
+ },
+ {
+  "macro": "dzPlanClaimsAim",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/PROMPT_S3.txt",
+  "expr": "int(re.search(r'Select \\d+-\\d+ claims; aim for (\\d+)', text).group(1))",
+  "format": "d",
+  "expect": "12",
+  "note": "Planner prompt target."
+ },
+ {
+  "macro": "dzOrderLayoutParagraphsMin",
+  "kind": "design",
+  "source": "docs/arr2027/locobench/prompts/INSERT_S4_LAYOUT_ORDER.txt",
+  "expr": "re.search(r'Write (\\d)-(\\d) SELF', text).group(1)",
+  "format": "d",
+  "expect": "4",
+  "note": "ORDER layout prompt, lower bound."
+ }
+]

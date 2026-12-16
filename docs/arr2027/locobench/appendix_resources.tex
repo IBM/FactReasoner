@@ -20,8 +20,8 @@ Table~\ref{tab:variants-brief} gives a limited comparison on the same saved
 GPT-6 graphs. The signed sum is the score called \emph{weighted count} in the
 analysis files. An unweighted count, $\sum_r(1-2b_r)$, is an additional
 baseline, not one of the companion paper's three variants.
-The signed sum's rise advantage over LCS is 1.1 points [0.0, 2.7].
-On the seven-model panel, LCS minus signed-sum rise ranges from
+The signed sum's rise advantage over LCS is \txVariantSignedRiseGain{} points [\txVariantSignedRiseGainLo{}, \txVariantSignedRiseGainHi{}].
+On the \txExModelCountWord{}-model panel, LCS minus signed-sum rise ranges from
 \exLcsWeightedDifferenceMin{} to \exLcsWeightedDifferenceMax{} points;
 every paired interval includes zero. These results do not establish a
 consistent LCS advantage. The fresh five-call full-release comparison gives
@@ -36,48 +36,45 @@ The log probability ratio $\Lambda$, log-odds evidence $W$ and LCS order
 responses alike within a fixed family. They are related readouts, not the
 three additive variants above. On the saved graphs they produce the same
 pair decisions under the tie rule, but different separation values:
-93/93/92 for GPT-6 extraction and 61/61/55 for gpt-oss claim-pair extraction.
+\rvGptLambdaSep{}/\rvGptWSep{}/\rvGptLcsSep{} for GPT-6 extraction and \txPairOssLambdaSep{}/\txPairOssWSep{}/\rfLcsPairOssSep{} for gpt-oss claim-pair extraction.
 Separation therefore measures behavior on a stated score scale.
 Full per-type results, subgroup intervals and readout comparisons remain in
 the numerical release.
 \subsection{Sampling Budgets and Token Use}
 \paragraph{Sampling and resources.}
-Fixed first-1, first-3 and first-5 prefixes recompute the graph vote with the
+Fixed first-\dzPrefixBudgets{}, first-\dzPrefixBudgetsFour{} and first-\dzPrefixBudgetsFive{} prefixes recompute the graph vote with the
 appropriate denominator, using the same complete families. More samples
 generally help both procedures, although GPT-6 LCS is not monotone across
 prefixes. These nested curves are not independent repetitions and do not
 measure temporal drift. Graph extraction uses more accounted tokens than
-ratings for every model. Equal calls therefore do not imply equal tokens or
-cost; we do not interpolate hypothetical equal-token outcomes.
+ratings for every model. Equal calls therefore do not imply equal token
+use; we do not interpolate hypothetical equal-token outcomes.
 \input{tab_next_resources}
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_next_budget.pdf}
-\caption{\textbf{Fresh full-release comparison: observed sampling-budget curves.} Labels 1, 3 and 5 give
+\caption{\textbf{Fresh full-release comparison: observed sampling-budget curves.} Labels \dzPrefixBudgetsList{} give
 calls per response, using nested prefixes of the same fresh sequences.
-The horizontal axis counts tokens across the full 1,192-response release,
+The horizontal axis counts tokens across the full \lbItems{}-response release,
 including failed attempts and conservative allowances for missing usage;
-the vertical axis measures joint pass on its 180 improving families.
-Each panel identifies LCS extraction and direct 0--100 ratings.
-Dark whiskers are pointwise 95\% question-cluster intervals conditional on
+the vertical axis measures joint pass on its \txNextIncFamilies{} improving families.
+Each panel identifies LCS extraction and direct \dzRatingScaleMin{}--\dzRatingScaleMax{} ratings.
+Dark whiskers are pointwise \dzCiLevelThree{}\% question-cluster intervals conditional on
 the saved outputs; connecting segments guide the eye.}
 \label{fig:next-budget}
 \end{figure*}
 
 The full-release and context collection, including construction, validation, probes and failed
-attempts, accounts for \nxTokens{} tokens and \$\nxGatewayCost{} in gateway
-spending and conservative allowances. This is not the total monetary cost:
-CB/RITS prices are unknown, not zero. No requests remain in flight. Exact
+attempts, accounts for \nxTokens{} tokens, including conservative allowances for unreported usage. Exact
 prompt hashes, sample indices, attempt histories, returned model metadata
 and per-prefix usage are retained with the released records.
 
 \paragraph{Final diagnostic collection.}
 Claim-order, repeat, passage-selection and prompt evaluations complete all
-52,320 planned test keys and the 336 development format keys. Including
+\txFinalPlannedKeysTwo{} planned test keys and the \txFinalDevKeys{} development format keys. Including
 construction, validation, probes and failed attempts, the final collection
-accounts for 133,433,883 tokens and \$139.20 in gateway usage and allowances.
-CB/RITS dollar prices remain unknown. The peak concurrency is 64 globally and
-24 per endpoint. Final checks verify fixed sample indices, prompt hashes,
-1,224 input mappings and unchanged scientific source files before the manuscript
+accounts for \txFinalTokens{} tokens, including allowances. The peak concurrency is \txFinalPeakGlobal{} globally and
+\txFinalPeakEndpoint{} per endpoint. Final checks verify fixed sample indices, prompt hashes,
+\txFinalInputMaps{} input mappings and unchanged scientific source files before the manuscript
 revision. No human-study result enters these analyses.

@@ -79,6 +79,20 @@ checked assets and provenance in `presentation_data.json` and
 `next_presentation_data.json`. Their old renderers describe earlier layouts and
 should not overwrite consolidated manuscript sources.
 
+Every number in the hand-written prose is a macro. `numbers_text.tex`,
+`numbers_design.tex` and `numbers_study.tex` are generated from `numbers_spec.json`
+(source file, extraction expression and display format per macro; provenance and
+source hashes in `numbers_provenance.json`), without model calls and never from the
+study key:
+
+```sh
+.venv/bin/python scripts/locobench_paper_numbers.py
+```
+
+`scripts/locobench_check_paper.py --pdf <built PDF>` fails on any literal number in
+the prose, any cost term or internal gateway identifier, and pending text outside
+the human-study sections, and reports the main-paper page budget.
+
 To update only the main comparison figure, including the five surface baselines
 from the companion paper:
 

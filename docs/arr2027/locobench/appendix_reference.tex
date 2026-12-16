@@ -2,13 +2,13 @@
 \label{app:reference}
 \subsection{Single-Response Judge Sweep}
 \label{app:sweep}
-The ten models in Figure~\ref{fig:ref-main} each receive three prompts:
+The \dzSweepModelsWord{} models in Figure~\ref{fig:ref-main} each receive \dzSweepPromptsWord{} prompts:
 G-Eval, direct rating and truth-aware rating. The first two rate discourse
 coherence and generic argument quality; the third uses our material-relation
 construct. Comparing those protocols changes both rubric and supplied
 information. Appendix~\ref{app:ex-factorial} holds the rubric fixed.
 
-Open-weight judges average three integer ratings. Frontier judges use one;
+Open-weight judges average \dzSweepOpenRunsWordTwo{} integer ratings. Frontier judges use \dzSweepFrontierRunsWordThree{};
 GPT-6 reuses the first saved reference call. Historical probability-weighted
 gpt-oss reference means are not mixed into the sweep.
 The plotted DeepSeek and Nemotron configurations enable reasoning.
@@ -19,13 +19,13 @@ These settings differ from some fresh-panel settings
 (App.~\ref{app:collection}); results are not pooled across them.
 
 Prompts are sent as one user message, with no response caching and a
-16,000-token output limit. The parser takes the last bracketed answer,
+\dzSweepMaxTokens{}-token output limit. The parser takes the last bracketed answer,
 then an explicit final answer or answer-only last line as fallbacks.
-Calls without a valid answer receive at most three attempts.
-All displayed configurations have 540 improving pairs, 888 invariance pairs
-and 180 increasing ladders except Haiku~5.5: its G-Eval/direct/truth-aware
-conditions retain 535/537/537 improving pairs, 874/874/885 invariance pairs,
-and 178/179/179 complete ladders. We report available cases, not imputed scores.
+Calls without a valid answer receive at most \dzSweepMaxAttemptsWord{} attempts.
+All displayed configurations have \rfIncN{} improving pairs, \rfInvN{} invariance pairs
+and \nIncLadders{} increasing ladders except Haiku~5.5: its G-Eval/direct/truth-aware
+conditions retain \rfSwGevalClaudeHaikuFiveFiveIncN{}/\rfSwDirectClaudeHaikuFiveFiveIncN{}/\rfSwAbsVerdClaudeHaikuFiveFiveIncN{} improving pairs, \rfSwGevalClaudeHaikuFiveFiveInvN{}/\rfSwDirectClaudeHaikuFiveFiveInvN{}/\rfSwAbsVerdClaudeHaikuFiveFiveInvN{} invariance pairs,
+and \txSweepHaikuGevalJointN{}/\txSweepHaikuDirectJointN{}/\txSweepHaikuAbsVerdJointN{} complete ladders. We report available cases, not imputed scores.
 Full values, intervals and the additional settings remain in
 \path{reference_results.json} and the accompanying numerical tables.
 
@@ -42,10 +42,10 @@ is mapped back to the same rung order; the net vote determines rise, fall
 or tie. An explicit equality in both orders is distinguished from opposing
 preferences that cancel.
 
-On the full release, all 808 net ties among 888 invariance pairs are explicit
-equalities: 179 ORDER and 629 CONTROL pairs. On improving pairs, the two
-orders produce 504 consistent preferences, two explicit equalities,
-22 cancellations and 12 mixed equality/preference answers.
+On the full release, all \rvPairEqualN{} net ties among \rfInvN{} invariance pairs are explicit
+equalities: \txPairOrderEqual{} ORDER and \txPairControlEqual{} CONTROL pairs. On improving pairs, the two
+orders produce \txPairIncConsistent{} consistent preferences, \txPairIncEqualWord{} explicit equalities,
+\txPairIncCancel{} cancellations and \txPairIncMixed{} mixed equality/preference answers.
 This control sees the two texts together and does not produce reusable
 response scores. Its separation statistic compares net votes, so it should
 not be read as the same measurement scale as LCS.
@@ -55,21 +55,21 @@ reports; they are not a second benchmark task in this paper.
 \subsection{Fine Ratings and Equal Call Counts}
 \label{app:next-full}
 The rating-resolution experiment showed that coarse ratings can hide improvements.
-We therefore compare five-call LCS with the mean of five truth-aware integer 0--100 ratings on
-all 180 improving families (175 distinct questions), using only fresh samples.
-Table~\ref{tab:next-main} gives the paired joint-pass differences. All three
-are positive after Holm correction across the nine full-release tests
-(adjusted $p<0.01$). The comparison establishes a gap between the stated
+We therefore compare \dzFreshGraphSamplesWord{}-call LCS with the mean of \dzFreshRatingSamplesWord{} truth-aware integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings on
+all \txFreshIncFamilies{} improving families (\txFreshIncQuestions{} distinct questions), using only fresh samples.
+Table~\ref{tab:next-main} gives the paired joint-pass differences. All \dzFreshModelsWord{}
+are positive after Holm correction across the \txFreshFormalTestsWord{} full-release tests
+(adjusted $p<\txFreshHolmBound{}$). The comparison establishes a gap between the stated
 evaluator procedures under equal call counts. It does not isolate probabilistic
 scoring from graph extraction, input use or reasoning effort.
 
 \subsection{Truth-Status Groups}
 \label{app:world-subset}
-World-verifiable edited claims occur in 163 increasing ladders (489 pairs,
-159 question clusters); the disjoint complement has 17 ladders (51 pairs,
-16 clusters). Other claims in either group can still be stipulated.
-The three-call truth-aware GPT-6 rating rises on 58\% versus 31\%
-(difference 26 points [9,42]); equal weighting of within-type differences
-gives 26 [11,41]. GPT-6-mined LCS reaches 97\% versus 100\%.
+World-verifiable edited claims occur in \rfWorldLadders{} increasing ladders (\rfWorldPairs{} pairs,
+\txWorldClusters{} question clusters); the disjoint complement has \txOtherLadders{} ladders (\txOtherPairs{} pairs,
+\txOtherClusters{} clusters). Other claims in either group can still be stipulated.
+The \dzRefTruthRatingRunsWord{}-call truth-aware GPT-6 rating rises on \txWorldRatingRise{}\% versus \txOtherRatingRise{}\%
+(difference \txWorldRatingDiff{} points [\txWorldRatingDiffLo{},\txWorldRatingDiffHi{}]); equal weighting of within-type differences
+gives \txWorldRatingDiffEqualType{} [\txWorldRatingDiffEqualTypeLo{},\txWorldRatingDiffEqualTypeHi{}]. GPT-6-mined LCS reaches \rvGptWorldRise{}\% versus \rvGptOtherRise{}\%.
 The small complement limits precision; similar averages cannot establish
 robustness across truth-status groups.

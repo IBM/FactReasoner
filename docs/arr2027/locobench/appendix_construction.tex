@@ -19,7 +19,7 @@ almost all of them.}
 \caption{\textbf{A filler the committee rejected and the one that replaced it} (family
 \rdFamily, \cp{conflict} slot joining $a_{\rdXPos}$: ``\rdX'' and $a_{\rdYPos}$: ``\rdY''). Raters
 see the response with the filler in place and the two claims, not the intended link. The first
-filler draws the intended incompatibility, but two raters also read a link to a third statement
+filler draws the intended incompatibility, but \txReadingsExtraLinkRatersWord{} raters also read a link to a third statement
 (the ``since \ldots'' clause), so it is rejected and regenerated; the second is read as intended
 by a majority. Readings are the committee's verbatim outputs.}
 \label{tab:readings}
@@ -29,26 +29,26 @@ by a majority. Readings are the committee's verbatim outputs.}
 The check rejects a plan if any of the following fails:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item Claims must be copied from the pool and assigned consecutive, distinct positions.
-\item Fixed relations and non-relations must join claims at most five positions apart;
+\item Fixed relations and non-relations must join claims at most \dzMaxFixedDistanceWord{} positions apart;
   no two may use the same pair.
 \item Each ladder must have the required slots. Slot endpoints must be consecutive and
   have the required truth labels: two true claims for CONFLICT, CHAIN and CONTROL;
   a true claim followed by a false one for SIGN.
 \item Required rare senses must appear, and the gold graphs must have the declared order
-  under Table~\ref{tab:compile}. Each improving step must gain at least $0.05$ nats in
+  under Table~\ref{tab:compile}. Each improving step must gain at least $\dzMinStepNats{}$ nats in
   $\Lambda$, with band-midpoint weights and the pool's truth labels.
 \end{itemize}
 A rejected plan receives the specific failure as feedback. Labels are read from the
 claim pool, not inferred from the planner's output.
 
-\paragraph{Structure.} The base splice must have every slot marker, 3--5 paragraphs (4--5 for
-\cp{order}) and 380--650 words; the prompt asks for 420--520 words. The check applies to the base
-splice only, so other rungs can be shorter: the shortest response has \lbWordsMin{} words. One
-template has six paragraphs.
+\paragraph{Structure.} The base splice must have every slot marker, at least \dzParagraphsMin{} paragraphs (\dzOrderParagraphsMin{} for
+\cp{order}) and \dzBaseWordsMin{}--\dzBaseWordsMax{} words; the prompts ask for \dzLayoutParagraphsMin{}--\dzParagraphsMax{} paragraphs (\dzOrderLayoutParagraphsMin{}--\dzOrderParagraphsMax{} for \cp{order}) and \dzPromptWordsMin{}--\dzPromptWordsMax{} words. The check applies to the base
+splice only, so other rungs can be shorter: the shortest response has \lbWordsMin{} words. \txSixParagraphTemplatesWordCap{}
+template has \txMaxTemplateParagraphsWord{} paragraphs.
 
 \paragraph{Specification drift.} The released data depart from the prompts' specifications in
-small ways, which we report rather than repair: a few claim pools have 27--28 claims rather than
-26; fillers are asked to be one or two sentences, and a few have three or four; and the length
+small ways, which we report rather than repair: a few claim pools have \txPoolClaimsOverMin{}--\txPoolClaimsOverMax{} claims rather than
+\dzPoolClaims{}; fillers are asked to be \dzFillerSentencesMinWord{} or \dzFillerSentencesMaxWord{} sentences, and a few have \txFillerSentencesOverMinWord{} or \txFillerSentencesOverMaxWord{}; and the length
 bounds differ slightly between the template prompt, the filler prompt and the structure check.
 
 \paragraph{Deterministic filler checks.} A filler is rejected before the committee reads it if it
@@ -56,24 +56,24 @@ matches the \emph{announcing} pattern (``separately'', ``independently'', ``in a
 ``unrelated'', ``on a different note'', ``it is (also) documented / established / recorded / noted
 that''), which would mark an unlinked filler for any reader; the \emph{meta} pattern, which catches
 fillers that talk about ``these claims'', ``these propositions'' or ``these statements''; or if it states
-one of its claims twice (detected by a run of six of the claim's words occurring twice, so
+one of its claims twice (detected by a run of \dzRestateRunWordsWord{} of the claim's words occurring twice, so
 paraphrased restatements pass). The meta pattern does not catch phrasings such as ``the two
 cannot both hold'' (Limitations).
 
 \paragraph{Committee thresholds.}
-Each check uses a majority of the three committee models:
+Each check uses a majority of the \dzCommitteeSizeWord{} committee models:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Fluency:} each of fluency, formality and organization must score at least 4/5.
+\item \emph{Fluency:} each of fluency, formality and organization must score at least \dzFluencyMin{}/\dzFluencyScaleMax{}.
   A majority flag for leakage, hedging or artifacts rejects the template. The check covers
   the base response and enough additional versions to include every filler.
 \item \emph{Claims:} every claim must be present, with false claims stated as written.
-\item \emph{Fixed relations:} at least 75\% must be confirmed. Disagreements can lead to
+\item \emph{Fixed relations:} at least \dzFixedConfirmPct{}\% must be confirmed. Disagreements can lead to
   the graph corrections described below.
 \item \emph{Fillers:} a majority must recover the intended link and stances. No majority
   may read an added link to a third claim.
 \end{itemize}
-A failed filler can be rewritten twice before a spare slot is tried. An ORDER rung can
-try up to four paragraph permutations, each read again by the committee.
+A failed filler can be rewritten \dzFillerRewrites{} before a spare slot is tried. An ORDER rung can
+try up to \dzOrderCandidatesWord{} paragraph permutations, each read again by the committee.
 
 \paragraph{Admission and replacement.} Admission is per ladder. A family whose primary ladder could
 not be admitted was replaced by a new family, generated from a fresh question on the same topic and
@@ -107,7 +107,7 @@ mentions were marked \texttt{entertained} and asserted-then-refuted falsehoods \
 by a deterministic detector and a committee vote with manual checks, and the plan gate was re-run.
 Every change is in the corrections log.
 
-\paragraph{Committee agreement.} Fleiss' $\kappa$ over the three raters is \lbKappaRel{} on the
+\paragraph{Committee agreement.} Fleiss' $\kappa$ over the \dzCommitteeSizeWord{} raters is \lbKappaRel{} on the
 relation readings and \lbKappaFill{} on the filler readings. Each rater's filler readings match the
 intended reading at similar rates (GPT-6.1 \lbAccGpt, Gemini~3.1 Pro \lbAccGemini, Claude Opus~5.5
 \lbAccOpus), a descriptive comparison that does not establish absence of shared-vendor bias. \lbFillersAdmitted{}

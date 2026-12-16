@@ -7,8 +7,8 @@
 Every condition uses the same material-relation rubric and response text.
 The information block is either text alone, text plus claims, or text plus
 truth-labelled claims. The rubric says to use supplied labels when available
-and infer them otherwise. Each input is crossed with integer 1--5 and 0--100
-ratings, using the same verbal anchors and means of three calls.
+and infer them otherwise. Each input is crossed with integer \dzCoarseScaleMinSeven{}--\dzCoarseScaleMax{} and \dzFineScaleMinFive{}--\dzFineScaleMaxFive{}
+ratings, using the same verbal anchors and means of \dzExRatingsPerAggregateWord{} calls.
 This separates claim access from truth labels, and separates both from
 the output scale. Table~\ref{tab:panel-results} provides absolute rates;
 the figures show changes on shared pairs.
@@ -18,21 +18,21 @@ the figures show changes on shared pairs.
 \centering
 \includegraphics[width=\textwidth]{figures/fig_controls_resolution.pdf}
 \caption{\textbf{Finer ratings improve ordering while reducing exact
-stability.} Paired changes from 1--5 to 0--100 under the same rubric and inputs.
+stability.} Paired changes from \dzCoarseScaleMinEight{}--\dzCoarseScaleMax{} to \dzFineScaleMinSix{}--\dzFineScaleMaxSix{} under the same rubric and inputs.
 Panel legends distinguish changes in rise (blue) from changes in exact kept (orange).
 Positive values mean more improving pairs ordered correctly (left), or more
-invariances kept (middle/right). Whiskers are unadjusted 95\% question-cluster
-intervals. All models use 108/36/144 improving/ORDER/CONTROL pairs except
-Inkling, which uses 106/32/142 shared pairs.}
+invariances kept (middle/right). Whiskers are unadjusted \dzCiLevelFive{}\% question-cluster
+intervals. All models use \txExResolutionIncPairs{}/\txExResolutionOrderPairs{}/\txExResolutionControlPairs{} improving/ORDER/CONTROL pairs except
+Inkling, which uses \txExInklingResolutionIncPairs{}/\txExInklingResolutionOrderPairs{}/\txExInklingResolutionControlPairs{} shared pairs.}
 \label{fig:ex-resolution}
 \end{figure*}
 
 \paragraph{Rating resolution.}
 Rise increases by \exResolutionGainMin--\exResolutionGainMax{} points.
-Six intervals exclude zero; Nemotron's change is
-\exNemotronResolutionGain{} points. All seven CONTROL intervals are below
+\txExResolutionPositiveIntervalsWordCap{} intervals exclude zero; Nemotron's change is
+\exNemotronResolutionGain{} points. All \txExResolutionControlBelowZeroWord{} CONTROL intervals are below
 zero, with kept falling by \exResolutionControlLossMin--\exResolutionControlLossMax{}
-points. ORDER estimates also decline, though two intervals include zero.
+points. ORDER estimates also decline, though \txExResolutionOrderIncludeZeroWord{} intervals include zero.
 Coarse ratings can hide improvements through ties, while finer scores can
 lose exact stability. This pattern is specific to truth-aware ratings:
 finer text-only ratings leave Muse's rise unchanged and slightly reduce GLM's.
@@ -44,61 +44,61 @@ finer text-only ratings leave Muse's rise unchanged and slightly reduce GLM's.
 Each panel has a legend. Blue (left): text plus claims minus text-only;
 green (right): truth-labelled claims minus unlabelled claims.
 Rows separate the two rating scales. Positive values mean greater rise
-on improving pairs. Intervals are unadjusted 95\% question-cluster intervals.
-All contrasts use 108 shared pairs except Inkling at 0--100:
-106 when adding claims, 104 when adding labels. The rubric is held fixed.}
+on improving pairs. Intervals are unadjusted \dzCiLevelSix{}\% question-cluster intervals.
+All contrasts use \txExInformationPairs{} shared pairs except Inkling at \dzFineScaleMinSeven{}--\dzFineScaleMaxSeven{}:
+\txExInklingClaimsPairs{} when adding claims, \txExInklingTruthPairs{} when adding labels. The rubric is held fixed.}
 \label{fig:ex-information}
 \end{figure*}
 
 \paragraph{Supplied information.}
 Truth labels do not consistently improve single-response ordering beyond
-supplying claims (Figure~\ref{fig:ex-information}). At 1--5, only Muse's
+supplying claims (Figure~\ref{fig:ex-information}). At \dzCoarseScaleMinNine{}--\dzCoarseScaleMax{}, only Muse's
 interval excludes zero and its change is negative
-(\exMuseTruthRatingGain{} points). At 0--100, all seven intervals include zero.
+(\exMuseTruthRatingGain{} points). At \dzFineScaleMinEight{}--\dzFineScaleMaxEight{}, all \txExTruthFineIncludeZeroWord{} intervals include zero.
 The effect of supplying information therefore depends on how the judge uses it;
 having the labels is not sufficient for reliably scoring the relations.
 
 
 \subsection{Claim-List Order and Renumbering}
 \label{app:claim-order}
-The 48-family panel keeps response and question text fixed while comparing the
-canonical supplied claim list with two fixed nonidentity permutations. Truth
+The \txClaimOrderFamilies{}-family panel keeps response and question text fixed while comparing the
+canonical supplied claim list with \dzClaimOrderPermutationsWord{} fixed nonidentity permutations. Truth
 labels move with their claims for ratings; graph extractors receive claims
 without labels. Visible positions are renumbered, then predicted endpoints are
 mapped back to canonical IDs before voting and scoring. Exact gold scores are
 unchanged by this remapping. Both permutations and the fresh canonical condition
-use five calls per method. Repeated canonical calls provide a separate sampling
+use \dzSevenTwelveCallsWord{} calls per method. Repeated canonical calls provide a separate sampling
 diagnostic (Appendix~\ref{app:five-repeats}).
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_consolidated_claim_order.pdf}
-\caption{\textbf{Changing the supplied claim order.} Joint pass on the same 36
+\caption{\textbf{Changing the supplied claim order.} Joint pass on the same \txClaimOrderIncFamilies{}
 increasing families under the canonical order and each fixed permutation.
-Each panel has a condition legend; whiskers are pointwise 95\% stratified
+Each panel has a condition legend; whiskers are pointwise \dzCiLevelSeven{}\% stratified
 question-cluster intervals. Response text is unchanged. The primary test uses
 mean permuted LCS joint pass minus canonical joint pass; individual permutations
 and ratings are secondary.}
 \label{fig:claim-order}
 \end{figure*}
 
-The mean primary LCS differences are +6.9, $-1.4$ and +11.1 points for GPT-6,
+The mean primary LCS differences are \txClaimOrderGptLcsDiff{}, $\txClaimOrderOssLcsDiff{}$ and \txClaimOrderMuseLcsDiff{} points for GPT-6,
 gpt-oss and Muse. None passes its planned Holm correction
 (Table~\ref{tab:ablation-tests}). This does not establish order robustness:
 gpt-oss joint pass is \coOssCanonical\% canonically, but
-\coOssPermutationOne\% and \coOssPermutationTwo\% under the two permutations.
+\coOssPermutationOne\% and \coOssPermutationTwo\% under the \dzClaimOrderPermutationsWord{} permutations.
 Opposing changes almost cancel in the primary average. Muse's pointwise
-interval excludes zero while its adjusted test does not meet 0.05.
+interval excludes zero while its adjusted test does not meet \dzHolmAlpha{}.
 Graph changes and repeat variability both matter; these views are not an
 equivalence trial or a test that claim positions alone solve the benchmark.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_consolidated_prompts.pdf}
-\caption{\textbf{Sensitivity to rating instructions.} Joint pass on 24 increasing
-families, with five calls per condition. Each model panel identifies its LCS
-anchor and all three rating prompts. Dark whiskers are pointwise 95\%
-stratified question-cluster intervals. The six primary tests compare each
+\caption{\textbf{Sensitivity to rating instructions.} Joint pass on \txPromptFamilies{} increasing
+families, with \dzSevenTwelveCallsWordTwo{} calls per condition. Each model panel identifies its LCS
+anchor and all \dzRatingPromptsWord{} rating prompts. Dark whiskers are pointwise \dzCiLevelEight{}\%
+stratified question-cluster intervals. The \dzPromptPrimaryTestsWord{} primary tests compare each
 alternative rating with its contemporaneous baseline, not with a baseline from
 another population or collection.}
 \label{fig:rating-prompts}
@@ -107,21 +107,21 @@ another population or collection.}
 
 \subsection{Rating Instructions}
 \label{app:rating-prompts}
-On 24 increasing families and their CONTROL versions (120 responses), we compare
-three fixed truth-aware 0--100 prompts: the existing baseline, a structured
+On \txPromptFamilies{} increasing families and their CONTROL versions (\txPromptResponses{} responses), we compare
+\dzRatingPromptsWord{} fixed truth-aware \dzFineScaleMinNine{}--\dzFineScaleMaxNine{} prompts: the existing baseline, a structured
 relation-checking rubric, and a wording paraphrase. Every condition averages
-five ratings. A contemporaneous five-call LCS anchor and baseline rating are
-collected afresh; the two alternatives change neither supplied information nor
+\dzSevenTwelveCallsWordThree{} ratings. A contemporaneous \dzSevenTwelveCallsWord{}-call LCS anchor and baseline rating are
+collected afresh; the \dzRatingPromptAlternativesWord{} alternatives change neither supplied information nor
 the required bracketed integer output. Templates are checked on development
 data and frozen before test evaluation. No winning prompt is selected afterward.
 
 
 
-gpt-oss improves by 16.7 points with structured instructions and 25.0 with the
+gpt-oss improves by \txPromptOssStructuredGain{} points with structured instructions and \txPromptOssParaphrasedGain{} with the
 paraphrase; the other models' observed changes are zero or negative.
 No primary prompt contrast passes Holm correction. In particular, the
-paraphrased gpt-oss interval is [8.3, 41.7] points, but its two-sided paired-test
-$p=0.070$ and adjusted $p=0.422$. Bootstrap intervals and the conditional
+paraphrased gpt-oss interval is [\txPromptOssParaphrasedLo{}, \txPromptOssParaphrasedHi{}] points, but its two-sided paired-test
+$p=\txPromptOssParaphrasedP{}$ and adjusted $p=\txPromptOssParaphrasedPHolm{}$. Bootstrap intervals and the conditional
 sign-flip tests need not agree on this small panel. The results show the
 dependence of the stated procedures on their instructions; they establish
 neither prompt equivalence nor a superior replacement judge. CONTROL rates,

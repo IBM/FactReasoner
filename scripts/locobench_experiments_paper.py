@@ -44,7 +44,6 @@ def render(report, out):
     macro('Admitted', audit['admitted_responses']); macro('Candidates', audit['candidate_responses'])
     macro('Contrasts', audit['contrasts']); macro('FullFamilies', len(audit['complete_factorial_families']))
     macro('MarkerChanged', audit['marker_paraphrases_changing_lexicon_count'])
-    macro('GatewayCost', f"{cov['gateway_accounted_with_abort_reserve']:.2f}")
     macro('StoppedDeepseekCalls', cov.get('discontinued',{}).get('deepseek',{}).get('valid',0))
     model_tags = [('gpt6','Gpt'), ('gptoss','Oss'), ('deepseek_off','Deepseek'),
                   ('glm','Glm'), ('nemotron_off','Nemotron'),

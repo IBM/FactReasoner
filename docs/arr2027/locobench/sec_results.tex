@@ -5,12 +5,12 @@
 \centering
 \includegraphics[width=\textwidth]{figures/fig_benchmark_evaluators.pdf}
 \caption{\textbf{LCS, judges and surface baselines on the released benchmark.}
-Bars show percentages; dark, capped whiskers are 95\% question-cluster intervals.
-Light blue denotes LCS, purple the easier pairwise control, and yellow the five
+Bars show percentages; dark, capped whiskers are \dzCiLevel{}\% question-cluster intervals.
+Light blue denotes LCS, purple the easier pairwise control, and yellow the \dzSurfaceBaselinesWord{}
 surface baselines.
 Truth-aware ratings receive claims and labels; direct and G-Eval ratings
 receive text. LCS receives text and claims, then uses labels in scoring.
-LCS uses five calls, open-weight ratings three, frontier ratings one, and surface
+LCS uses \dzRefGraphSamplesWord{} calls, open-weight ratings \dzSweepOpenRunsWord{}, frontier ratings \dzSweepFrontierRunsWordTwo{}, and surface
 baselines none. Factual precision uses supplied labels and stances.
 Table~\ref{tab:model-ids} defines model names; Appendices~\ref{app:systems}
 and~\ref{app:cues} give settings and baseline definitions.
@@ -31,16 +31,16 @@ than generic ratings, but these protocols change both the rubric and supplied
 information. The selected pairwise GPT-6 control passes \rfPairVerdJoint\% of
 ladders and rises on \rfPairVerdInc\% of improving pairs.
 
-Among surface baselines, discourse-marker count passes 49\% of ladders,
-response length 31\%, and the RC proxy 20\%. The marker lexicon was written
+Among surface baselines, discourse-marker count passes \rfMarkFullJoint{}\% of ladders,
+response length \rfLenJoint{}\%, and the RC proxy \rfDiscRcJoint{}\%. The marker lexicon was written
 after inspecting the fillers, so its result is descriptive. Factual precision
-and the entity proxy pass no complete ladder, despite keeping over 99\% of
+and the entity proxy pass no complete ladder, despite keeping over \txSurfaceFloorKept{}\% of
 invariance pairs. Stability alone therefore does not demonstrate sensitivity
 to relation improvements (App.~\ref{app:cues}).
 
 \input{tab_next_main}
-For a stronger single-response comparison, we collect five fresh graph samples
-and five truth-aware integer 0--100 ratings for every released response, using
+For a stronger single-response comparison, we collect \dzFreshGraphSamplesWord{} fresh graph samples
+and \dzFreshRatingSamplesWord{} truth-aware integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings for every released response, using
 GPT-6, gpt-oss and Muse. LCS's joint pass exceeds the mean rating's by
 \nxOssGap--\nxMuseGap{} percentage points (Table~\ref{tab:next-main}).
 The gap therefore persists with finer ratings and equal call counts. Graph
@@ -51,12 +51,12 @@ interval for LCS minus the signed sum includes zero
 (App.~\ref{app:matched-graphs}).
 
 \subsection{Stability under Invariant Changes}
-Ordering improvements does not ensure stability. In the fresh five-call
+Ordering improvements does not ensure stability. In the fresh \dzFreshCallsWord{}-call
 comparison, LCS keeps only \nxOssLcsControl--\nxGptLcsControl\% of CONTROL pairs,
 while fine ratings keep \nxGptRatingControl--\nxMuseRatingControl\%.
 Even tiny changes fail this exact-equality test. Score-change distributions and same-text repeats clarify its magnitude (App.~\ref{app:stability}).
 
-Five independent complete evaluations on a selected panel show that repeated
+\dzRepeatAggregatesWordCap{} independent complete evaluations on a selected panel show that repeated
 sampling accounts for substantial variation, but not every observed difference:
 Muse LCS and GPT-6/Muse ratings have positive pointwise intervals for CONTROL
 movement beyond their same-text baseline. Other CONTROL intervals include zero.
@@ -65,15 +65,15 @@ long-term provider stability.
 
 \subsection{Sensitivity to Evaluator Inputs}
 With a fixed rubric and truth-labelled claims, changing integer ratings from
-1--5 to 0--100 improves rise by \exResolutionGainMin--\exResolutionGainMax{}
-points across seven configurations, while reducing exact CONTROL stability.
+\dzCoarseScaleMin{}--\dzCoarseScaleMax{} to \dzFineScaleMinTwo{}--\dzFineScaleMaxTwo{} improves rise by \exResolutionGainMin--\exResolutionGainMax{}
+points across \txExModelCountWord{} configurations, while reducing exact CONTROL stability.
 Supplying truth labels does not consistently improve ordering beyond supplying
 claims alone (App.~\ref{app:ex-factorial}).
 
 Claim-list order also deserves separate inspection. gpt-oss LCS joint pass is
 \coOssCanonical\% in canonical order, versus \coOssPermutationOne\% and
-\coOssPermutationTwo\% under two fixed permutations of the same claims.
-Their opposing changes nearly cancel in the primary average. Two fixed rating
+\coOssPermutationTwo\% under \dzClaimPermutationsWord{} fixed permutations of the same claims.
+Their opposing changes nearly cancel in the primary average. \dzRatingAlternativesWordCap{} fixed rating
 alternatives give mixed results across models. Neither the primary claim-order
 nor prompt contrasts pass their planned multiple-testing correction. These small
 panels do not establish robustness or equivalence
@@ -81,20 +81,20 @@ panels do not establish robustness or equivalence
 
 \subsection{Finding the Relevant Context}
 Construction-guided edited passages and local windows generally improve observed
-ordering relative to full responses on 48 selected increasing families.
+ordering relative to full responses on \txLocalFamilies{} selected increasing families.
 These views use known edits and retain the full supplied claim list.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_consolidated_local_main.pdf}
 \caption{\textbf{Finding the relevant passages matters.} Automatic BM25 minus oracle
-LCS joint pass on 24 families, under a common 150-word maximum and five calls per
-procedure. Dark whiskers are paired 95\% question-cluster intervals. All three
+LCS joint pass on \txSelectionFamilies{} families, under a common \dzLocalWordBudget{}-word maximum and \dzSelectionCallsWord{} calls per
+procedure. Dark whiskers are paired \dzCiLevelTwo{}\% question-cluster intervals. All \dzSelectionPrimaryTestsWord{}
 primary tests pass Holm correction. Both views retain the full claim list;
 Appendix~\ref{app:selection} gives coverage and limits.}
 \label{fig:local-main}
 \end{figure}
-A further comparison fixes a 150-word maximum and contrasts automatic BM25
+A further comparison fixes a \dzLocalWordBudgetTwo{}-word maximum and contrasts automatic BM25
 sentence selection with an oracle that knows the edited passages. Automatic
 selection lowers LCS joint pass by \coOssSelectionGap--\coGptSelectionGap{}
 points (Figure~\ref{fig:local-main}). Ratings also decline. This tests one selector with supplied claims.
@@ -105,7 +105,7 @@ accuracy (App.~\ref{app:context}).
 \subsection{Scope of the Controls}
 Matching word and marker counts retains some ordering signal,
 but no complete matched-length ladder passes validation;
-only nine stance-preserving decoy pairs survive a stricter control.
+only \txDecoyPairsWord{} stance-preserving decoy pairs survive a stricter control.
 Attempts to construct near/far comparisons and new-question writer controls
 also fail their validity gates. These are construction limitations, not measured
 null effects. Broad surface robustness, distance effects and new-writer transfer
@@ -114,7 +114,7 @@ remain unestablished (App.~\ref{app:controls}).
 \subsection{Summary of Findings}
 On the released benchmark, LCS orders more improving ladders than single-response
 ratings, with a \nxOssGap--\nxMuseGap{} percentage-point advantage in the fresh
-five-call comparison. Simpler scores on the same graphs remain competitive, so
+\dzFreshCallsWord{}-call comparison. Simpler scores on the same graphs remain competitive, so
 this advantage does not isolate the LCS formula. Surface cues recover some
 orders, while factual precision alone orders no complete ladder.
 

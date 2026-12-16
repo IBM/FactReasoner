@@ -39,7 +39,7 @@ Three ladder types should increase the score:
 \end{itemize}
 Two types should preserve the score:
 \begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
-\item \cp{order} rearranges 4--5 self-contained paragraphs. No gold relation
+\item \cp{order} rearranges \dzOrderParagraphsMin{}--\dzOrderParagraphsMax{} self-contained paragraphs. No gold relation
   connects claims in different paragraphs.
 \item \cp{control} expresses the same entailment in three different ways.
 \end{itemize}
@@ -79,10 +79,10 @@ of such cues.
 Construction has four stages.
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
 \item \textbf{Plan the claims and relations.} Claude Opus~5 writes a question,
-  selects 12--14 claims including false ones, and specifies the fixed relations
+  selects \dzPlanClaimsMin{}--\dzPlanClaimsMax{} claims (\lbClaimsMin{}--\lbClaimsMax{} in the release), including false ones, and specifies the fixed relations
   and editable slots.
 \item \textbf{Check the intended graphs.} A deterministic check verifies every
-  ladder's order. Adjacent improving versions must differ by at least $0.05$
+  ladder's order. Adjacent improving versions must differ by at least $\dzMinStepNats{}$
   nats in the log probability ratio
   $\Lambda=\log(\PR(\xs)/\pi(\xs))$, which is monotone in LCS at fixed claims
   and prior. An invariant ladder must keep the graph unchanged.
