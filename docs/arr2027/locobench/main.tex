@@ -56,60 +56,89 @@ construction records, and evaluation protocols.
 
 \section{Introduction}
 \label{sec:intro}
-A response can state correct facts and still connect them badly. It may claim
-that one true statement rules out another, or use a true premise to support a
-false conclusion. Factuality metrics assess claims against evidence
-\citep{factscore,safe,veriscore,factreasoner}; evaluating those claims individually
-does not determine whether the relations between them agree with their truth values.
+A long-form generated response may state correct facts yet lack logical coherence. For example, 
+it may claim that one true statement rules out another or use a true 
+premise to support a false conclusion. Factuality metrics assess 
+individual claims against evidence \citep{factscore,safe,veriscore,factreasoner}, 
+but do not determine whether the relations among claims agree with their truth values.
 
-Discourse-coherence and consistency benchmarks examine organization, flow and
-contradictions \citep{gcdc,contradoc}, while LLM judges offer general response
-ratings \citep{geval,zheng2023judge}. We build on behavioral testing and
-perturbation-based metric evaluation \citep{checklist,sai2021} to test a specific
-requirement: scores should rise when specified relations improve and remain
-stable when edits preserve them.
+\emph{Logical coherence} is the agreement between the logical relations 
+expressed among a response's claims and their truth values. Satisfied relations 
+contribute positively to coherence, while violated relations contribute negatively. 
+This notion is truth-functional: an implication is violated only when its premise 
+is true and its conclusion false, without assessing premise relevance or inferential 
+validity. The \emph{Logical Coherence Score} (LCS) represents these relations as 
+weighted constraints in a Markov random field over claim truth values. It quantifies 
+the weight of evidence \citep{good1950} that the relations provide for the assigned 
+truth values, mapped to a bounded scale \citep{anoncoherence}.
 
-We adopt the companion paper's definition of \emph{logical coherence}
-\citep{anoncoherence}. Here \emph{logical} means truth-functional: a response is
-more coherent when its claims' truth values satisfy more of the relations it
-draws and violate fewer. As in material implication, a drawn support is violated
-only when its premise is true and its conclusion false, so the construct does not
-assess whether a premise is relevant or an inference valid. The companion paper supplies the
-probabilistic framework and Logical Coherence Score (LCS); our contribution is
-the benchmark and its evaluation protocol.
 
-Our contributions are:
-\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
-\item \textbf{LoCoBench} (\S\ref{sec:ladders}): \lbItems{} responses in
-  \lbFamilies{} families, arranged into ladders whose versions share their claims
-  and truth labels. Five edit types test ordering improvements and invariances;
-  exact graph checks fix the intended orders, and a model committee checks that
-  the prose realizes them.
-\item \textbf{An evaluation protocol} (\S\ref{sec:use}) that scores each response
-  on its own and separates ordering (joint pass, rise) from exact stability (kept)
-  and from the size of score changes (separation).
-\item \textbf{A diagnosis} (\S\ref{sec:reference}) of LCS, a
-  \dzSweepModelsWord{}-model judge sweep, \dzSurfaceBaselinesWord{} surface baselines
-  and a pairwise control, with controlled experiments on repeats, evaluator
-  inputs, passage selection and surface cues.
-\end{itemize}
-The benchmark is synthetic and its labels are model-derived; its results
+To the best of our knowledge, no benchmark directly tests whether evaluators track 
+logical coherence, motivating LoCoBench. Existing benchmarks assess related 
+properties: discourse coherence focuses on organization and flow \citep{barzilay,gcdc}, 
+consistency on contradictions \citep{contradoc}, and LLM judges on overall response 
+quality \citep{geval,zheng2023judge}. LoCoBench builds on discourse-coherence evaluation, 
+which compares texts with controlled perturbations such as sentence shuffles \citep{barzilay,laban2021}, 
+and perturbation-based metric evaluation, which tests whether scores respond as 
+expected to targeted edits \citep{checklist,sai2021}. Unlike these approaches, 
+LoCoBench modifies logical relations among fixed claims, testing whether scores 
+increase when relations improve and remain stable when relations are preserved. 
+
+We make three contributions: 
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt] 
+  \item \textbf{LoCoBench} (\S\ref{sec:ladders}), comprising \lbItems{} responses across \lbFamilies{} families, 
+  organized into three-version ladders. Five edit types generate controlled perturbations, 
+  with exact graph checks verifying the intended orderings and a model committee 
+  validating their realization in prose. 
+  \item \textbf{An evaluation protocol} (\S\ref{sec:use}) that scores responses independently 
+  and distinguishes ordering (joint pass, rise), exact stability (kept), and the 
+  magnitude of score differences (separation). 
+  \item \textbf{An empirical study} (\S\ref{sec:reference}) comparing a \dzSweepModelsWord{}-model 
+  judge sweep, LCS, and \dzSurfaceBaselinesWord{} text baselines. Results reveal 
+  challenges across all evaluators, further examined through controlled experiments 
+  on repeated evaluations, evaluator inputs, passage selection, and surface cues. 
+\end{itemize} 
+
+The benchmark is synthetic and its labels are model-derived. The results
 characterize controlled tests rather than accuracy on natural responses.
+
+% LoCoBench is synthetic and uses model-derived labels; its results therefore 
+% characterize performance under controlled perturbations rather than accuracy on natural responses.
 
 \section{Related Work}
 \label{sec:related}
-Discourse-coherence datasets study organization and flow through shuffles or human ratings
-\citep{barzilay,gcdc,laban2021,cohesentia}. Consistency benchmarks test contradictions within
-a text or against a source \citep{summac,frank,selfcheckgpt,mundler2024,contradoc}.
-LLM judges rate or compare responses that can differ in content as well as presentation
-\citep{geval,zheng2023judge}. LoCoBench instead supplies declared relation edits over fixed
-claims and truth labels, together with changes that preserve the intended graph.
+\paragraph{Coherence and consistency.}
+Beyond shuffle tests, coherence is modelled with neural networks and with
+entities and discourse relations \citep{li,liustrube}, scored and compared by
+automatic metrics \citep{discoscore,steenmarkert}, and annotated in generated
+texts and summaries \citep{cohesentia,snac}. These works target
+organization and flow, which LoCoBench changes only through relation-preserving
+edits that should leave scores unchanged. Consistency work detects contradictions
+within a response or against a source \citep{summac,frank,selfcheckgpt,mundler2024}
+and among a model's beliefs \citep{beliefbank,elazar2021,concord}. It flags
+violated relations but does not test whether a score orders responses that share
+their claims and truth labels.
 
-The relation inventory draws on discourse annotation \citep{pdtb}, but only relations with
-a truth-functional interpretation enter LCS. Logical coherence here is therefore narrower
-than discourse coherence or argument quality. The companion paper develops the probabilistic
-framework and studies natural-text behavior; this paper develops and evaluates the controlled
-benchmark. Appendix~\ref{app:notions} compares the constructs.
+\paragraph{Reasoning and argumentation.}
+Reasoning benchmarks test whether models derive conclusions from stated premises
+\citep{ruletaker,proofwriter,folio,logicnli}, and reasoning-chain metrics and
+verifier benchmarks score the validity of individual steps
+\citep{entailmentbank,roscoe,receval,reveal}. Argument mining and quality
+assessment analyse argument structure, relevance and sufficiency
+\citep{stab2017,wachsmuth2017}, and fallacy detection classifies flawed reasoning
+\citep{jin2022}. Logical coherence is different: its relation inventory draws on
+discourse annotation \citep{pdtb}, but only relations with a truth-functional
+reading count. %Appendix~\ref{app:notions} compares the constructs.
+
+\paragraph{Testing evaluators.}
+Minimal-edit tests probe models with contrast sets and counterfactual revisions
+\citep{contrastsets,kaushik2020}, and interpretable checklists expose blind spots
+of evaluator LLMs \citep{fbi}. Studies of LLM annotators compare their labels with
+human ones \citep{chiang2023,gilardi2023,altannotator}, and annotation artifacts
+show that surface cues can solve a benchmark \citep{gururangan2018}, which motivates
+our text baselines. LoCoBench fixes an exact expected order for every edit from its
+relation graph, and pairs each improvement with edits under which the score should
+not change.
 
 \input{sec_background}
 \input{sec_benchmark}

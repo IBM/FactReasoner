@@ -51,10 +51,15 @@
                  numbersep=3pt,breaklines=true,breakanywhere=true]{#1}}
 
 % Reserved space for the human-study results (Section 7); delete with the results.
+% Rows of light rules fill \studyreserve and, unlike one box, can break across columns.
 \newlength{\studyreserve}\setlength{\studyreserve}{0.8\textheight}
-\newcommand{\StudyPlaceholder}{\par\medskip\noindent\fbox{\parbox[c][\studyreserve][c]{%
-  \dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{\centering\color{red}%
-  [Reserved for the human-study results.]}}\par}
+\newdimen\studyfilled
+\newcommand{\StudyPlaceholder}{\par\medskip\noindent{\color{red}[Reserved for the
+  human-study results.]}\par\studyfilled=0pt
+  \loop\ifdim\studyfilled<\studyreserve
+    \noindent{\color{red!25}\rule{\columnwidth}{0.4pt}}\par
+    \advance\studyfilled by \baselineskip
+  \repeat}
 
 % Keep appendix floats with their supporting sections.
 \usepackage{placeins}
