@@ -36,22 +36,22 @@
 \maketitle
 
 \begin{abstract}
-Evaluators of long-form answers should reward responses whose claims are better
-connected, and keep their scores when the connections do not change. We introduce
-LoCoBench, a diagnostic benchmark of \lbItems{} responses arranged into
-three-version coherence ladders. Within a ladder the claims and their truth labels
-are fixed; edits remove stated conflicts, complete inference chains, or reword and
-reorder the text without changing its relations. Exact graph checks fix the
-expected order; a model committee checks that the prose expresses each edit. Evaluating the probabilistic Logical Coherence Score (LCS) of a companion
-paper and a \dzSweepModelsWord{}-model sweep of single-response judges, we report
-three findings. With \dzFreshCallsWord{} calls per method, LCS orders
-\nxOssLcsJoint--\nxGptLcsJoint\% of improving ladders across \dzNextModelsWord{}
-models, against \nxOssRatingJoint--\nxGptRatingJoint\% for truth-aware ratings,
-although simpler scores on the same graphs do as well. Exact stability under
-relation-preserving edits is low for every evaluator. An automatic passage
-selector falls far below an oracle that knows where the edits are. We release the
-benchmark, its construction records and evaluation protocols; human
-validation is pending.
+A long-form response may state correct facts yet lack logical coherence, for example, 
+by drawing a false conclusion from a true premise. The Logical Coherence 
+Score (LCS) measures such failures by modeling relations among claims 
+probabilistically over truth assignments. It quantifies how these relations 
+affect the probability of the claims' truth labels. We introduce LoCoBench, 
+a benchmark for evaluating logical coherence within individual responses. 
+Its \lbItems{} responses form coherence ladders with fixed claims and truth labels. 
+Edits resolve conflicts or complete inference chains, which should increase 
+coherence, or reword and reorder text, which should preserve it. LoCoBench 
+proves challenging for existing evaluators. Across \dzSweepModelsWord{} LLM 
+judges and \dzSweepPromptsWord{} prompting protocols, at most \rfSweepSingleJointMax\% of 
+improving ladders are correctly ranked. LCS with GPT-6 relation extraction 
+correctly ranks \rfLcsGptJoint\% but remains invariant on only \rfLcsGptInv\% of 
+relation-preserving pairs. Simple text baselines correctly rank at 
+most \rfMarkFullJoint\% of improving ladders. We release LoCoBench, its 
+construction records, and evaluation protocols.  
 \end{abstract}
 
 \section{Introduction}
