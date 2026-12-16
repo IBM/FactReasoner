@@ -79,6 +79,7 @@ def prose(text: str) -> str:
     text = re.sub(r"\\begin\{(?:tabular\w*|tabularx)\}(?:\{[^{}]*\})?\{(?:[^{}]|\{[^{}]*\})*\}",
                   " ", text)
     text = re.sub(r"\\\\\[[^\]]*\]", " ", text)                       # \\[2pt]
+    text = re.sub(r"\\(?:multicolumn|multirow|cmidrule)(?:\([^)]*\))?\{[^{}]*\}", " ", text)  # spans
     text = re.sub(r"\[[^\]]*(?:width|trim|leftmargin|itemsep|topsep|fontsize|font=|label=)"
                   r"[^\]]*\]", " ", text)
     text = re.sub(r"-?[0-9.]+(?:pt|em|ex|cm|mm|in)\b", " ", text)    # lengths

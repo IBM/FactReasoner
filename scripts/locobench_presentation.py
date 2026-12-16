@@ -350,8 +350,8 @@ def model_key():
     lines += [short+" & "+full+r" \\" for short, full in MODEL_NAMES.items()]
     lines += [r"\bottomrule", r"\end{tabularx}",
               r"\caption{Judge model names used throughout the paper and appendix. "
-              r"Reasoning and sampling settings are specified separately for the full-release "
-              r"sweep (Appendix~\ref{app:sweep}) and fresh panel (Appendix~\ref{app:collection}).}",
+              r"Reasoning and sampling settings, which can differ between experiments, "
+              r"are in Table~\ref{tab:settings}.}",
               r"\label{tab:model-ids}", r"\endgroup"]
     (PAPER/"tab_model_names.tex").write_text("\n".join(lines)+"\n")
 

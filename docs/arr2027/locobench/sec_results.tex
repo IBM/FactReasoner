@@ -10,7 +10,7 @@ Light blue denotes LCS, purple the easier pairwise control, and yellow the \dzSu
 surface baselines.
 Truth-aware ratings receive claims and labels; direct and G-Eval ratings
 receive text. LCS receives text and claims, then uses labels in scoring.
-LCS uses \dzRefGraphSamplesWord{} calls, open-weight ratings \dzSweepOpenRunsWord{}, frontier ratings \dzSweepFrontierRunsWordTwo{}, and surface
+LCS uses \dzRefGraphSamplesWord{} calls, open-weight ratings \dzSweepOpenRunsWord{}, frontier ratings \dzSweepFrontierRunsWord{}, and surface
 baselines none. Factual precision uses supplied labels and stances.
 Table~\ref{tab:model-ids} defines model names; Appendices~\ref{app:systems}
 and~\ref{app:cues} give settings and baseline definitions.
@@ -36,11 +36,11 @@ response length \rfLenJoint{}\%, and the RC proxy \rfDiscRcJoint{}\%. The marker
 after inspecting the fillers, so its result is descriptive. Factual precision
 and the entity proxy pass no complete ladder, despite keeping over \txSurfaceFloorKept{}\% of
 invariance pairs. Stability alone therefore does not demonstrate sensitivity
-to relation improvements (App.~\ref{app:cues}).
+to relation improvements (App.~\ref{app:cue-results}).
 
 \input{tab_next_main}
-For a stronger single-response comparison, we collect \dzFreshGraphSamplesWord{} fresh graph samples
-and \dzFreshRatingSamplesWord{} truth-aware integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings for every released response, using
+For a stronger single-response comparison, we collect \dzFreshCallsWord{} fresh graph samples
+and \dzNextRatingSamplesWord{} truth-aware integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings for every released response, using
 GPT-6, gpt-oss and Muse. LCS's joint pass exceeds the mean rating's by
 \nxOssGap--\nxMuseGap{} percentage points (Table~\ref{tab:next-main}).
 The gap therefore persists with finer ratings and equal call counts. Graph
@@ -65,7 +65,7 @@ long-term provider stability.
 
 \subsection{Sensitivity to Evaluator Inputs}
 With a fixed rubric and truth-labelled claims, changing integer ratings from
-\dzCoarseScaleMin{}--\dzCoarseScaleMax{} to \dzFineScaleMinTwo{}--\dzFineScaleMaxTwo{} improves rise by \exResolutionGainMin--\exResolutionGainMax{}
+\dzCoarseScaleMin{}--\dzCoarseScaleMax{} to \dzFineScaleMinTwo{}--\dzFineScaleMaxSix{} improves rise by \exResolutionGainMin--\exResolutionGainMax{}
 points across \txExModelCountWord{} configurations, while reducing exact CONTROL stability.
 Supplying truth labels does not consistently improve ordering beyond supplying
 claims alone (App.~\ref{app:ex-factorial}).
@@ -94,7 +94,7 @@ primary tests pass Holm correction. Both views retain the full claim list;
 Appendix~\ref{app:selection} gives coverage and limits.}
 \label{fig:local-main}
 \end{figure}
-A further comparison fixes a \dzLocalWordBudgetTwo{}-word maximum and contrasts automatic BM25
+A further comparison fixes a \dzLocalWordBudget{}-word maximum and contrasts automatic BM25
 sentence selection with an oracle that knows the edited passages. Automatic
 selection lowers LCS joint pass by \coOssSelectionGap--\coGptSelectionGap{}
 points (Figure~\ref{fig:local-main}). Ratings also decline. This tests one selector with supplied claims.

@@ -40,28 +40,26 @@ fresh replication. Equal calls do not mean equal tokens, cost or reasoning effor
 ## Reading order
 
 `main.tex` includes `sec_background.tex`, `sec_benchmark.tex`,
-`sec_evaluation.tex` and `sec_results.tex`. The appendix follows the main argument:
+`sec_evaluation.tex` and `sec_results.tex`. The appendix (`appendix.tex`) opens with
+the model-name table (`tab_model_names.tex`) and follows the main paper:
 
-| Source | Contents |
-|---|---|
-| `tab_model_names.tex` | Opening short-name → full-model-name mapping; no API identifiers |
-| `appendix_framework.tex` | LCS framework, relation compilation, proof, truth and stance |
-| `appendix_ladders.tex`, `appendix_construction.tex` | Worked ladders and construction checks |
-| `appendix_release.tex` | Composition, schema, benchmark measures and missingness |
-| `appendix_eval_protocol.tex` | Experiment map, populations, settings, coverage and inference |
-| `appendix_reference.tex`, `appendix_miners.tex` | Ordering comparisons, extractors and one pairwise control |
-| `appendix_stability.tex` | Exact kept, change magnitudes, five-repeat and earlier three-repeat evidence |
-| `appendix_judge_inputs.tex` | Rating resolution/information, claim order and rating instructions |
-| `appendix_context.tex`, `appendix_extraction_audit.tex` | Local views, automatic selection and assessed-relation diagnostics |
-| `appendix_controls.tex` | Surface cues, admitted controls, distance and transfer feasibility |
-| `appendix_resources.tex` | Same-graph variants, score readouts, call budgets and resources |
-| `appendix_human.tex` | Human validation: pending |
-| `appendix_prompts.tex`, `appendix_model_details.tex`, `appendix_collection.tex` | Reproducibility, request settings, amendments and exact prompts |
+| App. | Source | Contents |
+|---|---|---|
+| A | `appendix_framework.tex` | LCS factor model, elementary-edit guarantee, truth and stance, related constructs |
+| B | `appendix_ladders.tex` | Worked ladders (f009, f224, f003, f055) |
+| C | `appendix_construction.tex` | Construction checks, committee thresholds, gold corrections, label repairs |
+| D | `appendix_release.tex` | Datasheet, composition statistics, data format |
+| E | `appendix_protocol.tex`, `appendix_miners.tex` | Experiment map, measures and ties, evaluators and inputs, relation extraction, surface baselines, evaluation populations (Table `tab:panels`) and per-panel inference |
+| F | `appendix_ordering.tex` | Results by type, pairwise control, five-call comparison, truth-status groups, surface-baseline results, same-graph scores, call budgets |
+| G | `appendix_stability.tex` | Exact kept, change magnitudes, five-repeat and three-repeat studies |
+| H | `appendix_judge_inputs.tex` | Rating resolution and information, claim order, rating instructions |
+| I | `appendix_context.tex`, `appendix_extraction_audit.tex` | Local views, automatic vs oracle selection, assessed-relation diagnostics |
+| J | `appendix_controls.tex` | Matched surface cues, decoys, what could not be assessed |
+| K | `appendix_human.tex` | Human validation protocol (results pending) |
+| L | `appendix_reproducibility.tex` | Released artifacts, request settings (Table `tab:settings`), model calls (Table `tab:calls`), collection notes |
+| M | `appendix_prompts.tex` | Verbatim prompts |
 
-Chronological experiment wrappers are retired. Detailed numerical tables and
-original protocols remain as provenance rather than being repeated in the
-appendix. Model names follow `scripts/locobench_model_names.py`; reasoning
-settings are described separately from model identity.
+No costs are reported anywhere in the paper; model-call counts are in Table `tab:calls`.
 
 ## Render and build
 

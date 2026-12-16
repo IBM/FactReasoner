@@ -1,0 +1,163 @@
+\section{Ordering Results}
+\label{app:reference}
+This appendix completes Section~\ref{sec:reference}: results by ladder type, the pairwise control,
+the five-call comparison, truth-status groups, surface baselines, simpler scores on the same graphs
+and call budgets. Evaluators and populations are defined in Appendix~\ref{app:eval-design}.
+
+\subsection{Results by Ladder Type}
+\label{app:types}
+Table~\ref{tab:ref-types} breaks the main comparison down by ladder type.
+\input{tab_presentation_types}
+
+\subsection{The Pairwise Control}
+\label{app:pairwise-diagnostics}
+We report one pairwise response judge, truth-aware GPT-6. The same model
+underlies the reference single-response rating and LCS extraction.
+It compares two responses once in each presentation order. Each preference
+is mapped back to the same rung order; the net vote determines rise, fall
+or tie. An explicit equality in both orders is distinguished from opposing
+preferences that cancel.
+
+On the full release, all \rvPairEqualN{} net ties among \rfInvN{} invariance pairs are explicit
+equalities: \txPairOrderEqual{} ORDER and \txPairControlEqual{} CONTROL pairs. On improving pairs, the two
+orders produce \txPairIncConsistent{} consistent preferences, \txPairIncEqualWord{} explicit equalities,
+\txPairIncCancel{} cancellations and \txPairIncMixed{} mixed equality/preference answers.
+This control sees the two texts together and does not produce reusable
+response scores. Its separation statistic compares net votes, so it should
+not be read as the same measurement scale as LCS.
+Other collected pairwise models and input conditions remain in the released
+reports; they are not a second benchmark task in this paper.
+
+\subsection{Fine Ratings and Equal Call Counts}
+\label{app:next-full}
+The rating-resolution experiment showed that coarse ratings can hide improvements.
+We therefore compare \dzFreshCallsWord{}-call LCS with the mean of \dzNextRatingSamplesWord{} truth-aware integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings on
+all \txNextIncFamilies{} improving families (\txFreshIncQuestions{} distinct questions), using only fresh samples.
+Table~\ref{tab:next-main} gives the paired joint-pass differences. All \dzNextModelsWord{}
+are positive after Holm correction across the \txFreshFormalTestsWord{} full-release tests
+(adjusted $p<\txFreshHolmBound{}$). The comparison establishes a gap between the stated
+evaluator procedures under equal call counts. It does not isolate probabilistic
+scoring from graph extraction, input use or reasoning effort.
+
+\subsection{Truth-Status Groups}
+\label{app:world-subset}
+World-verifiable edited claims occur in \rfWorldLadders{} increasing ladders (\rfWorldPairs{} pairs,
+\txWorldClusters{} question clusters); the disjoint complement has \txOtherLadders{} ladders (\txOtherPairs{} pairs,
+\txOtherClusters{} clusters). Other claims in either group can still be stipulated.
+The \dzRefTruthRatingRunsWord{}-call truth-aware GPT-6 rating rises on \txWorldRatingRise{}\% versus \txOtherRatingRise{}\%
+(difference \txWorldRatingDiff{} points [\txWorldRatingDiffLo{},\txWorldRatingDiffHi{}]); equal weighting of within-type differences
+gives \txWorldRatingDiffEqualType{} [\txWorldRatingDiffEqualTypeLo{},\txWorldRatingDiffEqualTypeHi{}]. GPT-6-mined LCS reaches \rvGptWorldRise{}\% versus \rvGptOtherRise{}\%.
+The small complement limits precision; similar averages cannot establish
+robustness across truth-status groups.
+
+\subsection{Surface Baselines and Edit Types}
+\label{app:cue-results}
+\label{app:steps}
+\paragraph{What their scores show.}
+All \dzCueBaselineCountWord{} cover the full release: \lbItems{} responses, \nIncLadders{} improving
+ladders and \nInvPairs{} invariance pairs. Discourse-marker count, response length
+and the RC proxy pass \txCueMarkFullJoint{}\%, \txCueLenJoint{}\% and \txCueDiscRcJoint{}\% of ladders, respectively.
+Thus some intended orders are recoverable from surface cues. The marker result
+uses a lexicon designed after inspecting the fillers, not an independent test
+of generalization. Factual precision and the entity proxy each have zero joint
+pass, while keeping \txCuePrecInv{}\% and \txCueDiscEgInv{}\% of invariance pairs. Their separation
+scores are \txCuePrecSep{}\% and \txCueDiscEgSep{}\%: factual precision captures some improving pairs,
+but the nearly constant entity proxy stays close to the constant-score value
+of 50\%. These descriptive results show why joint pass, kept and separation
+must be read together. Figure~\ref{fig:ref-main} reports question-cluster
+intervals; these comparisons add no significance tests.
+
+\paragraph{Additional diagnostics.}
+Separate from the \dzCueBaselineCountWord{} plotted baselines, the post-hoc composite compares
+factual precision, then full discourse-marker count, then length, using the
+first unequal cue.
+Response-sentence NLI averages entailment minus contradiction probability
+over ordered sentence pairs using \path{cross-encoder/nli-deberta-v3-base},
+with a \dzNliMaxTokens{}-token truncation limit. Its set of ordered sentence pairs is
+unchanged by paragraph permutations.
+
+CONFLICT and CHAIN preserve stance and factual precision. SIGN's first step
+removes a derivation without changing either; its second changes stance in
+all \txSignStanceChangeSecond{} ladders and raises precision in \txSignPrecRiseSecond{}. The composite rises on \txSignCompPlusRiseFirst{}/\txSignStepN{} first
+steps and \txSignCompPlusRiseSecond{}/\txSignStepNTwo{} second steps. LCS on GPT-6 graphs rises on \txSignLcsGptRiseFirst{}/\txSignStepNThree{} and \txSignLcsGptRiseSecond{}/\txSignStepNFour{}.
+The remaining \txSignNoPrecRiseSecondWord{} falsehoods were already retracted elsewhere.
+
+Cue effects cannot be separated merely by grouping all pairs by length or
+marker direction: those cues also vary by ladder type and step.
+The archived exploratory analysis instead compares overlapping cells within
+type, rung step and the other cue's direction. For CONFLICT there is no
+overlap, so it cannot estimate a controlled cue effect. The separate
+surface-matched experiment in Appendix~\ref{app:ex-surface} addresses this
+question prospectively, subject to its admission limits. Exact lexicons,
+cell weights and all post-hoc results remain in the released analysis code
+and \path{review_followup.json}.
+
+\subsection{A Brief Comparison with Simpler Scores}
+\label{app:matched-graphs}
+The companion paper derives three alternatives to LCS. Write
+$v_r=\pi(E_r)$ for the prior probability of violating relation $r$,
+$w_r=-\log(1-p_r)$, and $b_r=\mathbf1\{\xs\in E_r\}$. The alternatives are
+\begin{align*}
+\Lambda^{\mathrm{cl}}&=\sum_r w_r(v_r-b_r),\\
+\Lambda^\perp&=\sum_r\left[\log\psi_r(\xs)-\log(1-p_rv_r)\right],\\
+\Sigma_{\pm}&=\sum_r p_r(1-2b_r).
+\end{align*}
+These are clause evidence, independent evidence and the signed sum,
+respectively, using the companion paper's notation.
+All three can order the benchmark's elementary improvements. Their treatment
+of other graph changes differs; the companion paper gives the theory and
+comparisons, including competitive clause-evidence results.
+
+Table~\ref{tab:variants-brief} gives a limited comparison on the same saved
+GPT-6 graphs. The signed sum is the score called \emph{weighted count} in the
+analysis files. An unweighted count, $\sum_r(1-2b_r)$, is an additional
+baseline, not one of the companion paper's three variants.
+The signed sum's rise advantage over LCS is \txVariantSignedRiseGain{} points [\txVariantSignedRiseGainLo{}, \txVariantSignedRiseGainHi{}].
+On the \txExModelCountWord{}-model panel, LCS minus signed-sum rise ranges from
+\exLcsWeightedDifferenceMin{} to \exLcsWeightedDifferenceMax{} points;
+every paired interval includes zero. These results do not establish a
+consistent LCS advantage. The fresh five-call full-release comparison gives
+the same conclusion for joint pass (Table~\ref{tab:next-variants}). Clause and
+independent evidence were not added to the fresh three-model comparisons.
+\input{tab_presentation_variants}
+\input{tab_next_variants}
+
+\subsection{Related Score Readouts}
+\label{app:scales}
+The log probability ratio $\Lambda$, log-odds evidence $W$ and LCS order
+responses alike within a fixed family. They are related readouts, not the
+three additive variants above. On the saved graphs they produce the same
+pair decisions under the tie rule, but different separation values:
+\rvGptLambdaSep{}/\rvGptWSep{}/\rvGptLcsSep{} for GPT-6 extraction and \txPairOssLambdaSep{}/\txPairOssWSep{}/\rfLcsPairOssSep{} for gpt-oss claim-pair extraction.
+Separation therefore measures behavior on a stated score scale.
+Full per-type results, subgroup intervals and readout comparisons remain in
+the numerical release.
+\subsection{Sampling Budgets and Token Use}
+\paragraph{Sampling and resources.}
+Fixed first-\dzPrefixBudgets{}, first-\dzPrefixBudgetsTwo{} and first-\dzPrefixBudgetsFive{} prefixes recompute the graph vote with the
+appropriate denominator, using the same complete families. More samples
+generally help both procedures, although GPT-6 LCS is not monotone across
+prefixes. These nested curves are not independent repetitions and do not
+measure temporal drift. Graph extraction uses more accounted tokens than
+ratings for every model. Equal calls therefore do not imply equal token
+use; we do not interpolate hypothetical equal-token outcomes.
+\input{tab_next_resources}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_next_budget.pdf}
+\caption{\textbf{Fresh full-release comparison: observed sampling-budget curves.} Labels \dzPrefixBudgetsList{} give
+calls per response, using nested prefixes of the same fresh sequences.
+The horizontal axis counts tokens across the full \lbItems{}-response release,
+including failed attempts and conservative allowances for missing usage;
+the vertical axis measures joint pass on its \txNextIncFamilies{} improving families.
+Each panel identifies LCS extraction and direct \dzFineScaleMin{}--\dzFineScaleMax{} ratings.
+Dark whiskers are pointwise \dzCiLevelThree{}\% question-cluster intervals conditional on
+the saved outputs; connecting segments guide the eye.}
+\label{fig:next-budget}
+\end{figure*}
+
+The full-release and context collection, including construction, validation, probes and failed
+attempts, accounts for \nxTokens{} tokens, including conservative allowances for unreported usage. Exact
+prompt hashes, sample indices, attempt histories, returned model metadata
+and per-prefix usage are retained with the released records.
