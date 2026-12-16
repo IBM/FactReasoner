@@ -14,6 +14,10 @@ The human study is **unfinished**. The main-paper section and appendix retain
 pending placeholders and contribute no findings. Study submissions and keys are
 not inputs to the renderer and remain private.
 
+Section 7 reserves about one column for the results with `\StudyPlaceholder`
+(`preamble.tex`); tune `\studyreserve` to keep the main text within eight pages,
+and delete both when the results are written.
+
 ## Completed evidence
 
 - Historical reference evaluations, a ten-model single-response judge sweep,
