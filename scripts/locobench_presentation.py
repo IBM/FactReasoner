@@ -307,7 +307,7 @@ def tables():
         rows.append([n,rate("lcs","increase","r"),rate("lcs","ORDER","t"),rate("lcs","CONTROL","t"),
                      rate("rating_truth_5","increase","r"),rate("rating_truth_101","increase","r")])
     table("tab_presentation_panel.tex","tab:panel-results",
-          r"Fresh-panel results (\%, available pairs in parentheses). LCS uses the first five-call graph aggregate; ratings use three-call means. Eligible counts are 108 improving, 36 ORDER and 144 CONTROL pairs. GLM's graph results use a selected subset; comparisons of scores use shared pairs. Exact differences and intervals are in the released analysis.",
+          r"Results on the seven-model diagnostic subset (\%, available pairs in parentheses). LCS uses the first five-call graph aggregate; ratings use three-call means. Eligible counts are 108 improving, 36 ORDER and 144 CONTROL pairs. GLM's graph results use only its available pairs; comparisons of scores use shared pairs. Exact differences and intervals are in the released analysis.",
           ["Model","LCS rise","LCS ORDER","LCS CONTROL","Rating 1--5 rise","Rating 0--100 rise"],rows,"lrrrrr")
     rows=[]
     for m,n in zip(MODELS,LABELS):

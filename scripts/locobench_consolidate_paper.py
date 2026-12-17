@@ -192,7 +192,7 @@ def main() -> None:
           local_meta, r"Descriptive passage-selection coverage over the 72 response views per selector. Both have a 150-word maximum and retain the full supplied claim list. "
           r"Target coverage is the mean proportion of edited-passage sentences retained; it uses construction information only for evaluation.", "tab:local-coverage")
     table("tab_consolidated_extraction.tex", "llrrrr", r"Model & Selector & Families & Target recovery & Background recovery & Negative-pair errors",
-          extraction_rows, r"Descriptive agreement with assessed annotations on the automatic/oracle panel (\%). "
+          extraction_rows, r"Descriptive agreement with assessed annotations on the automatic/oracle subset (\%). "
           r"Positive recovery requires the correct relation and direction; negative-pair errors are predicted links on explicitly assessed negatives. "
           r"Rates average eligible responses within families, then families; no inferential intervals are added. "
           r"Predictions on unassessed pairs are excluded. This measures annotation agreement and selection loss, not human accuracy.", "tab:local-extraction")
@@ -242,7 +242,7 @@ def main() -> None:
           repeat_rows, r"Cross-text movement minus same-text movement, using five disjoint complete aggregates. "
           r"LCS is in its raw scale; ratings use 0--100 points. Intervals resample questions conditional on the five observed aggregates. "
           r"The separate two-aggregate run-sensitivity range is not a confidence interval for the five-aggregate procedure. "
-          r"CONTROL is primary; the eight-family ORDER panel is descriptive.", "tab:repeat-summary")
+          r"CONTROL is primary; the eight-family ORDER subset is descriptive.", "tab:repeat-summary")
 
     changes = read(RUN / "E10a/pair_changes.json")
     fig, axs = plt.subplots(2, 3, figsize=(9, 5.5), layout="constrained")
@@ -286,11 +286,11 @@ def main() -> None:
         k=f"E6/full/{model}/5/ALL_INCREASE";v=record("previous/summaries",k,previous["summaries"][k])
         rows.append([name,f"{v['methods']['lcs']['joint']['value']:.1f}",f"{v['methods']['rating']['joint']['value']:.1f}",
                      interval(v["paired"]["lcs_minus_rating"]["joint"],True)])
-    table("tab_next_main.tex","lrrr",r"Model & LCS & Fine rating & Difference [95\% CI]",rows,
-          r"\textbf{Fresh comparison with equal call counts.} Joint pass (\%) on all 180 improving families. "
-          r"Each procedure uses five calls per response; ratings are truth-aware integers from 0 to 100. "
-          r"Differences are LCS minus rating in percentage points, with paired question-cluster intervals. "
-          r"Equal calls do not imply equal token use or reasoning effort (Appendix~\ref{app:next-full}).","tab:next-main",False)
+    # Caption numbers are paper macros (all-numbers-from-macros rule), not literals.
+    table("tab_next_main.tex","lrrr",r"Model & LCS & Fine rating & Difference [\dzCiLevel{}\% CI]",rows,
+          r"\textbf{LCS leads truth-aware ratings at equal call counts.} Joint pass (\%) on "
+          r"\nIncLadders{} increasing ladders, with \dzFreshCallsWord{} calls per response and "
+          r"\dzFineScaleMin{}--\dzFineScaleMax{} ratings (App.~\ref{app:next-full}).","tab:next-main",False)
     (PAPER/"numbers_consolidated.tex").write_text("% Generated from verified analyses.\n"+"".join(
         f"\\newcommand{{\\{k}}}{{{v}}}\n" for k,v in sorted(macros.items())))
     provenance=dict(source_hashes={str(p.relative_to(ROOT)):sha(p) for p in sources},

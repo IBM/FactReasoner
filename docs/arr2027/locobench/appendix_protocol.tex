@@ -5,26 +5,26 @@ All evaluations score each response independently, except the explicitly identif
 pairwise control. LCS is the main graph score; joint pass is the primary ordering
 measure. The benchmark measures and tie rule are defined in Appendix~\ref{app:protocol}.
 Table~\ref{tab:experiment-map} connects each experiment to the question it addresses.
-The studies below retain their own populations and analysis plans; we do not pool
+The studies below retain their own data and analysis plans; we do not pool
 their outcomes or treat reused responses as independent replications.
 
 \begin{table*}[!t]
 \centering\small
 \begin{tabularx}{\textwidth}{@{}p{3.2cm}XX@{}}
 \toprule
-Question & Comparison & Population and location\\
+Question & Comparison & Run or subset, and location\\
 \midrule
 Recover the intended orders & Single-response sweep; \dzFreshCallsWord{}-call LCS and fine ratings; \txFigPairwiseControlsWord{} pairwise control; \txFigSurfaceBaselinesWord{} surface baselines & Full release; Appendices~\ref{app:reference} and~\ref{app:cues}.\\
-Preserve invariances & Exact equality, score-change distributions and same-text repeats & Full release; \txExModelCountWord{}-model and \dzFinalRepeatsWord{}-repeat panels; Appendix~\ref{app:stability}.\\
-Depend on judge inputs & Rating scale, supplied information, claim permutations and rating prompts & Seven-model, claim-order and prompt panels; Appendix~\ref{app:judge-design}.\\
-Find relevant context & Full text, construction-guided local views, automatic versus oracle selection & Two distinct context panels; Appendix~\ref{app:context}.\\
+Preserve invariances & Exact equality, score-change distributions and same-text repeats & Full release; \txExModelCountWord{}-model and \dzFinalRepeatsWord{}-repeat subsets; Appendix~\ref{app:stability}.\\
+Depend on judge inputs & Rating scale, supplied information, claim permutations and rating prompts & Seven-model, claim-order and prompt subsets; Appendix~\ref{app:judge-design}.\\
+Find relevant context & Full text, construction-guided local views, automatic versus oracle selection & Two distinct context subsets; Appendix~\ref{app:context}.\\
 Recover intended relations & Assessed target/background relations and diagnostic graph replacements & Historical outputs and local views; supplementary material.\\
 Resist surface shortcuts & Matched wording/length, stance-preserving decoys and semantic pairs & Admitted controls and failed pilots; Appendix~\ref{app:controls}.\\
 Handle distance and new writers & Near/far layouts and newly generated question/writer pairs & No validated test comparison; Appendix~\ref{app:feasibility}.\\
 Benefit from scoring or extra calls & Same-graph score variants; first \dzPrefixBudgets{}/\dzPrefixBudgetsTwo{}/\dzPrefixBudgetsFive{} samples & Historical and fresh full-release outputs; Appendix~\ref{app:matched-graphs}.\\
 \bottomrule
 \end{tabularx}
-\caption{Experiments grouped by the behavior they test. A panel is a selected subset of the released benchmark, not a held-out dataset. Failed construction gates are reported separately from missing evaluator calls.}
+\caption{Experiments grouped by the behavior they test. A diagnostic subset is a fixed selection of released families, not a held-out dataset. Failed construction gates are reported separately from missing evaluator calls.}
 \label{tab:experiment-map}
 \end{table*}
 
@@ -141,7 +141,7 @@ The plotted DeepSeek and Nemotron configurations enable reasoning.
 GLM uses low effort; Muse, Inkling and gpt-oss use their recorded default
 reasoning settings; Llama~3.3 does not reason. The frontier models use provider
 defaults. Additional reasoning-off sweep records are retained in the release.
-These settings differ from some panel settings
+These settings differ from those of some diagnostic subsets
 (Table~\ref{tab:settings}); results are not pooled across them.
 
 Prompts are sent as one user message, with no response caching and a
@@ -177,40 +177,40 @@ proxy is nearly constant on this release. These are lexical-cohesion approximati
 the companion paper, not implementations of a learned discourse metric.
 Figure~\ref{fig:ref-main} shows these \dzCueBaselineCountWord{} baselines in yellow below the pairwise control.
 
-\subsection{Evaluation Populations}
+\subsection{Evaluation Runs and Diagnostic Subsets}
 \label{app:panels}
-Table~\ref{tab:panels} lists every population. The subsections below give each panels
+Table~\ref{tab:panels} lists every run and diagnostic subset. The subsections below give each subset's
 selection, aggregation, coverage and inference.
 \begin{table*}[!t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}r>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Population & Families & Ladders & Evaluators & Calls per response\\
+Run or subset & Families & Ladders & Evaluators & Calls per response\\
 \midrule
 Full release: reference evaluation & \lbFamilies & \nIncLadders{} increasing, \lbNOrder{} ORDER, \lbNControl{} CONTROL &
   \dzSweepModels{} judges; LCS on mined graphs (App.~\ref{app:miners}) & judges \dzSweepOpenRuns{} (open-weight) or \dzSweepFrontierRuns{} (frontier) per prompt; LCS \dzRefGraphSamples\\
 Full release: five-call comparison & \lbFamilies & as above & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph + \dzNextRatingSamples{} ratings\\
-Seven-model panel & \txSevenFamilies & \txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER, \txSevenControlLadders{} CONTROL &
+Seven-model subset & \txSevenFamilies & \txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER, \txSevenControlLadders{} CONTROL &
   \exModelCount{} configurations & \dzExRepeatGraphCallsTotal{} graph + \dzExRepeatRatingCallsTotal{} ratings\\
-Surface and context panel & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph + \dzNextRatingSamples{} ratings per view\\
-Claim-order panel & \txClaimOrderFamilies & \txFinalClaimOrderInc{} increasing, \txFinalClaimOrderOrder{} ORDER, with CONTROL &
+Surface and context subset & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph + \dzNextRatingSamples{} ratings per view\\
+Claim-order subset & \txClaimOrderFamilies & \txFinalClaimOrderInc{} increasing, \txFinalClaimOrderOrder{} ORDER, with CONTROL &
   GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph + \dzNextRatingSamples{} ratings per claim order\\
-Five-repeat panel & \txRepeatFamilies & \txFinalRepeatInc{} increasing, \txFinalRepeatOrder{} ORDER, with CONTROL &
+Five-repeat subset & \txRepeatFamilies & \txFinalRepeatInc{} increasing, \txFinalRepeatOrder{} ORDER, with CONTROL &
   GPT-6, gpt-oss, Muse & \dzFinalRepeats{} complete evaluations of \dzFreshCalls{} + \dzNextRatingSamples\\
-Selection and prompt panel & \txSelectionFamiliesTwo & increasing, with CONTROL & GPT-6, gpt-oss, Muse &
+Selection and prompt subset & \txSelectionFamiliesTwo & increasing, with CONTROL & GPT-6, gpt-oss, Muse &
   \dzFreshCalls{} graph + \dzNextRatingSamples{} ratings per condition\\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Evaluation populations.} Panels are selected subsets of the released families, chosen
+\caption{\textbf{Evaluation runs and diagnostic subsets.} Diagnostic subsets are fixed selections of released families, chosen
 before evaluation; they can share questions and are not held-out data. Calls are per response and
 method; Appendix~\ref{app:calls} gives total model calls per collection.}
 \label{tab:panels}
 \end{table*}
 
-\subsection{Seven-Model Diagnostic Panel}
+\subsection{Seven-Model Diagnostic Subset}
 Before collecting outputs, a SHA-256 ordering with seed \dzSevenSeed{} selected \dzSevenFamiliesPerCellWord{}
-families per primary-type/domain cell, with distinct questions. The panel contains
+families per primary-type/domain cell, with distinct questions. The subset contains
 \txSevenFamilies{} families and \txSevenResponses{} responses: \txSevenIncLadders{} increasing ladders, \txSevenOrderLadders{} ORDER ladders and \txSevenControlLadders{}
 CONTROL ladders. It yields \txSevenImprovingPairs{} improving, \txSevenOrderPairs{} ORDER and \txSevenControlPairs{} CONTROL pairs.
 No family is replaced after generation, admission or evaluator failure.
@@ -236,12 +236,12 @@ missing graph calls. Its first graph aggregate retains only
 \exGlmCoreRisePairs/\txSevenImprovingPairs{} improving pairs, and all \dzSevenAggregatesWord{} graph repeats are available
 for \exGlmRepeatResponses/\txSevenResponses{} responses. The other missing calls are \txSevenInklingMissingWord{} Inkling
 ratings and \txSevenOssMissingWord{} gpt-oss pairwise call. Table~\ref{tab:ex-coverage} makes the reduction
-visible. These selected cases can be easier or harder than the full panel.
+visible. These selected cases can be easier or harder than the full subset.
 Small samples can also produce collapsed bootstrap intervals at 0 or 100\%;
 such intervals do not establish population certainty.
 \input{tab_presentation_coverage}
 
-\subsection{Five-Call Comparison and Context Panels}
+\subsection{Five-Call Comparison and Context Subsets}
 \label{app:next-design}
 The fresh full-release and context comparisons ask whether the ordering gap survives a stronger
 rating baseline, whether surrounding prose helps, and whether more complete
@@ -249,13 +249,13 @@ surface controls can be constructed. It uses GPT-6, gpt-oss and Muse, chosen
 before collection as reference, open-weight and additional model-family anchors.
 It does not repeat the judge-model search or add a pairwise response-judge sweep.
 
-\paragraph{Populations.}
+\paragraph{Run and subsets.}
 The full-release comparison covers all \lbItems{} released responses in \lbFamilies{} families, using fresh calls.
-The surface and context panels select \txNextPanelFamilies{} increasing families: \dzNextFamiliesPerCellWord{} per primary-type/domain cell,
+The surface and context subsets select \txNextPanelFamilies{} increasing families: \dzNextFamiliesPerCellWord{} per primary-type/domain cell,
 \txNextFamiliesPerType{} each of CHAIN, CONFLICT and SIGN. A fixed SHA-256 ordering with seed
-\dzNextSeed{} excludes questions from the seven-model panel and selects distinct questions without
+\dzNextSeed{} excludes questions from the seven-model subset and selects distinct questions without
 using evaluator scores. The first \dzNextDistancePerCellWord{} selected families per cell form the
-\txNextDistanceFamilies{}-family distance panel; a fixed \txNextRepeatFamilies{}-family subpanel supplies repeat attempts.
+\txNextDistanceFamilies{}-family distance subset; a fixed \txNextRepeatFamilies{}-family part of it supplies repeat attempts.
 These are new manipulations of released families, not an untouched test set.
 
 Every response receives \dzFreshCallsWord{} graph-extraction calls and \dzNextRatingSamplesWord{} truth-aware
@@ -265,7 +265,7 @@ the recorded weight factor of \dzConcessionFactor{} for resolved conflict relati
 priors and verdict-world LCS. The full-response graph and rating prompts are
 unchanged across these comparisons; only the text field changes between full and
 local views. No request reveals another rung or its expected order. Full-view
-scores in the context panel reuse the corresponding full-release calls, counted once.
+scores in the context subset reuse the corresponding full-release calls, counted once.
 
 \paragraph{Coverage and inference.}
 All \txNextPlannedKeys{} planned evaluator keys succeed: \txNextFullCalls{} full-release calls,
@@ -276,7 +276,7 @@ There are no missing fixed-index samples; no later sample replaces a failure.
 Missing-outcome worst/best bounds thus coincide with the observed rates.
 
 Intervals use \dzNextBootDraws{} paired question-cluster bootstrap draws, seed \dzNextSeedTwo{}.
-The surface and context panels resample questions within the admitted or eligible primary-type/domain
+The surface and context subsets resample questions within the admitted or eligible primary-type/domain
 cells; the full-release comparison uses ordinary question-cluster resampling.
 The reported rates give each family equal weight. Intervals are pointwise
 and condition on the saved calls, not provider drift or construction acceptance.
@@ -288,18 +288,18 @@ arms have no estimate or hypothesis test. Small admitted cells can produce
 collapsed bootstrap intervals without establishing population certainty.
 
 
-\subsection{Claim-Order, Repeat, Selection and Prompt Panels}
+\subsection{Claim-Order, Repeat, Selection and Prompt Subsets}
 \label{app:recent-design}
 The final diagnostic collection uses GPT-6, gpt-oss and Muse with the same settings
 and five-call graph/rating aggregation as the fresh full-release comparison.
-A fixed selection covers \txFinalQuestions{} distinct released questions. The claim-order panel
+A fixed selection covers \txFinalQuestions{} distinct released questions. The claim-order subset
 has \txClaimOrderFamilies{} families (\txFinalClaimOrderInc{} increasing and \txFinalClaimOrderOrder{} ORDER); each also supplies CONTROL.
-The five-repeat panel uses \txRepeatFamilies{} of these families (\txFinalRepeatInc{} increasing and \txFinalRepeatOrderWord{} ORDER).
+The five-repeat subset uses \txRepeatFamilies{} of these families (\txFinalRepeatInc{} increasing and \txFinalRepeatOrderWord{} ORDER).
 Automatic/oracle selection and rating prompts each use the same \txSelectionFamiliesTwo{} increasing
 families. Each family includes its available CONTROL ladder where required.
 Selection balances primary type and domain and prioritizes questions absent from
-earlier panels before applying a seeded SHA-256 ordering. The claim-order panel
-still shares \txFinalClaimOrderSharedWord{} questions with earlier panels; each smaller panel shares \txFinalSmallPanelSharedWord{}.
+earlier subsets before applying a seeded SHA-256 ordering. The claim-order subset
+still shares \txFinalClaimOrderSharedWord{} questions with earlier subsets; each smaller subset shares \txFinalSmallPanelSharedWord{}.
 No family is replaced after inspecting outcomes.
 
 Claim order and repeated evaluation share the canonical first aggregate. The
@@ -310,12 +310,12 @@ outputs and is not a new collection. In total, \txFinalSuccessKeys{}/\txFinalPla
 succeed: \txFinalClaimOrderKeys{} for claim order and repeats, \txFinalKeysSelection{} for passage selection, and
 \txFinalKeysPrompt{} for rating prompts and their anchor. These counts exclude development
 checks and rejected construction attempts. There are no missing evaluator
-outcomes on the eligible final panels; failed construction arms have no test data.
+outcomes on the eligible final subsets; failed construction arms have no test data.
 
 \paragraph{Inference.}
 Rates give each family equal weight; pairs, permutations and repeats are averaged
 within family before inference. We use \dzFinalBootDraws{} question-cluster bootstrap draws
-with seed \dzFinalSeed{}, stratifying these panels by primary type and domain.
+with seed \dzFinalSeed{}, stratifying these subsets by primary type and domain.
 The reused full-release score-change analysis uses ordinary question resampling.
 Intervals are pointwise and condition on saved outputs and admission. Degenerate
 binary-rate bootstrap intervals are flagged, with a Wilson diagnostic; small or

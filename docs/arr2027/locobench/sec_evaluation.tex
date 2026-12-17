@@ -1,81 +1,99 @@
 \section{Evaluation Setup}
 \label{sec:use}
 
-\paragraph{The main task: score one response.}
-An evaluator assigns each response a score without seeing its other versions.
-We compare scores within ladders and distinguish each evaluator's inputs.
-LCS extracts relations
-from the text and supplied claims, then evaluates the resulting graph at the
-truth labels. Thus it tests relation extraction and scoring, not claim
-extraction or factual verification.
-
-\paragraph{Measures.}
-The \nIncLadders{} increasing ladders yield \nIncPairs{} pairs; ORDER and
-CONTROL yield \nInvPairs{} invariance pairs. We report:
-\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
-\item \emph{Joint pass}: the percentage of improving ladders whose three
-  versions are all strictly ordered.
-\item \emph{Rise}: the percentage of improving pairs on which the score increases.
-\item \emph{Kept}: the percentage of invariance pairs whose scores are equal.
-\item \emph{Separation}: how often an improving pair's score increase exceeds
-  an invariance pair's absolute change, with half credit for equal changes.
-\end{itemize}
-Joint pass is the primary ordering measure. Separation is 50\% for a
-constant score and depends on the score scale; joint pass and kept expose
-ordering and stability separately. We retain the relative $\dzRelTie{}$ tie
-rule and report question-cluster bootstrap intervals. These intervals
-condition on the saved model outputs unless repeats are explicitly included.
-Appendix~\ref{app:protocol} gives the formulas and missing-output rules.
-
-\paragraph{Systems and comparison task.}
-The \dzSweepModelsWord{}-model sweep uses G-Eval discourse-coherence ratings, direct argument
-ratings, and truth-aware material-relation ratings; the last aligns with our
-construct. Table~\ref{tab:model-ids} defines model names. Open-weight judges
-average \dzSweepOpenRunsWord{} integer ratings; frontier judges use \dzSweepFrontierRunsWord{}. Reference LCS uses \dzRefGraphSamplesWord{}
-graph-extraction calls per response. These configurations differ in call counts, token use and reasoning effort;
-App.~\ref{app:reproducibility} gives request settings and call counts.
-\dzSurfaceBaselinesWordCap{} companion-paper baselines test simpler cues: response length,
-discourse-marker count, lexical repetition (RC proxy), shared words across
-sentences (entity proxy), and factual precision. They make no evaluator calls;
-factual precision uses supplied truth labels and stances, while the others use
-text (App.~\ref{app:cues}).
-
-The pairwise control is truth-aware GPT-6, asked once in each presentation order.
-It sees both versions together, an easier task than scoring each independently;
-its net preference is not a reusable response score. We choose GPT-6 to match
-the reference LCS and single-response evaluations. Other collected pairwise
-results remain in the released records.
-
-\paragraph{Evaluation populations.}
-The \emph{reference evaluation} scores the full release with the judge sweep,
-LCS on mined graphs, the pairwise control and the surface baselines, from
-saved outputs. The \emph{five-call comparison} collects fresh outputs for the full
-release: \dzFreshCallsWord{} graph samples and \dzNextRatingSamplesWord{} ratings
-per response from each of GPT-6, gpt-oss and Muse. Controlled \emph{panels} are
-selected subsets of the released families (Table~\ref{tab:panels}); they reuse
-families, can share questions and are not held-out data. LCS is our primary
-graph score throughout.
-
-\paragraph{Scope of the evidence.}
-These caveats apply to every result below. Formal tests use
-their prespecified Holm correction; other intervals are pointwise, and a
-nonsignificant difference does not establish equivalence. Agreement with the
-model-derived annotations is not human accuracy. Appendix~\ref{app:eval-design}
-gives populations, call budgets, coverage and inference.
+We test whether an evaluator that scores one response at a time recovers the
+orders fixed by the gold graphs: scores should rise along improving ladders and
+stay equal along invariance ladders. This section defines the task and measures
+(\S\ref{sec:task}), the evaluators (\S\ref{sec:evaluators}), and the
+evaluation runs and the scope of the evidence (\S\ref{sec:populations}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_benchmark_evaluators.pdf}
 \caption{\textbf{LCS, judges and surface baselines on the released benchmark.}
-Bars show percentages; dark, capped whiskers are \dzCiLevel{}\% question-cluster intervals.
-Light blue denotes LCS, purple the easier pairwise control, and yellow the \dzSurfaceBaselinesWord{}
-surface baselines.
-Truth-aware ratings receive claims and labels; direct and G-Eval ratings
-receive text. LCS receives text and claims, then uses labels in scoring.
-LCS uses \dzRefGraphSamplesWord{} calls, open-weight ratings \dzSweepOpenRunsWord{}, frontier ratings \dzSweepFrontierRunsWord{}, and surface
-baselines none. Factual precision uses supplied labels and stances.
-Table~\ref{tab:model-ids} defines model names; Appendices~\ref{app:systems}
-and~\ref{app:cues} give settings and baseline definitions.
-Pairwise separation uses net votes.}
+Bars show percentages; dark, capped whiskers are \dzCiLevel{}\% question-cluster
+intervals. Light blue denotes LCS, purple the easier pairwise control (whose
+separation uses net votes), and yellow the surface baselines. G-Eval and direct
+ratings see only the text; truth-aware ratings, LCS and factual precision also
+use the truth labels. Table~\ref{tab:config} gives inputs and calls, and
+Table~\ref{tab:model-ids} model names.}
 \label{fig:ref-main}
 \end{figure*}
+
+\subsection{Task and Measures}
+\label{sec:task}
+Each response is scored on its own, without its other versions; we then
+compare the scores within each ladder. The \nIncLadders{} increasing ladders
+give \nIncPairs{} improving pairs, and the ORDER and CONTROL ladders give
+\nInvPairs{} invariance pairs. We report four measures:
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
+\item \emph{Joint pass} (primary): the percentage of increasing ladders whose
+  three versions are strictly ordered.
+\item \emph{Rise}: the percentage of improving pairs on which the score increases.
+\item \emph{Kept}: the percentage of invariance pairs whose scores are equal.
+\item \emph{Separation}: how often an improving pair's increase exceeds an
+  invariance pair's absolute change, counting equal changes as half.
+\end{itemize}
+Scores within a relative difference of $\dzRelTie{}$ count as equal, so a tie
+is a miss on an improving pair and a pass on an invariance pair. Joint pass and
+kept measure ordering and stability separately. Separation combines the two,
+gives a constant score 50\%, and depends on the score scale. Intervals come
+from question-cluster bootstrap resampling of the saved model outputs, so they
+exclude variation across new evaluator runs unless repeats are included.
+Appendix~\ref{app:protocol} gives the formulas and the handling of missing
+outputs.
+
+\subsection{Evaluators}
+\label{sec:evaluators}
+We evaluate LLM judges using frontier and open-weight models (Table~\ref{tab:model-ids}), 
+the Logical Coherence Score $\LCS$ \citep{anoncoherence} with gold and mined graphs, 
+and deterministic surface baselines. We also include a GPT-6-based truth-aware 
+pairwise judge that directly compares adjacent ladder rungs. The latter solves a 
+simpler task serves as a control for assessing the difficulty of evaluating responses independently.
+
+
+
+\paragraph{LLM judges.}
+Each of the \dzSweepModelsWord{} models rates every response with \dzSweepPromptsWord{} prompts. G-Eval \citep{geval}
+rates discourse coherence and the direct prompt rates argument quality; both
+see only the text. The truth-aware prompt also receives the truth-labelled
+claims and asks whether the relations the response draws fit those labels, the
+construct closest to ours. Open-weight judges average \dzSweepOpenRunsWord{}
+integer ratings per prompt while frontier judges make \dzSweepFrontierRunsWord{} call.
+
+\paragraph{LCS.}
+GPT-6 or gpt-oss extracts relations from the text and the supplied claims in
+\dzRefGraphSamplesWord{} samples. Relations kept by a majority form the graph,
+which is scored at the truth labels (i.e., verdict world). LCS thus tests
+relation extraction and scoring, not claim extraction or factual verification.
+
+\paragraph{Surface baselines.}
+\dzSurfaceBaselinesWordCap{} deterministic baselines
+make no model calls: response length; discourse-marker count; a
+lexical-repetition (RC) proxy inspired by discourse-cohesion measures
+\citep{discoscore}; an entity proxy inspired by entity-cohesion models
+\citep{barzilay,discoscore}; and factual precision, the share of asserted
+claims that are true. All but factual precision use only the text.
+
+
+
+\subsection{Evaluation Runs and Scope}
+\label{sec:populations}
+Section~\ref{sec:reference} draws on two runs over the full release and on
+smaller diagnostic subsets (Table~\ref{tab:panels}). The \emph{reference evaluation}
+(\S\ref{sec:ref-eval}) applies every evaluator above to every response, reusing
+previously collected model outputs. The \emph{five-call comparison} makes new
+calls to test equal call counts (\S\ref{sec:targeted}): GPT-6, gpt-oss and Muse
+each extract \dzFreshCallsWord{} graphs and give \dzNextRatingSamplesWord{}
+\dzFineScaleMin{}--\dzFineScaleMax{} ratings per response. The other targeted
+experiments rerun selected evaluators on \emph{diagnostic subsets}: fixed sets of
+released families, balanced by ladder type and domain and chosen before
+evaluation, each varying one factor. They can share questions and are not
+held-out data.
+
+Only the prespecified formal tests are corrected for multiple comparisons
+\citep{holm1979}; all other intervals are pointwise, and a nonsignificant difference does
+not establish equivalence. Agreement with the committee's annotations is model
+agreement, not human accuracy. Appendix~\ref{app:eval-design} gives the full
+design, call budgets and coverage.
+

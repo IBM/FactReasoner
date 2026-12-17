@@ -1,70 +1,79 @@
-\section{Experiments}
+\section{Results}
 \label{sec:reference}
 
-\subsection{Recovering the Intended Orders}
-LCS on the gold graphs passes every ladder, as required by construction.
-With GPT-6 extracting relations, the reference LCS rises on \rfLcsGptInc\% of
-improving pairs and passes \rfLcsGptJoint\% of complete ladders
-(Figure~\ref{fig:ref-main}). The \rfDomGptMiss{} missed pairs have reversed, identical or incomparable
-extracted graphs: none satisfies the guarantee's conditions.
+We first read the reference evaluation of the full release
+(Figure~\ref{fig:ref-main}), then ask with targeted runs and diagnostic subsets what
+limits each evaluator (Table~\ref{tab:panels}).
 
-The single-response sweep passes \rfSweepSingleJointMin--\rfSweepSingleJointMax\%
-of increasing ladders. Truth-aware ratings generally order more improvements
-than generic ratings, but these protocols change both the rubric and supplied
-information. The selected pairwise GPT-6 control passes \rfPairVerdJoint\% of
-ladders and rises on \rfPairVerdInc\% of improving pairs.
+\subsection{The Reference Evaluation}
+\label{sec:ref-eval}
+LoCoBench is hard for single-response judges: across the sweep, they order all
+three versions of \rfSweepSingleJointMin--\rfSweepSingleJointMax\% of
+increasing ladders. Truth-aware ratings generally order the most, but they
+change the rubric and the supplied information together. LCS on the gold
+graphs passes every ladder by construction. With GPT-6 extracting relations it
+passes \rfLcsGptJoint\% and rises on \rfLcsGptInc\% of improving pairs; with
+gpt-oss it passes \rfLcsOssJoint\%. The \rfDomGptMiss{} pairs that GPT-6 LCS
+misses have reversed, identical or incomparable extracted graphs, so none meets
+the guarantee's conditions. The pairwise GPT-6 control passes
+\rfPairVerdJoint\% and rises on \rfPairVerdInc\%: the order is recoverable
+when both versions are visible.
 
-Among surface baselines, discourse-marker count passes \rfMarkFullJoint{}\% of ladders,
-response length \rfLenJoint{}\%, and the RC proxy \rfDiscRcJoint{}\%. The marker lexicon was written
-after inspecting the fillers, so its result is descriptive. Factual precision
-and the entity proxy pass no complete ladder, despite keeping over \txSurfaceFloorKept{}\% of
-invariance pairs. Stability alone therefore does not demonstrate sensitivity
-to relation improvements (App.~\ref{app:cue-results}).
+Ordering and stability pull apart. LCS keeps only \rfLcsGptInv\% of invariance
+pairs with GPT-6 and \rfLcsOssInv\% with gpt-oss, while direct ratings keep up
+to \rfSweepDirectInvMax\%, because coarse integer ratings often tie. Separation
+resolves the tension: the judges reach
+\rfSweepSingleSepMin--\rfSweepSingleSepMax\%, close to the 50\% of a constant
+score, whereas GPT-6 LCS reaches \rfLcsGptSep\%, so its invariance changes are
+small next to its rises.
 
-\input{tab_next_main}
-For a stronger single-response comparison, the five-call comparison collects \dzFreshCallsWord{} fresh graph samples
-and \dzNextRatingSamplesWord{} truth-aware integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings for every released response, using
-GPT-6, gpt-oss and Muse. LCS's joint pass exceeds the mean rating's by
-\nxOssGap--\nxMuseGap{} percentage points (Table~\ref{tab:next-main}).
-The gap therefore persists with finer ratings and equal call counts; GPT-6
-LCS reaches \nxGptLcsJoint\% here and \rfLcsGptJoint\% in the reference evaluation,
-from separate samples. Graph extraction consumes more tokens, and reasoning effort
-is not equalized, so this compares complete procedures, not the score formula alone.
-Simpler scores on the same graphs remain competitive: every paired joint-pass
-interval for LCS minus the signed sum includes zero
+Surface cues order some ladders. Discourse-marker count passes
+\rfMarkFullJoint{}\%, more than any judge, but its lexicon was written after
+inspecting the fillers, so the result is descriptive; response length passes
+\rfLenJoint{}\% and the RC proxy \rfDiscRcJoint{}\%. Factual precision and the
+entity proxy pass no complete ladder, despite keeping over
+\txSurfaceFloorKept{}\% of invariance pairs: stability alone does not show
+sensitivity to relation improvements (App.~\ref{app:cue-results}).
+
+\subsection{Targeted Experiments}
+\label{sec:targeted}
+
+\paragraph{Equal call counts.}
+Is the lead of LCS an artifact of budgets or coarse ratings? No. In the
+five-call comparison (\S\ref{sec:populations}), LCS's joint pass exceeds the
+fine rating's by \nxOssGap--\nxMuseGap{} points for every model
+(Table~\ref{tab:next-main}). Token use and reasoning effort are not
+equalized, so this compares complete procedures. The
+lead belongs to the graphs, not to the LCS formula: on the same graphs, every
+paired joint-pass interval for LCS minus the signed sum includes zero
 (App.~\ref{app:matched-graphs}).
 
-\subsection{Stability under Invariant Changes}
-Good ordering does not ensure stability. Under exact equality, LCS keeps
-\nxOssLcsControl--\nxGptLcsControl\% of CONTROL pairs across the
-\dzNextModelsWord{} models and fine ratings \nxGptRatingControl--\nxMuseRatingControl\%:
-neither is stable. Many changes are small, and separation, which compares their
-size, is \coOssLcsSeparation--\coGptLcsSeparation\% for LCS and
+\input{tab_next_main}
+\paragraph{Sources of instability.}
+Why is no evaluator stable? Partly because of sampling. Under exact equality,
+LCS keeps \nxOssLcsControl--\nxGptLcsControl\% of CONTROL pairs across the
+\dzNextModelsWord{} models and fine ratings
+\nxGptRatingControl--\nxMuseRatingControl\%. Many changes are small: separation
+is \coOssLcsSeparation--\coGptLcsSeparation\% for LCS and
 \coOssRatingSeparation--\coGptRatingSeparation\% for ratings
 (App.~\ref{app:stability}). \dzRepeatAggregatesWordCap{} independent complete
-evaluations on a panel show that repeated sampling explains much of this
-movement, but not all: Muse LCS and GPT-6 and Muse ratings move more across
-reworded versions than across repeats of the same text.
+evaluations on a diagnostic subset explain much of this movement, but not all: Muse LCS and
+GPT-6 and Muse ratings move more across reworded versions than across repeats
+of the same text.
 
-\subsection{Sensitivity to Evaluator Inputs}
-With a fixed rubric and truth-labelled claims, changing integer ratings from
-\dzCoarseScaleMin{}--\dzCoarseScaleMax{} to \dzFineScaleMinTwo{}--\dzFineScaleMaxSix{} raises rise by \exResolutionGainMin--\exResolutionGainMax{}
-points across \txExModelCountWord{} configurations but lowers exact CONTROL stability.
-Supplying truth labels does not consistently improve ordering beyond supplying
-the claims (App.~\ref{app:ex-factorial}). Claim order matters for some models:
-gpt-oss LCS joint pass is \coOssCanonical\% in canonical order but
-\coOssPermutationOne\% and \coOssPermutationTwo\% under \dzClaimPermutationsWord{}
-fixed permutations of the same claims, and the opposite changes nearly cancel in
-the planned average. Neither the claim-order contrasts nor \dzRatingPromptAlternativesWord{}
-alternative rating instructions pass their Holm correction
-(App.~\ref{app:judge-design}).
-
-\subsection{Finding the Relevant Context}
-Showing only the edited passages, or windows around them, raises observed joint
-pass for all \dzNextModelsWord{} models and both methods on \txLocalFamilies{}
-increasing families, but none of the \dzLocalPrimaryTestsWord{} primary LCS tests
-passes Holm correction. These views know where the edits are, and they keep the
-full claim list.
+\paragraph{Evaluator inputs.}
+Which inputs matter? Rating resolution does. With a fixed rubric and
+truth-labelled claims, moving from \dzCoarseScaleMin{}--\dzCoarseScaleMax{} to
+\dzFineScaleMinTwo{}--\dzFineScaleMaxSix{} ratings raises rise by
+\exResolutionGainMin--\exResolutionGainMax{} points across
+\txExModelCountWord{} configurations but lowers exact CONTROL stability. Truth
+labels do not consistently improve ordering beyond supplying the claims
+(App.~\ref{app:ex-factorial}). Claim order matters for some models: gpt-oss LCS
+joint pass is \coOssCanonical\% in canonical order but \coOssPermutationOne\%
+and \coOssPermutationTwo\% under \dzClaimPermutationsWord{} fixed permutations,
+and the opposite changes nearly cancel in the planned average. Neither the
+claim-order contrasts nor \dzRatingPromptAlternativesWord{} alternative rating
+instructions pass their Holm correction (App.~\ref{app:judge-design}).
 
 \begin{figure}[t]
 \centering
@@ -76,18 +85,26 @@ primary tests pass Holm correction. Both views retain the full claim list;
 Appendix~\ref{app:selection} gives coverage and limits.}
 \label{fig:local-main}
 \end{figure}
-A fixed automatic selector does much worse. Under a common
-\dzLocalWordBudget{}-word maximum, BM25 sentence selection lowers LCS joint pass by
-\coOssSelectionGap--\coGptSelectionGap{} points relative to an oracle that keeps
-the edited passages (Figure~\ref{fig:local-main}); ratings also decline. The
-automatic views keep \txSelectionAutoCoverage{}\% of target sentences
-(App.~\ref{app:context}). This tests one lexical selector with supplied claims.
 
-\subsection{Scope of the Controls}
-Matching word and marker counts retains some ordering signal,
-but no complete matched-length ladder passes validation;
-only \txDecoyPairsWord{} stance-preserving decoy pairs survive a stricter control.
-Attempts to construct near/far comparisons and new-question writer controls
-also fail their validity gates. These are construction limitations, not measured
-null effects. Broad surface robustness, distance effects and new-writer transfer
-remain unestablished (App.~\ref{app:controls}).
+\paragraph{Relevant context.}
+Can evaluators find the passages that changed? Not automatically. Showing only
+the edited passages, or windows around them, raises observed joint pass for all
+\dzNextModelsWord{} models and both methods on \txLocalFamilies{} increasing
+families, but none of the \dzLocalPrimaryTestsWord{} primary LCS tests passes
+Holm correction, and these views know where the edits are. A fixed automatic
+selector does much worse: under a common \dzLocalWordBudget{}-word maximum,
+BM25 sentence selection lowers LCS joint pass by
+\coOssSelectionGap--\coGptSelectionGap{} points relative to an oracle that
+keeps the edited passages (Figure~\ref{fig:local-main}), and ratings also
+decline. The automatic views keep \txSelectionAutoCoverage{}\% of target
+sentences (App.~\ref{app:context}); this tests one lexical selector with
+supplied claims.
+
+\paragraph{What the controls cannot show.}
+Matching word and marker counts retains some ordering signal, but no complete
+matched-length ladder passes validation, and only \txDecoyPairsWord{}
+stance-preserving decoy pairs survive a stricter control. Near/far comparisons
+and new-question writer controls also fail their validity gates. These are
+construction limitations, not measured null effects: broad surface robustness,
+distance effects and new-writer transfer remain unestablished
+(App.~\ref{app:controls}).

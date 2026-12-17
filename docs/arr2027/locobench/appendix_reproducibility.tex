@@ -5,15 +5,15 @@
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-Model & Judge sweep (Appendix~\ref{app:sweep}) & Seven-model, five-call and final panels (Appendix~\ref{app:eval-design})\\
+Model & Judge sweep (Appendix~\ref{app:sweep}) & Seven-model, five-call and final subsets (Appendix~\ref{app:eval-design})\\
 \midrule
 GPT-6 & reuses the first saved reference call; provider defaults & provider defaults\\
 GPT-6 Luna, Haiku~5.5 & provider defaults & not used\\
 gpt-oss & recorded default reasoning & temperature \dzOssTemperature\\
-DeepSeek & reasoning enabled & reasoning disabled (\texttt{enable\_thinking=false}; seven-model panel only)\\
-GLM & low effort & \texttt{reasoning\_effort=low} (seven-model panel only)\\
-Nemotron & reasoning enabled & reasoning disabled (seven-model panel only)\\
-Inkling & recorded default reasoning & minimum requested effort; reasoning still returned (seven-model panel only)\\
+DeepSeek & reasoning enabled & reasoning disabled (\texttt{enable\_thinking=false}; seven-model subset only)\\
+GLM & low effort & \texttt{reasoning\_effort=low} (seven-model subset only)\\
+Nemotron & reasoning enabled & reasoning disabled (seven-model subset only)\\
+Inkling & recorded default reasoning & minimum requested effort; reasoning still returned (seven-model subset only)\\
 Muse & recorded default reasoning & minimum requested effort; reasoning still returned\\
 Llama~3.3 & no reasoning & not used as a judge\\
 \midrule
@@ -50,17 +50,17 @@ Pairwise, GPT-6, text only (released records) & \txRefPairTextCallsPlanned & \tx
 Single-response judge sweep & \txSweepPlannedKeys & \txSweepAnsweredKeys & \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Controlled experiments}}\\
-Seven-model panel, all evaluator conditions & \exPlannedCalls & \exValidCalls & \\
+Seven-model subset, all evaluator conditions & \exPlannedCalls & \exValidCalls & \\
 Five-call comparison, local views and decoys & \txNextPlannedKeys & \txNextSuccessKeys & \txNextEvaluatorAttempts\\
-Claim-order, repeat, selection and prompt panels & \txFinalPlannedKeys & \txFinalSuccessKeys & \txFinalEvaluatorAttempts\\
-Development format checks for these panels & & \txFinalDevKeys & \\
+Claim-order, repeat, selection and prompt subsets & \txFinalPlannedKeys & \txFinalSuccessKeys & \txFinalEvaluatorAttempts\\
+Development format checks for these subsets & & \txFinalDevKeys & \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Building the surface and distance controls}}\\
 Seven-model extension: generation (GPT-6.1) & & & \txSevenConstrGptSixOneGenerate\\
 Seven-model extension: validation (Gemini / GPT-6 Luna / Llama~3.3) & & & \txSevenConstrGeminiValidate{} / \txSevenConstrLunaValidate{} / \txSevenConstrLlamaValidate\\
 Five-call package: generation & & \txNextGenerateCalls & \txNextGenerateAttempts\\
 Five-call package: validation & & \txNextValidateCalls & \txNextValidateAttempts\\
-Final panels: generation / validation & & & \txFinalGenerateAttempts{} / \txFinalValidateCalls\\
+Final subsets: generation / validation & & & \txFinalGenerateAttempts{} / \txFinalValidateCalls\\
 \bottomrule
 \end{tabularx}
 \caption{\textbf{Model calls.} \emph{Planned} counts fixed request keys, \emph{valid} the keys with a
