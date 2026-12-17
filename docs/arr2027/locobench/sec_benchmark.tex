@@ -1,92 +1,112 @@
 \section{The LoCoBench Benchmark}
 \label{sec:ladders}
 
+The claims of a response and their weighted relations form a \emph{relation graph}. 
+For fixed claims and verdict world $\xs$, adding or strengthening a support, 
+or removing or weakening a conflict, makes the graph more logically coherent and 
+strictly increases LCS \citep{anoncoherence}. Graphs not connected by a sequence 
+of such edits are \emph{incomparable}. LoCoBench realizes 
+this \emph{coherence order} in prose: its gold relation graphs either increase 
+in coherence or remain unchanged, and an evaluator should reflect this 
+ordering in its scores. The LCS guarantee applies to the supplied graphs, 
+but may not hold when relations are re-extracted from edited text.
+
+
 \subsection{One Answer, Three Versions}
 \label{sec:slots}
 A \emph{coherence ladder} consists of three versions of an answer, called
 \emph{rungs}. The versions contain the same claims with the same truth labels.
 They differ in a few passages that connect those claims, or in how unchanged
-relations are presented.
+relations are presented. Each rung has a \emph{gold} relation graph: the
+relations its text is written to express.
 
 Figure~\ref{fig:teaser} shows a running example. Two passages each claim that
 two true statements cannot both hold. The first version includes both
 incompatibilities; the second removes one; the third removes both. The claims
-and labels stay fixed, but each step removes a violated relation. LCS on the
-intended graphs must therefore increase. An evaluator receives the prose,
-and we test whether its scores recover that order. Appendix~\ref{app:families}
-shows complete worked ladders.
+and labels stay fixed, and each step removes a violated relation, so LCS on the
+gold graphs must increase \citep{anoncoherence}. An evaluator receives the prose,
+and we test whether its scores recover that order. 
+
+% Appendix~\ref{app:families} shows complete worked ladders.
 
 \input{figures/teaser}
 
-Each \emph{family} starts from one answer template. Marked passages, or
-\emph{slots}, can receive alternative \emph{fillers}. Inserting a filler into
-each slot produces a response. Relations outside the edited slots are shared
-by every version. The intended, or \emph{gold}, graph contains these fixed
-relations and the links drawn by the chosen fillers. A family supplies one
-primary ladder and, where available, a second ladder that paraphrases a link.
-Shared versions mean that a response can belong to more than one ladder.
+A \emph{family} is defined by an answer template with marked
+passages (\emph{slots}), that admit alternative text (\emph{fillers}). Selecting a filler
+for each slot produces a response. Text outside the slots remains fixed across responses, 
+contributing shared relations to their gold graphs, while fillers introduce the varying 
+relations. Each family yields a primary ladder of type \cp{conflict}, \cp{chain}, \cp{sign}
+or \cp{order} (\S\ref{sec:types}). Where possible, it also yields a secondary
+\cp{control} ladder: a separate slot carries \dzControlWordingsWord{} wordings of one
+entailment while the other slots stay fixed, so the two ladders may share responses.
 
-\subsection{Five Types of Edit}
+\subsection{Five Ladder Types}
 \label{sec:types}
 \input{figures/ladders}
-Three ladder types should increase the score:
-\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
-\item \cp{conflict} removes two stated incompatibilities between true claims,
-  one at a time, as in the running example.
-\item \cp{chain} connects three true claims: first no links, then one
-  entailment, then both links in the chain.
-\item \cp{sign} changes how a true claim relates to a false one: derive the
-  falsehood, leave the pair unlinked, then refute the falsehood.
-\end{itemize}
-Two types should preserve the score:
-\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
-\item \cp{order} rearranges \dzOrderParagraphsMin{}--\dzOrderParagraphsMax{} self-contained paragraphs. No gold relation
-  connects claims in different paragraphs.
-\item \cp{control} expresses the same entailment in three different ways.
-\end{itemize}
-These are precise interventions. ORDER does not test moving a premise away
-from its conclusion, and CONTROL does not declare arbitrary paraphrases harmless.
-Some reordered paragraphs have awkward backward references; this affects
-discourse flow even when the gold relations stay fixed.
+The type of a ladder fixes which passages change and how its gold graph moves
+from version to version (Figure~\ref{fig:ladders}). Three types should increase
+the score. \cp{conflict} removes two stated incompatibilities between true
+claims, one at a time, as in the running example. \cp{chain} links three true
+claims step by step: no links, then one entailment, then both. \cp{sign}
+changes how a true claim relates to a false one: it derives the falsehood, then
+leaves the pair unlinked, then refutes the falsehood. Two types should leave
+the score unchanged. \cp{order} rearranges
+\dzOrderParagraphsMin{}--\dzOrderParagraphsMax{} self-contained paragraphs, and
+no gold relation crosses a paragraph; \cp{control} words one entailment in
+\dzControlWordingsWord{} different ways.
 
-\paragraph{Truth labels and stance.}
-The main evaluation uses the verdict world. Labels can describe facts about
-the world or facts stipulated by a hypothetical question; the release marks
-which is which. A separate \emph{asserted world} follows the response's
-commitments, treating asserted claims as true and denied or retracted claims
-as false. This distinction matters for SIGN: deriving a false claim is a
-conflict under its truth label, even if the response asserts it confidently.
-The stance convention and examples are in Appendix~\ref{app:worlds}.
+\paragraph{Verdict world and stance.}
+Gold graphs and LCS are evaluated at the verdict world $\xs$, which sets each
+claim to its truth label; truth-aware judges receive the same labels. 
+A label describes either a fact about the world or a fact
+stipulated by a hypothetical question, and the release marks which. The
+release also records each claim's \emph{stance}, which defines a second,
+\emph{asserted world}: asserted claims are true there, and denied or retracted
+claims are false. The two worlds differ only on false claims that the response
+asserts, and this matters for SIGN: its first version (\S\ref{sec:types}) has the
+response derive a false claim $F$ from a true claim $T$. In the verdict world 
+the entailment from $T$ to $F$
+is violated, so it is a conflict. In the asserted world $F$ is true, so the same
+derivation is satisfied: the response is consistent with its own commitments,
+but not with the facts. LoCoBench measures the latter, logical coherence given the
+facts. Appendix~\ref{app:worlds} gives the stance convention and examples.
 
-\subsection{What the Expected Order Establishes}
+\subsection{Scope of the Expected Order}
 \label{sec:declared}
-The expected order follows from the gold-graph edits. It holds for LCS and
-other scores that increase when a satisfied relation is added or a violated
-one is removed. Gold-graph success is therefore a construction check, not
-evidence that one scoring rule is better. The empirical question is whether
-an evaluator recovers the order from the response text.
+The expected order follows from the gold graphs, so any score that respects
+the coherence order recovers it there. Gold-graph success is therefore a
+construction check, not evidence for LCS over other such scores.
 
-Two qualifications matter. First, CONFLICT edits an incompatibility
-\emph{stated by the response}; it does not introduce a pair of inherently
-incompatible claims. Both endpoint claims are true, so the stated
-incompatibility is the error. Second, a text edit can also change length,
-connective phrases or stance. SIGN's final step denies a falsehood and can
-improve factual precision. We measure these cues and test a separate extension
-with matched surface counts rather than treating the original edits as free
-of such cues.
+The edits are also deliberately narrow. CONFLICT removes an incompatibility
+\emph{stated by the response}, not one between inherently incompatible claims:
+both claims are true, so the stated incompatibility is itself the error. ORDER
+does not test moving a premise away from its conclusion, and some reordered
+paragraphs have awkward backward references that affect discourse flow even
+though the gold relations stay fixed. CONTROL does not declare arbitrary
+paraphrases harmless. Finally, a text edit can also change length, connectives
+or stance; SIGN's final step, for example, denies a falsehood and can raise
+factual precision. We therefore measure these cues as baselines and test an
+extension with matched surface counts (App.~\ref{app:ex-surface}), rather than
+assume that the edits are free of them.
 
 \subsection{Construction and Validation}
 \label{sec:construction}
-Construction has four stages.
+LoCoBench is built by a four-stage pipeline that pairs generation by frontier
+models with independent checks. A frontier model plans each family and writes
+its answers. A deterministic check verifies the planned gold graphs, and a
+committee of three other frontier models reads the written text without seeing
+the plan. What a ladder should express is thus checked separately from what its
+text actually says.
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
 \item \textbf{Plan the claims and relations.} Claude Opus~5 writes a question,
-  selects \dzPlanClaimsMin{}--\dzPlanClaimsMax{} claims (\lbClaimsMin{}--\lbClaimsMax{} in the release), including false ones, and specifies the fixed relations
+  selects \dzPlanClaimsMin{}--\dzPlanClaimsMax{} claims (\lbClaimsMin{}--\lbClaimsMax{} 
+  in the release), including false ones, and specifies the fixed relations
   and editable slots.
-\item \textbf{Check the intended graphs.} A deterministic check verifies every
-  ladder's order. Adjacent improving versions must differ by at least $\dzMinStepNats{}$
-  nats in the log probability ratio
-  $\Lambda=\log(\PR(\xs)/\pi(\xs))$, which is monotone in LCS at fixed claims
-  and prior. An invariant ladder must keep the graph unchanged.
+\item \textbf{Check the gold graphs.} A deterministic check verifies every
+  ladder's order on its gold graphs. Each improving step must raise gold LCS
+  by a fixed margin; in the release the smallest step is \lbGoldStepMin{}
+  and the median \lbGoldStepMedian{}. An invariant ladder must keep the graph
+  unchanged.
 \item \textbf{Write the answers.} The generator writes one template and its
   alternative fillers. Structural checks verify the slots and formatting.
 \item \textbf{Read the text independently of the plan.} GPT-6.1, Gemini~3.1 Pro
@@ -102,10 +122,11 @@ thresholds, repairs and admission rates; the supplementary material gives the
 prompts verbatim. The first filler reading accepts
 \lbFirstReadPct\%; Fleiss' $\kappa$ is \lbKappaRel{} for relation readings and
 \lbKappaFill{} for filler readings. These figures describe model agreement,
-not human validation. The generator and one committee member share a vendor,
-and the labels include documented manual corrections.
+not human validation. 
+% The generator and one committee member share a vendor,
+% and the labels include documented manual corrections.
 
-\subsection{The Release}
+\subsection{The LoCoBench Release}
 \label{sec:release}
 \begin{table}[t]
 \centering\small
@@ -120,14 +141,14 @@ Claims per response & \lbClaimsMin--\lbClaimsMax{}\\
 \bottomrule
 \end{tabular}
 \caption{LoCoBench at a glance. Rungs shared by two ladders are counted once
-among distinct responses. Full statistics are in Appendix~\ref{app:stats}.}
+among distinct responses.}
 \label{tab:release}
 \end{table}
 
-The release contains \lbFamilies{} families across \lbTopics{} topics in
+The LoCoBench release contains \lbFamilies{} families across \lbTopics{} topics in
 \lbDomains{} domains (Table~\ref{tab:release}). Each response includes its
 claims, truth labels, stances, relations and ladder memberships. Family
 records specify the expected orders and how each response was assembled.
-The \lbDevFamilies{}-family development pilot is excluded. This is a diagnostic
-test set, not a source of factual statements or a sample of natural error
-prevalence. Appendix~\ref{app:datasheet} provides the datasheet and schema.
+LoCoBench is a diagnostic benchmark, not a source of factual statements 
+or a sample of natural error prevalence. Appendix~\ref{app:datasheet} 
+provides the datasheet and schema.

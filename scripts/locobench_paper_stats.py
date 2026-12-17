@@ -235,6 +235,9 @@ def release(fams, items):
     # Gold LCS per rung, per ladder (stored by the generator's exact ladder check).
     out["gold_lcs"] = {t: [l["gold"]["lcs"] for l in lad if l["type"] == t] for t in TYPES}
     out["gold_lambda"] = {t: [l["gold"]["lambda"] for l in lad if l["type"] == t] for t in TYPES}
+    # Gold LCS gain of each adjacent step of an increasing ladder (the gate's margin is in Lambda).
+    out["gold_lcs_steps"] = [g[k + 1] - g[k] for t in ("CONFLICT", "CHAIN", "SIGN")
+                             for g in out["gold_lcs"][t] for k in range(2)]
     assert all(i in by_id for l in lad for i in l["item_ids"])
     return out
 
@@ -275,6 +278,10 @@ def write_macros(path, R, G, Dv, spent, F=None, AU=None):
     for t, k in R["ladders_by_type"].items():
         m(f"N{t.title()}", k)
     m("Topics", R["topics"])
+    steps = R["gold_lcs_steps"]
+    assert min(steps) > 0
+    m("GoldStepMin", f"{min(steps):.3f}")
+    m("GoldStepMedian", f"{st.median(steps):.3f}")
     m("Domains", len(R["domains"]))
     # Exhaustive alternatives whose false member was relabelled (coherence paper, seventh review).
     ap = os.path.join(TEST, "alt_relabel.json")
