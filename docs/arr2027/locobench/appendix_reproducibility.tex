@@ -1,44 +1,11 @@
 \section{Reproducibility}
 \label{app:reproducibility}
-\subsection{Released Artifacts}
-\label{app:reproduction}
-Every figure, table and number in this paper is rendered offline from saved outputs, without model
-calls. Paths are relative to the anonymous repository.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{Benchmark}: the released items, family records, generator state and corrections log
-  (Appendix~\ref{app:schema}).
-\item \textbf{Numbers}: \path{scripts/locobench_paper_numbers.py} renders every number in the prose
-  from \path{numbers_spec.json}, which names each value's source file and extraction; source hashes
-  are in \path{numbers_provenance.json}.
-\item \textbf{Figures and tables}: \path{scripts/locobench_consolidate_paper.py} and the earlier
-  renderers record source hashes, values and display transformations in
-  \path{consolidated_presentation_data.json}, \path{presentation_data.json} and
-  \path{next_presentation_data.json}.
-\item \textbf{Analyses}: the reference evaluation (\path{reference_results.json},
-  \path{review_followup.json}) and one archive per controlled collection, each with its frozen
-  design, selection, request keys, analysis, coverage and verification records. Directory names are
-  provenance identifiers; the paper names experiments by their purpose.
-\end{itemize}
-The final verification confirms \txFinalSuccessKeys{} successful test keys, no missing keys, fixed
-sample indices and valid canonical-ID mappings. Statistical outputs, admitted populations and raw
-model responses are unchanged by the manuscript revision, and the experiment protocols keep their
-pre-collection wording and dated amendments. Rebuilding the PDF needs only the paper assets;
-recomputing statistics from individual calls needs the archived raw records. Collection commands
-issue paid requests and are not needed to rebuild the paper. Human annotations and the study key
-are separate from every analysis and remain private while the study is pending.
-
-\subsection{Model Access and Request Settings}
-\label{app:model-settings}
-Table~\ref{tab:model-ids} gives the full model names. All models were reached through
-commercial or institutional API gateways; the exact request identifiers and serving aliases
-are recorded in the released configuration.
-Table~\ref{tab:settings} lists the request settings of every judge.
 \begin{table*}[!t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-Model & Judge sweep (Appendix~\ref{app:sweep}) & Seven-model, five-call and final panels (Appendix~\ref{app:collection})\\
+Model & Judge sweep (Appendix~\ref{app:sweep}) & Seven-model, five-call and final panels (Appendix~\ref{app:eval-design})\\
 \midrule
 GPT-6 & reuses the first saved reference call; provider defaults & provider defaults\\
 GPT-6 Luna, Haiku~5.5 & provider defaults & not used\\
@@ -59,28 +26,6 @@ Llama~3.3 (Appendix~\ref{app:miners}). Unreturned provider defaults are unknown.
 disabled throughout; at most \dzMaxAttemptsWord{} attempts fill a fixed request key.}
 \label{tab:settings}
 \end{table*}
-
-\paragraph{Reproducibility limits.} Generator/committee identities are reported in \S\ref{sec:construction} and the
-released configuration. Calls were made in 2026. Exact per-call calendar dates, immutable
-provider revisions and the numerical values behind provider sampling defaults are not retained
-consistently in these evaluation records; we do not infer them from current defaults. The NLI
-checkpoint revision was also not pinned in the saved metadata. These omissions limit exact
-rerun reproducibility, independently of the reproducibility of the offline analysis from the
-saved outputs. Request settings are in Table~\ref{tab:settings}, parsing and retry rules in
-App.~\ref{app:sweep}, and mining aggregation in App.~\ref{app:miners}.
-
-
-
-\subsection{Model Calls}
-\label{app:calls}
-Table~\ref{tab:calls} counts the model calls of every collection.
-Equal call counts do not imply equal token use (Table~\ref{tab:next-resources}).
-Claim-order, repeat, passage-selection and prompt evaluations complete all
-\txFinalPlannedKeysTwo{} planned test keys and the \txFinalDevKeys{} development format keys. Including
-construction, validation, probes and failed attempts, the final collection
-accounts for \txFinalTokens{} tokens, including allowances. Final checks verify fixed sample indices, prompt hashes,
-\txFinalInputMaps{} input mappings and unchanged scientific source files before the manuscript
-revision. No human-study result enters these analyses.
 \begin{table*}[!t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
@@ -124,41 +69,59 @@ are not defined for that component or not recorded separately. Planned keys of t
 the GPT-6 rows reused from the reference evaluation.}
 \label{tab:calls}
 \end{table*}
+\subsection{Released Artifacts}
+\label{app:reproduction}
+Every figure, table and number in this paper is rendered offline from saved outputs, without model
+calls. Paths are relative to the anonymous repository.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \textbf{Benchmark}: the released items, family records, generator state and corrections log
+  (format in the supplementary material).
+\item \textbf{Numbers}: \path{scripts/locobench_paper_numbers.py} renders every number in the prose
+  from \path{numbers_spec.json}, which names each value's source file and extraction; source hashes
+  are in \path{numbers_provenance.json}.
+\item \textbf{Figures and tables}: \path{scripts/locobench_consolidate_paper.py} and the earlier
+  renderers record source hashes, values and display transformations in
+  \path{consolidated_presentation_data.json}, \path{presentation_data.json} and
+  \path{next_presentation_data.json}.
+\item \textbf{Analyses}: the reference evaluation (\path{reference_results.json},
+  \path{review_followup.json}) and one archive per controlled collection, each with its frozen
+  design, selection, request keys, analysis, coverage and verification records. Directory names are
+  provenance identifiers; the paper names experiments by their purpose.
+\end{itemize}
+The final verification confirms \txFinalSuccessKeys{} successful test keys, no missing keys, fixed
+sample indices and valid canonical-ID mappings. Statistical outputs, admitted populations and raw
+model responses are unchanged by the manuscript revision, and the experiment protocols keep their
+pre-collection wording and dated amendments. Rebuilding the PDF needs only the paper assets;
+recomputing statistics from individual calls needs the archived raw records. Collection commands
+issue paid requests and are not needed to rebuild the paper. Human annotations and the study key
+are separate from every analysis and remain private while the study is pending.
 
-\subsection{Collection Notes}
-\label{app:collection}
-\label{app:next-collection}
-\paragraph{Seven-model panel.} The original evaluators were GPT-6 and gpt-oss. DeepSeek and GLM, and
-then Nemotron, Inkling and Muse, were added by protocol amendments on the same cells, before
-extension admission or inspection of evaluator decisions. DeepSeek with default reasoning
-frequently exhausted the output caps, so a separately logged full-panel setting with reasoning
-disabled was added; the partial default-reasoning records are archived, never pooled, and excluded
-from all comparisons. Inkling and Muse request no reasoning but their endpoints still return it; we
-describe this as minimum requested effort. Configuration choices used provider behavior and
-completion telemetry, not benchmark scores.
+\subsection{Model Access and Request Settings}
+\label{app:model-settings}
+Table~\ref{tab:model-ids} gives the full model names. All models were reached through
+commercial or institutional API gateways; the exact request identifiers and serving aliases
+are recorded in the released configuration.
+Table~\ref{tab:settings} lists the request settings of every judge.
 
-\paragraph{Requests.} Each request records its prompt hash, sample index, timestamps,
-request/response identifiers, requested settings, served model, finish reason and usage. Up to
-\dzMaxAttemptsWord{} attempts may fill a fixed request key; retries do not create new replicate
-indices. Table~\ref{tab:ex-coverage} includes unsuccessful provider calls. In the five-call
-collection, \dzFreshCallsWord{} fixed sample indices per task are collected independently,
-and nonempty returned model/response identifiers contain no duplicates.
+\paragraph{Reproducibility limits.} Generator/committee identities are reported in \S\ref{sec:construction} and the
+released configuration. Calls were made in 2026. Exact per-call calendar dates, immutable
+provider revisions and the numerical values behind provider sampling defaults are not retained
+consistently in these evaluation records; we do not infer them from current defaults. The NLI
+checkpoint revision was also not pinned in the saved metadata. These omissions limit exact
+rerun reproducibility, independently of the reproducibility of the offline analysis from the
+saved outputs. Request settings are in Table~\ref{tab:settings}, parsing and retry rules in
+App.~\ref{app:sweep}, and mining aggregation in App.~\ref{app:miners}.
 
-\paragraph{Control construction.} Construction assigns GPT-6.1-Sol or DeepSeek with reasoning
-disabled to each family before generation, preserving the assignment on retries. The validator
-committee is GPT-6 Luna, Gemini~3.1 Pro at low effort and Llama~3.3 at temperature
-\dzLlamaValidatorTemperature{}. Generator and validator output caps are \dzGeneratorMaxTokens{} and
-\dzValidatorMaxTokens{} tokens. Development initially gated every unchanged background stance and
-annotation; before test construction this was corrected to check the edited endpoints and
-\dzBackgroundChecksWord{} deterministic positive background relations, while preserving all-claim,
-extra-link, scope and fluency checks. New-content checks apply to rewritten spans for the surface
-controls; distance rewrites retain global checks. No evaluator score informed these decisions, and
-construction prompts, settings, complete-unit admission and evaluator keys were frozen before scoring.
 
-\paragraph{Verification and corrections.} Offline checks verified all \txNextSuccessKeys{} keys,
-\txNextPromptFiles{} unique prompt files and \txNextCompleteGroupsTwo{} five-call graph scores against
-the independent reference to within $\txNextReferenceDiscrepancy{}$. The initial automatically
-generated surface and context intervals were corrected to implement the predeclared type/domain
-stratification, and formal tests were aligned with the reported family-balanced estimand. The
-original analysis is archived; full-release point estimates and intervals are unchanged, and no
-correction changed the collected outputs, selected families or admission decisions.
+
+\subsection{Model Calls}
+\label{app:calls}
+Table~\ref{tab:calls} counts the model calls of every collection.
+Equal call counts do not imply equal token use (Table~\ref{tab:next-resources}).
+Claim-order, repeat, passage-selection and prompt evaluations complete all
+\txFinalPlannedKeysTwo{} planned test keys and the \txFinalDevKeys{} development format keys. Including
+construction, validation, probes and failed attempts, the final collection
+accounts for \txFinalTokens{} tokens, including allowances. Final checks verify fixed sample indices, prompt hashes,
+\txFinalInputMaps{} input mappings and unchanged scientific source files before the manuscript
+revision. No human-study result enters these analyses.
+

@@ -224,15 +224,7 @@ def family_block(fid, fams, items, state, compact=False):
     for r in rows:
         L.append(" & ".join(r) + " \\\\")
     L += ["\\bottomrule", "\\end{tabular}", "\\end{center}", ""]
-    # One response in full.
-    order = base["expected"].get("paragraph_order")
-    L += [f"\\paragraph{{Response {base['id'].rsplit('-', 1)[1]} in full}} "
-          f"({primary.lower()} $r_1$; edited slots highlighted, "
-          f"{base['meta']['word_count']} words).", "",
-          "\\begin{quote}\\small",
-          render_text(art["template"], art["fillers"], base["expected"]["assignment"],
-                      mark={s["id"] for s in pslots + cslot}, order=order),
-          "\\end{quote}", ""]
+    # The full response texts are in the gold-graph figures (App. B, ``gold_graphs``).
     # Gold relations of the base response.
     L += [f"\\paragraph{{Gold relations of response {base['id'].rsplit('-', 1)[1]}.}} Sense, "
           "compiled coupling, strength band, and the relation's sign at the verdict (v.) and "
@@ -256,7 +248,7 @@ def family_block(fid, fams, items, state, compact=False):
         start = text.index("\\paragraph{Template.}")
         end = text.index("\\paragraph{Fillers.}", start)
         text = text[:start] + text[end:]
-        text = text[:text.index("\\paragraph{Response ")]
+        text = text[:text.index("\\paragraph{Gold relations of response ")]
         text += "The full template, response texts and gold graphs are in the released family record.\n"
     return text
 
@@ -379,6 +371,230 @@ def schema_example(iid, items, fams, fid):
             json.dumps(fam, indent=1, ensure_ascii=False) + "\n")
 
 
+# ---- App. B gold relation graphs of one increasing ladder --------------------------------------
+
+GOLD = "f009"  # family whose primary ladder gets one text-and-graph figure per rung
+GOLD_STOP = set("a an the of on in to and or that which who whose with by for from as at is are "
+                "was were be been had has have its it this their there than rather any every no "
+                "not only".split())
+COUPLING_STYLE = {"entailment": "ent", "contradiction": "con", "equivalence": "eqv",
+                  "co_necessity": "cnc", "exclusive": "exc"}
+COUPLING_MARK = {"co_necessity": "\\cnc", "exclusive": "\\exc"}
+
+
+def _stems(t):
+    return [w.lower()[:6] for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9'-]*", t)
+            if w.lower() not in GOLD_STOP]
+
+
+def _segments(template, fillers, assignment):
+    """Paragraphs as lists of (plain text, slot id or None), whitespace normalized."""
+    out = []
+    for p in (p.strip() for p in re.split(r"\n\s*\n", template)):
+        if not p:
+            continue
+        bits = S.MARKER_RE.split(re.sub(r"\s+", " ", p))
+        segs = []
+        for k, b in enumerate(bits):
+            if k % 2:
+                sid = re.match(r"(S\d+)", b).group(1)
+                segs.append((re.sub(r"\s+", " ", fillers[sid][assignment[sid]].strip()), sid))
+            elif b:
+                segs.append((b, None))
+        out.append(segs)
+    return out
+
+
+def _claim_offsets(plain, atoms, anchors):
+    """Character offset after which each claim's tag goes.
+
+    The claim's sentence is the one covering most of its content words (first on ties); the
+    tag follows the clause that ends the shortest token window covering the matched words.
+    ``anchors`` (claim position -> phrase) override this; a weak match is an error.
+    """
+    sents = [m.span() for m in re.finditer(r"[^.;!?\n]+[.;!?]?", plain)]
+    out = {}
+    for a in atoms:
+        pos = a["pos"]
+        if str(pos) in anchors:
+            ph = anchors[str(pos)]
+            assert plain.count(ph) == 1, (pos, ph)
+            out[pos] = plain.index(ph) + len(ph)
+            continue
+        cs = set(_stems(a["text"]))
+        cover = [len(cs & set(_stems(plain[i:j]))) / len(cs) for i, j in sents]
+        best = max(range(len(sents)), key=lambda k: cover[k])
+        if cover[best] < 0.6:
+            raise SystemExit(f"claim a{pos} has no matching sentence; add an anchor")
+        i, j = sents[best]
+        toks = [(m.group(0).lower()[:6], m.start() + i, m.end() + i)
+                for m in re.finditer(r"[A-Za-z0-9][A-Za-z0-9'-]*", plain[i:j])]
+        need = {t for t, _, _ in toks} & cs
+        win, lo, have = None, 0, {}
+        for hi, (t, _, _) in enumerate(toks):
+            if t in need:
+                have[t] = have.get(t, 0) + 1
+            while len(have) == len(need):
+                if win is None or toks[hi][2] - toks[lo][1] < win[1] - win[0]:
+                    win = (toks[lo][1], toks[hi][2])
+                t0 = toks[lo][0]
+                if t0 in have:
+                    have[t0] -= 1
+                    if not have[t0]:
+                        del have[t0]
+                lo += 1
+        m = re.search(r"[,;:.!?]", plain[win[1]:j])
+        out[pos] = win[1] + m.end() if m else j
+    return out
+
+
+def _annotated_text(art, assignment, atoms, spec, rung, mark):
+    """The response as LaTeX: claim tags, italic connectives, edited slots highlighted."""
+    paras = _segments(art["template"], art["fillers"], assignment)
+    plain, spans = "", []
+    for k, segs in enumerate(paras):
+        if k:
+            plain += "\n\n"
+        for text, sid in segs:
+            spans.append((len(plain), len(plain) + len(text), sid, k))
+            plain += text
+    ins = []  # (offset, order, token): emph close < tag < emph open at equal offsets
+    for pos, off in _claim_offsets(plain, atoms, spec["anchors"].get(rung, {})).items():
+        ins.append((off, 1, f"\x01{pos}\x02"))
+    for ph in spec["emph"]:
+        for m in re.finditer(re.escape(ph), plain):
+            ins += [(m.start(), 2, "\x03"), (m.end(), 0, "\x04")]
+    tags = {}
+    for off, order, tok in ins:
+        # an offset on a boundary stays in the earlier segment (a tag ending a filler)
+        k = next(n for n, (a, b, _, _) in enumerate(spans) if a <= off <= b and
+                 (order != 2 or off < b))
+        tags.setdefault(k, []).append((off - spans[k][0], order, tok))
+    out = [[] for _ in paras]
+    for n, (a, b, sid, par) in enumerate(spans):
+        text = plain[a:b]
+        for off, order, tok in sorted(tags.get(n, []), key=lambda x: (x[0], x[1]),
+                                      reverse=True):
+            text = text[:off] + tok + text[off:]
+        t = tex(text)
+        t = re.sub("\x01(\\d+)\x02", lambda m: "\\,\\claimref{" + m.group(1) + "}", t)
+        t = t.replace("\x03", "\\emph{").replace("\x04", "}")
+        out[par].append(f"\\slotfill{{{sid}}}{{{t}}}" if sid in mark else t)
+    return "\n\n".join("".join(p) for p in out)
+
+
+def _weight(r):
+    lo, hi = r["strength_range"]
+    from decimal import Decimal, ROUND_HALF_UP
+    w = (Decimal(str(lo)) + Decimal(str(hi))) / 2
+    return float(w), "$." + str(w.quantize(Decimal("0.01"), ROUND_HALF_UP)).split(".")[1] + "$"
+
+
+def _graph(item, spec, gone, markers):
+    """TikZ relation graph in the Voyager format: nodes at fixed positions, gold edges."""
+    pos = {int(k): v for k, v in spec["pos"].items()}
+    ids = {a["id"]: a["pos"] for a in item["atoms"]}
+    xs = [v[0] for v in pos.values()]
+    ys = [v[1] for v in pos.values()]
+    L = ["\\begin{tikzpicture}[x=12mm, y=9.2mm]"]
+    for a in sorted(item["atoms"], key=lambda a: a["pos"]):
+        x, y = pos[a["pos"]]
+        st = "atomtrue" if a["factual"] else "atomfalse"
+        L.append(f"  \\node[{st}] (a{a['pos']}) at ({x},{y}) {{$a_{{{a['pos']}}}$}};")
+        side = "above" if y > (max(ys) + min(ys)) / 2 else "below"
+        L.append(f"  \\node[prlab,{side}=0.3mm of a{a['pos']}] "
+                 f"{{$\\xs{{=}}{int(a['factual'])}$}};")
+
+    def geom(s, t):
+        (x1, y1), (x2, y2) = pos[s], pos[t]
+        vertical = abs(y2 - y1) > abs(x2 - x1)
+        return ((x1 + x2) / 2, (y1 + y2) / 2), vertical
+
+    for r in item["relations"]:
+        if r["level1_coupling"] == "none":
+            continue
+        s, t = ids[r["source_id"]], ids[r["target_id"]]
+        w, lab = _weight(r)
+        lab = (COUPLING_MARK[r["level1_coupling"]] + "\\," + lab
+               if r["level1_coupling"] in COUPLING_MARK else lab)
+        (mx, my), vertical = geom(s, t)
+        col = "sup" if r["sign_verdict"] == "support" else "cnf"
+        L.append(f"  \\draw[{COUPLING_STYLE[r['level1_coupling']]},{col},relw={w:.3f}] "
+                 f"(a{s}) -- (a{t}) node[wlab,{'left' if vertical else 'above'}]{{{lab}}};")
+    for s, t in gone:
+        L.append(f"  \\draw[gone] (a{s}) -- (a{t});")
+    for (s, t), num in sorted(markers.items(), key=lambda x: x[1]):
+        (mx, my), vertical = geom(s, t)
+        nx, ny = (mx + 0.42, my) if vertical else (mx, my - 0.5)
+        L.append(f"  \\node[chgnum] (m{num}) at ({nx:.2f},{ny:.2f}) {{{num}}};")
+        L.append(f"  \\draw[chglead] (m{num}) -- ({mx:.2f},{my:.2f});")
+    L.append(f"  \\path ({min(xs) - 0.6},{min(ys) - 0.8}) -- ({max(xs) + 0.6},{max(ys) + 0.8});")
+    L.append("\\end{tikzpicture}")
+    return "\n".join(L)
+
+
+def gold_graphs(fid, fams, items, state, spec):
+    """One figure* per rung of the family's primary ladder: annotated text and gold graph."""
+    fam, art = fams[fid], state[fid]["artifacts"]
+    primary = fam["primary"]
+    ladder = lad(fam, primary)
+    mark = {s["id"] for s in primary_slots(art, primary, items, ladder)}
+    rungs = [items[i] for i in ladder["item_ids"]]
+
+    def key(it, r):
+        ids = {a["id"]: a["pos"] for a in it["atoms"]}
+        return ids[r["source_id"]], ids[r["target_id"]]
+
+    def edges(it):
+        return {key(it, r) for r in it["relations"] if r["level1_coupling"] != "none"}
+
+    first = edges(rungs[0])
+    removed_at = {}  # edge -> first rung that no longer draws it
+    for k, it in enumerate(rungs[1:], 1):
+        for e in first - edges(it):
+            removed_at.setdefault(e, k)
+    atoms = sorted(rungs[0]["atoms"], key=lambda a: a["pos"])
+    for it in rungs[1:]:
+        assert [(a["pos"], a["text"], a["factual"]) for a in it["atoms"]] == \
+            [(a["pos"], a["text"], a["factual"]) for a in atoms], "claims differ across rungs"
+    out = [f"% Generated by scripts/locobench_paper_examples.py from {fid} (layout, connectives "
+           f"and tag anchors: examples/gold_graphs_{fid}.json)."]
+    names = RUNG_NAMES[primary]
+    for k, it in enumerate(rungs):
+        cur = edges(it)
+        gone = sorted(e for e in first if e not in cur)
+        markers = {e: n for e, n in removed_at.items()}
+        sc = score(it)
+        conflicts = sum(r["sign_verdict"] == "conflict" for r in it["relations"]
+                        if r["level1_coupling"] != "none")
+        text = _annotated_text(art, it["expected"]["assignment"], atoms, spec,
+                               it["id"].rsplit("-", 1)[1], mark)
+        cap = (f"\\textbf{{Rung $r_{k}$ of the {fid} \\cp{{{primary.lower()}}} ladder "
+               f"({names[k]}).}} The response ({it['meta']['word_count']} words) with each claim "
+               f"tagged where it is expressed, and its gold relation graph: {len(cur)} relations, "
+               f"{conflicts} violated, gold $\\LCS={sc['v']:.3f}$.")
+        if k == 0:
+            cap += (" Nodes are the claims, white if true and grey if false at the verdict world "
+                    "$\\xs$. Arrows are entailments, dashed lines contradictions, double arrows "
+                    "equivalences, and lines marked \\cnc{} co-necessities. Blue relations are "
+                    "satisfied at $\\xs$ and red ones violated; line width and label give the "
+                    "gold weight $p_r$, the midpoint of the relation's strength band. Relations "
+                    "with coupling \\emph{none} constrain no world and are omitted. Orange marker "
+                    "$k$ marks the relation that rung $r_k$ removes; removed relations are drawn "
+                    "faint. Highlighted text is the edited slots; italics mark connectives that "
+                    "express a gold relation.")
+        else:
+            cap += (" Same claims, layout and conventions as Figure~\\ref{fig:gold-r0}; only the "
+                    "highlighted slots differ.")
+        out += ["\\begin{figure*}[tbp]", "\\centering\\footnotesize",
+                "\\colorbox{blue!4}{\\parbox{\\dimexpr\\textwidth-2\\fboxsep\\relax}{%",
+                f"\\textbf{{\\textcolor{{blue!55!black}}{{Rung $r_{k}$}}}}\\\\[2pt]",
+                "\\scriptsize", text.replace("\n\n", "\\par\\smallskip\n") + "\\strut}}", "",
+                "\\medskip", _graph(it, spec, gone, markers), "",
+                f"\\caption{{{cap}}}", f"\\label{{fig:gold-r{k}}}", "\\end{figure*}", ""]
+    return "\n".join(out)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=OUT)
@@ -388,15 +604,9 @@ def main() -> int:
     for _t, fid in FAMILIES.items():
         open(os.path.join(args.out, f"family_{fid}.tex"), "w").write(
             family_block(fid, fams, items, state, compact=fid != TEASER))
-        art = state[fid]["artifacts"]
-        open(os.path.join(args.out, f"template_{fid}.tex"), "w").write(
-            render_template(art["template"]) + "\n")
-        fam = fams[fid]
-        sl = primary_slots(art, fam["primary"], items, lad(fam, fam["primary"])) + \
-            [x for x in art["plan"]["slots"] if x["role"] == "control"]
-        open(os.path.join(args.out, f"fillers_{fid}.tex"), "w").write(
-            fillers_table(art, art["plan"]["slots"], width="0.86\\textwidth",
-                          used={x["id"] for x in sl}) + "\n")
+    spec = json.load(open(os.path.join(OUT, f"gold_graphs_{GOLD}.json")))
+    open(os.path.join(args.out, f"graphs_{GOLD}.tex"), "w").write(
+        gold_graphs(GOLD, fams, items, state, spec))
     open(os.path.join(args.out, f"teaser_{TEASER}.tex"), "w").write(
         teaser(TEASER, fams, items, state))
     open(os.path.join(args.out, f"worlds_{WORLDS}.tex"), "w").write(

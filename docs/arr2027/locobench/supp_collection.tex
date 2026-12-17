@@ -1,0 +1,37 @@
+\section{Collection Notes}
+\label{supp:collection}
+\label{supp:next-collection}
+\paragraph{Seven-model panel.} The original evaluators were GPT-6 and gpt-oss. DeepSeek and GLM, and
+then Nemotron, Inkling and Muse, were added by protocol amendments on the same cells, before
+extension admission or inspection of evaluator decisions. DeepSeek with default reasoning
+frequently exhausted the output caps, so a separately logged full-panel setting with reasoning
+disabled was added; the partial default-reasoning records are archived, never pooled, and excluded
+from all comparisons. Inkling and Muse request no reasoning but their endpoints still return it; we
+describe this as minimum requested effort. Configuration choices used provider behavior and
+completion telemetry, not benchmark scores.
+
+\paragraph{Requests.} Each request records its prompt hash, sample index, timestamps,
+request/response identifiers, requested settings, served model, finish reason and usage. Up to
+\dzMaxAttemptsWord{} attempts may fill a fixed request key; retries do not create new replicate
+indices. Table~\ref{tab:ex-coverage} includes unsuccessful provider calls. In the five-call
+collection, \dzFreshCallsWord{} fixed sample indices per task are collected independently,
+and nonempty returned model/response identifiers contain no duplicates.
+
+\paragraph{Control construction.} Construction assigns GPT-6.1-Sol or DeepSeek with reasoning
+disabled to each family before generation, preserving the assignment on retries. The validator
+committee is GPT-6 Luna, Gemini~3.1 Pro at low effort and Llama~3.3 at temperature
+\dzLlamaValidatorTemperature{}. Generator and validator output caps are \dzGeneratorMaxTokens{} and
+\dzValidatorMaxTokens{} tokens. Development initially gated every unchanged background stance and
+annotation; before test construction this was corrected to check the edited endpoints and
+\dzBackgroundChecksWord{} deterministic positive background relations, while preserving all-claim,
+extra-link, scope and fluency checks. New-content checks apply to rewritten spans for the surface
+controls; distance rewrites retain global checks. No evaluator score informed these decisions, and
+construction prompts, settings, complete-unit admission and evaluator keys were frozen before scoring.
+
+\paragraph{Verification and corrections.} Offline checks verified all \txNextSuccessKeys{} keys,
+\txNextPromptFiles{} unique prompt files and \txNextCompleteGroupsTwo{} five-call graph scores against
+the independent reference to within $\txNextReferenceDiscrepancy{}$. The initial automatically
+generated surface and context intervals were corrected to implement the predeclared type/domain
+stratification, and formal tests were aligned with the reported family-balanced estimand. The
+original analysis is archived; full-release point estimates and intervals are unchanged, and no
+correction changed the collected outputs, selected families or admission decisions.

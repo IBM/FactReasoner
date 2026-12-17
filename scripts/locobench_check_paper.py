@@ -1,9 +1,12 @@
 """Static checks for the LoCoBench ARR paper (docs/arr2027/locobench); no model calls.
 
-Checks the hand-written LaTeX sources reachable from main.tex:
+Checks the hand-written LaTeX sources reachable from main.tex (paper and appendix) and from
+supplement.tex (supplementary material):
   1. literal digits in prose: every number must come from a generated macro;
   2. cost terms (dollars, USD, spend, price) and internal gateway identifiers;
   3. pending/red placeholders, which must stay inside the human-study sections;
+  4. no reference from the paper into the supplement: the paper says "the supplementary
+     material" and never \ref's a label that only the supplement defines;
 and, given a built PDF, reports the main-paper page budget (where the human-study
 section, Conclusion and Limitations sit). Generated files (numbers_*.tex, files whose
 first line says "Generated", examples/) are skipped.
@@ -47,9 +50,9 @@ MATH = re.compile(r"\$\$.*?\$\$|\$[^$]*\$|\\\[.*?\\\]|\\\(.*?\\\)"
 STUDY_LABELS = ("sec:study", "app:study", "Ethics Statement")
 
 
-def sources(root: Path) -> tuple[list[Path], list[Path]]:
-    """(hand-written, all) .tex files reachable from main.tex through \\input/\\include."""
-    seen, order, every, todo = set(), [], [], [root / "main.tex"]
+def sources(root: Path, start: str = "main.tex") -> tuple[list[Path], list[Path]]:
+    """(hand-written, all) .tex files reachable from ``start`` through \\input/\\include."""
+    seen, order, every, todo = set(), [], [], [root / start]
     while todo:
         path = todo.pop(0)
         if path in seen or not path.exists():
@@ -152,6 +155,23 @@ def check_placeholders(paths: list[Path]) -> int:
     return bad
 
 
+def check_supplement_refs(paper: list[Path], supplement: list[Path]) -> int:
+    """The paper (main text and appendix) must not \\ref a label defined only in the supplement."""
+    def labels(paths):
+        return {lab for path in paths
+                for lab in re.findall(r"\\label\{([^}]*)\}", strip_comments(path.read_text()))}
+    only = labels(supplement) - labels(paper)
+    bad = 0
+    for path in paper:
+        for number, line in enumerate(strip_comments(path.read_text()).splitlines(), 1):
+            for group in re.findall(r"\\(?:ref|cref|Cref|autoref|pageref)\{([^}]*)\}", line):
+                for lab in group.split(","):
+                    if lab.strip() in only:
+                        bad += 1
+                        print(f"supp-ref {path.name}:{number}: {lab.strip()} is in the supplement")
+    return bad
+
+
 def page_budget(pdf: Path) -> None:
     import pymupdf
 
@@ -181,12 +201,18 @@ def main() -> int:
     parser.add_argument("--math", action="store_true", help="also list digits inside math")
     args = parser.parse_args()
     paths, every = sources(PAPER)
+    supp_paths, supp_every = sources(PAPER, "supplement.tex")
+    supp_paths = [p for p in supp_paths if p not in paths]
+    supp_every = [p for p in supp_every if p not in every]
     # Released response texts (examples/) may mention prices; they are data, not accounting.
-    tables = [path for path in every if path.parent.name != "examples"]
-    failures = check_literals(paths, args.math) + check_terms(tables) + check_placeholders(paths)
+    tables = [path for path in every + supp_every if path.parent.name != "examples"]
+    failures = (check_literals(paths + supp_paths, args.math) + check_terms(tables)
+                + check_placeholders(paths + supp_paths)
+                + check_supplement_refs(every, supp_every))
     if args.pdf:
         page_budget(args.pdf)
-    print(f"checked {len(paths)} hand-written files: {failures} problem line(s)")
+    print(f"checked {len(paths)} paper and {len(supp_paths)} supplement hand-written files: "
+          f"{failures} problem line(s)")
     return 1 if failures else 0
 
 

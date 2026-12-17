@@ -6,6 +6,11 @@ the pipeline substitutes for them (per-ladder slot and layout requirements) and 
 are exported as files of their own.
 
     .venv/bin/python scripts/locobench_export_prompts.py [--out docs/arr2027/locobench/prompts]
+    .venv/bin/python scripts/locobench_export_prompts.py --check   # fail if the files drifted
+
+The frozen rating templates of the prompt comparison (``E12_*_RATING_PROPOSED.txt``) are not
+exported: they are inputs of that experiment, hashed in its frozen design, and are checked
+against those hashes by ``tests/test_locobench_prompts.py``.
 """
 
 from __future__ import annotations
@@ -26,10 +31,22 @@ from fact_reasoner.locoeval import graph_miner  # noqa: E402
 PIPELINE = ["P1", "P2", "S3", "S4", "SF", "V3", "V4", "SV1", "SV5"]
 
 
-def main() -> int:
+def exported(argv: list[str] | None = None) -> list[str]:
+    """Stems of every exported prompt file (for the coverage test)."""
+    import io
+    import contextlib
+    import tempfile
+    with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+        main(["--out", d])
+        return sorted(f[:-4] for f in os.listdir(d))
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="docs/arr2027/locobench/prompts")
-    args = ap.parse_args()
+    ap.add_argument("--check", action="store_true",
+                    help="compare with the files in --out instead of writing them")
+    args = ap.parse_args(argv)
     os.makedirs(args.out, exist_ok=True)
     files: dict[str, str] = {}
     for pid in PIPELINE:
@@ -62,6 +79,19 @@ def main() -> int:
     files["EVAL_JUDGE_ABS_TRUTH"] = FJ.ABSOLUTE.replace("{construct}", FJ.CONSTRUCT)
     files["EVAL_JUDGE_PAIR"] = FJ.PAIRWISE.replace("{construct}", FJ.CONSTRUCT)
     files["EVAL_JUDGE_PAIR_TRUTH"] = FJ.PAIRWISE_V.replace("{construct}", FJ.CONSTRUCT)
+    # Controlled experiments: shared rating/pairwise rubric, surface-control generator and blind
+    # edited-span validator (scripts/locobench_experiments.py).
+    import locobench_experiments as EX
+    files["EXPERIMENT_RUBRIC"] = EX.RUBRIC.strip()
+    files["EXPERIMENT_GENERATION"] = EX.GENERATION.strip()
+    files["EXPERIMENT_VALIDATION"] = EX.VALIDATION.strip()
+    if args.check:
+        stale = [stem for stem, text in files.items()
+                 if not os.path.exists(os.path.join(args.out, stem + ".txt"))
+                 or open(os.path.join(args.out, stem + ".txt")).read() != text.strip("\n") + "\n"]
+        for stem in stale:
+            print(f"stale or missing: {stem}.txt")
+        return 1 if stale else 0
     for stem, text in files.items():
         with open(os.path.join(args.out, stem + ".txt"), "w") as fh:
             fh.write(text.strip("\n") + "\n")

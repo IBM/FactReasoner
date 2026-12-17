@@ -1,0 +1,48 @@
+\section{Further Ordering Analyses}
+\label{supp:ordering}
+\subsection{Results by Ladder Type}
+\label{supp:types}
+Table~\ref{tab:ref-types} breaks the main comparison down by ladder type.
+\input{tab_presentation_types}
+
+\subsection{The Pairwise Control}
+\label{supp:pairwise-diagnostics}
+We report one pairwise response judge, truth-aware GPT-6. The same model
+underlies the reference single-response rating and LCS extraction.
+It compares two responses once in each presentation order. Each preference
+is mapped back to the same rung order; the net vote determines rise, fall
+or tie. An explicit equality in both orders is distinguished from opposing
+preferences that cancel.
+
+On the full release, all \rvPairEqualN{} net ties among \rfInvN{} invariance pairs are explicit
+equalities: \txPairOrderEqual{} ORDER and \txPairControlEqual{} CONTROL pairs. On improving pairs, the two
+orders produce \txPairIncConsistent{} consistent preferences, \txPairIncEqualWord{} explicit equalities,
+\txPairIncCancel{} cancellations and \txPairIncMixed{} mixed equality/preference answers.
+This control sees the two texts together and does not produce reusable
+response scores. Its separation statistic compares net votes, so it should
+not be read as the same measurement scale as LCS.
+Other collected pairwise models and input conditions remain in the released
+reports; they are not a second benchmark task in this paper.
+
+\subsection{Truth-Status Groups}
+\label{supp:world-subset}
+World-verifiable edited claims occur in \rfWorldLadders{} increasing ladders (\rfWorldPairs{} pairs,
+\txWorldClusters{} question clusters); the disjoint complement has \txOtherLadders{} ladders (\txOtherPairs{} pairs,
+\txOtherClusters{} clusters). Other claims in either group can still be stipulated.
+The \dzRefTruthRatingRunsWord{}-call truth-aware GPT-6 rating rises on \txWorldRatingRise{}\% versus \txOtherRatingRise{}\%
+(difference \txWorldRatingDiff{} points [\txWorldRatingDiffLo{},\txWorldRatingDiffHi{}]); equal weighting of within-type differences
+gives \txWorldRatingDiffEqualType{} [\txWorldRatingDiffEqualTypeLo{},\txWorldRatingDiffEqualTypeHi{}]. GPT-6-mined LCS reaches \rvGptWorldRise{}\% versus \rvGptOtherRise{}\%.
+The small complement limits precision; similar averages cannot establish
+robustness across truth-status groups.
+
+\subsection{Related Score Readouts}
+\label{supp:scales}
+The log probability ratio $\Lambda$, log-odds evidence $W$ and LCS order
+responses alike within a fixed family. They are related readouts, not the
+three additive variants above. On the saved graphs they produce the same
+pair decisions under the tie rule, but different separation values:
+\rvGptLambdaSep{}/\rvGptWSep{}/\rvGptLcsSep{} for GPT-6 extraction and \txPairOssLambdaSep{}/\txPairOssWSep{}/\rfLcsPairOssSep{} for gpt-oss claim-pair extraction.
+Separation therefore measures behavior on a stated score scale.
+Full per-type results, subgroup intervals and readout comparisons remain in
+the numerical release.
+
