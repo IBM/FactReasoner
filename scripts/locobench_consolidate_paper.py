@@ -24,6 +24,7 @@ PREV = ROOT / "results/locobench_arr_next_package_20261210"
 PREVIEW = Path("/private/tmp/locobench-consolidation/previews")
 MODELS = [("gpt6", "GPT-6", "Gpt"), ("gptoss", "gpt-oss", "Oss"), ("muse_none", "Muse", "Muse")]
 BLUE, ORANGE, GREEN, PURPLE = "#b9d5e8", "#f2c9b4", "#c7dfc2", "#d8c9e7"
+ORACLE_BLUE = "#5b9bd0"  # darker step of BLUE: oracle vs automatic selection (Figure 4)
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False,
                      "axes.spines.right": False, "pdf.fonttype": 42})
 
@@ -109,17 +110,24 @@ def main() -> None:
         value = {k: v for k, v in a["contrasts"][key].items() if k != "unit_effects"}
         return record("analysis/contrasts", key, value)
 
-    fig, ax = plt.subplots(figsize=(3.35, 2.12), layout="constrained")
+    # Figure 4: LCS joint pass with oracle and automatic passages, side by side per model,
+    # with the paired drop (automatic minus oracle) written above each pair.
+    fig, ax = plt.subplots(figsize=(3.35, 2.25), layout="constrained")
     local_rows, test_rows = [], []
     for i, (model, name, tag) in enumerate(MODELS):
         d = contrast(f"E11a/{model}/lcs")
-        ax.barh(i, d["value"], .5, color=BLUE, edgecolor="#666666", linewidth=.45,
-                label="Automatic minus oracle LCS" if i == 0 else None)
-        ax.errorbar(d["value"], i, xerr=[[d["value"]-d["lo"]], [d["hi"]-d["value"]]],
-                    fmt="none", ecolor="#292929", capsize=3)
+        auto, oracle = summary("E11a", "automatic", model, "lcs"), summary("E11a", "oracle", model, "lcs")
+        bar(ax, i - .19, oracle, .36, ORACLE_BLUE, "Oracle (knows the edits)" if i == 0 else None)
+        bar(ax, i + .19, auto, .36, BLUE, "Automatic (BM25)" if i == 0 else None)
+        for x, row in ((i - .19, oracle), (i + .19, auto)):
+            ax.text(x, 3, f"{row['value']:.0f}", ha="center", va="bottom",
+                    fontsize=7.5, color="#1a1a1a")
+        ax.text(i, 105, f"$-${-d['value']:.0f} pts", ha="center", va="bottom", fontsize=7.5,
+                color="#1a1a1a")
         macros[f"co{tag}SelectionGap"] = f"{-d['value']:.1f}"
-        local_rows.append([name, interval(summary("E11a", "automatic", model, "lcs")),
-                           interval(summary("E11a", "oracle", model, "lcs")),
+        macros[f"co{tag}SelectionAuto"] = f"{auto['value']:.1f}"
+        macros[f"co{tag}SelectionOracle"] = f"{oracle['value']:.1f}"
+        local_rows.append([name, interval(auto), interval(oracle),
                            interval(d, True), pvalue(d["p_holm"])])
         for family, key, label in [("Claim order", f"E8/{model}/lcs", "Mean permutation minus canonical"),
                                   ("Passage selection", f"E11a/{model}/lcs", "Automatic minus oracle"),
@@ -131,13 +139,12 @@ def main() -> None:
         for condition, suffix in [("canonical", "Canonical"), ("permutation_1", "PermutationOne"),
                                   ("permutation_2", "PermutationTwo")]:
             macros[f"co{tag}{suffix}"] = f"{summary('E8', condition, model, 'lcs')['value']:.1f}"
-    ax.axvline(0, color="#666666", linewidth=.8)
-    ax.set(yticks=range(3), yticklabels=[n for _, n, _ in MODELS], xlim=(-82, 3),
-           xlabel="Joint-pass difference (percentage points)")
-    ax.invert_yaxis()
-    ax.grid(axis="x", alpha=.17)
+    ax.set(xticks=range(3), xticklabels=[n for _, n, _ in MODELS], ylim=(0, 118),
+           yticks=range(0, 101, 25), ylabel="LCS joint pass (%)")
+    ax.grid(axis="y", alpha=.17)
     ax.set_axisbelow(True)
-    ax.legend(fontsize=7.5, loc="lower left", bbox_to_anchor=(0, 1.01), frameon=False)
+    fig.legend(fontsize=7.5, loc="outside upper center", ncol=2, frameon=False,
+               handlelength=1.2, columnspacing=1.0)
     save(fig, "fig_consolidated_local_main")
     table("tab_consolidated_selection.tex", "lrrrr", r"Model & Automatic & Oracle & Difference [95\% CI] & Adjusted $p$",
           local_rows, r"LCS joint pass (\%) with automatic or oracle passage selection on the same 24 families. "

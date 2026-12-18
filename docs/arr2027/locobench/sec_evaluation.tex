@@ -1,11 +1,14 @@
-\section{Evaluation Setup}
+\section{Experimental Evaluation}
 \label{sec:use}
 
-We test whether an evaluator that scores one response at a time recovers the
-orders fixed by the gold graphs: scores should rise along improving ladders and
-stay equal along invariance ladders. This section defines the task and measures
-(\S\ref{sec:task}), the evaluators (\S\ref{sec:evaluators}), and the
-evaluation runs and the scope of the evidence (\S\ref{sec:populations}).
+We test whether evaluators that score one response at a time recover the orders
+fixed by the gold graphs: scores should rise along improving ladders and stay
+equal along invariance ladders. We define the task and measures
+(\S\ref{sec:task}) and the evaluators (\S\ref{sec:evaluators}), report a
+reference evaluation of every evaluator on the full release
+(\S\ref{sec:reference}), ask with targeted experiments what limits each
+evaluator (\S\ref{sec:targeted}), and summarize the findings
+(\S\ref{sec:eval-summary}).
 
 \begin{figure*}[t]
 \centering
@@ -45,27 +48,33 @@ outputs.
 
 \subsection{Evaluators}
 \label{sec:evaluators}
-We evaluate LLM judges using frontier and open-weight models (Table~\ref{tab:model-ids}), 
-the Logical Coherence Score $\LCS$ \citep{anoncoherence} with gold and mined graphs, 
-and deterministic surface baselines. We also include a GPT-6-based truth-aware 
-pairwise judge that directly compares adjacent ladder rungs. The latter solves a 
-simpler task serves as a control for assessing the difficulty of evaluating responses independently.
-
-
+We compare LLM judges, the Logical Coherence Score $\LCS$
+\citep{anoncoherence} on gold and mined graphs, and surface baselines; a
+pairwise judge serves as an easier control.
 
 \paragraph{LLM judges.}
-Each of the \dzSweepModelsWord{} models rates every response with \dzSweepPromptsWord{} prompts. G-Eval \citep{geval}
-rates discourse coherence and the direct prompt rates argument quality; both
-see only the text. The truth-aware prompt also receives the truth-labelled
-claims and asks whether the relations the response draws fit those labels, the
-construct closest to ours. Open-weight judges average \dzSweepOpenRunsWord{}
-integer ratings per prompt while frontier judges make \dzSweepFrontierRunsWord{} call.
+Each of the \dzSweepModelsWord{} models (Table~\ref{tab:model-ids}) rates every
+response from \dzCoarseScaleMin{} to \dzCoarseScaleMax{} with
+\dzSweepPromptsWord{} prompts. \emph{G-Eval} \citep{geval} rates discourse
+coherence, i.e.\ structure and organization, and \emph{direct rating} rates
+whether the response hangs together as an argument without contradicting
+itself; both see only the text. \emph{Truth-aware rating} also receives the
+claims, marked TRUE or FALSE, and rates whether the relations the response draws
+fit those labels, the construct closest to ours. Open-weight judges average
+\dzSweepOpenRunsWord{} ratings per prompt; frontier judges make
+\dzSweepFrontierRunsWord{} call (App.~\ref{app:sweep}). The \emph{pairwise
+control} shows GPT-6 two versions with the labelled claims, in both orders, and
+asks which is more coherent or whether they are equal. The supplementary
+material gives all four prompts verbatim.
 
 \paragraph{LCS.}
-GPT-6 or gpt-oss extracts relations from the text and the supplied claims in
-\dzRefGraphSamplesWord{} samples. Relations kept by a majority form the graph,
-which is scored at the truth labels (i.e., verdict world). LCS thus tests
-relation extraction and scoring, not claim extraction or factual verification.
+Graphs come from the graph-level relation miner of \citet{anoncoherence}:
+given the response and its numbered claims, GPT-6 or gpt-oss lists the
+relations the response draws, each with a sense, direction and strength band.
+Relations kept by a majority of \dzRefGraphSamplesWord{} samples form the
+graph, which LCS scores at the verdict world (App.~\ref{app:miners}; prompt in the supplementary
+material). With the claims supplied, LCS tests relation extraction and
+scoring, not claim extraction or factual verification.
 
 \paragraph{Surface baselines.}
 \dzSurfaceBaselinesWordCap{} deterministic baselines
@@ -75,25 +84,135 @@ lexical-repetition (RC) proxy inspired by discourse-cohesion measures
 \citep{barzilay,discoscore}; and factual precision, the share of asserted
 claims that are true. All but factual precision use only the text.
 
+\subsection{Reference Evaluation}
+\label{sec:reference}
+The reference evaluation applies every evaluator of \S\ref{sec:evaluators} to
+every response in the release, reusing previously collected model outputs
+(Figure~\ref{fig:ref-main}; App.~\ref{app:reference}).
 
+LoCoBench is hard for single-response judges: across the sweep, they order all
+three versions of \rfSweepSingleJointMin--\rfSweepSingleJointMax\% of
+increasing ladders. Truth-aware ratings generally order the most, but they
+change the rubric and the supplied information together. LCS on the gold
+graphs passes every ladder by construction. With GPT-6 extracting relations it
+passes \rfLcsGptJoint\% and rises on \rfLcsGptInc\% of improving pairs; with
+gpt-oss it passes \rfLcsOssJoint\%. The \rfDomGptMiss{} pairs that GPT-6 LCS
+misses have reversed, identical or incomparable extracted graphs, so none meets
+the guarantee's conditions. The pairwise GPT-6 control passes
+\rfPairVerdJoint\% and rises on \rfPairVerdInc\%: the order is recoverable
+when both versions are visible.
 
-\subsection{Evaluation Runs and Scope}
-\label{sec:populations}
-Section~\ref{sec:reference} draws on two runs over the full release and on
-smaller diagnostic subsets (Table~\ref{tab:panels}). The \emph{reference evaluation}
-(\S\ref{sec:ref-eval}) applies every evaluator above to every response, reusing
-previously collected model outputs. The \emph{five-call comparison} makes new
-calls to test equal call counts (\S\ref{sec:targeted}): GPT-6, gpt-oss and Muse
-each extract \dzFreshCallsWord{} graphs and give \dzNextRatingSamplesWord{}
-\dzFineScaleMin{}--\dzFineScaleMax{} ratings per response. The other targeted
-experiments rerun selected evaluators on \emph{diagnostic subsets}: fixed sets of
-released families, balanced by ladder type and domain and chosen before
-evaluation, each varying one factor. They can share questions and are not
-held-out data.
+Ordering and stability pull apart. LCS keeps only \rfLcsGptInv\% of invariance
+pairs with GPT-6 and \rfLcsOssInv\% with gpt-oss, while direct ratings keep up
+to \rfSweepDirectInvMax\%, because coarse integer ratings often tie. Separation
+resolves the tension: the judges reach
+\rfSweepSingleSepMin--\rfSweepSingleSepMax\%, close to the 50\% of a constant
+score, whereas GPT-6 LCS reaches \rfLcsGptSep\%, so its invariance changes are
+small next to its rises.
 
-Only the prespecified formal tests are corrected for multiple comparisons
-\citep{holm1979}; all other intervals are pointwise, and a nonsignificant difference does
-not establish equivalence. Agreement with the committee's annotations is model
-agreement, not human accuracy. Appendix~\ref{app:eval-design} gives the full
-design, call budgets and coverage.
+Surface cues order some ladders. Discourse-marker count passes
+\rfMarkFullJoint{}\%, more than any judge, but its lexicon was written after
+inspecting the fillers, so the result is descriptive; response length passes
+\rfLenJoint{}\% and the RC proxy \rfDiscRcJoint{}\%. Factual precision and the
+entity proxy pass no complete ladder, despite keeping over
+\txSurfaceFloorKept{}\% of invariance pairs: stability alone does not show
+sensitivity to relation improvements (App.~\ref{app:cue-results}).
 
+\subsection{Targeted Experiments}
+\label{sec:targeted}
+Each targeted experiment asks one question about what limits an evaluator.
+Apart from the five-call comparison on the full release, they rerun selected
+evaluators on \emph{diagnostic subsets}: fixed sets of released families,
+balanced by ladder type and domain, chosen before evaluation and each varying
+one factor (Table~\ref{tab:panels}; App.~\ref{app:eval-design}). Subsets can
+share questions and are not held-out data. Only prespecified formal tests are
+corrected for multiple comparisons \citep{holm1979}; other intervals are
+pointwise, and a nonsignificant difference does not establish equivalence.
+
+\paragraph{Equal call counts.}
+Is the lead of LCS an artifact of budgets or coarse ratings? No. In the
+five-call comparison, GPT-6, gpt-oss and Muse each extract
+\dzFreshCallsWord{} graphs and give \dzNextRatingSamplesWord{} truth-aware
+\dzFineScaleMin{}--\dzFineScaleMax{} ratings per response. LCS's joint pass
+exceeds the fine rating's by \nxOssGap--\nxMuseGap{} points for every model
+(Table~\ref{tab:next-main}; App.~\ref{app:next-full}). Token use and reasoning
+effort are not equalized, so this compares complete procedures. The lead
+belongs to the graphs, not to the LCS formula: on the same graphs, every paired
+joint-pass interval for LCS minus the signed sum includes zero
+(App.~\ref{app:matched-graphs}).
+
+\input{tab_next_main}
+\paragraph{Sources of instability.}
+Why is no evaluator stable? Partly because of sampling. Under exact equality,
+LCS keeps \nxOssLcsControl--\nxGptLcsControl\% of CONTROL pairs across the
+\dzNextModelsWord{} models and fine ratings
+\nxGptRatingControl--\nxMuseRatingControl\%. Many changes are small: separation
+is \coOssLcsSeparation--\coGptLcsSeparation\% for LCS and
+\coOssRatingSeparation--\coGptRatingSeparation\% for ratings
+(App.~\ref{app:stability}). \dzRepeatAggregatesWordCap{} independent complete
+evaluations on a diagnostic subset explain much of this movement, but not all:
+Muse LCS and GPT-6 and Muse ratings move more across reworded versions than
+across repeats of the same text (App.~\ref{app:five-repeats}).
+
+\paragraph{Evaluator inputs.}
+Which inputs matter? Rating resolution does. With a fixed rubric and
+truth-labelled claims, moving from \dzCoarseScaleMin{}--\dzCoarseScaleMax{} to
+\dzFineScaleMinTwo{}--\dzFineScaleMaxSix{} ratings raises rise by
+\exResolutionGainMin--\exResolutionGainMax{} points across
+\txExModelCountWord{} configurations but lowers exact CONTROL stability. Truth
+labels do not consistently improve ordering beyond supplying the claims
+(App.~\ref{app:ex-factorial}). Claim order matters for some models: gpt-oss LCS
+joint pass is \coOssCanonical\% in canonical order but \coOssPermutationOne\%
+and \coOssPermutationTwo\% under \dzClaimPermutationsWord{} fixed permutations,
+and the opposite changes nearly cancel in the planned average
+(App.~\ref{app:claim-order}). Neither the claim-order contrasts nor
+\dzRatingPromptAlternativesWord{} alternative rating instructions pass their
+Holm correction (App.~\ref{app:rating-prompts}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_consolidated_local_main.pdf}
+\caption{\textbf{Oracle vs.\ automatic passages.} LCS joint pass on
+\txSelectionFamilies{} ladders from excerpts of at most \dzLocalWordBudget{}
+words; drops above each pair. Whiskers: \dzCiLevelTwo{}\% intervals.}
+\label{fig:local-main}
+\end{figure}
+
+\paragraph{Relevant context.}
+Does the evaluator need the passages that changed, and can it find them
+itself? A ladder edits only a few sentences of a long response, so an
+evaluator that looks only at the right passages might do better. Showing just
+the edited passages, or windows around them, raises observed joint pass for all
+\dzNextModelsWord{} models and both methods on \txLocalFamilies{} increasing
+families, but none of the \dzLocalPrimaryTestsWord{} primary LCS tests passes
+Holm correction (App.~\ref{app:next-context}). These views are an oracle: they
+know where the edits are. A real evaluator has to find the passages itself, so
+Figure~\ref{fig:local-main} gives LCS a short excerpt of each response, chosen in
+one of two ways under the same word limit and
+\dzSelectionCallsWord{} calls per procedure. The oracle keeps the edited sentences
+and their neighbours; an automatic selector (BM25) keeps the sentences that best
+match the question and the claims, without knowing where the edits are. With
+oracle excerpts, GPT-6 LCS orders \coGptSelectionOracle\% of the ladders
+(gpt-oss \coOssSelectionOracle\%, Muse \coMuseSelectionOracle\%); with automatic
+excerpts, only \coGptSelectionAuto\% (gpt-oss \coOssSelectionAuto\%, Muse
+\coMuseSelectionAuto\%), a drop of \coOssSelectionGap--\coGptSelectionGap{}
+points that passes Holm correction for every model. The automatic excerpts contain only \txSelectionAutoCoverage{}\% of the
+edited sentences on average, so many of the differences between versions never
+reach the evaluator. Ratings decline too. This tests one lexical selector with
+the claims supplied (App.~\ref{app:selection}).
+
+\subsection{Summary}
+\label{sec:eval-summary}
+The difficulty lies in scoring one response at a time: single-response judges
+order few complete ladders, and their stability largely reflects coarse
+ratings that do not move, whereas the pairwise control recovers most orders.
+Extracting a relation graph and scoring it at the truth labels recovers most
+orders too, and the advantage survives equal call counts and comes from the
+graphs rather than from the LCS formula. No evaluator is both sensitive and
+stable: graph-based scores move under relation-preserving edits, partly
+through sampling variation, and locating the edited passages without an oracle
+remains a bottleneck. Because an insensitive evaluator can look stable, joint
+pass, kept and separation should be reported together. Surface cues order some
+ladders, and validated controls for them, for distance and for new writers
+could not be built (App.~\ref{app:controls}), so robustness beyond the tested
+edits remains open.

@@ -43,8 +43,8 @@ fresh replication. Equal calls do not mean equal tokens, cost or reasoning effor
 
 ## Reading order
 
-`main.tex` includes `sec_background.tex`, `sec_benchmark.tex`,
-`sec_evaluation.tex` and `sec_results.tex`, then the appendix (`appendix.tex`). The
+`main.tex` includes `sec_background.tex`, `sec_benchmark.tex` and
+`sec_evaluation.tex`, then the appendix (`appendix.tex`). The
 appendix keeps only what a main-text statement points to or needs; everything else is in
 the separate supplementary material (`supplement.tex`), as in the coherence paper. The
 paper never `\ref`s the supplement (it says "the supplementary material"); the supplement
