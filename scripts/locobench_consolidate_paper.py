@@ -113,7 +113,7 @@ def main() -> None:
     # Figure 4: LCS joint pass with oracle and automatic passages, side by side per model,
     # with the paired drop (automatic minus oracle) written above each pair.
     fig, ax = plt.subplots(figsize=(3.35, 2.25), layout="constrained")
-    local_rows, test_rows = [], []
+    test_rows = []
     for i, (model, name, tag) in enumerate(MODELS):
         d = contrast(f"E11a/{model}/lcs")
         auto, oracle = summary("E11a", "automatic", model, "lcs"), summary("E11a", "oracle", model, "lcs")
@@ -127,8 +127,6 @@ def main() -> None:
         macros[f"co{tag}SelectionGap"] = f"{-d['value']:.1f}"
         macros[f"co{tag}SelectionAuto"] = f"{auto['value']:.1f}"
         macros[f"co{tag}SelectionOracle"] = f"{oracle['value']:.1f}"
-        local_rows.append([name, interval(auto), interval(oracle),
-                           interval(d, True), pvalue(d["p_holm"])])
         for family, key, label in [("Claim order", f"E8/{model}/lcs", "Mean permutation minus canonical"),
                                   ("Passage selection", f"E11a/{model}/lcs", "Automatic minus oracle"),
                                   ("Rating prompt", f"E12/{model}/structured", "Structured minus baseline"),
@@ -146,11 +144,6 @@ def main() -> None:
     fig.legend(fontsize=7.5, loc="outside upper center", ncol=2, frameon=False,
                handlelength=1.2, columnspacing=1.0)
     save(fig, "fig_consolidated_local_main")
-    table("tab_consolidated_selection.tex", "lrrrr", r"Model & Automatic & Oracle & Difference [95\% CI] & Adjusted $p$",
-          local_rows, r"LCS joint pass (\%) with automatic or oracle passage selection on the same 24 families. "
-          r"Differences are automatic minus oracle, in percentage points. Marginal and paired intervals are pointwise question-cluster intervals; "
-          r"the three primary paired tests use Holm correction. GPT-6's oracle bootstrap interval collapses at 100\%; its Wilson diagnostic is [86.2, 100.0], not certainty about the population.",
-          "tab:selection")
     question_order = {"Claim order": 0, "Passage selection": 1, "Rating prompt": 2}
     model_order = {name: i for i, (_, name, _) in enumerate(MODELS)}
     test_rows.sort(key=lambda row: (question_order[row[0]], model_order[row[1]]))
@@ -245,6 +238,30 @@ def main() -> None:
         finish(axs[1,c], title + ": CONTROL", "Excess movement\n("+unit+")")
         axs[1,c].axhline(0, color="#666666", linewidth=.8)
     save(fig, "fig_consolidated_repeats")
+
+    # Main-text figure (Section 5.4): the top row of fig_consolidated_repeats only, same-text
+    # versus cross-text movement on CONTROL, one panel per method with its own units.
+    fig, axs = plt.subplots(1, 2, figsize=(3.35, 1.95), layout="constrained")
+    shares = []
+    for c, (method, title, unit) in enumerate([("lcs", "LCS", "LCS units"), ("rating", "Fine rating", "0–100 points")]):
+        ax = axs[c]
+        for i, (model, name, _) in enumerate(MODELS):
+            v = a["repeats"][f"{model}/{method}/CONTROL"]
+            shares.append(100 * v["same_text"]["value"] / v["cross_text"]["value"])
+            for j, (kind, label, color) in enumerate([("same_text", "Same text, rerun", BLUE),
+                                                      ("cross_text", "Reworded text", ORANGE)]):
+                bar(ax, i + (j - .5) * .36, v[kind], .34, color, label if i == 0 and c == 0 else None)
+        ax.set(xticks=range(3), xticklabels=[name for _, name, _ in MODELS])
+        ax.set_title(title, fontsize=8.5)
+        ax.set_ylabel("Movement (" + unit + ")", fontsize=7.5)
+        ax.tick_params(labelsize=7)
+        ax.grid(axis="y", alpha=.17)
+        ax.set_axisbelow(True)
+    fig.legend(fontsize=7.5, loc="outside upper center", ncol=2, frameon=False,
+               handlelength=1.2, columnspacing=1.0)
+    save(fig, "fig_consolidated_repeats_main")
+    macros["coRepeatSameShareMin"] = f"{min(shares):.0f}"
+    macros["coRepeatSameShareMax"] = f"{max(shares):.0f}"
     table("tab_consolidated_repeats.tex", "lllrrr", r"Model & Method & Edit & Families & Excess [95\% CI] & Run sensitivity",
           repeat_rows, r"Cross-text movement minus same-text movement, using five disjoint complete aggregates. "
           r"LCS is in its raw scale; ratings use 0--100 points. Intervals resample questions conditional on the five observed aggregates. "
@@ -295,9 +312,33 @@ def main() -> None:
                      interval(v["paired"]["lcs_minus_rating"]["joint"],True)])
     # Caption numbers are paper macros (all-numbers-from-macros rule), not literals.
     table("tab_next_main.tex","lrrr",r"Model & LCS & Fine rating & Difference [\dzCiLevel{}\% CI]",rows,
-          r"\textbf{LCS leads truth-aware ratings at equal call counts.} Joint pass (\%) on "
-          r"\nIncLadders{} increasing ladders, with \dzFreshCallsWord{} calls per response and "
-          r"\dzFineScaleMin{}--\dzFineScaleMax{} ratings (App.~\ref{app:next-full}).","tab:next-main",False)
+          r"\textbf{At equal calls, LCS beats ratings.} Joint pass (\%) on "
+          r"\nIncLadders{} ladders; each model makes \dzFreshCallsWord{} calls per response: graphs "
+          r"for LCS or truth-aware \dzFineScaleMin{}--\dzFineScaleMax{} ratings.","tab:next-main",False)
+
+    # App. F.1: the same five-call comparison by ladder type, with rise as well as joint pass.
+    type_rows=[]
+    for model,name,tag in MODELS:
+        for kind,label in [("CONFLICT",r"\cp{conflict}"),("CHAIN",r"\cp{chain}"),("SIGN",r"\cp{sign}"),
+                           ("ALL_INCREASE","All")]:
+            k=f"E6/full/{model}/5/{kind}";v=record("previous/summaries",k,previous["summaries"][k])
+            lcs,rating=v["methods"]["lcs"],v["methods"]["rating"]
+            gap=v["paired"]["lcs_minus_rating"]["joint"]
+            type_rows.append([name if kind=="CONFLICT" else "",label,v["ladders"],
+                              f"{lcs['rise']['value']:.1f}",f"{lcs['joint']['value']:.1f}",
+                              f"{rating['rise']['value']:.1f}",f"{rating['joint']['value']:.1f}",
+                              interval(gap,True)])
+            if kind=="CHAIN":
+                macros[f"co{tag}ChainGap"]=f"{gap['value']:.1f}"
+                macros[f"co{tag}ChainRatingJoint"]=f"{rating['joint']['value']:.1f}"
+                macros[f"co{tag}ChainLcsJoint"]=f"{lcs['joint']['value']:.1f}"
+    table("tab_next_types.tex","llrrrrrr",
+          r"Model & Type & Ladders & LCS rise & LCS joint & Rating rise & Rating joint & Joint difference [\dzCiLevel{}\% CI]",
+          type_rows,
+          r"The five-call comparison of Table~\ref{tab:next-main} by ladder type (\%). Each model makes "
+          r"\dzFreshCallsWord{} calls per response: graphs for LCS or truth-aware "
+          r"\dzFineScaleMin{}--\dzFineScaleMax{} ratings. Differences are LCS minus rating joint pass, in points, "
+          r"with paired question-cluster intervals; per-type intervals are pointwise.","tab:next-types")
     (PAPER/"numbers_consolidated.tex").write_text("% Generated from verified analyses.\n"+"".join(
         f"\\newcommand{{\\{k}}}{{{v}}}\n" for k,v in sorted(macros.items())))
     provenance=dict(source_hashes={str(p.relative_to(ROOT)):sha(p) for p in sources},
@@ -306,7 +347,7 @@ def main() -> None:
                            "Claim order and prompt primary contrasts do not pass their planned Holm correction.",
                            "ECDFs combine tied values and use saved family weights; extraction and view coverage are descriptive."])
     (PAPER/"consolidated_presentation_data.json").write_text(json.dumps(provenance,indent=2,sort_keys=True)+"\n")
-    print(f"Rendered 6 thematic figures, 7 tables, {len(macros)} macros and {len(evidence)} evidence records.")
+    print(f"Rendered 7 thematic figures, 7 tables, {len(macros)} macros and {len(evidence)} evidence records.")
 
 
 if __name__ == "__main__":

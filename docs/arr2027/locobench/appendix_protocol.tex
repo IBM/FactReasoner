@@ -10,18 +10,17 @@ their outcomes or treat reused responses as independent replications.
 
 \begin{table*}[!t]
 \centering\small
-\begin{tabularx}{\textwidth}{@{}p{3.2cm}XX@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-Question & Comparison & Run or subset, and location\\
+Question (paper section) & Comparison & Run or subset, and location\\
 \midrule
-Recover the intended orders & Single-response sweep; \dzFreshCallsWord{}-call LCS and fine ratings; \txFigPairwiseControlsWord{} pairwise control; \txFigSurfaceBaselinesWord{} surface baselines & Full release; Appendices~\ref{app:reference} and~\ref{app:cues}.\\
-Preserve invariances & Exact equality, score-change distributions and same-text repeats & Full release; \txExModelCountWord{}-model and \dzFinalRepeatsWord{}-repeat subsets; Appendix~\ref{app:stability}.\\
-Depend on judge inputs & Rating scale, supplied information, claim permutations and rating prompts & Seven-model, claim-order and prompt subsets; Appendix~\ref{app:judge-design}.\\
-Find relevant context & Full text, construction-guided local views, automatic versus oracle selection & Two distinct context subsets; Appendix~\ref{app:context}.\\
-Recover intended relations & Assessed target/background relations and diagnostic graph replacements & Historical outputs and local views; supplementary material.\\
-Resist surface shortcuts & Matched wording/length, stance-preserving decoys and semantic pairs & Admitted controls and failed pilots; Appendix~\ref{app:controls}.\\
-Handle distance and new writers & Near/far layouts and newly generated question/writer pairs & No validated test comparison; Appendix~\ref{app:feasibility}.\\
-Benefit from scoring or extra calls & Same-graph score variants; first \dzPrefixBudgets{}/\dzPrefixBudgetsTwo{}/\dzPrefixBudgetsFive{} samples & Historical and fresh full-release outputs; Appendix~\ref{app:matched-graphs}.\\
+Recover the intended orders (\S\ref{sec:reference}) & Single-response sweep; LCS on mined and gold graphs; \txFigPairwiseControlsWord{} pairwise control; \txFigSurfaceBaselinesWord{} surface baselines & Full release; Appendices~\ref{app:systems} and~\ref{app:cue-results}.\\
+Equal call counts (\S\ref{sec:targeted}) & \dzFullReleaseCallsWordCap{}-call LCS versus fine ratings; first \dzPrefixBudgets{}/\dzPrefixBudgetsTwo{}/\dzPrefixBudgetsFive{} samples & Full release, fresh calls; Appendices~\ref{app:next-full} and~\ref{app:budgets}.\\
+Sources of instability (\S\ref{sec:targeted}) & Exact equality, score-change distributions and same-text repeats & Full release and \dzFinalRepeatsWord{}-repeat subset; Appendix~\ref{app:stability}.\\
+Evaluator inputs (\S\ref{sec:targeted}) & Rating scale, supplied information, claim permutations and rating prompts & Seven-model, claim-order and prompt subsets; Appendix~\ref{app:judge-design}.\\
+Relevant context (\S\ref{sec:targeted}) & Automatic versus oracle selection; full text versus construction-guided local views & Selection and context subsets; Appendix~\ref{app:context}.\\
+Surface shortcuts, distance and new writers (Limitations) & Matched wording/length, stance-preserving decoys; near/far layouts and new question/writer pairs & Admitted controls and failed pilots; Appendix~\ref{app:controls}.\\
+Human validation (\S\ref{sec:study}) & Pre-registered annotation study & Study items; Appendix~\ref{app:study}.\\
 \bottomrule
 \end{tabularx}
 \caption{Experiments grouped by the behavior they test. A diagnostic subset is a fixed selection of released families, not a held-out dataset. Failed construction gates are reported separately from missing evaluator calls.}
@@ -31,17 +30,27 @@ Benefit from scoring or extra calls & Same-graph score variants; first \dzPrefix
 \subsection{Measures, Ties and Uncertainty}
 \label{app:protocol}
 
-For scores $a,b$ on earlier and later rungs, the relative tie threshold is
-$\epsilon(a,b)=\dzRelTie{}\max(|a|,|b|)$. A rise requires $b-a>\epsilon$, a fall
-$a-b>\epsilon$; all other outcomes are ties. Two zero scores tie. Increase ties are misses;
-Invariance pairs pass when tied. For separation, set the difference to zero on a tied pair and
-to $b-a$ otherwise. With the resulting Increase differences $d_i$ and Invariance differences
-$e_j$, separation (in percent) is
-\[
-\frac{100}{N_I N_V}\sum_{i=1}^{N_I}\sum_{j=1}^{N_V}
-\left[\mathbf{1}\{d_i>|e_j|\}+\tfrac12\mathbf{1}\{d_i=|e_j|\}\right].
-\]
-This weights observed pairs uniformly, including all three comparisons from each ladder.
+\paragraph{Pairs and ties.}
+A ladder $\ell$ has versions $r_{\ell,0},r_{\ell,1},r_{\ell,2}$ and three ordered pairs
+$p=(\ell,i,j)$ with $i<j$. For an evaluator with score $s$, let $a=s(r_{\ell,i})$, $b=s(r_{\ell,j})$
+and $\Delta_p=b-a$. With the relative threshold $\epsilon_p=\dzRelTie{}\max(|a|,|b|)$, pair $p$
+\emph{rises} if $\Delta_p>\epsilon_p$, \emph{falls} if $-\Delta_p>\epsilon_p$, and \emph{ties}
+otherwise; two zero scores tie. Let $\mathcal{L}_I$ be the increasing ladders, $P_I$ their pairs
+and $P_V$ the pairs of the ORDER and CONTROL ladders, with $N_I=|P_I|$ and $N_V=|P_V|$.
+
+\paragraph{The four measures.} In percent,
+\begin{align*}
+\text{Joint pass} &= \frac{100}{|\mathcal{L}_I|}\sum_{\ell\in\mathcal{L}_I}\;
+  \prod_{i<j}\mathbf{1}\{\Delta_{(\ell,i,j)}>\epsilon_{(\ell,i,j)}\},\\
+\text{Rise} &= \frac{100}{N_I}\sum_{p\in P_I}\mathbf{1}\{\Delta_p>\epsilon_p\},\\
+\text{Kept} &= \frac{100}{N_V}\sum_{q\in P_V}\mathbf{1}\{|\Delta_q|\le\epsilon_q\},\\
+\text{Separation} &= \frac{100}{N_I N_V}\sum_{p\in P_I}\sum_{q\in P_V}
+  w\bigl(d_p,|d_q|\bigr),
+\end{align*}
+where $d_p=0$ if $p$ ties and $d_p=\Delta_p$ otherwise, and
+$w(x,y)=\mathbf{1}\{x>y\}+\tfrac12\mathbf{1}\{x=y\}$ counts a win as one and a tie as half. A tie is thus a miss on an improving
+pair and a pass on an invariance pair, and a fall on an improving pair always loses in
+separation. Separation weights observed pairs uniformly, including all three comparisons from each ladder.
 A constant score gets 50. Positive rescaling preserves the statistic and relative ties;
 translation preserves the unthresholded statistic but can change relative ties. Nonlinear
 monotone transforms can change the ordering of differences. For example, changes $0\to1$ and
@@ -50,15 +59,14 @@ compares change magnitudes on the chosen score scale, without an additional nois
 
 For a pairwise judge, each presentation order contributes $+1$, $0$ or $-1$ for preferring the
 later rung, equality or the earlier rung. The sum of the two votes, in $\{-2,-1,0,1,2\}$, replaces
-the score difference. Opposing preferences cancel; one equality plus one preference retains the
-preference. Both orders must answer. Lexicographic composites have decisions but no scalar
-change, so their separation is not reported.
+$\Delta_p$ in all four measures, with $\epsilon_p=0$. Opposing preferences cancel; one equality plus one preference retains the
+preference. Both orders must answer.
 We call a zero net vote a \emph{net tie}, not necessarily an equality judgment. Explicit
 equality requires both orders to answer equality; opposed preferences also produce a net tie.
 The supplementary material separates these cases. Vote separation is an operational
 statistic on these discrete net votes, distinct from change magnitudes of response scores.
 
-Joint pass is the fraction of increasing ladders whose three pairs all rise. Pair rates exclude
+Pair rates exclude
 comparisons with missing scores/answers; joint pass excludes ladders missing any pair. The
 selected pairwise control answers every pair; missing sweep cases are listed in
 Appendix~\ref{app:sweep}. All reported rates use their available populations.
@@ -74,24 +82,11 @@ ladder's three pairs is therefore retained. These intervals describe this diagno
 random sample of natural responses. They condition on the saved model outputs; they do not
 include uncertainty from obtaining new evaluator runs. Exact-tie invariance measures observed
 stability under the stated sampling/aggregation rule, not semantic equivalence in isolation.
-The historical same-text diagnostics use individual saved calls, not independent repeats
-of a complete evaluator. The fresh experiment supplies those repeats
-(supplementary material).
+Independent repeats of a complete evaluator are in Appendix~\ref{app:five-repeats}; the
+historical same-text diagnostics of the supplementary material use individual saved calls instead.
 
-The pooled statistics weight all \txControlPairs{} CONTROL and \txOrderPairs{} ORDER pairs equally. A secondary
-equal-type kept rate averages the two type rates; equal-type separation averages the six
-Increase-type $\times$ Invariance-type separation statistics. Both preserve the original
-pair sets and relative tie rule (supplementary material).
-
-\paragraph{Sensitivity conventions.} Ties counted as half are secondary: the composite,
-reference G-Eval, truth-aware rating and GPT-6-mined LCS then satisfy
-\rfCompIncHalf/\rfGevalIncHalf/\rfAbsVerdIncHalf/\rfLcsGptIncHalf\% of increases. A noise band equal
-to the larger single-run standard deviation keeps \rfGevalInvNoise\% of G-Eval,
-\rfDirectInvNoise\% of direct-rating and \rfAbsVerdInvNoise\% of truth-aware-rating invariances.
-This is permissive: random \dzCoarseScaleMinTwo{}--\dzCoarseScaleMaxTwo{} ratings averaged over \dzRandomRunsFiveWord{}/\dzRandomRunsThreeWord{} runs keep
-\rfRandomInvNoiseFive/\rfRandomInvNoiseThree\%, because the band is the spread of one run rather
-than the mean. Within $\dzLcsNoiseTol{}$ on the LCS scale, the GPT-6/gpt-oss graph miners keep
-\rfLcsGptInvNoise/\rfLcsOssInvNoise\%. Neither sensitivity replaces the primary relative-tie rule.
+The pooled statistics weight all \txControlPairs{} CONTROL and \txOrderPairs{} ORDER pairs equally.
+Secondary sensitivity conventions (ties as half, noise bands) are in the supplementary material.
 
 \subsection{Evaluators and Inputs}
 \label{app:systems}
@@ -110,27 +105,28 @@ Evaluator & Input and task & Calls and combination\\
 \midrule
 LCS / graph extraction & Text and supplied claims; labels used afterward in scoring &
 \dzRefGraphSamplesWordCapTwo{} graph samples; majority vote, then exact scoring.\\
+LCS on gold graphs (control) & Gold graphs and truth labels; no text & No evaluator calls; exact scoring.\\
 Sweep G-Eval & Text; discourse coherence & \dzSweepOpenRunsWordCap{} ratings for open-weight models, \dzSweepFrontierRunsWordFour{} for frontier models.\\
-Sweep direct & Text; generic argument rating & Same run counts; mean integer rating.\\
+Sweep direct & Text; argument hangs together without contradiction & Same run counts; mean integer rating.\\
 Sweep truth-aware & Text and labelled claims; material relations & Same run counts; mean integer rating.\\
-Reference GPT-6 rating & Text and labelled claims; material relations & \dzRefRatingRunsWordCap{} integer ratings; mean.\\
 Fresh fine rating & Text and labelled claims; material relations & \dzNextRatingSamplesWordCap{} integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings; mean.\\
 GPT-6 pairwise control & Two texts and labelled claims; material relations & \dzPairCallsPerOrderWordCap{} call in each order; net preference.\\
 Text-only surface baselines & Text; length, discourse-marker count, RC and entity proxies & No evaluator calls; deterministic scores.\\
 Factual precision & Supplied truth labels and claim stances; fraction of asserted claims that are true & No evaluator calls; deterministic score.\\
 \bottomrule
 \end{tabularx}
-\caption{Inputs and aggregation for the displayed evaluations. Retries are excluded from
-call counts. Historical G-Eval/direct reference runs use \dzRefJudgeRunsWord{} calls; they are retained in
-the data, while the main figure shows the sweep settings.}
+\caption{Inputs and aggregation for the evaluations of Section~\ref{sec:use}. Retries are excluded from
+call counts. Historical GPT-6 reference runs (G-Eval and direct with \dzRefJudgeRunsWord{} calls) are retained in
+the data and used only in the supplementary material; the main figure shows the sweep settings.}
 \label{tab:config}
 \end{table*}
 
 \paragraph{Single-response judge sweep.}
 \label{app:sweep}
 The \dzSweepModelsWord{} models in Figure~\ref{fig:ref-main} each receive \dzSweepPromptsWord{} prompts:
-G-Eval, direct rating and truth-aware rating. The first two rate discourse
-coherence and generic argument quality; the third uses our material-relation
+G-Eval, direct rating and truth-aware rating. G-Eval rates discourse
+coherence, direct rating whether the response hangs together as an argument
+without contradicting itself, and truth-aware rating uses our material-relation
 construct. Comparing those protocols changes both rubric and supplied
 information. Appendix~\ref{app:ex-factorial} holds the rubric fixed.
 
@@ -175,7 +171,7 @@ Both filter stop words, use words of at least \dzNounProxyMinLettersWord{} lette
 sentences at final punctuation. Stored scores are clipped to $\dzScoreClipRange{}$; the entity
 proxy is nearly constant on this release. These are lexical-cohesion approximations from
 the companion paper, not implementations of a learned discourse metric.
-Figure~\ref{fig:ref-main} shows these \dzCueBaselineCountWord{} baselines in yellow below the pairwise control.
+Figure~\ref{fig:ref-main} shows these \dzCueBaselineCountWord{} baselines in yellow below the two controls.
 
 \subsection{Evaluation Runs and Diagnostic Subsets}
 \label{app:panels}
@@ -209,6 +205,7 @@ method; Appendix~\ref{app:calls} gives total model calls per collection.}
 \end{table*}
 
 \subsection{Seven-Model Diagnostic Subset}
+\label{app:seven}
 Before collecting outputs, a SHA-256 ordering with seed \dzSevenSeed{} selected \dzSevenFamiliesPerCellWord{}
 families per primary-type/domain cell, with distinct questions. The subset contains
 \txSevenFamilies{} families and \txSevenResponses{} responses: \txSevenIncLadders{} increasing ladders, \txSevenOrderLadders{} ORDER ladders and \txSevenControlLadders{}

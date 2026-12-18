@@ -72,9 +72,9 @@ We make three contributions:
   \item \textbf{An evaluation protocol} (\S\ref{sec:task}) that scores responses independently 
   and distinguishes ordering (joint pass, rise), exact stability (kept), and the 
   magnitude of score differences (separation). 
-  \item \textbf{An empirical study} (\S\S\ref{sec:reference}--\ref{sec:eval-summary}) comparing a \dzSweepModelsWord{}-model 
+  \item \textbf{An empirical study} (\S\S\ref{sec:reference}--\ref{sec:targeted}) comparing a \dzSweepModelsWord{}-model 
   judge sweep, LCS, and \dzSurfaceBaselinesWord{} text baselines. Results reveal 
-  challenges across all evaluators, further examined through targeted experiments 
+  challenges across all evaluators, further examined through diagnostic experiments 
   on call budgets, repeats, evaluator inputs, passage selection, and surface cues. 
 \end{itemize} 
 
@@ -123,23 +123,18 @@ not change.
 \input{sec_benchmark}
 \input{sec_evaluation}
 
-\section{Human Validation}
-\label{sec:study}
-Model validation leaves three questions open: whether each filler draws exactly
-its intended link, whether readers agree with the declared orders, and whether
-people agree with the committee on admitted and rejected fillers. A
-pre-registered study tests them (App.~\ref{app:study}); its results will be
-reported here.
-\StudyPlaceholder
-
 \section{Conclusion}
 \label{sec:conclusion}
 LoCoBench tests whether evaluators of long-form answers reward better relations
-among fixed claims and ignore edits that preserve them. Our evaluation suggests
-that logical coherence is not yet measured reliably from a single response:
-making the relations explicit as a graph brings scores much closer to the
-intended orders, but stability under relation-preserving edits and the
-selection of relevant passages remain open. We release the benchmark and
+among fixed claims and ignore edits that preserve them. Single-response judges
+order few complete ladders, although a pairwise judge that sees both versions
+recovers most orders. Making the relations explicit as a graph closes much of
+this gap: at equal call counts, LCS orders far more ladders than truth-aware
+ratings, mostly through CHAIN ladders. Two limits remain. Scores still move
+under relation-preserving edits, mostly because reruns of the same text vary,
+and an automatic passage selector misses most edits and falls far below an
+oracle selection. Finer ratings trade stability for ordering, so joint pass,
+kept and separation should be reported together. We release the benchmark and
 evaluation pipeline as diagnostic resources for these questions.
 
 \section*{Limitations}
@@ -148,10 +143,10 @@ evaluation pipeline as diagnostic resources for these questions.
 The original edits can change length, connective phrases and, for SIGN, factual precision.
 Some linked fillers explicitly discuss the claims rather than connecting their subject matter;
 \lbMetaConflict{} of \lbMetaConflictN{} linked CONFLICT fillers do so. The matched-surface
-extension controls word and marker counts, but admits only \exAdmitted/\exCandidates{}
+extension controls word and marker counts (App.~\ref{app:ex-surface}), but admits only \exAdmitted/\exCandidates{}
 responses. A second attempt admits no complete matched ladders and only \txDecoyPairsWord{}
-stance-preserving decoy pairs, all from \txDecoyGeneratorsWord{} assigned generator. Other stylistic cues remain.
-Neither the post-hoc cue analysis nor these sparse controls establishes freedom from shortcuts.
+stance-preserving decoy pairs, all from \txDecoyGeneratorsWord{} assigned generator (App.~\ref{app:next-surface}). Other stylistic cues remain.
+Neither the post-hoc cue analysis (App.~\ref{app:cue-results}) nor these sparse controls establishes freedom from shortcuts.
 
 \paragraph{Construct and coverage.}
 The relations are material: a satisfied entailment between two true claims
@@ -161,7 +156,8 @@ independent paragraphs. These English, academic-style answers are diagnostics,
 not a sample of natural responses. Long answers alone do not establish a need
 for long-range reasoning. Local views retain the full claim list; oracle views
 know the construction, and the automatic comparison tests one lexical selector.
-No validated distance or new-question writer comparison was obtained.
+No validated distance or new-question writer comparison was obtained
+(App.~\ref{app:feasibility}).
 The evaluation does not test claim extraction or factual verification.
 
 \paragraph{Labels and generation.}
@@ -170,14 +166,15 @@ vendor. A reference extractor also shares a vendor with a committee member.
 Labels and admission decisions come from model judgments, deterministic repairs and
 manual corrections (App.~\ref{app:checks}). Some alternatives are labelled from the
 response's own text. Truth values are stipulated for \lbStipClaimPct\% of distinct claims;
-world-verifiable subgroup results are reported separately. Families also share style and
+world-verifiable subgroup results are in the supplementary material. Families also share style and
 sometimes questions: \lbDupFamilies{} families form \lbDupGroups{} repeated-question groups.
 The independent human study remains pending.
 
 \paragraph{Evaluation settings.}
 The judge sweep uses different run counts and related but different rubrics.
 Provider defaults are not always recorded completely. Fresh full-release
-comparisons match calls, but extraction uses more tokens than rating and
+comparisons match calls, but extraction uses more tokens than rating
+(App.~\ref{app:budgets}) and
 reasoning effort is not equalized. Diagnostic subsets reuse released families and sometimes
 questions; averaging opposite permutation effects can conceal sensitivity.
 Small, nonsignificant changes do not establish equivalence. Bootstrap intervals

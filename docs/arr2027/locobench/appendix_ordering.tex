@@ -1,27 +1,19 @@
 \section{Ordering Results}
 \label{app:reference}
-This appendix completes Section~\ref{sec:reference}: the five-call comparison, surface baselines,
-simpler scores on the same graphs and call budgets. Results by ladder type, pairwise-control
-diagnostics, truth-status groups and related score readouts are in the supplementary material. Evaluators and populations are defined in Appendix~\ref{app:eval-design}.
+This appendix supports Sections~\ref{sec:reference} and~\ref{sec:targeted}: the surface
+baselines of the main comparison (App.~\ref{app:cue-results}), the equal-call comparison of LCS
+and fine ratings (App.~\ref{app:next-full}) and its sampling budgets and token use
+(App.~\ref{app:budgets}). Results by ladder type on the full release, pairwise-control
+diagnostics, truth-status groups, simpler scores on the same graphs and further surface
+diagnostics are in the supplementary material. Evaluators and populations are defined in
+Appendix~\ref{app:eval-design}.
 
-\subsection{Fine Ratings and Equal Call Counts}
-\label{app:next-full}
-The rating-resolution experiment showed that coarse ratings can hide improvements.
-We therefore compare \dzFreshCallsWord{}-call LCS with the mean of \dzNextRatingSamplesWord{} truth-aware integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings on
-all \txNextIncFamilies{} improving families (\txFreshIncQuestions{} distinct questions), using only fresh samples.
-Table~\ref{tab:next-main} gives the paired joint-pass differences. All \dzNextModelsWord{}
-are positive after Holm correction across the \txFreshFormalTestsWord{} full-release tests
-(adjusted $p<\txFreshHolmBound{}$). The comparison establishes a gap between the stated
-evaluator procedures under equal call counts. It does not isolate probabilistic
-scoring from graph extraction, input use or reasoning effort.
-
-\subsection{Surface Baselines and Edit Types}
+\subsection{Surface Baselines}
 \label{app:cue-results}
-\label{app:steps}
 \paragraph{What their scores show.}
 All \dzCueBaselineCountWord{} cover the full release: \lbItems{} responses, \nIncLadders{} improving
 ladders and \nInvPairs{} invariance pairs. Discourse-marker count, response length
-and the RC proxy pass \txCueMarkFullJoint{}\%, \txCueLenJoint{}\% and \txCueDiscRcJoint{}\% of ladders, respectively.
+and the RC proxy pass \rfMarkFullJoint{}\%, \rfLenJoint{}\% and \rfDiscRcJoint{}\% of ladders, respectively.
 Thus some intended orders are recoverable from surface cues. The marker result
 uses a lexicon designed after inspecting the fillers, not an independent test
 of generalization. Factual precision and the entity proxy each have zero joint
@@ -32,21 +24,7 @@ of 50\%. These descriptive results show why joint pass, kept and separation
 must be read together. Figure~\ref{fig:ref-main} reports question-cluster
 intervals; these comparisons add no significance tests.
 
-\paragraph{Additional diagnostics.}
-Separate from the \dzCueBaselineCountWord{} plotted baselines, the post-hoc composite compares
-factual precision, then full discourse-marker count, then length, using the
-first unequal cue.
-Response-sentence NLI averages entailment minus contradiction probability
-over ordered sentence pairs using \path{cross-encoder/nli-deberta-v3-base},
-with a \dzNliMaxTokens{}-token truncation limit. Its set of ordered sentence pairs is
-unchanged by paragraph permutations.
-
-CONFLICT and CHAIN preserve stance and factual precision. SIGN's first step
-removes a derivation without changing either; its second changes stance in
-all \txSignStanceChangeSecond{} ladders and raises precision in \txSignPrecRiseSecond{}. The composite rises on \txSignCompPlusRiseFirst{}/\txSignStepN{} first
-steps and \txSignCompPlusRiseSecond{}/\txSignStepNTwo{} second steps. LCS on GPT-6 graphs rises on \txSignLcsGptRiseFirst{}/\txSignStepNThree{} and \txSignLcsGptRiseSecond{}/\txSignStepNFour{}.
-The remaining \txSignNoPrecRiseSecondWord{} falsehoods were already retracted elsewhere.
-
+\paragraph{Post-hoc cue analysis.}
 Cue effects cannot be separated merely by grouping all pairs by length or
 marker direction: those cues also vary by ladder type and step.
 The archived exploratory analysis instead compares overlapping cells within
@@ -57,37 +35,35 @@ question prospectively, subject to its admission limits. Exact lexicons,
 cell weights and all post-hoc results remain in the released analysis code
 and \path{review_followup.json}.
 
-\subsection{A Brief Comparison with Simpler Scores}
-\label{app:matched-graphs}
-The companion paper derives three alternatives to LCS. Write
-$v_r=\pi(E_r)$ for the prior probability of violating relation $r$,
-$w_r=-\log(1-p_r)$, and $b_r=\mathbf1\{\xs\in E_r\}$. The alternatives are
-\begin{align*}
-\Lambda^{\mathrm{cl}}&=\sum_r w_r(v_r-b_r),\\
-\Lambda^\perp&=\sum_r\left[\log\psi_r(\xs)-\log(1-p_rv_r)\right],\\
-\Sigma_{\pm}&=\sum_r p_r(1-2b_r).
-\end{align*}
-These are clause evidence, independent evidence and the signed sum,
-respectively, using the companion paper's notation.
-All three can order the benchmark's elementary improvements. Their treatment
-of other graph changes differs; the companion paper gives the theory and
-comparisons, including competitive clause-evidence results.
+\subsection{Fine Ratings and Equal Call Counts}
+\label{app:next-full}
+Coarse ratings can hide improvements behind ties (App.~\ref{app:resolution}).
+We therefore compare \dzFreshCallsWord{}-call LCS with the mean of \dzNextRatingSamplesWord{} truth-aware integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings on
+all \txNextIncFamilies{} improving families (\txFreshIncQuestions{} distinct questions), using only fresh samples.
+Table~\ref{tab:next-main} gives the paired joint-pass differences. All \dzNextModelsWord{}
+differences are positive after Holm correction across the \txFreshFormalTestsWord{} full-release tests
+(adjusted $p<\txFreshHolmBound{}$). The comparison establishes a gap between the stated
+evaluator procedures under equal call counts. It does not isolate probabilistic
+scoring from graph extraction, input use or reasoning effort.
 
-Table~\ref{tab:variants-brief} gives a limited comparison on the same saved
-GPT-6 graphs. The signed sum is the score called \emph{weighted count} in the
-analysis files. An unweighted count, $\sum_r(1-2b_r)$, is an additional
-baseline, not one of the companion paper's three variants.
-The signed sum's rise advantage over LCS is \txVariantSignedRiseGain{} points [\txVariantSignedRiseGainLo{}, \txVariantSignedRiseGainHi{}].
-On the \txExModelCountWord{}-model subset, LCS minus signed-sum rise ranges from
-\exLcsWeightedDifferenceMin{} to \exLcsWeightedDifferenceMax{} points;
-every paired interval includes zero. These results do not establish a
-consistent LCS advantage. The fresh five-call full-release comparison gives
-the same conclusion for joint pass (Table~\ref{tab:next-variants}). Clause and
-independent evidence were not added to the fresh three-model comparisons.
-\input{tab_presentation_variants}
-\input{tab_next_variants}
+\paragraph{By ladder type.} Table~\ref{tab:next-types} breaks the comparison down by type.
+The lead is concentrated on \cp{chain} ladders: ratings order only
+\coOssChainRatingJoint--\coGptChainRatingJoint\% of them and LCS
+\coOssChainLcsJoint--\coGptChainLcsJoint\%, a gap of \coOssChainGap--\coGptChainGap{}
+points. Ratings rise on about half of the \cp{chain} pairs but rarely on all three pairs of
+a ladder. On \cp{conflict}, GPT-6 ratings nearly match LCS, while gpt-oss and Muse ratings
+trail. On \cp{sign} the gap is smaller, and its interval includes zero for gpt-oss.
+The per-type intervals are pointwise and were not part of the planned tests.
+
+\paragraph{Related results.} The same run supplies the sampling-budget curves and token use
+(App.~\ref{app:budgets}, Figure~\ref{fig:next-budget}) and the full-release kept and separation
+results of Appendix~\ref{app:stability}. Its design and coverage are in
+Appendix~\ref{app:next-design}. The supplementary material compares LCS with simpler scores on
+the same graphs.
+\input{tab_next_types}
 
 \subsection{Sampling Budgets and Token Use}
+\label{app:budgets}
 \paragraph{Sampling and resources.}
 Fixed first-\dzPrefixBudgets{}, first-\dzPrefixBudgetsTwo{} and first-\dzPrefixBudgetsFive{} prefixes recompute the graph vote with the
 appropriate denominator, using the same complete families. More samples

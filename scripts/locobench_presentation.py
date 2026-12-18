@@ -109,9 +109,10 @@ def refresh_surface_data():
     boot = reference.Boot(family_clusters, seed=0)
     entity = dict(key="disceg", kind="text", label="entity proxy", truth=False,
                   joint=list(boot.share(ladders, reference.joint_pass(decisions))),
+                  inc=list(boot.share(ladders, reference.inc_rise(decisions))),
                   inv=list(boot.share(ladders, reference.inv_kept_ok(decisions))),
                   sep=list(reference.boot_separation(boot, scores, ladders)))
-    for field, saved in [("joint", "joint"), ("inv", "inv_kept"), ("sep", "sep")]:
+    for field, saved in [("joint", "joint"), ("inc", "inc_rise"), ("inv", "inv_kept"), ("sep", "sep")]:
         assert abs(entity[field][0] - REF["rates"]["disceg"][saved]) < 1e-10
     rows = {row["key"]: row for row in REF["figure"] if "key" in row}
     rows["disceg"] = entity
@@ -140,13 +141,16 @@ def main_comparison():
     for row in surface_rows:
         if row["key"] != "disceg":
             assert row == rows[row["key"]]
-    pair_y = 2 + len(models)
+    # Controls: LCS on the gold graphs (checks the implementation) and the pairwise judge
+    # (an easier task); both sit apart from the single-response evaluators.
+    gold_y = 2 + len(models)
+    pair_y = gold_y + 1
     surface_y = [pair_y + 1.05 + .65*i for i in range(len(surface_rows))]
     positions = list(range(pair_y + 1)) + surface_y
     labels = (["LCS / GPT-6", "LCS / gpt-oss"] + [n for _, n in models]
-              + ["GPT-6 pair control"] + [name for _, name in SURFACE_NAMES])
+              + ["LCS / gold graphs", "GPT-6 pair control"] + [name for _, name in SURFACE_NAMES])
     data = []
-    fig, axes = plt.subplots(1, 3, figsize=(7.1, 5.25), layout="constrained")
+    fig, axes = plt.subplots(1, 4, figsize=(7.1, 5.25), layout="constrained")
     light_blue, light_purple, light_yellow = "#c5dcf0", "#e0d0eb", "#f7e5ab"
     protocols = [("geval", "#dedede", -.25), ("direct", "#f6d6bc", 0),
                  ("absverd", "#c5e5d9", .25)]
@@ -161,8 +165,9 @@ def main_comparison():
         ax.hlines(y, lo, hi, color="#252525", linewidth=.8, zorder=4)
         ax.vlines([lo, hi], y-.065, y+.065, color="#252525", linewidth=.8, zorder=4)
 
-    for a, metric, title in zip(axes, ["joint", "inv", "sep"],
-                               ["All three ordered (%)", "Unchanged pairs kept (%)", "Separation (%)"]):
+    # Panels follow the order of the measures in Section 5.1: joint pass, rise, kept, separation.
+    for a, metric, title in zip(axes, ["joint", "inc", "inv", "sep"],
+                               ["Joint pass (%)", "Rise (%)", "Kept (%)", "Separation (%)"]):
         axis(a, title, labels if a is axes[0] else [""]*len(labels), (-3, 103))
         a.set_yticks(positions, labels if a is axes[0] else [""]*len(labels))
         a.set_ylim(surface_y[-1] + .5, -.65)
@@ -174,24 +179,25 @@ def main_comparison():
                 bar(a, rows[key][metric], y+offset, color)
                 if a is axes[0]:
                     data.append(rows[key])
+        bar(a, rows["lcsgold"][metric], gold_y, light_purple, height=.48)
         bar(a, rows["pairverd"][metric], pair_y, light_purple, height=.48)
         for y, row in zip(surface_y, surface_rows):
             bar(a, row[metric], y, light_yellow, height=.42)
-        for boundary in [1.5, pair_y-.5, pair_y+.5]:
+        for boundary in [1.5, gold_y-.5, pair_y+.5]:
             a.axhline(boundary, color="#cccccc", linewidth=.7)
         a.set_xticks([0, 25, 50, 75, 100])
         if metric == "sep":
             a.axvline(50, color=GRAY, linewidth=.7, linestyle=":")
     swatches = [("LCS", light_blue), ("G-Eval", protocols[0][1]),
                 ("Direct", protocols[1][1]), ("Truth-aware", protocols[2][1]),
-                ("Pairwise control", light_purple), ("Surface baselines", light_yellow)]
+                ("Controls", light_purple), ("Surface baselines", light_yellow)]
     fig.legend([Patch(facecolor=color, edgecolor="#a5a5a5", linewidth=.35)
                 for _, color in swatches], [label for label, _ in swatches],
                loc="upper center", ncol=6, frameon=False, bbox_to_anchor=(.5, 1.06),
                handlelength=1.3, columnspacing=1.0)
     AUDIT["sources"][str(SURFACE_DATA.relative_to(ROOT))] = hashlib.sha256(SURFACE_DATA.read_bytes()).hexdigest()
     save(fig, "fig_benchmark_evaluators",
-         [rows["lcsgpt"], rows["lcsoss"], *data, rows["pairverd"], *surface_rows])
+         [rows["lcsgpt"], rows["lcsoss"], *data, rows["lcsgold"], rows["pairverd"], *surface_rows])
 
 
 def surface():
@@ -268,6 +274,23 @@ def resolution():
                      else [("Change in exact kept", ORANGE, "o")])
         ax.set_xlabel("0–100 minus 1–5 (points)")
     save(fig,"fig_controls_resolution",data)
+
+
+def resolution_main():
+    """Section 5.4 candidate: the rise and CONTROL-kept panels of fig_controls_resolution, one column."""
+    fig, axes = plt.subplots(1, 2, figsize=(3.35, 2.35), layout="constrained")
+    data = {}
+    for ax, group, title, color, limit in zip(
+            axes, ["increase", "CONTROL"], ["Rise", "CONTROL kept"], [BLUE, ORANGE],
+            [(-15, 42), (-66, 6)]):
+        for i, model in enumerate(MODELS):
+            d = EX["e3"]["paired_differences"][model]["rating_truth_101-minus-rating_truth_5"][group]
+            point(ax, d, i, color)
+            data[model + "/" + group] = d
+        axis(ax, title, LABELS if ax is axes[0] else [""] * len(LABELS), limit, True)
+        ax.title.set_fontsize(8.5)
+        ax.set_xlabel("Change (points)", fontsize=7.5)
+    save(fig, "fig_resolution_main", data)
 
 
 def information():
@@ -360,11 +383,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--figure3-only", action="store_true",
                         help="Update Figure 3 and its provenance without rewriting other paper assets.")
+    parser.add_argument("--resolution-main", action="store_true",
+                        help="Update only the one-column rating-resolution figure and its provenance.")
     parser.add_argument("--refresh-surface-data", action="store_true",
                         help="Rebuild surface-baseline data offline from saved reference scores.")
     args = parser.parse_args()
     if args.refresh_surface_data:
         refresh_surface_data()
+    if args.resolution_main:
+        resolution_main()
+        path = PAPER / "presentation_data.json"
+        saved = json.loads(path.read_text())
+        saved["figures"].update(AUDIT["figures"])
+        path.write_text(json.dumps(saved, indent=2) + "\n")
+        print("Updated the one-column resolution figure; other presentation assets preserved.")
+        return
     if args.figure3_only:
         main_comparison()
         path = PAPER / "presentation_data.json"
@@ -374,7 +407,7 @@ def main():
         path.write_text(json.dumps(saved, indent=2) + "\n")
         print("Updated Figure 3 with five surface baselines; other presentation assets preserved.")
         return
-    main_comparison();surface();repeats();resolution();information();tables();model_key()
+    main_comparison();surface();repeats();resolution();resolution_main();information();tables();model_key()
     (PAPER/"presentation_data.json").write_text(json.dumps(AUDIT,indent=2)+"\n")
     print("Rendered five figures, four result tables and the model-name key from saved results.")
 
