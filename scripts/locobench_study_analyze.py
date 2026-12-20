@@ -216,7 +216,15 @@ def rater_ok(k, ans):
     return link_ok and status_ok, ans.get("other") == "Yes", got
 
 
-RATERS = 3   # registered raters per item (D6)
+RATERS = 3       # registered raters per item (D6)
+MIN_RATERS = 2   # §7: a filler or pair with fewer valid readings is dropped
+
+
+def complete(task, ans):
+    """§7: a screen with a missing required answer is dropped."""
+    if task == "task1":
+        return all(ans.get(f) is not None for f in ("link", "stance_x", "stance_y", "other"))
+    return PREF.get(ans.get("preference")) is not None
 
 
 def registered_view(key, ex, excluded, registered):
@@ -229,13 +237,10 @@ def registered_view(key, ex, excluded, registered):
             return None
         return t if task == "task1" else (k["ladder"], tuple(k["rungs"]))
 
-    def valid(task, ans):
-        return ans.get("link") is not None if task == "task1" else PREF.get(ans.get("preference")) is not None
-
     out = {}
     for task in ("task1", "task2"):
         n = collections.Counter(unit(task, t) for a, t, ans, _ in ex[task]
-                                if a in registered and a not in excluded and valid(task, ans))
+                                if a in registered and a not in excluded and complete(task, ans))
         out[task] = [r for r in ex[task] if r[0] in registered
                      or (unit(task, r[1]) is not None and n[unit(task, r[1])] < RATERS)]
     return out
@@ -269,12 +274,15 @@ def analyze(key, ex, excluded, registered=None):
     links = collections.defaultdict(list)
     for a, t, ans, _ in ex["task1"]:
         k = key["task1"].get(t)
-        if not k or k["check"] or a in excluded:
+        if not k or k["check"] or a in excluded or not complete("task1", ans):
             continue
         ok, other, got = rater_ok(k, ans)
         per[t].append((ok, other))
         if got:
             links[t].append(got)
+    R["dropped"] = {"task1": sum(len(v) < MIN_RATERS for v in per.values())}
+    per = {t: v for t, v in per.items() if len(v) >= MIN_RATERS}
+    links = {t: v for t, v in links.items() if t in per}
     verdict = {}
     for t, v in per.items():
         n = len(v)
@@ -342,6 +350,10 @@ def analyze(key, ex, excluded, registered=None):
         by_pair[u].append(score)
         prefs[u].append(score)
         by_pair[u + ("type",)] = k["type"]
+    short = [u for u, v in by_pair.items() if len(u) == 2 and len(v) < MIN_RATERS]
+    R["dropped"]["task2"] = len(short)
+    for u in short:
+        del by_pair[u], prefs[u]
     inc = {u: v for u, v in by_pair.items() if len(u) == 2
            and by_pair[u + ("type",)] in ("CONFLICT", "CHAIN", "SIGN")}
     ctl = {u: v for u, v in by_pair.items() if len(u) == 2 and by_pair[u + ("type",)] == "CONTROL"}
@@ -428,6 +440,8 @@ def report(R, M):
     L = ["# LoCoBench human validation study: results", ""]
     L.append(f"Excluded annotators: {R['excluded'] or 'none'}; attention-check failures "
              f"{R['check_fails']}.")
+    L.append(f"Items dropped with fewer than {MIN_RATERS} valid readings (prereg 7): "
+             f"{R['dropped']}.")
     if R.get("substituted"):
         L.append(f"Readings of annotator 5 substituted for missing registered readings (D8): "
                  f"{R['substituted']}.")
@@ -555,20 +569,14 @@ def simulate(key, bundles, out, seed=1):
             json.dump(res, open(os.path.join(d, f"{task}.json"), "w"))
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--key", default="docs/arr2027/locobench/study/locobench-study/key/key.json")
-    ap.add_argument("--exports", default="docs/arr2027/locobench/study/locobench-study/exports")
-    ap.add_argument("--bundles", default="docs/arr2027/locobench/study/locobench-study/bundles")
-    ap.add_argument("--out", default="docs/arr2027/locobench/study/locobench-study/results")
-    ap.add_argument("--exclude", type=int, nargs="*", default=[])
-    ap.add_argument("--simulate", action="store_true")
-    args = ap.parse_args()
-    raw = open(args.key, "rb").read()
-    want = open(os.path.join(os.path.dirname(args.key), "key.sha256")).read().split()[0]
+def load_key(path):
+    """The gold key, checked against its committed hash, with annotator 5's addendum (D8)
+    merged in after its own hash check."""
+    raw = open(path, "rb").read()
+    want = open(os.path.join(os.path.dirname(path), "key.sha256")).read().split()[0]
     assert hashlib.sha256(raw).hexdigest() == want, "the key does not match its committed hash"
     key = json.loads(raw)
-    add_p = os.path.join(os.path.dirname(args.key), "key_annotator5.json")
+    add_p = os.path.join(os.path.dirname(path), "key_annotator5.json")
     if os.path.exists(add_p):  # D8: annotator 5's key addendum
         add_raw = open(add_p, "rb").read()
         add_want = open(add_p.replace(".json", ".sha256")).read().split()[0]
@@ -578,6 +586,19 @@ def main() -> int:
         assert not (set(add["task1"]) | set(add["task2"])) & (set(key["task1"]) | set(key["task2"]))
         key["task1"].update(add["task1"])
         key["task2"].update(add["task2"])
+    return key
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--key", default="docs/arr2027/locobench/study/locobench-study/key/key.json")
+    ap.add_argument("--exports", default="docs/arr2027/locobench/study/locobench-study/exports")
+    ap.add_argument("--bundles", default="docs/arr2027/locobench/study/locobench-study/bundles")
+    ap.add_argument("--out", default="docs/arr2027/locobench/study/locobench-study/results")
+    ap.add_argument("--exclude", type=int, nargs="*", default=[])
+    ap.add_argument("--simulate", action="store_true")
+    args = ap.parse_args()
+    key = load_key(args.key)
     if args.simulate:
         simulate(key, args.bundles, args.exports)
     ex = load_exports(args.exports)
@@ -585,7 +606,7 @@ def main() -> int:
     if any(a not in B.ANNOTATORS for task in ex.values() for a, *_ in task):
         R["all_raters"] = {k: v for k, v in analyze(key, ex, args.exclude).items()
                            if k in ("H1", "H2", "H3", "H4", "alpha_link", "alpha_link_coupling",
-                                    "alpha_pref", "excluded")}
+                                    "alpha_pref", "excluded", "dropped")}
     M = rescore_metrics(R, EVAL)
     os.makedirs(args.out, exist_ok=True)
     open(os.path.join(args.out, "report.md"), "w").write(report(R, M))

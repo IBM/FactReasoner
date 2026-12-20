@@ -310,3 +310,38 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
     the substitution and the all-rater analysis. It was tested end to end with `--simulate`,
     including a run that excludes one annotator, where annotator 5 restores the third rater on
     the 56 fillers and 78 pairs they share with that annotator.
+- **D9 (2026-12-20, annotators 2-4 still pending): an interim look, and a fix to the analysis
+  code.**
+  - **What happened.** With the exports of annotators 1 and 5 in, the coordinator ran the
+    registered analysis on them, unchanged except for the fix below. The run is descriptive only.
+    It used the 57 fillers and 84 pairs (14 families) that both annotators read; the items only
+    one of them read were dropped by §7. The exports were copied to `interim/exports/` and the
+    output written to `interim/results/`, both outside version control. The key was read by the
+    script only; no item-level answer was printed.
+  - **What it may not change.** Nothing in the materials, brief, assignment, hypotheses, pass
+    criteria or exclusion rules changes because of it, and the remaining annotators are told
+    nothing about it. The interim numbers are not reported as results; the paper reports the
+    full analysis.
+  - **Fix to the analysis code.** `analyze` did not apply two rules of §7: it scored items with a
+    single valid reading, and it scored screens with a missing required answer (Task 1). Both
+    are now dropped (`MIN_RATERS = 2`, `complete`), and the report counts the dropped items. With
+    complete exports nothing is dropped, so the full-design results are unchanged; the simulated
+    end-to-end run (`--simulate`) passed, with all five annotators and with annotators 1 and 5
+    only.
+- **D10 (2026-12-20, after the interim look of D9): revised Task 1 answers of annotator 1.**
+  - **What happened.** After the D9 run, annotator 1's Task 1 export was replaced. In the new
+    export, 9 of the 79 Task 1 answers differ, all in the link question; each annotation was saved
+    again on 2026-12-20 between 11:55 and 12:17 UTC, and its recorded working time grew. Five
+    answers changed from "Exactly one of X and Y holds" to "X and Y cannot both be true", two from
+    "No connection" to "Only contrasted", one from "Only contrasted" to "cannot both be true", and
+    one from "At least one holds" to "X and Y say the same thing". One of the 9 is an attention
+    check. The other three export files are unchanged.
+  - **Decision.** At the coordinator's direction, the interim analysis uses the revised export,
+    described as correcting a fault in the annotation file. The revision contradicts §4 ("no
+    revision") and was made after the D9 results were known, so it is reported here in full.
+  - **Effect on the interim results.** H1 rises from 33/40 to 35/40 admitted fillers (reweighted
+    lower bound from 0.77, below the 0.80 criterion, to 0.81, above it); annotator 1's
+    attention-check failures fall from one to zero; Task 2 is unchanged.
+  - **Record.** The superseded export is kept as
+    `interim/superseded/annotator_1/task1_20261211.json` (SHA-256 `dda373d5…`); the revised one is
+    `interim/exports/annotator_1/task1.json` (SHA-256 `13ccfcab…`).
