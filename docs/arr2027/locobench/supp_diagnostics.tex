@@ -1,0 +1,107 @@
+\section{Further Diagnostics}
+\label{supp:diagnostics}
+This section gives diagnostics of the paper's runs that its appendix does not need: local
+views of the surface-control subset, sampling budgets and score-change distributions of the
+equal-call comparison, relation recovery under passage selection, and a failed
+matched-pair construction. Run names follow App.~\ref{app:panels}.
+
+\subsection{Full Responses and Construction-Guided Local Views}
+\label{supp:local-views}
+\paragraph{Views.}
+All \txLocalFamiliesTwo{} families of the surface-control subset align exactly with their
+templates. We compare their original \dzLocalRungsWord{} versions in \dzLocalViewsWord{}
+views: the full response, the concatenated edited passages, and local windows that hold
+each passage's sentences plus \dzLocalWindowNeighboursWord{} sentence on either side, with
+overlapping windows merged in original order. Every view keeps the question, the full claim
+list and the claim order, and the rating prompt keeps the truth labels. Local views
+canonicalize whitespace, whereas full views keep the released formatting. This is an
+oracle localization diagnostic: the passages come from the construction. Full-view scores
+reuse the equal-call comparison. Holm correction covers the \dzLocalPrimaryTestsWord{} LCS
+model/view tests of full against local views.
+\input{tab_next_local}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_next_context.pdf}
+\caption{\textbf{Ordering with less surrounding text.} Positive bars mean higher joint pass
+on the shorter view than on full responses, on the same \txLocalFamiliesTwo{} families.
+Light blue is LCS; light orange is the fine rating. Whiskers are paired
+\dzCiLevelNine{}\% question-cluster intervals, stratified by type and domain. Passage
+selection is supplied by construction, and the full claim list remains visible.}
+\label{fig:next-context}
+\end{figure*}
+
+\paragraph{Results.}
+Both shorter views raise joint pass for all \dzNextModelsWord{} models and both methods
+(Table~\ref{tab:next-local}, Figure~\ref{fig:next-context}); every family loses words in
+each local view. The largest change is GPT-6's fine rating on edited passages; the LCS
+changes are smaller, and none of the LCS tests passes Holm correction at \dzHolmAlpha{},
+although several pointwise intervals exclude zero. The result does not show that context
+is unnecessary: the supplied claims keep content that the shorter text omits, the
+localization uses the known construction, and shorter views also drop background
+relations. We therefore compare ordering within each view, not raw LCS values across views.
+
+\subsection{Sampling Budgets}
+\label{supp:budgets}
+Fixed prefixes of the first \dzPrefixBudgets{}, \dzPrefixBudgetsTwo{} and
+\dzPrefixBudgetsFive{} samples of the equal-call comparison recompute the graph vote and the
+mean rating with the matching denominator, on the same complete families
+(Figure~\ref{fig:next-budget}). More samples generally help both procedures, although GPT-6
+LCS is not monotone across prefixes. The nested curves are not independent repetitions.
+The equal-call comparison and the surface-control subset together, including construction,
+validation, probes and failed attempts, account for \nxTokens{} tokens, with conservative
+allowances for unreported usage.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_next_budget.pdf}
+\caption{\textbf{Equal-call comparison: sampling budgets.} Labels \dzPrefixBudgetsList{}
+give calls per response, using nested prefixes of the same sample sequences. The horizontal
+axis counts tokens over the \lbItems{} responses, including failed attempts and allowances
+for missing usage; the vertical axis gives joint pass on the \txNextIncFamilies{} improving
+families, for LCS extraction and \dzFineScaleMin{}--\dzFineScaleMax{} ratings. Whiskers are
+\dzCiLevelThree{}\% question-cluster intervals.}
+\label{fig:next-budget}
+\end{figure*}
+
+\subsection{The Size of Score Changes}
+\label{supp:score-movement}
+Figure~\ref{fig:score-movement} shows the signed changes on improving pairs and the
+absolute changes on invariance pairs in the equal-call comparison, with equal total weight
+per family within each endpoint. It shows the mass at zero as well as the nonzero changes
+behind the kept and separation values of App.~\ref{app:stability}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_consolidated_changes.pdf}
+\caption{\textbf{How large are the score changes?} Empirical cumulative distributions in
+the equal-call comparison. Improving changes are signed, so negative values are reversals;
+ORDER and CONTROL changes are absolute. LCS and \dzFineScaleMin{}--\dzFineScaleMax{} ratings
+have separate scales.}
+\label{fig:score-movement}
+\end{figure*}
+
+\subsection{Relation Recovery under Passage Selection}
+\label{supp:selection-recovery}
+Table~\ref{tab:local-extraction} compares the relations the extractors recover from the
+automatic and oracle views of the selection subset (App.~\ref{app:selection}). The
+\dzSevenTwelveModelsWord{} extractors recover \txSelectionAutoTargetRecovery{}\% of the
+assessed target relations from automatic views and \txSelectionOracleTargetRecovery{}\%
+from oracle views. Background recovery is low for both, because both views omit much of
+the response. The table describes which evidence the views keep; it is not a causal
+decomposition of the errors.
+\input{tab_consolidated_extraction}
+
+\subsection{Matched Semantic Pairs}
+\label{supp:semantic-pairs}
+A development pilot asked for \dzSemanticPairCellsWord{} responses with identical word
+counts, sentence counts and marker-count vectors, differing only in the intended relation
+(Table~\ref{tab:construction-summary}). GPT-6.1 and DeepSeek with reasoning disabled
+received fixed assignments. \dzValidatorCountWordCap{} blinded validators read each full
+response separately; at least \dzValidatorQuorumWordThree{} complete readings had to recover
+the target relations and all claim stances, preserve \dzBackgroundSentinelsWordTwo{}
+background sentinels, and find no unintended content or links. None of the
+\txSemanticCandidates{} candidate pairs passes, so the planned
+\dzSemanticTestFamilies{}-family test was not built. The validators often disagreed on
+unchanged claim stances: a feasibility problem of the validation, not an accuracy result
+for any evaluator.

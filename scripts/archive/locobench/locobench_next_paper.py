@@ -66,7 +66,7 @@ def main():
           r'\textbf{Fresh full-release comparison (E6).} Joint pass (\%) on all 180 improving families, with five calls per method. Fine ratings use integer 0--100 scores and truth-labelled claims. Differences are LCS minus rating in percentage points; intervals use paired question-cluster resampling. Appendix~\ref{app:next-full} gives stability and resource results.',
           'tab:next-main')
     table('tab_next_variants.tex','lrr',r'Model & Signed sum & LCS minus signed sum',variants,
-          r'Fresh five-call graph comparison (E6): signed-sum joint pass (\%) and paired differences in points [95\% CI], on the same 180 families and extracted graphs as Table~\ref{tab:next-main}. All difference intervals include zero.',
+          r'Equal-call comparison graphs: signed-sum joint pass (\%) and paired differences in points [95\% CI], on the same 180 families and extracted graphs as Table~\ref{tab:next-main}. All difference intervals include zero.',
           'tab:next-variants')
     admission=[]
     for kind,label in [('matched','E4a: matched ladders'),('decoy','E4b: decoy pairs'),('distance','E5b: distance units'),('local','E5a: aligned local views')]:
@@ -84,10 +84,10 @@ def main():
             st=values[model]['local'][view]['methods'];rr.append(f(st['lcs']['joint']['value'])+' / '+f(st['rating']['joint']['value']))
         localrows.append(rr)
     table('tab_next_local.tex','lrrrr',r'Text view & Mean words & GPT-6 & gpt-oss & Muse',localrows,
-          r'E5a absolute joint pass (\%): each model cell shows LCS / fine rating on the same 48 families, with five calls per method. Word counts cover 144 responses per view. Figure~\ref{fig:next-context} shows paired differences and uncertainty. These families are a subset of E6; their full-view rates need not equal the full-release rates.',
+          r'Full-response and local-view joint pass (\%): each model cell shows LCS / fine rating on the same 48 families, with five calls per method. Word counts cover 144 responses per view. Figure~\ref{fig:next-context} shows paired differences and uncertainty. These families form the surface-control subset; their full-view rates need not equal those of the full release.',
           'tab:next-local',wide=True)
     table('tab_next_resources.tex','llrrr',r'Model & Procedure & Input (M) & Output (M) & Accounted (M)',resource,
-          r'Token use of the fresh full-release comparison: all \dzNextGraphSamplesWord{} samples over the \lbItems{} responses, including failed attempts at those indices. Input and output columns sum returned token usage; accounted tokens also include conservative allowances for unavailable usage. Output includes reasoning where returned. Construction, validation and probes are additional.',
+          r'Token use of the equal-call comparison: all \dzNextGraphSamplesWord{} samples over the \lbItems{} responses, including failed attempts at those indices. Input and output columns sum returned token usage; accounted tokens also include conservative allowances for unavailable usage. Output includes reasoning where returned. Construction, validation and probes are additional.',
           'tab:next-resources',wide=True)
     oracle=[];extraction_counts={}
     for arm,name,tag in [('graph_gpt6','GPT-6','Gpt'),('graph_gptoss','gpt-oss','Oss'),('graph_llama','Llama 3.3','Llama')]:
@@ -101,7 +101,7 @@ def main():
         o=x['oracle'][f'historical_full_release/{arm}/CONTROL']['lcs']
         oracle.append([name,int(o['observed']['pass']['n']),f(o['observed']['pass']['value']),f(o['both']['pass']['value']),ci(o['both']['delta'],True)])
     table('tab_next_oracle.tex','lrrrr',r'Model & Families & Observed & Repaired & Change [95\% CI]',oracle,
-          r'X1 historical CONTROL ladders: percentage with all three scores equal before and after replacing every assessed pair with its released relation and weight, while retaining unassessed predictions. This is a whole-ladder pass rate, not pairwise kept. Intervals use paired question-cluster resampling on each model\textquotesingle s complete cases. No previously passing CONTROL ladder fails after this repair; repairs can introduce failures on other ladder types.',
+          r'Diagnostic replacements on the CONTROL ladders of the reference evaluation: percentage with all three scores equal before and after replacing every assessed pair with its released relation and weight, while retaining unassessed predictions. This is a whole-ladder pass rate, not pairwise kept. Intervals use paired question-cluster resampling on each model\textquotesingle s complete cases. No previously passing CONTROL ladder fails after this repair; repairs can introduce failures on other ladder types.',
           'tab:next-oracle',wide=True)
     macro('XGraphs',f"{x['aggregate_records']:,}");macro('XExcluded',len(x['invalid_records']))
     macro('Tokens',f"{a['limits']['accounted_tokens']:,}")

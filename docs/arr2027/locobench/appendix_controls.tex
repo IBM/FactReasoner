@@ -3,120 +3,81 @@
 \subsection{Matched Surface Cues}
 \label{app:ex-surface}
 \paragraph{Design.}
-For the \txSurfaceFamilies{} increasing families, we rewrote only the passages that express the
-edited relations. Claims, labels, intended graphs and the rest of each response
-were held fixed. Each of \txSurfacePassages{} unique passages received \dzSurfaceRegimesWord{} versions: a short
-version, a version \dzSurfaceLongExtraWordsWord{} words longer, and one with its original word count.
-The short target was shared across the relation states of a slot.
-Every rewritten passage had to avoid all whole-phrase matches in the published
-marker lexicons. Words are counted by whitespace.
-
-All \txSurfacePassageVersions{} passage versions passed these mechanical constraints, producing \exCandidates{}
-candidate responses. GPT-6.1 generated the rewrites after the intended provider
-denied the initial generator request. GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3
-validated full responses and edited spans without seeing intended labels or
-rung order. At least \dzValidatorQuorumWord{} validators had to recover every edited relation,
-direction and stance, preserve meaning, find no extra links and rate fluency
-at least \dzFluencyMinTwo{}/\dzFluencyScaleMaxTwo{}. Admission was frozen before scoring; rejected cases were not
-replaced. This is model validation with some shared vendors, not human validation.
+For the \txSurfaceFamilies{} increasing families of the seven-model subset, we rewrote only
+the passages that express the edited relations; claims, labels, intended graphs and the
+rest of each response stay fixed. Each of the \txSurfacePassages{} distinct passages
+received \dzSurfaceRegimesWord{} versions: a short one, one
+\dzSurfaceLongExtraWordsWord{} words longer, and one with its original word count. The
+short target is shared across the relation states of a slot, and no rewritten passage may
+contain a phrase of the marker lexicons. All \txSurfacePassageVersions{} passage versions
+met these constraints, giving \exCandidates{} candidate responses. GPT-6.1 wrote the
+rewrites, after the intended provider declined the generation request. GPT-6 Luna,
+Gemini~3.1 Pro and Llama~3.3 validated full responses and edited spans without seeing the
+intended labels or version order: at least \dzValidatorQuorumWord{} had to recover every
+edited relation, direction and stance, find meaning preserved and no extra link, and rate
+fluency at least \dzFluencyMinTwo{}/\dzFluencyScaleMaxTwo{}. Admission was frozen before
+scoring. This is model validation with some shared vendors, not human validation.
 
 \paragraph{Available comparisons.}
-The validators admitted \exAdmitted/\exCandidates{} responses, yielding
-\exContrasts{} contrasts (Table~\ref{tab:ex-admission}).
-Within each matched-short or matched-long improving pair, full-response word
-counts and counts of every marker phrase are equal. Crossed-length pairs
-instead make either the earlier or later version longer.
-Same-graph short/long pairs test score stability. The original-length
-paraphrases preserve word count, but only \exMarkerChanged{} of \txSurfaceMarkerParaphrases{} actually
-change a full-response marker count. Their effects therefore cannot be
-attributed to a single marker intervention.
+The validators admitted \exAdmitted/\exCandidates{} responses, giving \exContrasts{}
+contrasts (Table~\ref{tab:ex-admission}). Within a matched-short or matched-long improving
+pair, word counts and the count of every marker phrase are equal; crossed-length pairs make
+one version longer. Same-graph short/long pairs test stability. The original-length
+paraphrases keep the word count, but only \exMarkerChanged{} of
+\txSurfaceMarkerParaphrases{} change a marker count, so their effects cannot be attributed
+to markers.
 \input{tab_experiments_admission}
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_controls_surface.pdf}
-\caption{\textbf{LCS after surface controls.} Top left: ordering rates on
-matched-short (blue circles) and matched-long (orange squares) pairs. Top right:
-exact stability under same-graph length changes (blue circles) and paraphrases
-(orange squares). Each panel has its own legend. Top-row labels give available
-pair counts in legend order. Bottom: blue circles show paired ordering differences
-using the same family/rung comparisons in both length conditions.
-Whiskers are \dzCiLevelTwelve{}\% question-cluster intervals. Top-row columns have different
-admitted populations; their differences are not length effects.
-A collapsed interval is not evidence of population certainty.}
+\caption{\textbf{LCS after surface controls.} Top left: ordering rates on matched-short
+(blue circles) and matched-long (orange squares) pairs. Top right: exact stability under
+same-graph length changes (blue circles) and paraphrases (orange squares). Top-row labels
+give the available pair counts in legend order; columns have different admitted
+populations, so their differences are not length effects. Bottom: paired ordering
+differences on the comparisons available in both length conditions. Whiskers are
+\dzCiLevelTwelve{}\% question-cluster intervals.}
 \label{fig:ex-surface}
 \end{figure*}
 
-\paragraph{Result and interpretation.}
-LCS rises on \exSurfaceLcsRiseMin--\exSurfaceLcsRiseMax\% of available matched
-pairs across the \txExModelCountWord{} configurations (Figure~\ref{fig:ex-surface}).
-Thus the ordering signal survives matching these two counts.
-It does not establish freedom from surface cues. No family passes all \dzSurfaceCellsWord{}
-cells, or all \dzSurfaceShortLongCellsWord{} short/long cells. The paired length comparisons retain only
-\txSurfacePairedCommonPairs{} common pairs per model, or \txSurfaceGlmPairedCommonPairsWord{} for GLM's graphs, and every LCS interval
-includes zero. GLM's \txSurfaceGlmLcsRise{}\% matched rates cover only
-\exGlmSurfaceShortPairs{} short and \exGlmSurfaceLongPairs{} long pairs.
-Other lexical and stylistic cues remain.
+\paragraph{Results.}
+LCS rises on \exSurfaceLcsRiseMin--\exSurfaceLcsRiseMax\% of the available matched pairs
+across the \txExModelCountWord{} configurations (Figure~\ref{fig:ex-surface}), so the
+ordering signal survives matching word and marker counts. The comparison is sparse: no
+family has all \dzSurfaceCellsWord{} cells, or all \dzSurfaceShortLongCellsWord{} short/long
+cells, admitted; the paired length comparisons keep only \txSurfacePairedCommonPairs{}
+common pairs per model (\txSurfaceGlmPairedCommonPairsWord{} for GLM), and every LCS interval
+includes zero. GLM's \txSurfaceGlmLcsRise{}\% matched rates rest on
+\exGlmSurfaceShortPairs{} short and \exGlmSurfaceLongPairs{} long pairs. Exact stability is
+much weaker than ordering: a change of length or wording often changes the extracted graph.
+Each condition uses new calls, so these changes mix text sensitivity with sampling
+variation; the earlier seven-model repeat study of the supplementary material measures that
+variation on the original responses, not on the rewrites. Other lexical and stylistic cues
+remain.
 
-Exact stability is much weaker than ordering. Changing length or wording
-often changes the extracted graph and score. Each condition uses fresh calls,
-so these changes mix text sensitivity with sampling variation. The \dzSevenAggregatesWord{}-repeat study measures
-that variation on the original subset; it is not a noise correction estimated
-on the rewritten responses themselves.
-
-\subsection{Complete Matched Ladders and Stance-Preserving Decoys}
+\subsection{Matched Ladders and Stance-Preserving Decoys}
 \label{app:next-surface}
+\paragraph{The surface-control subset.}
+A SHA-256 ordering with seed \dzNextSeed{} selected \dzNextFamiliesPerCellWord{} increasing
+families per primary-type/domain cell (\txNextFamiliesPerType{} each of \cp{chain},
+\cp{conflict} and \cp{sign}), with distinct questions not used by the seven-model subset:
+\txNextPanelFamilies{} families. Its first \dzNextDistancePerCellWord{} families per cell
+(\txNextDistanceFamilies{} families) are used for the near/far layouts of
+App.~\ref{app:feasibility}. The construction prompts were developed on a separate
+\dzNextPilotFamilies{}-family pilot and frozen before test generation.
+
 \paragraph{Manipulations.}
-The matched-ladder control requires a complete \dzRungsWord{}-rung ladder at each of \dzMatchedLengthsWord{} lengths, \dzMatchedCellsWord{} responses
-per family. Within each length, all rungs have equal word and marker counts.
-Each rewritten slot has a common short target based on its longest original
-filler and endpoint claims; the long target adds \dzMatchedLongExtraWordsWord{} words per slot.
-Unchanged relation states reuse the same wording. Claims, labels, stance and
-intended graphs remain fixed, and exact graph scoring verifies the order.
-
-The stance-preserving control instead requires a \dzDecoyCellsWord{}-response decoy pair with equal word and marker
-counts and unchanged stance. CHAIN contrasts a discourse-only presentation
-with an endorsed inference; CONFLICT contrasts a discourse contrast with
-an incompatibility. SIGN contrasts bare denial of a false claim with its
-refutation using a true claim, denying the false claim in both texts.
-Thus factual precision cannot explain the intended SIGN difference.
-
-\paragraph{Construction and admission.}
-GPT-6.1 and DeepSeek receive alternating family assignments within cells,
-retained across at most \dzUnitAttemptsWord{} attempts per complete unit. Construction is
-developed on the separate \dzNextPilotFamilies{}-family pilot and frozen before test generation.
-GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3 read complete candidate responses
-without the intended relation, rung or generator labels. At least \dzValidatorQuorumWordTwo{} must
-pass every required edited relation, direction and endpoint stance, \dzBackgroundChecksWord{}
-deterministic unchanged background relations, claim preservation, absence
-of added links, scope and reference checks, and fluency of at least \dzFluencyMinThree{}/\dzFluencyScaleMaxThree{}.
-New-content checks apply to the rewritten spans. Mechanical checks enforce
-the word/marker constraints. Admission requires all \dzMatchedCellsWord{} matched-ladder responses or both
-decoy texts; partial units are not scored as complete controls. Development
-amendments are recorded in the supplementary material.
-See Table~\ref{tab:construction-summary} for complete-unit admission.
-
-\paragraph{Result and scope.}
-No complete matched ladder passes. The stance-preserving control admits \txDecoyAdmittedWord{} pairs: \txDecoyChainWord{} CHAIN, \txDecoyConflictWord{} CONFLICT
-and \txDecoySignWord{} SIGN, all from the assigned GPT-6.1 generator. LCS correctly orders
-\nxGptLcsDecoy/\txDecoyAdmittedNum{}, \nxOssLcsDecoy/\txDecoyAdmittedNum{} and \nxMuseLcsDecoy/\txDecoyAdmittedNum{} pairs for GPT-6,
-gpt-oss and Muse; ratings order \nxGptRatingDecoy/\txDecoyAdmittedNum{}, \nxOssRatingDecoy/\txDecoyAdmittedNum{} and
-\nxMuseRatingDecoy/\txDecoyAdmittedNum{}. Exact recovery of the annotated positive target relation
-is \nxGptDecoyTarget/\txDecoyAdmittedNum{}, \nxOssDecoyTarget/\txDecoyAdmittedNum{} and \nxMuseDecoyTarget/\txDecoyAdmittedNum{}.
-Only \txDecoyRepeatFamiliesWord{} admitted family belongs to the fixed repeat subpanel, so its \dzDecoyRepeatAggregatesWord{}
-disjoint aggregates provide an individual diagnostic, not a reliable noise
-estimate. These results are feasibility-limited: they cannot establish broad
-cue robustness or generalization across generators. We retain rejected units
-and do not relax gates or replace families after inspecting scores.
-
-
-\subsection{What Could Not Be Assessed}
-\label{app:feasibility}
-Table~\ref{tab:construction-summary} separates three outcomes: an admitted
-comparison, a failed test-construction unit, and a development gate that prevents
-test construction altogether. None is a missing evaluator score. A zero-admission
-arm supplies no effect estimate; it cannot establish that an evaluator is robust
-or insensitive to that manipulation.
+A \emph{matched ladder} is a complete \dzRungsWord{}-version ladder at each of
+\dzMatchedLengthsWord{} lengths, \dzMatchedCellsWord{} responses per family; within a length,
+all versions have equal word and marker counts. Each rewritten slot has a common short
+target based on its longest original filler and endpoint claims, and the long target adds
+\dzMatchedLongExtraWordsWord{} words per slot. A \emph{stance-preserving decoy} is a pair of
+responses with equal word and marker counts and unchanged stance. \cp{chain} contrasts a
+discourse-only presentation with an endorsed inference; \cp{conflict} contrasts a discourse
+contrast with an incompatibility; \cp{sign} contrasts a bare denial of the false claim with
+its refutation by a true claim. The false claim is denied in both texts, so factual
+precision cannot explain the \cp{sign} difference.
 
 \begin{table*}[!t]
 \centering\small
@@ -125,58 +86,65 @@ or insensitive to that manipulation.
 Control & Stage & Candidate unit & Admitted & Consequence\\
 \midrule
 Matched wording and length & Test & \dzMatchedCellsWordCap{}-response ladder & \txMatchedAdmittedNum{}/\txMatchedCandidates{} & No matched-ladder estimate.\\
-Stance-preserving decoys & Test & \dzDecoyCellsWordCap{}-response pair & \txDecoyAdmittedNum{}/\txDecoyCandidates{} & Small selected diagnostic.\\
-Near/far ladders & Test & \dzDistanceCellsWordCap{}-response layout unit & \txDistanceAdmitted{}/\txDistanceCandidates{} & No distance-effect estimate.\\
+Stance-preserving decoys & Test & \dzDecoyCellsWordCap{}-response pair & \txDecoyAdmittedNum{}/\txDecoyCandidates{} & Small diagnostic.\\
+Near/far ladders & Test & \dzDistanceCellsWordCap{}-response layout unit & \txDistanceAdmitted{}/\txDistanceCandidates{} & No distance estimate.\\
 Matched semantic pairs & Development & \dzSemanticPairCellsWordCap{}-response pair & \txSemanticAdmitted{}/\txSemanticCandidates{} & Test construction not run.\\
-New questions and writers & Development & Writer realization & \txTransferAdmitted{}/\txTransferCandidates{} & No new-question transfer estimate.\\
+New questions and writers & Development & Writer realization & \txTransferAdmitted{}/\txTransferCandidates{} & No new-question estimate.\\
 Near/far semantic pairs & Development & \dzSemanticDistanceCellsWordCap{}-response unit & \txSemanticDistanceAdmitted{}/\txSemanticDistanceCandidates{} & Test construction not run.\\
 \bottomrule
 \end{tabularx}
-\caption{Construction admission, with stage and unit explicit. The two distance
-designs and the two matched-text designs are different attempts, not repeated
-measurements of one population. Rejected units are retained; validity gates are
-not relaxed after viewing evaluator outputs.}
+\caption{Construction admission by control. The two distance designs and the two
+matched-text designs are separate attempts. No gate was relaxed
+after evaluator outputs were seen.}
 \label{tab:construction-summary}
 \label{tab:next-admission}
 \end{table*}
-\paragraph{Near versus far layouts.}
-The \txDistanceCandidates{}-family distance subset attempts \dzRungsWord{}-rung ladders in near and far
-layouts, using an identical inventory of text blocks and the same
-relation-bearing clause. Endpoint mentions must be separated by \dzNearMinWords{}--\dzNearMaxWords{} versus
-\dzFarMinWords{}--\dzFarMaxWords{} intervening words, without a local restatement of the distant endpoint.
-Near-layout placement is counterbalanced; a far layout can also shift the
-endpoints' position. The manipulation thus changes discourse organization
-as well as distance. Whole-response validation and complete-\dzDistanceCellsWord{}-cell admission
-reject all \txDistanceCandidates{} units (Table~\ref{tab:next-admission}). There is no distance-effect
-estimate, and these attempts supply no evidence for or against distance robustness.
+\paragraph{Construction and admission.}
+GPT-6.1 and DeepSeek receive alternating family assignments within cells, kept across at
+most \dzUnitAttemptsWord{} attempts per unit. GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3 read
+complete candidate responses without the intended relation, version or generator. At least
+\dzValidatorQuorumWordTwo{} must pass every edited relation, direction and endpoint stance,
+\dzBackgroundChecksWord{} unchanged background relations, claim preservation, the absence of
+added links, scope and reference, and fluency of at least
+\dzFluencyMinThree{}/\dzFluencyScaleMaxThree{}; mechanical checks enforce the word and
+marker constraints. A unit is admitted only if all \dzMatchedCellsWord{} matched-ladder
+responses, or both decoy texts, pass.
+
+\paragraph{Results.}
+No matched ladder passes (Table~\ref{tab:construction-summary}). The decoy control admits
+\txDecoyAdmittedWord{} pairs, \txDecoyChainWord{} \cp{chain}, \txDecoyConflictWord{}
+\cp{conflict} and \txDecoySignWord{} \cp{sign}, all from the GPT-6.1 generator. LCS orders
+\nxGptLcsDecoy/\txDecoyAdmittedNum{}, \nxOssLcsDecoy/\txDecoyAdmittedNum{} and
+\nxMuseLcsDecoy/\txDecoyAdmittedNum{} pairs for GPT-6, gpt-oss and Muse, and ratings
+\nxGptRatingDecoy/\txDecoyAdmittedNum{}, \nxOssRatingDecoy/\txDecoyAdmittedNum{} and
+\nxMuseRatingDecoy/\txDecoyAdmittedNum{}. The annotated target relation is recovered exactly
+in \nxGptDecoyTarget/\txDecoyAdmittedNum{}, \nxOssDecoyTarget/\txDecoyAdmittedNum{} and
+\nxMuseDecoyTarget/\txDecoyAdmittedNum{} pairs. With so few admitted pairs from one
+generator, these results cannot establish robustness to surface cues.
+
+\subsection{What Could Not Be Built}
+\label{app:feasibility}
+Table~\ref{tab:construction-summary} lists the controls whose construction failed, with
+their stage and unit. A control with no admitted unit gives no estimate: it is evidence
+neither for nor against the robustness of an evaluator.
 
 
-\paragraph{Matched semantic pairs.}
-A later pilot asks for \dzSemanticPairCellsWord{} responses with identical word counts, sentence
-counts and marker-count vectors, differing only in the intended relation.
-GPT-6.1 and reasoning-disabled DeepSeek receive fixed assignments. \dzValidatorCountWordCap{} blinded
-validators read each full response separately; at least \dzValidatorQuorumWordThree{} complete readings
-must recover the target relations and all claim stances, preserve \dzBackgroundSentinelsWordTwo{} background
-sentinels, and find no unintended content or links. None of \txSemanticCandidates{} candidate pairs
-passes the full gate, so the planned \dzSemanticTestFamilies{}-family test construction is not run.
-The diagnostic record shows frequent disagreement on unchanged claim stances;
-this identifies a feasibility issue in the validation procedure, not an accuracy
-result for LCS or proof that valid matched prose cannot be written.
+\paragraph{Relation distance.}
+Two designs tried to separate the endpoints of an edited relation. The first builds
+\dzRungsWord{}-version ladders on the \txNextDistanceFamilies{} distance families in near and
+far layouts, from the same text blocks and the same relation-bearing clause; endpoint
+mentions are \dzNearMinWords{}--\dzNearMaxWords{} or \dzFarMinWords{}--\dzFarMaxWords{} words
+apart, without a local restatement of the distant endpoint. Such a layout changes discourse
+organization as well as distance. Whole-response validation of all \dzDistanceCellsWord{}
+texts rejects all \txDistanceCandidates{} units. A smaller development design crossing
+\dzSemanticDistanceStatesWord{} relation states with the two layouts
+(\dzSemanticDistanceCellsWord{} texts per unit) admits none of its
+\txSemanticDistanceCandidatesWord{} units. The role of distance therefore remains untested;
+the local views of the supplementary material keep the claim list and cannot stand in for it.
 
 \paragraph{New questions and writers.}
-The transfer pilot first checks new question/claim/relation plans for validity
-and near duplication against existing questions. It then asks DeepSeek and GLM
-to realize each fixed plan independently as a relation-improving pair plus an
-invariant version. Writer outputs require blinded complete-response validation;
-primary test comparisons would require both writers on a common plan.
-None of the \txTransferCandidates{} development writer realizations passes admission. Consequently,
-the planned new-question test is not run. Writer conditions are not independent
-question samples, and the original benchmark's single-generator limitation remains.
-
-\paragraph{Near/far semantic pairs.}
-A smaller \dzSemanticDistanceCellsWord{}-text design crosses \dzSemanticDistanceStatesWord{} relation states with near/far layouts,
-holding the text-block inventory and intended relations fixed within state.
-It must meet layout constraints and blinded semantic validation for all \dzSemanticDistanceCellsWord{}
-texts. None of \txSemanticDistanceCandidatesWord{} development units passes, so the planned test construction
-is not run. Together with the earlier \dzDistanceCellsWord{}-text attempt, this leaves the role of
-relation distance unresolved; the local-view results cannot substitute for it.
+A transfer pilot checks new question, claim and relation plans for validity and for near
+duplication of existing questions, then asks DeepSeek and GLM to realize each plan
+independently as an improving pair plus an invariant version, under blinded validation of
+complete responses. None of the \txTransferCandidates{} development realizations passes,
+so the new-question test was not run, and the release keeps its single generator.

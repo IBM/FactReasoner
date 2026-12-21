@@ -1,31 +1,11 @@
 \section{Evaluation Protocol}
 \label{app:experiments}
 \label{app:eval-design}
-All evaluations score each response independently, except the explicitly identified
-pairwise control. LCS is the main graph score; joint pass is the primary ordering
-measure. The benchmark measures and tie rule are defined in Appendix~\ref{app:protocol}.
-Table~\ref{tab:experiment-map} connects each experiment to the question it addresses.
-The studies below retain their own data and analysis plans; we do not pool
-their outcomes or treat reused responses as independent replications.
-
-\begin{table*}[!t]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-Question (paper section) & Comparison & Run or subset, and location\\
-\midrule
-Recover the intended orders (\S\ref{sec:reference}) & Single-response sweep; LCS on mined and gold graphs; \txFigPairwiseControlsWord{} pairwise control; \txFigSurfaceBaselinesWord{} surface baselines & Full release; Appendices~\ref{app:systems} and~\ref{app:cue-results}.\\
-Equal call counts (\S\ref{sec:targeted}) & \dzFullReleaseCallsWordCap{}-call LCS versus fine ratings; first \dzPrefixBudgets{}/\dzPrefixBudgetsTwo{}/\dzPrefixBudgetsFive{} samples & Full release, fresh calls; Appendices~\ref{app:next-full} and~\ref{app:budgets}.\\
-Sources of instability (\S\ref{sec:targeted}) & Exact equality, score-change distributions and same-text repeats & Full release and \dzFinalRepeatsWord{}-repeat subset; Appendix~\ref{app:stability}.\\
-Evaluator inputs (\S\ref{sec:targeted}) & Rating scale, supplied information, claim permutations and rating prompts & Seven-model, claim-order and prompt subsets; Appendix~\ref{app:judge-design}.\\
-Relevant context (\S\ref{sec:targeted}) & Automatic versus oracle selection; full text versus construction-guided local views & Selection and context subsets; Appendix~\ref{app:context}.\\
-Surface shortcuts, distance and new writers (Limitations) & Matched wording/length, stance-preserving decoys; near/far layouts and new question/writer pairs & Admitted controls and failed pilots; Appendix~\ref{app:controls}.\\
-Human validation (\S\ref{sec:study}) & Pre-registered annotation study & Study items; Appendix~\ref{app:study}.\\
-\bottomrule
-\end{tabularx}
-\caption{Experiments grouped by the behavior they test. A diagnostic subset is a fixed selection of released families, not a held-out dataset. Failed construction gates are reported separately from missing evaluator calls.}
-\label{tab:experiment-map}
-\end{table*}
+This appendix gives what all experiments share: the measures and the inference rules
+(App.~\ref{app:protocol}), the evaluators (App.~\ref{app:systems}) and the runs and subsets
+(App.~\ref{app:panels}). Each diagnostic subset's selection and coverage are given in the
+appendix that reports its results. Every evaluation scores each response independently,
+except the pairwise control.
 
 \subsection{Measures, Ties and Uncertainty}
 \label{app:protocol}
@@ -48,54 +28,58 @@ and $P_V$ the pairs of the ORDER and CONTROL ladders, with $N_I=|P_I|$ and $N_V=
   w\bigl(d_p,|d_q|\bigr),
 \end{align*}
 where $d_p=0$ if $p$ ties and $d_p=\Delta_p$ otherwise, and
-$w(x,y)=\mathbf{1}\{x>y\}+\tfrac12\mathbf{1}\{x=y\}$ counts a win as one and a tie as half. A tie is thus a miss on an improving
+$w(x,y)=\mathbf{1}\{x>y\}+\tfrac12\mathbf{1}\{x=y\}$. A tie is thus a miss on an improving
 pair and a pass on an invariance pair, and a fall on an improving pair always loses in
-separation. Separation weights observed pairs uniformly, including all three comparisons from each ladder.
-A constant score gets 50. Positive rescaling preserves the statistic and relative ties;
-translation preserves the unthresholded statistic but can change relative ties. Nonlinear
-monotone transforms can change the ordering of differences. For example, changes $0\to1$ and
-$2\to2.5$ have magnitudes $1>0.5$, whereas squaring gives $1<2.25$. Separation therefore
-compares change magnitudes on the chosen score scale, without an additional noise band.
+separation. A constant score gets 50. Separation is invariant to positive rescaling but
+not to nonlinear monotone transforms: changes $0\to1$ and $2\to2.5$ have magnitudes
+$1>0.5$, whereas squaring gives $1<2.25$. It therefore compares change magnitudes on the
+reported score scale. The pooled measures weight all \txControlPairs{} CONTROL and
+\txOrderPairs{} ORDER pairs equally.
 
-For a pairwise judge, each presentation order contributes $+1$, $0$ or $-1$ for preferring the
-later rung, equality or the earlier rung. The sum of the two votes, in $\{-2,-1,0,1,2\}$, replaces
-$\Delta_p$ in all four measures, with $\epsilon_p=0$. Opposing preferences cancel; one equality plus one preference retains the
-preference. Both orders must answer.
-We call a zero net vote a \emph{net tie}, not necessarily an equality judgment. Explicit
-equality requires both orders to answer equality; opposed preferences also produce a net tie.
-The supplementary material separates these cases. Vote separation is an operational
-statistic on these discrete net votes, distinct from change magnitudes of response scores.
+For scalar scores the two adjacent strict orders imply the third, also under the relative
+tie rule. Pairwise judgments can form a strict cycle, so joint pass checks all three
+comparisons.
 
-Pair rates exclude
-comparisons with missing scores/answers; joint pass excludes ladders missing any pair. The
-selected pairwise control answers every pair; missing sweep cases are listed in
-Appendix~\ref{app:sweep}. All reported rates use their available populations.
-For scalar scores the two adjacent strict orders imply the third by transitivity (also under
-this relative tie rule). Independently elicited pairwise judgments can form a strict cycle;
-we therefore check all three comparisons. No common 50\% rise null applies to these different
-rating and voting protocols.
+\paragraph{The pairwise control.} Each presentation order contributes $+1$, $0$ or $-1$ for
+preferring the later version, equality or the earlier version. The sum of the two votes
+replaces $\Delta_p$ in all four measures, with $\epsilon_p=0$. Opposing preferences
+cancel, and one equality plus one preference keeps the preference. A zero sum is a
+\emph{net tie}, which need not be an equality judgment.
 
-Uncertainty uses \rfBoot{} percentile-bootstrap resamples of \rfClusters{} clusters defined by
-identical questions (seed \dzBootSeedRef{}), keeping every family and rung in a selected cluster together.
-Differences between systems use matched pairs in the same resamples. The dependence among a
-ladder's three pairs is therefore retained. These intervals describe this diagnostic set, not a
-random sample of natural responses. They condition on the saved model outputs; they do not
-include uncertainty from obtaining new evaluator runs. Exact-tie invariance measures observed
-stability under the stated sampling/aggregation rule, not semantic equivalence in isolation.
-Independent repeats of a complete evaluator are in Appendix~\ref{app:five-repeats}; the
-historical same-text diagnostics of the supplementary material use individual saved calls instead.
+\paragraph{Missing cases.} Pair rates exclude comparisons with a missing score or answer;
+joint pass excludes ladders with any missing pair. Missing outcomes are never imputed, and
+a failed call is never replaced by a later sample. An aggregate (a graph vote or a mean
+rating) requires all of its assigned calls.
 
-The pooled statistics weight all \txControlPairs{} CONTROL and \txOrderPairs{} ORDER pairs equally.
-Secondary sensitivity conventions (ties as half, noise bands) are in the supplementary material.
+\paragraph{Uncertainty.} Intervals are percentile bootstraps over clusters of identical
+questions, keeping every family and version of a selected cluster together, so the
+dependence among a ladder's three pairs is retained. The reference evaluation uses \rfBoot{}
+resamples of \rfClusters{} clusters (seed \dzBootSeedRef{}); differences between
+evaluators use matched resamples. The surface-control, claim-order, repeat and selection
+subsets resample questions within their primary-type/domain cells. In the equal-call
+comparison and these four subsets, rates give each family equal weight, averaging pairs,
+permutations and repeats within a family first; the seven-model subset pools its available
+pairs. All intervals are pointwise and condition on the saved
+model outputs: they exclude the variation of new evaluator runs, which
+App.~\ref{app:five-repeats} measures directly. A collapsed interval at 0 or 100\% on a small
+subset does not establish population certainty; for the claim-order, repeat and selection
+subsets we then also give a Wilson interval.
+
+\paragraph{Tests.} The equal-call comparison and the claim-order, selection and
+rating-prompt comparisons each have a small set of planned primary tests, with Holm
+correction at \dzHolmAlpha{} within that set; all other comparisons are descriptive, and
+the seven-model subset and its matched-surface extension have no formal tests (their
+intervals are unadjusted). The tests preserve question clusters and the family-balanced
+estimand: the claim-order test relabels which view is canonical, and the others flip the
+signs of question effects. A nonsignificant or small difference is not evidence of
+equivalence.
 
 \subsection{Evaluators and Inputs}
 \label{app:systems}
-The main figure compares scores on the full release. LCS, the single-response
-ratings, the pairwise control and the surface baselines differ in inputs and call budgets
-(Table~\ref{tab:config}). Their differences describe complete evaluation
-procedures rather than isolated changes to a scoring formula.
-Table~\ref{tab:model-ids} defines the model names; Appendix~\ref{app:reproduction}
-records request identifiers and reproducibility limits.
+Table~\ref{tab:config} gives the inputs, calls and aggregation of every evaluator.
+Differences between evaluators therefore describe complete procedures, not isolated changes
+to a scoring formula. Table~\ref{tab:model-ids} gives the model names and
+Table~\ref{tab:settings} the request settings of each model.
 
 \begin{table*}[!t]
 \centering\small
@@ -103,228 +87,105 @@ records request identifiers and reproducibility limits.
 \toprule
 Evaluator & Input and task & Calls and combination\\
 \midrule
-LCS / graph extraction & Text and supplied claims; labels used afterward in scoring &
+LCS on mined graphs & Text and supplied claims; labels used afterward in scoring &
 \dzRefGraphSamplesWordCapTwo{} graph samples; majority vote, then exact scoring.\\
 LCS on gold graphs (control) & Gold graphs and truth labels; no text & No evaluator calls; exact scoring.\\
 Sweep G-Eval & Text; discourse coherence & \dzSweepOpenRunsWordCap{} ratings for open-weight models, \dzSweepFrontierRunsWordFour{} for frontier models.\\
 Sweep direct & Text; argument hangs together without contradiction & Same run counts; mean integer rating.\\
 Sweep truth-aware & Text and labelled claims; material relations & Same run counts; mean integer rating.\\
-Fresh fine rating & Text and labelled claims; material relations & \dzNextRatingSamplesWordCap{} integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings; mean.\\
-GPT-6 pairwise control & Two texts and labelled claims; material relations & \dzPairCallsPerOrderWordCap{} call in each order; net preference.\\
-Text-only surface baselines & Text; length, discourse-marker count, RC and entity proxies & No evaluator calls; deterministic scores.\\
-Factual precision & Supplied truth labels and claim stances; fraction of asserted claims that are true & No evaluator calls; deterministic score.\\
+Fine rating & Text and labelled claims; material relations & \dzNextRatingSamplesWordCap{} integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings; mean.\\
+Pairwise control (GPT-6) & Two texts and labelled claims; material relations & \dzPairCallsPerOrderWordCap{} call in each order; net preference.\\
+Text baselines & Text; length, discourse-marker count, RC and entity proxies & No evaluator calls; deterministic scores.\\
+Factual precision & Truth labels and claim stances; share of asserted claims that are true & No evaluator calls; deterministic score.\\
 \bottomrule
 \end{tabularx}
-\caption{Inputs and aggregation for the evaluations of Section~\ref{sec:use}. Retries are excluded from
-call counts. Historical GPT-6 reference runs (G-Eval and direct with \dzRefJudgeRunsWord{} calls) are retained in
-the data and used only in the supplementary material; the main figure shows the sweep settings.}
+\caption{Inputs and aggregation of the evaluators of Section~\ref{sec:use}. Fine ratings
+are used in the equal-call comparison and the diagnostic subsets; the seven-model subset
+instead averages three calls on either scale (App.~\ref{app:seven}). The \emph{earlier
+GPT-6 ratings} are the GPT-6 G-Eval, direct and truth-aware runs of the reference evaluation
+(\dzRefJudgeRunsWord{} calls per response for G-Eval and direct rating); the judge sweep
+reuses their first call, and the rest appear only in the supplementary material. Call
+counts exclude retries.}
 \label{tab:config}
 \end{table*}
 
-\paragraph{Single-response judge sweep.}
+\paragraph{Judge sweep.}
 \label{app:sweep}
-The \dzSweepModelsWord{} models in Figure~\ref{fig:ref-main} each receive \dzSweepPromptsWord{} prompts:
-G-Eval, direct rating and truth-aware rating. G-Eval rates discourse
-coherence, direct rating whether the response hangs together as an argument
-without contradicting itself, and truth-aware rating uses our material-relation
-construct. Comparing those protocols changes both rubric and supplied
-information. Appendix~\ref{app:ex-factorial} holds the rubric fixed.
+Each of the \dzSweepModelsWord{} models of Figure~\ref{fig:ref-main} receives
+\dzSweepPromptsWord{} prompts. G-Eval rates discourse coherence, direct rating whether the
+response hangs together as an argument without contradicting itself, and truth-aware rating
+our material-relation construct. Comparing them changes both the rubric and the supplied
+information; App.~\ref{app:ex-factorial} holds the rubric fixed. Open-weight judges average
+\dzSweepOpenRunsWord{} integer ratings and frontier judges make \dzSweepFrontierRunsWord{}
+call; GPT-6 reuses the first call of its earlier ratings (Table~\ref{tab:config}). Each
+model is shown with one setting (Table~\ref{tab:settings}): DeepSeek and Nemotron with
+reasoning enabled, GLM at low effort, Muse, Inkling and gpt-oss at their recorded default
+reasoning, and the frontier models at provider defaults. Reasoning-off runs of some models
+are not reported.
 
-Open-weight judges average \dzSweepOpenRunsWord{} integer ratings. Frontier judges use \dzSweepFrontierRunsWord{};
-GPT-6 reuses the first saved reference call. Historical probability-weighted
-gpt-oss reference means are not mixed into the sweep.
-The plotted DeepSeek and Nemotron configurations enable reasoning.
-GLM uses low effort; Muse, Inkling and gpt-oss use their recorded default
-reasoning settings; Llama~3.3 does not reason. The frontier models use provider
-defaults. Additional reasoning-off sweep records are retained in the release.
-These settings differ from those of some diagnostic subsets
-(Table~\ref{tab:settings}); results are not pooled across them.
+Prompts are sent as one user message, without response caching and with a
+\dzSweepMaxTokens{}-token output limit. The parser takes the last bracketed answer, then an
+explicit final answer or an answer-only last line. A call without a valid answer gets at
+most \dzSweepMaxAttemptsWord{} attempts. Every displayed configuration covers \rfIncN{}
+improving pairs, \rfInvN{} invariance pairs and \nIncLadders{} increasing ladders, except
+Haiku~5.5: its G-Eval/direct/truth-aware conditions retain
+\rfSwGevalClaudeHaikuFiveFiveIncN{}/\rfSwDirectClaudeHaikuFiveFiveIncN{}/\rfSwAbsVerdClaudeHaikuFiveFiveIncN{}
+improving pairs,
+\rfSwGevalClaudeHaikuFiveFiveInvN{}/\rfSwDirectClaudeHaikuFiveFiveInvN{}/\rfSwAbsVerdClaudeHaikuFiveFiveInvN{}
+invariance pairs and
+\txSweepHaikuGevalJointN{}/\txSweepHaikuDirectJointN{}/\txSweepHaikuAbsVerdJointN{}
+complete ladders.
 
-Prompts are sent as one user message, with no response caching and a
-\dzSweepMaxTokens{}-token output limit. The parser takes the last bracketed answer,
-then an explicit final answer or answer-only last line as fallbacks.
-Calls without a valid answer receive at most \dzSweepMaxAttemptsWord{} attempts.
-All displayed configurations have \rfIncN{} improving pairs, \rfInvN{} invariance pairs
-and \nIncLadders{} increasing ladders except Haiku~5.5: its G-Eval/direct/truth-aware
-conditions retain \rfSwGevalClaudeHaikuFiveFiveIncN{}/\rfSwDirectClaudeHaikuFiveFiveIncN{}/\rfSwAbsVerdClaudeHaikuFiveFiveIncN{} improving pairs, \rfSwGevalClaudeHaikuFiveFiveInvN{}/\rfSwDirectClaudeHaikuFiveFiveInvN{}/\rfSwAbsVerdClaudeHaikuFiveFiveInvN{} invariance pairs,
-and \txSweepHaikuGevalJointN{}/\txSweepHaikuDirectJointN{}/\txSweepHaikuAbsVerdJointN{} complete ladders. We report available cases, not imputed scores.
-Full values, intervals and the additional settings remain in
-\path{reference_results.json} and the accompanying numerical tables.
+\paragraph{Relation extraction.}
+\label{app:miners}
+The graph-level miner reads the response and its numbered claims and returns a JSON list of
+claim pairs, each with a sense, direction and strength band; it is instructed to report only
+relations the response draws. \dzRefGraphSamplesWordCap{} samples vote on the unordered
+pair, and a strict majority keeps it; relabelling or reversing a relation still votes for
+its pair. The modal sense and direction among the voting samples wins, with the modal band
+among the samples with that label; ties go to the first label or band in sample order. The
+weight is $p_r=c_rg_r$, clipped at $\dzWeightClipExp{}$, where the confidence $c_r$ is the
+vote share ($3/5$, $4/5$ or $1$) and the strength $g_r$ the band midpoint; this gives nine
+possible weights, all at most $\dzBandStrongMid{}$. Gold graphs use the band midpoint
+alone. GPT-6 runs at the provider's default temperature and gpt-oss at
+$\dzMinerTemperature{}$. The claims are supplied, so the experiments test relation
+extraction and scoring, not claim extraction. The committee used different
+pair-classification prompts when admitting the benchmark.
 
-\input{appendix_miners}
-
-\subsection{Surface Baselines}
-\label{app:cues}
-\paragraph{The \dzCueBaselineCountWord{} baselines in Figure~\ref{fig:ref-main}.}
-These companion-paper baselines test whether simple lexical cues or the truth
-of asserted claims recover the intended orders. Each assigns a deterministic score
-to one response, with no evaluator calls. Response length counts words.
-Discourse-marker count uses the full lexicon and counts inference phrases
-minus incompatibility phrases; the lexicons were written after reading the
-fillers. Factual precision is the share of asserted claims that are true;
-denied, retracted and entertained claims are excluded. It uses supplied truth
-labels and stances, so it does not test automatic factual verification.
-The RC proxy counts sentence appearances of words occurring in multiple sentences,
-divided by the number of distinct content words. The entity proxy sums $1/(j-i)$
-for each content word shared by sentences $i<j$, then divides by the sentence count.
-Both filter stop words, use words of at least \dzNounProxyMinLettersWord{} letters as noun proxies, fold plurals and split
-sentences at final punctuation. Stored scores are clipped to $\dzScoreClipRange{}$; the entity
-proxy is nearly constant on this release. These are lexical-cohesion approximations from
-the companion paper, not implementations of a learned discourse metric.
-Figure~\ref{fig:ref-main} shows these \dzCueBaselineCountWord{} baselines in yellow below the two controls.
-
-\subsection{Evaluation Runs and Diagnostic Subsets}
+\subsection{Runs and Subsets}
 \label{app:panels}
-Table~\ref{tab:panels} lists every run and diagnostic subset. The subsections below give each subset's
-selection, aggregation, coverage and inference.
+Table~\ref{tab:panels} names every run and subset; we use these names throughout. The
+diagnostic subsets are fixed selections of released families, chosen before evaluation
+by a seeded SHA-256 ordering that balances primary type and domain and prefers distinct
+questions. No family is replaced after generation, admission or evaluator failure. The
+subsets can share questions with each other, and they are not held-out data. Except in the
+seven-model subset, the diagnostic runs use GPT-6, gpt-oss and Muse, chosen before
+collection as the reference, open-weight and additional model-family evaluators, and
+aggregate \dzFreshCallsWord{} new graph calls for LCS and \dzNextRatingSamplesWord{} new
+fine ratings.
+
 \begin{table*}[!t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}r>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}r>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.7cm}@{}}
 \toprule
-Run or subset & Families & Ladders & Evaluators & Calls per response\\
+Name & Families & Ladders & Evaluators & Calls per response & Reported in\\
 \midrule
-Full release: reference evaluation & \lbFamilies & \nIncLadders{} increasing, \lbNOrder{} ORDER, \lbNControl{} CONTROL &
-  \dzSweepModels{} judges; LCS on mined graphs (App.~\ref{app:miners}) & judges \dzSweepOpenRuns{} (open-weight) or \dzSweepFrontierRuns{} (frontier) per prompt; LCS \dzRefGraphSamples\\
-Full release: five-call comparison & \lbFamilies & as above & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph + \dzNextRatingSamples{} ratings\\
+Reference evaluation & \lbFamilies & \nIncLadders{} increasing, \lbNOrder{} ORDER, \lbNControl{} CONTROL &
+  judge sweep (\dzSweepModels{} models); LCS; pairwise control; baselines & judges \dzSweepOpenRuns{} (open-weight) or \dzSweepFrontierRuns{} (frontier) per prompt; LCS \dzRefGraphSamples & \S\ref{sec:reference}; App.~\ref{app:systems}, \ref{app:cues}\\
+Equal-call comparison & \lbFamilies & as above & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings & \S\ref{sec:targeted}; App.~\ref{app:next-full}, \ref{app:stability}\\
 Seven-model subset & \txSevenFamilies & \txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER, \txSevenControlLadders{} CONTROL &
-  \exModelCount{} configurations & \dzExRepeatGraphCallsTotal{} graph + \dzExRepeatRatingCallsTotal{} ratings\\
-Surface and context subset & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph + \dzNextRatingSamples{} ratings per view\\
+  \exModelCount{} configurations & \dzExRepeatGraphCallsTotal{} graph and \dzExRepeatRatingCallsTotal{} ratings & App.~\ref{app:ex-factorial}, \ref{app:ex-surface}\\
+Surface-control subset & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per text & App.~\ref{app:next-surface}, \ref{app:feasibility}\\
 Claim-order subset & \txClaimOrderFamilies & \txFinalClaimOrderInc{} increasing, \txFinalClaimOrderOrder{} ORDER, with CONTROL &
-  GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph + \dzNextRatingSamples{} ratings per claim order\\
-Five-repeat subset & \txRepeatFamilies & \txFinalRepeatInc{} increasing, \txFinalRepeatOrder{} ORDER, with CONTROL &
-  GPT-6, gpt-oss, Muse & \dzFinalRepeats{} complete evaluations of \dzFreshCalls{} + \dzNextRatingSamples\\
-Selection and prompt subset & \txSelectionFamiliesTwo & increasing, with CONTROL & GPT-6, gpt-oss, Muse &
-  \dzFreshCalls{} graph + \dzNextRatingSamples{} ratings per condition\\
+  GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per claim order & App.~\ref{app:claim-order}\\
+Repeat subset & \txRepeatFamilies & \txFinalRepeatInc{} increasing, \txFinalRepeatOrder{} ORDER, with CONTROL &
+  GPT-6, gpt-oss, Muse & \dzFinalRepeats{} complete evaluations & \S\ref{sec:targeted}; App.~\ref{app:five-repeats}\\
+Selection subset & \txSelectionFamiliesTwo & increasing, with CONTROL & GPT-6, gpt-oss, Muse &
+  \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per condition & \S\ref{sec:targeted}; App.~\ref{app:rating-prompts}, \ref{app:selection}\\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Evaluation runs and diagnostic subsets.} Diagnostic subsets are fixed selections of released families, chosen
-before evaluation; they can share questions and are not held-out data. Calls are per response and
-method; Appendix~\ref{app:calls} gives total model calls per collection.}
+\caption{\textbf{Runs and diagnostic subsets.} Calls are per response and method;
+Table~\ref{tab:calls} gives the total model calls of each run.}
 \label{tab:panels}
 \end{table*}
-
-\subsection{Seven-Model Diagnostic Subset}
-\label{app:seven}
-Before collecting outputs, a SHA-256 ordering with seed \dzSevenSeed{} selected \dzSevenFamiliesPerCellWord{}
-families per primary-type/domain cell, with distinct questions. The subset contains
-\txSevenFamilies{} families and \txSevenResponses{} responses: \txSevenIncLadders{} increasing ladders, \txSevenOrderLadders{} ORDER ladders and \txSevenControlLadders{}
-CONTROL ladders. It yields \txSevenImprovingPairs{} improving, \txSevenOrderPairs{} ORDER and \txSevenControlPairs{} CONTROL pairs.
-No family is replaced after generation, admission or evaluator failure.
-
-The \txExModelCountWord{} configurations are GPT-6, gpt-oss, DeepSeek with reasoning disabled,
-GLM at low effort, Nemotron with reasoning disabled, and Inkling and Muse at
-minimum requested effort. The last two still return reasoning. These settings
-describe requested and observed behavior; the experiment does not isolate the
-effect of reasoning across different models. Table~\ref{tab:settings} gives the settings, and
-the supplementary material records the amendments.
-
-\paragraph{Uncertainty and missing cases.}
-Intervals use \dzSevenBootDraws{} paired question-cluster bootstrap draws, seed \dzSevenSeed{}.
-Secondary contrasts are exploratory and their intervals are unadjusted.
-A \dzExRatingsPerAggregateWord{}-rating mean requires all three assigned calls; a graph score requires
-all \dzSevenGraphSamplesWord{} assigned extraction calls. Missing members invalidate that aggregate,
-and later samples do not replace them. Contrasts between methods or conditions
-use their shared available pairs. We retain the same relative $\dzRelTie{}$ tie rule.
-
-Collection finished with \exValidCalls/\exPlannedCalls{} valid requests and
-\exExhaustedCalls{} exhausted requests. GLM accounts for \exGlmGraphMissing{}
-missing graph calls. Its first graph aggregate retains only
-\exGlmCoreRisePairs/\txSevenImprovingPairs{} improving pairs, and all \dzSevenAggregatesWord{} graph repeats are available
-for \exGlmRepeatResponses/\txSevenResponses{} responses. The other missing calls are \txSevenInklingMissingWord{} Inkling
-ratings and \txSevenOssMissingWord{} gpt-oss pairwise call. Table~\ref{tab:ex-coverage} makes the reduction
-visible. These selected cases can be easier or harder than the full subset.
-Small samples can also produce collapsed bootstrap intervals at 0 or 100\%;
-such intervals do not establish population certainty.
-\input{tab_presentation_coverage}
-
-\subsection{Five-Call Comparison and Context Subsets}
-\label{app:next-design}
-The fresh full-release and context comparisons ask whether the ordering gap survives a stronger
-rating baseline, whether surrounding prose helps, and whether more complete
-surface controls can be constructed. It uses GPT-6, gpt-oss and Muse, chosen
-before collection as reference, open-weight and additional model-family anchors.
-It does not repeat the judge-model search or add a pairwise response-judge sweep.
-
-\paragraph{Run and subsets.}
-The full-release comparison covers all \lbItems{} released responses in \lbFamilies{} families, using fresh calls.
-The surface and context subsets select \txNextPanelFamilies{} increasing families: \dzNextFamiliesPerCellWord{} per primary-type/domain cell,
-\txNextFamiliesPerType{} each of CHAIN, CONFLICT and SIGN. A fixed SHA-256 ordering with seed
-\dzNextSeed{} excludes questions from the seven-model subset and selects distinct questions without
-using evaluator scores. The first \dzNextDistancePerCellWord{} selected families per cell form the
-\txNextDistanceFamilies{}-family distance subset; a fixed \txNextRepeatFamilies{}-family part of it supplies repeat attempts.
-These are new manipulations of released families, not an untouched test set.
-
-Every response receives \dzFreshCallsWord{} graph-extraction calls and \dzNextRatingSamplesWord{} truth-aware
-integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings per model. The rating is their mean. Graph voting uses
-the reference taxonomy and band midpoints, with confidence equal to vote share,
-the recorded weight factor of \dzConcessionFactor{} for resolved conflict relations, clipping, flat
-priors and verdict-world LCS. The full-response graph and rating prompts are
-unchanged across these comparisons; only the text field changes between full and
-local views. No request reveals another rung or its expected order. Full-view
-scores in the context subset reuse the corresponding full-release calls, counted once.
-
-\paragraph{Coverage and inference.}
-All \txNextPlannedKeys{} planned evaluator keys succeed: \txNextFullCalls{} full-release calls,
-\txNextLocalCalls{} local-view calls, \txNextDecoyCalls{} admitted-decoy calls and \txNextDecoyRepeatCalls{} decoy-repeat calls.
-All \txNextCompleteGroups{} model/response/repeat groups have complete five-call graph and rating
-aggregates. We retain \txNextFailedAttempts{} failed evaluator attempts and their resource usage.
-There are no missing fixed-index samples; no later sample replaces a failure.
-Missing-outcome worst/best bounds thus coincide with the observed rates.
-
-Intervals use \dzNextBootDraws{} paired question-cluster bootstrap draws, seed \dzNextSeedTwo{}.
-The surface and context subsets resample questions within the admitted or eligible primary-type/domain
-cells; the full-release comparison uses ordinary question-cluster resampling.
-The reported rates give each family equal weight. Intervals are pointwise
-and condition on the saved calls, not provider drift or construction acceptance.
-For formal comparisons, question-cluster sign flips preserve the same
-family-balanced estimand. Holm correction covers the \txFreshFormalTestsWord{} full-release model/endpoint
-tests (joint pass, ORDER kept and CONTROL kept), and separately the \txNextHolmLocalTestsWord{}
-LCS model/view tests comparing full and construction-guided local views. Secondary analyses are descriptive. Zero-admission
-arms have no estimate or hypothesis test. Small admitted cells can produce
-collapsed bootstrap intervals without establishing population certainty.
-
-
-\subsection{Claim-Order, Repeat, Selection and Prompt Subsets}
-\label{app:recent-design}
-The final diagnostic collection uses GPT-6, gpt-oss and Muse with the same settings
-and five-call graph/rating aggregation as the fresh full-release comparison.
-A fixed selection covers \txFinalQuestions{} distinct released questions. The claim-order subset
-has \txClaimOrderFamilies{} families (\txFinalClaimOrderInc{} increasing and \txFinalClaimOrderOrder{} ORDER); each also supplies CONTROL.
-The five-repeat subset uses \txRepeatFamilies{} of these families (\txFinalRepeatInc{} increasing and \txFinalRepeatOrderWord{} ORDER).
-Automatic/oracle selection and rating prompts each use the same \txSelectionFamiliesTwo{} increasing
-families. Each family includes its available CONTROL ladder where required.
-Selection balances primary type and domain and prioritizes questions absent from
-earlier subsets before applying a seeded SHA-256 ordering. The claim-order subset
-still shares \txFinalClaimOrderSharedWord{} questions with earlier subsets; each smaller subset shares \txFinalSmallPanelSharedWord{}.
-No family is replaced after inspecting outcomes.
-
-Claim order and repeated evaluation share the canonical first aggregate. The
-remaining \dzFinalExtraRepeatsWord{} repeat aggregates use disjoint calls. The prompt comparison has
-its own fresh graph and baseline-rating anchor; it does not reuse the earlier
-full-release ratings. The score-change analysis alone reuses the full-release
-outputs and is not a new collection. In total, \txFinalSuccessKeys{}/\txFinalPlannedKeys{} fixed evaluator keys
-succeed: \txFinalClaimOrderKeys{} for claim order and repeats, \txFinalKeysSelection{} for passage selection, and
-\txFinalKeysPrompt{} for rating prompts and their anchor. These counts exclude development
-checks and rejected construction attempts. There are no missing evaluator
-outcomes on the eligible final subsets; failed construction arms have no test data.
-
-\paragraph{Inference.}
-Rates give each family equal weight; pairs, permutations and repeats are averaged
-within family before inference. We use \dzFinalBootDraws{} question-cluster bootstrap draws
-with seed \dzFinalSeed{}, stratifying these subsets by primary type and domain.
-The reused full-release score-change analysis uses ordinary question resampling.
-Intervals are pointwise and condition on saved outputs and admission. Degenerate
-binary-rate bootstrap intervals are flagged, with a Wilson diagnostic; small or
-null differences do not establish equivalence. Missing-evaluation bounds coincide
-with observed rates because collection is complete.
-
-Formal tests preserve question clusters and the family-balanced estimand. The
-claim-order test randomly designates one of \dzFinalClaimOrderViewsWord{} views as canonical, under the
-stronger null that the view outcomes are exchangeable. Passage-selection and
-prompt tests use two-sided sign flips of question effects under a sign-symmetry
-null. These are conditional model-based tests, not random assignment of the
-original inputs. Holm correction is separate for \txFinalHolmClaimOrderWord{} primary LCS claim-order
-contrasts, \txFinalHolmSelectionWord{} primary LCS selection contrasts and \txFinalHolmPromptWord{} rating-prompt contrasts.
-All are shown in Table~\ref{tab:ablation-tests}; secondary outcomes are descriptive.
-Repeat sensitivity is reported separately from question-cluster uncertainty.

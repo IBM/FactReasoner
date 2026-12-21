@@ -41,15 +41,17 @@ The check rejects a plan if any of the following fails:
 A rejected plan receives the specific failure as feedback. Labels are read from the
 claim pool, not inferred from the planner's output.
 
-\paragraph{Structure.} The base splice must have every slot marker, at least \dzParagraphsMin{} paragraphs (\dzOrderParagraphsMin{} for
-\cp{order}) and \dzBaseWordsMin{}--\dzBaseWordsMax{} words; the prompts ask for \dzLayoutParagraphsMin{}--\dzParagraphsMax{} paragraphs (\dzOrderLayoutParagraphsMin{}--\dzOrderParagraphsMax{} for \cp{order}) and \dzPromptWordsMin{}--\dzPromptWordsMax{} words. The check applies to the base
-splice only, so other rungs can be shorter: the shortest response has \lbWordsMin{} words. \txSixParagraphTemplatesWordCap{}
-template has \txMaxTemplateParagraphsWord{} paragraphs.
-
-\paragraph{Specification drift.} The released data depart from the prompts' specifications in
-small ways, which we report rather than repair: a few claim pools have \txPoolClaimsOverMin{}--\txPoolClaimsOverMax{} claims rather than
-\dzPoolClaims{}; fillers are asked to be \dzFillerSentencesMinWord{} or \dzFillerSentencesMaxWord{} sentences, and a few have \txFillerSentencesOverMinWord{} or \txFillerSentencesOverMaxWord{}; and the length
-bounds differ slightly between the template prompt, the filler prompt and the structure check.
+\paragraph{Structure.} The base response must contain every slot marker, at least
+\dzParagraphsMin{} paragraphs (\dzOrderParagraphsMin{} for \cp{order}) and
+\dzBaseWordsMin{}--\dzBaseWordsMax{} words. The check applies to the base response only, so
+other versions can be shorter; the shortest response has \lbWordsMin{} words. The prompts'
+targets differ slightly from these bounds (\dzLayoutParagraphsMin{}--\dzParagraphsMax{}
+paragraphs and \dzPromptWordsMin{}--\dzPromptWordsMax{} words), and the release departs from
+them in small ways that we report rather than repair: a few claim pools have
+\txPoolClaimsOverMin{}--\txPoolClaimsOverMax{} claims rather than \dzPoolClaims{}, a few
+fillers have \txFillerSentencesOverMinWord{} or \txFillerSentencesOverMaxWord{} sentences
+rather than \dzFillerSentencesMinWord{} or \dzFillerSentencesMaxWord{}.
+\txSixParagraphTemplatesWordCap{} template has \txMaxTemplateParagraphsWord{} paragraphs.
 
 \paragraph{Deterministic filler checks.} A filler is rejected before the committee reads it if it
 matches the \emph{announcing} pattern (``separately'', ``independently'', ``in a separate'',
@@ -87,8 +89,7 @@ relation or declared non-relation departs from the plan, gold follows the readin
 as unlinked is dropped, one read with a different link is replaced by it, and a declared
 non-relation read as linked becomes a relation. This changed \lbGoldCorr{} relations in
 \lbGoldCorrFamilies{} families: \lbGoldCorrDropped{} dropped, \lbGoldCorrReplaced{} replaced and
-\lbGoldCorrAdded{} added. Each correction is recorded in the family file with the raters' labels,
-and the plan gate is re-run on the corrected graphs.
+\lbGoldCorrAdded{} added. The plan gate is then re-run on the corrected graphs.
 
 \paragraph{Exhaustive alternatives.}
 \label{app:alt}
@@ -106,7 +107,6 @@ commitment. These were repaired before this version: ruled-out members were rela
 response's own text, attribution refutations were re-atomized or re-sensed, disjunction-only
 mentions were marked \texttt{entertained} and asserted-then-refuted falsehoods \texttt{retracted},
 by a deterministic detector and a committee vote with manual checks, and the plan gate was re-run.
-Every change is in the corrections log.
 
 \paragraph{Committee agreement.} Fleiss' $\kappa$ over the \dzCommitteeSizeWord{} raters is \lbKappaRel{} on the
 relation readings and \lbKappaFill{} on the filler readings. Each rater's filler readings match the

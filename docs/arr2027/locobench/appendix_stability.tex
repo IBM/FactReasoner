@@ -1,81 +1,63 @@
 \section{Stability and Repeatability}
 \label{app:stability}
-\subsection{Exact Equality and the Size of Score Changes}
+\subsection{Kept and Separation at Equal Call Counts}
 Correct ordering and exact stability are separate requirements.
-Table~\ref{tab:stability-summary} gives the \dzFreshCallsWord{}-call full-release kept rates and
-separation on the same saved outputs as the main comparison. LCS preserves more
-ORDER and CONTROL pairs than fine ratings for GPT-6 and Muse; the smaller gpt-oss
-differences do not pass the corrected tests. Even a tiny movement fails the
-relative $\dzExactEqualityRelTol{}$ equality rule. An exact-kept failure alone therefore does not
-state how much a score changed.
+Table~\ref{tab:stability-summary} gives kept and separation for the equal-call comparison,
+on the same outputs as Table~\ref{tab:next-main}. LCS keeps more ORDER and CONTROL pairs
+than fine ratings for GPT-6 and Muse; the smaller gpt-oss differences do not pass the Holm
+correction. Because the tie rule is relative $\dzExactEqualityRelTol{}$, even a tiny
+movement fails kept, so a kept failure alone does not show how much a score changed.
+Separation compares the sizes of the changes instead: it is \coGptLcsSeparation\%, \coOssLcsSeparation\% and
+\coMuseLcsSeparation\% for LCS with GPT-6, gpt-oss and Muse, against
+\coGptRatingSeparation\%, \coOssRatingSeparation\% and \coMuseRatingSeparation\% for their
+ratings. Improvements and invariances can thus remain separated even when exact equality
+is rare. Raw LCS and rating movements have different units and are not calibrated to one
+another.
 \input{tab_consolidated_stability}
-
-Figure~\ref{fig:score-movement} shows signed changes on improvements and absolute
-changes on invariances. Each family has equal total weight within an endpoint,
-split over its pairs. The mass at zero, median and upper quantiles are retained
-in the numerical record. Improvements and invariances can remain separated even
-when exact equality is uncommon. \dzFullReleaseCallsWordCap{}-call separation is
-\coGptLcsSeparation\%, \coOssLcsSeparation\% and \coMuseLcsSeparation\% for LCS,
-versus \coGptRatingSeparation\%, \coOssRatingSeparation\% and
-\coMuseRatingSeparation\% for ratings. Separation compares all improving and
-invariant pairs, with half credit for equal changes; its bootstrap resamples
-questions on both sides, not the cross-product of pairs. Results by invariant
-type, increasing type, and \dzPrefixBudgetOneWord{}/\dzPrefixBudgetThreeWord{}/\dzPrefixBudgetFiveWord{}-call budget remain in the saved analysis.
-Raw LCS and rating movements have different units and are not calibrated to one another.
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_consolidated_changes.pdf}
-\caption{\textbf{How large are the score changes?} Empirical cumulative distributions
-from the fresh five-call full-release comparison. Improving changes are signed,
-so negative values show reversals; ORDER and CONTROL changes are absolute.
-Each panel has a legend; LCS and \dzFineScaleMin{}--\dzFineScaleMax{} ratings have separate scales. The curves
-are descriptive, with equal family weight within each endpoint, and expose the
-mass at zero as well as nonzero changes. Table~\ref{tab:stability-summary} gives
-question-cluster uncertainty for exact kept and separation.}
-\label{fig:score-movement}
-\end{figure*}
 
 \subsection{Five Independent Complete Evaluations}
 \label{app:five-repeats}
-Each of \txRepeatResponses{} responses in \txRepeatFamilies{} families receives \dzRepeatAggregatesWord{} disjoint complete evaluations.
-An evaluation consists of \dzSelectionCallsWord{} graph calls or \dzRepeatRatingCallsWord{} truth-aware \dzFineScaleMinFour{}--\dzFineScaleMaxFour{} ratings.
-The first aggregate is shared with the canonical claim-order condition;
-the remaining aggregates use new calls. For invariant versions $i,j$, define
+\paragraph{Design.}
+The repeat subset takes \txRepeatFamilies{} of the claim-order families
+(\txFinalRepeatInc{} with an increasing primary ladder, \txFinalRepeatOrderWord{} with an
+ORDER ladder, each with its CONTROL ladder). Each of its \txRepeatResponses{} responses
+receives \dzRepeatAggregatesWord{} disjoint complete evaluations of \dzSelectionCallsWord{}
+graph calls or \dzRepeatRatingCallsWord{} truth-aware
+\dzFineScaleMinFour{}--\dzFineScaleMaxFour{} ratings. The first evaluation is shared with
+the canonical condition of the claim-order subset (App.~\ref{app:claim-order}); the others
+use new calls. Intervals use \dzFinalBootDraws{} stratified question-cluster resamples
+(seed \dzFinalSeed{}).
+
+\paragraph{Measure.} For invariant versions $i,j$, define
 \begin{align*}
 D_{ij}&=\frac1{25}\sum_{r=1}^{5}\sum_{t=1}^{5}|s_{ir}-s_{jt}|,\\
 B_{ij}&=\frac1{20}\sum_{r<t}\bigl(|s_{ir}-s_{it}|+|s_{jr}-s_{jt}|\bigr).
 \end{align*}
-$D$ is cross-text movement and $B$ is same-text movement. We average $D-B$
-over the three pairs within each family, then families. This diagnostic may be
-negative; it is not a causal correction for noise. The 25 cross-comparisons are
-not independent observations. CONTROL, with \txRepeatControlFamilies{} families, is primary; ORDER has
-only \txRepeatOrderFamiliesWord{} families and is descriptive.
+$D$ is cross-text movement and $B$ same-text movement. We average $D-B$ over the three
+pairs of a family, then over families. The difference can be negative, and it is a
+diagnostic, not a correction for noise. CONTROL, with \txRepeatControlFamilies{} families,
+is primary; ORDER has only \txRepeatOrderFamiliesWord{} families and is descriptive.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_consolidated_repeats.pdf}
 \caption{\textbf{Cross-text change compared with repeated evaluation of identical text.}
-\dzRepeatAggregatesWordCapTwo{} independent \dzSelectionCallsWord{}-call aggregates per response, on \txRepeatControlFamilies{} CONTROL families.
-Top: same-text and cross-text absolute movement. Bottom: their paired difference.
-Dark whiskers are pointwise \dzCiLevelTen{}\% question-cluster intervals conditional on the recorded
-aggregates. Each panel has a legend. LCS units and \dzFineScaleMinFour{}--\dzFineScaleMaxFour{} rating points are kept
-on separate axes; negative excess values are retained.}
+\dzRepeatAggregatesWordCapTwo{} independent \dzSelectionCallsWord{}-call evaluations per
+response, on the \txRepeatControlFamilies{} CONTROL families of the repeat subset. Top:
+same-text and cross-text absolute movement. Bottom: their paired difference. Whiskers are
+\dzCiLevelTen{}\% question-cluster intervals. LCS units and
+\dzFineScaleMinFour{}--\dzFineScaleMaxFour{} rating points are on separate axes.}
 \label{fig:five-repeats}
 \end{figure*}
 
+\paragraph{Results.}
 Figure~\ref{fig:five-repeats} shows both movements and their difference; its top row is
-Figure~\ref{fig:repeats-main}. For CONTROL, the pointwise excess-movement interval excludes zero for Muse LCS
-and GPT-6/Muse ratings, but includes zero for GPT-6/gpt-oss LCS and gpt-oss ratings
-(Table~\ref{tab:repeat-summary}). Thus the observations do not support a general
-claim that all invariant-text movement is explained by rerunning the evaluator.
-They also do not establish practical equivalence when an interval includes zero.
-
-The separate run sensitivity selects \dzRunSensitivityAggregatesWord{} distinct aggregates per response in
-each resample, reusing the selection wherever that response occurs. Its range
-describes a \dzRunSensitivityAggregatesWord{}-aggregate diagnostic, not a confidence interval for the \dzRepeatAggregatesWord{}-
-aggregate procedure. Excluding the shared first aggregate leaves the CONTROL
-qualitative interval pattern unchanged; individual ORDER results can change.
-Per-round ordering, decision agreement and the complete sensitivity records
-remain available. These five repeats do not measure long-term provider drift.
+Figure~\ref{fig:repeats-main}. On CONTROL, the excess-movement interval excludes zero for
+Muse LCS and for GPT-6 and Muse ratings, but includes zero for GPT-6 and gpt-oss LCS and for
+gpt-oss ratings (Table~\ref{tab:repeat-summary}). Rerunning the evaluator thus accounts
+for most, but not all, of the movement on reworded text. Excluding the shared first
+evaluation leaves this CONTROL pattern unchanged. The run-sensitivity column redoes the
+analysis with \dzRunSensitivityAggregatesWord{} evaluations per response, drawn in each
+resample; it is a sensitivity range, not a confidence interval. The repeats do not measure
+long-term provider drift.
 \input{tab_consolidated_repeats}

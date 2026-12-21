@@ -25,8 +25,7 @@ reasoning disabled, on gpt-oss and Llama~3.3. Their near-certain weights can app
 the clipping threshold.
 
 \paragraph{Graph-level Llama~3.3.} The graph-level miner of App.~\ref{app:miners} also runs on
-Llama~3.3 at temperature $\dzMinerTemperature{}$. Its result, archived under \texttt{lcsllama} in
-\path{reference_results.json}, uses all \rfSubsetFamilies{} families.
+Llama~3.3 at temperature $\dzMinerTemperature{}$. Its result uses all \rfSubsetFamilies{} families.
 
 \paragraph{Composite and NLI.}
 Separate from the \dzCueBaselineCountWord{} baselines of the paper (App.~\ref{app:cues}), the post-hoc composite compares
@@ -58,8 +57,6 @@ orders produce \txPairIncConsistent{} consistent preferences, \txPairIncEqualWor
 This control sees the two texts together and does not produce reusable
 response scores. Its separation statistic compares net votes, so it should
 not be read as the same measurement scale as LCS.
-Other collected pairwise models and input conditions remain in the released
-reports; they are not a second benchmark task in this paper.
 
 \subsection{Truth-Status Groups}
 \label{supp:world-subset}
@@ -97,16 +94,15 @@ of other graph changes differs; the companion paper gives the theory and
 comparisons, including competitive clause-evidence results.
 
 Table~\ref{tab:variants-brief} gives a limited comparison on the same saved
-GPT-6 graphs. The signed sum is the score called \emph{weighted count} in the
-analysis files. An unweighted count, $\sum_r(1-2b_r)$, is an additional
+GPT-6 graphs. An unweighted count, $\sum_r(1-2b_r)$, is an additional
 baseline, not one of the companion paper's three variants.
 The signed sum's rise advantage over LCS is \txVariantSignedRiseGain{} points [\txVariantSignedRiseGainLo{}, \txVariantSignedRiseGainHi{}].
 On the \txExModelCountWord{}-model subset, LCS minus signed-sum rise ranges from
 \exLcsWeightedDifferenceMin{} to \exLcsWeightedDifferenceMax{} points;
 every paired interval includes zero. These results do not establish a
-consistent LCS advantage. The fresh five-call full-release comparison gives
+consistent LCS advantage. The equal-call comparison gives
 the same conclusion for joint pass (Table~\ref{tab:next-variants}). Clause and
-independent evidence were not added to the fresh three-model comparisons.
+independent evidence were not added to the three-model diagnostic runs.
 \input{tab_presentation_variants}
 \input{tab_next_variants}
 
@@ -118,14 +114,12 @@ three additive variants above. On the saved graphs they produce the same
 pair decisions under the tie rule, but different separation values:
 \rvGptLambdaSep{}/\rvGptWSep{}/\rvGptLcsSep{} for GPT-6 extraction and \txPairOssLambdaSep{}/\txPairOssWSep{}/\rfLcsPairOssSep{} for gpt-oss claim-pair extraction.
 Separation therefore measures behavior on a stated score scale.
-Full per-type results, subgroup intervals and readout comparisons remain in
-the numerical release.
 
 \subsection{Sensitivity Conventions}
 \label{supp:sensitivity}
 The paper's measures use the relative tie rule of App.~\ref{app:protocol}. Two secondary
 conventions relax it. Counting ties as half, the composite,
-the historical reference G-Eval and truth-aware GPT-6 ratings and GPT-6-mined LCS then satisfy
+the earlier GPT-6 G-Eval and truth-aware ratings and GPT-6-mined LCS then satisfy
 \rfCompIncHalf/\rfGevalIncHalf/\rfAbsVerdIncHalf/\rfLcsGptIncHalf\% of increases. A noise band equal
 to the larger single-run standard deviation keeps \rfGevalInvNoise\% of G-Eval,
 \rfDirectInvNoise\% of direct-rating and \rfAbsVerdInvNoise\% of truth-aware-rating invariances.

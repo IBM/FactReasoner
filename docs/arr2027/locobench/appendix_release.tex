@@ -27,9 +27,8 @@ we know of; named historical and scientific figures appear in claims about their
 validated by \dzCommitteeSizeWord{} (GPT-6.1, Gemini~3.1 Pro, Claude Opus~5.5) through their APIs in 2026, with the
 pipeline of \S\ref{sec:construction}. Processing consisted of the deterministic checks and committee
 gates of App.~\ref{app:checks}, the gold corrections that follow the committee's relation reading,
-the vote on exhaustive alternatives, and the label and stance repairs listed in the corrections log.
-The generator's full state is released, including every rejected filler and every committee
-reading.
+the vote on exhaustive alternatives, and the label and stance repairs. Building the release took \lbCalls{} model calls, every rejected attempt included
+(App.~\ref{app:calls}).
 
 \paragraph{Uses.} \emph{Intended}: evaluating metrics, judges and relation miners for logical
 coherence with joint pass, rise, kept and separation (\S\ref{sec:task}), overall and by ladder
@@ -47,11 +46,8 @@ practice items and attention checks from it.
 repository (link withheld for review). The texts were generated through commercial APIs under
 their terms of service, which users should also respect.
 
-\paragraph{Model calls.} Building the release took \lbCalls{} model calls, including every
-rejected attempt.
-
 \paragraph{Maintenance.} Releases are versioned. Every change to a label, stance or relation after
-release is recorded in a corrections log with its reason, and results should name the version
+release is listed with its reason in the release notes, and results should name the version
 they use. Planned updates are the human validation results, with any filler that fails with people
 flagged, and broader surface controls and decoy rungs. The separate matched extension
 in Appendix~\ref{app:ex-surface} leaves the original release unchanged. Errors can be
@@ -79,35 +75,10 @@ except \lbMissingControl.}
 \label{tab:topics}
 \end{table}
 
-\begin{table}[ht]
-\centering\small
-\begin{tabular}{@{}lr@{}}
-\toprule
-Sense & Gold relations \\
-\midrule
-\sense{Evidence} & \lbSenseEvidence \\
-\sense{Cause-Effect} & \lbSenseCauseEffect \\
-\sense{Refutation} & \lbSenseRefutation \\
-\sense{Contrast} & \lbSenseContrast \\
-\sense{Precedence} & \lbSensePrecedence \\
-\sense{Disjunction} & \lbSenseDisjunction \\
-\sense{Restatement} & \lbSenseRestatement \\
-\sense{Alternative} & \lbSenseAlternative \\
-\sense{Concession} & \lbSenseConcession \\
-\sense{Succession} & \lbSenseSuccession \\
-\midrule
-all & \lbRelTotal \\
-\bottomrule
-\end{tabular}
-\caption{Gold relations by discourse sense over all \lbItems{} responses (a relation shared by the
-\dzFamilyResponsesWord{} responses of a family is counted \dzFamilyResponsesWord{} times; \lbUniqueRels{} unique relations have a coupling).}
-\label{tab:senses}
-\end{table}
-
-
-Figure~\ref{fig:composition} shows the families by domain and type, the gold relations by sense and
-the response lengths; Tables~\ref{tab:topics} and~\ref{tab:senses} give families per topic and gold
-relations per sense, and Table~\ref{tab:release} the per-response ranges. The released families contain
+Figure~\ref{fig:composition} shows the families by domain and type, the gold relations by sense
+(\lbRelTotal{} in all, counting a relation once per response) and the response lengths;
+Table~\ref{tab:topics} gives the families per topic and Table~\ref{tab:release} the
+per-response ranges. The released families contain
 \lbFillersAdmitted{} admitted fillers, with median length \lbFillerWordsMedian{} words and maximum
 \lbFillerWordsMax. Each rare sense appears in the plans of \lbRareAlternative{} families.
 

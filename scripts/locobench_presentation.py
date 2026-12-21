@@ -330,7 +330,7 @@ def tables():
         rows.append([n,rate("lcs","increase","r"),rate("lcs","ORDER","t"),rate("lcs","CONTROL","t"),
                      rate("rating_truth_5","increase","r"),rate("rating_truth_101","increase","r")])
     table("tab_presentation_panel.tex","tab:panel-results",
-          r"Results on the seven-model diagnostic subset (\%, available pairs in parentheses). LCS uses the first five-call graph aggregate; ratings use three-call means. Eligible counts are 108 improving, 36 ORDER and 144 CONTROL pairs. GLM's graph results use only its available pairs; comparisons of scores use shared pairs. Exact differences and intervals are in the released analysis.",
+          r"Results on the seven-model subset (\%, available pairs in parentheses). LCS uses the first five-call graph aggregate; ratings use three-call means. Eligible counts are 108 improving, 36 ORDER and 144 CONTROL pairs. GLM's graph results use only its available pairs; comparisons of scores use shared pairs.",
           ["Model","LCS rise","LCS ORDER","LCS CONTROL","Rating 1--5 rise","Rating 0--100 rise"],rows,"lrrrrr")
     rows=[]
     for m,n in zip(MODELS,LABELS):
@@ -342,7 +342,7 @@ def tables():
         rows.append([n,f"{valid}/{planned}",graph("core"),graph("extension"),
                      EX["e2"][m+"/lcs"]["complete_responses"]])
     table("tab_presentation_coverage.tex","tab:ex-coverage",
-          r"Completed collection and graph coverage. Total valid/planned includes all recorded evaluator conditions, including archived pairwise comparisons. Graph columns count individual calls; the last column counts responses with all 15 calls needed for three complete graph repeats (240 eligible). Exhausted calls remain missing.",
+          r"Completed collection and graph coverage. Total valid/planned includes all recorded evaluator conditions. Graph columns count individual calls; the last column counts responses with all 15 calls needed for three complete graph repeats (240 eligible). Exhausted calls remain missing.",
           ["Model","All valid/planned","Core graph","Surface graph","Complete repeats"],rows,"lrrrr")
     rows=[]
     for key,name in [("lcs","LCS"),("weighted","Signed sum"),("count","Unweighted count")]:
@@ -360,7 +360,7 @@ def tables():
         d=REF["rates"][k]
         rows.append([n,*[f"{d[t]:.1f}" for t in ["CONFLICT_rise","CHAIN_rise","SIGN_rise","ORDER_kept","CONTROL_kept"]]])
     table("tab_presentation_types.tex","tab:ref-types",
-          r"Selected reference results by ladder type (\%). Increasing types report rise; ORDER and CONTROL report exact kept. Each primary type contributes 180 pairs; CONTROL contributes 708. The single pairwise control reports net ties. Gold results are 100 throughout by construction; full score and sweep tables remain in the released records.",
+          r"Selected reference results by ladder type (\%). Increasing types report rise; ORDER and CONTROL report exact kept. Each primary type contributes 180 pairs; CONTROL contributes 708. The single pairwise control reports net ties. Gold results are 100 throughout by construction.",
           ["Evaluator","CONFLICT","CHAIN","SIGN","ORDER","CONTROL"],rows,"lrrrrr")
 
 

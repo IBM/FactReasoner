@@ -300,7 +300,7 @@ def main() -> None:
                                     interval(s["exact_kept_by_type"]["CONTROL"]),interval(scaled)])
     save(fig,"fig_consolidated_changes")
     table("tab_consolidated_stability.tex","llrrr",r"Model & Method & ORDER kept & CONTROL kept & Separation",
-          separation_rows,r"Fresh full-release five-call stability and separation (\%, with pointwise 95\% question-cluster intervals). "
+          separation_rows,r"Kept and separation in the equal-call comparison (\%, with pointwise 95\% question-cluster intervals). "
           r"Kept averages tied-pair proportions within families, then families: 60 ORDER families and 236 CONTROL families. "
           r"Separation uses all 540 improving and 888 invariant pairs and half credit for equal changes; it depends on the score readout.","tab:stability-summary")
 
@@ -335,7 +335,7 @@ def main() -> None:
     table("tab_next_types.tex","llrrrrrr",
           r"Model & Type & Ladders & LCS rise & LCS joint & Rating rise & Rating joint & Joint difference [\dzCiLevel{}\% CI]",
           type_rows,
-          r"The five-call comparison of Table~\ref{tab:next-main} by ladder type (\%). Each model makes "
+          r"The equal-call comparison of Table~\ref{tab:next-main} by ladder type (\%). Each model makes "
           r"\dzFreshCallsWord{} calls per response: graphs for LCS or truth-aware "
           r"\dzFineScaleMin{}--\dzFineScaleMax{} ratings. Differences are LCS minus rating joint pass, in points, "
           r"with paired question-cluster intervals; per-type intervals are pointwise.","tab:next-types")

@@ -5,16 +5,18 @@
 then Nemotron, Inkling and Muse, were added by protocol amendments on the same cells, before
 extension admission or inspection of evaluator decisions. DeepSeek with default reasoning
 frequently exhausted the output caps, so a separately logged full-subset setting with reasoning
-disabled was added; the partial default-reasoning records are archived, never pooled, and excluded
+disabled was added; the partial default-reasoning records are never pooled and are excluded
 from all comparisons. Inkling and Muse request no reasoning but their endpoints still return it; we
 describe this as minimum requested effort. Configuration choices used provider behavior and
-completion telemetry, not benchmark scores.
+completion telemetry, not benchmark scores. Table~\ref{tab:ex-coverage} gives the coverage of
+every condition of the subset.
+\input{tab_presentation_coverage}
 
 \paragraph{Requests.} Each request records its prompt hash, sample index, timestamps,
 request/response identifiers, requested settings, served model, finish reason and usage. Up to
 \dzMaxAttemptsWord{} attempts may fill a fixed request key; retries do not create new replicate
-indices. Table~\ref{tab:ex-coverage} includes unsuccessful provider calls. In the five-call
-collection, \dzFreshCallsWord{} fixed sample indices per task are collected independently,
+indices. Table~\ref{tab:ex-coverage} includes unsuccessful provider calls. In the equal-call
+comparison, \dzFreshCallsWord{} fixed sample indices per task are collected independently,
 and nonempty returned model/response identifiers contain no duplicates.
 
 \paragraph{Control construction.} Construction assigns GPT-6.1-Sol or DeepSeek with reasoning
@@ -29,9 +31,30 @@ controls; distance rewrites retain global checks. No evaluator score informed th
 construction prompts, settings, complete-unit admission and evaluator keys were frozen before scoring.
 
 \paragraph{Verification and corrections.} Offline checks verified all \txNextSuccessKeys{} keys,
-\txNextPromptFiles{} unique prompt files and \txNextCompleteGroupsTwo{} five-call graph scores against
+\txNextPromptFiles{} unique prompt files and \txNextCompleteGroupsTwo{} graph scores of \dzFreshCallsWord{} calls against
 the independent reference to within $\txNextReferenceDiscrepancy{}$. The initial automatically
-generated surface and context intervals were corrected to implement the predeclared type/domain
+generated intervals of the surface-control subset were corrected to implement the predeclared type/domain
 stratification, and formal tests were aligned with the reported family-balanced estimand. The
-original analysis is archived; full-release point estimates and intervals are unchanged, and no
+full-release point estimates and intervals are unchanged by this correction, and no
 correction changed the collected outputs, selected families or admission decisions.
+
+\paragraph{Calls of supplementary evaluators.} Table~\ref{tab:supp-calls} counts the calls of
+the evaluators that appear only in this supplement; the paper's Table~\ref{tab:calls} counts
+all others.
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{3.9cm}rrr@{}}
+\toprule
+Component & Planned & Valid & Requests\\
+\midrule
+Graph miner, Llama~3.3 & \txRefCallsGraphLlamaPlanned & \txRefCallsGraphLlamaValid & \txRefCallsGraphLlamaRequests\\
+Claim-pair miner, gpt-oss (valid = pairs scored) & & \txRefPairsPairGptoss & \txRefCallsPairGptossRequests\\
+Claim-pair miner, Llama~3.3 (valid = pairs scored) & & \txRefPairsPairLlama & \txRefCallsPairLlamaRequests\\
+Development format checks, claim-order, repeat and selection subsets & & \txFinalDevKeys & \\
+\bottomrule
+\end{tabular}
+\caption{Model calls of the supplementary evaluators, with the columns of the paper's
+Table~\ref{tab:calls}.}
+\label{tab:supp-calls}
+\end{table}
