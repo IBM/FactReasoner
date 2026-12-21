@@ -366,6 +366,10 @@ def schema_example(iid, items, fams, fid):
     it["non_relations"] = it["non_relations"][:1] + ["..."]
     fam = json.loads(json.dumps(fams[fid]))
     fam["ladders"] = fam["ladders"][:1]
+    for lad in fam["ladders"]:  # the paper reports LCS only
+        for k in ("gold", "assertion"):
+            if isinstance(lad.get(k), dict):
+                lad[k].pop("lambda", None)
     fam["gold_corrections"] = fam["gold_corrections"][:1]
     return (json.dumps(it, indent=1, ensure_ascii=False) + "\n",
             json.dumps(fam, indent=1, ensure_ascii=False) + "\n")

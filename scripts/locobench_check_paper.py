@@ -36,7 +36,7 @@ NAMES = [r"GPT-6(?:\.1)?(?:-Sol)?", r"Opus~?5(?:\.5)?", r"Gemini~?3\.1", r"Haiku
 # score or chance, the 0/100% ends of a rate, and the 5 x 5 cross-comparisons of D_ij.
 ALLOWED = [r"\b50\\%", r"gets 50\.", r"at 0 or 100\\%", r"The 25 cross-comparisons"]
 # Layout code (TikZ coordinates, colour codes, argument counts) is not prose.
-CODE_FILES = ("preamble.tex", "teaser.tex", "ladders.tex", "worlds.tex")
+CODE_FILES = ("preamble.tex", "teaser.tex", "ladders.tex", "worlds.tex", "pipeline.tex")
 ARG_COMMANDS = ("ref", "eqref", "label", "cite", "citep", "citet", "citealp", "input", "include",
                 "includegraphics", "promptfile", "path", "VerbatimInput", "begin", "end",
                 "setlength", "hspace", "vspace", "url", "definecolor", "usepackage",

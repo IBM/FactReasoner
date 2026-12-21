@@ -87,7 +87,7 @@ def main():
           r'Full-response and local-view joint pass (\%): each model cell shows LCS / fine rating on the same 48 families, with five calls per method. Word counts cover 144 responses per view. Figure~\ref{fig:next-context} shows paired differences and uncertainty. These families form the surface-control subset; their full-view rates need not equal those of the full release.',
           'tab:next-local',wide=True)
     table('tab_next_resources.tex','llrrr',r'Model & Procedure & Input (M) & Output (M) & Accounted (M)',resource,
-          r'Token use of the equal-call comparison: all \dzNextGraphSamplesWord{} samples over the \lbItems{} responses, including failed attempts at those indices. Input and output columns sum returned token usage; accounted tokens also include conservative allowances for unavailable usage. Output includes reasoning where returned. Construction, validation and probes are additional.',
+          r'Token use of the equal-call comparison: all \dzNextGraphSamplesWord{} samples over the \lbItems{} responses, including failed attempts at those indices. Input and output columns sum returned token usage; accounted tokens also include conservative allowances for unavailable usage. Construction, validation and probes are additional.',
           'tab:next-resources',wide=True)
     oracle=[];extraction_counts={}
     for arm,name,tag in [('graph_gpt6','GPT-6','Gpt'),('graph_gptoss','gpt-oss','Oss'),('graph_llama','Llama 3.3','Llama')]:

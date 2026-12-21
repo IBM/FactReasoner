@@ -78,8 +78,7 @@ equivalence.
 \label{app:systems}
 Table~\ref{tab:config} gives the inputs, calls and aggregation of every evaluator.
 Differences between evaluators therefore describe complete procedures, not isolated changes
-to a scoring formula. Table~\ref{tab:model-ids} gives the model names and
-Table~\ref{tab:settings} the request settings of each model.
+to a scoring formula. Table~\ref{tab:model-ids} gives the model names.
 
 \begin{table*}[!t]
 \centering\small
@@ -117,16 +116,12 @@ response hangs together as an argument without contradicting itself, and truth-a
 our material-relation construct. Comparing them changes both the rubric and the supplied
 information; App.~\ref{app:ex-factorial} holds the rubric fixed. Open-weight judges average
 \dzSweepOpenRunsWord{} integer ratings and frontier judges make \dzSweepFrontierRunsWord{}
-call; GPT-6 reuses the first call of its earlier ratings (Table~\ref{tab:config}). Each
-model is shown with one setting (Table~\ref{tab:settings}): DeepSeek and Nemotron with
-reasoning enabled, GLM at low effort, Muse, Inkling and gpt-oss at their recorded default
-reasoning, and the frontier models at provider defaults. Reasoning-off runs of some models
-are not reported.
+call; GPT-6 reuses the first call of its earlier ratings (Table~\ref{tab:config}). 
 
 Prompts are sent as one user message, without response caching and with a
 \dzSweepMaxTokens{}-token output limit. The parser takes the last bracketed answer, then an
 explicit final answer or an answer-only last line. A call without a valid answer gets at
-most \dzSweepMaxAttemptsWord{} attempts. Every displayed configuration covers \rfIncN{}
+most \dzSweepMaxAttemptsWord{} attempts. Every displayed judge and prompt covers \rfIncN{}
 improving pairs, \rfInvN{} invariance pairs and \nIncLadders{} increasing ladders, except
 Haiku~5.5: its G-Eval/direct/truth-aware conditions retain
 \rfSwGevalClaudeHaikuFiveFiveIncN{}/\rfSwDirectClaudeHaikuFiveFiveIncN{}/\rfSwAbsVerdClaudeHaikuFiveFiveIncN{}
@@ -175,7 +170,7 @@ Reference evaluation & \lbFamilies & \nIncLadders{} increasing, \lbNOrder{} ORDE
   judge sweep (\dzSweepModels{} models); LCS; pairwise control; baselines & judges \dzSweepOpenRuns{} (open-weight) or \dzSweepFrontierRuns{} (frontier) per prompt; LCS \dzRefGraphSamples & \S\ref{sec:reference}; App.~\ref{app:systems}, \ref{app:cues}\\
 Equal-call comparison & \lbFamilies & as above & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings & \S\ref{sec:targeted}; App.~\ref{app:next-full}, \ref{app:stability}\\
 Seven-model subset & \txSevenFamilies & \txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER, \txSevenControlLadders{} CONTROL &
-  \exModelCount{} configurations & \dzExRepeatGraphCallsTotal{} graph and \dzExRepeatRatingCallsTotal{} ratings & App.~\ref{app:ex-factorial}, \ref{app:ex-surface}\\
+  \exModelCount{} models & \dzExRepeatGraphCallsTotal{} graph and \dzExRepeatRatingCallsTotal{} ratings & App.~\ref{app:ex-factorial}, \ref{app:ex-surface}\\
 Surface-control subset & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per text & App.~\ref{app:next-surface}, \ref{app:feasibility}\\
 Claim-order subset & \txClaimOrderFamilies & \txFinalClaimOrderInc{} increasing, \txFinalClaimOrderOrder{} ORDER, with CONTROL &
   GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per claim order & App.~\ref{app:claim-order}\\
@@ -185,7 +180,6 @@ Selection subset & \txSelectionFamiliesTwo & increasing, with CONTROL & GPT-6, g
   \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per condition & \S\ref{sec:targeted}; App.~\ref{app:rating-prompts}, \ref{app:selection}\\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Runs and diagnostic subsets.} Calls are per response and method;
-Table~\ref{tab:calls} gives the total model calls of each run.}
+\caption{\textbf{Runs and diagnostic subsets.} Calls are per response and method.}
 \label{tab:panels}
 \end{table*}

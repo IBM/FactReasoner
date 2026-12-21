@@ -372,9 +372,7 @@ def model_key():
              r"\toprule", r"Short name & Full model name \\", r"\midrule"]
     lines += [short+" & "+full+r" \\" for short, full in MODEL_NAMES.items()]
     lines += [r"\bottomrule", r"\end{tabularx}",
-              r"\caption{Judge model names used throughout the paper and appendix. "
-              r"Reasoning and sampling settings, which can differ between experiments, "
-              r"are in Table~\ref{tab:settings}.}",
+              r"\caption{Judge model names used throughout the paper and appendix.}",
               r"\label{tab:model-ids}", r"\endgroup"]
     (PAPER/"tab_model_names.tex").write_text("\n".join(lines)+"\n")
 

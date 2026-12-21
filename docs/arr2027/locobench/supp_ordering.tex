@@ -20,8 +20,7 @@ sense/coupling and a verbatim evidence span. An admissibility filter restricts a
 benchmark's \dzSenseCountWord{} senses and their compile map; a span absent from the response is rejected.
 Type confidence is the geometric mean probability of the label tokens. Prompt B asks whether
 the source makes the target at least plausible under the coupling; the renormalized
-$P(\texttt{Yes})$ is its strength. The evaluated claim-pair miners use token probabilities, with
-reasoning disabled, on gpt-oss and Llama~3.3. Their near-certain weights can approach
+$P(\texttt{Yes})$ is its strength. The evaluated claim-pair miners use token probabilities on gpt-oss and Llama~3.3. Their near-certain weights can approach
 the clipping threshold.
 
 \paragraph{Graph-level Llama~3.3.} The graph-level miner of App.~\ref{app:miners} also runs on
@@ -83,8 +82,8 @@ The companion paper derives three alternatives to LCS. Write
 $v_r=\pi(E_r)$ for the prior probability of violating relation $r$,
 $w_r=-\log(1-p_r)$, and $b_r=\mathbf1\{\xs\in E_r\}$. The alternatives are
 \begin{align*}
-\Lambda^{\mathrm{cl}}&=\sum_r w_r(v_r-b_r),\\
-\Lambda^\perp&=\sum_r\left[\log\psi_r(\xs)-\log(1-p_rv_r)\right],\\
+S^{\mathrm{cl}}&=\sum_r w_r(v_r-b_r),\\
+S^\perp&=\sum_r\left[\log\psi_r(\xs)-\log(1-p_rv_r)\right],\\
 \Sigma_{\pm}&=\sum_r p_r(1-2b_r).
 \end{align*}
 These are clause evidence, independent evidence and the signed sum,
@@ -105,15 +104,6 @@ the same conclusion for joint pass (Table~\ref{tab:next-variants}). Clause and
 independent evidence were not added to the three-model diagnostic runs.
 \input{tab_presentation_variants}
 \input{tab_next_variants}
-
-\subsection{Related Score Readouts}
-\label{supp:scales}
-The log probability ratio $\Lambda$, log-odds evidence $W$ and LCS order
-responses alike within a fixed family. They are related readouts, not the
-three additive variants above. On the saved graphs they produce the same
-pair decisions under the tie rule, but different separation values:
-\rvGptLambdaSep{}/\rvGptWSep{}/\rvGptLcsSep{} for GPT-6 extraction and \txPairOssLambdaSep{}/\txPairOssWSep{}/\rfLcsPairOssSep{} for gpt-oss claim-pair extraction.
-Separation therefore measures behavior on a stated score scale.
 
 \subsection{Sensitivity Conventions}
 \label{supp:sensitivity}

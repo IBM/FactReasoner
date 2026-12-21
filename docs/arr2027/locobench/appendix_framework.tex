@@ -4,7 +4,7 @@
 
 Let $\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$ with $0<\pi_i<1$ and $n\ge2$. For a relation $r$ on two
  distinct claims, let $E_r$ be its nonempty, proper set of violating assignments
-(Table~\ref{tab:compile}). With $0<p_r<1$ and $w_r=-\log(1-p_r)$, define
+(Table~\ref{tab:compile}). With $0<p_r<1$, define
 \begin{align*}
 \psi_r(x)&=1-p_r\mathbf{1}\{x\in E_r\},\\
 Z_{\mathcal R}&=\sum_x\pi(x)\prod_{r\in\mathcal R}\psi_r(x),\\
@@ -13,33 +13,38 @@ Z_{\mathcal R}&=\sum_x\pi(x)\prod_{r\in\mathcal R}\psi_r(x),\\
 Every world has positive probability. A sense with no coupling contributes no factor. Gold
 weights are the midpoints of the labeled bands: weak $[\dzBandWeakLo{},\dzBandWeakHi{}]$ gives $p=\dzBandWeakMid{}$; moderate
 $[\dzBandModerateLo{},\dzBandModerateHi{}]$ gives $\dzBandModerateMid{}$; strong $[\dzBandStrongLo{},\dzBandStrongHi{}]$ gives $\dzBandStrongMid{}$. The interval endpoint one is not used
-as a gold weight. All reported graph scores use flat priors, $\pi_i=\frac12$; reference scoring
-enumerates the assignments of the \lbClaimsMin{}--\lbClaimsMax{} claims exactly. Mined weights are defined in
+as a gold weight. All reported graph scores use flat priors, $\pi_i=\frac12$. Mined weights are defined in
 App.~\ref{app:miners}. The probabilistic interpretation does not assert weight calibration.
 
-The probability-ratio reading is $\Lambda=\log(\PR(\xs)/\pi(\xs))$; weight of evidence is
-$W=\operatorname{logit}\PR(\xs)-\operatorname{logit}\pi(\xs)$, and $\LCS=\sigma(W)$.
-At fixed $u=\pi(\xs)$, both $W$ and LCS strictly increase with $\Lambda$, since
-$\PR(\xs)=u e^\Lambda$. This is an ordering equivalence, not equality of score increments.
+At a fixed world, $\pi(\xs)$ does not depend on the relations, so
+$\LCS=\sigma(\operatorname{logit}\PR(\xs)-\operatorname{logit}\pi(\xs))$ is strictly increasing in
+$\PR(\xs)$: a graph change raises LCS exactly when it raises the probability of the world.
+
+Computing LCS requires the partition function $Z_{\mathcal R}$, a sum over all $2^n$ worlds. We
+compute it, and with it $\PR(\xs)$, by exact probabilistic inference implemented in the
+open-source Merlin library\footnote{\url{https://github.com/radum2275/merlin}}, which is
+tractable for the \lbClaimsMin{}--\lbClaimsMax{} claims of a response. For larger claim sets, the
+same library also provides approximate inference algorithms that can be used instead.
 
 \paragraph{Proposition (elementary-edit guarantee).} For fixed claims, world and full-support
 prior, with finite positive relation penalties and nontrivial couplings, adding a satisfied
-relation or removing a violated one strictly raises $\Lambda$, $W$ and LCS, provided all other
-relation weights remain fixed. An unchanged graph leaves these scores unchanged.
+relation or removing a violated one strictly raises LCS, provided all other
+relation weights remain fixed. An unchanged graph leaves the score unchanged.
 
 \paragraph{Proof.} Add a relation of weight $p$ to a
 fixed background graph, and write $q=\PR(E_r)$. Full support and a nontrivial coupling give
-$0<q<1$. The new normalizer is $Z_{\mathcal R}(1-pq)$, hence
+$0<q<1$. The new normalizer is $Z_{\mathcal R}(1-pq)$, hence the world's new probability is
 \[
-\Delta\Lambda=\log\psi_r(\xs)-\log(1-pq).
+\PR'(\xs)=\PR(\xs)\,\frac{\psi_r(\xs)}{1-pq}.
 \]
-For a satisfied relation this is $-\log(1-pq)>0$. For a violated relation it is
-$\log(1-p)-\log(1-pq)<0$. Removing a violated relation reverses the latter change and increases
-the score. Holding claims, world, priors and unchanged relation weights fixed, every step of an
-increasing gold ladder is such an improvement, and the unchanged graph of an invariance ladder
-keeps its score. This proves the guarantee needed for admission; \citet{anoncoherence} give the
-more general coherence order. The $\dzMinStepNats{}$-nat admission margin is a requirement on $\Lambda$;
-compression near the ends of the LCS scale can make a strict increase small numerically.
+For a satisfied relation, $\psi_r(\xs)=1$ and $\PR'(\xs)>\PR(\xs)$. For a violated relation,
+$\psi_r(\xs)=1-p<1-pq$ and $\PR'(\xs)<\PR(\xs)$. Removing a violated relation reverses the latter
+change and increases the score. Holding claims, world, priors and unchanged relation weights
+fixed, every step of an increasing gold ladder is such an improvement, and the unchanged graph of
+an invariance ladder keeps its score. This proves the guarantee needed for admission;
+\citet{anoncoherence} give the more general coherence order. Near the ends of the LCS scale a
+strict increase can be numerically small, which is why admission also requires a clear margin
+(App.~\ref{app:gold-check}).
 
 The verdict world stays fixed across every ladder. On SIGN the asserted world can change when
 the falsehood is denied, so the fixed-world proof does not order those readings. Entertained

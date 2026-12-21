@@ -1,0 +1,82 @@
+% The construction and validation pipeline (App. C). Columns are the four stages of Sec. 4.4
+% plus admission; each step is coloured by who performs it. Aliases (P1, S3, SV5, ...) are the
+% stage names of the prompts in the supplementary material and of Figure fig:gates.
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  chip/.style={rounded corners=0.8mm,text width=2.42cm,align=left,inner sep=1.1mm,
+               anchor=north,line width=0.4pt},
+  gen/.style={chip,draw=lbline,fill=lbgen},
+  det/.style={chip,draw=lbconflict!70,fill=lbdet},
+  com/.style={chip,draw=lbsupport!70,fill=lbcom},
+  head/.style={font=\scriptsize\bfseries,text=lbink,anchor=north,text width=2.6cm,align=center,
+               inner sep=0.6mm},
+  frame/.style={draw=black!25,rounded corners=1.2mm,inner sep=1.1mm},
+  flow/.style={-{Stealth[length=1.7mm]},black!70,line width=0.7pt},
+  back/.style={-{Stealth[length=1.5mm]},lbconflict!85!black,line width=0.55pt,
+               dash pattern=on 2.2pt off 1.3pt},
+  note/.style={font=\scriptsize\itshape,text=lbconflict!70!black,align=center,inner sep=0.8pt},
+  key/.style={rounded corners=0.6mm,minimum width=3.2mm,minimum height=2.4mm,inner sep=0pt,
+              line width=0.4pt},
+]
+\def\cs{1.6mm}
+% ---- 1: plan ----
+\node[head] (h1) at (0,0) {1\enspace Plan the claims\\and relations};
+\node[gen,below=1.2mm of h1] (p1) {\textbf{P1} Question on a given topic};
+\node[gen,below=\cs of p1] (p2) {\textbf{P2} Claim pool: true, false and paired claims; truth labels from the tags};
+\node[gen,below=\cs of p2] (s3) {\textbf{S3} Plan: claims in order, fixed relations, non-relations, slots};
+% ---- 2: check the gold graphs ----
+\node[head] (h2) at (3.2,0) {2\enspace Check the\\gold graphs};
+\node[det,below=1.2mm of h2] (g1) {\textbf{Plan gate}: claims from the pool, positions, slot endpoints and their labels, rare senses};
+\node[det,below=\cs of g1] (g2) {\textbf{Ladder check}: every step raises gold LCS by a clear margin; invariant graphs unchanged};
+% ---- 3: write ----
+\node[head] (h3) at (6.4,0) {3\enspace Write\\the answers};
+\node[gen,below=1.2mm of h3] (s4) {\textbf{S4} One template with slot markers and every slot's fillers};
+\node[det,below=\cs of s4] (st) {\textbf{Structure}: length, slot markers, paragraphs};
+\node[det,below=\cs of st] (lx) {\textbf{Filler checks}: no announcing, no talk about ``the claims'', no claim stated twice};
+\node[gen,below=\cs of lx] (sf) {\textbf{SF} Rewrite one failed filler, with the readings};
+% ---- 4: read ----
+\node[head] (h4) at (9.6,0) {4\enspace Read the text\\without the plan};
+\node[com,below=1.2mm of h4] (v) {\textbf{V3} fluency, \textbf{V4} claims, \textbf{SV1} fixed relations, on every filler's text; gold follows the SV1 reading};
+\node[com,below=\cs of v] (sv5) {\textbf{SV5} Each filler, blind to its intended link: the link, the stances, no third link};
+\node[com,below=\cs of sv5] (ord) {\textbf{ORDER}: each paragraph order read again with SV1};
+% ---- 5: admit ----
+\node[head] (h5) at (12.8,0) {Admit\\and label};
+\node[det,below=1.2mm of h5] (lc) {\textbf{Ladder check} again, on the corrected gold graphs};
+\node[det,below=\cs of lc] (ad) {\textbf{Admit} each ladder; keep a family with a surviving ladder};
+\node[com,below=\cs of ad] (fl) {\textbf{Final labels}: \textbf{ALT} vote on exhaustive alternatives; label and stance repairs; gate re-run};
+% ---- frames ----
+\begin{scope}[on background layer]
+  \node[frame,fit=(h1)(p1)(p2)(s3)] (f1) {};
+  \node[frame,fit=(h2)(g1)(g2)] (f2) {};
+  \node[frame,fit=(h3)(s4)(st)(lx)(sf)] (f3) {};
+  \node[frame,fit=(h4)(v)(sv5)(ord)] (f4) {};
+  \node[frame,fit=(h5)(lc)(ad)(fl)] (f5) {};
+\end{scope}
+% ---- flow ----
+\coordinate (ya) at (0,-0.95);
+\foreach \a/\b in {f1/f2,f2/f3,f3/f4,f4/f5} \draw[flow] (\a.east |- ya) -- (\b.west |- ya);
+% ---- what happens on a failure ----
+\draw[back] (f2.south) |- ($(f1.south)+(0,-0.32)$) -- (f1.south);
+\node[note,text width=2.9cm,anchor=north] at ($(f1.south)!0.5!(f2.south |- f1.south)+(0,-0.36)$) {retry S3 with the gate's reason};
+\draw[back] (f4.south) -- ++(0,-0.32) -| (f3.south);
+\node[note,text width=3.3cm,anchor=north] at ($(f3.south)!0.5!(f4.south)+(0,-0.36)$) {regenerate S4 with the complaint, or rewrite the filler (SF, at most \dzFillerRewrites), then try a spare slot};
+\coordinate (yt) at (0,0.5);
+\draw[back] (f5.north) |- (yt) -| (f1.north);
+\node[note,anchor=south] at ($(f2.north)!0.5!(f4.north)$ |- yt) {a failed primary ladder: replace the family by a new one on the same topic and type};
+% ---- key ----
+\node[key,draw=lbline,fill=lbgen] (k1) at (2.0,-6.85) {};
+\node[anchor=west,inner sep=1pt] at (k1.east) {generator (Claude Opus~5)};
+\node[key,draw=lbconflict!70,fill=lbdet] (k2) at (5.9,-6.85) {};
+\node[anchor=west,inner sep=1pt] at (k2.east) {deterministic check};
+\node[key,draw=lbsupport!70,fill=lbcom] (k3) at (8.6,-6.85) {};
+\node[anchor=west,inner sep=1pt] at (k3.east) {committee (GPT-6.1, Gemini~3.1 Pro, Claude Opus~5.5)};
+\end{tikzpicture}
+\caption{\textbf{The construction and validation pipeline}, one family at a time. The columns
+are the four stages of \S\ref{sec:construction} and the final admission; colours show who
+performs each step, and the aliases are the stage names of the prompts in the supplementary
+material and of Figure~\ref{fig:gates}. The committee reads the text without the plan, and
+the filler reading without the intended link. Dashed: what happens on a failure.}
+\label{fig:pipeline}
+\end{figure*}
