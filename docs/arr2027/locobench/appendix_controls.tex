@@ -62,9 +62,7 @@ remain.
 A SHA-256 ordering with seed \dzNextSeed{} selected \dzNextFamiliesPerCellWord{} increasing
 families per primary-type/domain cell (\txNextFamiliesPerType{} each of \cp{chain},
 \cp{conflict} and \cp{sign}), with distinct questions not used by the seven-model subset:
-\txNextPanelFamilies{} families. Its first \dzNextDistancePerCellWord{} families per cell
-(\txNextDistanceFamilies{} families) are used for the near/far layouts of
-App.~\ref{app:feasibility}. The construction prompts were developed on a separate
+\txNextPanelFamilies{} families. The construction prompts were developed on a separate
 \dzNextPilotFamilies{}-family pilot and frozen before test generation.
 
 \paragraph{Manipulations.}
@@ -79,26 +77,6 @@ contrast with an incompatibility; \cp{sign} contrasts a bare denial of the false
 its refutation by a true claim. The false claim is denied in both texts, so factual
 precision cannot explain the \cp{sign} difference.
 
-\begin{table*}[!t]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}p{3.3cm}lp{3.4cm}rX@{}}
-\toprule
-Control & Stage & Candidate unit & Admitted & Consequence\\
-\midrule
-Matched wording and length & Test & \dzMatchedCellsWordCap{}-response ladder & \txMatchedAdmittedNum{}/\txMatchedCandidates{} & No matched-ladder estimate.\\
-Stance-preserving decoys & Test & \dzDecoyCellsWordCap{}-response pair & \txDecoyAdmittedNum{}/\txDecoyCandidates{} & Small diagnostic.\\
-Near/far ladders & Test & \dzDistanceCellsWordCap{}-response layout unit & \txDistanceAdmitted{}/\txDistanceCandidates{} & No distance estimate.\\
-Matched semantic pairs & Development & \dzSemanticPairCellsWordCap{}-response pair & \txSemanticAdmitted{}/\txSemanticCandidates{} & Test construction not run.\\
-New questions and writers & Development & Writer realization & \txTransferAdmitted{}/\txTransferCandidates{} & No new-question estimate.\\
-Near/far semantic pairs & Development & \dzSemanticDistanceCellsWordCap{}-response unit & \txSemanticDistanceAdmitted{}/\txSemanticDistanceCandidates{} & Test construction not run.\\
-\bottomrule
-\end{tabularx}
-\caption{Construction admission by control. The two distance designs and the two
-matched-text designs are separate attempts. No gate was relaxed
-after evaluator outputs were seen.}
-\label{tab:construction-summary}
-\label{tab:next-admission}
-\end{table*}
 \paragraph{Construction and admission.}
 GPT-6.1 and DeepSeek receive alternating family assignments within cells, kept across at
 most \dzUnitAttemptsWord{} attempts per unit. GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3 read
@@ -111,8 +89,9 @@ marker constraints. A unit is admitted only if all \dzMatchedCellsWord{} matched
 responses, or both decoy texts, pass.
 
 \paragraph{Results.}
-No matched ladder passes (Table~\ref{tab:construction-summary}). The decoy control admits
-\txDecoyAdmittedWord{} pairs, \txDecoyChainWord{} \cp{chain}, \txDecoyConflictWord{}
+None of the \txMatchedCandidates{} candidate matched ladders passes, so there is no
+matched-ladder estimate. The decoy control admits \txDecoyAdmittedWord{} of
+\txDecoyCandidates{} candidate pairs, \txDecoyChainWord{} \cp{chain}, \txDecoyConflictWord{}
 \cp{conflict} and \txDecoySignWord{} \cp{sign}, all from the GPT-6.1 generator. LCS orders
 \nxGptLcsDecoy/\txDecoyAdmittedNum{}, \nxOssLcsDecoy/\txDecoyAdmittedNum{} and
 \nxMuseLcsDecoy/\txDecoyAdmittedNum{} pairs for GPT-6, gpt-oss and Muse, and ratings
@@ -121,30 +100,3 @@ No matched ladder passes (Table~\ref{tab:construction-summary}). The decoy contr
 in \nxGptDecoyTarget/\txDecoyAdmittedNum{}, \nxOssDecoyTarget/\txDecoyAdmittedNum{} and
 \nxMuseDecoyTarget/\txDecoyAdmittedNum{} pairs. With so few admitted pairs from one
 generator, these results cannot establish robustness to surface cues.
-
-\subsection{What Could Not Be Built}
-\label{app:feasibility}
-Table~\ref{tab:construction-summary} lists the controls whose construction failed, with
-their stage and unit. A control with no admitted unit gives no estimate: it is evidence
-neither for nor against the robustness of an evaluator.
-
-
-\paragraph{Relation distance.}
-Two designs tried to separate the endpoints of an edited relation. The first builds
-\dzRungsWord{}-version ladders on the \txNextDistanceFamilies{} distance families in near and
-far layouts, from the same text blocks and the same relation-bearing clause; endpoint
-mentions are \dzNearMinWords{}--\dzNearMaxWords{} or \dzFarMinWords{}--\dzFarMaxWords{} words
-apart, without a local restatement of the distant endpoint. Such a layout changes discourse
-organization as well as distance. Whole-response validation of all \dzDistanceCellsWord{}
-texts rejects all \txDistanceCandidates{} units. A smaller development design crossing
-\dzSemanticDistanceStatesWord{} relation states with the two layouts
-(\dzSemanticDistanceCellsWord{} texts per unit) admits none of its
-\txSemanticDistanceCandidatesWord{} units. The role of distance therefore remains untested;
-the local views of the supplementary material keep the claim list and cannot stand in for it.
-
-\paragraph{New questions and writers.}
-A transfer pilot checks new question, claim and relation plans for validity and for near
-duplication of existing questions, then asks DeepSeek and GLM to realize each plan
-independently as an improving pair plus an invariant version, under blinded validation of
-complete responses. None of the \txTransferCandidates{} development realizations passes,
-so the new-question test was not run, and the release keeps its single generator.

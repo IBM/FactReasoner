@@ -7,6 +7,18 @@ of LCS and fine ratings (App.~\ref{app:next-full}).
 \subsection{Surface Baselines}
 \label{app:cues}
 \label{app:cue-results}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cues.pdf}
+\caption{\textbf{Do evaluators follow the cues?} Difference in rise rate (points) between
+improving pairs on which the cue moves as the panel title states and pairs on which it does not,
+within one ladder type, pooled over strata of the same rung step and the same direction of the
+other cue. Positive values mean the evaluator rises more often when the cue moves. Rows follow
+Figure~\ref{fig:ref-main}; whiskers are \dzCiLevel{}\% question-cluster intervals (exploratory,
+unadjusted), and filled points have intervals that exclude zero. \cp{conflict} has no contrast.}
+\label{fig:cues}
+\end{figure*}
+
 \paragraph{Definitions.}
 The \dzCueBaselineCountWord{} baselines of Figure~\ref{fig:ref-main} come from the companion
 paper \citep{anoncoherence}. Each assigns a deterministic score to one response, with no evaluator calls.
@@ -33,25 +45,39 @@ improving pairs, while the nearly constant entity proxy stays close to the const
 value of 50\%.
 
 \paragraph{Do evaluators follow the cues?}
-Length and marker cues vary with ladder type and rung step, so grouping all pairs by cue
-confounds the cue with the step. We therefore compare the rise rate of pairs on which a cue
-moves one way with pairs on which it does not, within one type, pooled over strata of the
-same step and the same direction of the other cue (Mantel--Haenszel weights; exploratory,
-unadjusted intervals). \cp{conflict} has no such contrast, because every improving step
-there shortens the response and drops a marker. On \cp{sign}, most of the
-\rfCueSignLenSingleN{} single-response judge/prompt combinations of Figure~\ref{fig:ref-main}
-rise less often when the higher version is longer (median $\rfCueSignLenSingleMed{}$
-points, range $\rfCueSignLenSingleMin{}$ to $\rfCueSignLenSingleMax{}$), and
-\rfCueSignLenSingleNeg{} of their intervals lie below zero. LCS with GPT-6 graphs does the opposite
-($\rfCueSignLenLcsGptD{}$ [$\rfCueSignLenLcsGptLo{}$, $\rfCueSignLenLcsGptHi{}$]), and gpt-oss
-LCS rises less often when the edit drops an inference marker or adds an incompatibility
-marker
-($\rfCueSignMarkLcsOssD{}$ [$\rfCueSignMarkLcsOssLo{}$, $\rfCueSignMarkLcsOssHi{}$]). On
-\cp{chain}, whether the added link carries a marker changes no judge's rise rate (median
-$\rfCueChainMarkSingleMed{}$, no interval excluding zero). The pairwise control follows no
-cue: its differences are $\rfCueChainMarkPairVerdD{}$, $\rfCueSignLenPairVerdD{}$ and
-$\rfCueSignMarkPairVerdD{}$ points on the three contrasts, and none of its intervals
-excludes zero.
+Figure~\ref{fig:cues} asks whether an evaluator's rise rate depends on how two cues move:
+response length and discourse markers. Both vary with ladder type and rung step, so grouping all
+pairs by cue would confound the cue with the step. Within one type, we therefore compare the rise
+rate of pairs on which a cue moves one way with pairs on which it does not, pooled over strata of
+the same step and the same direction of the other cue (Mantel--Haenszel weights; exploratory,
+unadjusted intervals). \cp{conflict} has no such contrast, because every improving step there
+shortens the response and drops a marker.
+
+Three patterns stand out. On \cp{sign}, single-response judges tend to rise less often when the
+higher version is longer (median $\rfCueSignLenSingleMed{}$ points over the
+\rfCueSignLenSingleN{} judge/prompt combinations; \rfCueSignLenSingleNeg{} intervals lie below
+zero), while LCS with GPT-6 graphs does the opposite ($\rfCueSignLenLcsGptD{}$
+[$\rfCueSignLenLcsGptLo{}$, $\rfCueSignLenLcsGptHi{}$]). gpt-oss LCS rises less often when the
+edit drops an inference marker or adds an incompatibility marker ($\rfCueSignMarkLcsOssD{}$
+[$\rfCueSignMarkLcsOssLo{}$, $\rfCueSignMarkLcsOssHi{}$]). On \cp{chain}, whether the added link
+carries a marker changes no judge's rise rate (median $\rfCueChainMarkSingleMed{}$, no interval
+excluding zero). The pairwise GPT-6 control follows no cue: none of its three intervals excludes
+zero.
+
+The analysis cannot establish why these patterns arise, but the construction suggests reasons.
+Going up a \cp{sign} ladder almost always removes the derivation's inference marker or adds the
+refutation's incompatibility marker, and a refutation often spells out its reason. The more
+coherent version therefore tends to read as less smooth: it raises a claim and then rejects it.
+Single-response judges that equate coherence with fluent, single-minded argument would rate the
+longer refutation lower, with or without the truth labels. The LCS contrasts do not come from
+misread slot relations: on the saved graphs, both miners recover the derivation and the
+refutation in almost every response. They come from relations elsewhere in the response that
+change when the edited text is extracted again. gpt-oss graphs change in this way more often,
+also on \cp{control} ladders, and most when the refutation adds an incompatibility marker. The
+GPT-6 length contrast rests on a handful of pairs whose higher version is not longer. On
+\cp{chain}, the added link states its entailment in the content, so a marker adds little. The
+pairwise GPT-6 control sees both versions with their truth labels and rises on nearly every
+\cp{sign} pair, which leaves little room for a cue to matter.
 
 \subsection{Equal Call Counts}
 \label{app:next-full}

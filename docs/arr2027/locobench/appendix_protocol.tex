@@ -5,7 +5,7 @@ This appendix gives what all experiments share: the measures and the inference r
 (App.~\ref{app:protocol}), the evaluators (App.~\ref{app:systems}) and the runs and subsets
 (App.~\ref{app:panels}). Each diagnostic subset's selection and coverage are given in the
 appendix that reports its results. Every evaluation scores each response independently,
-except the pairwise control.
+except the pairwise GPT-6 control.
 
 \subsection{Measures, Ties and Uncertainty}
 \label{app:protocol}
@@ -93,7 +93,7 @@ Sweep G-Eval & Text; discourse coherence & \dzSweepOpenRunsWordCap{} ratings for
 Sweep direct & Text; argument hangs together without contradiction & Same run counts; mean integer rating.\\
 Sweep truth-aware & Text and labelled claims; material relations & Same run counts; mean integer rating.\\
 Fine rating & Text and labelled claims; material relations & \dzNextRatingSamplesWordCap{} integer \dzFineScaleMin{}--\dzFineScaleMax{} ratings; mean.\\
-Pairwise control (GPT-6) & Two texts and labelled claims; material relations & \dzPairCallsPerOrderWordCap{} call in each order; net preference.\\
+Pairwise GPT-6 control & Two texts and labelled claims; material relations & \dzPairCallsPerOrderWordCap{} call in each order; net preference.\\
 Text baselines & Text; length, discourse-marker count, RC and entity proxies & No evaluator calls; deterministic scores.\\
 Factual precision & Truth labels and claim stances; share of asserted claims that are true & No evaluator calls; deterministic score.\\
 \bottomrule
@@ -166,11 +166,11 @@ fine ratings.
 Name & Families & Ladders & Evaluators & Calls per response & Reported in\\
 \midrule
 Reference evaluation & \lbFamilies & \nIncLadders{} increasing, \lbNOrder{} ORDER, \lbNControl{} CONTROL &
-  judge sweep (\dzSweepModels{} models); LCS; pairwise control; baselines & judges \dzSweepOpenRuns{} (open-weight) or \dzSweepFrontierRuns{} (frontier) per prompt; LCS \dzRefGraphSamples & \S\ref{sec:reference}; App.~\ref{app:systems}, \ref{app:cues}\\
+  judge sweep (\dzSweepModels{} models); LCS; pairwise GPT-6 control; baselines & judges \dzSweepOpenRuns{} (open-weight) or \dzSweepFrontierRuns{} (frontier) per prompt; LCS \dzRefGraphSamples & \S\ref{sec:reference}; App.~\ref{app:systems}, \ref{app:cues}\\
 Equal-call comparison & \lbFamilies & as above & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings & \S\ref{sec:targeted}; App.~\ref{app:next-full}, \ref{app:stability}\\
 Seven-model subset & \txSevenFamilies & \txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER, \txSevenControlLadders{} CONTROL &
   \exModelCount{} models & \dzExRepeatGraphCallsTotal{} graph and \dzExRepeatRatingCallsTotal{} ratings & App.~\ref{app:ex-factorial}, \ref{app:ex-surface}\\
-Surface-control subset & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per text & App.~\ref{app:next-surface}, \ref{app:feasibility}\\
+Surface-control subset & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per text & App.~\ref{app:next-surface}\\
 Claim-order subset & \txClaimOrderFamilies & \txFinalClaimOrderInc{} increasing, \txFinalClaimOrderOrder{} ORDER, with CONTROL &
   GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per claim order & App.~\ref{app:claim-order}\\
 Repeat subset & \txRepeatFamilies & \txFinalRepeatInc{} increasing, \txFinalRepeatOrder{} ORDER, with CONTROL &

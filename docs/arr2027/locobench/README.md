@@ -61,11 +61,11 @@ The appendix opens with the model-name table (`tab_model_names.tex`) and follows
 | C | `appendix_construction.tex`, `figures/pipeline.tex` | Pipeline figure (`fig:pipeline`) and its stages: planning (P1, P2, S3), gold-graph check, writing (S4, structure, filler checks), committee reading (V3, V4, SV1, SV5, SF, ORDER; gate rates `fig:gates`), admission and final labels (ALT, repairs) |
 | D | `appendix_release.tex` | Release contents, composition (Fig. `fig:composition`, Tab. `tab:topics`) |
 | E | `appendix_protocol.tex` | Measures, ties and shared inference rules; evaluators, judge sweep and relation extraction; runs and subsets with their canonical names (Table `tab:panels`) |
-| F | `appendix_ordering.tex` | Surface baselines (definitions, results, cue analysis); equal-call comparison (design, by type, token use) |
+| F | `appendix_ordering.tex` | Surface baselines (definitions, results, cue analysis with Fig. `fig:cues`); equal-call comparison (design, by type, token use) |
 | G | `appendix_stability.tex` | Kept and separation at equal calls; repeat subset |
 | H | `appendix_judge_inputs.tex` | Seven-model subset (resolution, information), claim-order subset, rating instructions |
 | I | `appendix_context.tex` | Automatic vs oracle passage selection (selection subset) |
-| J | `appendix_controls.tex` | Matched surface cues, decoys and matched ladders (surface-control subset), what could not be built |
+| J | `appendix_controls.tex` | Matched surface cues, decoys and matched ladders (surface-control subset) |
 | K | `appendix_human.tex` | Human validation protocol (results pending) |
 
 The supplementary material, in paper order:
@@ -126,6 +126,13 @@ This uses `figure3_surface_data.json` and preserves other presentation assets.
 The optional `--refresh-surface-data` flag rebuilds that cache from saved scores,
 using the reference question-cluster bootstrap for the entity proxy; it makes no
 model calls and requires the local baseline archives.
+
+The cue forest plot of App. F.1 (`figures/fig_cues.pdf`) reads
+`reference_cues.json`, which `scripts/locobench_reference.py all` writes:
+
+```sh
+.venv/bin/python scripts/locobench_cue_figure.py
+```
 
 Build the paper and then the supplementary material (which reads the paper's labels),
 keeping intermediate files outside the source tree; the script fails on any undefined or

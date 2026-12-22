@@ -28,12 +28,14 @@ the canonical condition of the claim-order subset (App.~\ref{app:claim-order}); 
 use new calls. Intervals use \dzFinalBootDraws{} stratified question-cluster resamples
 (seed \dzFinalSeed{}).
 
-\paragraph{Measure.} For invariant versions $i,j$, define
+\paragraph{Measure.} For two versions $i,j$ of an invariant ladder, let $s_{iu}$ be the score
+of version $i$ in the $u$-th of its $m=\dzFinalRepeats{}$ evaluations, and define
 \begin{align*}
-D_{ij}&=\frac1{25}\sum_{r=1}^{5}\sum_{t=1}^{5}|s_{ir}-s_{jt}|,\\
-B_{ij}&=\frac1{20}\sum_{r<t}\bigl(|s_{ir}-s_{it}|+|s_{jr}-s_{jt}|\bigr).
+D_{ij}&=\frac1{m^2}\sum_{u=1}^{m}\sum_{v=1}^{m}|s_{iu}-s_{jv}|,\\
+B_{ij}&=\frac1{m(m-1)}\sum_{u<v}\bigl(|s_{iu}-s_{iv}|+|s_{ju}-s_{jv}|\bigr).
 \end{align*}
-$D$ is cross-text movement and $B$ same-text movement. We average $D-B$ over the three
+$D$ is cross-text movement, the mean difference over all pairs of evaluations of the two
+texts, and $B$ same-text movement, the mean difference between two evaluations of the same text. We average $D-B$ over the three
 pairs of a family, then over families. The difference can be negative, and it is a
 diagnostic, not a correction for noise. CONTROL, with \txRepeatControlFamilies{} families,
 is primary; ORDER has only \txRepeatOrderFamiliesWord{} families and is descriptive.
@@ -44,20 +46,38 @@ is primary; ORDER has only \txRepeatOrderFamiliesWord{} families and is descript
 \caption{\textbf{Cross-text change compared with repeated evaluation of identical text.}
 \dzRepeatAggregatesWordCapTwo{} independent \dzSelectionCallsWord{}-call evaluations per
 response, on the \txRepeatControlFamilies{} CONTROL families of the repeat subset. Top:
-same-text and cross-text absolute movement. Bottom: their paired difference. Whiskers are
+mean absolute movement between reruns of the same text ($B$, blue) and between reworded versions
+($D$, orange). Bottom: their paired difference $D-B$, the movement that rewording adds beyond
+rerun noise; note its much smaller axis scale. Whiskers are
 \dzCiLevelTen{}\% question-cluster intervals. LCS units and
 \dzFineScaleMinFour{}--\dzFineScaleMaxFour{} rating points are on separate axes.}
 \label{fig:five-repeats}
 \end{figure*}
 
 \paragraph{Results.}
-Figure~\ref{fig:five-repeats} shows both movements and their difference; its top row is
-Figure~\ref{fig:repeats-main}. On CONTROL, the excess-movement interval excludes zero for
-Muse LCS and for GPT-6 and Muse ratings, but includes zero for GPT-6 and gpt-oss LCS and for
-gpt-oss ratings (Table~\ref{tab:repeat-summary}). Rerunning the evaluator thus accounts
-for most, but not all, of the movement on reworded text. Excluding the shared first
-evaluation leaves this CONTROL pattern unchanged. The run-sensitivity column redoes the
-analysis with \dzRunSensitivityAggregatesWord{} evaluations per response, drawn in each
-resample; it is a sensitivity range, not a confidence interval. The repeats do not measure
-long-term provider drift.
+Figure~\ref{fig:five-repeats} asks how much of the score movement on reworded text the
+rewording itself causes. A \cp{control} ladder words one entailment differently, so a score that
+ignores wording should not move. Every evaluator is also noisy, however, and its score moves even
+when the same text is evaluated again. The top row compares the two movements for each model and
+method: the same-text bar ($B$) is the evaluator's noise, and the different-texts bar ($D$) is
+that noise plus any reaction to the rewording; this row is Figure~\ref{fig:repeats-main}. The bars
+are nearly equal throughout: rerunning moves the score \coRepeatSameShareMin--\coRepeatSameShareMax\%
+as much as rewording. Movement across reworded versions is therefore mostly sampling noise, and it
+differs far more between models than between texts: gpt-oss LCS moves several times more than
+GPT-6 or Muse LCS, and GPT-6 is the least noisy rater.
+
+The bottom row isolates the effect of the rewording, $D-B$. It is small next to the movement in
+the top row. Its interval excludes zero for Muse LCS and for GPT-6 and Muse ratings, which
+therefore react slightly to the rewording itself. For GPT-6 and gpt-oss LCS and for gpt-oss
+ratings, the effect cannot be distinguished from noise. Table~\ref{tab:repeat-summary} gives the
+values, together with the \txRepeatOrderFamiliesWord{}-family ORDER results. An evaluator that
+changes its score on a \cp{control} pair thus does so mainly because it is noisy, not because it
+responds to the wording, which points to averaging more evaluations as the remedy.
+
+Two further checks leave this pattern in place. Excluding the evaluation shared with the
+claim-order subset leaves the \cp{control} results unchanged. The run-sensitivity column of
+Table~\ref{tab:repeat-summary} redoes the analysis with only \dzRunSensitivityAggregatesWord{}
+evaluations per response, drawn anew in each resample; it shows how much the excess depends on
+which evaluations are used, and is a sensitivity range, not a confidence interval. The repeats do
+not measure long-term provider drift.
 \input{tab_consolidated_repeats}

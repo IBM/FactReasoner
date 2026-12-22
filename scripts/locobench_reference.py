@@ -450,6 +450,8 @@ CUE_GROUPS = (("Single", ("geval", "direct", "absverd"), "judges of one response
               ("Pair", ("pair",), "pairwise, from the text"),
               ("PairVerd", ("pairverd",), "pairwise, given the truth values"))
 CUE_TABLE = os.path.join(PAPER, "examples", "ref_cues.tex")
+#: Per-system cue contrasts for the appendix forest plot (scripts/locobench_cue_figure.py).
+CUE_JSON = os.path.join(PAPER, "reference_cues.json")
 
 
 def cue_reliance(boot, S, ladders, keys):
@@ -1620,6 +1622,12 @@ def main():
                      + "\n".join(cue_macros(res)) + "\n")
         write_table(res, output(TABLE))
         write_cue_table(res, output(CUE_TABLE))
+        json.dump({"contrasts": [n for n, *_ in CUE_CONTRASTS],
+                   "n": {n: list(v) for n, v in res["cue_n"].items()},
+                   "rows": [{"contrast": n, "key": k, **{f: res["cue"][(n, k)][f]
+                                                         for f in ("d", "lo", "hi", "na", "nb")}}
+                            for (n, k) in sorted(res["cue"])]},
+                  open(output(CUE_JSON), "w"), indent=1)
         write_types_table(res, output(TYPES_TABLE))
         res["sweep_partial"] = []
         for spec in SWEEP_TABLES:
