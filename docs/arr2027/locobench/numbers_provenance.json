@@ -1800,6 +1800,14 @@
    "source": "src/fact_reasoner/lcs/variants.py",
    "value": "1-10^{-6}"
   },
+  "exAdmittedLlamaDecided": {
+   "display": "36",
+   "expr": "sum(1 for x in d['decisions'].values() if x['admitted'] and not (x['votes']['luna'] and x['votes']['gemini31']))",
+   "format": "d",
+   "kind": "result",
+   "source": "data/locobench-arr-controls-v1/manifest.json",
+   "value": 36
+  },
   "sdAddendumAnnotator": {
    "display": "fifth",
    "expr": "int(re.search(r'\\*\\*Annotator (\\d+) \\(D8\\)\\.\\*\\*', text).group(1))",
@@ -2223,6 +2231,14 @@
    "kind": "result",
    "source": "results/locobench_arr_next_package_20261210/analysis.json",
    "value": 1
+  },
+  "txDecoyLlamaDecidedWord": {
+   "display": "seven",
+   "expr": "sum(1 for u, ts in d.items() if u.endswith(':decoy') for t in ts if t['admitted'] and any(not all(r['pass_'] for r in rs if r['validator'] != 'llama') for rs in t['committee'].values()))",
+   "format": "word",
+   "kind": "result",
+   "source": "data/locobench-arr-controls-v2/test/attempts.json",
+   "value": 7
   },
   "txDecoyPairsWord": {
    "display": "nine",
@@ -2735,6 +2751,14 @@
    "kind": "result",
    "source": "results/locobench_arr_next_package_20261210/analysis.json",
    "value": 48
+  },
+  "txMatchedStrongEitherBound": {
+   "display": "4",
+   "expr": "sum(1 for u, ts in d.items() if u.endswith(':matched') and any(t.get('committee') and not t.get('mechanical_errors') and all(any(r['pass_'] for r in rs if r['validator'] != 'llama') for rs in t['committee'].values()) for t in ts))",
+   "format": "d",
+   "kind": "result",
+   "source": "data/locobench-arr-controls-v2/test/attempts.json",
+   "value": 4
   },
   "txMaxTemplateParagraphsWord": {
    "display": "six",
@@ -3925,6 +3949,8 @@
  "source_sha256": {
   "data/locobench-arr-controls-v1/candidates.json": "dcf11454ad40fe85d457856253b9fd58735ad10652a00d540ebf259180457637",
   "data/locobench-arr-controls-v1/generation.json": "4c731d7fc6fc882998fd869d7b497902a92d729aaaa8620cb179ad74a281546e",
+  "data/locobench-arr-controls-v1/manifest.json": "5e6e3b0349dd97b70a7ed0102e391ecdf81a874a7373141466a7499558e912f0",
+  "data/locobench-arr-controls-v2/test/attempts.json": "04683debe9de7fbc56f5314f4a243ad79f6286ce7cdf9ea82523694c057eeff9",
   "data/locobench-slot3-test/config.json": "f55b88d63646b915ec0bc43e6aec5989bc664f3bfd1e33adf63ec4d1f3063b90",
   "data/locobench-slot3-test/families.json": "623c4ad222e59b56886b8aaaaf2fee78da53e1536cf3a233759058fd58f32732",
   "data/locobench-slot3-test/state.json": "2d5e8d0d15c0a564b7f225c121a9ffdaf9ce0fd254a9d5da598e471061ae2937",
@@ -3983,7 +4009,7 @@
   "scripts/locobench_next_construction.py": "866487301bffbe04b1abd9289c31a441b6c1dc217ca081b3ef00c121da2df44a",
   "scripts/locobench_next_report.py": "2b515e7b803f2ca664a26a66873950f2825cf685ddeba363c11e0b10426c1795",
   "scripts/locobench_presentation.py": "9a6e1469d92d85fb20d6ac3e1a550d2e8dde45e4b70314fa9df02d0518f07302",
-  "scripts/locobench_reference.py": "7635fbebb28fd5fa77b6c22e4b404cc983dd0a1b4c294938d66d3405566b73f0",
+  "scripts/locobench_reference.py": "d6e9a948b0b0df7a39b42635764d6034391c412b545abb1afc89398d238f95cb",
   "scripts/locobench_response_nli.py": "f107b137b9aa55db4b4743d2fc4a3bfdd07cc7d8b586fe3783e7ae367cf71e0a",
   "scripts/locobench_study_analyze.py": "6eeb6c037672ee055c03eb24e2a98116bbe3cd34f2912ae79b00dc8ca1faceb6",
   "scripts/locobench_study_build.py": "b669e1579563d09bd20255964f197c0315ba65f141435464e06546eee1c86e03",
@@ -3998,5 +4024,5 @@
   "src/fact_reasoner/locoeval/gold_graph.py": "45066b36098bd9040c45c3cf6dfffb084d68a3d3a841c93c5e8a3a72a9ec838e",
   "src/fact_reasoner/locoeval/graph_miner.py": "f809337d938321e350d8f5761cfe6963d1ca97b033ec7898b9653244d333a1e1"
  },
- "spec_sha256": "5261eddfe0c753211be2624962f8a475736aaa7c64fd27eafa6afe2bc59e974a"
+ "spec_sha256": "aba159e14e5e964e4a22ba31f348f2578aa38f10221fce8e9c3787c958606fc2"
 }

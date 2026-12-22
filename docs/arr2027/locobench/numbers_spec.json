@@ -4453,5 +4453,32 @@
   "format": "d",
   "expect": "3",
   "note": "Digit form for tables."
+ },
+ {
+  "macro": "txDecoyLlamaDecidedWord",
+  "kind": "result",
+  "source": "data/locobench-arr-controls-v2/test/attempts.json",
+  "expr": "sum(1 for u, ts in d.items() if u.endswith(':decoy') for t in ts if t['admitted'] and any(not all(r['pass_'] for r in rs if r['validator'] != 'llama') for rs in t['committee'].values()))",
+  "format": "word",
+  "expect": "seven",
+  "note": "Admitted decoy pairs with at least one text passed by Llama 3.3 against GPT-6 Luna or Gemini 3.1 Pro (App. J.2)."
+ },
+ {
+  "macro": "txMatchedStrongEitherBound",
+  "kind": "result",
+  "source": "data/locobench-arr-controls-v2/test/attempts.json",
+  "expr": "sum(1 for u, ts in d.items() if u.endswith(':matched') and any(t.get('committee') and not t.get('mechanical_errors') and all(any(r['pass_'] for r in rs if r['validator'] != 'llama') for rs in t['committee'].values()) for t in ts))",
+  "format": "d",
+  "expect": "4",
+  "note": "Upper bound on admitted matched ladders if the third validator passed every text that GPT-6 Luna or Gemini 3.1 Pro passed (App. J.2); ignores feedback between attempts."
+ },
+ {
+  "macro": "exAdmittedLlamaDecided",
+  "kind": "result",
+  "source": "data/locobench-arr-controls-v1/manifest.json",
+  "expr": "sum(1 for x in d['decisions'].values() if x['admitted'] and not (x['votes']['luna'] and x['votes']['gemini31']))",
+  "format": "d",
+  "expect": "36",
+  "note": "Admitted matched-surface responses passed by Llama 3.3 against GPT-6 Luna or Gemini 3.1 Pro (App. J.1)."
  }
 ]
