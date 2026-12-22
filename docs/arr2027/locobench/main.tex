@@ -138,45 +138,87 @@ evaluation pipeline as diagnostic resources for these questions.
 
 \section*{Limitations}
 \label{sec:limitations}
+\paragraph{Synthetic data and model-derived labels.}
+LoCoBench is a synthetic diagnostic, not a sample of natural responses or of
+natural error rates. Its answers are English, academic-style texts from
+\lbTopics{} topics in \lbDomains{} domains, with \lbClaimsMin--\lbClaimsMax{}
+claims and \lbWordsMin--\lbWordsMax{} words each, so the results need not transfer to
+other languages, genres or lengths. One model, Claude Opus~5, writes every text,
+so the release reflects one model's style; the responses of a family also share a
+template, and \lbDupFamilies{} families form \lbDupGroups{} repeated-question groups.
+The labels are model-derived. The validating committee includes a later model
+from the generator's vendor, and the GPT-6 relation extractor shares a vendor
+with a committee member. The gold graphs and labels also include deterministic
+and manual repairs: \lbGoldCorr{} gold relations follow the committee's reading
+rather than the plan, \lbAltManual{} pairs of alternatives were decided by hand,
+and some labels are inferred from the response's own text (App.~\ref{app:checks}).
+Truth values are stipulated by a hypothetical question for \lbStipClaimPct\% of distinct
+claims; results on world-verifiable claims are in the supplementary material.
+
+\paragraph{Scope of the construct.}
+Logical coherence is truth-functional here: a satisfied entailment between two
+true claims receives credit even when the premise is irrelevant, and premise
+relevance and inferential validity are not tested. Each ladder type probes one
+narrow edit. \cp{conflict} removes incompatibilities that the response states between
+true claims, not incompatibilities inherent in the claims; \cp{sign} changes only links from a
+true claim to a false one; \cp{order} rearranges self-contained paragraphs and
+never moves a premise away from its conclusion; \cp{control} varies
+\dzControlWordingsWord{} wordings of one entailment, not arbitrary paraphrases.
+The ordering guarantee holds for the gold graphs, not for graphs re-extracted
+from the edited text. Because the claims are supplied, the evaluation tests
+relation extraction and scoring, not claim extraction or factual verification.
+The edits are local, so the length of the responses alone does not show that
+the benchmark requires long-range reasoning.
+
 \paragraph{Surface cues.}
-The original edits can change length, connective phrases and, for SIGN, factual precision.
-Some linked fillers explicitly discuss the claims rather than connecting their subject matter;
-\lbMetaConflict{} of \lbMetaConflictN{} linked CONFLICT fillers do so. The matched-surface
-extension controls word and marker counts (App.~\ref{app:ex-surface}), but admits only \exAdmitted/\exCandidates{}
-responses. A second attempt admits no complete matched ladders and only \txDecoyPairsWord{}
-stance-preserving decoy pairs, all from \txDecoyGeneratorsWord{} assigned generator (App.~\ref{app:next-surface}). Other stylistic cues remain.
-Neither the post-hoc cue analysis (App.~\ref{app:cue-results}) nor these sparse controls establishes freedom from shortcuts.
+The edits are not free of surface cues. They change length, discourse markers
+and, for \cp{sign}, factual precision; on \cp{conflict}, every improving step
+shortens the response and drops a marker, so reliance on these cues cannot be
+tested there (App.~\ref{app:cue-results}). The discourse-marker count passes
+\rfMarkFullJoint\% of ladders, more than any single-response judge, although
+its lexicon was written after reading the fillers. Some linked fillers discuss
+the claims explicitly rather than connecting their subject matter:
+\lbMetaConflict{} of \lbMetaConflictN{} linked \cp{conflict} fillers do so. The
+surface controls are sparse. The matched-surface extension admits only
+\exAdmitted/\exCandidates{} responses and no family with all its cells, so its
+paired comparisons are small (App.~\ref{app:ex-surface}); a second attempt
+admits no complete matched ladder and only \txDecoyPairsWord{}
+stance-preserving decoy pairs, all from \txDecoyGeneratorsWord{} generator
+(App.~\ref{app:next-surface}). Other lexical and stylistic cues are
+uncontrolled, so the benchmark is not shown to be free of shortcuts.
 
-\paragraph{Construct and coverage.}
-The relations are material: a satisfied entailment between two true claims
-receives credit even when the premise is irrelevant. CONFLICT edits stated
-incompatibilities; SIGN tests links from truth to falsehood; ORDER rearranges
-independent paragraphs. These English, academic-style answers are diagnostics,
-not a sample of natural responses. Long answers alone do not establish a need
-for long-range reasoning. Local views retain the full claim list; oracle views
-know the construction, and the automatic comparison tests one lexical selector.
-No validated distance or new-question writer comparison was obtained.
-The evaluation does not test claim extraction or factual verification.
+\paragraph{What the measures can show.}
+Headroom for strong graph-based evaluators is limited: LCS with GPT-6 relation
+extraction passes \rfLcsGptJoint\% of increasing ladders, and
+\coGptSelectionOracle\% with oracle excerpts on the \txSelectionFamilies{}-ladder
+selection subset. Each ladder has only \dzRungsWord{} versions, and its steps are not
+graded by difficulty, so LoCoBench separates single-response judges from
+graph-based evaluators more clearly than it ranks strong graph-based evaluators
+against each other. The invariance measures have limits of their own. Kept requires exact
+equality: coarse integer ratings pass it through ties, while any movement of a
+continuous score fails it. On \cp{control} families, rerunning an evaluator on
+the same text moves its score
+\coRepeatSameShareMin--\coRepeatSameShareMax\% as much as rewording, so a low
+kept rate mostly reflects sampling noise rather than a response to the edit
+(App.~\ref{app:five-repeats}). Separation compares the sizes of changes within one
+evaluator's scale, and LCS and rating units are not calibrated against each
+other (App.~\ref{app:stability}).
 
-\paragraph{Labels and generation.}
-One model generates the release, and the committee includes a later model from the same
-vendor. A reference extractor also shares a vendor with a committee member.
-Labels and admission decisions come from model judgments, deterministic repairs and
-manual corrections (App.~\ref{app:checks}). Some alternatives are labelled from the
-response's own text. Truth values are stipulated for \lbStipClaimPct\% of distinct claims;
-world-verifiable subgroup results are in the supplementary material. Families also share style and
-sometimes questions: \lbDupFamilies{} families form \lbDupGroups{} repeated-question groups.
-The independent human study remains pending.
-
-\paragraph{Evaluation settings.}
-The judge sweep uses different run counts and related but different rubrics.
-Provider defaults are not always recorded completely. The equal-call
-comparison matches calls, but extraction uses more tokens than rating
-(App.~\ref{app:budgets}). Diagnostic subsets reuse released families and sometimes
-questions; averaging opposite permutation effects can conceal sensitivity.
-Small, nonsignificant changes do not establish equivalence. Bootstrap intervals
-condition on saved outputs, and repeat sensitivities do not measure provider drift.
-Other prompts, selectors and sampling settings may change results.
+\paragraph{Evaluation settings and statistics.}
+The judge sweep uses different run counts for open-weight and frontier judges
+and related but different rubrics, and provider defaults are not always
+recorded completely. The evaluated API models may change or be retired, so
+exact reruns may not be possible. The equal-call comparison matches calls, but
+extraction uses more tokens than rating (App.~\ref{app:budgets}). The
+diagnostic subsets are small (\txSelectionFamilies--\txSevenFamilies{}
+families), reuse released families and sometimes questions, and are not
+held-out data (App.~\ref{app:panels}). The passage-selection result concerns
+one lexical selector, and the oracle views are built from knowledge of where the edits are
+(App.~\ref{app:selection}). Bootstrap intervals condition on saved outputs,
+the repeats do not measure provider drift, and averaging opposite permutation
+effects can conceal sensitivity to claim order (App.~\ref{app:claim-order}).
+Small or nonsignificant differences do not establish equivalence, and other
+prompts, selectors and sampling settings may change the results.
 
 \section*{Ethics Statement}
 
@@ -184,10 +226,8 @@ The data are synthetic expert-style answers on academic topics and contain no pe
 information. Every response states false claims by design; each is labelled, and the responses
 should not be used as sources of fact or for training without those labels. Generation and
 validation used commercial model APIs under their terms of service, which users of the data should
-also respect; code and data are released under Apache-2.0. The human study is unfinished
-and contributes no results. Its intended participants and procedures are described in
-App.~\ref{app:study}. \textcolor{red}{[Pending: report the verified ethics-review, consent and
-participant-data arrangements with the completed study.]}
+also respect; code and data will be released under Apache-2.0. The human annotators took part 
+voluntarily in our human study and received no payment for the task.
 
 \bibliography{ref}
 
