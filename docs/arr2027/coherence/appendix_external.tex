@@ -13,8 +13,8 @@
 %% ============================================================================
 
 This appendix supplies the methods, controls and additional results behind
-Figure~\ref{fig:natural}. Apps.~\ref{app:ext-contra} and~\ref{app:ext-incompatibility}
-separate contradiction detection from score response; Apps.~\ref{app:ext-logical},
+Figure~\ref{fig:natural}. App.~\ref{app:ext-contra} separates contradiction detection from score
+response (the supplementary material adds a dedicated incompatibility detector); Apps.~\ref{app:ext-logical},
 \ref{app:ext-order} and~\ref{app:asap} support the other three panels.
 Apps.~\ref{app:argq} and~\ref{app:ext-further} examine the argument-quality
 associations and verdict-world limitations discussed in the main text.
@@ -36,8 +36,7 @@ Touch\'e 2026 \citep{touche2026} & \aqTComments & atomized claims of Reddit comm
 ExpertQA \citep{expertqa} & \aeEqaN & sentence-level claims of long-form answers, one expert's correctness label each (App.~\ref{app:expertqa}) & MIT \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Natural-text data.} Items are built by a script in the supplementary code; the raw
-files and their hashes are recorded with the data. Counts refer to base responses or annotated
+\caption{\textbf{Natural-text data.} Counts refer to base responses or annotated
 cases; derived versions and separate controls are described in the rows.}
 \label{tab:ext-data}
 \end{table*}
@@ -75,15 +74,14 @@ tables report both views. Neither analysis accounts for systematic miner errors.
 
 
 \paragraph{Planned and exploratory analyses.}\label{app:ext-analysis-status}
-The original evaluation plan fixed twelve tests before mining; its complete
-ledger is retained in the experiment archive accompanying the code. Four fail with GPT-6: the two
+The original evaluation plan fixed twelve tests before mining. Four fail with GPT-6: the two
 mined-graph order tests, which compared stability with discourse baselines;
 \testname{verdict-world-ContraDoc}; and \testname{recall-by-scope}, which predicted
 higher recall for within-sentence and local contradictions than global ones.
 With gpt-oss, \testname{contradiction-ChatProtect} also fails.
 The matched order designs of App.~\ref{app:ext-order} supersede the earlier
 permutation design. The found/missed splits, effect-size threshold analyses,
-clustered comparisons, detector augmentation, and essay and argument-quality
+clustered comparisons, the dedicated detector of the supplementary material, and essay and argument-quality
 analyses are exploratory. These follow-ups explain the main results; they are
 not independent confirmatory tests.
 
@@ -241,11 +239,6 @@ receive a graph alarm. ChatProtect target recovery is
 on consistent controls. These are benchmark alarms, not independent semantic
 precision judgments.
 
-\paragraph{Sign check.} Across all four truth assignments, each found ChatProtect
-relation's leave-one-out contribution has the sign predicted by its violated
-cells: \extCpSweepNGpt{} cases for GPT-6 and \extCpSweepNOss{} for gpt-oss.
-This checks the implementation of Lemma~\ref{lem:edit}, not extraction accuracy.
-
 \paragraph{Second miner.}
 With gpt-oss, every found ChatProtect contradiction lowers $\LCS$, but
 low recall leaves no overall direction ($p=\extCpAssertPOss$;
@@ -253,7 +246,6 @@ Table~\ref{tab:ext-chatprotect}), so its planned ChatProtect test fails.
 ContraDoc still decreases overall ($p=\extCdAssertPOss$).
 
 %% ----------------------------------------------------------------------------
-\input{appendix_incompatibility}
 
 %% ----------------------------------------------------------------------------
 \subsection{Not a Proxy for Discourse Coherence}
@@ -308,17 +300,6 @@ $\extSeNoRestateNonEmptyRhoCohGpt$
 relation. Summaries with more mined inferences are thus also rated more coherent, and it is the
 restatements that pull the two apart (a correlational reading).
 
-\paragraph{The variants.} $\Ssum$ is uncorrelated with rated coherence ($\extSeWsumRhoCohGpt$;
-$\extSeWsumNonEmptyRhoCohGpt$ on the summaries with a relation). $\Lambda^{\perp}$ and $\Llin$ are
-near zero overall ($\extSeIndepRhoCohGpt$, $\extSeLinRhoCohGpt$) but negative on the summaries with
-a relation ($\extSeIndepNonEmptyRhoCohGpt$, $\extSeLinNonEmptyRhoCohGpt$), like $\LCS$, because they
-credit a restatement more than an inference ($v_r=\frac12$ against $\frac14$) and $\Ssum$ does not.
-$\LCS$'s bound on support does not curb this credit: on the summaries with a relation $\LCS$
-correlates at $\extSeNonEmptyRhoCohGpt$ against $\extSeLinNonEmptyRhoCohGpt$ for $\Llin$. A score
-that credits a restatement as support rewards redundancy, which raters penalize; discounting
-restatements is left to future work.
-
-%% ----------------------------------------------------------------------------
 \subsection{Order}
 \label{app:ext-order}
 

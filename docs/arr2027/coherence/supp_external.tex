@@ -40,6 +40,29 @@ what the partial correlation of Table~\ref{tab:asap-corr} measures.}
 \label{fig:asap}
 \end{figure*}
 
+\subsection{ChatProtect: A Sign Check}
+\label{supp:cp-sign}
+
+Across all four truth assignments, each found ChatProtect
+relation's leave-one-out contribution has the sign predicted by its violated
+cells: \extCpSweepNGpt{} cases for GPT-6 and \extCpSweepNOss{} for gpt-oss.
+This checks the implementation of Lemma~\ref{lem:edit}, not extraction accuracy.
+
+\subsection{SummEval: The Variants}
+\label{supp:summeval-variants}
+
+$\Ssum$ is uncorrelated with rated coherence ($\extSeWsumRhoCohGpt$;
+$\extSeWsumNonEmptyRhoCohGpt$ on the summaries with a relation). $\Lambda^{\perp}$ and $\Llin$ are
+near zero overall ($\extSeIndepRhoCohGpt$, $\extSeLinRhoCohGpt$) but negative on the summaries with
+a relation ($\extSeIndepNonEmptyRhoCohGpt$, $\extSeLinNonEmptyRhoCohGpt$), like $\LCS$, because they
+credit a restatement more than an inference ($v_r=\frac12$ against $\frac14$) and $\Ssum$ does not.
+$\LCS$'s bound on support does not curb this credit: on the summaries with a relation $\LCS$
+correlates at $\extSeNonEmptyRhoCohGpt$ against $\extSeLinNonEmptyRhoCohGpt$ for $\Llin$. A score
+that credits a restatement as support rewards redundancy, which raters penalize; discounting
+restatements is left to future work.
+
+%% ----------------------------------------------------------------------------
+
 \subsection{Order: The Original Design}
 \label{supp:order-original}
 
@@ -148,6 +171,23 @@ linked claims, and a raw correlation between $\LCS$ and the score cannot tell wh
 quality or only the amount of text. We ask a narrower question instead: among essays of similar
 length, do the higher-scored ones have higher $\LCS$?
 
+\paragraph{Source verification.} A separate
+exploratory committee check (GPT-6.1, Gemini~3.1 Pro and Claude Opus~5.5;
+majority of three, source article only) labels factual claims against the
+article. Setting contradicted claims false leaves the partial
+correlation nearly unchanged (\asapParLcsSource); also setting factual claims
+absent from the source false lowers it (\asapParLcsStrict). Opinions remain
+true by scoring convention in both settings. Only \asapLabContradicted{} of
+\asapClaims{} claims are labelled contradicted. These model judgments do not
+establish a benefit from factual verification for this essay comparison.
+
+\paragraph{The ceiling on good essays.} From level 4 up the median $\LCS$ is at
+least $\asapLvlFourLcsAsserted$, and the ordering there rests on small differences. $\Lambda$,
+the log probability ratio, far from its bound, gives the same correlations
+($\rho=\asapRhoLambdaAsserted$ and $\asapParLambdaAsserted$ after length, against
+$\asapRhoLcsAsserted$ and $\asapParLcsAsserted$); the essays have different claim sets, so this is
+an empirical agreement rather than a consequence of the map between the two.
+
 \paragraph{Nonlinear length controls.} Nonlinear length controls give the same picture: a cubic in the length
 rank leaves \asapRobCubic{} \asapCI{\asapRobCubicLo}{\asapRobCubicHi}, and 6, 10 and 20 equal-count
 length bins leave \asapRobBinsSix, \asapRobBinsOneZero{} and \asapRobBinsTwoZero.
@@ -158,3 +198,57 @@ length bins leave \asapRobBinsSix, \asapRobBinsOneZero{} and \asapRobBinsTwoZero
   \asapCI{\asapParConnectivesLo}{\asapParConnectivesHi}), and $\LCS$ keeps
   \asapRobWordsConnectives{} \asapCI{\asapRobWordsConnectivesLo}{\asapRobWordsConnectivesHi} once
   length and connectives are both removed.
+
+\subsection{Webis: What the Association Captures}
+\label{supp:webis-captures}
+
+With GPT-6, additionally controlling for G-Eval
+leaves a partial correlation of \aqWParLcsGevalGpt{}
+\asapCI{\aqWParLcsGevalGptLo}{\aqWParLcsGevalGptHi}. Controlling for the definition judge
+or both judges leaves smaller estimates whose intervals include zero:
+\aqWParLcsDefGpt{} \asapCI{\aqWParLcsDefGptLo}{\aqWParLcsDefGptHi} and
+\aqWParLcsBothGpt{} \asapCI{\aqWParLcsBothGptLo}{\aqWParLcsBothGptHi}, respectively.
+The judges in turn retain \aqWParGevalGivenLcsGpt{} and \aqWParDefGivenLcsGpt{} after
+controlling for $\LCS$. Evidence that $\LCS$ adds information beyond the judges is therefore
+limited. Using the verdict world does not improve the association (\aqWParVerdictGpt).
+The similar relation-count result is consistent with mined support carrying much of the
+signal, as on ASAP. Specificity to logical quality is also unestablished: its correlation
+exceeds that with rhetorical quality by \aqWDiscLcsGpt{}
+\asapCI{\aqWDiscLcsGptLo}{\aqWDiscLcsGptHi}, an interval that includes zero; the quality
+dimensions themselves correlate at about 0.6 \citep{gienapp2020}. Restricting to the
+\aqWMinThreeArgs{} arguments with at least three claims retains a modest partial
+correlation of \aqWParMinThreeGpt{} \asapCI{\aqWParMinThreeGptLo}{\aqWParMinThreeGptHi}.
+
+\subsection{Touch\'e: Why the Fallacies Are Not Detected}
+\label{supp:touche-mech}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{\input{tab_argq_mech}}
+\caption{\textbf{Touché by fallacy type} (GPT-6 miner): comments, the share with at least one claim
+the committee labels false, mined relations per comment, and the share with a violated support at
+the verdict world (a true claim supporting a false one), for fallacious comments (fall.) and their
+negatives (neg.). Below the line: the relevance fallacies.}
+\label{supp:argq-mech}
+\end{table}
+
+\paragraph{Hasty generalizations.} Table~\ref{supp:argq-mech} shows why the prediction for hasty
+generalizations fails: the committee does find a false claim in \aqTFalseHastyFal\% of the fallacious
+comments against \aqTFalseHastyNeg\% of their negatives, which precision rewards, but the miner
+rarely links it to a true instance (a violated support in \aqTViolHastyFal\% of them, with
+\aqTRelHastyFal{} relations per comment), since the generalization is often implicit or stands
+alone.
+
+\paragraph{What the extracted graph can carry.} A logistic model trained with cross-validation on every feature of the claims,
+their labels and the mined graph reaches an AUC of only \aqTCeilRelevanceGpt{} on the relevance
+fallacies (\aqTCeilRelevanceDs{} with DeepSeek), against \aqTAucJudgeRelevance{} for the fallacy
+judge reading the comment. It does better on hasty generalizations and slippery slopes
+(\aqTCeilHastyGpt{} and \aqTCeilSlopeGpt), but the label counts alone do as well
+(\aqTCeilLabHastyGpt{} and \aqTCeilLabSlopeGpt). The cue is one of genre: fallacious hasty
+generalizations consist more of unverifiable anecdotes (\aqTUnvHastyFalGpt\% of their claims,
+against \aqTUnvHastyNegGpt\% for the negatives), and slippery slopes more of predictions, which the
+committee labels opinions (\aqTOpSlopeFalGpt\% against \aqTOpSlopeNegGpt\%). A consistency score
+cannot use a cue of this kind.
+
+\input{supp_incompatibility}

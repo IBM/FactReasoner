@@ -19,10 +19,66 @@ relative tolerance after this comparison on the test split, at the value where t
 coincide. Step sizes quoted in nats are steps in $\Lambda$: a step of $\Delta$ nats multiplies the
 probability of the committed world by $e^{\Delta}$, so $0.5$ nats is a factor of $1.65$.
 
+\paragraph{Why the tolerance is relative.} An absolute tolerance would not do. Near-certain mined weights pin $\LCS$ near $0$, where real steps
+are tiny in absolute terms. Of the pairwise arms' increases that an absolute tolerance would call
+ties, the one with the largest step (on the pairwise \alPinArm{} arm) has $\LCS\approx\alPinLcsLow$ on the
+lower rung, and a step that multiplies the probability of the committed world by about
+$\alPinFactor$ ($\alPinStep$ nats) moves $\LCS$ by about $\alPinDelta$. An absolute tolerance of
+$10^{-9}$ would change nothing on gold graphs or on either graph-level arm's graphs
+(\sThreeGoldLcsAbsDis, \sThreeGraphGptLcsAbsDis{} and \sThreeGraphOssLcsAbsDis{} rung pairs), but would
+turn \sThreePairOssLcsAbsDis{} and \sThreePairLlamaLcsAbsDis{} of the pairwise arms' rung pairs into
+ties. The variants of $\LCS$ and the baselines are compared with the same rule. It would matter only for
+probability-weighted ratings such as the gpt-oss reference judges of App.~\ref{app:judges}, whose ratings are probability-weighted over the rating token's
+log-probabilities and so drift slightly between rungs; like the pairwise miners' token
+probabilities, that drift counts as movement. The other baselines take the same decisions with or
+without a tolerance.
+
+\subsection{The Asserted World on \cp{sign} Ladders}
+\label{supp:asserted-sign}
+
+Write $T$ for the true premise and $F$ for the falsehood. Rung $\ell_0$ derives $F$ from $T$ and so
+asserts both, $\ell_1$ states both without a link, and $\ell_2$ refutes $F$ and so denies it. The
+verdict world fixes $T=1$ and $F=0$ on every rung. There the derivation $T\Rightarrow F$ is a
+conflict (it fails at $(1,0)$), the refutation $T\con F$ is a support, and the score rises at each
+step, as Theorem~\ref{thm:mono} requires. The asserted world follows the response's final stance
+instead: $T=F=1$ on $\ell_0$ and $\ell_1$, and $F=0$ only on $\ell_2$, except in the
+\sThreeGoldLamASignABRise{} ladders whose response also refutes $F$ elsewhere with a true claim.
+There $F$ is \emph{retracted}, so it takes $0$ on every rung, the asserted world agrees with the
+verdict world on every edited relation, and the score rises at each step. On the other ladders each
+rung pair behaves differently.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item $\ell_0\to\ell_1$ \emph{falls} on \sThreeGoldLamASignABFall{} ladders. At $T=F=1$ the
+  derivation holds, so it is a support, and removing a support lowers the score. Both rungs share
+  the committed world, so this is Theorem~\ref{thm:mono} applied to the wrong world: the score
+  follows the order that the asserted world induces, which here runs against the declared one.
+\item $\ell_1\to\ell_2$ \emph{rises} on \sThreeGoldLamASignBCRise{} ladders. The refutation holds at
+  $(T,F)=(1,0)$ and is a support. Outside the retracting ladders the pair also changes the
+  committed world, since $F$ is denied only on $\ell_2$, so no ordering is guaranteed; the rise
+  comes from the added support.
+\item $\ell_0\to\ell_2$ \emph{ties} on \sThreeGoldLamASignACTie{} ladders. The two rungs are mirror
+  images: $\ell_0$ has the support $T\Rightarrow F$ with $F$ committed true, and $\ell_2$ the
+  support $T\con F$ with $F$ committed false. Replacing $F$ by its negation maps one onto the other
+  ($T\Rightarrow F$ is $T\con\neg F$), so with flat priors and equal weights the two scores coincide
+  (Prop.~\ref{prop:props}(iv)). It rises on the \sThreeGoldLamASignACRise{} retracting ladders.
+\end{itemize}
+The \sThreeGoldLamASign{} \cp{sign} pairs satisfied are the rises on $\ell_1\to\ell_2$ and every
+pair of the retracting ladders; the falls on $\ell_0\to\ell_1$ and the ties on $\ell_0\to\ell_2$
+are not satisfied. Read at the response's own
+stance, deriving a falsehood and refuting it are rated alike, and only the verdicts tell them
+apart. At the asserted world $\Ssum$ and the signed count satisfy the same pairs as $\LCS$
+(\sThreeGoldWsumASign{} and \sThreeGoldCountASign), so the need for the verdicts holds for any
+signed score. On \cp{conflict} and
+\cp{chain} ladders the asserted world is the same on every rung and agrees with the verdict world on
+every edited relation, since the edits join true claims, so both worlds satisfy every pair. (A claim
+can be asserted on one rung and only entertained on another, where a filler restates it; its
+asserted-world value is the same, but stance-aware precision, which counts asserted claims only,
+then rises on \sThreeBCtlPrecisionConflict{} \cp{conflict} pairs and falls on
+\sThreeBCtlPrecisionConflictFalls.)
+
 \subsection{\cp{sign} Ladders Rung by Rung}
 \label{supp:sign}
 
-Figure~\ref{fig:sign} shows the gold \cp{sign} ladders rung by rung at each world (App.~\ref{app:asserted-sign}).
+Figure~\ref{fig:sign} shows the gold \cp{sign} ladders rung by rung at each world (\S\ref{supp:asserted-sign}).
 
 \begin{figure*}[t]
 \centering
@@ -99,6 +155,13 @@ ranked as declared may still differ by sub-tolerance weight changes, and near $p
 $\Lambda$ a lot: $\LCS$ falls on \sThreePairLlamaDomTForwardFalls{} such Llama pairs, the signed sum
 on \sThreePairLlamaDomTWForwardFalls. Near-certain weights make the score sensitive to such changes.
 
+\subsection{A Sum Deduplicated by Claim Pair}
+\label{supp:dsum}
+
+A sum with one support and one conflict term per pair of claims (the largest weight of each) takes
+exactly the decisions of $\Ssum$ on every pair of every arm (GPT-6: \sThreeGraphGptDsumIncPct\% of the
+increases), since the ladders neither repeat a relation nor split one.
+
 \subsection{The Decomposition: Figure and Examples}
 \label{supp:decomp}
 
@@ -145,3 +208,86 @@ graphs; \dcBandGptZero{} to \dcBandGptThree{} on GPT-6's).}
     $\dcExLcsAsymDCurv$, interaction $\dcExLcsAsymDInter$, $\Delta\Lambda=\dcExLcsAsymDLam$.
   \end{itemize}
 \end{itemize}
+
+\subsection{Verdict Errors: Injected Noise and a Fallible Verifier}
+\label{supp:verdict-errors}
+
+App.~\ref{app:loco-verdicts} flips one verdict at a time. Here verdicts are wrong at random, or come
+from a fallible verifier, and the four scores are compared on the gold and GPT-6 graphs.
+
+\begin{table*}[!tp]
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& $\epsilon=0.05$ & $\epsilon=0.10$ & $\epsilon=0.20$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Ties as failures}}\\
+all & \vnLcsIncFive\,/\,\vnIndepIncFive\,/\,\vnLinIncFive\,/\,\vnWsumIncFive & \vnLcsIncTen\,/\,\vnIndepIncTen\,/\,\vnLinIncTen\,/\,\vnWsumIncTen & \vnLcsIncTwenty\,/\,\vnIndepIncTwenty\,/\,\vnLinIncTwenty\,/\,\vnWsumIncTwenty \\
+\quad total, $\LCS-\Ssum$ & [\vnDiffLoIncFive, \vnDiffHiIncFive] & [\vnDiffLoIncTen, \vnDiffHiIncTen] & [\vnDiffLoIncTwenty, \vnDiffHiIncTwenty] \\
+\quad asymmetry, $\Llin-\Ssum$ & [\vnDiffLWLoIncFive, \vnDiffLWHiIncFive] & [\vnDiffLWLoIncTen, \vnDiffLWHiIncTen] & [\vnDiffLWLoIncTwenty, \vnDiffLWHiIncTwenty] \\
+\quad per-relation information, $\Lambda^{\perp}-\Llin$ & [\vnDiffILLoIncFive, \vnDiffILHiIncFive] & [\vnDiffILLoIncTen, \vnDiffILHiIncTen] & [\vnDiffILLoIncTwenty, \vnDiffILHiIncTwenty] \\
+\quad interaction, $\LCS-\Lambda^{\perp}$ & [\vnDiffLILoIncFive, \vnDiffLIHiIncFive] & [\vnDiffLILoIncTen, \vnDiffLIHiIncTen] & [\vnDiffLILoIncTwenty, \vnDiffLIHiIncTwenty] \\
+\cp{conflict} & \vnLcsConflictFive\,/\,\vnIndepConflictFive\,/\,\vnLinConflictFive\,/\,\vnWsumConflictFive & \vnLcsConflictTen\,/\,\vnIndepConflictTen\,/\,\vnLinConflictTen\,/\,\vnWsumConflictTen & \vnLcsConflictTwenty\,/\,\vnIndepConflictTwenty\,/\,\vnLinConflictTwenty\,/\,\vnWsumConflictTwenty \\
+\cp{chain} & \vnLcsChainFive\,/\,\vnIndepChainFive\,/\,\vnLinChainFive\,/\,\vnWsumChainFive & \vnLcsChainTen\,/\,\vnIndepChainTen\,/\,\vnLinChainTen\,/\,\vnWsumChainTen & \vnLcsChainTwenty\,/\,\vnIndepChainTwenty\,/\,\vnLinChainTwenty\,/\,\vnWsumChainTwenty \\
+\cp{sign} & \vnLcsSignFive\,/\,\vnIndepSignFive\,/\,\vnLinSignFive\,/\,\vnWsumSignFive & \vnLcsSignTen\,/\,\vnIndepSignTen\,/\,\vnLinSignTen\,/\,\vnWsumSignTen & \vnLcsSignTwenty\,/\,\vnIndepSignTwenty\,/\,\vnLinSignTwenty\,/\,\vnWsumSignTwenty \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Ties as half}}\\
+all & \vnLcsHalfIncFive\,/\,\vnIndepHalfIncFive\,/\,\vnLinHalfIncFive\,/\,\vnWsumHalfIncFive & \vnLcsHalfIncTen\,/\,\vnIndepHalfIncTen\,/\,\vnLinHalfIncTen\,/\,\vnWsumHalfIncTen & \vnLcsHalfIncTwenty\,/\,\vnIndepHalfIncTwenty\,/\,\vnLinHalfIncTwenty\,/\,\vnWsumHalfIncTwenty \\
+\quad asymmetry, $\Llin-\Ssum$ & [\vnDiffLWHalfLoIncFive, \vnDiffLWHalfHiIncFive] & [\vnDiffLWHalfLoIncTen, \vnDiffLWHalfHiIncTen] & [\vnDiffLWHalfLoIncTwenty, \vnDiffLWHalfHiIncTwenty] \\
+\cp{conflict} & \vnLcsHalfConflictFive\,/\,\vnIndepHalfConflictFive\,/\,\vnLinHalfConflictFive\,/\,\vnWsumHalfConflictFive & \vnLcsHalfConflictTen\,/\,\vnIndepHalfConflictTen\,/\,\vnLinHalfConflictTen\,/\,\vnWsumHalfConflictTen & \vnLcsHalfConflictTwenty\,/\,\vnIndepHalfConflictTwenty\,/\,\vnLinHalfConflictTwenty\,/\,\vnWsumHalfConflictTwenty \\
+\quad asymmetry, $\Llin-\Ssum$ & [\vnDiffLWHalfLoConflictFive, \vnDiffLWHalfHiConflictFive] & [\vnDiffLWHalfLoConflictTen, \vnDiffLWHalfHiConflictTen] & [\vnDiffLWHalfLoConflictTwenty, \vnDiffLWHalfHiConflictTwenty] \\
+\cp{chain} & \vnLcsHalfChainFive\,/\,\vnIndepHalfChainFive\,/\,\vnLinHalfChainFive\,/\,\vnWsumHalfChainFive & \vnLcsHalfChainTen\,/\,\vnIndepHalfChainTen\,/\,\vnLinHalfChainTen\,/\,\vnWsumHalfChainTen & \vnLcsHalfChainTwenty\,/\,\vnIndepHalfChainTwenty\,/\,\vnLinHalfChainTwenty\,/\,\vnWsumHalfChainTwenty \\
+\quad asymmetry, $\Llin-\Ssum$ & [\vnDiffLWHalfLoChainFive, \vnDiffLWHalfHiChainFive] & [\vnDiffLWHalfLoChainTen, \vnDiffLWHalfHiChainTen] & [\vnDiffLWHalfLoChainTwenty, \vnDiffLWHalfHiChainTwenty] \\
+\cp{sign} & \vnLcsHalfSignFive\,/\,\vnIndepHalfSignFive\,/\,\vnLinHalfSignFive\,/\,\vnWsumHalfSignFive & \vnLcsHalfSignTen\,/\,\vnIndepHalfSignTen\,/\,\vnLinHalfSignTen\,/\,\vnWsumHalfSignTen & \vnLcsHalfSignTwenty\,/\,\vnIndepHalfSignTwenty\,/\,\vnLinHalfSignTwenty\,/\,\vnWsumHalfSignTwenty \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Wrong verdicts on gold graphs.} Share of increases satisfied (\%) by
+$\LCS$\,/\,$\Lambda^{\perp}$\,/\,$\Llin$\,/\,$\Ssum$ when each verdict is flipped with probability
+$\epsilon$, with paired family-cluster 95\% intervals of the total difference and of each step of
+the sequence. With ties as half only the asymmetry step is shown: $\LCS$, $\Lambda^{\perp}$ and
+$\Llin$ decide alike, so it is the whole difference.}
+\label{supp:noise}
+\end{table*}
+
+\paragraph{Injected noise.} Each gold verdict is flipped with probability $\epsilon$, independently
+per claim and identically on the three rungs of a ladder, which share their claims (20 draws per
+ladder); the four scores are read on the gold graphs at the noisy world, and the declared order is
+the original one (Table~\ref{supp:noise}). A wrong verdict flips the sign of the relations at that
+claim, so an edit that removes two conflicts may remove one conflict and one support at the noisy
+world. The order then leaves the pair unranked, and the scores net the edit differently. $\LCS$ and
+its asymmetric variants charge a violated one-cell relation up to three times what a satisfied one earns under $\Llin$, and more under $\Lambda^{\perp}$ and $\Lambda$
+(Prop.~\ref{prop:decomp}); $\Ssum$ charges them equally. $\Llin$ and $\Lambda^{\perp}$ satisfy
+exactly the share $\LCS$ does at every $\epsilon$, so the whole difference lies in the asymmetry
+step. The asymmetry trades \cp{conflict} against \cp{chain}: at $\epsilon=0.2$ it keeps more
+\cp{conflict} increases than $\Ssum$ (\vnLcsHalfConflictTwenty{} against \vnWsumHalfConflictTwenty,
+ties as half) and fewer \cp{chain} ones (\vnLcsHalfChainTwenty{} against \vnWsumHalfChainTwenty),
+while \cp{sign} pairs, whose edit involves the falsehood itself, are decided identically. With ties
+as half the net is about one point
+\asapCI{\vnDiffLWHalfLoIncTwenty}{\vnDiffLWHalfHiIncTwenty}; with ties as failures it is larger
+\asapCI{\vnDiffLoIncTwenty}{\vnDiffHiIncTwenty}, because $\Ssum$ ties more often when signs cancel.
+The net depends on the mix of ladder types.
+
+\paragraph{Verdicts from a fallible verifier.} A closed-book verifier replaces the generator's labels:
+GPT-6 judges each of the \vfGptClaims{} distinct claims TRUE, FALSE or UNSURE from its own knowledge,
+with the family's question as context (prompt in the supplementary material), and, as the verdict world prescribes, an unverifiable claim
+counts as false. Against the labels it is \vfGptAcc\% accurate; it catches \vfGptFalseRecall\% of the
+false claims but marks \vfGptUnsure\% of all claims UNSURE, so only \vfGptTrueRecall\% of the true
+ones count as true. At its verdicts, with the declared orders of the labels, $\LCS$ on gold graphs
+satisfies \vfGptGoldLcsInc\% of the increases and $\Ssum$ \vfGptGoldWsumInc\% (paired difference
+[\vfGptGoldDiffloInc, \vfGptGoldDiffhiInc] points; on \cp{conflict}
+[\vfGptGoldDiffloConflict, \vfGptGoldDiffhiConflict]). On GPT-6's mined graphs the two are
+\vfGptMinedLcsInc\% and \vfGptMinedWsumInc\% ([\vfGptMinedDiffloInc, \vfGptMinedDiffhiInc]): $\LCS$
+is still ahead on \cp{conflict} ([\vfGptMinedDiffloConflict, \vfGptMinedDiffhiConflict]) but behind
+on \cp{chain} ([\vfGptMinedDiffloChain, \vfGptMinedDiffhiChain]) and \cp{sign}
+([\vfGptMinedDiffloSign, \vfGptMinedDiffhiSign]). With gpt-oss as the verifier (\vfOssAcc\%
+accurate) the gold-graph difference is [\vfOssGoldDiffloInc, \vfOssGoldDiffhiInc] points
+(\vfOssGoldLcsInc\% against \vfOssGoldWsumInc\%). Real verdict errors resemble the injected ones on
+\cp{conflict} and \cp{chain}, where the asymmetric weights help when flipped signs mix conflicts and
+supports and cost when a violation outweighs the supports an edit adds, but unlike them they also
+cost on \cp{sign}, and the offsetting per-type effects net to a small overall difference.
+$\Lambda^{\perp}$ gives $\LCS$'s rates (\vfGptGoldIndepInc\% on gold graphs and \vfGptMinedIndepInc\%
+on mined ones). $\Llin$ gives \vfGptGoldLinInc\% and \vfGptMinedLinInc\%, tied with $\Ssum$ on mined
+graphs (with ties as half and one decimal, \prGptVerFlatLinHalf{} against \prGptVerFlatWsumHalf;
+Table~\ref{tab:priors}).
+

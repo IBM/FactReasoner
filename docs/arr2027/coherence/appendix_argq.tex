@@ -103,28 +103,12 @@ the differences in $\LCS$ and log length also gives an uncertain $\LCS$ slope:
 Thus the correlation with scores fitted from many preferences does not establish reliable
 prediction of an individual preference when length is controlled.
 
-\paragraph{What the association captures.} With GPT-6, additionally controlling for G-Eval
-leaves a partial correlation of \aqWParLcsGevalGpt{}
-\asapCI{\aqWParLcsGevalGptLo}{\aqWParLcsGevalGptHi}. Controlling for the definition judge
-or both judges leaves smaller estimates whose intervals include zero:
-\aqWParLcsDefGpt{} \asapCI{\aqWParLcsDefGptLo}{\aqWParLcsDefGptHi} and
-\aqWParLcsBothGpt{} \asapCI{\aqWParLcsBothGptLo}{\aqWParLcsBothGptHi}, respectively.
-The judges in turn retain \aqWParGevalGivenLcsGpt{} and \aqWParDefGivenLcsGpt{} after
-controlling for $\LCS$. Evidence that $\LCS$ adds information beyond the judges is therefore
-limited. Using the verdict world does not improve the association (\aqWParVerdictGpt).
-The similar relation-count result is consistent with mined support carrying much of the
-signal, as on ASAP. Specificity to logical quality is also unestablished: its correlation
-exceeds that with rhetorical quality by \aqWDiscLcsGpt{}
-\asapCI{\aqWDiscLcsGptLo}{\aqWDiscLcsGptHi}, an interval that includes zero; the quality
-dimensions themselves correlate at about 0.6 \citep{gienapp2020}. Restricting to the
-\aqWMinThreeArgs{} arguments with at least three claims retains a modest partial
-correlation of \aqWParMinThreeGpt{} \asapCI{\aqWParMinThreeGptLo}{\aqWParMinThreeGptHi}.
-
 \paragraph{What it shows.} Webis shows a modest association between $\LCS$ and perceived
 argument quality after adjusting for length, with the same pattern for both miners.
 This supports the essay finding in a second genre. It does not establish that $\LCS$ can
 reliably choose the better of two arguments of similar length, outperform relation count
-or LLM judges, or distinguish logical quality from rhetorical quality. Thus $\LCS$ captures
+or LLM judges, or distinguish logical quality from rhetorical quality (the supplementary material
+controls for the judges and for rhetorical quality). Thus $\LCS$ captures
 some information related to human quality judgments, but these results do not validate it
 as a test of whether an argument's reasoning is sound.
 
@@ -164,16 +148,6 @@ comments; factual precision does not depend on the miner and is shown once.}
 \label{tab:argq-touche}
 \end{table*}
 
-\begin{table}[!htbp]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.2pt}
-\resizebox{\columnwidth}{!}{\input{tab_argq_mech}}
-\caption{\textbf{Touché by fallacy type} (GPT-6 miner): comments, the share with at least one claim
-the committee labels false, mined relations per comment, and the share with a violated support at
-the verdict world (a true claim supporting a false one), for fallacious comments (fall.) and their
-negatives (neg.). Below the line: the relevance fallacies.}
-\label{tab:argq-mech}
-\end{table}
 
 \paragraph{Results.} Table~\ref{tab:argq-touche} and Figure~\ref{fig:argq}c. $\LCS$ does not detect
 these fallacies. At the verdict world its AUC is \aqTAucLcsVHastyGpt{}
@@ -191,12 +165,8 @@ draw explicit support (``experts say so, therefore'', a chain of consequences), 
 drawn support whose endpoints are true whether or not the inference is valid. False dilemmas are the
 one group where $\LCS$ is lower on the fallacy (\aqTAucLcsVDilemmaGpt{}
 \asapCI{\aqTAucLcsVDilemmaGptLo}{\aqTAucLcsVDilemmaGptHi}), and the fallacy judge separates every
-group (\aqTAucJudgeAll{} overall). Table~\ref{tab:argq-mech} shows why the prediction for hasty
-generalizations fails: the committee does find a false claim in \aqTFalseHastyFal\% of the fallacious
-comments against \aqTFalseHastyNeg\% of their negatives, which precision rewards, but the miner
-rarely links it to a true instance (a violated support in \aqTViolHastyFal\% of them, with
-\aqTRelHastyFal{} relations per comment), since the generalization is often implicit or stands
-alone. With DeepSeek as the miner the pattern is the same. The verdict-world AUC is
+group (\aqTAucJudgeAll{} overall). The supplementary material shows why the prediction for hasty generalizations fails. With
+DeepSeek as the miner the pattern is the same. The verdict-world AUC is
 \aqTAucLcsVHastyDs{} on hasty generalizations and \aqTAucLcsVRelevanceDs{} on the relevance
 fallacies, again below factual precision (differences \aqTDiffHastyDs{}
 \asapCI{\aqTDiffHastyDsLo}{\aqTDiffHastyDsHi} and \aqTDiffRelevanceDs{}
@@ -223,16 +193,7 @@ an appeal to authority as a true report (``the expert agrees that $P$'', where $
 becomes a claim), or reduce a rhetorical question that dismisses a topic to its true premise. Also,
 \aqTParentPct\% of the comments reply to a parent comment that the pipeline does not see, so a
 rebuttal that misses the claim it answers cannot be detected. Together these leave little to find
-in what is extracted. A logistic model trained with cross-validation on every feature of the claims,
-their labels and the mined graph reaches an AUC of only \aqTCeilRelevanceGpt{} on the relevance
-fallacies (\aqTCeilRelevanceDs{} with DeepSeek), against \aqTAucJudgeRelevance{} for the fallacy
-judge reading the comment. It does better on hasty generalizations and slippery slopes
-(\aqTCeilHastyGpt{} and \aqTCeilSlopeGpt), but the label counts alone do as well
-(\aqTCeilLabHastyGpt{} and \aqTCeilLabSlopeGpt). The cue is one of genre: fallacious hasty
-generalizations consist more of unverifiable anecdotes (\aqTUnvHastyFalGpt\% of their claims,
-against \aqTUnvHastyNegGpt\% for the negatives), and slippery slopes more of predictions, which the
-committee labels opinions (\aqTOpSlopeFalGpt\% against \aqTOpSlopeNegGpt\%). A consistency score
-cannot use a cue of this kind. The non-sequitur check (App.~\ref{app:nonseq}) shows the same on
+in what is extracted. The non-sequitur check (App.~\ref{app:nonseq}) shows the same on
 controlled pairs. A broader assessment of argument quality would need a second measure: how well the
 premises warrant their conclusions, computed on a reconstruction of the argument that states its
 implicit conclusion and the claim it answers. These experiments do not establish a necessary or
