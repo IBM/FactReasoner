@@ -78,6 +78,85 @@ two arguments of similar length (App.~\ref{app:webis}).
 \subsection{Human Study}
 \label{sec:exp-human}
 
-The human study is unfinished. Its design compares edited LoCoBench answers with truth values
-shown and rates ExpertQA answers for logical coherence and organization
-(App.~\ref{app:human}). \tbd{Results pending; no human-study findings are reported.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_human_main.pdf}
+\caption{\textbf{Annotators agree with $\LCS$ on relations that conflict with the truth values,
+not on added support.} Each row is an edit that $\LCS$ rewards ($T$: a true claim, $F$: a false
+one). Bars: annotators' judgments for the version of the pair $\LCS$ prefers, ``about equal'', or
+the other version, in Block~A (``no definition'': Block~A0). $n$: items; $\Delta\mathrm{LCS}$ and
+$\Delta\Lambda^{\mathrm{cl}}$: median gain of $\LCS$ and of clause evidence (in nats) from the
+edit on the gold graphs; clause evidence ties the new and the restated inference.}
+\label{fig:human}
+\end{figure}
+
+\paragraph{Design.} \hxReadersWordCap{} annotators compared pairs of LoCoBench responses that have
+the same claims, each marked true or false, and differ in one edit. For each pair they chose the
+better version or ``about equal''. In Block~A, \hxRatersPerItem{} annotators judged each of
+\hxItemsA{} pairs after reading our definition of logical coherence, asked which version is more
+logically coherent. To check that the definition does not teach the answer, they first judged
+\hxItemsNaive{} other pairs before reading it, asked only which version ``reasons better''
+(Block~A0). Every edit makes $\LCS$ prefer one version, so each judgment either agrees with $\LCS$,
+calls the pair equal, or opposes it. The hypotheses, tests and exclusion rule were fixed before
+annotation (App.~\ref{app:human}).
+
+\paragraph{Annotators agree with $\LCS$ on how relations treat false claims.} Deriving a false
+claim from a true one is judged worse than leaving it unlinked on all \hsSignDeriveItems{} items
+(\hxSignDeriveLcs\% of judgments; H4, Holm $p=\hsHFourPHolm$), and as clearly before the
+definition (\hxNaiveSignDeriveLcs\%), so the definition did not teach it. Refuting a false claim
+is judged better (\hxSignRefuteLcs\% of judgments, \hxSignRefuteMajLcs{} item majorities to
+\hxSignRefuteMajOther). Where a relation involves a false claim, the sign rule of the verdict
+world, under which a relation counts as support or conflict according to the truth values it
+connects, matches annotators' judgments.
+
+\paragraph{Annotators do not credit added support.} When an edit adds or restates a support between
+claims, annotators mostly see no difference (Fig.~\ref{fig:human}). A new inference and a restated
+one are judged about equal in \hxRepetitionTie\% of judgments, and no item has a majority for the
+new one (H1 fails). No item majority prefers an inference stated a second time (H3), and a longer
+chain or an added valid inference is also mostly judged about equal. The contested-premise
+discount is not shared either: \hsPremiseMajTie{} of \hsPremiseItems{} premise items have an
+``about equal'' majority (H2 fails). Where annotators do take a side on added support, it is often
+against $\LCS$. They prefer the text without an inference between two false claims
+(\hxFfDeriveOther\% of judgments), which $\LCS$ credits because the implication is materially
+satisfied, and the text without a non-sequitur (\hxNonseqOther\%), which $\LCS$ credits because it
+does not model relevance. Before reading the definition, annotators reject every non-sequitur
+(\hxNaiveNonseqMajOther{} of \hsNaiveNonseqItems{} items); after it, only \hxNonseqMajOther{} of
+\hsNonseqItems{} items have a majority against it, so on relevance $\LCS$ measures the construct we
+define rather than annotators' default notion, as the Limitations state.
+
+\paragraph{The difference is one of kind, not of size.} The support edits move $\LCS$ by amounts
+that are not negligible. The median gain is \hxRepetitionGain{} for a new over a restated
+inference, \hxValidGain{} for an added valid inference and \hxChainGain{} for a longer chain, all
+above the tolerance $\tau=\sThreeTol$ and comparable to or larger than the gain from refuting a
+false claim (\hxSignRefuteGain), which annotators do credit. Only the second statement of an
+inference moves $\LCS$ by less than $\tau$ on most items (\hxPaddingGainLeTau{} of
+\hsPaddingItems), as saturation intends. Annotators thus respond to how a relation treats a false
+claim, not to how much support among true claims a response accumulates.
+
+\paragraph{Reliability.} Agreement is low (Krippendorff's $\alpha=\hsAlphaA$ in Block~A,
+\hsAlphaNaive{} in Block~A0), and two annotators chose ``about equal'' on most Block~A pairs
+(\hxRThreeTieA\% and \hxRFourTieA\%). The conclusion on support does not rest on them: the other
+two also judged \hxROneRepetitionTie\% and \hxRTwoRepetitionTie\% of their repetition pairs about
+equal (App.~\ref{app:human}). With at most \hsRepetitionItems{} items per type, the tests detect
+only strong shared preferences.
+
+\paragraph{Natural answers.} On \hsBAnswers{} ExpertQA answers \citep{expertqa}, each rated by
+\hxRatersPerItem{} annotators for logical coherence and for organization, the mean coherence rating
+follows expert factual precision ($\rho=\hsBRhoPrecision$) and a GPT-6 judge given the verdicts
+($\hsBRhoJudge$) more than $\LCS$ ($\hsBRhoLcsV$ \asapCI{$\hsBRhoLcsVLo$}{$\hsBRhoLcsVHi$}).
+After precision and length are removed, $\LCS$ keeps a partial $\rho$ of $\hsBIncLcsV$
+\asapCI{$\hsBIncLcsVLo$}{$\hsBIncLcsVHi$}, not resolvably above zero, although it tracks logical
+coherence more than organization (difference $\hsBDiscLcsV$
+\asapCI{$\hsBDiscLcsVLo$}{$\hsBDiscLcsVHi$}). This fits the pairwise result: on natural answers,
+annotators' judgments of logical coherence are dominated by errors, here mostly factual ones.
+
+\paragraph{What the study supports.} Annotators confirm the verdict-aware sign of $\LCS$ where a
+relation involves a false claim: deriving a falsehood makes a response less coherent and refuting
+one makes it more coherent. They do not confirm its credit for support among true claims, which
+$\LCS$ gives by definition, any more than they confirm its indifference to relevance; both are
+properties of the construct we define, not of annotators' judgments. We therefore recommend
+reporting the violated relations alongside $\LCS$, so that the errors annotators penalize can be
+told apart from the support credit they do not give. Because annotators share neither saturation
+nor the contested-premise discount, the interactions that separate $\LCS$ from clause evidence are
+not borne out, and clause evidence is the better choice unless padding is a concern
+(\S\ref{sec:decomp}).

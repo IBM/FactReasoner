@@ -437,6 +437,48 @@ stream.
       - Tested with `simulate` → `analyze`, including a run without annotator 2's exports, where
         annotator 5 fills exactly their overlap (24 A0, 72 A, 27 B1, 21 B2 readings).
 
+**Deviations recorded after annotation (2026-12-24):**
+
+17. *Annotator 3 did not take part.* Annotators 1, 2, 4 and 5 returned complete exports (every
+    screen once, no cancellations). Under deviation 16, annotator 5 fills annotator 3's readings
+    where they saw the item: 24 Block A0, 72 Block A, 27 Block B1 and 15 Block B2 readings. In the
+    primary set, 24 Block A items and 9 Block B1 answers have two readings (a two-reading item with
+    discordant readings has no majority and enters no sign test).
+18. *Annotator status not recorded.* `annotator_status` in the key is still a placeholder for
+    annotators 1–4, so the per-status results are "unrecorded" (1–4) against "non-author" (5), and
+    the non-author analysis did not run. **To do:** the coordinator fills in the status; then rerun
+    `scripts/coherence_study_results.py` and add the per-status line to the paper.
+19. *Questionnaire.* No annotator returned the closing questionnaire (what they thought the study
+    tested); there is nothing to report.
+20. *Exploratory additions, after the data were seen* (`scripts/coherence_study_results.py`):
+    per-reader shares; shares oriented to the version LCS prefers (differs from the analyzer's
+    orientation only for `nonseq`); pairwise reader agreement; Block B without annotator 5.
+    Whether §9.6 was registered on OSF is not recorded here; the paper says only that the
+    analysis was fixed in advance (committed 2026-11-28 and 2026-12-08, before annotation).
+
+**Results (2026-12-24; paper §3.3, App. D, supplement SD).** QC: no attention failure, no
+exclusion. Annotators 4 and 5 answer "About equal" on 85% and 68% of Block A pairs (1 and 2:
+27–28%) and agree with each other on 79% of shared pairs (others 41–56%); annotator 5 rates 56% of
+B1 answers 7, and correlates with the others at 0.15–0.53 (others 0.77–0.82). None meets the
+exclusion rule. Primary analysis:
+
+| H | Type | Outcome | Holm p |
+|---|---|---|---|
+| H1 | repetition | fails: 17/20 items "about equal", 0 for the new inference | 1.0 |
+| H2 | premise | fails: 14/16 "about equal" | 1.0 |
+| H3 | padding | holds (no item majority for padded; 8/12 no majority) | 0.25 (share criterion) |
+| H4 | sign_derive | holds, 12/12 | 0.001 |
+| H5 | selfcon | no direction (2 vs 1 item majorities) | 1.0 |
+
+Consequences applied per §9.6/§9.8: §2.6, the Conclusion and App. A.6 now say that saturation and
+the contested-premise discount are not borne out and recommend clause evidence unless padding is a
+concern (H3). H5 does not call for D3(b). A0 vs A: non-sequiturs are rejected without the
+definition (6/6) but not with it (3/10), so on relevance LCS measures the defined construct.
+Block B: ρ(LCS, coherence) 0.26 [−0.04, 0.52]; precision 0.72; verdict judge 0.72; incremental
+partial ρ 0.15 [−0.12, 0.39] (fails); discriminant 0.40 [0.07, 0.71] (holds); α 0.36 (0.67
+without annotator 5). B2: 91% of mined relations asserted at least partly, distractors 39%.
+The Limitations do not mention the study (user rule of 2026-12-22).
+
 **Still to do before annotation:**
 - the edit review of the 112 template items (`artifacts/coherence_study/edit_review_{1,2}.md`);
 - the timing pilot (§9.7.6);
