@@ -1,0 +1,55 @@
+% B.1 Models, Baselines and Judges (main text: Sec. 3 intro and 3.1 Setup). Input by appendix_locobench.tex.
+% The ten-model judge sweep, the baseline details and the call and token counts are in
+% supp_locobench.tex (SB.1).
+\subsection{Models, Baselines and Judges}
+\label{app:setup-models}
+
+Table~\ref{tab:model-ids} gives the model-name mapping of \citet{anonlocobench}, which we use
+throughout.
+\input{tab_model_names}
+
+\paragraph{Judges.}\label{app:judges} G-Eval \citep{geval}, with the SummEval coherence rubric, and
+a direct 1--5 rating of logical coherence see the response only. Each response is rated five times
+(response caching disabled); GPT-6 samples an integer rating, while gpt-oss reports its expectation
+under the rating token's probabilities, so it almost never ties. The verdict-aware GPT-6 judge also
+sees the claims marked TRUE or FALSE and our definition (three runs averaged). The pairwise judge, a
+control, gets the same inputs and picks the more coherent of two rungs once in each order; a pair is
+a rise when the net preference favors the declared rung and a tie when it is zero. The ten-model
+sweep of Figure~\ref{fig:ladders-miners} is a separate configuration, described in the
+supplementary material.
+
+\paragraph{Baselines.}\label{app:baselines-def} Each gives one number per response, decided with
+the tie rule of App.~\ref{app:setup-details}. \emph{Length} (word tokens) and \emph{claim count};
+the \emph{RC} and \emph{LC} lexical-repetition proxies and an \emph{entity} sentence-graph proxy,
+local approximations inspired by DiscoScore \citep{discoscore,barzilay}, not its implementation;
+\emph{NLI contradiction} (one minus the share of claim pairs gpt-oss labels contradictory) and
+\emph{ROSCOE} self-consistency \citep{roscoe}, which read only the claims and so tie on every
+LoCoBench pair, like the claim count; \emph{marker counts}, inference minus incompatibility markers
+in the text, with a short and a full lexicon written after reading LoCoBench's fillers (so possibly
+optimistic); stance-aware \emph{factual precision}, the share of asserted claims that are true, which
+reads no relation; and the \emph{signed sum} $\Ssum$ and \emph{signed count}, which add $\pm p_r$ or
+$\pm1$ per relation satisfied or violated at the world of $\LCS$ (\S\ref{sec:decomp}).
+
+\paragraph{Scoring cost.}\label{app:cost} Table~\ref{tab:scoring-cost} times exact inference on the
+saved graphs (\sThreeItems{} per arm, \alClaimsMin--\alClaimsMax{} claims, flat priors, verdict
+world): the median of three timed runs per graph, excluding loading, claim extraction, verification
+and model calls, on one macOS arm64 host. These are local measurements on sparse graphs, not
+complexity or scalability claims. A graph-level consensus costs five model calls per response, reused
+by every variant; the pairwise judge costs two per compared pair. Call and token counts are in the
+supplementary material; we make no monetary-cost claim.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{LCS (ms)} & \multicolumn{2}{c}{$\Llin$ (ms)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Arm & width & med. & p95 & med. & p95 \\
+\midrule
+\input{tab_scoring_cost}
+\end{tabular}
+\caption{\textbf{Local scoring time on saved graphs.} Width is the maximum induced width in the
+arm. Times are per graph and include factor construction and normalization for LCS.}
+\label{tab:scoring-cost}
+\end{table}

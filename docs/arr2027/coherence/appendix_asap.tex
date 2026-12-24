@@ -1,154 +1,52 @@
-% Subsection of App. "Natural Text in Detail": LCS on ASAP 2.0 persuasive essays
-% (summarized in Sec. 3.2, "Essay quality beyond length"). Exploratory.
+% App. C.5 "Essay and Argument Quality" (main text: Sec. 3.2, "Essay and argument quality"; Fig. 3d):
+% the subsection head and the ASAP 2.0 essays; Webis and Touché follow in appendix_argq.tex.
+% Exploratory. Pipelines in full, tab:asap-corr, robustness checks and figures: supp_external.tex (SC.5).
 % Numbers: asap_numbers.tex (scripts/asap_lcs.py), numbers_review7.tex (\rvAsap..., the
 % reweighting: scripts/arr_review7.py) and numbers_appext.tex (\aeAsap...: the reweighted column,
-% the variants with the judge removed and the differences: scripts/arr_appendix_ext.py). The figure:
-%   uv run --with matplotlib python scripts/asap_lcs.py --tag 120 figure --out figures/fig_asap.pdf
+% the variants with the judge removed and the differences: scripts/arr_appendix_ext.py).
 % Macro names keep "Asserted" for the world with every claim true; the text calls it all true.
 
 %% ----------------------------------------------------------------------------
-\subsection{Essay Quality: ASAP~2.0 Persuasive Essays}
+\subsection{Essay and Argument Quality}
+\label{app:argq}
+
+These exploratory analyses support Figure~\ref{fig:natural}d. They ask what $\LCS$ tracks when
+human labels concern the quality of an essay or an argument rather than its logical coherence. Each
+text has its own claims, so the comparisons are correlational and lie outside the fixed-claim
+guarantee. Held-out pilots, whose items are excluded below, informed the designs. The supplementary
+material gives the pipelines in full, further robustness checks, and every Webis and Touché value
+for both miners.
+
+\subsubsection{Essays: ASAP~2.0}
 \label{app:asap}
 
-This exploratory analysis supports Figure~\ref{fig:natural}d: it asks whether
-$\LCS$ tracks human essay quality beyond length and the number of mined
-relations. Each essay has its own claims, so the comparison is correlational
-and lies outside the fixed-claim guarantee. All principal results read every
-claim as true. A held-out pilot of \asapPilotN{} essays, excluded below, informed the design.
+ASAP~2.0 \citep{crossley2025asap} has source-based persuasive essays by students in grades 6--10,
+scored holistically from 1 to 6 on a rubric covering critical thinking, use of evidence from the
+source, organization and language. We use one prompt, so that every essay argues from the same
+article, and draw \asapPerLevel{} essays per score level (\asapEssays{} in all, stratified by length
+quartile within level). The atomizer (GPT-6) splits each essay into a median of \asapClaimsMedian{}
+claims, and the GPT-6 graph-level miner finds \asapRelationsMean{} relations per essay, almost all
+supports. Every claim is read as true. Because longer essays score higher ($\rho=\asapRhoWords$ for
+word count), we report \emph{partial} rank correlations: the ranks of a metric and of the human score
+are each regressed on the rank of the word count, and the residuals are correlated (Pearson). This
+removes the rank-linear dependence on length; it is not a comparison at equal lengths. 95\% intervals
+are percentile bootstraps over 2{,}000 resamples of essays within score level.
 
-\paragraph{Data.} ASAP~2.0 \citep{crossley2025asap} has source-based persuasive essays by students
-in grades 6--10, each scored holistically from 1 (little mastery) to 6 (clear and consistent
-mastery) on a rubric that covers critical thinking, the use of evidence from the source,
-organization and language. We use one prompt, so that every essay argues from the same article:
-students read ``Making Mona Lisa Smile'', on software that recognizes emotions from facial
-movements (the Facial Action Coding System), and argue whether using it to read students'
-emotions in class is valuable. We drew \asapPerLevel{} essays per score level, \asapEssays{} in
-all, from the released training and test files, stratified within each level by length quartile
-so that each level keeps its natural spread of lengths. The essays have \asapWordsMin--\asapWordsMax{}
-words. The \asapPilotN{} essays of an earlier pilot are excluded.
-
-\paragraph{Pipeline.}
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{Claims.} The FactReasoner atomizer (GPT-6) splits each essay into
-  \asapClaimsMin--\asapClaimsMax{} claims (median \asapClaimsMedian; \asapClaims{} in all). We add
-  one rule to its prompt for essays: state the writer's own claims and opinions directly, never as
-  ``the author states\,\ldots''. Without the rule the atomizer turns the student's opinions into
-  claims about an unnamed ``author'', which readers and the source check take to mean the
-  article's author.
-\item \textbf{Relations.} The graph-level miner (GPT-6, $k=5$, the taxonomy of
-  Table~\ref{tab:couplings}) finds \asapRelations{} relations, \asapRelationsMean{} per essay:
-  \asapSenseEvidence\% \sense{Evidence}, \asapSenseCauseEffect\% \sense{Cause-Effect} and
-  \asapSenseRestatement\% \sense{Restatement}, with almost no \sense{Refutation}. $\Lambda$ is
-  computed exactly by variable elimination on each connected component (the largest has
-  \asapLargestComp{} claims; induced width at most \asapMaxWidth), with flat priors.
-\end{itemize}
-The comparisons use word count, claim count, relation count, the three score
-variants, the cohesion proxies of App.~\ref{app:baselines-def}, and G-Eval
-(GPT-6, five independent runs averaged). The atomizer, committee and judge prompts are reproduced
-verbatim in the supplementary material.
-
-\begin{table*}[!tp]
-\centering\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-& $\rho$ & partial, length & partial, length + judge & reweighted, length \\
-\midrule
-words & \asapRhoWords\asapCI{\asapRhoWordsLo}{\asapRhoWordsHi} & -- & -- & -- \\
-claims & \asapRhoClaims\asapCI{\asapRhoClaimsLo}{\asapRhoClaimsHi} & \asapParClaims\asapCI{\asapParClaimsLo}{\asapParClaimsHi} & & \aeAsapIpwClaims \\
-relations & \asapRhoRelations\asapCI{\asapRhoRelationsLo}{\asapRhoRelationsHi} & \asapParRelations\asapCI{\asapParRelationsLo}{\asapParRelationsHi} & \asapPwjRelations\asapCI{\asapPwjRelationsLo}{\asapPwjRelationsHi} & \aeAsapIpwRelations \\
-\midrule
-$\LCS$, all true & \asapRhoLcsAsserted\asapCI{\asapRhoLcsAssertedLo}{\asapRhoLcsAssertedHi} & \asapParLcsAsserted\asapCI{\asapParLcsAssertedLo}{\asapParLcsAssertedHi} & \asapPwjLcsAsserted\asapCI{\asapPwjLcsAssertedLo}{\asapPwjLcsAssertedHi} & \aeAsapIpwLcsAsserted\asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} \\
-$\Lambda^{\perp}$, all true & \asapRhoIndepAsserted\asapCI{\asapRhoIndepAssertedLo}{\asapRhoIndepAssertedHi} & \asapParIndepAsserted\asapCI{\asapParIndepAssertedLo}{\asapParIndepAssertedHi} & \aeAsapPwjIndepAsserted\asapCI{\aeAsapPwjIndepAssertedLo}{\aeAsapPwjIndepAssertedHi} & \aeAsapIpwIndepAsserted \\
-$\Llin$, all true & \asapRhoLinAsserted\asapCI{\asapRhoLinAssertedLo}{\asapRhoLinAssertedHi} & \asapParLinAsserted\asapCI{\asapParLinAssertedLo}{\asapParLinAssertedHi} & \aeAsapPwjLinAsserted\asapCI{\aeAsapPwjLinAssertedLo}{\aeAsapPwjLinAssertedHi} & \aeAsapIpwLinAsserted \\
-$\Ssum$, all true & \asapRhoWsumAsserted\asapCI{\asapRhoWsumAssertedLo}{\asapRhoWsumAssertedHi} & \asapParWsumAsserted\asapCI{\asapParWsumAssertedLo}{\asapParWsumAssertedHi} & \aeAsapPwjWsumAsserted\asapCI{\aeAsapPwjWsumAssertedLo}{\aeAsapPwjWsumAssertedHi} & \aeAsapIpwWsumAsserted \\
-\midrule
-RC proxy & \asapRhoDiscourseRc\asapCI{\asapRhoDiscourseRcLo}{\asapRhoDiscourseRcHi} & \asapParDiscourseRc\asapCI{\asapParDiscourseRcLo}{\asapParDiscourseRcHi} & & \aeAsapIpwDiscourseRc \\
-LC proxy & \asapRhoDiscourseLc\asapCI{\asapRhoDiscourseLcLo}{\asapRhoDiscourseLcHi} & \asapParDiscourseLc\asapCI{\asapParDiscourseLcLo}{\asapParDiscourseLcHi} & & \aeAsapIpwDiscourseLc \\
-entity proxy & \asapRhoDiscourseEntityGraph\asapCI{\asapRhoDiscourseEntityGraphLo}{\asapRhoDiscourseEntityGraphHi} & \asapParDiscourseEntityGraph\asapCI{\asapParDiscourseEntityGraphLo}{\asapParDiscourseEntityGraphHi} & & \aeAsapIpwDiscourseEntityGraph \\
-G-Eval, GPT-6 & \asapRhoJudgeGevalGptSixSol\asapCI{\asapRhoJudgeGevalGptSixSolLo}{\asapRhoJudgeGevalGptSixSolHi} & \asapParJudgeGevalGptSixSol\asapCI{\asapParJudgeGevalGptSixSolLo}{\asapParJudgeGevalGptSixSolHi} & & \aeAsapIpwGeval \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{Agreement with the human essay scores} (\asapEssays{} essays, \asapPerLevel{} per
-score level). Spearman $\rho$ with the score; then the partial Spearman correlation with the
-ranks of word count removed, and with both word count and the G-Eval coherence judge (mean of
-five runs) removed; last, the partial correlation after length with each essay weighted to the
-prompt's own score distribution. Brackets: 95\% percentile bootstrap intervals, resampling essays
-within score level (2{,}000 resamples; 1{,}000 for the reweighted column).}
-\label{tab:asap-corr}
-\end{table*}
-
-
-\paragraph{Removing length: partial rank correlation.} Let $r(\cdot)$ map a variable to its ranks
-over the $n=\asapEssays$ essays, with ties given their average rank. For a metric $m$ (here $\LCS$),
-the human score $s$ and the word count $L$, we fit $r(m)$ and $r(s)$ separately by least squares
-on $r(L)$ and an intercept, and keep the residuals
-\[
-  e_x = r(x) - \bigl(\hat a_x + \hat b_x\, r(L)\bigr), \qquad x\in\{m,s\},
-\]
-the part of each ranking that a linear function of the length ranking does not explain. The
-partial correlation after length is the Pearson correlation of the two residuals,
-$\rho_{ms\cdot L}=\operatorname{corr}(e_m,e_s)$: it measures association after removing rank-linear dependence on length, not a comparison
-at exactly equal lengths. To remove the G-Eval judge as
-well, the regression has two predictors, $r(L)$ and the rank of the judge's score. The 95\% intervals are
-percentile bootstraps over 2{,}000 resamples of essays, drawn with replacement within each score
-level so that every resample keeps \asapPerLevel{} essays per level; each resample recomputes the
-ranks, the regressions and the correlation. Two features of the method bear on how to read the
-result:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{It changes the question.} Length can reflect argument development as well as
-  verbosity. Removing its association may remove quality-related variation; this does not make
-  the remaining estimate generally conservative or causal.
-\item \textbf{It removes only the rank-linear part of the length effect.} A dependence on length
-  that is not linear in rank, or that interacts with the score, can survive it. Nonlinear length
-  controls (cubic, binned) leave the picture unchanged (supplementary material).
-\end{itemize}
-
-\paragraph{Reweighting.} Sampling \asapPerLevel{} essays per level over-represents the extreme
-levels: the prompt has \aeAsapPop{} essays in the release, with
-\aeAsapPopOne, \aeAsapPopTwo, \aeAsapPopThree, \aeAsapPopFour,
-\aeAsapPopFive{} and \aeAsapPopSix{} at levels 1--6, respectively. Weighting each essay by its level's share of the
-release over its share of the sample, with weighted ranks and weighted least squares, the partial
-correlation after length is \rvAsapIpwLcs{} \asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} for $\LCS$
-(1{,}000 resamples within level), \rvAsapIpwRel{} for the relation count, \rvAsapIpwWsum{} for
-$\Ssum$ and \rvAsapIpwGeval{} for G-Eval; the last column of Table~\ref{tab:asap-corr} gives every
-row. Reweighting lowers the partial correlations of the mined scores and of G-Eval ($\LCS$ from
-\asapParLcsAsserted{} to \rvAsapIpwLcs) and leaves them as close to one another as before; those of
-the cohesion proxies change little.
-
-\paragraph{Robustness.} Three further checks:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{The relation count.} Removing the number of mined relations as well leaves
-  \asapRobWordsRelations{} \asapCI{\asapRobWordsRelationsLo}{\asapRobWordsRelationsHi}: a small
-  residual survives, of untested origin. The difference between the partial correlations of $\LCS$
-  and of the count after length is \asapRobDiffRelations{}
-  \asapCI{\asapRobDiffRelationsLo}{\asapRobDiffRelationsHi}, so $\LCS$ is not resolvably better than
-  the count.
-\item \textbf{The variants.} After length, $\Ssum$ keeps \asapParWsumAsserted, $\Lambda^{\perp}$
-  \asapParIndepAsserted{} and $\Llin$ \asapParLinAsserted{} (Table~\ref{tab:asap-corr}). The
-  difference between the partial correlations of $\LCS$ and $\Ssum$ is \aeAsapDiffWsum{}
-  \asapCI{\aeAsapDiffWsumLo}{\aeAsapDiffWsumHi}, of $\LCS$ and $\Llin$ \aeAsapDiffLin{}
-  \asapCI{\aeAsapDiffLinLo}{\aeAsapDiffLinHi}, and of $\LCS$ and $\Lambda^{\perp}$ \aeAsapDiffIndep{}
-  \asapCI{\aeAsapDiffIndepLo}{\aeAsapDiffIndepHi}: these intervals do not resolve a difference in this sample.
-\item \textbf{The judges.} The difference between the partial correlations of $\LCS$ and of G-Eval
-  is \asapRobDiffGeval{} \asapCI{\asapRobDiffGevalLo}{\asapRobDiffGevalHi}, so the two cannot be told
-  apart.
-\end{itemize}
+\paragraph{Results.} After length, $\LCS$ keeps \asapParLcsAsserted{}
+\asapCI{\asapParLcsAssertedLo}{\asapParLcsAssertedHi}, clause evidence \asapParLinAsserted, the
+relation count \asapParRelations{} and G-Eval \asapParJudgeGevalGptSixSol; the claim count keeps
+\asapParClaims. Removing the relation count as well leaves \asapRobWordsRelations{}
+\asapCI{\asapRobWordsRelationsLo}{\asapRobWordsRelationsHi}. $\LCS$ minus the count, after length, is
+\asapRobDiffRelations{} \asapCI{\asapRobDiffRelationsLo}{\asapRobDiffRelationsHi}, and $\LCS$ minus
+G-Eval \asapRobDiffGeval{} \asapCI{\asapRobDiffGevalLo}{\asapRobDiffGevalHi}: $\LCS$ is not resolvably
+better than either. Weighting the essays to the prompt's score distribution lowers the partial
+correlation of $\LCS$ to \rvAsapIpwLcs{} \asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} and leaves the
+mined scores and G-Eval as close to one another as before.
 
 \paragraph{Support dominates the signal.} $\LCS$ correlates with the relation count at
-  \rvAsapRhoLcsRel, with only \asapConfAsserted{} conflicts in \asapConfEssaysAsserted{} of the
-  \asapEssays{} essays. This is consistent with the predictive value of argument-structure
-  features in essay scoring \citep{ghosh2016,wachsmuth2016,nguyen2018}; it does not isolate a
-  benefit of the interaction term.
-
-
-\paragraph{What this shows, and what it does not.} On natural essays, with claims and relations
-mined and nothing built for the score, $\LCS$ agrees with human quality judgments beyond what length
-captures, about as well as the number of mined relations, its variants and an LLM judge. The signal
-is the density of mined support, which is one of the things the rubric rewards. It is not a measure
-of essay quality. The holistic score also rewards language, organization and the use of the source,
-which $\LCS$ does not see, and the conflicts that drive $\LCS$ in the ladder benchmark are nearly
-absent from these essays.
-
-These associations are limited to one prompt, miner and atomizer; the controls
-above do not establish causality or generalization to other essay tasks.
+\rvAsapRhoLcsRel, with only \asapConfAsserted{} conflicts in \asapConfEssaysAsserted{} of the
+\asapEssays{} essays. This is consistent with the predictive value of argument-structure features in
+essay scoring \citep{ghosh2016,wachsmuth2016,nguyen2018}; it does not isolate a benefit of the
+interaction term. $\LCS$ is thus not a measure of essay quality, which also rewards language,
+organization and the use of the source, and the associations are limited to one prompt, miner and
+atomizer.

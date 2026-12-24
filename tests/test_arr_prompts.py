@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(REPO, "scripts"))
 
 import arr_export_prompts as X  # noqa: E402
 
-SUPP = os.path.join(REPO, "docs", "arr2027", "coherence", "supp_mining.tex")
+SUPP = os.path.join(REPO, "docs", "arr2027", "coherence", "supp_prompts.tex")
 
 
 def test_prompt_files_match_code():

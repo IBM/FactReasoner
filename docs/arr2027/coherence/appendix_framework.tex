@@ -5,39 +5,8 @@
 \input{appendix_layout}
 %% ============================================================================
 
-The six subsections follow \S\ref{sec:framework}: claims and worlds, couplings and signs,
-relation estimation, the MRF, the order and score, and the simpler variants. Proofs accompany
-the relevant results. Table~\ref{tab:notation} collects the notation; App.~\ref{app:estimation}
-gives the experimental implementation.
-
-\begin{table}[!htbp]
-\centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
-\toprule
-Symbol & Meaning \\
-\midrule
-$a_i$, $x_i$ & claim $i$; its truth value in a world \\
-$\xs$ & committed world: verdict world (default), asserted world (stance), or all-true world $\one$ \\
-$\pi_i$, $\pi(x)$ & prior of claim $i$; prior of a world (a product) \\
-$\R$, $\Rsup$, $\Rcon$ & relations; those $\xs$ satisfies (supports) and violates (conflicts) \\
-$\kappa_r$, $V(\kappa_r)$, $p_r$ & coupling of $r$; the assignments it forbids; its weight \\
-$\psi_r$, $Z_\R$, $\PR$ & two-valued factor; partition function; the coherence MRF \\
-$\Lambda$, $\LCS$ & $\log\PR(\xs)/\pi(\xs)$; $\sigma(\operatorname{logit}\PR(\xs)-\operatorname{logit}\pi(\xs))$ \\
-$q_r$, $\Delta_r$ & mass of $V(\kappa_r)$ under the current model; $r$'s leave-one-out contribution \\
-$v_r$, $\lambda_r$ & prior mass of $V(\kappa_r)$; $r$'s evidence alone, $\Lambda(\{r\})$ \\
-$E_r$ & violation event $\{x: x_{e_r}\in V(\kappa_r)\}$ \\
-$I_\R$ & interaction, $\sum_r\lambda_r-\Lambda$ (prior and graph only) \\
-$\mathrm{KL}_r$ & $\mathrm{KL}(\pi\,\|\,P_{\{r\}})$, the information of $r$ alone \\
-$w_r$, $\mathrm{KL}(\pi\,\|\,\PR)$ & clause weight $-\log(1-p_r)$; information of the graph, $\Llin-\Lambda$ \\
-$\Lambda^{\perp}$, $\Llin$, $\Ssum$ & $\LCS$'s variants: $\sum_r\lambda_r$; clause evidence (Eq.~\ref{eq:llin}); signed sum \\
-$\rho$ & posterior probabilities used as soft verdicts (App.~\ref{app:variants}) \\
-$\tau$ & resolution threshold: \sThreeTol{} on the $\LCS$ scale on LoCoBench, \aeTau{} on each score's own scale on natural text. Exact ties use a relative tolerance of $\sThreeRelTie$ on LoCoBench (App.~\ref{app:setup-details}) and an absolute $10^{-9}$ on natural text (App.~\ref{app:external}) \\
-\bottomrule
-\end{tabularx}
-\caption{\textbf{Notation.}}
-\label{tab:notation}
-\end{table}
+The six subsections follow those of \S\ref{sec:framework}, with proofs beside the results; the
+supplementary material collects the notation in one table.
 
 \subsection{The Committed World (\S\ref{sec:setup})}
 \label{app:committed}
@@ -52,41 +21,11 @@ claims still requires verdicts.
 The two polarities coincide when a response asserts exactly the supported claims, as both Voyager
 responses do.
 
-\paragraph{Why verdict polarity.}
-Verdict polarity is our default for two reasons. It depends on the claims and the evidence, not on
-the response, so all responses over the same claims are judged against the same world. And it does
-not depend on how a response presents a claim, which a decomposition may not record. The verdict is
-binary: a pipeline that separates refuted from unverifiable claims must map both to $0$, so a claim
-the evidence fails to support is treated as false, and a refutation of it is credited as a
-refutation of a falsehood. Assertion polarity needs the decomposition to record stance.
-
 \paragraph{The all-true world.} When per-claim verdicts are unavailable, we use $\xs=\one$
-(\S\ref{sec:exp-external}); it coincides with the asserted world when every claim is asserted.
-There every
-inference is a support and every contradiction a conflict, so the tests exercise how a score
-combines relations rather than the verdict world.
-
-Verdict polarity makes the score a measure of how well an argument holds up \emph{given} the
-verdicts, and four consequences follow.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item A response that sets a true claim against a false one is credited for refuting the
-  falsehood, even if it asserts both. Asserting the falsehood is penalized by the factuality score,
-  not by this one; assertion polarity is the reading that treats such a pair as a
-  self-contradiction.
-\item An entailment from a false claim cannot be broken in the committed world, so reasoning from
-  or among falsehoods is not penalized. It is even credited as a support, because it rules out a
-  world other than $\xs$.
-\item Relations are read as material constraints, so the score does not ask whether a premise is
-  relevant to its conclusion (the miners are instructed to emit only relations the response itself draws), and the
-  soundness of premises is again the factuality score's concern.
-\item The score inherits the verdicts' errors. A wrong verdict on a claim can flip the sign of the
-  relations at that claim: always for equivalences and exclusions, and for the other couplings
-  depending on the value of the other endpoint.
-\end{itemize}
-The score is therefore not the truth-independent coherence of a set of propositions studied in
-Bayesian epistemology \citep{shogenji1999,olsson2002}. It asks how well the response's relations
-agree with a given assignment of truth values, and assertion polarity is its closest analogue to
-the truth-independent notion.
+(\S\ref{sec:exp-external}), the asserted world when every claim is asserted; every inference is then
+a support and every contradiction a conflict. Verdict polarity, the default, credits a refutation of
+a falsehood, does not penalize reasoning from falsehoods, and inherits the verdicts' errors; the
+supplementary material discusses these consequences.
 
 \paragraph{Relation to other notions of coherence.}
 \label{sec:notions}
@@ -127,12 +66,7 @@ PDTB~3.0 and RST labels.}
 \label{tab:couplings}
 \end{table*}
 
-\paragraph{Couplings and natural logic.} The couplings are the constraints that the basic semantic
-relations of natural logic \citep{maccartney2009} impose on truth values: \ent{} is forward
-entailment (reverse entailment is \ent{} with the scope reversed), \eqv{} equivalence, \con{}
-alternation, \cnc{} cover, \exc{} negation, and \emph{none} independence. A coupling only rules
-cells out. Unlike the natural-logic relations, it does not also require the remaining cells to be
-possible, so \con{}, for instance, does not exclude that the two claims are also exhaustive. The set
+\paragraph{Closure under negation.} The set
 of couplings is closed under negating an endpoint: negating the target of \ent{} gives \con{},
 negating its source gives \cnc{}, negating both reverses it, and negating one end of \eqv{} gives
 \exc{}.
@@ -140,72 +74,22 @@ negating its source gives \cnc{}, negating both reverses it, and negating one en
 \paragraph{Why weights stay below $1$.}
 \label{app:weights}
 At $p_r=1$ the factor of Eq.~\ref{eq:psi} gives weight $0$ to the assignments the relation rules
-out, so the relation becomes a hard constraint: in the check reading of
-App.~\ref{app:framework-mrf}, the check never misses. The results of \S\ref{sec:framework} assume
+out, so the relation becomes a hard constraint. The results of \S\ref{sec:framework} assume
 instead that every world has positive mass under every $\PR$ (App.~\ref{app:proof-score}), and the bound
 $p_r<1$ is what guarantees it, since $Z_\R\ge\prod_{r\in\R}(1-p_r)>0$ and every world keeps at least
-$\pi(x)\prod_{r}(1-p_r)/Z_\R>0$. Admitting $p_r=1$ breaks this in four ways.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{One conflict fixes the score.} A conflict of weight $1$ has $\psi_r(\xs_{e_r})=0$, so
-  $\PR(\xs)=0$, $\Lambda=-\infty$ and $\LCS=0$, and $\operatorname{logit}\PR(\xs)$ in
-  Eq.~\ref{eq:lcs} is undefined. No other edit can then move the score: deleting another conflict
-  or adding a support leaves $\Lambda$ at $-\infty$, so the strict half of
-  Theorem~\ref{thm:mono} fails. A single miner error at full weight would erase the rest of the
-  graph.
-\item \emph{The model can vanish.} Hard constraints can jointly rule out every world. An
-  equivalence and an exclusion on the same pair (a \sense{Restatement} and an exhaustive
-  \sense{Alternative}), both at weight $1$, leave no assignment of the pair, so $Z_\R=0$ and
-  Eq.~\ref{eq:mrf} is undefined.
-\item \emph{Edits can earn nothing.} Lemma~\ref{lem:edit} needs $q_r\in(0,1)$. If hard constraints
-  have already eliminated the assignments that a support rules out, then $q_r=0$ and its gain
-  $-\log(1-p_rq_r)$ is $0$; a second copy of a support of weight $1$, for instance, adds nothing.
-  At the other end, supports can force $\xs$. In a response with two claims, both true, an
-  equivalence and a co-necessity at weight $1$ leave only $(1,1)$, so $\PR(\xs)=1$, $\Lambda$ reaches the bound
-  $-\log\pi(\xs)$ that is strict in Prop.~\ref{prop:lcs-lambda}(i), $\LCS=1$, and no further
-  support can raise it. Either way an improving edit fails to raise the score strictly.
-\item \emph{The proofs need the open end.} In the proof of Theorem~\ref{thm:mono},
-  $g^-(p)=\log(1-p)-\log(1-pq)$ tends to $-\infty$ as $p\to1$, and its derivative has $1-p$ in the
-  denominator; both are finite only on $[0,1)$. Theorem~\ref{thm:necessity} is stated for positive
-  tables, and a table with an entry $1-p_r=0$ is not positive.
-\end{itemize}
-Hard constraints can be approximated by weights below $1$. At a boundary where $Z_\R=0$,
-however, the limiting distribution can depend on the path, so there is no general continuous
-extension to all hard-constraint graphs. It also matches what a weight is: $p_r=c_r g_r$ is a
-miner's estimate, and even when every sample agrees ($c_r=1$; App.~\ref{app:estimation}) the estimate does not justify
-certainty. The graph-level miner's top band, $0.925$, already keeps its weights below $1$; token
-probabilities can reach $1$ in floating point, which is why the product is clipped below $1$
-(Eq.~\ref{eq:decomp}). One could instead admit $p_r=1$ and work in the extended reals, but only
-the weak half of Theorem~\ref{thm:mono} would survive, and only for graphs with $Z_\R>0$.
+$\pi(x)\prod_{r}(1-p_r)/Z_\R>0$. Admitting $p_r=1$ would let one conflict fix the score at $\LCS=0$, let hard constraints jointly
+rule out every world ($Z_\R=0$), and let improving edits earn nothing, so the strict half of
+Theorem~\ref{thm:mono} would fail (supplementary material). Token probabilities can reach $1$ in
+floating point, hence the clip below $1$ (Eq.~\ref{eq:decomp}).
 
-\paragraph{The compile map.} It makes three deliberate commitments.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item Five senses collapse onto \ent{}, because a pairwise potential over truth values cannot tell
-  causation from evidence. The sense is kept for interpretation only, and every entailment is
-  oriented from the supporting claim to the supported one, which for both causal senses means from
-  cause to effect.
-\item Only \sense{Refutation}, where the response asserts that two claims cannot both hold (``it
-  cannot have, since\dots'', ``cannot be squared with''), compiles to \con{}. \sense{Contrast} and
-  \sense{Concession} do not: in PDTB and RST both of their arguments are typically true (``sales
-  rose, but profits fell''; ``although the airline blamed pilot error, the tribunal found a
-  defect''), and what they deny is an expectation, not the conjunction.
-\item Temporal senses produce no factor, since ordering two events says nothing about either
-  one's truth, so reordering such claims cannot change the score.
-\end{itemize}
-
-\paragraph{Signs.} $\Rsup$ collects the relations that the committed world upholds and $\Rcon$
-those it breaks. The split is a property of the relation graph \emph{together with} $\xs$: the
-relation alone says which joint values it rules out, and the verdicts say whether the response's
-own world is among them. It is a partition, since every relation that produces a factor is exactly
-one of the two. The verdicts decide only a relation's sign; how much it earns depends on the rest
-of the model (Lemma~\ref{lem:edit}).
-
-\paragraph{Claims and their negations.} A decomposition may record a denied claim as itself, as in
-Figure~\ref{fig:voyager}, or as its asserted negation, ``the instrument had not failed''. The choice
-does not matter (a posterior of exactly $\frac12$, which thresholding sends to $1$ either way,
-aside). Replacing $a_i$ by $\neg a_i$ flips $\xs_i$, replaces $\pi_i$ by $1-\pi_i$, and rewrites
-every coupling at $a_i$ by the closure above, so $a_2\mathrel{\con}a_4$ becomes $a_2\Rightarrow\neg a_4$.
-Each relation keeps its sign, and the score is unchanged (Prop.~\ref{prop:props}(iv)). What matters
-is only that the verdict or stance and the coupling refer to the same form of each claim.
+\paragraph{The compile map.} It makes three deliberate commitments. Five senses collapse onto \ent{},
+because a pairwise potential over truth values cannot tell causation from evidence; the sense is kept
+for interpretation only, and every entailment is oriented from the supporting claim to the supported
+one. Only \sense{Refutation}, where the response asserts that two claims cannot both hold, compiles
+to \con{}; \sense{Contrast} and \sense{Concession} do not, because both of their arguments are
+typically true and what they deny is an expectation, not the conjunction. Temporal senses produce
+no factor, since ordering two events says nothing about either one's truth. The supplementary
+material gives examples.
 
 \subsubsection{The Voyager Responses in Full}
 \label{app:voyager}
@@ -216,11 +100,7 @@ reject $a_4$ and $a_5$, so they share claims, stance and verdicts. In A, $a_1\Ri
 \sense{Cause-Effect}, $a_2\Rightarrow a_3$ is \sense{Evidence}, and $a_2\mathrel{\con}a_4$ and
 $a_3\mathrel{\con}a_5$ are \sense{Refutation}. In B, $a_1\Rightarrow a_2$ is \sense{Cause-Effect},
 $a_1\Rightarrow a_4$ is \sense{Condition}, and $a_2\mathrel{\con}a_3$ and $a_3\mathrel{\con}a_5$ are
-\sense{Refutation}. Both responses deny exactly $a_4$ and $a_5$, so the asserted world is the
-verdict world and gives the same scores. The all-true world $\xs=\one$ keeps the order, A
-$\vyALamAs$ against B $\vyBLamAs$, but charges A for its refutations ($\vyADAsThree$, $\vyADAsFour$)
-as if they were self-contradictions, which is why the asserted world takes the response's stance.
-The supplementary material gives all four scores for the pair, relation by relation.
+\sense{Refutation}. The asserted world is therefore the verdict world. The supplementary material gives all four scores for the pair, relation by relation.
 
 \smallskip\noindent\textbf{Response A.}
 Voyager~1 crossed the heliopause in August 2012,\,\claimref{1} and \emph{in consequence}, in the
@@ -243,21 +123,7 @@ permanently before it,\,\claimref{4} though that failure is in fact a common mis
 Voyager~1 still inside the heliosphere;\,\claimref{5} \emph{its being in interstellar space
 rules that out}, since interstellar space begins where the heliosphere ends.
 
-\subsection{Estimating Relations (\S\ref{sec:mining})}
-\label{app:framework-estimation}
-
-The product of Eq.~\ref{eq:decomp} keeps a confidently identified weak link apart from a doubtfully
-identified strong one. It is also what the check reading gives: if the relation is drawn with
-probability $c_r$ and then catches a violation with probability $g_r$, its table is the mixture
-$c_r\psi_{g_r}+(1-c_r)\cdot1$, which is $1-c_rg_r$ on $V(\kappa_r)$ and $1$ elsewhere, the two-valued
-table of weight $c_rg_r$. A relation whose type is uncertain could instead
-enter as a mixture of tables, but when the mixed couplings disagree in sign at $\xs$, the mixture
-can place the committed cell strictly between its extremes (an entailment--contradiction mixture
-whose support is the likelier reading does). For the log-ratio readout this loses the guarantee of
-Theorem~\ref{thm:necessity}, whereas the product keeps every factor two-valued; under the clause
-evidence the effect of any positive table has a fixed sign (App.~\ref{app:variants}).
-App.~\ref{app:estimation} details both miners.
-
+\input{appendix_estimation}
 \subsection{The Coherence MRF (\S\ref{sec:mrf})}
 \label{app:framework-mrf}
 
@@ -265,30 +131,13 @@ Read directly, Eq.~\ref{eq:mrf} keeps each world's prior weight and multiplies i
 every relation the world violates. A world that violates no relation keeps its prior weight, one
 that violates an entailment of weight $0.9$ keeps a tenth of it, and with no relations $\PR=\pi$.
 
-\paragraph{The check reading.} Picture a candidate world drawn at random from the prior. Each
-relation acts as an independent \emph{check} on it. If the world breaks the relation, for example
-by making the premise of an entailment true and its conclusion false, the check raises an alarm
-with probability $p_r$; if the world respects the relation, it never does. A world therefore passes
-the check of $r$ with probability $\psi_r(x_{e_r})$, and all checks with probability
-$\prod_r\psi_r(x_{e_r})$. By Bayes' rule, the distribution of the surviving worlds is the prior
-times this product, renormalized, which is exactly $\PR$. The normalizer $Z_\R$ is the probability
-that a world drawn from the prior passes all checks.
-
 \paragraph{Sign-definiteness.}
 \label{app:signdef}
-The table of Eq.~\ref{eq:psi} takes two values: $1$, its maximum, on the assignments the relation
-allows, and $1-p_r$, its minimum, on those it rules out. Wherever the committed world places the
-two claims, the committed cell $\xs_{e_r}$ is therefore an extreme of the table, and we call a
-factor \emph{sign-definite} at $\xs$ when it is. For a support, $\psi_r(\xs_{e_r})=1=\max\psi_r$,
-so the committed pair is a most-preferred cell of the factor; for a conflict,
-$\psi_r(\xs_{e_r})=1-p_r=\min\psi_r$, a least-preferred one. Which extreme applies depends only on
-whether $\xs_{e_r}\in V(\kappa_r)$, which is the split of Definition~\ref{def:sign}. Nothing about
-$\xs$ is special here: the two-valued shape puts every world at an extreme of every factor. Two
-readings should be avoided. The statement is local to one factor on one pair, and the extreme is
-usually shared: for an entailment, $\xs$ ties for the maximum with two other cells, and for an
-exclusion conflict it ties for the minimum with one other. Nor does it make $\xs$ the most
-probable world of $\PR$. Theorem~\ref{thm:necessity} (App.~\ref{app:why}) shows that this property is
-exactly what monotonicity of the log-ratio readout needs.
+The table of Eq.~\ref{eq:psi} takes two values, $1$ on the assignments the
+relation allows and $1-p_r$ on those it rules out, so the committed cell $\xs_{e_r}$ is always an
+extreme of the table: its maximum for a support and its minimum for a conflict. We call such a
+factor \emph{sign-definite} at $\xs$; Theorem~\ref{thm:necessity} (App.~\ref{app:why}) shows that
+this property is exactly what monotonicity of the log-ratio readout needs.
 
 \subsection{The Order and the Score (\S\ref{sec:score})}
 
@@ -315,52 +164,15 @@ $W^-$ strictly, so it cannot be undone either; thus $\R'\scoh\R$ forces $\Phi(\R
 $\R'\neq\R$, and $\scoh$ is irreflexive.
 \end{proof}
 
-\noindent The converse of the last claim fails only for zero-weight relations: adding a support of
-weight $0$ gives $\R\uplus\{r\}\coh\R$ with $\R\uplus\{r\}\neq\R$ but not $\R\uplus\{r\}\scoh\R$. Such a
-relation leaves $\PR$ unchanged, and Theorem~\ref{thm:mono} promises only $\LCS(\R')\ge\LCS(\R)$ for it.
-
-\paragraph{The requirements.} R2 makes a score invariant to how a constraint is presented. Its main
-case is a constraint stated whole or in parts: an equivalence of weight $p$ and the two entailments
-$a\Rightarrow b$, $b\Rightarrow a$ of weight $p$ put the same penalty on every assignment, so they
-are equivalent and a presentation-invariant score rates them alike. Since $\PR\propto\pi\prod_r\psi_r$,
+\paragraph{The requirements.} Since $\PR\propto\pi\prod_r\psi_r$,
 two sets are equivalent exactly when they induce the same $\PR$, so any score that depends on $\R$
 only through $\PR$ and $\pi$ meets R2. $\Lambda$ and the clause evidence do, and the independent
-evidence and the signed sum do not (App.~\ref{app:variants}); R2 does not force the relations to
-interact. R2 has a consequence worth stating:
-relations on one pair that contradict each other, such as an exclusion and an equivalence of equal
-weight, multiply to a constant and leave $\PR$ unchanged, so a presentation-invariant score rates them as
-uninformative rather than as incoherent. This follows from measuring relative evidence for a
-world: constraints that penalize every world equally supply no such evidence. R2 discards
-that common penalty. Detecting global inconsistency therefore requires a separate diagnostic;
-neither LCS nor clause evidence provides it alone.
+evidence and the signed sum do not (App.~\ref{app:variants}). The supplementary material discusses
+what R2 does and does not require.
 
 \paragraph{Normalization.}\label{app:normalized} We call a score \emph{normalized} if the empty graph
 scores the same for every $\pi$. This is a choice of scale, not a third requirement:
 $\Lambda(\varnothing)=0$ and $\LCS(\varnothing)=\frac12$.
-
-\paragraph{The weight of evidence.}
-\label{app:woe}
-Good's weight of evidence that evidence $E$ lends a hypothesis $H$ is the logarithm of the
-likelihood ratio, $W(H:E)=\log\frac{P(E\mid H)}{P(E\mid\neg H)}$ \citep{good1950}. Bayes' rule in
-odds form,
-\begin{equation*}
-\frac{P(H\mid E)}{P(\neg H\mid E)}=\frac{P(E\mid H)}{P(E\mid\neg H)}\cdot\frac{P(H)}{P(\neg H)},
-\end{equation*}
-turns it into a difference of log-odds,
-\begin{equation*}
-W(H:E)=\operatorname{logit}P(H\mid E)-\operatorname{logit}P(H),
-\end{equation*}
-the amount by which $E$ moves the log-odds of $H$: positive when $E$ confirms $H$, negative when
-it disconfirms it, and $0$ when it is irrelevant. Good often used base-$10$ logarithms (bans and
-decibans); we use natural logarithms, so $W$ is in nats. In the check reading
-(App.~\ref{app:framework-mrf}), the hypothesis is that the world is $\xs$ and the evidence is that
-it passes every check, so $P(H)=\pi(\xs)$, $P(H\mid E)=\PR(\xs)$, and the argument of $\sigma$ in
-Eq.~\ref{eq:lcs} is $W$. Hence $\LCS=\sigma(W)$, the posterior of $\xs$ for a reader whose prior
-gives $\xs$ even odds against the other worlds, which keep the proportions of $\pi$. Both likelihoods are explicit. Only conflicts can raise an alarm at $\xs$, so
-$P(E\mid\xs)=\prod_{r\in\Rcon}(1-p_r)$; and since $P(E)=Z_\R$, averaging the pass probability over
-the other worlds gives
-$P(E\mid\neg\xs)=\bigl(Z_\R-\pi(\xs)\,P(E\mid\xs)\bigr)/\bigl(1-\pi(\xs)\bigr)$.
-
 
 \input{appendix_props}
 
