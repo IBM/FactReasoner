@@ -345,3 +345,30 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
   - **Record.** The superseded export is kept as
     `interim/superseded/annotator_1/task1_20261211.json` (SHA-256 `dda373d5…`); the revised one is
     `interim/exports/annotator_1/task1.json` (SHA-256 `13ccfcab…`).
+- **D11 (2026-12-24, annotators 2 and 3 not finished): the analysis on three annotators, reported
+  in the paper.**
+  - **What happened.** With the exports of annotators 1, 4 and 5 in, the coordinator ran the
+    registered analysis on them and reported it in the paper (Sec. 5.5, App. D, supplement SD),
+    replacing the interim look of D9. Annotator 2 has a Task 1 export but no Task 2 export; at the
+    coordinator's direction it is not used. Annotator 3 has no export. The exports were copied
+    from each bundle's `results/` to `exports/annotator_<k>/task{1,2}.json` (outside version
+    control); the key was read by the script only, and no item-level answer was printed.
+  - **Files.** Annotator 1's exports are those of D10 (Task 1 SHA-256 `13ccfcab…`), annotator 5's
+    are those of D9 (Task 1 `302b9519…`, Task 2 `7ebb9981…`), and annotator 4's are new.
+  - **How the rules apply.** Unchanged: §7 drops items with fewer than two valid readings
+    (13 fillers, 18 pairs); D8 substitutes annotator 5 for the missing registered readings, which
+    here means every item annotator 5 shares, so the secondary all-rater analysis equals the
+    primary one. No annotator is excluded (attention-check failures: 0, 0 and 1).
+  - **Checks before the analysis, from the exports alone.** Every bundle screen has exactly one
+    completed annotation, with no missing required answer. Annotator 4's Task 1 working time is
+    short (median 12 s per screen, against 52-59 s for annotators 1 and 5; one screen was left
+    open for about 16 hours). Their link answers agree with annotator 5's as often on the screens
+    under 10 s (20/22) as on the rest (35/38), so the speed is reported, not treated as an
+    exclusion, which §7 does not provide for.
+  - **Sensitivity (D10).** With annotator 1's superseded Task 1 export, H1 gives 53/61 and a
+    reweighted lower bound of 0.84 (with the revised export: 55/61, 0.86); the verdict is the same.
+  - **Not yet run.** The Bradley-Terry fit of §5 (secondary) is not implemented in the analysis
+    code and is not reported.
+  - **Code.** `scripts/locobench_study_results.py` (replacing the D9 interim script) runs the
+    registered `analyze` and writes the paper's macros and figure.
+

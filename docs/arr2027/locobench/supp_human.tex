@@ -1,0 +1,102 @@
+% SD extends App. D (Human Validation: Protocol and Results). Numbers: numbers_study_results.tex
+% (scripts/locobench_study_results.py).
+%% ============================================================================
+\section{Human Validation: Further Results}
+\label{supp:human}
+%% ============================================================================
+\noindent Extends App.~\ref{app:study}. All numbers are on the \srReaders{} annotators who have
+finished (readers A, B and C), with items read by fewer than two of them dropped.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Slot role & Filler kind & Read as intended \\
+\midrule
+\cp{conflict}, two true & incompatibility & \srComboConflictLinkedPass/\srComboConflictLinkedN \\
+ & no link & \srComboConflictNonePass/\srComboConflictNoneN \\
+\cp{chain} link & support & \srComboChainLinkedPass/\srComboChainLinkedN \\
+ & no link & \srComboChainNonePass/\srComboChainNoneN \\
+\cp{sign}, true/false & refutation & \srComboSignRefutePass/\srComboSignRefuteN \\
+ & no link & \srComboSignNonePass/\srComboSignNoneN \\
+ & derivation & \srComboSignDerivePass/\srComboSignDeriveN \\
+\cp{control} & first wording & \srComboControlOnePass/\srComboControlOneN \\
+ & second wording & \srComboControlTwoPass/\srComboControlTwoN \\
+ & third wording & \srComboControlThreePass/\srComboControlThreeN \\
+\midrule
+All admitted & & \srHOnePass/\srAdmitted \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{H1 by combination of slot role and filler kind}: admitted fillers that a
+majority of readers read as intended. The reweighted rate of App.~\ref{app:study} weights each
+row by its share of the admitted release.}
+\label{tab:supp-study-combos}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Task 1 fillers} & \multicolumn{2}{c}{Median s per screen} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Reader & read & as intended & other link & Task 1 & Task 2 \\
+\midrule
+A & \srReaderASeen & \srReaderAOk & \srReaderAOther & \srReaderAMedOne & \srReaderAMedTwo \\
+B & \srReaderBSeen & \srReaderBOk & \srReaderBOther & \srReaderBMedOne & \srReaderBMedTwo \\
+C & \srReaderCSeen & \srReaderCOk & \srReaderCOther & \srReaderCMedOne & \srReaderCMedTwo \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Each reader's Task 1 readings and working time.} ``Read'': scored fillers the
+reader saw; ``as intended'': the reader's own reading matches the intended link and stances;
+``other link'': the reader reports a link to another statement. Times are Label Studio's
+working time per screen; medians, because a screen left open counts its idle time.}
+\label{tab:supp-study-readers}
+\end{table}
+
+\paragraph{Readers.} Reader A accounts for most departures from the intended reading in Task 1
+and for the \cp{conflict} split in Task 2, where they prefer the version that states the
+incompatibility on \srConflictALower{} of their
+\the\numexpr\srConflictAHigher+\srConflictAEqual+\srConflictALower\relax{} judgements; readers B
+and C prefer the other version on \srConflictBHigher{} and \srConflictCHigher{} of theirs
+(Figure~\ref{fig:study}b). Reader B works fastest on Task 1 (Table~\ref{tab:supp-study-readers});
+the attention checks, the only registered quality criterion, exclude no one.
+
+\paragraph{Reader A's revised answers.} After the interim look, reader A saved some Task 1
+answers again, almost all in the connection question. The analysis uses the revised answers.
+With the original answers, H1 gives \srSensHOnePass{} of \srSensHOneN{} admitted fillers and a
+reweighted lower bound of \srSensHOneLB, still above \sdHOneNull{}, and reader A fails
+\srSensChecksA{} attention check, not enough for exclusion; Task 2 is unaffected
+(\srSensTwoAgree{} of \srIncPairs{} pairs agree).
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Score & Agrees with readers \\
+\midrule
+LCS, gold relations & \srMetricGold/\srMetricPairs \\
+LCS, GPT-6 relation extraction & \srMetricLcsGpt/\srMetricPairs \\
+LCS, gpt-oss relation extraction & \srMetricLcsOss/\srMetricPairs \\
+Direct rating, GPT-6 & \srMetricDirectGpt/\srMetricPairs \\
+G-Eval, GPT-6 & \srMetricGevalGpt/\srMetricPairs \\
+Direct rating, gpt-oss & \srMetricDirectOss/\srMetricPairs \\
+G-Eval, gpt-oss & \srMetricGevalOss/\srMetricPairs \\
+Length & \srMetricLength/\srMetricPairs \\
+Discourse-marker count & \srMetricMarkers/\srMetricPairs \\
+Factual precision & \srMetricPrecision/\srMetricPairs \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Reference-evaluation scores rescored against the readers} on the
+\srMetricPairs{} increase pairs on which the readers do not tie: pairs on which the score rises
+from the lower to the higher rung, as the reader majority prefers.}
+\label{tab:supp-study-metrics}
+\end{table}
+
+\paragraph{Secondary analyses.} Because the two missing annotators are registered raters, the
+fifth annotator's readings enter the primary analysis on every item they share, and the
+secondary analysis on all readers gives the same results. Table~\ref{tab:supp-study-metrics}
+rescores the reference evaluation against the reader majority. The pre-registered Bradley--Terry
+fit of ladder strengths is not reported here.
