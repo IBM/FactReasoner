@@ -1,22 +1,8 @@
-\section{Stability and Repeatability}
-\label{app:stability}
-\subsection{Kept and Separation at Equal Call Counts}
-Correct ordering and exact stability are separate requirements.
-Table~\ref{tab:stability-summary} gives kept and separation for the equal-call comparison,
-on the same outputs as Table~\ref{tab:next-main}. LCS keeps more ORDER and CONTROL pairs
-than fine ratings for GPT-6 and Muse; the smaller gpt-oss differences do not pass the Holm
-correction. Because the tie rule is relative $\dzExactEqualityRelTol{}$, even a tiny
-movement fails kept, so a kept failure alone does not show how much a score changed.
-Separation compares the sizes of the changes instead: it is \coGptLcsSeparation\%, \coOssLcsSeparation\% and
-\coMuseLcsSeparation\% for LCS with GPT-6, gpt-oss and Muse, against
-\coGptRatingSeparation\%, \coOssRatingSeparation\% and \coMuseRatingSeparation\% for their
-ratings. Improvements and invariances can thus remain separated even when exact equality
-is rare. Raw LCS and rating movements have different units and are not calibrated to one
-another.
-\input{tab_consolidated_stability}
-
-\subsection{Five Independent Complete Evaluations}
+% C.4.2 Sources of instability (Sec. 5.4).
+\subsubsection{Sources of Instability}
 \label{app:five-repeats}
+Five independent complete evaluations of the same responses separate the score movement that
+rewording causes from the movement of rerunning an evaluator.
 \paragraph{Design.}
 The repeat subset takes \txRepeatFamilies{} of the claim-order families
 (\txFinalRepeatInc{} with an increasing primary ladder, \txFinalRepeatOrderWord{} with an
@@ -42,7 +28,7 @@ is primary; ORDER has only \txRepeatOrderFamiliesWord{} families and is descript
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_consolidated_repeats.pdf}
+\includegraphics[width=0.92\textwidth]{figures/fig_consolidated_repeats.pdf}
 \caption{\textbf{Cross-text change compared with repeated evaluation of identical text.}
 \dzRepeatAggregatesWordCapTwo{} independent \dzSelectionCallsWord{}-call evaluations per
 response, on the \txRepeatControlFamilies{} CONTROL families of the repeat subset. Top:
@@ -69,15 +55,9 @@ GPT-6 or Muse LCS, and GPT-6 is the least noisy rater.
 The bottom row isolates the effect of the rewording, $D-B$. It is small next to the movement in
 the top row. Its interval excludes zero for Muse LCS and for GPT-6 and Muse ratings, which
 therefore react slightly to the rewording itself. For GPT-6 and gpt-oss LCS and for gpt-oss
-ratings, the effect cannot be distinguished from noise. Table~\ref{tab:repeat-summary} gives the
-values, together with the \txRepeatOrderFamiliesWord{}-family ORDER results. An evaluator that
+ratings, the effect cannot be distinguished from noise. The supplementary material gives the
+values, together with the \txRepeatOrderFamiliesWord{}-family ORDER results and two further checks
+that leave this pattern in place. An evaluator that
 changes its score on a \cp{control} pair thus does so mainly because it is noisy, not because it
-responds to the wording, which points to averaging more evaluations as the remedy.
-
-Two further checks leave this pattern in place. Excluding the evaluation shared with the
-claim-order subset leaves the \cp{control} results unchanged. The run-sensitivity column of
-Table~\ref{tab:repeat-summary} redoes the analysis with only \dzRunSensitivityAggregatesWord{}
-evaluations per response, drawn anew in each resample; it shows how much the excess depends on
-which evaluations are used, and is a sensitivity range, not a confidence interval. The repeats do
-not measure long-term provider drift.
-\input{tab_consolidated_repeats}
+responds to the wording, which points to averaging more evaluations as the remedy. The repeats do not measure long-term
+provider drift.

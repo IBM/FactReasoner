@@ -1,34 +1,30 @@
-\section{Sensitivity to Evaluator Inputs}
+% C.4.3 Evaluator inputs (Sec. 5.4).
+\subsubsection{Evaluator Inputs}
 \label{app:judge-design}
-\subsection{Rating Resolution and Supplied Information}
 \label{app:ex-factorial}
 \label{app:resolution}
 \label{app:seven}
 \paragraph{The seven-model subset.}
-Before any output was collected, a SHA-256 ordering with seed \dzSevenSeed{} selected
-\dzSevenFamiliesPerCellWord{} families per primary-type/domain cell, with distinct
-questions: \txSevenFamilies{} families and \txSevenResponses{} responses, with
-\txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER and \txSevenControlLadders{}
-CONTROL ladders (\txSevenImprovingPairs{} improving, \txSevenOrderPairs{} ORDER and
-\txSevenControlPairs{} CONTROL pairs). The \txExModelCountWord{} models are GPT-6, gpt-oss,
-DeepSeek, GLM, Nemotron, Inkling and Muse. A rating is the mean of \dzExRatingsPerAggregateWord{} calls and a graph the vote
-of \dzSevenGraphSamplesWord{} calls. Intervals use \dzSevenBootDraws{} paired
-question-cluster resamples (seed \dzSevenSeed{}) and are unadjusted. Collection finished
-with \exValidCalls/\exPlannedCalls{} valid requests. GLM misses \exGlmGraphMissing{} graph
-calls, so its graph results cover only \exGlmCoreRisePairs/\txSevenImprovingPairs{}
-improving pairs; Inkling misses \txSevenInklingMissingWord{} ratings. Contrasts use the
-pairs both conditions share.
+The rating-resolution and supplied-information experiments use a fixed selection of
+\txSevenFamilies{} families and \txSevenResponses{} responses (\txSevenImprovingPairs{} improving,
+\txSevenOrderPairs{} ORDER and \txSevenControlPairs{} CONTROL pairs), rated by the
+\txExModelCountWord{} models GPT-6, gpt-oss, DeepSeek, GLM, Nemotron, Inkling and Muse. A rating
+is the mean of \dzExRatingsPerAggregateWord{} calls and a graph the vote of
+\dzSevenGraphSamplesWord{} calls. Intervals are paired question-cluster resamples and unadjusted,
+and contrasts use the pairs both conditions share. The supplementary material gives the
+selection and the coverage of every condition.
 
-\paragraph{Design.}
+\paragraph{Resolution and information.}
 Every condition uses the same material-relation rubric and response text. The supplied
 information is text alone, text plus claims, or text plus truth-labelled claims; the rubric
 says to use labels when given and to infer them otherwise. Each input is crossed with
 integer \dzCoarseScaleMin{}--\dzCoarseScaleMax{} and
 \dzFineScaleMinSix{}--\dzFineScaleMaxSix{} ratings with the same verbal anchors. This
 separates access to the claims from their truth labels, and both from the output scale.
-Table~\ref{tab:panel-results} gives absolute rates; Figures~\ref{fig:ex-resolution}
-and~\ref{fig:ex-information} show paired changes, and Figure~\ref{fig:resolution-main}
-repeats the truth-aware rise and CONTROL panels.
+Table~\ref{tab:panel-results} gives absolute rates and Figure~\ref{fig:ex-resolution} the paired
+changes of the rating scale; Figure~\ref{fig:resolution-main} repeats its truth-aware rise and
+CONTROL panels, and the supplementary material shows the paired changes of the supplied
+information.
 \input{tab_presentation_panel}
 
 \begin{figure*}[!tp]
@@ -58,29 +54,14 @@ ratings hide improvements behind ties, while finer ratings lose exact stability.
 pattern is specific to truth-aware ratings: finer text-only ratings leave Muse's rise
 unchanged and slightly reduce GLM's.
 
-\begin{figure*}[!tp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_controls_information.pdf}
-\caption{\textbf{Supplying information does not consistently improve ordering.}
-Blue (left): text plus claims minus text only; green (right): truth-labelled claims minus
-unlabelled claims. Rows separate the two rating scales. Positive values mean greater rise
-on improving pairs. Whiskers are \dzCiLevelSix{}\% question-cluster intervals. All
-contrasts use \txExInformationPairs{} shared pairs except Inkling at
-\dzFineScaleMinSix{}--\dzFineScaleMaxSix{}: \txExInklingClaimsPairs{} when adding claims,
-\txExInklingTruthPairs{} when adding labels.}
-\label{fig:ex-information}
-\end{figure*}
-
 \paragraph{Supplied information.}
-Truth labels do not consistently improve ordering beyond supplying the claims
-(Figure~\ref{fig:ex-information}). At \dzCoarseScaleMin{}--\dzCoarseScaleMax{}, only Muse's
+Truth labels do not consistently improve ordering beyond supplying the claims. At \dzCoarseScaleMin{}--\dzCoarseScaleMax{}, only Muse's
 interval excludes zero, and its change is negative (\exMuseTruthRatingGain{} points). At
 \dzFineScaleMinSix{}--\dzFineScaleMaxSix{}, all \txExTruthFineIncludeZeroWord{} intervals
 include zero. Having the labels is thus not enough for a judge to score the relations.
 
-\subsection{Claim-List Order}
+\paragraph{Claim-list order.}
 \label{app:claim-order}
-\paragraph{Design.}
 The claim-order subset has \txClaimOrderFamilies{} families (\txFinalClaimOrderInc{} with an
 increasing primary ladder and \txFinalClaimOrderOrder{} with an ORDER ladder, each with its
 CONTROL ladder); it shares \txFinalClaimOrderSharedWord{} questions with earlier subsets.
@@ -104,7 +85,6 @@ question-cluster intervals. The response text is unchanged.}
 \label{fig:claim-order}
 \end{figure*}
 
-\paragraph{Results.}
 The mean LCS differences are \txClaimOrderGptLcsDiff{}, $\txClaimOrderOssLcsDiff{}$ and
 \txClaimOrderMuseLcsDiff{} points for GPT-6, gpt-oss and Muse
 (Figure~\ref{fig:claim-order}), and none passes Holm correction
@@ -114,9 +94,8 @@ gpt-oss joint pass is \coOssCanonical\% in canonical order but \coOssPermutation
 in the mean. Muse's pointwise interval excludes zero, but its adjusted test does not reach
 \dzHolmAlpha{}.
 
-\subsection{Rating Instructions}
+\paragraph{Rating instructions.}
 \label{app:rating-prompts}
-\paragraph{Design.}
 On the \txPromptFamilies{} increasing families of the selection subset and their CONTROL
 versions (\txPromptResponses{} responses), we compare \dzRatingPromptsWord{} fixed
 truth-aware \dzFineScaleMinFour{}--\dzFineScaleMaxFour{} prompts: the baseline prompt, a
@@ -140,7 +119,6 @@ question-cluster intervals.}
 \end{figure*}
 \input{tab_consolidated_tests}
 
-\paragraph{Results.}
 gpt-oss improves by \txPromptOssStructuredGain{} points with the structured rubric and
 \txPromptOssParaphrasedGain{} with the paraphrase; the other models' changes are zero or
 negative (Figure~\ref{fig:rating-prompts}). No contrast passes Holm correction. The

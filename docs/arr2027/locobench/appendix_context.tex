@@ -1,7 +1,8 @@
-\section{Passage Selection}
+% C.4.4 Relevant context (Sec. 5.4).
+\subsubsection{Relevant Context}
 \label{app:context}
 \label{app:selection}
-\paragraph{Design.}
+\paragraph{Passage selection.}
 The selection subset has \txSelectionFamiliesTwo{} increasing families; it shares
 \txFinalSmallPanelSharedWord{} questions with earlier subsets. It tests whether a fixed
 automatic selector can find the passages a ladder edits. Both selectors keep whole
@@ -19,13 +20,6 @@ automatic with oracle LCS joint pass by question-cluster sign flips, with Holm c
 over the \txFinalHolmSelectionWord{} models; intervals use \dzFinalBootDraws{} stratified
 question-cluster resamples (seed \dzFinalSeed{}).
 
-\paragraph{Selector details.}
-Sentences split at sentence-ending punctuation followed by whitespace and a capital letter
-or an opening quotation mark. Unicode alphanumeric tokens are case-folded, and tokens
-shorter than \dzSelectorMinTokenCharsWord{} characters are dropped, with no stemming or stop
-list. The BM25 query is the set of distinct tokens of the question and claim texts. Neither
-selector consults evaluator outputs.
-
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_consolidated_selection.pdf}
@@ -39,13 +33,12 @@ tests are in Table~\ref{tab:ablation-tests}.}
 \label{fig:selection}
 \end{figure*}
 
-\paragraph{Results.}
 Automatic selection lowers LCS joint pass by \coGptSelectionGap{} points for GPT-6 and
 \coOssSelectionGap{} points for both gpt-oss and Muse, and all \dzSevenTwelveModelsWord{}
 differences pass Holm correction (Figure~\ref{fig:selection},
 Table~\ref{tab:ablation-tests}); ratings decline as well. The automatic views are longer
 on average (\txSelectionAutoWords{} versus \txSelectionOracleWords{} words) but keep only
 \txSelectionAutoCoverage{}\% of the edited sentences, against \txSelectionOracleCoverage{}\%
-for the oracle (Table~\ref{tab:local-coverage}). The result concerns one lexical selector
+for the oracle; the supplementary material gives the coverage by selector and the
+tokenization of the selectors. The result concerns one lexical selector
 with supplied claims; it does not bound other retrieval methods or test claim extraction.
-\input{tab_consolidated_local_coverage}

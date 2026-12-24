@@ -1,13 +1,4 @@
-\section{Evaluation Protocol}
-\label{app:experiments}
-\label{app:eval-design}
-This appendix gives what all experiments share: the measures and the inference rules
-(App.~\ref{app:protocol}), the evaluators (App.~\ref{app:systems}) and the runs and subsets
-(App.~\ref{app:panels}). Each diagnostic subset's selection and coverage are given in the
-appendix that reports its results. Every evaluation scores each response independently,
-except the pairwise GPT-6 control.
-
-\subsection{Measures, Ties and Uncertainty}
+\subsection{Task and Measures}
 \label{app:protocol}
 
 \paragraph{Pairs and ties.}
@@ -74,11 +65,15 @@ estimand: the claim-order test relabels which view is canonical, and the others 
 signs of question effects. A nonsignificant or small difference is not evidence of
 equivalence.
 
-\subsection{Evaluators and Inputs}
+\subsection{Evaluators}
 \label{app:systems}
 Table~\ref{tab:config} gives the inputs, calls and aggregation of every evaluator.
 Differences between evaluators therefore describe complete procedures, not isolated changes
-to a scoring formula. Table~\ref{tab:model-ids} gives the model names.
+to a scoring formula. We use the short model names of Table~\ref{tab:model-ids} throughout.
+
+\begin{table}[!t]
+{\setlength{\textwidth}{\columnwidth}\input{tab_model_names}}
+\end{table}
 
 \begin{table*}[!t]
 \centering\small
@@ -118,18 +113,9 @@ information; App.~\ref{app:ex-factorial} holds the rubric fixed. Open-weight jud
 \dzSweepOpenRunsWord{} integer ratings and frontier judges make \dzSweepFrontierRunsWord{}
 call; GPT-6 reuses the first call of its earlier ratings (Table~\ref{tab:config}). 
 
-Prompts are sent as one user message, without response caching and with a
-\dzSweepMaxTokens{}-token output limit. The parser takes the last bracketed answer, then an
-explicit final answer or an answer-only last line. A call without a valid answer gets at
-most \dzSweepMaxAttemptsWord{} attempts. Every displayed judge and prompt covers \rfIncN{}
-improving pairs, \rfInvN{} invariance pairs and \nIncLadders{} increasing ladders, except
-Haiku~5.5: its G-Eval/direct/truth-aware conditions retain
-\rfSwGevalClaudeHaikuFiveFiveIncN{}/\rfSwDirectClaudeHaikuFiveFiveIncN{}/\rfSwAbsVerdClaudeHaikuFiveFiveIncN{}
-improving pairs,
-\rfSwGevalClaudeHaikuFiveFiveInvN{}/\rfSwDirectClaudeHaikuFiveFiveInvN{}/\rfSwAbsVerdClaudeHaikuFiveFiveInvN{}
-invariance pairs and
-\txSweepHaikuGevalJointN{}/\txSweepHaikuDirectJointN{}/\txSweepHaikuAbsVerdJointN{}
-complete ladders.
+Every displayed judge and prompt covers \rfIncN{} improving pairs, \rfInvN{} invariance pairs
+and \nIncLadders{} increasing ladders, except Haiku~5.5; its coverage and how answers are parsed are in the supplementary
+material.
 
 \paragraph{Relation extraction.}
 \label{app:miners}
@@ -145,40 +131,3 @@ possible weights, all at most $\dzBandStrongMid{}$. Gold graphs use the band mid
 alone. GPT-6 runs at the provider's default temperature and gpt-oss at
 $\dzMinerTemperature{}$. The claims are supplied, so the experiments test relation
 extraction and scoring, not claim extraction. 
-
-\subsection{Runs and Subsets}
-\label{app:panels}
-Table~\ref{tab:panels} names every run and subset; we use these names throughout. The
-diagnostic subsets are fixed selections of released families, chosen before evaluation
-by a seeded SHA-256 ordering that balances primary type and domain and prefers distinct
-questions. No family is replaced after generation, admission or evaluator failure. The
-subsets can share questions with each other, and they are not held-out data. Except in the
-seven-model subset, the diagnostic runs use GPT-6, gpt-oss and Muse, chosen before
-collection as the reference, open-weight and additional model-family evaluators, and
-aggregate \dzFreshCallsWord{} new graph calls for LCS and \dzNextRatingSamplesWord{} new
-fine ratings.
-
-\begin{table*}[!t]
-\centering\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}r>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.7cm}@{}}
-\toprule
-Name & Families & Ladders & Evaluators & Calls per response & Reported in\\
-\midrule
-Reference evaluation & \lbFamilies & \nIncLadders{} increasing, \lbNOrder{} ORDER, \lbNControl{} CONTROL &
-  judge sweep (\dzSweepModels{} models); LCS; pairwise GPT-6 control; baselines & judges \dzSweepOpenRuns{} (open-weight) or \dzSweepFrontierRuns{} (frontier) per prompt; LCS \dzRefGraphSamples & \S\ref{sec:reference}; App.~\ref{app:systems}, \ref{app:cues}\\
-Equal-call comparison & \lbFamilies & as above & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings & \S\ref{sec:targeted}; App.~\ref{app:next-full}, \ref{app:stability}\\
-Seven-model subset & \txSevenFamilies & \txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER, \txSevenControlLadders{} CONTROL &
-  \exModelCount{} models & \dzExRepeatGraphCallsTotal{} graph and \dzExRepeatRatingCallsTotal{} ratings & App.~\ref{app:ex-factorial}, \ref{app:ex-surface}\\
-Surface-control subset & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per text & App.~\ref{app:next-surface}\\
-Claim-order subset & \txClaimOrderFamilies & \txFinalClaimOrderInc{} increasing, \txFinalClaimOrderOrder{} ORDER, with CONTROL &
-  GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per claim order & App.~\ref{app:claim-order}\\
-Repeat subset & \txRepeatFamilies & \txFinalRepeatInc{} increasing, \txFinalRepeatOrder{} ORDER, with CONTROL &
-  GPT-6, gpt-oss, Muse & \dzFinalRepeats{} complete evaluations & \S\ref{sec:targeted}; App.~\ref{app:five-repeats}\\
-Selection subset & \txSelectionFamiliesTwo & increasing, with CONTROL & GPT-6, gpt-oss, Muse &
-  \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per condition & \S\ref{sec:targeted}; App.~\ref{app:rating-prompts}, \ref{app:selection}\\
-\bottomrule
-\end{tabularx}
-\caption{\textbf{Runs and diagnostic subsets.} Calls are per response and method.}
-\label{tab:panels}
-\end{table*}

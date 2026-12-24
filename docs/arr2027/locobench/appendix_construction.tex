@@ -1,4 +1,4 @@
-\section{Construction and Validation}
+\subsection{Construction and Validation}
 \label{app:checks}
 %% ============================================================================
 \input{figures/pipeline}
@@ -12,7 +12,7 @@ supplementary material and of the gates in Figure~\ref{fig:gates}. A step that f
 retried with the reason for the failure; when its retries run out, its ladder or family
 fails.
 
-\subsection{Planning the Claims and Relations}
+\subsubsection{Planning the Claims and Relations}
 \label{app:plan}
 A family starts from a topic, a primary ladder type and \dzRareSensesWord{} rare senses,
 assigned round-robin from \sense{Alternative}, \sense{Disjunction}, \sense{Restatement},
@@ -27,7 +27,7 @@ output. The plan (S3) selects \dzPlanClaimsMin{}--\dzPlanClaimsMax{} claims from
 puts them in order, states the fixed relations that every version will draw and the
 non-relations that none may draw, and places the slots that the ladders need.
 
-\subsection{Checking the Gold Graphs}
+\subsubsection{Checking the Gold Graphs}
 \label{app:gold-check}
 Before any prose exists, a deterministic gate rejects a plan if any of the following fails:
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
@@ -47,7 +47,7 @@ smallest improving step raises gold LCS by \lbGoldStepMin{} and the median step 
 \lbGoldStepMedian{}. The ladder check is run again whenever gold changes later
 (App.~\ref{app:reading} and~\ref{app:admission}).
 
-\subsection{Writing the Answers}
+\subsubsection{Writing the Answers}
 \label{app:writing}
 In one call (S4), the generator writes the answer once, as a template with a marker for each
 slot, together with every filler of every slot: for a \cp{conflict} slot an unlinked filler
@@ -60,42 +60,27 @@ slot; \cp{order} versions also permute the paragraphs.
 \paragraph{Structure.} The base response must contain every slot marker, at least
 \dzParagraphsMin{} paragraphs (\dzOrderParagraphsMin{} for \cp{order}) and
 \dzBaseWordsMin{}--\dzBaseWordsMax{} words. The check applies to the base response only, so
-other versions can be shorter; the shortest response has \lbWordsMin{} words. The prompts'
-targets differ slightly from these bounds (\dzLayoutParagraphsMin{}--\dzParagraphsMax{}
-paragraphs and \dzPromptWordsMin{}--\dzPromptWordsMax{} words), and the release departs from
-them in small ways that we report rather than repair: a few claim pools have
-\txPoolClaimsOverMin{}--\txPoolClaimsOverMax{} claims rather than \dzPoolClaims{}, and a few
-fillers have \txFillerSentencesOverMinWord{} or \txFillerSentencesOverMaxWord{} sentences
-rather than \dzFillerSentencesMinWord{} or \dzFillerSentencesMaxWord{}.
-\txSixParagraphTemplatesWordCap{} template has \txMaxTemplateParagraphsWord{} paragraphs.
+other versions can be shorter; the shortest response has \lbWordsMin{} words. The release departs
+from the prompts' targets in small ways, which the supplementary material lists.
 
 \paragraph{Filler checks.} A filler is rejected before the committee reads it if it matches
-the \emph{announcing} pattern (``separately'', ``independently'', ``in a separate'',
-``unrelated'', ``on a different note'', ``it is (also) documented / established / recorded /
-noted that''), which would mark an unlinked filler for any reader; the \emph{meta} pattern,
-which catches fillers that talk about ``these claims'', ``these propositions'' or ``these
-statements''; or if it states one of its claims twice (a run of \dzRestateRunWordsWord{} of
-the claim's words occurring twice, so paraphrased restatements pass). The meta pattern does
-not catch phrasings such as ``the two cannot both hold'' (Limitations). The same checks apply
-to every rewritten filler (SF, App.~\ref{app:reading}).
+an \emph{announcing} pattern that would mark an unlinked filler for any reader, a \emph{meta}
+pattern for fillers that talk about ``these claims'', or if it states one of its claims twice; the
+supplementary material lists the patterns. The meta pattern does not catch phrasings such as
+``the two cannot both hold'' (Limitations). The same checks apply to every rewritten filler (SF,
+App.~\ref{app:reading}).
 
-\subsection{Reading the Text without the Plan}
+\subsubsection{Reading the Text without the Plan}
 \label{app:reading}
 The committee sees only the text and, for relation and filler readings, the claims in
 question; it never sees the plan, the intended link or the version order. Each check takes
 a majority of the \dzCommitteeSizeWord{} models.
 
-\paragraph{The template (V3, V4, SV1).} These checks read the base response and enough other
-versions that every filler appears in at least one of them, inside the retry loop of S4:
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Fluency (V3):} each of fluency, formality and organization must score at least
-  \dzFluencyMin{}/\dzFluencyScaleMax{}, and a majority flag for leakage, hedging or artifacts
-  rejects the template.
-\item \emph{Claims (V4):} every claim must be present, with false claims stated as written.
-\item \emph{Fixed relations (SV1):} each planned relation and non-relation is read pair by
-  pair, and at least \dzFixedConfirmPct{}\% of the relations must be confirmed.
-\end{itemize}
-A template that fails is regenerated with the committee's complaint.
+\paragraph{The template (V3, V4, SV1).} Inside the retry loop of S4, the committee reads the base
+response and enough other versions that every filler appears in one of them: fluency (V3), the
+presence of every claim as written (V4), and each planned relation and non-relation, pair by pair
+(SV1), of which at least \dzFixedConfirmPct{}\% must be confirmed. A template that fails is
+regenerated with the committee's complaint; the supplementary material gives the thresholds.
 
 \paragraph{Gold corrections.} Where SV1's majority reading of a fixed relation or declared
 non-relation departs from the plan, gold follows the reading: a relation read as unlinked is
@@ -108,24 +93,13 @@ slot's two claims in random order and without its intended link. A filler passes
 majority recovers the intended link and the intended stances and no majority reads an added
 link to a third claim. A failed filler is rewritten alone (SF), with the readings as
 feedback, at most \dzFillerRewrites{}; if it still fails, a spare slot of the same role
-stands in. Table~\ref{tab:readings} shows a filler rejected for an added link, and the filler
+stands in. The supplementary material shows a filler rejected for an added link, and the filler
 that replaced it.
 
 \paragraph{\cp{order}.} The versions of an \cp{order} ladder are paragraph permutations of the
 base response. Each candidate order is read again with SV1, and an order that loses a
 confirmed relation is replaced by the next, up to \dzOrderCandidatesWord{} candidates.
 
-\begin{table*}[tp]
-\centering\scriptsize
-\rdTable
-\caption{\textbf{A filler the committee rejected and the one that replaced it} (family
-\rdFamily, \cp{conflict} slot joining $a_{\rdXPos}$: ``\rdX'' and $a_{\rdYPos}$: ``\rdY''). Raters
-see the response with the filler in place and the two claims, not the intended link. The first
-filler draws the intended incompatibility, but \txReadingsExtraLinkRatersWord{} raters also read a link to a third statement
-(the ``since \ldots'' clause), so it is rejected and regenerated; the second is read as intended
-by a majority. Readings are the committee's verbatim outputs.}
-\label{tab:readings}
-\end{table*}
 
 \begin{figure*}[t]
 \centering
@@ -143,11 +117,9 @@ and the committee's first reading of each filler kind. \lbFillersAdmitted{} fill
 admitted; on its first reading, the committee admitted \lbFirstReadPct\% of fillers, and
 \lbGateSVFivePct\% of all readings, retries included, were passes. Fleiss' $\kappa$ over the
 \dzCommitteeSizeWord{} models is \lbKappaRel{} on the relation readings and \lbKappaFill{} on
-the filler readings. Each model's filler readings match the intended reading at similar
-rates (GPT-6.1 \lbAccGpt, Gemini~3.1 Pro \lbAccGemini, Claude Opus~5.5 \lbAccOpus), a
-descriptive comparison that does not establish the absence of shared-vendor bias.
+the filler readings.
 
-\subsection{Admission and Final Labels}
+\subsubsection{Admission and Final Labels}
 \label{app:admission}
 \paragraph{Admission.} Once the fillers are read, the ladder check of App.~\ref{app:gold-check} is run again on
 the corrected gold graphs, with the fillers that passed. Admission is per ladder, and a
@@ -159,11 +131,10 @@ ladder, were replaced in this way. \lbMissingControl{} released families have no
 
 \paragraph{Exhaustive alternatives (ALT).}
 \label{app:alt}
-The pool tags two claims as exhaustive alternatives without saying which is true. Once the
-responses exist, each committee model reads the family's question, the response and the two
-alternatives and names the true one. Of the \lbAltPairs{} pairs, \lbAltUnanimous{} were
-unanimous, \lbAltAgreed{} agreed with one model unsure or failing, and \lbAltManual{} were
-decided by hand. The false member is labelled false in every response of the family.
+Each committee model reads the family's question, the response and the pool's two exhaustive
+alternatives and names the true one; the false member is labelled false in every response of the
+family. Of the \lbAltPairs{} pairs, \lbAltManual{} were decided by hand (vote counts in the
+supplementary material).
 
 \paragraph{Label and stance repairs.} An audit of the data found claims labelled true that the
 response itself rules out, \sense{Refutation} relations between two compatible true claims

@@ -1,0 +1,63 @@
+\subsection{Construction and Validation: Further Details}
+\label{supp:construction}
+\noindent Extends App.~\ref{app:checks}.
+
+\paragraph{Structure.} The base response must contain every slot marker, at least
+\dzParagraphsMin{} paragraphs (\dzOrderParagraphsMin{} for \cp{order}) and
+\dzBaseWordsMin{}--\dzBaseWordsMax{} words (App.~\ref{app:writing}). The check applies to the base
+response only, so
+other versions can be shorter; the shortest response has \lbWordsMin{} words. The prompts'
+targets differ slightly from these bounds (\dzLayoutParagraphsMin{}--\dzParagraphsMax{}
+paragraphs and \dzPromptWordsMin{}--\dzPromptWordsMax{} words), and the release departs from
+them in small ways that we report rather than repair: a few claim pools have
+\txPoolClaimsOverMin{}--\txPoolClaimsOverMax{} claims rather than \dzPoolClaims{}, and a few
+fillers have \txFillerSentencesOverMinWord{} or \txFillerSentencesOverMaxWord{} sentences
+rather than \dzFillerSentencesMinWord{} or \dzFillerSentencesMaxWord{}.
+\txSixParagraphTemplatesWordCap{} template has \txMaxTemplateParagraphsWord{} paragraphs.
+
+\paragraph{Filler checks.} A filler is rejected before the committee reads it if it matches
+the \emph{announcing} pattern (``separately'', ``independently'', ``in a separate'',
+``unrelated'', ``on a different note'', ``it is (also) documented / established / recorded /
+noted that''), which would mark an unlinked filler for any reader; the \emph{meta} pattern,
+which catches fillers that talk about ``these claims'', ``these propositions'' or ``these
+statements''; or if it states one of its claims twice (a run of \dzRestateRunWordsWord{} of
+the claim's words occurring twice, so paraphrased restatements pass). The meta pattern does
+not catch phrasings such as ``the two cannot both hold'' (Limitations). The same checks apply
+to every rewritten filler (SF, App.~\ref{app:reading}).
+
+\paragraph{The template checks (V3, V4, SV1).} These checks read the base response and enough other
+versions that every filler appears in at least one of them, inside the retry loop of S4:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Fluency (V3):} each of fluency, formality and organization must score at least
+  \dzFluencyMin{}/\dzFluencyScaleMax{}, and a majority flag for leakage, hedging or artifacts
+  rejects the template.
+\item \emph{Claims (V4):} every claim must be present, with false claims stated as written.
+\item \emph{Fixed relations (SV1):} each planned relation and non-relation is read pair by
+  pair, and at least \dzFixedConfirmPct{}\% of the relations must be confirmed.
+\end{itemize}
+A template that fails is regenerated with the committee's complaint.
+
+\paragraph{Exhaustive alternatives (ALT).} The pool tags two claims as exhaustive alternatives without saying which is true. Once the
+responses exist, each committee model reads the family's question, the response and the two
+alternatives and names the true one. Of the \lbAltPairs{} pairs, \lbAltUnanimous{} were
+unanimous, \lbAltAgreed{} agreed with one model unsure or failing, and \lbAltManual{} were
+decided by hand. The false member is labelled false in every response of the family.
+
+\paragraph{Agreement by model.} Each model's filler readings match the intended reading at similar
+rates (GPT-6.1 \lbAccGpt, Gemini~3.1 Pro \lbAccGemini, Claude Opus~5.5 \lbAccOpus), a
+descriptive comparison that does not establish the absence of shared-vendor bias.
+
+\paragraph{A rejected filler.} Table~\ref{tab:readings} shows a filler that the committee rejected
+for an added link (SV5, App.~\ref{app:reading}), and the filler that replaced it.
+
+\begin{table*}[tp]
+\centering\scriptsize
+\rdTable
+\caption{\textbf{A filler the committee rejected and the one that replaced it} (family
+\rdFamily, \cp{conflict} slot joining $a_{\rdXPos}$: ``\rdX'' and $a_{\rdYPos}$: ``\rdY''). Raters
+see the response with the filler in place and the two claims, not the intended link. The first
+filler draws the intended incompatibility, but \txReadingsExtraLinkRatersWord{} raters also read a link to a third statement
+(the ``since \ldots'' clause), so it is rejected and regenerated; the second is read as intended
+by a majority. Readings are the committee's verbatim outputs.}
+\label{tab:readings}
+\end{table*}

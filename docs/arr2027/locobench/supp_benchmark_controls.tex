@@ -1,0 +1,70 @@
+\stepcounter{subsection}% no SB.2: App. B.2 has no supplementary part
+\subsection{Scope of the Expected Order: Surface Controls in Detail}
+\label{supp:controls}
+\noindent Extends App.~\ref{app:controls}.
+
+\paragraph{Matched surface cues: validation.} GPT-6.1 wrote the rewrites, after the intended
+provider declined the generation request. GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3 validated full
+responses and edited spans without seeing the intended labels or version order: at least
+\dzValidatorQuorumWord{} had to recover every edited relation, direction and stance, find meaning
+preserved and no extra link, and rate fluency at least \dzFluencyMinTwo{}/\dzFluencyScaleMaxTwo{}.
+
+\paragraph{Matched surface cues: available comparisons.}
+The validators admitted \exAdmitted/\exCandidates{} responses, giving \exContrasts{}
+contrasts (Table~\ref{tab:ex-admission}). Within a matched-short or matched-long improving
+pair, word counts and the count of every marker phrase are equal; crossed-length pairs make
+one version longer. Same-graph short/long pairs test stability. The original-length
+paraphrases keep the word count, but only \exMarkerChanged{} of
+\txSurfaceMarkerParaphrases{} change a marker count, so their effects cannot be attributed
+to markers.
+\input{tab_experiments_admission}
+
+\paragraph{Matched surface cues: results by model.} Figure~\ref{fig:ex-surface} shows the ordering rates and
+stability of LCS for every model of the seven-model subset (App.~\ref{app:ex-surface}).
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_controls_surface.pdf}
+\caption{\textbf{LCS after surface controls.} Top left: ordering rates on matched-short
+(blue circles) and matched-long (orange squares) pairs. Top right: exact stability under
+same-graph length changes (blue circles) and paraphrases (orange squares). Top-row labels
+give the available pair counts in legend order; columns have different admitted
+populations, so their differences are not length effects. Bottom: paired ordering
+differences on the comparisons available in both length conditions. Whiskers are
+\dzCiLevelTwelve{}\% question-cluster intervals.}
+\label{fig:ex-surface}
+\end{figure*}
+
+\paragraph{Matched surface cues: caveats.} GLM's \txSurfaceGlmLcsRise{}\% matched rates rest on
+\exGlmSurfaceShortPairs{} short and \exGlmSurfaceLongPairs{} long pairs. Exact stability is
+much weaker than ordering: a change of length or wording often changes the extracted graph.
+Each condition uses new calls, so these changes mix text sensitivity with sampling
+variation; the earlier seven-model repeat study in this document measures that
+variation on the original responses, not on the rewrites. Other lexical and stylistic cues
+remain.
+
+\paragraph{The surface-control subset.} The construction prompts were developed on a separate
+\dzNextPilotFamilies{}-family pilot and frozen before test generation.
+
+\paragraph{Length targets.} Each rewritten slot of a matched ladder has a common short
+target based on its longest original filler and endpoint claims, and the long target adds
+\dzMatchedLongExtraWordsWord{} words per slot.
+
+\paragraph{Construction and admission.}
+GPT-6.1 and DeepSeek receive alternating family assignments within cells, kept across at
+most \dzUnitAttemptsWord{} attempts per unit. GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3 read
+complete candidate responses without the intended relation, version or generator. At least
+\dzValidatorQuorumWordTwo{} must pass every edited relation, direction and endpoint stance,
+\dzBackgroundChecksWord{} unchanged background relations, claim preservation, the absence of
+added links, scope and reference, and fluency of at least
+\dzFluencyMinThree{}/\dzFluencyScaleMaxThree{}; mechanical checks enforce the word and
+marker constraints. A unit is admitted only if all \dzMatchedCellsWord{} matched-ladder
+responses, or both decoy texts, pass.
+
+\paragraph{The third validator.}
+Llama~3.3 is the strictest of the three validators, and its rejections concern almost only the
+edited relations, but it does not explain the failed matched ladders: even if the third
+validator had passed every text that GPT-6 Luna or Gemini~3.1 Pro passed, at most
+\txMatchedStrongEitherBound{} of the \txMatchedCandidates{} candidate ladders would have been admitted. Llama does
+decide admissions, however: \txDecoyLlamaDecidedWord{} of the \txDecoyAdmittedWord{} admitted
+decoy pairs, and \exAdmittedLlamaDecided{} of the \exAdmitted{} admitted responses of
+App.~\ref{app:ex-surface}, passed with its vote against one of the other two validators.

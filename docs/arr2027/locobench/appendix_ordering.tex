@@ -1,12 +1,10 @@
-\section{Main Results and Equal Call Counts}
+% C.3 Main Results (Sec. 5.3); C.4 Diagnostic Experiments opener and C.4.1 Equal call counts (Sec. 5.4).
+\subsection{Main Results}
 \label{app:reference}
-This appendix supports Sections~\ref{sec:reference} and~\ref{sec:targeted}: the surface
-baselines of the reference evaluation (App.~\ref{app:cues}) and the equal-call comparison
-of LCS and fine ratings (App.~\ref{app:next-full}).
-
-\subsection{Surface Baselines}
 \label{app:cues}
 \label{app:cue-results}
+This section defines the surface baselines of Section~\ref{sec:reference} and asks whether the
+evaluators follow two of their cues.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_cues.pdf}
@@ -64,22 +62,46 @@ carries a marker changes no judge's rise rate (median $\rfCueChainMarkSingleMed{
 excluding zero). The pairwise GPT-6 control follows no cue: none of its three intervals excludes
 zero.
 
-The analysis cannot establish why these patterns arise, but the construction suggests reasons.
-Going up a \cp{sign} ladder almost always removes the derivation's inference marker or adds the
-refutation's incompatibility marker, and a refutation often spells out its reason. The more
-coherent version therefore tends to read as less smooth: it raises a claim and then rejects it.
-Single-response judges that equate coherence with fluent, single-minded argument would rate the
-longer refutation lower, with or without the truth labels. The LCS contrasts do not come from
-misread slot relations: on the saved graphs, both miners recover the derivation and the
-refutation in almost every response. They come from relations elsewhere in the response that
-change when the edited text is extracted again. gpt-oss graphs change in this way more often,
-also on \cp{control} ladders, and most when the refutation adds an incompatibility marker. The
-GPT-6 length contrast rests on a handful of pairs whose higher version is not longer. On
-\cp{chain}, the added link states its entailment in the content, so a marker adds little. The
-pairwise GPT-6 control sees both versions with their truth labels and rises on nearly every
-\cp{sign} pair, which leaves little room for a cue to matter.
+The supplementary material discusses how the construction may give rise to these patterns.
 
-\subsection{Equal Call Counts}
+\subsection{Diagnostic Experiments}
+\label{app:panels}
+Table~\ref{tab:panels} names every run and subset; we use these names throughout. The
+diagnostic subsets are fixed selections of released families, chosen before evaluation
+by a seeded SHA-256 ordering that balances primary type and domain and prefers distinct
+questions. No family is replaced after generation, admission or evaluator failure. The
+subsets can share questions with each other, and they are not held-out data. Except in the
+seven-model subset, the diagnostic runs use GPT-6, gpt-oss and Muse, chosen before
+collection as the reference, open-weight and additional model-family evaluators, and
+aggregate \dzFreshCallsWord{} new graph calls for LCS and \dzNextRatingSamplesWord{} new
+fine ratings.
+
+\begin{table*}[!t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}r>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.7cm}@{}}
+\toprule
+Name & Families & Ladders & Evaluators & Calls per response & Reported in\\
+\midrule
+Reference evaluation & \lbFamilies & \nIncLadders{} increasing, \lbNOrder{} ORDER, \lbNControl{} CONTROL &
+  judge sweep (\dzSweepModels{} models); LCS; pairwise GPT-6 control; baselines & judges \dzSweepOpenRuns{} (open-weight) or \dzSweepFrontierRuns{} (frontier) per prompt; LCS \dzRefGraphSamples & \S\ref{sec:reference}; App.~\ref{app:systems}, \ref{app:cues}\\
+Equal-call comparison & \lbFamilies & as above & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings & \S\ref{sec:targeted}; App.~\ref{app:next-full}, \ref{app:stability}\\
+Seven-model subset & \txSevenFamilies & \txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER, \txSevenControlLadders{} CONTROL &
+  \exModelCount{} models & \dzExRepeatGraphCallsTotal{} graph and \dzExRepeatRatingCallsTotal{} ratings & App.~\ref{app:ex-factorial}, \ref{app:ex-surface}\\
+Surface-control subset & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per text & App.~\ref{app:next-surface}\\
+Claim-order subset & \txClaimOrderFamilies & \txFinalClaimOrderInc{} increasing, \txFinalClaimOrderOrder{} ORDER, with CONTROL &
+  GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per claim order & App.~\ref{app:claim-order}\\
+Repeat subset & \txRepeatFamilies & \txFinalRepeatInc{} increasing, \txFinalRepeatOrder{} ORDER, with CONTROL &
+  GPT-6, gpt-oss, Muse & \dzFinalRepeats{} complete evaluations & \S\ref{sec:targeted}; App.~\ref{app:five-repeats}\\
+Selection subset & \txSelectionFamiliesTwo & increasing, with CONTROL & GPT-6, gpt-oss, Muse &
+  \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per condition & \S\ref{sec:targeted}; App.~\ref{app:rating-prompts}, \ref{app:selection}\\
+\bottomrule
+\end{tabularx}
+\caption{\textbf{Runs and diagnostic subsets.} Calls are per response and method.}
+\label{tab:panels}
+\end{table*}
+
+\subsubsection{Equal Call Counts}
 \label{app:next-full}
 \label{app:next-design}
 \paragraph{Design.}
@@ -100,8 +122,7 @@ Table~\ref{tab:next-main} gives the paired joint-pass differences on all
 \dzNextModelsWord{} differences favour LCS after Holm correction (adjusted
 $p<\txFreshHolmBound{}$). The comparison establishes a gap between the two procedures at
 equal call counts. It does not isolate probabilistic scoring from graph extraction or
-input use. Kept and separation for the same run are in
-App.~\ref{app:stability}.
+input use. Kept and separation for the same run follow at the end of this section.
 
 \paragraph{By ladder type.} Table~\ref{tab:next-types} breaks the comparison down by type.
 The lead is concentrated on \cp{chain} ladders: ratings order only
@@ -115,6 +136,21 @@ trail. On \cp{sign} the gap is smaller, and its interval includes zero for gpt-o
 \paragraph{Token use.}
 \label{app:budgets}
 Equal calls do not mean equal tokens: graph extraction uses more tokens than rating for
-every model (Table~\ref{tab:next-resources}). We do not interpolate outcomes at equal
-token use.
-\input{tab_next_resources}
+every model; the supplementary material gives the token counts. We do not interpolate
+outcomes at equal token use.
+
+\paragraph{Kept and separation.}
+\label{app:stability}
+Correct ordering and exact stability are separate requirements.
+Table~\ref{tab:stability-summary} gives kept and separation for the equal-call comparison,
+on the same outputs as Table~\ref{tab:next-main}. LCS keeps more ORDER and CONTROL pairs
+than fine ratings for GPT-6 and Muse; the smaller gpt-oss differences do not pass the Holm
+correction. Because the tie rule is relative $\dzExactEqualityRelTol{}$, even a tiny
+movement fails kept, so a kept failure alone does not show how much a score changed.
+Separation compares the sizes of the changes instead: it is \coGptLcsSeparation\%, \coOssLcsSeparation\% and
+\coMuseLcsSeparation\% for LCS with GPT-6, gpt-oss and Muse, against
+\coGptRatingSeparation\%, \coOssRatingSeparation\% and \coMuseRatingSeparation\% for their
+ratings. Improvements and invariances can thus remain separated even when exact equality
+is rare. Raw LCS and rating movements have different units and are not calibrated to one
+another.
+\input{tab_consolidated_stability}
