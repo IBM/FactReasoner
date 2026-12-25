@@ -1,4 +1,4 @@
-"""The LoCoBench human study on the annotators who have finished (pre-registration deviation D11).
+"""The LoCoBench human study: the registered analysis on every annotator's exports.
 
 Runs the registered analysis (``locobench_study_analyze.analyze``) on the exports in
 ``docs/arr2027/locobench/study/locobench-study/exports`` (one folder per annotator, as the
@@ -8,8 +8,7 @@ analyzer expects) and writes, for Sec. 5.5, App. D and supplement SD of the pape
 * ``docs/arr2027/locobench/figures/fig_study.pdf`` (and a PNG preview in /tmp).
 
 Only aggregate counts are written; no item-level answer is printed. Readers are named A, B, C, ...
-in the order of their annotator numbers. The D10 sensitivity check re-runs the analysis with
-annotator 1's superseded Task 1 export (``interim/superseded``).
+in the order of their annotator numbers.
 
     uv run --with matplotlib .venv/bin/python scripts/locobench_study_results.py
 """
@@ -35,7 +34,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "docs/arr2027/locobench"
 STUDY = PAPER / "study/locobench-study"
 EXPORTS = STUDY / "exports"
-SUPERSEDED = STUDY / "interim/superseded/annotator_1/task1_20261211.json"
 PREVIEW = Path("/tmp/locobench-figures")
 TYPES = ("CONFLICT", "CHAIN", "SIGN", "CONTROL")
 # Diverging scale: declared-higher (blue) / about equal (neutral gray) / declared-lower (red).
@@ -74,14 +72,24 @@ def per_reader(key, ex):
     pref = collections.Counter((ty, a, s) for v in t2.values() if len(v) >= Z.MIN_RATERS
                                for a, ty, s in v)
     n = collections.Counter(ty for v in t2.values() if len(v) >= Z.MIN_RATERS for ty in [v[0][1]])
-    sizes = {"task1": collections.Counter(len(v) for v in shared),
-             "task2": collections.Counter(len(v) for v in t2.values() if len(v) >= Z.MIN_RATERS)}
+    def primary(v):
+        # Readers in the primary analysis: the registered raters present, plus the addendum
+        # annotator in place of a missing one (D8).
+        regs = sum(a in B.ANNOTATORS for a, *_ in v)
+        return regs + (regs < Z.RATERS and any(a not in B.ANNOTATORS for a, *_ in v))
+    t2_shared = [v for v in t2.values() if len(v) >= Z.MIN_RATERS]
+    sizes = {"task1": collections.Counter(primary(v) for v in shared),
+             "task2": collections.Counter(primary(v) for v in t2_shared),
+             "task1_all": collections.Counter(len(v) for v in shared),
+             "task2_all": collections.Counter(len(v) for v in t2_shared)}
     return readers, seen, ok, other, pref, n, sizes
 
 
 def figure(R, readers, pref, n):
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.35, 3.6), layout="constrained",
-                                 gridspec_kw={"height_ratios": [1, 3.6]})
+    # Panel (b) grows with the number of readers so the bars stay readable.
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.35, 1.6 + .65 * len(readers)),
+                                 layout="constrained",
+                                 gridspec_kw={"height_ratios": [1, 1.2 * len(readers)]})
     # (a) Task 1: share of fillers that pass with people, by committee verdict.
     h1, h4 = R["H1"], R["H4"]
     adm = (h1["pass"], h1["n"])
@@ -126,7 +134,7 @@ def figure(R, readers, pref, n):
             y += 1
         y += .45
     a2.set_yticks(ys, labels)
-    a2.tick_params(axis="y", length=0)
+    a2.tick_params(axis="y", length=0, labelsize=6.5)
     a2.set_xlim(0, 100)
     a2.set_xticks([0, 25, 50, 75, 100])
     a2.set_xlabel("Share of each reader's pair judgements (%)", fontsize=7)
@@ -156,7 +164,7 @@ def fmt_p(p):
     return f"$p={p:.3f}$" if p < 0.01 else f"$p={p:.2f}$"
 
 
-def macros(R, M, readers, seen, ok, other, pref, n, sizes, S):
+def macros(R, M, readers, seen, ok, other, pref, n, sizes, A):
     h1, h2, h3, h4 = R["H1"], R["H2"], R["H3"], R["H4"]
     rej = R["_rejected_pass"]
     fillers = h1["n"] + rej[1]
@@ -168,6 +176,7 @@ def macros(R, M, readers, seen, ok, other, pref, n, sizes, S):
         "Fillers": fillers, "Admitted": h1["n"], "Rejected": rej[1],
         "FillersThree": sizes["task1"][3], "FillersTwo": sizes["task1"][2],
         "PairsThree": sizes["task2"][3], "PairsTwo": sizes["task2"][2],
+        "FillersFour": sizes["task1_all"][4], "PairsFour": sizes["task2_all"][4],
         "FillersDropped": R["dropped"]["task1"], "PairsDropped": R["dropped"]["task2"],
         "Families": h2["all"]["n_ladders"],
         "Pairs": h2["all"]["n"] + h3["n"], "IncPairs": h2["all"]["n"], "CtlPairs": h3["n"],
@@ -195,18 +204,16 @@ def macros(R, M, readers, seen, ok, other, pref, n, sizes, S):
         "ThreeSideP": fmt_p(h3["p_side"]),
         "AlphaLink": f"{R['alpha_link']:.2f}", "AlphaCoupling": f"{R['alpha_link_coupling']:.2f}",
         "AlphaPref": f"{R['alpha_pref']:.2f}",
-        "SensHOnePass": S["H1"]["pass"], "SensHOneN": S["H1"]["n"],
-        "SensHOneLB": f"{S['H1']['weighted_lb']:.2f}",
-        "SensTwoAgree": S["H2"]["all"]["agree"], "SensChecksA": WORDS[S["check_fails"].get(readers[0], 0)],
     }
-    import statistics
+    # Secondary analysis on all raters (D8).
+    out.update({
+        "AllHOnePass": A["H1"]["pass"], "AllTwoAgree": A["H2"]["all"]["agree"],
+        "AllThreeEqual": round(100 * A["H3"]["equal_majority_ci"][0]),
+        "AllKappa": f"{A['H4']['kappa']:.2f}",
+        "AllAlphaLink": f"{A['alpha_link']:.2f}", "AllAlphaPref": f"{A['alpha_pref']:.2f}",
+    })
     for i, a in enumerate(readers):
         name = NAMES[i]
-        # Median Label Studio working time per screen (every screen, checks included); medians,
-        # because a screen left open counts its idle time.
-        for task, word in (("task1", "One"), ("task2", "Two")):
-            out[f"Reader{name}Med{word}"] = round(statistics.median(
-                lt for b, _t, _ans, lt in EX[task] if b == a))
         out[f"Reader{name}Seen"] = seen[a]
         out[f"Reader{name}Ok"] = ok[a]
         out[f"Reader{name}Other"] = other[a]
@@ -252,23 +259,12 @@ def rejected_pass(R):
 def main() -> int:
     key = Z.load_key(str(STUDY / "key/key.json"))
     ex = Z.load_exports(str(EXPORTS))
-    global EX
-    EX = ex
     R = Z.analyze(key, ex, [], registered=B.ANNOTATORS)
     R["_rejected_pass"] = rejected_pass(R)
     M = Z.rescore_metrics(R, str(ROOT / Z.EVAL))
     readers, seen, ok, other, pref, n, sizes = per_reader(key, ex)
-    # D10 sensitivity: the same analysis with annotator 1's superseded Task 1 export.
-    old = [r for r in json.load(open(SUPERSEDED))]
-    ex_old = {"task1": [r for r in ex["task1"] if r[0] != 1], "task2": ex["task2"]}
-    for t in old:
-        anns = [x for x in t.get("annotations", []) if not x.get("was_cancelled")]
-        if anns:
-            x = anns[-1]
-            ex_old["task1"].append((1, t["data"]["task_id"], Z.parse_results(x.get("result", [])),
-                                    float(x.get("lead_time") or 0.0)))
-    S = Z.analyze(key, ex_old, [], registered=B.ANNOTATORS)
-    out = macros(R, M, readers, seen, ok, other, pref, n, sizes, S)
+    A = Z.analyze(key, ex, [], registered=None)
+    out = macros(R, M, readers, seen, ok, other, pref, n, sizes, A)
     figure(R, readers, pref, n)
     print(json.dumps(out, indent=1))
     return 0

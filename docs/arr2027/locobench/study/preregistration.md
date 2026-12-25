@@ -371,4 +371,36 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
     code and is not reported.
   - **Code.** `scripts/locobench_study_results.py` (replacing the D9 interim script) runs the
     registered `analyze` and writes the paper's macros and figure.
+- **D12 (2026-12-25, annotator 2's exports in): the analysis on all four annotators who took
+  part, replacing D11 in the paper.**
+  - **What happened.** Annotator 2 completed both tasks (submissions dated 2026-12-22 to
+    2026-12-24). Their exports were copied from the bundle's `results/` to
+    `exports/annotator_2/task{1,2}.json` (Task 1 SHA-256 `64a6eae2…`, Task 2 `fca1ef5d…`); the
+    other exports are those of D11 (hashes re-checked against the bundles). Annotator 3 did not
+    take part. The registered analysis was re-run on annotators 1, 2, 4 and 5 and the paper
+    (Sec. 5.5, App. D, supplement SD) now reports it; the D11 numbers are superseded.
+  - **Completeness, from the exports alone.** Every annotator has 79 Task 1 and 110 Task 2
+    screens, each with exactly one completed annotation and no missing required answer.
+  - **How the rules apply.** No item has fewer than two valid readings, so §7 drops nothing.
+    D8 substitutes annotator 5 for annotator 3 (56 Task 1 and 84 Task 2 readings); in the primary
+    analysis 81 fillers and 120 pairs have three readers and 19 and 24 have two. The secondary
+    all-rater analysis adds annotator 5 as a fourth reader on 19 fillers and 24 pairs and gives
+    the same verdicts. Attention-check failures: 0, 1, 0 and 1; no one is excluded.
+  - **Annotator 2's speed.** Annotator 2 works fast: median 17 s per Task 1 screen (every
+    confidence "sure") and 8 s per Task 2 screen, with 49 of 110 Task 2 screens under 5 s,
+    confirmed by the gaps between submission times and scattered over the sessions (runs of at
+    most 8). §7 provides no speed criterion, so the speed is reported, not treated as an
+    exclusion. Their Task 1 links agree with annotators 4 and 5 on 47/50 and 54/56 shared screens;
+    their Task 2 screens under 5 s give the expected answer (declared-higher rung; "about equal"
+    on CONTROL) on 96% of 48 scored pairs, against 93% of 60 slower ones.
+  - **Exploratory check.** The analysis without annotator 2 (`--exclude 2`) reproduces the D11
+    numbers exactly (H1 55/61, lower bound 0.86; H2 60/63; H3 86%; kappa 0.20; link alpha 0.66);
+    every registered test passes with or without annotator 2.
+  - **Results (primary).** H1 66/70 (94%, exact p < 0.001, reweighted lower bound 0.94) PASS;
+    H2 69/72 agree, 3 ties, 0 disagree (ladder-clustered p = 0.0001) PASS, per type CONFLICT
+    21/24, CHAIN 24/24, SIGN 24/24; H3 97% of 72 CONTROL pairs equal by majority; H4 agreement
+    73%, kappa 0.22. Krippendorff alpha: link 0.71 (coupling 0.83), preference 0.48.
+  - **Code.** `scripts/locobench_study_results.py` now counts readers per item as the primary
+    analysis does (registered raters plus D8 substitutes), and adds the all-rater, no-annotator-2
+    and per-reader speed macros. The figure's height scales with the number of readers.
 

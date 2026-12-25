@@ -23,7 +23,9 @@ affect the probability of the claims' truth labels. We introduce LoCoBench,
 a benchmark for evaluating logical coherence within individual responses. 
 Its \lbItems{} responses form coherence ladders with fixed claims and truth labels. 
 Edits resolve conflicts or complete inference chains, which should increase 
-coherence, or reword and reorder text, which should preserve it. LoCoBench 
+coherence, or reword and reorder text, which should preserve it. In a 
+pre-registered human study, annotators read \srHOneRate\% of the admitted edits as 
+intended and agree with every declared increase they do not tie. LoCoBench 
 proves challenging for existing evaluators. Across \dzSweepModelsWord{} LLM 
 judges and \dzSweepPromptsWord{} prompting protocols, at most \rfSweepSingleJointMax\% of 
 improving ladders are correctly ranked. LCS with GPT-6 relation extraction 
@@ -62,7 +64,7 @@ expected to targeted edits \citep{checklist,sai2021}. Unlike these approaches,
 LoCoBench modifies logical relations among fixed claims, testing whether scores 
 increase when relations improve and remain stable when relations are preserved. 
 
-We make three contributions: 
+We make four contributions: 
 \begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt] 
   \item \textbf{LoCoBench} (\S\ref{sec:ladders}), comprising \lbItems{} responses across \lbFamilies{} families, 
   organized into three-version ladders. Five ladder types define controlled perturbations, 
@@ -75,10 +77,17 @@ We make three contributions:
   judge sweep, LCS, and \dzSurfaceBaselinesWord{} text baselines. Results reveal 
   challenges across all evaluators, further examined through diagnostic experiments 
   on call budgets, repeats, evaluator inputs, passage selection, and surface cues. 
+  \item \textbf{A human study} (\S\ref{sec:study}) with \srReaders{} annotators 
+  that validates the labels. Annotators read \srHOneRate\% of the admitted edits as intended, 
+  agree with \srTwoAgree{} of \srIncPairs{} declared increases and oppose none, and judge 
+  \srThreeEqual\% of \cp{control} pairs equal. On the pairs they do not tie, LCS with GPT-6 
+  relation extraction agrees with them on \srMetricLcsGpt{} of \srMetricPairs, a direct GPT-6 
+  rating on \srMetricDirectGpt. 
 \end{itemize} 
 
-The benchmark is synthetic and its labels are model-derived. The results
-characterize controlled tests rather than accuracy on natural responses.
+The benchmark is synthetic and its labels are model-derived, although checked
+by people on a sample. The results characterize controlled tests rather than
+accuracy on natural responses.
 
 % LoCoBench is synthetic and uses model-derived labels; its results therefore 
 % characterize performance under controlled perturbations rather than accuracy on natural responses.
@@ -125,7 +134,12 @@ not change.
 \section{Conclusion}
 \label{sec:conclusion}
 LoCoBench tests whether evaluators of long-form answers reward better relations
-among fixed claims and ignore edits that preserve them. Single-response judges
+among fixed claims and ignore edits that preserve them. A pre-registered study
+with \srReaders{} annotators supports its labels: they read \srHOneRate\% of the
+admitted fillers as intended, agree with \srTwoAgree{} of \srIncPairs{} declared
+increases and oppose none, and judge \srThreeEqual\% of \cp{control} pairs equal.
+They also pass most fillers the committee rejected, so the committee errs toward
+discarding usable text rather than admitting faulty text. Single-response judges
 order few complete ladders, although a pairwise judge that sees both versions
 recovers most orders. Making the relations explicit as a graph closes much of
 this gap: at equal call counts, LCS orders far more ladders than truth-aware
