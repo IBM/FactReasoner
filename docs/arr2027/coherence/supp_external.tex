@@ -36,7 +36,7 @@ follow the panels of Figure~\ref{fig:natural}. The settings are:
   proxies (App.~\ref{app:baselines-def}), the entity proxy, and G-Eval with GPT-6, the mean of three runs (five on the ASAP essays,
   as on LoCoBench).
 \item \textbf{Noise floor.} The matched designs of App.~\ref{app:ext-order}, behind
-  Figure~\ref{fig:natural}c, mine every text twice in one run.
+  the order paragraph of \S\ref{sec:exp-external}, mine every text twice in one run.
 \end{itemize}
 
 \paragraph{Paired comparisons.} The sign tests compare the frequency of falls and rises, not the
@@ -297,7 +297,7 @@ ICC(A,1) & \multicolumn{2}{c}{\extLmIccJudgeAll} & \multicolumn{2}{c}{\extSecIcc
 documents (claims) & \multicolumn{2}{c}{\extLmClPermNGpt{} (\aeLocoClaimsMedian)} & \multicolumn{2}{c}{\extSecClPermNGpt{} (\aeSecClaimsMedian)} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Order, matched designs} (Figure~\ref{fig:natural}c). Each original
+\caption{\textbf{Order, matched designs} (\S\ref{sec:exp-external}, order). Each original
 and its two paragraph (LoCoBench) or section (ContraDoc) permutations is mined twice in one run and
 judged twice (three G-Eval runs each). ``Perm.'': a permutation against the original from the
 other repeat; ``again'': the two mines, or judgements, of one text. ``Mean change'': mean absolute
@@ -334,7 +334,7 @@ are excluded, since their paragraphs are not self-contained. Results:
 \end{itemize}
 On ContraDoc, re-mining moves the score more than on LoCoBench, whose documents are much shorter
 (median \aeSecClaimsMedian{} claims against \aeLocoClaimsMedian), presumably because five sampled graphs over many claims
-agree less often. Whether more samples per document reduce this variability remains untested.
+agree less often. Twenty samples per document reduce this variability only partly (App.~\ref{app:stability}).
 
 \begin{table}[t]
 \centering\footnotesize
@@ -453,7 +453,7 @@ what the partial correlation of Table~\ref{tab:asap-corr} measures.}
 
 \paragraph{Pipeline.}
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \textbf{Claims.} The FactReasoner atomizer (GPT-6) splits each essay into
+\item \textbf{Claims.} The atomizer of \citet{factreasoner} (GPT-6) splits each essay into
   \asapClaimsMin--\asapClaimsMax{} claims (median \asapClaimsMedian; \asapClaims{} in all). We add
   one rule to its prompt for essays: state the writer's own claims and opinions directly, never as
   ``the author states\,\ldots''. Without the rule the atomizer turns the student's opinions into
@@ -836,7 +836,7 @@ not establish a necessary or sufficient score threshold for a good argument.
 \noindent Extends App.~\ref{app:ext-further}.
 
 \paragraph{ContraDoc: the test fixed before mining fails.} With the inserted sentence false and
-every other claim true, \testname{verdict-world-ContraDoc} predicted that, where the contradiction is
+every other claim true, the verdict-world test on ContraDoc predicted that, where the contradiction is
 found, $\LCS$ rises more often than it falls. It rises on \extCdVerdEdgeIncGpt{} and falls on
 \extCdVerdEdgeDecGpt{} of \extCdVerdEdgeNGpt{} pairs ($p=\extCdVerdEdgePGpt$), and by source document
 in \extCdClVerdEdgeIncGpt{} against \extCdClVerdEdgeDecGpt{} of \extCdClVerdEdgeNGpt{}

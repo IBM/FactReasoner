@@ -42,7 +42,9 @@ matplotlib.use("pdf")
 import matplotlib.pyplot as plt  # noqa: E402
 
 BLUE, AQUA, ORANGE = "#2a78d6", "#1baf7a", "#eb6834"   # categorical slots 1, 3, 2
-LBLUE_DOM = "#9cc3ee"  # dominance figure: incomparable rises (light blue, not the variant green)
+# Outcome colours (Figs. 3-5, 7): blue is reserved for LCS and never marks an outcome. The good
+# outcome is a dark neutral, ties / "about equal" a light gray, the bad outcome orange.
+GOOD, GOOD2, TIE = "#3f3e3a", "#8f8d86", "#d9d8d1"   # GOOD2: a second good outcome (dominance)
 GRAY = "#898781"                                       # de-emphasis / muted ink
 PINK = "#f5b0cc"   # a light tint of categorical slot 5 (magenta #ee7fac): the truth-aware pairwise judge
                    # (validated with blue/green: CVD 7.7 vs green,
@@ -70,15 +72,17 @@ ROWS = [
     ("arm:graph_gptoss:lambda", "graph-level miner, gpt-oss", "ours"),
     ("arm:pair_gptoss:lambda", "pairwise miner, gpt-oss", "ours"),
     ("arm:pair_llama:lambda", "pairwise miner, Llama 3.3", "ours"),
-    ("header", "Simpler variants of LCS, GPT-6 graphs (Sec. 2.6)", None),
-    ("arm:graph_gpt6:indep", r"$\Lambda^{\perp}$ (no interaction)", "variant"),
-    ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{cl}}$ (no KL term)", "variant"),
+    ("header", "Other scores over the same GPT-6 graphs (Sec. 2.6)", None),
+    ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{cl}}$ (clause evidence, $\alpha=0$)", "variant"),
+    ("arm:graph_gpt6:indep", r"$\Lambda^{\perp}$ (independent evidence)", "variant"),
     ("arm:graph_gpt6:wsum", r"$\Sigma_{\pm}$ (signed sum)", "variant"),
+    ("arm:graph_gpt6:count", "signed count (supports minus conflicts)", "other"),
     ("header", "Baselines (rate one response)", None),
     ("base:judge_geval@gpt-6-sol", "LLM judge, G-Eval, GPT-6", "other"),
     ("base:judge_direct@gpt-6-sol", "LLM judge, 1–5 rating, GPT-6", "other"),
     ("fair:absolute__gpt-6-sol", "LLM judge, 1–5 rating with verdicts, GPT-6", "other"),
-    ("base:discourse_rc", "RC proxy", "other"),
+    ("e6:gpt6:5", "LLM judge, 0–100 rating with verdicts, GPT-6", "other"),
+    ("base:discourse_rc", "discourse cohesion proxy (DiscoScore RC)", "other"),
     ("base:control_markers_full", "discourse-marker count", "other"),
     ("base:control_precision", "factual precision (stance-aware)", "other"),
     ("base:discourse_entity_graph", "entity proxy", "other"),
@@ -137,6 +141,8 @@ def rows_for(d, key, group):
         rows = d["pairs"].get(arm, {}).get(ro, [])
     elif src == "fair":  # the fairer judges (scripts/run_fair_judges.py eval)
         rows = d.get("fair_pairs", {}).get(rest[0], [])
+    elif src == "e6":  # fine-scale judges (scripts/arr_review8_judges.py pair_rows.json)
+        rows = d.get("r8_pairs", {}).get(key, [])
     else:
         rows = d["pairs_baseline"].get(rest[0], [])
     inc = ("CONFLICT", "CHAIN", "SIGN")
@@ -171,12 +177,16 @@ def fig_ladders(d, out, spec=None, name="fig_ladders.pdf"):
     rows = [(k, partial(d, k.split(":")[1], lab) if k.startswith("arm:") else lab, kind)
             for k, lab, kind in (spec or ROWS)]
     n = len(rows)
-    fig, axes = plt.subplots(1, 3, figsize=(6.3, 0.172 * n + 0.75), sharey=True,
-                             gridspec_kw={"wspace": 0.12, "width_ratios": [1.0, 0.6, 1.0]})
+    # Drawn at its printed size (text width 6.3 in, scale 1), so every font size below is the
+    # printed size: at least 7 pt.
+    FS = 7.0
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, 0.122 * n + 0.74), sharey=True,
+                             gridspec_kw={"wspace": 0.1, "width_ratios": [1.0, 0.6, 1.0]})
+    fig.subplots_adjust(left=0.375, right=0.976, top=0.91, bottom=0.07)
     n_inc, n_inv = (len(rows_for(d, "arm:gold:lambda", g)) for g in ("inc", "inv"))
-    panels = [("inc", "ok", f"(a) {n_inc} increases: score rises (%)"),
-              ("inc", "falls", "(b) Increases: falls (%)"),
-              ("inv", "ok", f"(c) {n_inv} invariances kept (%)")]
+    panels = [("inc", "ok", f"(a) {n_inc} increases:\nscore rises (%)"),
+              ("inc", "falls", "(b) Increases:\nfalls (%)"),
+              ("inv", "ok", f"(c) {n_inv} invariances\nkept (%)")]
     H = 0.66
     for ax, (group, okkey, title) in zip(axes, panels):
         span = 62 if okkey == "falls" else 100
@@ -197,7 +207,7 @@ def fig_ladders(d, out, spec=None, name="fig_ladders.pdf"):
                 ax.barh(y, p, height=H, color=LIGHT_BLUE, linewidth=0, zorder=2)
                 ax.barh(y, pt, height=H, color=BLUE, linewidth=0, zorder=2)
                 if pt >= 12:
-                    ax.text(pt - 1.5, y, f"{pt:.0f}", va="center", ha="right", fontsize=6.6,
+                    ax.text(pt - 1.5, y, f"{pt:.0f}", va="center", ha="right", fontsize=FS,
                             color="white", fontweight="bold", zorder=4)
             else:
                 fill = (col if ours else AQUA if kind == "variant" else PINK if kind == "control"
@@ -205,7 +215,7 @@ def fig_ladders(d, out, spec=None, name="fig_ladders.pdf"):
                 ax.barh(y, p, height=H, color=fill, linewidth=0, zorder=2)
             ax.plot([lo, hi], [y, y], color=INK2, lw=0.8, zorder=3, solid_capstyle="butt")
             ax.text(max(hi, p) + 0.02 * span, y, f"{p:.0f}", va="center", ha="left",
-                    fontsize=6.9, color=INK if ours else INK2,
+                    fontsize=FS, color=INK if ours else INK2,
                     fontweight="bold" if ours else "normal")
         ax.set_xlim(0, 62 if okkey == "falls" else 112)
         ax.set_xticks([0, 25, 50] if okkey == "falls" else [0, 25, 50, 75, 100])
@@ -213,22 +223,22 @@ def fig_ladders(d, out, spec=None, name="fig_ladders.pdf"):
         ax.set_axisbelow(True)
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
-        ax.tick_params(axis="x", labelsize=6.8)
-        ax.set_title(title, fontsize=7.6, color=INK, loc="left", pad=4, fontweight="bold")
+        ax.tick_params(axis="x", labelsize=FS, pad=1.5)
+        ax.set_title(title, fontsize=7.6, color=INK, loc="left", pad=3, fontweight="bold")
         if group == "inc" and okkey == "ok":
             ax.axvline(50, color=INK2, lw=0.7, ls=(0, (3, 2)), zorder=1)
             hdr = [i for i, r in enumerate(rows) if r[0] == "header"]
             base_hdr = next(i for i, r in enumerate(rows)
                             if r[0] == "header" and r[1].startswith("Baselines"))
-            ax.text(51.5, base_hdr, "coin flip", ha="left", va="center", fontsize=6.4, color=INK2)
+            ax.text(51.5, base_hdr, "random score", ha="left", va="center", fontsize=FS, color=INK2)
             # legend for the split LCS bar, in the empty header row above the LCS rows
-            for x0, c, lab in ((1, BLUE, r"by more than $\tau$"), (50, LIGHT_BLUE, r"by at most $\tau$")):
+            for x0, c, lab in ((1, BLUE, r"by $>\tau$"), (57, LIGHT_BLUE, r"by $\leq\tau$")):
                 ax.add_patch(plt.Rectangle((x0, hdr[0] - 0.3), 5, 0.6, color=c, linewidth=0))
-                ax.text(x0 + 7, hdr[0], lab, va="center", fontsize=6.6, color=INK2)
+                ax.text(x0 + 7, hdr[0], lab, va="center", fontsize=FS, color=INK2)
     ax0 = axes[0]
     ax0.set_ylim(n - 0.3, -0.6)
     ax0.set_yticks(range(n))
-    ax0.set_yticklabels([label for _k, label, _kind in rows], fontsize=7)
+    ax0.set_yticklabels([label for _k, label, _kind in rows], fontsize=FS)
     for tick, (key, _l, kind) in zip(ax0.get_yticklabels(), rows):
         if key == "header":
             tick.set_fontweight("bold")
@@ -251,10 +261,10 @@ DOMINANCE_GROUPS = [
 
 def fig_dominance(d, out, source=None):
     """The ten Figure 5 miners, with separate panels and a readable shared legend."""
-    segs = [("ordered", BLUE, "Ordered as declared: LCS rises*"),
-            ("incomp_ok", LBLUE_DOM, "Incomparable: LCS rises"),
+    segs = [("ordered", GOOD, "Ordered as declared: LCS rises*"),
+            ("incomp_ok", GOOD2, "Incomparable: LCS rises"),
             ("incomp_bad", ORANGE, "Incomparable: LCS does not rise"),
-            ("backward", GRAY, "Equal or reversed: LCS ties or falls")]
+            ("backward", TIE, "Equal or reversed: LCS ties or falls")]
     arms = [arm for _, group in DOMINANCE_GROUPS for arm, _ in group]
     complete = {arm for arm, meta in d["arms"].items()
                 if arm.startswith(("graph_", "pair_")) and meta["n_items"] == d["n_items"]}
@@ -301,7 +311,8 @@ def fig_dominance(d, out, source=None):
                         edgecolor="white", linewidth=.55, zorder=2)
                 if width >= 7:
                     ax.text(left+width/2, y, str(row["counts"][key]), ha="center", va="center",
-                            fontsize=8, color=INK if key == "incomp_ok" else "white", zorder=3)
+                            fontsize=8, color=INK if key in ("incomp_ok", "backward") else "white",
+                            zorder=3)
                 left += width
         ax.set_yticks(range(len(group)))
         ax.set_yticklabels([label + (" *" if arm == "pair_llama" else "") for arm, label in group], fontsize=8.5)
@@ -383,6 +394,10 @@ def main() -> int:
     fair = os.path.join(os.path.dirname(args.json), "fair_judges", "eval.json")
     if os.path.exists(fair):
         d["fair_pairs"] = json.load(open(fair))["pairs"]
+    r8 = os.path.join(os.path.dirname(os.path.dirname(args.json)), "arr2027_review8", "judges",
+                      "pair_rows.json")
+    if os.path.exists(r8):
+        d["r8_pairs"] = json.load(open(r8))
     os.makedirs(args.out, exist_ok=True)
     todo = {"ladders": lambda: fig_ladders(d, args.out),
             "ladders_miners": lambda: fig_ladders_miners(args.json, args.out),

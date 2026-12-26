@@ -14,17 +14,19 @@
 \begin{abstract}
   Claim-level factuality metrics cannot distinguish responses with identical claims and truth values
   but different logical relations. We formalize \emph{logical coherence} as agreement between the
-  relations a response draws among its claims and their truth values. We introduce
-  the Logical Coherence Score (LCS), defined by a Markov random field, and prove that, for fixed 
-  claims and truth values, it strictly increases under every
-  coherence-improving change to the relations. On the synthetic LoCoBench benchmark, LCS with GPT-6-extracted relations
-  rises on \sThreeGraphGptLamIncPct\% of prescribed coherence improvements, compared with
-  \sThreeBGevalGptIncPct--\fjAbsIncRise\% for single-response GPT-6 judges and at most
-  \sThreeBCtlMarkersFullIncPct\% for text-based baselines, but, owing to extraction noise, keeps
-  only \sThreeGraphGptLamInvPct\% of declared invariances. On natural text, LCS falls on inserted contradictions
-  that the extractor finds, it does not track discourse-coherence ratings, and it correlates reasonably well with 
-  essay and argument-quality ratings. Human annotators agree with LCS on which relations conflict with the truth values,
-  but do not credit added or restated support. 
+  relations a response draws among its claims and the truth values a factuality pipeline commits to.
+  Modelling relations as weighted constraints in a Markov random field, we order relation graphs by
+  coherence and derive a one-parameter family of scores, including the Logical Coherence Score (LCS),
+  that strictly increases along this order; each member splits into the committed world's weighted
+  violations and a support term that ignores the verdicts. On the synthetic LoCoBench benchmark,
+  given gold claims and verdicts, LCS with GPT-6-extracted relations rises on
+  \sThreeGraphGptLamIncPct\% of prescribed coherence improvements, against \rjFineGptFiveRise\% for a
+  GPT-6 judge that sees the verdicts; a signed count of the same relations does nearly as well, and
+  re-extraction limits invariance to \sThreeGraphGptLamInvPct\%. On natural text, LCS falls on
+  inserted contradictions that the extractor finds, but the extractor's recall keeps it below a
+  direct contradiction prompt, and it does not track discourse-coherence ratings. Human annotators
+  judge deriving a falsehood from a truth less coherent, as every member of the family does, but do
+  not credit added or restated support.
 \end{abstract}
 
 \input{sec_intro}

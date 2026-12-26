@@ -14,8 +14,8 @@ TEXINPUTS="$OUT:${TEXINPUTS:-}" latexmk -pdf -interaction=nonstopmode -outdir="$
 for d in main supplement; do
   # TeX wraps long output paths, sometimes inside the word "pages".
   pages=$(tr -d '[:space:]' <"$OUT/$d.log" | sed -nE 's/.*Outputwrittenon.*\(([0-9]+)pages.*/\1 pages/p')
-  undef=$(rg -c 'LaTeX Warning: Reference .* undefined' "$OUT/$d.log" || true)
-  multi=$(rg -c 'Label .* multiply defined' "$OUT/$d.log" || true)
+  undef=$(grep -c 'LaTeX Warning: Reference .* undefined' "$OUT/$d.log" || true)
+  multi=$(grep -c 'Label .* multiply defined' "$OUT/$d.log" || true)
   undef=${undef:-0}
   multi=${multi:-0}
   if [[ -z "$pages" ]]; then

@@ -217,8 +217,8 @@ Sense & Coupling & Response excerpt, and why this sense rather than a neighbor \
     shows that} \textbf{the mandatory 500-hour check was skipped}.'' $A$ supports $B$ without
     causing it: a record is evidence, not a mechanism. \\
 \sense{Condition} & \ent
-  & ``\textbf{A part is cleared for airframe use} \emph{only if} \uline{its alloy meets the
-    reference specification}.'' $B$ is asserted contingent on $A$; nearly any dependence can be
+  & ``\emph{If} \uline{a part's alloy meets the reference specification}, \textbf{the part is cleared
+    for airframe use}.'' $B$ is asserted contingent on $A$; nearly any dependence can be
     reread as a condition. \\
 \sense{Instantiation} & \ent
   & ``\uline{Several suppliers failed the 2023 audit} --- \emph{for instance}, \textbf{the Tucson
@@ -625,7 +625,9 @@ maximum or minimum, so the table takes at most two values: a two-valued table.
 \paragraph{Row-stochastic tables.}
 \label{supp:rowstoch}
 A natural alternative to Eq.~\ref{eq:psi} makes the asymmetric
-tables row-stochastic in the source, so that a false premise leaves its conclusion at the prior.
+tables row-stochastic in the source, so that a false premise leaves its conclusion at the prior; the
+symmetric \eqv{} and \exc{} tables are doubly stochastic, and the \cnc{} table below, whose rows sum to
+$1.5-p$ and $0.5+p$, is not stochastic but is the variant whose cells match the claims that follow.
 Row-major over $(0,0),(0,1),(1,0),(1,1)$, with $\pi_0=\frac12$:
 $\ent=[1{-}\pi_0,\pi_0,1{-}p,p]$, $\con=[1{-}\pi_0,\pi_0,p,1{-}p]$, $\eqv=[p,1{-}p,1{-}p,p]$,
 $\exc=[1{-}p,p,p,1{-}p]$, $\cnc=[1{-}p,\pi_0,\pi_0,p]$. By Theorem~\ref{thm:necessity}, at $\xs=\one$
@@ -677,8 +679,9 @@ next proposition adds the ceiling of $\LCS$ quoted in \S\ref{supp:range}.
 \label{prop:lcs-bounds}
 If $\R$ has no \cnc{} or \exc{} relation, the priors are flat, $n\ge2$ and $\xs\ne\mathbf0$,
 then $\PR(\xs)\le\PR(\mathbf0)$, hence $\PR(\xs)<\frac12$ and $\LCS<1-2^{-n}$. The bound is a
-supremum: a chain of \eqv{} relations through all claims at $\xs=\one$ approaches it as the weights
-tend to $1$.
+supremum at every $\xs\ne\mathbf0$: at $\xs=\one$ a chain of \eqv{} relations through all claims
+approaches it as the weights tend to $1$, and in general an \eqv{} chain through the true claims plus,
+for each false claim $f$ and one true claim $t$, the relations $t\con f$ and $f\Rightarrow t$ does.
 \end{proposition}
 
 \begin{proof}
@@ -689,7 +692,9 @@ $\pi(\mathbf0)=\pi(\xs)$, so $\PR(\xs)\le\PR(\mathbf0)$. The two worlds are dist
 at least two others have positive mass, so $2\PR(\xs)\le\PR(\xs)+\PR(\mathbf0)<1$. Then
 $\operatorname{logit}\PR(\xs)<0$ and $-\operatorname{logit}2^{-n}=\log(2^n-1)$, so
 $W<\log(2^n-1)$ and $\LCS<\sigma(\log(2^n-1))=1-2^{-n}$. For the supremum, \eqv{}s at weights tending
-to $1$ leave only $\one$ and $\mathbf0$, each with mass tending to $\frac12$.
+to $1$ leave only $\one$ and $\mathbf0$, each with mass tending to $\frac12$. In the general
+construction the chain makes the true claims agree; if they are all true, $t\con f$ makes every $f$
+false, giving $\xs$, and if they are all false, $f\Rightarrow t$ does, giving $\mathbf0$.
 \end{proof}
 The all-false world is never penalized by \ent{}, \eqv{} or \con{}, so forcing a nonzero $\xs$ needs \cnc{}
 or \exc{}. \S\ref{supp:verify} checks it on \vaCeilTrials{} random graphs; for $n=5$ the largest
@@ -781,8 +786,10 @@ order-free.
 \#P-hard to compute in general (App.~\ref{app:further}). This holds even when every relation is a contradiction of one fixed rational
 weight $p\in(0,1)$: the table of $\psi_{\con}$ has no zero entry and rank $2$, so it is neither of product
 type nor pure affine, and the weighted Boolean \#CSP dichotomy makes the partition function
-\#P-hard \citep{dyer2009weighted}. (That dichotomy lets a constraint repeat a variable; the
-resulting unary factor $\psi_{\con}(x_i,x_i)$ is a product prior, which the guarantees allow.)
+\#P-hard \citep{dyer2009weighted}. That dichotomy lets a constraint repeat a variable; the
+resulting unary factor $\psi_{\con}(x_i,x_i)$ acts as a non-flat product prior, which the guarantees
+allow, so the statement is hardness over product priors. Hardness with flat priors does not follow
+from this argument.
 
 \subsubsection{A Three-Claim Example by Hand}
 \label{supp:three-claim}

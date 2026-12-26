@@ -3,120 +3,87 @@
 \label{sec:discussion}
 %% ============================================================================
 
-We formalized logical coherence as agreement between a response's claim relations 
-and claim truth values, and defined an ordering of relation graphs by coherence 
-improvements. Derived from a coherence MRF, LCS strictly increases under these improvements, 
-while its boundedness and the diminishing gains of $\Lambda$ limit the effects of redundant support. 
-Its decomposition enables linear-time variants, among which clause evidence preserves 
-monotonicity and invariance to equivalent encodings, with comparable empirical performance; annotators did not share the 
-interactions separating the two, so we recommend it unless padding matters. 
-On LoCoBench, LCS with GPT-6 relations detects more coherence improvements than any 
-single-response baseline or the pairwise control, although extraction noise limits invariance. 
-On natural text, LCS decreases when contradictions are detected and remains distinct from 
-discourse coherence. Human annotators agree with LCS on how relations treat false claims but do 
-not credit added support among true claims, which remains a design choice of the construct; we 
-therefore recommend reporting violated relations alongside LCS. 
-LCS thus complements claim-level factuality by assessing whether a 
-response's relations agree with its facts, without claiming to establish inferential validity.
-
-% We formalized logical coherence as the agreement between the relations a response draws among its
-% claims and the truth values of those claims, and ordered relation graphs by coherence improvements.
-% LCS, read from a coherence MRF, strictly increases under every such improvement for fixed claims and
-% truth values; being bounded, with diminishing gains, it is also robust to padding with restated
-% support. Its decomposition yields linear-time variants, of which clause evidence keeps monotonicity
-% and invariance to equivalent encodings and performs alike in our evaluations. On LoCoBench, LCS
-% with GPT-6 relations detects more improvements than every single-response baseline and the pairwise
-% control, while extraction noise limits its invariance. On natural text, it falls on the
-% contradictions the miner finds and does not track discourse coherence. LCS thus complements
-% claim-level factuality: it assesses whether a response's relations agree with its facts, not
-% whether its inferences are valid.
+We formalized logical coherence as agreement between a response's claim relations and the truth
+values a factuality pipeline commits to, and derived a family of scores, LCS among them, that
+strictly increases in the resulting order on relation graphs. Each member splits into the committed
+world's violation cost and a verdict-free support term; none sees intrinsic inconsistency, which
+should be reported where nonzero. On LoCoBench the family, like a signed count of the same relations,
+detects more improvements than single-response judges; extraction limits invariance and recall.
+Annotators share the family's penalty for relations that conflict with the truth values but not its
+credit for added support, so we recommend reporting the violation cost beside the score.
 
 \section*{Limitations}\label{sec:limitations}
 
 \paragraph{What the score measures.} Logical coherence here is truth-functional. Couplings are
 material constraints: as in material implication \citep{anderson1975}, a support into a true
 conclusion is satisfied by any premise, so the relevance of a premise and the validity of an
-inference are not modeled. A non-sequitur between two true claims, stated explicitly, raises $\LCS$
-about as often as a valid inference does (App.~\ref{app:nonseq}). The score is therefore not a
-fallacy detector: on Touch\'e's Reddit comments it does not separate fallacious comments from similar
-valid ones (App.~\ref{app:touche}). Nor does it measure discourse coherence or argument quality.
-Missing support is neutral and restating a claim earns support, which SummEval's raters penalize,
-and on natural text its signal is mostly the density of mined support: on ASAP essays it is about
-as well captured by a relation count (App.~\ref{app:asap}), and on Webis arguments it does not order
-pairs of similar length (App.~\ref{app:webis}).
+inference are not modeled, and an explicit non-sequitur between true claims earns credit
+(App.~\ref{app:nonseq}). A support's credit depends only on whether the committed world satisfies it,
+so deriving a falsehood from a falsehood earns what deriving a truth from a truth does, and a
+falsehood can support a truth; a premise-gated variant removes that credit at the cost of
+presentation invariance (Proposition~\ref{prop:falseprem}). The score is not a fallacy detector
+(App.~\ref{app:touche}), nor a measure of discourse coherence or argument quality: missing support is
+neutral, restating a claim earns support, and on natural text the signal is mostly the density of
+mined support (Apps.~\ref{app:asap} and~\ref{app:webis}).
 
 \paragraph{Scope of the guarantee.} Monotonicity holds with respect to the relation graph, for fixed
 claims and a fixed committed world. When relations change in both directions, the graphs can be
 incomparable, the score nets the changes, and no ordering is guaranteed; on such graphs no strictly
 monotone score can reflect the coherence order (App.~\ref{app:converse}). For responses with
-different claim sets, as in every natural-text test (\S\ref{sec:exp-external}), $\LCS$ is a reading
-on a common scale rather than a guaranteed order, and it also moves with $\pi(\xs)$, so unlinked
-claims change it; $\Lambda$ and clause evidence ignore them (App.~\ref{app:which}). The necessity
-results (App.~\ref{app:why}) fix the relation tables and the world at which the model is read, but
-not the functional form of the score.
+different claim sets, as in every natural-text test, the scores are readings on a common scale
+rather than a guaranteed order; $\LCS$ also moves with $\pi(\xs)$, so unlinked claims change it,
+while $\Lambda$ ignores them and gives the same conclusions (App.~\ref{app:ext-lambda}). The
+necessity results (App.~\ref{app:why}) fix the relation tables and the world at which the model is
+read, but not the functional form of the score.
 
-\paragraph{Modeling choices.} Truth values are binary and relations are binary, so graded truth,
-relations among three or more claims and a contradiction within one claim cannot be represented.
-The sense taxonomy and its relation tables are design choices, and relation weights come from
-strength bands rather than calibrated probabilities (App.~\ref{app:weight-sensitivity}). The
-interaction term that separates $\LCS$ from clause evidence has no established accuracy advantage
-on any evaluation here. It ignores the verdicts, so a relation that refutes a falsehood by citing a
-claim can discount an inference drawn from that claim under the conditions of
-Lemma~\ref{lem:contested} (App.~\ref{app:decomp}); we have no argument that this is desirable. It
-also gives $\Lambda$ diminishing gains for repeated support and bounds $\LCS$, while the additive
-variants count each copy in full (App.~\ref{app:zstress}). Near saturation, the logistic compresses
-real steps in $\Lambda$: the smallest gold rises, above $\LCS=\alGoldUnresLcsHi$, fall below $\tau$
-(App.~\ref{app:loco-bytype}). Complementary constraints of equal weight, such as an equivalence and
-an exclusion on one pair, cancel and score as uninformative rather than incoherent. Finally, $\LCS$
-needs the partition function $Z_\R$, which is \#P-hard in general; it is exact here only because the
-graphs are small, and approximate inference preserves the guarantees only up to the approximation
-(App.~\ref{app:further}). Clause evidence needs no $Z_\R$ and costs $O(|\R|)$, but does not bound
-support.
+\paragraph{Modeling choices.} Truth values and relations are binary, so graded truth, relations among
+three or more claims and a contradiction within one claim cannot be represented. The sense taxonomy,
+its relation tables and the weights' strength bands are design choices
+(App.~\ref{app:weight-sensitivity}), and the weight clip bounds how much one confident conflict can
+cost, while a support's credit is bounded for $\alpha>0$ (App.~\ref{app:asym}). The choice of
+$\alpha$ has no established accuracy advantage on any evaluation here (App.~\ref{app:equiv}). The
+support term ignores the verdicts, so in $\LCS$ a relation that refutes a falsehood by citing a claim
+can discount an inference drawn from that claim (Lemma~\ref{lem:contested}); we have no argument that
+this is desirable. For $\alpha>0$ repeated support gains less, while clause evidence counts each copy
+in full (App.~\ref{app:zstress}), and near saturation the logistic compresses real steps
+(App.~\ref{app:loco-bytype}). A relation set's intrinsic inconsistency is invisible to every member
+(Proposition~\ref{prop:blind}) and must be reported separately. $\LCS$ needs the partition function
+$Z_\R$, which is \#P-hard in general; it is exact here only because the graphs are small, and
+approximate inference preserves the guarantees only up to the approximation (App.~\ref{app:further}).
 
 \paragraph{Dependence on extracted relations.} The guarantee concerns the graph, not the text, so the
-pipeline is only as good as its miner. Weaker miners leave more LoCoBench pairs outside the guarantee:
-\sThreeGraphGptDomForward{} of the \sThreeNIncPairs{} increases are ordered as declared with GPT-6,
-\sThreePairLlamaDomForward{} with the pairwise Llama miner. Because re-extraction changes the graph,
-$\LCS$ keeps only \sThreeGraphGptLamInvPct--\sThreeGraphMuseLamInvPct\% of the invariance pairs with
-the GPT-6, DeepSeek and Muse graph-level miners and at most \sThreeGraphOssLamInvPct\% with the
-others. On natural text, the miner finds only \extCdRecallInsertGpt\% and \extCpConfStrongGpt\% of the
-inserted ContraDoc and ChatProtect contradictions (App.~\ref{app:ext-contra}), and re-mining the same
-text alone moves \the\numexpr100-\extSecNoiseInvGpt\relax\% of ContraDoc scores beyond $\tau$. The
-miner also labels juxtaposed contradictory claims \sense{Refutation}, which the taxonomy reserves for
-asserted incompatibilities, so the verdict world credits a text that sets a falsehood against a truth
-as if it refuted it (App.~\ref{app:ext-further}). No score can stop a miner from hallucinating
-support.
+pipeline is only as good as its miner. Weaker miners leave more LoCoBench pairs outside the guarantee
+(App.~\ref{app:loco-mined}), and because re-extraction changes the graph, invariance is limited by
+the miner's stability, which more samples improve only partly (App.~\ref{app:stability}). On natural
+text, the miner's recall bounds contradiction detection (App.~\ref{app:ext-contra}) and re-mining
+alone moves many long-document scores (App.~\ref{app:ext-order}). The miner also labels juxtaposed
+contradictory claims \sense{Refutation}, which the taxonomy reserves for asserted incompatibilities,
+so the verdict world can credit a text that sets a falsehood against a truth as if it refuted it
+(App.~\ref{app:ext-further}). No score can stop a miner from hallucinating support.
 
 \paragraph{Dependence on verdicts.} At the verdict world, the score inherits the factuality
-pipeline's errors: a wrong verdict can flip the sign of the relations at that claim. On LoCoBench's
-gold graphs, flipping one verdict of a claim with a relation moves $\LCS$ by a median of
-\flipMedian{}, and the change grows with the claim's degree (App.~\ref{app:loco-verdicts}). Verdicts
-are binary, so a claim the evidence neither supports nor refutes is treated as false. The main
+pipeline's errors: a wrong verdict flips the sign of the relations at that claim, and the change
+grows with the claim's degree (Corollary~\ref{cor:flip}; App.~\ref{app:loco-verdicts}). Verdicts are
+binary, so a claim the evidence neither supports nor refutes is treated as false. The main
 evaluations take the committed world as given, with flat priors (Apps.~\ref{app:twostage}
-and~\ref{app:priors} examine non-flat priors and soft verdicts). Most natural-text tests read the
-all-true world, and where verdicts exist (ContraDoc, a ChatProtect subset, ExpertQA), the analyses do
-not establish a benefit from reading the verdict world (App.~\ref{app:ext-further}).
+and~\ref{app:priors}). Most natural-text tests read the all-true world, and where verdicts exist the
+analyses do not establish a benefit from reading the verdict world (App.~\ref{app:ext-further}).
 
-\paragraph{Scope of the evidence.} LoCoBench's responses were written by a single generator (Claude
-Opus~5) and admitted by a single model committee (GPT-6.1, Gemini~3.1 Pro and Claude Opus~5.5); its
-gold relations and verdicts are model-derived, not human annotations (App.~\ref{app:loco-data}). The
-ladders are diagnostic, not a sample of how real responses argue: rungs differ in one or two spliced
-sentences with explicit markers, and claims are given rather than extracted. The gold-graph results
-hold by construction and check the implementation, not accuracy. The committee shares a vendor with
-the miner and with the generator, and explicit markers favor any extractor that reads connectives, so
-the mined-graph results on LoCoBench are optimistic and do not establish extraction accuracy on
-natural text. Other vendors' miners do reach GPT-6's pair-level F1 (DeepSeek
-\sThreeGraphDeepseekPairF, Muse \sThreeGraphMusePairF, GPT-6 \sThreeGraphGptPairF), but with
-Llama-3.3-70B (\sThreeGraphLlamaPairF) $\LCS$ falls on \sThreeGraphLlamaLamIncFallsPct\% of the
-increases (App.~\ref{app:loco-mined}). No natural-text dataset here rates logical coherence. Of the
-twelve tests fixed before mining, four fail with GPT-6, and \testname{contradiction-ChatProtect} also
-fails with gpt-oss-120b (App.~\ref{app:ext-analysis-status}); the follow-up analyses are exploratory.
-The ExpertQA analysis relies on one expert's labels per answer and on answers selected to contain an
-incorrect claim (App.~\ref{app:expertqa}); the essay analysis uses one prompt and one miner, is
-correlational, and samples \asapPerLevel{} essays per score level, which inflates its correlations.
-The miner, judges and committee are proprietary models served through APIs, so their outputs may not
-be reproducible over time, and the local scoring times of App.~\ref{app:cost} do not establish API
-latency or cost.
+\paragraph{Scope of the evidence.} LoCoBench's responses come from a single generator and were
+admitted by a single model committee; its gold relations and verdicts are model-derived, not human
+annotations (App.~\ref{app:loco-data}). The ladders are diagnostic, not a sample of how real
+responses argue: rungs differ in one or two spliced sentences with explicit markers, and claims are
+given rather than extracted. The gold-graph results check the implementation, not accuracy. The
+committee shares a vendor with the miner and with the generator, and explicit markers favor any
+extractor that reads connectives, so the mined-graph results are optimistic and do not establish
+extraction accuracy on natural text, although miners from other vendors match GPT-6
+(App.~\ref{app:loco-mined}). No natural-text dataset here rates logical coherence. Several planned
+tests fail (Table~\ref{tab:planned}); the follow-up analyses are exploratory, and the tie rule and
+$\tau$ were fixed on a pilot split that overlaps the test split slightly (App.~\ref{app:loco-data}).
+The ExpertQA analysis relies on one expert's labels per answer (App.~\ref{app:expertqa}); the essay
+analysis uses one prompt and one miner and is correlational (App.~\ref{app:asap}). The miner, judges
+and committee are proprietary models served through APIs, so their outputs may not be reproducible
+over time, and local scoring times (App.~\ref{app:cost}) do not establish API latency or cost.
 
 \section*{Ethics Statement}
 

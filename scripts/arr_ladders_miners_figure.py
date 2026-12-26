@@ -27,14 +27,16 @@ from locobench_model_names import MODEL_NAMES, SWEEP_NAMES
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "docs/arr2027/coherence"
 RESULTS = ROOT / "results/arr2027_slot3_test"
-BLUE, LIGHT_BLUE = "#246cb4", "#b5d5ef"
-ORANGE, LIGHT_ORANGE = "#bf6021", "#efceb1"
-GREEN, GRAY = "#398365", "#b6b6b1"
+# The paper's score palette (Figure 2, arr_slot3_figures): LCS blue on every miner, its variants
+# green, baselines gray, the pairwise control pink. The single-response judges are baselines, so
+# their three protocols are three grays; orange is kept for bad outcomes (Figures 3-5, 7).
+BLUE, LIGHT_BLUE = "#2a78d6", "#9dc8f7"
+GREEN, GRAY = "#1baf7a", "#c6c5be"
 PINK = "#f5b0cc"  # the pairwise control, as in Figure 2 (arr_slot3_figures.PINK)
 INK, GRID = "#252525", "#e3e3df"
-PROTOCOLS = [("geval", "G-Eval", "#707070"),
-             ("direct", "Direct 1–5", "#ba7428"),
-             ("absverd", "1–5 with verdicts", "#398365")]
+PROTOCOLS = [("geval", "G-Eval", "#45443f"),
+             ("direct", "Direct 1–5", "#8f8d86"),
+             ("absverd", "1–5 with verdicts", "#cfcdc5")]
 GRAPH = [("graph_gpt6", "GPT-6"), ("graph_deepseek", "DeepSeek"),
          ("graph_muse", "Muse"), ("graph_gptoss", "gpt-oss"), ("graph_llama", "Llama 3.3")]
 PAIR = [("pair_deepseek", "DeepSeek"), ("pair_muse", "Muse"), ("pair_glm", "GLM"),
@@ -141,12 +143,15 @@ def collect(eval_path):
 
 
 def draw(data, out):
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7,
+    # Drawn at its printed size (text width 6.3 in), so every font size is printed: >= 7 pt.
+    FS = 7.0
+    plt.rcParams.update({"font.family": "sans-serif",
+                         "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": FS,
                          "pdf.fonttype": 42, "axes.edgecolor": "#bdbdb7"})
     rows = data["rows"]
-    fig, axes = plt.subplots(1, 3, figsize=(6.9, 7.95), sharey=True,
-                             gridspec_kw={"width_ratios": [1, .65, 1], "wspace": .17})
-    fig.subplots_adjust(left=.255, right=.98, top=.945, bottom=.055)
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, 7.55), sharey=True,
+                             gridspec_kw={"width_ratios": [1, .65, 1], "wspace": .14})
+    fig.subplots_adjust(left=.27, right=.975, top=.935, bottom=.05)
     y, ticks, labels, headers = 0., [], [], []
 
     def header(label, color=INK):
@@ -156,26 +161,26 @@ def draw(data, out):
         y += .85
 
     def plot_row(row, pos, height=.49):
-        colors = {"gold": BLUE, "graph": BLUE, "pair": ORANGE, "variant": GREEN,
+        colors = {"gold": BLUE, "graph": BLUE, "pair": BLUE, "variant": GREEN,
                   "surface": GRAY, "precision": GRAY, "control": PINK,
                   "judge": dict((p, c) for p, _, c in PROTOCOLS).get(row.get("protocol"))}
         color = colors[row["kind"]]
         for ax, field in zip(axes, ("rise", "fall", "kept")):
             value, lo, hi = row["metrics"][field]
             if field == "rise" and "resolved_rise" in row:
-                ax.barh(pos, value, height=height, color=LIGHT_ORANGE if row["kind"] == "pair" else LIGHT_BLUE, zorder=2)
+                ax.barh(pos, value, height=height, color=LIGHT_BLUE, zorder=2)
                 resolved = row["resolved_rise"]
                 ax.barh(pos, resolved, height=height, color=color, zorder=2)
                 if resolved >= 12:
-                    ax.text(resolved-1.4, pos, f"{resolved:.0f}", ha="right", va="center", fontsize=6,
+                    ax.text(resolved-1.4, pos, f"{resolved:.0f}", ha="right", va="center", fontsize=FS,
                             color="white", zorder=4)
             else:
                 ax.barh(pos, value, height=height, color=color, zorder=2)
             ax.hlines(pos, lo, hi, color=INK, linewidth=.6, zorder=3)
-            ax.text(max(value, hi)+1.6, pos, f"{value:.0f}", va="center", fontsize=6.2, color=INK)
+            ax.text(max(value, hi)+1.6, pos, f"{value:.0f}", va="center", fontsize=FS, color=INK)
 
     groups = [("LCS / gold", "gold", BLUE), ("LCS / graph-level miners", "graph", BLUE),
-              ("LCS / pairwise miners", "pair", ORANGE), ("Variants / GPT-6 graphs", "variant", GREEN),
+              ("LCS / pairwise miners", "pair", BLUE), ("Variants / GPT-6 graphs", "variant", GREEN),
               ("Baselines (rate one response)", ("surface", "precision"), INK)]
 
     def group(title, kinds, color=INK):
@@ -203,22 +208,22 @@ def draw(data, out):
         ax.set_xlim(0, 68 if ax is axes[1] else 113)
         ax.set_xticks([0, 25, 50] if ax is axes[1] else [0, 25, 50, 75, 100])
         ax.set_ylim(y-.2, -.5)
-        ax.set_title(title, fontsize=7.2, fontweight="bold", loc="left", pad=7)
-        ax.tick_params(axis="both", length=0, labelsize=6.8)
+        ax.set_title(title, fontsize=7.5, fontweight="bold", loc="left", pad=6)
+        ax.tick_params(axis="both", length=0, labelsize=FS)
         ax.grid(axis="x", color=GRID, linewidth=.45)
         ax.set_axisbelow(True)
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         for pos, _, _ in headers:
             ax.axhline(pos-.4, color=GRID, linewidth=.55)
-    axes[0].set_yticks(ticks, labels, fontsize=7)
+    axes[0].set_yticks(ticks, labels, fontsize=FS)
     for pos, label, color in headers:
         axes[0].text(-.34, pos, label, transform=axes[0].get_yaxis_transform(),
-                     ha="left", va="center", fontsize=7, color=color, fontweight="bold", clip_on=False)
+                     ha="left", va="center", fontsize=FS, color=color, fontweight="bold", clip_on=False)
     fig.legend([Patch(facecolor=c) for _, _, c in PROTOCOLS], [label for _, label, _ in PROTOCOLS],
-               loc="upper center", bbox_to_anchor=(.59, 1.034), ncol=3, frameon=False,
-               fontsize=7, title="Single-response judges: top / middle / bottom bar", title_fontsize=6.7)
-    fig.text(.255, .016, r"LCS rises: dark = step $>\tau$; pale = further rises $\leq\tau$.  Whiskers: 95% family bootstrap.", fontsize=6.5)
+               loc="upper center", bbox_to_anchor=(.62, 1.012), ncol=3, frameon=False,
+               fontsize=FS, title="Single-response judges: top / middle / bottom bar", title_fontsize=FS)
+    fig.text(.27, .014, r"LCS rises: dark = step $>\tau$; pale = further rises $\leq\tau$.  Whiskers: 95% family bootstrap.", fontsize=FS)
     out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"fig_ladders_miners.{ext}", dpi=190, bbox_inches="tight", pad_inches=.035)

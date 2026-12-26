@@ -14,7 +14,7 @@
 %% ============================================================================
 
 This appendix follows \S\ref{sec:exp-external}. After the data and protocol
-(App.~\ref{app:ext-protocol}), one subsection supports each panel of Figure~\ref{fig:natural}:
+(App.~\ref{app:ext-protocol}), one subsection supports each paragraph of \S\ref{sec:exp-external}:
 detected contradictions (App.~\ref{app:ext-contra}), discourse coherence
 (App.~\ref{app:ext-logical}), paragraph reordering (App.~\ref{app:ext-order}), and essay and
 argument quality (App.~\ref{app:argq}). App.~\ref{app:ext-further} reads the verdict world where
@@ -60,17 +60,55 @@ score's own scale as a tie. The baselines are the single-text baselines of
 tests at $\alpha=0.05$ on the untied pairs, and again with each source document's or topic's mean
 change counted once.
 
+\paragraph{Texts with different claim counts.}\label{app:ext-lambda} $\LCS$ moves with
+$\pi(\xs)=2^{-n}$, so across texts with different numbers of claims it is not a function of $\Lambda$
+alone; $\Lambda$ is the comparison quantity that ignores unlinked claims. Every cross-text result
+holds with $\Lambda$ in place of $\LCS$: SummEval $\rho=\rtSeRhoLamGpt$ (with $\LCS$,
+$\rtSeRhoLcsGpt$); ASAP partial $\rho$ after length \rtAsapParLam, and \rtAsapRobLam{} after the
+relation count as well; Webis partial $\rho$ \rtWebisParLam{} and matched-pair accuracy
+\rtWebisMatchedLam. The largest gap $|\LCS-\sigma(\Lambda)|$ is \rtSeMaxGapGpt{} on SummEval and
+\rtAsapMaxGap{} on ASAP. ContraDoc pairs differ by one claim and change on \rtCdDisagreeGpt{} pairs;
+ChatProtect is discussed in App.~\ref{app:ext-contra}.
+
 \paragraph{Planned and exploratory analyses.}\label{app:ext-analysis-status}
-The original evaluation plan fixed twelve tests before mining. Four fail with GPT-6: the two
-mined-graph order tests, which compared stability with discourse baselines;
-\testname{verdict-world-ContraDoc}; and \testname{recall-by-scope}, which predicted
-higher recall for within-sentence and local contradictions than global ones.
-With gpt-oss, \testname{contradiction-ChatProtect} also fails.
-The matched order designs of App.~\ref{app:ext-order} supersede the earlier
-permutation design. The found/missed splits, effect-size threshold analyses,
-clustered comparisons, the dedicated detector of the supplementary material, and essay and argument-quality
-analyses are exploratory. These follow-ups explain the main results; they are
-not independent confirmatory tests.
+The original evaluation plan, committed to our repository before mining but not registered
+externally, fixed twelve tests (Table~\ref{tab:planned}). By their planned criteria \rtPlanFailGpt{}
+fail with GPT-6 and \rtPlanFailOss{} with gpt-oss; with Holm's correction over the twelve,
+\rtPlanFailHolmGpt{} and \rtPlanFailHolmOss{} fail, the SummEval test among them, since its
+equivalence to zero is not established (App.~\ref{app:ext-logical}). The failing order tests compared
+stability with discourse baselines in a design the matched order designs of App.~\ref{app:ext-order}
+supersede; the scope test predicted higher recall for within-sentence and local contradictions than
+for global ones. The found/missed splits, effect-size threshold analyses, clustered comparisons,
+contradiction baselines, the dedicated detector of the supplementary material, and the essay and
+argument-quality analyses are exploratory; they explain the main results, not confirm them.
+
+\begin{table}[!tp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{GPT-6} & \multicolumn{2}{c}{gpt-oss} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Planned test & plan & Holm $p$ & plan & Holm $p$ \\
+\midrule
+Order, gold graphs & \rtPlanOrderGoldPassGpt & \rtPlanOrderGoldHolmGpt & \rtPlanOrderGoldPassOss & \rtPlanOrderGoldHolmOss \\
+Order, LoCoBench (mined) & \rtPlanOrderLocoPassGpt & \rtPlanOrderLocoHolmGpt & \rtPlanOrderLocoPassOss & \rtPlanOrderLocoHolmOss \\
+Order, ContraDoc (mined) & \rtPlanOrderCdPassGpt & \rtPlanOrderCdHolmGpt & \rtPlanOrderCdPassOss & \rtPlanOrderCdHolmOss \\
+SummEval, $|\rho|<0.1$ & \rtPlanSummEvalPassGpt & \rtPlanSummEvalHolmGpt & \rtPlanSummEvalPassOss & \rtPlanSummEvalHolmOss \\
+Contradiction, ContraDoc & \rtPlanContraCdPassGpt & \rtPlanContraCdHolmGpt & \rtPlanContraCdPassOss & \rtPlanContraCdHolmOss \\
+Verdict world, ContraDoc & \rtPlanVerdictCdPassGpt & \rtPlanVerdictCdHolmGpt & \rtPlanVerdictCdPassOss & \rtPlanVerdictCdHolmOss \\
+Recall by contradiction scope & \rtPlanRecallScopePassGpt & \rtPlanRecallScopeHolmGpt & \rtPlanRecallScopePassOss & \rtPlanRecallScopeHolmOss \\
+Sign sweep & \rtPlanSignSweepPassGpt & \rtPlanSignSweepHolmGpt & \rtPlanSignSweepPassOss & \rtPlanSignSweepHolmOss \\
+Miner, ChatProtect & \rtPlanMinerCpPassGpt & \rtPlanMinerCpHolmGpt & \rtPlanMinerCpPassOss & \rtPlanMinerCpHolmOss \\
+Contradiction, ChatProtect & \rtPlanContraCpPassGpt & \rtPlanContraCpHolmGpt & \rtPlanContraCpPassOss & \rtPlanContraCpHolmOss \\
+GDTB: no relation vs coupling & \rtPlanGdtbNonePassGpt & \rtPlanGdtbNoneHolmGpt & \rtPlanGdtbNonePassOss & \rtPlanGdtbNoneHolmOss \\
+GDTB: explicit vs implicit & \rtPlanGdtbExplicitPassGpt & \rtPlanGdtbExplicitHolmGpt & \rtPlanGdtbExplicitPassOss & \rtPlanGdtbExplicitHolmOss \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The twelve planned natural-text tests.} ``plan'': the outcome under the planned
+criterion; Holm $p$ over the twelve tests per miner (--: a deterministic check).}
+\label{tab:planned}
+\end{table}
 
 %% ----------------------------------------------------------------------------
 \subsection{Detected Contradictions Lower the Score}
@@ -129,6 +167,42 @@ represent. \extCdFpGpt\% of the clean documents receive a graph alarm. ChatProte
 \extCpConfStrongGpt\% on contradictory pairs and \extCpConfNoneGpt\% on consistent controls. These
 are benchmark alarms, not independent precision judgments.
 
+\paragraph{Contradiction baselines.} Table~\ref{tab:contra-base} compares $\LCS$ with three
+detectors on the same pairs (G-Eval on a sample of ChatProtect): a direct GPT-6 prompt for the
+probability that the text contradicts itself (one run; prompt in the supplementary material), read
+as a flag at 50 or as a probability; G-Eval; and an NLI detector (\rcNliModel), the maximum
+contradiction probability over sentence pairs. The direct prompt is the strongest detector; read as
+a probability it falls on most consistent controls too (\pctr{\rcCpCtlDetFallPct}\%), while the flag
+does not. G-Eval falls on most insertions and most controls alike, and the NLI maximum saturates on
+ContraDoc's long documents. $\LCS$ is competitive only where the miner finds the contradiction.
+
+\begin{table}[!tp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Falls (\%) & ContraDoc & ChatProtect & Controls \\
+\midrule
+$\LCS$, all pairs & \pctr{\rcCdAllLcsFallPct} & \pctr{\rcCpAllLcsFallPct} & \pctr{\rcCpCtlLcsFallPct} \\
+$\LCS$, found & \pctr{\rcCdFoundLcsFallPct} & \pctr{\rcCpFoundLcsFallPct} & -- \\
+Direct prompt, flag & \pctr{\rcCdAllDetFlagFallPct} & \pctr{\rcCpAllDetFlagFallPct} & \pctr{\rcCpCtlDetFlagFallPct} \\
+Direct prompt, probability & \pctr{\rcCdAllDetFallPct} & \pctr{\rcCpAllDetFallPct} & \pctr{\rcCpCtlDetFallPct} \\
+G-Eval & \pctr{\rcCdAllGevalFallPct} & \pctr{\rcCpAllGevalFallPct} & \pctr{\rcCpCtlGevalFallPct} \\
+NLI maximum & \pctr{\rcCdAllNliFallPct} & \pctr{\rcCpAllNliFallPct} & \pctr{\rcCpCtlNliFallPct} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Contradiction detectors} (falls beyond $\tau=\rcTau$; ``Controls'': ChatProtect's
+consistent insertions, where a fall is a false alarm). G-Eval: \rcCpAllGevalN{} of \rcCpAllGevalPop{}
+ChatProtect pairs.}
+\label{tab:contra-base}
+\end{table}
+
+\paragraph{Claim count.} On ChatProtect the added sentence is a new claim, which lowers $\pi(\xs)$ and
+so moves $\LCS$ even when it is unlinked. Exactly, $\LCS$ falls on \rtCpDisagreeGpt{} more pairs than
+$\Lambda$, all missed contradictions: $\Lambda$ falls on \rtCpLamDecGpt{} pairs and rises on
+\rtCpLamIncGpt, so the planned contradiction test still passes; the largest gap $|\LCS-\sigma(\Lambda)|$ is
+\rtCpMaxGapGpt. On ContraDoc the two differ on \rtCdDisagreeGpt{} pairs.
+
 %% ----------------------------------------------------------------------------
 \subsection{Discourse Coherence: SummEval}
 \label{app:ext-logical}
@@ -183,7 +257,7 @@ supplies expert claim labels. None supplies human logical-coherence ratings with
 that the verdict-world reading is better.
 
 \paragraph{ContraDoc: the test fixed before mining fails.} With the inserted sentence false and
-every other claim true, \testname{verdict-world-ContraDoc} predicted that, where the contradiction is
+every other claim true, the verdict-world test on ContraDoc predicted that, where the contradiction is
 found, $\LCS$ rises more often than it falls. It rises on \extCdVerdEdgeIncGpt{} and falls on
 \extCdVerdEdgeDecGpt{} of \extCdVerdEdgeNGpt{} pairs ($p=\extCdVerdEdgePGpt$): the predicted
 direction, but the test fails, with GPT-6 and with gpt-oss. The relations are not at fault:
@@ -207,7 +281,7 @@ texts juxtapose the two claims and never assert that they cannot both hold, whic
 defines the sense (App.~\ref{app:estimation}). The miner thus flags unasserted inconsistency, which
 the taxonomy leaves out, and the contradiction results on natural text rest on that. At the verdict
 world the same relation reads as a refutation of whichever claim is false, so a text that asserts a
-falsehood against its own truth gains, exactly as one that refutes it. \testname{verdict-world-ContraDoc}
+falsehood against its own truth gains, exactly as one that refutes it. The verdict-world test on ContraDoc
 predicted exactly that credit, so even a pass would not have validated the verdict world. The score
 cannot tell the two apart; asserting the falsehood is left to the factuality score, which is why we
 report the two together (Ethics Statement).

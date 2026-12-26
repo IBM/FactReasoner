@@ -99,9 +99,35 @@ def direct() -> str:
     return _fmt(DIRECT_COHERENCE_PROMPT)
 
 
+def contra_prob() -> str:
+    """Review 8 (T2.19): the direct contradiction detector on the insertion pairs."""
+    return _fmt(_script_constants("arr_review8_contra")["CONTRA_PROB_PROMPT"])
+
+
 def verdict_abs() -> str:
     c = _script_constants("run_fair_judges")
     return _fmt(c["ABSOLUTE"], construct=c["CONSTRUCT"])
+
+
+def verdict_100() -> str:
+    """The truth-aware 0-100 rating of the LoCoBench E6 package (review 8, T2.18), assembled by
+    ``scripts/locobench_experiments.rating_prompt(item, "truth", 101)`` on a stub item whose
+    question and response are placeholders; the claims line becomes ``{claims}`` (numbered,
+    each marked [TRUE] or [FALSE], as in JUDGE_VERDICT_ABS)."""
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    import locobench_experiments as LX
+
+    stub = {"meta": {"framing": "{question}"}, "response": "{response}",
+            "atoms": [{"text": "<CLAIM>", "factual": True}]}
+    text = LX.rating_prompt(stub, "truth", 101)
+    assert text.count("1. <CLAIM> [TRUE]") == 1
+    return text.replace("1. <CLAIM> [TRUE]", "{claims}")
+
+
+def verdict_100_construct() -> str:
+    """Review 8: JUDGE_VERDICT_ABS on a 0-100 scale (scripts/arr_review8_judges.ABSOLUTE100)."""
+    c = _script_constants("run_fair_judges")
+    return _fmt(_script_constants("arr_review8_judges")["ABSOLUTE100"], construct=c["CONSTRUCT"])
 
 
 def pairwise_verdicts() -> str:
@@ -217,7 +243,10 @@ PROMPTS = {
     "VERIFIER_CLOSED_BOOK": verifier,
     "JUDGE_GEVAL": geval,
     "JUDGE_DIRECT": direct,
+    "JUDGE_CONTRA_PROB": contra_prob,
     "JUDGE_VERDICT_ABS": verdict_abs,
+    "JUDGE_VERDICT_100": verdict_100,
+    "JUDGE_VERDICT_100_CONSTRUCT": verdict_100_construct,
     "JUDGE_PAIRWISE_VERDICTS": pairwise_verdicts,
     "JUDGE_WEBIS_LOGIC": webis_logic,
     "JUDGE_TOUCHE_FALLACY": touche_fallacy,

@@ -83,7 +83,8 @@ def main() -> int:
 
     def sci(x):
         e = int(math.floor(math.log10(x)))
-        return f"{x / 10 ** e:.0f}\\times10^{{{e}}}"
+        # Round UP to two significant digits so "to within" is never understated.
+        return f"{math.ceil(x / 10 ** e * 10) / 10:.1f}\\times10^{{{e}}}"
 
     def m(name, val):
         name = "".join(digits[int(c)] if c.isdigit() else c for c in name)

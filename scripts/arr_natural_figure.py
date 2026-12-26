@@ -7,13 +7,13 @@ Every number is read from the paper's own macro files (numbers_ext.tex, numbers_
 asap_numbers.tex), which scripts/ext_eval.py, scripts/arr_appendix_ext.py and scripts/asap_lcs.py
 write, so the figure and the text cannot disagree. GPT-6 graph-level miner, every claim true.
 
-(a) Contradictions: falls / no change / rises of LCS when a sentence is added, at the threshold tau
-    (a change of at most tau is no change), split by whether the miner found the contradiction,
-    with ChatProtect's consistent second sentences as the control.
+(a) Contradictions: falls / no change / rises when a sentence is added, at the threshold tau
+    (a change of at most tau is no change), for LCS (split by whether the miner found the
+    contradiction), a direct GPT-6 contradiction prompt read as a yes/no flag and G-Eval, with
+    ChatProtect's consistent second sentences as the control (numbers_r8_contra.tex,
+    scripts/arr_review8_contra.py). The order analysis is in the appendix.
 (b) SummEval: Spearman rho with expert coherence ratings, with 95% bootstrap intervals.
-(c) Order, matched designs: share of texts kept within tau when the unchanged text is mined (or
-    judged) again, and when its paragraphs are permuted. The gap is the order effect.
-(d) ASAP 2.0 essays: partial Spearman rho with the human score after removing length (last row:
+(c) ASAP 2.0 essays: partial Spearman rho with the human score after removing length (last row:
     length and the relation count both removed).
 Palette: LCS in categorical slot 1 (blue), its simpler variants in green, other comparisons in
 muted gray, as in Figure 2.
@@ -35,7 +35,7 @@ GRID, AXIS = "#e1e0d9", "#c3c2b7"
 def load_macros(texdir: str) -> dict[str, float]:
     """Numeric \\newcommand values of the macro files, with \\ensuremath and $+$/$-$ stripped."""
     out: dict[str, float] = {}
-    for name in ("numbers_ext.tex", "numbers_appext.tex", "asap_numbers.tex"):
+    for name in ("numbers_ext.tex", "numbers_appext.tex", "asap_numbers.tex", "numbers_r8_contra.tex"):
         text = open(os.path.join(texdir, name)).read()
         for m in re.finditer(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*)\}\s*$", text, re.M):
             raw = m.group(2).replace("\\ensuremath{", "").replace("$-$", "-").replace("$+$", "+")
@@ -66,29 +66,26 @@ def main() -> int:
         "xtick.major.size": 2.5, "ytick.major.size": 0, "xtick.labelsize": 8, "pdf.fonttype": 42,
     })
     FS, FT = 8.2, 9.2          # labels and values; panel titles
-    W, H = 6.3, 3.6
+    W, H = 6.3, 3.7
     fig = plt.figure(figsize=(W, H))
-    # Explicit layout: a label column, a plot and (for dot panels) a value column per panel.
-    LEFT, RIGHT = (0.215, 0.455), (0.735, 0.935)
-    A_RIGHT = 0.375            # panel (a) bars end here; its value table follows
-    TOP, BOT = (0.6, 0.845), (0.075, 0.345)
-    ax_a = fig.add_axes([LEFT[0], TOP[0], A_RIGHT - LEFT[0], TOP[1] + 0.045 - TOP[0]])
+    # Layout: panel (a) fills the left column; (b) and (d) are stacked on the right.
+    LEFT, RIGHT = (0.255, 0.395), (0.735, 0.935)
+    TOP, BOT = (0.6, 0.86), (0.075, 0.37)
+    ax_a = fig.add_axes([LEFT[0], BOT[0], LEFT[1] - LEFT[0], TOP[1] - BOT[0]])
     ax_b = fig.add_axes([RIGHT[0], TOP[0], RIGHT[1] - RIGHT[0], TOP[1] - TOP[0]])
-    ax_c = fig.add_axes([LEFT[0], BOT[0], LEFT[1] - LEFT[0], BOT[1] - BOT[0]])
     ax_d = fig.add_axes([RIGHT[0], BOT[0], RIGHT[1] - RIGHT[0], BOT[1] - BOT[0]])
     LBLUE, LGRAY, LGREEN = "#a9cdf5", "#cfcec7", "#a6dfc8"
+    FALL, RISE = "#3f3e3a", ORANGE   # outcome colours; blue stays reserved for LCS
 
     def title(x, y, head, finding):
         fig.text(x, y, head, fontsize=FT, fontweight="bold", color=INK, va="bottom")
         fig.text(x, y - 0.012, finding, fontsize=FS + 0.3, color=INK2, va="top")
 
-    title(0.0, TOP[1] + 0.112, "(a) Adding a contradicting sentence",
-          "LCS falls when the miner finds the contradiction")
-    title(0.52, TOP[1] + 0.112, "(b) Rated discourse coherence (SummEval)",
+    title(0.0, TOP[1] + 0.105, "(a) Adding a contradicting sentence",
+          "LCS falls when the miner finds it; a direct prompt finds more")
+    title(0.52, TOP[1] + 0.105, "(b) Rated discourse coherence (SummEval)",
           "LCS is not a proxy for it")
-    title(0.0, BOT[1] + 0.095, "(c) Permuting paragraphs",
-          "LCS moves little more than re-mining; G-Eval far more")
-    title(0.52, BOT[1] + 0.095, "(d) Essay quality beyond length (ASAP 2.0)",
+    title(0.52, BOT[1] + 0.095, "(c) Essay quality beyond length (ASAP 2.0)",
           "LCS tracks the score, about as well as a relation count")
 
     def frame(ax):
@@ -99,42 +96,53 @@ def main() -> int:
     def ylabels(ax, ys, labels, styles):
         ax.set_yticks(ys, labels, fontsize=FS)
         for t, st in zip(ax.get_yticklabels(), styles):
-            t.set_color(INK if st in ("ours", "head") else INK2)
+            t.set_color(BLUE if st == "ours" else INK if st == "head" else INK2)
             if st == "head":
                 t.set_fontweight("bold")
 
-    # (a) contradictions: grouped rows, split bars ----------------------------------
+    # (a) contradictions: one row per method on the same pairs ---------------------------
     ax = ax_a
     groups = [
-        ("Contradiction found", [("ContraDoc", "aeCdFound"), ("ChatProtect", "aeCpFound")]),
-        ("Contradiction missed", [("ContraDoc", "aeCdMissed"), ("ChatProtect", "aeCpMissed")]),
-        ("Control: consistent sentence", [("ChatProtect", "aeCpCtl")]),
+        ("ContraDoc insertions", "Cd", "All", [
+            ("LCS, miner found it", "Found", "Lcs", "ours"),
+            ("LCS, all pairs", "All", "Lcs", "ours"),
+            ("contradiction prompt", "All", "DetFlag", "row"),
+            ("G-Eval judge", "All", "Geval", "row")]),
+        ("ChatProtect insertions", "Cp", "All", [
+            ("LCS, miner found it", "Found", "Lcs", "ours"),
+            ("LCS, all pairs", "All", "Lcs", "ours"),
+            ("contradiction prompt", "All", "DetFlag", "row"),
+            ("G-Eval judge", "All", "Geval", "row")]),
+        ("Control: consistent sentence", "Cp", "Ctl", [
+            ("LCS", "Ctl", "Lcs", "ours"),
+            ("contradiction prompt", "Ctl", "DetFlag", "row"),
+            ("G-Eval judge", "Ctl", "Geval", "row")]),
     ]
     ys, labels, styles, y = [], [], [], 0.0
-    # The shares are printed in a two-column table to the right of the bars, never inside them.
     trf = blend(fig.transFigure, ax.transData)
-    COLS = ((0.426, "falls", BLUE), (0.488, "rises", ORANGE))
+    COLS = ((0.448, "falls", FALL), (0.508, "rises", RISE))
     for x, lab, c in COLS:
         ax.text(x, -1.05, lab, transform=trf, ha="right", va="center", fontsize=FS, color=INK2)
-        ax.add_patch(plt.Rectangle((x - 0.052, -1.3), 0.008, 0.5, transform=trf, color=c,
+        ax.add_patch(plt.Rectangle((x - 0.054, -1.3), 0.007, 0.5, transform=trf, color=c,
                                    linewidth=0, clip_on=False))
-    ax.add_patch(plt.Rectangle((0, -1.3), 8, 0.5, color=LIGHT, linewidth=0, clip_on=False))
-    ax.text(11, -1.05, r"no change ($\leq\tau$)", va="center", fontsize=FS, color=INK2)
-    for head, members in groups:
-        ys.append(y); labels.append(head); styles.append("head"); head_y = y
+    ax.add_patch(plt.Rectangle((40, -1.3), 8, 0.5, color=LIGHT, linewidth=0, clip_on=False))
+    ax.text(51, -1.05, r"$\leq\tau$", va="center", fontsize=FS, color=INK2)
+    for head, ds, _g, members in groups:
+        ys.append(y); labels.append(head); styles.append("head")
         y += 1
-        for lab, key in members:
-            n = M[key + "NGpt"]
-            f, r = 100 * M[key + "LcsTauDecGpt"] / n, 100 * M[key + "LcsTauIncGpt"] / n
+        for lab, grp, meth, st in members:
+            key = f"rc{ds}{grp}{meth}"
+            n = M[key + "Fall"] + M[key + "Tie"] + M[key + "Rise"]
+            f, r = 100 * M[key + "Fall"] / n, 100 * M[key + "Rise"] / n
             t = 100 - f - r
-            for left, width, col in ((0, f, BLUE), (f, t, LIGHT), (f + t, r, ORANGE)):
-                ax.barh(y, width, left=left, color=col, height=0.78, edgecolor="white", linewidth=1.0)
+            for left, width, col in ((0, f, FALL), (f, t, LIGHT), (f + t, r, RISE)):
+                ax.barh(y, width, left=left, color=col, height=0.74, edgecolor="white", linewidth=0.8)
             for (x, _lab, _c), v in zip(COLS, (f, r)):
                 ax.text(x, y, f"{v:.0f}%", transform=trf, ha="right", va="center", fontsize=FS,
-                        color=INK, fontweight="bold" if v >= 50 else "normal")
-            ys.append(y); labels.append(f"{lab} ({int(n)})"); styles.append("row")
+                        color=INK, fontweight="bold" if st == "ours" else "normal")
+            ys.append(y); labels.append(f"{lab} ({int(n)})"); styles.append(st)
             y += 1
-        y += 0.25
+        y += 0.3
     ylabels(ax, ys, labels, styles)
     ax.set_ylim(y - 0.6, -1.5)
     ax.set_xlim(0, 100)
@@ -174,34 +182,6 @@ def main() -> int:
         ("number of restatements", *g("extSeCountRestateRhoCohGpt"), False),
         ("LCS, restatements dropped", *g("extSeNoRestateNonEmptyRhoCohGpt"), True),
     ], (-0.45, 0.8), [-0.4, 0, 0.4, 0.8], r"Spearman $\rho$ with expert ratings", sep_after=0)
-
-    # (c) order: dumbbells -------------------------------------------------------------
-    ax = ax_c
-    od = [
-        ("LCS, LoCoBench", M["extLmNoiseInvGpt"], M["extLmPermInvGpt"], True),
-        ("LCS, ContraDoc", M["extSecNoiseInvGpt"], M["extSecPermInvGpt"], True),
-        ("G-Eval, LoCoBench", M["extLmJudgeNoiseInv"], M["extLmJudgePermInv"], False),
-        ("G-Eval, ContraDoc", M["extSecJudgeNoiseInv"], M["extSecJudgePermInv"], False),
-    ]
-    for i, (lab, again, perm, ours) in enumerate(od, start=1):
-        c, lc = (BLUE, LBLUE) if ours else (GRAY, LGRAY)
-        ax.plot([perm, again], [i, i], color=lc, lw=3.2, zorder=2, solid_capstyle="round")
-        ax.plot(again, i, "o", ms=6.2, mfc="white", mec=c, mew=1.4, zorder=3)
-        ax.plot(perm, i, "o", ms=6.2, color=c, mec="white", mew=0.8, zorder=4)
-        ax.text(min(perm, again) - 4, i, f"{perm:.0f}", ha="right", va="center", fontsize=FS,
-                color=INK if ours else INK2, fontweight="bold" if ours else "normal")
-        ax.text(max(perm, again) + 4, i, f"{again:.0f}", ha="left", va="center", fontsize=FS,
-                color=INK if ours else INK2, fontweight="bold" if ours else "normal")
-    ylabels(ax, range(1, len(od) + 1), [r[0] for r in od], ["ours" if r[3] else "row" for r in od])
-    ax.set_xlim(0, 100)
-    ax.set_xticks([0, 50, 100], ["0", "50", "100%"])
-    ax.set_ylim(len(od) + 0.5, -0.4)
-    ax.plot(2, 0, "o", ms=6, color=INK2, mec="white", clip_on=False)
-    ax.text(6, 0, "permuted", fontsize=FS, va="center", color=INK2)
-    ax.plot(46, 0, "o", ms=6, mfc="white", mec=INK2, mew=1.4, clip_on=False)
-    ax.text(50, 0, "same text again", fontsize=FS, va="center", color=INK2)
-    ax.set_xlabel(r"texts whose score moves by at most $\tau$", fontsize=FS)
-    frame(ax)
 
     # (d) essays ------------------------------------------------------------------------
     dots(ax_d, [

@@ -8,16 +8,20 @@
 \newcommand{\mtvy}{9.2mm}
 \newcommand{\mtvbox}{21mm}
 \newcommand{\dscale}{12}
+% Text at least 7 pt printed (review 8): claim labels, node names and relation names one size up
+% from the shared styles in preamble.tex, so their subscripts are 6 pt.
+\tikzset{atom/.append style={font=\footnotesize}, prlab/.append style={font=\footnotesize}}
+\renewcommand{\claimref}[1]{\mbox{\textcolor{blue!55!black}{\scriptsize[$a_{\text{\fontsize{6}{6}\selectfont#1}}$]}}}
 % #1 zero-axis x (mm); #2 list i/label/value/negative-flag
 \newcommand{\dbars}[2]{%
   \begin{tikzpicture}[x=1mm, y=1mm]
     \def\zx{#1}\def\rh{3.4}
-    \node[font=\scriptsize\bfseries,anchor=west] at (0,2.6) {$\Delta_r$ (change in $\Lambda$)};
+    \node[font=\footnotesize\bfseries,anchor=west] at (0,2.4) {$\Delta_r$ (change in $\Lambda$)};
     \foreach \i/\lab/\v/\neg in {#2}
     {
       \pgfmathsetmacro{\y}{-\i*\rh}
       \pgfmathsetmacro{\w}{\v*\dscale}
-      \node[anchor=west,font=\scriptsize] at (0,\y) {\lab};
+      \node[anchor=west,font=\footnotesize] at (0,\y) {\lab};
       \ifnum\neg=1
         \fill[red!30!white,draw=red!60!black,line width=0.3pt]
              (\zx+\w,\y-1.1) rectangle (\zx,\y+1.1);
@@ -123,7 +127,7 @@
 
 \smallskip
 \noindent\rule{\textwidth}{0.4pt}\\[1pt]
-{\small\textbf{Logical coherence score} (verdict polarity, Def.~\ref{def:score}):\quad
+{\small\textbf{Logical coherence score} (at the verdict world, Def.~\ref{def:score}):\quad
  A:\ $\LCS=\textcolor{blue!55!black}{\mathbf{\vyALCS}}$
  \qquad\qquad
  B:\ $\LCS=\textcolor{red!60!black}{\mathbf{\vyBLCS}}$}

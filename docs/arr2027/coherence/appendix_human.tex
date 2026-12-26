@@ -2,15 +2,19 @@
 \label{app:human}
 
 This appendix extends \S\ref{sec:exp-human}. The design, hypotheses, tests and exclusion rule
-were fixed, and the analysis code committed, before annotation began; the supplementary material
-lists the deviations and gives the full tables.
+were fixed, and the analysis code committed to our repository, before annotation began; they were not
+registered externally. The supplementary material lists the deviations and gives the full tables.
 
 \subsection{Design}
 \label{app:human-design}
 
 \paragraph{Annotators.} \hxReadersWordCap{} annotators took part
-voluntarily and unpaid (Ethics Statement). Four annotators were registered; one did not take part,
-and a fifth, added as a pre-specified addendum before any result was seen, read the same screens.
+voluntarily and unpaid (Ethics Statement). All are graduate-student researchers; annotator~4 is an
+author of neither paper, and whether annotators~1--3 are authors was not recorded, so no analysis
+separates authors from non-authors. No expertise beyond graduate training in the field was required
+or recorded. Four annotators were registered; one did not take part,
+and a fifth, added in a committed addendum after annotation had begun but before any result was
+seen, read the same screens.
 Following the addendum rule, the fifth annotator's reading of an item counts only where the item lacks
 a registered reading (\hxSubA{} Block~A and \hxSubBOne{} Block~B1 readings). We number the
 annotators 1--4; annotator~4 is the addendum annotator. Annotators were
@@ -22,7 +26,8 @@ each claim marked true or false, that differ in one edit. Block~A asks which ver
 logically coherent (or ``about equal''); Block~A0 asks, without the
 definition, which version ``reasons better: do the connections it draws between its claims hold
 up?''. Block~A has \hxItemsA{} pairs of thirteen edit types, each read by \hxRatersPerItem{}
-annotators; Block~A0 has \hxItemsNaive{} pairs of four types, read by everyone, from other families.
+annotators, or two on \rtHsTwoReadingItemsA{} pairs where no reading could be substituted
+(\rtHsJudgmentsA{} judgments); Block~A0 has \hxItemsNaive{} pairs of four types, read by everyone, from other families.
 Five types are confirmatory, tested over item majorities with Holm's correction:
 \begin{itemize}[leftmargin=1.1em,itemsep=0pt,topsep=2pt]
 \item[H1] \emph{repetition}: a new inference is preferred to a restated one (saturation);
@@ -40,7 +45,7 @@ tests detect only strong shared preferences, of about three in four items.
 
 \paragraph{Block B.} \hsBAnswers{} ExpertQA answers, stratified by $\LCS$ quartile, length,
 expert factual precision and the presence of a violated relation, are shown with the experts'
-claim labels (unsure claims as ``unverified''). \hxRatersPerItem{} annotators rate each for logical
+claim labels (unsure claims as ``unverified''). Each is rated by \hxRatersPerItem{} annotators for logical
 coherence (with our definition) and then for organization and clarity, on a scale of
 1--\hxScaleMax. In Block~B2, annotators check \hsKMinedChecks{} relations mined by GPT-6 and
 \hsKDistractorChecks{} distractors on \hxBTwoAnswers{} of the answers: whether the answer asserts
@@ -96,7 +101,7 @@ version (\hxROnePaddingLcs\% of their judgments) and annotator~2 never does. H4 
 $p=\hsHFourPHolm$). H5 has no clear direction (\hxSelfconMajLcs{} item majorities for the declared
 incompatibility, \hxSelfconMajOther{} for no link), so it does not call for a stance-aware reading
 of conflicts between asserted claims. With every reading of all annotators, the conclusions are the
-same (H3 $p=\hsAllHThreeP$, H4 Holm $p=\hsAllHFourPHolm$).
+same (H3 $p=\hsAllHThreeP$, H4 Holm $p\hsAllHFourPHolm$).
 
 \paragraph{Exploratory types.} Where annotators discriminate, they do not credit relations among
 claims of the same truth value. They prefer leaving two falsehoods unlinked to inferring one from
@@ -112,6 +117,53 @@ definition, annotators also prefer the restated inference to the new one (\hxNai
 of \hsNaiveRepetitionItems{} items). The rewording control is judged about equal on
 \hxControlTie\% of judgments. Krippendorff's $\alpha$ is \hsAlphaA{} over Block~A and
 \hsAlphaNaive{} over Block~A0.
+
+\paragraph{The family and the tie rule.} Table~\ref{tab:human-family} scores members of the family
+against the item majorities. $\LCS$ predicts a strict preference on every item, so on types where
+annotators answer ``about equal'' it earns half credit at best; counting changes of at most $\tau$
+as ties raises its mean from \rtHsMeanHypLcsStrict\% to \rtHsMeanHypLcsTau\%. Clause evidence ties
+the new and the restated inference and the premise items, and $\Lambda_\infty$ ties every edit that
+only adds support, so it matches the majorities best (\rtHsMeanHypLinfStrict\%; precision, which ties on every
+item with the same claims and truth values, \rtHsMeanHypPrecStrict\%); neither is useful on the
+ladders, where support is planted (\S\ref{sec:experiments}). The premise-gated $\Lambda$ agrees as $\LCS$ does. The table is
+exploratory: the registered analysis scores $\LCS$ alone with strict preferences.
+
+\begin{table}[!tp]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{$\LCS$} & $\Lambda_0$ & $\Lambda_\infty$ & gated & prec. & judge \\
+\cmidrule(lr){2-3}
+Type & strict & $\tau$ & & & & & \\
+\midrule
+H1 repetition & \rtHsRepetitionLcsStrict & \rtHsRepetitionLcsTau & \rtHsRepetitionLinStrict & \rtHsRepetitionLinfStrict & \rtHsRepetitionGatedStrict & \rtHsRepetitionPrecStrict & \rtHsRepetitionJudgeStrict \\
+H2 premise & \rtHsPremiseLcsStrict & \rtHsPremiseLcsTau & \rtHsPremiseLinStrict & \rtHsPremiseLinfStrict & \rtHsPremiseGatedStrict & \rtHsPremisePrecStrict & \rtHsPremiseJudgeStrict \\
+H3 padding & \rtHsPaddingLcsStrict & \rtHsPaddingLcsTau & \rtHsPaddingLinStrict & \rtHsPaddingLinfStrict & \rtHsPaddingGatedStrict & \rtHsPaddingPrecStrict & \rtHsPaddingJudgeStrict \\
+H4 derive $T\to F$ & \rtHsSignDeriveLcsStrict & \rtHsSignDeriveLcsTau & \rtHsSignDeriveLinStrict & \rtHsSignDeriveLinfStrict & \rtHsSignDeriveGatedStrict & \rtHsSignDerivePrecStrict & \rtHsSignDeriveJudgeStrict \\
+H5 self-conflict & \rtHsSelfconLcsStrict & \rtHsSelfconLcsTau & \rtHsSelfconLinStrict & \rtHsSelfconLinfStrict & \rtHsSelfconGatedStrict & \rtHsSelfconPrecStrict & \rtHsSelfconJudgeStrict \\
+Mean, H1--H5 & \rtHsMeanHypLcsStrict & \rtHsMeanHypLcsTau & \rtHsMeanHypLinStrict & \rtHsMeanHypLinfStrict & \rtHsMeanHypGatedStrict & \rtHsMeanHypPrecStrict & \rtHsMeanHypJudgeStrict \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Agreement (\%) with the item majorities} on the gold graphs, Block~A, scored as in
+Table~\ref{tab:human}. $\tau$: changes of at most $\tau=\sThreeTol$ count as ties; $\Lambda_0$:
+clause evidence; gated: $\Lambda$ without supports from claims false at $\xs$; judge: the GPT-6
+pairwise verdict judge.}
+\label{tab:human-family}
+\end{table}
+
+\paragraph{The companion study.} The LoCoBench study \citep{anonlocobench} found the longer
+\cp{chain} preferred on \rtLbChainAgree{} of \rtLbChainN{} pairs (\rtLbChainJudgeHigher{} of
+\rtLbChainJudgeTotal{} judgments), whereas here the longer chain gets \hxChainLcs\% of judgments,
+\hxChainTie\% ``about equal'' and \hxChainOther\% against. The items are of the same construction
+but not the same pairs: this study avoided the companion's second-task families. The difference
+follows the instructions. The companion asked which response reasons better; our brief defines
+coherence as relations fitting their truth values and asks for ``about equal'' when both versions
+fit equally well, which an added valid inference among true claims does. Training, display and the
+mix of edit types also differ. Credit for support among true claims is therefore a property of the
+construct that our brief made explicit, not a finding against it; the sign rule holds under both
+briefs. Neither study defines LoCoBench's ground truth: the declared orders follow from the gold
+relations, which a model committee confirmed (App.~\ref{app:loco-data}), and the coherence order at
+the verdicts; both human studies test whether readers share those orders.
 
 \begin{figure*}[t]
 \centering

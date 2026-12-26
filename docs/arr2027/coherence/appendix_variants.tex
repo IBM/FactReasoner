@@ -27,6 +27,17 @@ quantities recur: $v_r=\pi(E_r)$, the prior mass of the assignments $r$ forbids;
   of $r$ alone. Since $Z_{\{r\}}=1-p_rv_r$,
   $\KL_r=\log(1-p_rv_r)+w_rv_r$.
 
+\begin{proposition}[Decomposition]
+\label{prop:decomp}
+For any $\R$ and priors, (i) $\Lambda(\R)=\sum_{r\in\R}\lambda_r-I_\R$, where $\lambda_r=\Lambda(\{r\})$
+equals $-\log(1-p_rv_r)$ for a support and $\log\frac{1-p_r}{1-p_rv_r}$ for a conflict, and
+$I_\R=\log Z_\R-\sum_r\log(1-p_rv_r)$ is a sum over the connected components of the relation graph;
+and (ii) $\Lambda(\R)=\Llin(\R)-\KL(\pi\,\|\,\PR)$.
+\end{proposition}
+
+Part (ii) is the case $\alpha\in\{0,1\}$ of Prop.~\ref{prop:anatomy}; dropping the interaction $I_\R$
+in (i) gives the independent evidence.
+
 \input{appendix_decomposition}
 
 \subsubsection{The Clause Evidence \texorpdfstring{$\Llin$}{}}
@@ -43,7 +54,7 @@ For any $\R$, priors and $\xs$:
 \item A support contributes $w_rv_r\ge0$ and a conflict $-w_r(1-v_r)\le0$, strictly when
   $p_r>0$. At positive weight, violating a relation costs exactly $\frac{1-v_r}{v_r}$ times
   what satisfying it earns; at weight $0$ both contributions vanish.
-\item $\Llin$ meets R1 strictly and R2, and is normalized.
+\item $\Llin=\Lambda_0$ meets R1 and R2, and is normalized.
 \item $-\sum_{r\in\Rcon}w_r(1-v_r)\le\Llin$. For $n\ge2$, $\Llin$ has no upper bound over relation graphs:
   $m$ copies of a positive-weight support contribute $m\,w_rv_r$.
 \item $\Llin(\R_1\uplus\R_2)=\Llin(\R_1)+\Llin(\R_2)$ for any $\R_1,\R_2$, whether or not they share
@@ -57,11 +68,10 @@ For any $\R$, priors and $\xs$:
 
 \begin{proof}
 (i) The term is $w_r(v_r-\ind{\xs\in E_r})$, with $0<v_r<1$ (App.~\ref{app:var-setup}).
-It vanishes at $p_r=0$; otherwise $w_r>0$, so the stated signs and ratio follow. (ii) R1: $w_r$ is strictly increasing in $p_r$ and
-$0$ at $p_r=0$, so adding or strengthening a support adds a strictly positive amount, and deleting
-or weakening a conflict removes a strictly negative one; strictness needs $0<v_r<1$, which positive
-priors give. R2: Prop.~\ref{prop:decomp}(ii) writes $\Llin$ as a function of $\PR$ and $\pi$. Normalized:
-$\Llin(\varnothing)=0$. (iii) Supports contribute positive terms; $m$ copies contribute $m$ equal
+It vanishes at $p_r=0$; otherwise $w_r>0$, so the stated signs and ratio follow. (ii) $\Llin=\Lambda_0$ (Prop.~\ref{prop:anatomy}), so Theorem~\ref{thm:mono} applies. Under an
+elementary improvement the change is explicit: $w_r$ is strictly increasing in $p_r$ and $0$ at
+$p_r=0$, so adding or strengthening a support adds a strictly positive amount, and deleting or
+weakening a conflict removes a strictly negative one. (iii) Supports contribute positive terms; $m$ copies contribute $m$ equal
 terms. (iv) $\Llin$ is a sum over relations. (v) The functional is
 $\sum_\phi\bigl(\log\phi(\xs)-\E_\pi\log\phi\bigr)$ over the relation factors $\phi$, because
 $\log Z$ cancels as in the proof of Prop.~\ref{prop:decomp}(ii); adding $\psi$ adds its own term. (vi) $v_r=\pi(E_r)\to\ind{\xs\in
@@ -80,7 +90,8 @@ For any $\R$, priors and $\xs$:
 \begin{enumerate}[label=(\roman*),leftmargin=1.6em,itemsep=1pt,topsep=2pt]
 \item $\lambda_r=-\log(1-p_rv_r)$ for a support and $\log\frac{1-p_r}{1-p_rv_r}$ for a conflict, and
   $\Lambda^{\perp}=\Llin-\sum_r\KL_r$.
-\item $\Lambda^{\perp}$ meets R1 and is normalized, but does not meet R2.
+\item $\Lambda^{\perp}$ is strictly monotone under elementary improvements and normalized, but meets
+  neither R2 nor R1 in general.
 \item $\sum_{r\in\Rcon}\lambda_r\le\Lambda^{\perp}\le-\sum_{r\in\Rsup}\log(1-v_r)$, the second
   strictly if $\Rsup\ne\varnothing$, and $m$ copies of a relation contribute $m\lambda_r$.
 \end{enumerate}
@@ -90,6 +101,8 @@ For any $\R$, priors and $\xs$:
 (i) The closed forms are $\log\psi_r(\xs)-\log(1-p_rv_r)$. For one relation, Prop.~\ref{prop:decomp}(ii)
 reads $\lambda_r=w_r(v_r-\ind{\xs\in E_r})-\KL_r$; summing gives the identity. (ii) Each $\lambda_r$ is strictly increasing in $p_r$ for a support and strictly
 decreasing for a conflict, nonnegative and nonpositive respectively (strict at $p_r>0$), and $\Lambda^{\perp}(\varnothing)=0$.
+For R1, at $\xs=\one$ with flat priors one \ent{} of weight $0.8$ is above two parallel copies of
+weight $0.5$ (App.~\ref{app:order}), yet scores $-\log0.8=0.223$ against $-2\log0.875=0.267$.
 For R2, take $p>0$: the two \ent{}s $a\Rightarrow b$ and $b\Rightarrow a$ of weight $p$ multiply to the table of
 one \eqv{} of weight $p$, so they define the same $\PR$; at $\xs=\one$ with flat priors they give
 $-2\log(1-\frac p4)$ against $-\log(1-\frac p2)$, which differ since
@@ -105,7 +118,9 @@ $\Ssum=\sum_{r\in\Rsup}p_r-\sum_{r\in\Rcon}p_r=\sum_rp_r\bigl(1-2\ind{\xs\in E_r
 \begin{proposition}[The signed sum]
 \label{prop:ssum}
 (i) $\Ssum=2\Llin$ when every $v_r$ is replaced by $\frac12$ and every $w_r$ by $p_r$. (ii) It
-does not depend on the priors; it meets R1 and is normalized. (iii) It fails R2 in both directions: two
+does not depend on the priors; it is strictly monotone under elementary improvements and normalized,
+but does not meet R1 in general: one \ent{} of weight $0.8$ scores $0.8$ against $1.0$ for the two
+copies of weight $0.5$ below it. (iii) It fails R2 in both directions: two
 \ent{}s $a\Rightarrow b$, $b\Rightarrow a$ of weight $p>0$ and one \eqv{} of weight $p$ define the same
 $\PR$, but score $2p$ against $p$ when $\xs$ satisfies the constraint, and $0$ against $-p$ when it
 violates it. (iv) $-\sum_{r\in\Rcon}p_r\le\Ssum\le\sum_{r\in\Rsup}p_r$, and a violation costs what a
@@ -168,6 +183,55 @@ a satisfied \con{} between a true $a$ and a false $f$ also penalizes the worlds 
 discounts an inference from $a$. Only $\Lambda$ has these effects; under the variants a relation's
 term ignores the rest of the graph. The supplementary material works through examples.
 
+\subsubsection{False Premises and a Premise-Gated Variant}
+\label{app:gated}
+
+\begin{proposition}[False premises]
+\label{prop:falseprem}
+Fix a product prior $\pi$ and $\xs$, and let $\mathcal{G}(\R)$ be the supports of $\R$ whose source claim is
+false at $\xs$.
+\begin{enumerate}[label=(\roman*),leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item A support's credit does not depend on which of its satisfying assignments $\xs$ takes: for a
+  relation $r$ whose claims are in no other relation, $\Lambda_\alpha(\{r\})=-\frac1\alpha\log\bigl(1-
+  (1-(1-p_r)^\alpha)\,\pi(V(\kappa_r))\bigr)$ whenever $\xs$ satisfies $r$, with $\pi(V(\kappa_r))$ the
+  prior mass of the forbidden cells ($w_r\,\pi(V(\kappa_r))$ for $\alpha=0$). So $F\Rightarrow F$, $F\Rightarrow T$ and $T\Rightarrow T$ earn
+  the same credit, for every member of the family.
+\item The \emph{premise-gated} score $\Lambda^{\mathrm g}_\alpha(\R)=\Lambda_\alpha(\R\setminus\mathcal{G}(\R))$ is
+  $0$ on the empty graph, additive over disjoint claim sets, and weakly monotone under elementary
+  improvements: it rises strictly when a conflict is deleted or lowered, or when a support with a
+  true source is added or raised, and it ties when the support has a false source.
+\item $\Lambda^{\mathrm g}_\alpha$ is not strictly monotone and violates R2.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) If $\xs$ satisfies $r$, then $\Phi_{\{r\}}(\xs)=1$, so $\rho(x)=1-p_r$ on $V(\kappa_r)$ and $1$
+elsewhere, and $\E_\pi[\rho^\alpha]=1-(1-(1-p_r)^\alpha)\pi(V(\kappa_r))$; under a product prior,
+$\pi(V(\kappa_r))$ depends on the priors of the two claims, not on $\xs$. (ii) Membership in $\mathcal{G}$ is
+decided relation by relation from $\xs$, so $\mathcal{G}(\emptyset)=\emptyset$ and $\mathcal{G}$ splits over disjoint
+claim sets; normalization and additivity follow from Theorem~\ref{thm:mono}. Conflicts are never in
+$\mathcal{G}$, so deleting or lowering one acts on $\R\setminus\mathcal{G}(\R)$ in the same way, and adding or raising a
+support $r$ adds or raises it in $\R\setminus\mathcal{G}(\R)$ unless $r\in\mathcal{G}$, when $\R\setminus\mathcal{G}$ is unchanged.
+Lemma~\ref{lem:order} and Theorem~\ref{thm:mono} give the strict rises; the rest are ties. (iii)
+Adding a support with a false source is a strict improvement in the order of Definition~\ref{def:order}
+on which $\Lambda^{\mathrm g}_\alpha$ ties. For R2, let $a=1$ and $b=0$ at $\xs$: $a\eqv b$ is one
+conflict and is kept, while its equivalent encoding $\{a\Rightarrow b,\ b\Rightarrow a\}$ has the
+conflict $a\Rightarrow b$ and the support $b\Rightarrow a$ with a false source, which is gated; the two
+gated sets have different total penalties.
+\end{proof}
+
+We have no proof that $\Lambda^{\mathrm g}_\alpha$ is weakly monotone in the full order of
+Definition~\ref{def:order}, but no counterexample either: over \rgPairs{} random semantic improvements
+on up to five claims (elementary edits, strengthened couplings and merged parallel supports), with
+both gating rules below and $\alpha\in\{0,1,2\}$, none of \rgChecks{} comparisons falls. Gating on
+either endpoint, rather than on the source only, also removes the credit for $T\Rightarrow F$-shaped
+satisfied relations such as a refutation of a falsehood, and so loses the \cp{sign} refutation step
+on LoCoBench (\rfFmGoldGateAnyLamSignRefute{} gold pairs rise). With the source rule, the gated
+$\Lambda$ matches $\Lambda$ on the gold ladders and changes GPT-6 results little
+(App.~\ref{app:equiv}); on the human-study items, it agrees with the majority on
+\rtHsFfDeriveGatedStrict\% of the items that derive one falsehood from another, against
+\rtHsFfDeriveLcsStrict\% for $\LCS$, and like $\LCS$ elsewhere (Table~\ref{tab:human-family}).
+
 \subsubsection{Priors and Uncertain Verdicts}
 \label{app:twostage}
 
@@ -195,7 +259,7 @@ not establish a benefit from interaction, and the human study (App.~\ref{app:hum
 out either interaction effect, although its annotators gave restated support no credit.
 Report factual precision, the verdict convention and relation counts alongside any score, and use
 $\Ssum$ and $\Lambda^{\perp}$ as comparisons that isolate weighting and interaction choices; both
-are monotone but fail R2.
+are monotone under elementary improvements but fail R2.
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -205,12 +269,13 @@ are monotone but fail R2.
 & $\LCS$, $\Lambda$ & $\Llin$ & $\Lambda^{\perp}$ & $\Ssum$ \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{By construction}}\\
-Monotone (R1) and normalized & \checkmark & \checkmark & \checkmark & \checkmark \\
+Monotone under elementary improvements, normalized & \checkmark & \checkmark & \checkmark & \checkmark \\
+Monotone in the order of Def.~\ref{def:order} (R1) & \checkmark & \checkmark & -- & -- \\
 Same score when one constraint is split in two (R2) & \checkmark & \checkmark & -- & -- \\
 Bounded above, whatever the number of relations & \checkmark & -- & -- & -- \\
 Diminishing gains for copies; premise effect of Lemma~\ref{lem:contested} & $\Lambda$ only & -- & -- & -- \\
 Closed form, $O(|\R|)$, exact per-relation attribution & -- & \checkmark & \checkmark & \checkmark \\
-Closed-form expected score under soft verdicts & needs $Z_\R$ & \checkmark & \checkmark & \checkmark \\
+Closed-form expected score under soft verdicts & $\Lambda$, given $Z_\R$ & \checkmark & \checkmark & \checkmark \\
 Under confident priors & path-dep.$^{\ast}$ & $\to0$ & $\to0$ & unaffected \\
 Unaffected by claims no relation touches & $\Lambda$ only & \checkmark & \checkmark & \checkmark \\
 \bottomrule

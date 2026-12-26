@@ -4,8 +4,7 @@
 %% ============================================================================
 
 Every prompt used in the experiments reported in the paper, verbatim. The files are written from
-the code that sends them (\texttt{scripts/arr\_export\_prompts.py}), and a test fails if a file and
-the code differ. Fixed parts (the coherence definition, an added atomizer rule, the candidate limit)
+the code that sends them, and a test fails if a file and the code differ. Fixed parts (the coherence definition, an added atomizer rule, the candidate limit)
 are filled in; per-item inputs are shown as placeholders: \verb|{{name}}| where the prompting
 library substitutes the variable, \verb|{name}| where the script formats the string, and
 \verb|<NAME>| for the incompatibility detector's JSON payload. In the incompatibility prompts, lines
@@ -32,7 +31,7 @@ response and \verb|[ATOMS_PLACEHOLDER]| the claims, numbered from~1.
 
 \subsection{Claims and Verdicts on Natural Text}
 
-\paragraph{Atomizer, essays.} App.~\ref{app:asap}; GPT-6. The FactReasoner atomizer's prompt with
+\paragraph{Atomizer, essays.} App.~\ref{app:asap}; GPT-6. The atomizer prompt of \citet{factreasoner} with
 one added rule (the bullet beginning ``The paragraph is a student's essay''). \verb|{{response}}| is
 the essay.
 \promptfile{prompts/ATOMIZER_ESSAY.txt}
@@ -68,9 +67,17 @@ LoCoBench and with GPT-6 on natural text.
 \paragraph{Direct 1--5 rating (single response).} App.~\ref{app:judges}; GPT-6 and gpt-oss, five runs.
 \promptfile{prompts/JUDGE_DIRECT.txt}
 
-\paragraph{1--5 rating with claims, verdicts and definition.} App.~\ref{app:judges}; GPT-6, three runs.
+\paragraph{1--5 rating with claims, verdicts and definition.} App.~\ref{app:judges}; GPT-6, three runs (five for App.~\ref{app:tie-robust}).
 \verb|{claims}| lists the claims as \texttt{k. text [TRUE]} or \texttt{k. text [FALSE]}.
 \promptfile{prompts/JUDGE_VERDICT_ABS.txt}
+
+\paragraph{0--100 rating with claims, verdicts and definition.} App.~\ref{app:judges}; GPT-6, five
+runs averaged. \verb|{claims}| as above.
+\promptfile{prompts/JUDGE_VERDICT_100.txt}
+
+\paragraph{0--100 rating, construct prompt.} App.~\ref{app:tie-robust}; GPT-6, five calls averaged. The
+1--5 verdict prompt above with only its last sentence changed to a 0--100 scale.
+\promptfile{prompts/JUDGE_VERDICT_100_CONSTRUCT.txt}
 
 \paragraph{Pairwise judge with claims, verdicts and definition.} App.~\ref{app:judges}; GPT-6, asked
 in both orders. \verb|{claims}| as above; \verb|{a}| and \verb|{b}| are the two rungs.
@@ -81,6 +88,10 @@ in both orders. \verb|{claims}| as above; \verb|{a}| and \verb|{b}| are the two 
 
 \paragraph{Fallacy judge, Touch\'e.} App.~\ref{app:touche}; GPT-6, three runs averaged.
 \promptfile{prompts/JUDGE_TOUCHE_FALLACY.txt}
+
+\paragraph{Direct contradiction prompt.} App.~\ref{app:ext-contra}; GPT-6, one run, read as a
+flag at 50 and as a probability.
+\promptfile{prompts/JUDGE_CONTRA_PROB.txt}
 
 \paragraph{NLI baseline.} App.~\ref{app:baselines-def} (NLI contradiction and ROSCOE
 self-consistency); gpt-oss, with the label's token probability as confidence.

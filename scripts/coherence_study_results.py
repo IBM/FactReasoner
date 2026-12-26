@@ -46,20 +46,24 @@ PAPER = ROOT / "docs/arr2027/coherence"
 EXPORTS = PAPER / "study/exports"
 PREVIEW = Path("/tmp/coherence-figures")
 
-# Paper palette (Figs. 2-3): LCS blue, its simpler variants green, baselines gray. The
-# preference figure is diverging: the version LCS prefers (blue) / about equal (neutral) / the
-# other version (orange).
+# Paper palette (Figs. 2-3): LCS blue, its simpler variants green, baselines gray. Outcome bars
+# (Figs. 3-5, 7) never use blue: the version LCS prefers is a dark neutral (SAME), about equal a
+# light gray (LIGHT), the other version orange.
 BLUE, ORANGE, GREEN = "#2a78d6", "#eb6834", "#1baf7a"
 GRAY, LIGHT = "#898781", "#d9d8d1"
+SAME = "#3f3e3a"
 INK, INK2 = "#0b0b0b", "#52514e"
 GRID, AXIS = "#e1e0d9", "#c3c2b7"
 
+# One name per edit type in Fig. 4, Fig. 7 and every table: each names the version LCS prefers,
+# to which every share is oriented ($T$/$F$: a true/false claim).
 LABEL = {
-    "repetition": "Repetition", "premise": "Premise doubt", "padding": "Padding",
-    "selfcon": "Self-contradiction", "sign_derive": "Deriving a falsehood",
-    "ff_derive": "Falsehood to falsehood", "nonseq": "Non-sequitur", "valid": "Valid inference",
-    "chain": "Chain", "sign_refute": "Refuting a falsehood", "presentation": "Presentation",
-    "control": "Rewording", "attention": "Attention check",
+    "repetition": "New, not restated", "premise": "Conflict on an idle claim",
+    "padding": "Inference repeated", "selfcon": "$T$, $F$ called incompatible",
+    "sign_derive": "Not deriving $F$ from $T$", "ff_derive": r"Inference $F_1\Rightarrow F_2$",
+    "nonseq": "Non-sequitur", "valid": "Valid inference", "chain": "Two-step chain",
+    "sign_refute": "Refuting $F$", "presentation": "Presentation", "control": "Rewording",
+    "attention": "Attention check",
 }
 # what the version LCS prefers is, per type (for captions and the supplement table)
 LCS_SIDE = {
@@ -185,8 +189,9 @@ def fig_pref(plt, panels, names, path):
         + [("Block A0 (no definition)", None)] + [(LABEL[t], ("blockA0", t)) for t in A0_TYPES]
     ys = np.arange(len(rows))[::-1].astype(float)
     cols = ["primary"] + list(names)
+    FS = 7.0  # drawn at the printed size (text width), so >= 7 pt printed
     fig, axes = plt.subplots(1, len(cols), figsize=(6.3, 3.05), sharey=True,
-                             gridspec_kw={"width_ratios": [1.35] + [1] * len(names),
+                             gridspec_kw={"width_ratios": [1.6] + [1] * len(names),
                                           "wspace": 0.12},
                              layout="constrained")
     for ax, col in zip(axes, cols):
@@ -195,20 +200,20 @@ def fig_pref(plt, panels, names, path):
                 continue
             s, n = panels[col].get(k, ({}, 0))
             if not n:
-                ax.text(0.5, y, "not seen", ha="center", va="center", color=INK2, fontsize=6.5)
+                ax.text(0.5, y, "not seen", ha="center", va="center", color=INK2, fontsize=FS)
                 continue
             left = 0.0
-            for part, color in (("lcs", BLUE), ("tie", LIGHT), ("other", ORANGE)):
+            for part, color in (("lcs", SAME), ("tie", LIGHT), ("other", ORANGE)):
                 w = s[part]
                 if w > 0:
                     ax.barh(y, w, left=left, height=0.72, color=color, edgecolor="white",
                             linewidth=0.8)
-                    if col == "primary" and w >= 0.12:
+                    if col == "primary" and w >= 0.135:  # room for a 7 pt label
                         ax.text(left + w / 2, y, f"{100 * w:.0f}", ha="center", va="center",
-                                fontsize=6.2, color="white" if part != "tie" else INK)
+                                fontsize=FS, color="white" if part != "tie" else INK)
                 left += w
             if col == "primary":
-                ax.text(1.02, y, f"{n}", va="center", fontsize=6.2, color=INK2)
+                ax.text(1.03, y, f"{n}", va="center", fontsize=FS, color=INK2)
         ax.set_xlim(0, 1)
         ax.set_xticks([0, 0.5, 1], ["0", "50", "100%"])
         ax.set_title("All annotators" if col == "primary" else
@@ -219,11 +224,11 @@ def fig_pref(plt, panels, names, path):
     for t, (lab, k) in zip(axes[0].get_yticklabels(), rows):
         if k is None:
             t.set_fontweight("bold")
-            t.set_fontsize(7)
-    axes[0].text(1.02, ys[0], "n", va="center", fontsize=6.2, color=INK2)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (BLUE, LIGHT, ORANGE)]
+            t.set_fontsize(FS)
+    axes[0].text(1.03, ys[0], "judgments", va="center", fontsize=FS, color=INK2)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (SAME, LIGHT, ORANGE)]
     fig.legend(handles, ["same choice as LCS", "about equal", "opposite to LCS"],
-               loc="outside lower center", ncol=3, frameon=False, fontsize=7,
+               loc="outside lower center", ncol=3, frameon=False, fontsize=FS,
                handlelength=1.2, columnspacing=1.6)
     fig.savefig(path, metadata={"CreationDate": None})
     fig.savefig(PREVIEW / (path.stem + ".png"), dpi=200)
@@ -236,66 +241,66 @@ def fig_main(plt, prim, path):
     version LCS prefers; the row label names the change LCS rewards."""
     groups = [
         ("Relation fits or conflicts with truth values", [
-            (("blockA", "sign_derive"), "Not deriving $F$ from $T$"),
+            (("blockA", "sign_derive"), LABEL["sign_derive"]),
             (("blockA0", "sign_derive"), "Same, no definition"),
-            (("blockA", "sign_refute"), "Refuting $F$"),
+            (("blockA", "sign_refute"), LABEL["sign_refute"]),
         ]),
-        ("Support added or restated", [
-            (("blockA", "repetition"), "New, not restated"),
-            (("blockA", "padding"), "Inference repeated"),
-            (("blockA", "chain"), "Two-step chain"),
-            (("blockA", "valid"), "Valid inference"),
-            (("blockA", "nonseq"), "Non-sequitur"),
-            (("blockA", "ff_derive"), r"Inference $F_1\Rightarrow F_2$"),
-        ]),
+        ("Support added or restated", [(("blockA", t), LABEL[t]) for t in
+                                       ("repetition", "padding", "chain", "valid", "nonseq",
+                                        "ff_derive")]),
     ]
     rows = []
     for head, items in groups:
         rows.append((head, None))
         rows += [(lab, k) for k, lab in items]
     ys = np.arange(len(rows))[::-1].astype(float)
-    fig, ax = plt.subplots(figsize=(3.3, 2.2), layout="constrained")
+    # Drawn at the printed size (column width 3.03 in), so every font size is printed: >= 7 pt.
+    FS = 7.0
+    fig, ax = plt.subplots(figsize=(3.03, 2.02), layout="constrained")
+    fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01)
+    X_ITEMS, X_GAIN, X_GCL, XMAX = 1.25, 1.6, 1.9, 1.91  # right edges of the three columns
     for (lab, k), y in zip(rows, ys):
         if k is None:
             continue
         s, _n = prim[k]
         left = 0.0
-        for part, color in (("lcs", BLUE), ("tie", LIGHT), ("other", ORANGE)):
+        for part, color in (("lcs", SAME), ("tie", LIGHT), ("other", ORANGE)):
             w = s[part]
             if w > 0:
-                ax.barh(y, w, left=left, height=0.7, color=color, edgecolor="white",
+                ax.barh(y, w, left=left, height=0.72, color=color, edgecolor="white",
                         linewidth=0.8)
-                if w >= 0.14:
+                if w >= 0.16:
                     ax.text(left + w / 2, y, f"{100 * w:.0f}", ha="center", va="center",
-                            fontsize=6.3, color=INK if part == "tie" else "white")
+                            fontsize=FS, color=INK if part == "tie" else "white")
             left += w
-        ax.text(1.03, y, str(ITEMS[k]), va="center", ha="left", fontsize=6.3, color=INK2)
-        ax.text(1.36, y, f"{GAIN[k]:.3f}".lstrip("0"), va="center", ha="right", fontsize=6.3,
+        ax.text(X_ITEMS, y, str(ITEMS[k]), va="center", ha="right", fontsize=FS, color=INK2)
+        ax.text(X_GAIN, y, f"{GAIN[k]:.3f}".lstrip("0"), va="center", ha="right", fontsize=FS,
                 color=INK2)
-        ax.text(1.66, y, f"{GAIN_CL[k]:.2f}".lstrip("0"), va="center", ha="right", fontsize=6.3,
+        ax.text(X_GCL, y, f"{GAIN_CL[k]:.2f}".lstrip("0"), va="center", ha="right", fontsize=FS,
                 color=INK2)
-    for x, lab, ha in ((1.03, "$n$", "left"), (1.36, r"$\Delta\mathrm{LCS}$", "right"),
-                       (1.66, r"$\Delta\Lambda^{\mathrm{cl}}$", "right")):
-        ax.text(x, ys[0] + 0.95, lab, va="center", ha=ha, fontsize=6.3, color=INK2)
-    ax.set_ylim(ys[-1] - 0.6, ys[0] + 1.3)
-    ax.set_xlim(0, 1.68)
+    for x, lab, ha in ((X_ITEMS, "items", "right"), (X_GAIN, r"$\Delta\mathrm{LCS}$", "right"),
+                       (X_GCL, r"$\Delta\Lambda^{\mathrm{cl}}$", "right")):
+        ax.text(x, ys[0] + 0.95, lab, va="center", ha=ha, fontsize=FS, color=INK2)
+    ax.set_ylim(ys[-1] - 0.6, ys[0] + 1.4)
+    ax.set_xlim(0, XMAX)
     ax.spines["bottom"].set_bounds(0, 1)
     ax.set_xticks([0, 0.5, 1], ["0", "50", "100%"])
+    ax.tick_params(axis="x", labelsize=FS, pad=1.5)
     ax.set_yticks(ys, ["" if k is None else lab for lab, k in rows])
     from matplotlib.transforms import blended_transform_factory  # noqa: PLC0415
     tr = blended_transform_factory(fig.transFigure, ax.transData)
     for (lab, k), y in zip(rows, ys):
         if k is None:
-            ax.text(0.015, y, lab, transform=tr, ha="left", va="center", fontsize=7,
+            ax.text(0.01, y, lab, transform=tr, ha="left", va="center", fontsize=FS,
                     fontweight="bold", color=INK)
-    ax.tick_params(axis="y", labelsize=6.8)
+    ax.tick_params(axis="y", labelsize=FS, pad=2)
     ax.spines["left"].set_visible(False)
-    ax.set_xlabel("share of annotators' judgments", fontsize=7)
-    ax.xaxis.label.set_x(0.5 / 1.68)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (BLUE, LIGHT, ORANGE)]
+    ax.set_xlabel("share of annotators' judgments", fontsize=FS, labelpad=1)
+    ax.xaxis.label.set_x(0.5 / XMAX)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (SAME, LIGHT, ORANGE)]
     fig.legend(handles, ["same choice as LCS", "about equal", "opposite to LCS"],
-               loc="outside upper center", ncol=3, frameon=False, fontsize=6.6,
-               handlelength=1.0, columnspacing=1.0, handletextpad=0.4)
+               loc="outside upper center", ncol=3, frameon=False, fontsize=FS,
+               handlelength=0.9, columnspacing=0.8, handletextpad=0.35, borderpad=0.1)
     fig.savefig(path, metadata={"CreationDate": None})
     fig.savefig(PREVIEW / (path.stem + ".png"), dpi=220)
     plt.close(fig)
@@ -361,35 +366,29 @@ def fig_b(plt, R, path):
 # ---------------------------------------------------------------------------------------------
 def tab_main(R, prim):
     """App. D table: the confirmatory types and Block A0, with annotators' judgments and the
-    agreement of each score and reference with the item majority (gold graphs)."""
-    names = {"repetition": "repetition", "premise": "premise doubt", "padding": "padding",
-             "selfcon": "self-contradiction", "sign_derive": "deriving a falsehood",
-             "nonseq": "non-sequitur"}
-    prefers = {"repetition": "a new, not a restated inference",
-               "premise": "the conflict on an idle claim", "padding": "an inference stated twice",
-               "selfcon": "$T$, $F$ called incompatible", "sign_derive": "$F$ not derived from $T$",
-               "nonseq": "a non-sequitur added"}
+    agreement of each score and reference with the item majority (gold graphs). Types carry the
+    names of Figs. 4 and 7 (LABEL), each naming the version LCS prefers."""
     L = [r"% Generated by scripts/coherence_study_results.py -- do not edit by hand.",
-         r"\begin{tabular}{@{}ll rr rrr rrr rr@{}}",
+         r"\begin{tabular}{@{}l rr rrr rrr rr@{}}",
          r"\toprule",
-         r"& & \multicolumn{2}{c}{Items} & \multicolumn{3}{c}{\shortstack{Annotators'\\judgments (\%)}}"
+         r"& \multicolumn{2}{c}{Items} & \multicolumn{3}{c}{\shortstack{Annotators'\\judgments (\%)}}"
          r" & \multicolumn{3}{c}{\shortstack{Scores: agreement\\with majority (\%)}}"
          r" & \multicolumn{2}{c}{\shortstack{References:\\agreement (\%)}}\\",
-         r"\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(l){11-12}",
-         r"Type & $\LCS$ prefers & all & maj. & for it & equal & other & "
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(l){10-11}",
+         r"Type (the version $\LCS$ prefers) & all & maj. & for it & equal & other & "
          r"$\LCS$ & $\Llin$ & $\Ssum$ & Prec. & Judge\\",
          r"\midrule",
-         r"\multicolumn{12}{@{}l}{\emph{Block A: after the definition}}\\"]
+         r"\multicolumn{11}{@{}l}{\emph{Block A: after the definition}}\\"]
     for blk, types in (("blockA", list(HYP)), ("blockA0", A0_TYPES)):
         if blk == "blockA0":
-            L.append(r"\multicolumn{12}{@{}l}{\emph{Block A0: before the definition}}\\")
+            L.append(r"\multicolumn{11}{@{}l}{\emph{Block A0: before the definition}}\\")
         for t in types:
             s, _n = prim[(blk, t)]
             r = R[blk][t]
             ag = r.get("agree", {})
             nmaj = r.get("agree_n", {}).get("lcs_gold", 0)
-            lab = f"{HYP[t]} {names[t]}" if blk == "blockA" else names[t].capitalize()
-            L.append(f"{lab} & {prefers[t]} & {r['items']} & {nmaj} & {pct(s['lcs'])} & "
+            lab = f"{HYP[t]} {LABEL[t]}" if blk == "blockA" else LABEL[t]
+            L.append(f"{lab} & {r['items']} & {nmaj} & {pct(s['lcs'])} & "
                      f"{pct(s['tie'])} & {pct(s['other'])} & "
                      + " & ".join(pct(ag.get(m)) for m, _ in METHODS) + r"\\")
     L += [r"\bottomrule", r"\end{tabular}"]
@@ -402,7 +401,7 @@ def tab_types(R, prim):
          r"& & \multicolumn{3}{c}{Judgments (\%)} & \multicolumn{4}{c}{Item majorities}"
          r" & & \multicolumn{3}{c}{Agreement, mined (\%)}\\",
          r"\cmidrule(lr){3-5}\cmidrule(lr){6-9}\cmidrule(l){11-13}",
-         r"Type & $n$ & $\LCS$ & $=$ & oth. & $\LCS$ & $=$ & oth. & split & $\alpha$ & $\LCS$ & "
+         r"Type & Items & $\LCS$ & $=$ & oth. & $\LCS$ & $=$ & oth. & split & $\alpha$ & $\LCS$ & "
          r"$\Llin$ & $\Ssum$\\", r"\midrule"]
     for blk, types, head in (("blockA", B.TYPE_NAMES, "Block A: definition given"),
                              ("blockA0", A0_TYPES, "Block A0: no definition")):
@@ -472,7 +471,7 @@ def tab_design(types):
     pred = {"tie": "tie", "-": "--"}
     L = [r"% Generated by scripts/coherence_study_results.py -- do not edit by hand.",
          r"\begin{tabular}{@{}lrlcc@{}}", r"\toprule",
-         r"Type & $n$ & The version $\LCS$ prefers & $\Llin$, $\Ssum$ & Prec.\\", r"\midrule"]
+         r"Type & Items & The version $\LCS$ prefers & $\Llin$, $\Ssum$ & Prec.\\", r"\midrule"]
     for t in B.TYPE_NAMES:
         v = types[t]
 
