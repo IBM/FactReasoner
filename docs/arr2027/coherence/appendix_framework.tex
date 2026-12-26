@@ -11,19 +11,18 @@ supplementary material collects the notation in one table.
 \subsection{The Committed World (\S\ref{sec:setup})}
 \label{app:committed}
 
-\paragraph{Assertion polarity.} Definition~\ref{def:committed} reads $\xs$ from the verdicts. Under
-\emph{assertion polarity}, $\xs_i$ instead reflects the response's final commitment to $a_i$:
+\paragraph{The asserted world.} Definition~\ref{def:committed} reads $\xs$ from the verdicts. In the
+\emph{asserted world}, $\xs_i$ instead reflects the response's final commitment to $a_i$:
 $\xs_i=1$ if the response ultimately asserts the claim and $\xs_i=0$ if it denies or retracts it.
 If a claim is merely entertained, for example as one branch of a disjunction, the response commits
-to neither value and $\xs_i$ keeps its verdict. We call the resulting world the \emph{asserted
-world}. It is evidence-free when every claim has an explicit stance; the fallback for entertained
+to neither value and $\xs_i$ keeps its verdict. The asserted world is evidence-free when every claim has an explicit stance; the fallback for entertained
 claims still requires verdicts.
-The two polarities coincide when a response asserts exactly the supported claims, as both Voyager
+The two worlds coincide when a response asserts exactly the supported claims, as both Voyager
 responses do.
 
 \paragraph{The all-true world.} When per-claim verdicts are unavailable, we use $\xs=\one$
 (\S\ref{sec:exp-external}), the asserted world when every claim is asserted; every inference is then
-a support and every contradiction a conflict. Verdict polarity, the default, credits a refutation of
+a support and every contradiction a conflict. The verdict world, the default, credits a refutation of
 a falsehood, does not penalize reasoning from falsehoods, and inherits the verdicts' errors; the
 supplementary material discusses these consequences.
 
@@ -39,6 +38,7 @@ invariant to wording and order; extraction from reordered text need not preserve
 These are choices of construct, to be assessed beside factuality and discourse coherence.
 
 \subsection{Couplings, Senses and Signs (\S\ref{sec:taxonomy})}
+\label{app:couplings}
 
 \begin{table*}[!tp]
 \centering\small
@@ -66,33 +66,10 @@ PDTB~3.0 and RST labels.}
 \label{tab:couplings}
 \end{table*}
 
-\paragraph{Closure under negation.} The set
+\paragraph{Closure under negation.}\label{app:negation} The set
 of couplings is closed under negating an endpoint: negating the target of \ent{} gives \con{},
 negating its source gives \cnc{}, negating both reverses it, and negating one end of \eqv{} gives
 \exc{}.
-
-\paragraph{Why weights stay below $1$.}
-\label{app:weights}
-At $p_r=1$ the factor of Eq.~\ref{eq:psi} gives weight $0$ to the assignments the relation rules
-out, so the relation becomes a hard constraint. The results of \S\ref{sec:framework} assume
-instead that every world has positive mass under every $\PR$ (App.~\ref{app:proof-score}), and the bound
-$p_r<1$ is what guarantees it, since $Z_\R\ge\prod_{r\in\R}(1-p_r)>0$ and every world keeps at least
-$\pi(x)\prod_{r}(1-p_r)/Z_\R>0$. Admitting $p_r=1$ would let one conflict fix the score at $\LCS=0$, let hard constraints jointly
-rule out every world ($Z_\R=0$), and let improving edits earn nothing, so the strict half of
-Theorem~\ref{thm:mono} would fail (supplementary material). Token probabilities can reach $1$ in
-floating point, hence the clip below $1$ (Eq.~\ref{eq:decomp}).
-
-\paragraph{Supports and conflicts are not symmetric.}\label{app:asym} A conflict's cost is unbounded in
-its weight, while a support's credit under $\alpha>0$ is bounded. For one \ent{} on two claims with a
-flat prior, $\Lambda$ credits at most $\log\frac43=\rgSupMax$ nats when the relation is satisfied, but
-charges $\log(1-p)-\log(1-\frac p4)$ when it is violated, \rgConMin{} nats at the clip
-$p=1-10^{-6}$ (weight \rgClipW). Clause evidence ($\alpha=0$) is unbounded on both sides, crediting
-$w/4=\rgClSup$ nats for the same support. The clip therefore sets the largest penalty a single
-confident conflict can carry, and with it how far one conflict can outweigh many supports; lowering
-it to $1-10^{-3}$ caps a conflict weight at $\log 10^{3}$ nats. Tempering the weights, $p\mapsto 1-(1-p)^\beta$,
-multiplies every weight by $\beta$ (Theorem~\ref{thm:mono}), which preserves the order and only
-rescales clause evidence; App.~\ref{app:weight-sensitivity} shows the LoCoBench decisions barely move
-for $\beta\in\{0.5,1.5\}$.
 
 \paragraph{The compile map.} It makes three deliberate commitments. Five senses collapse onto \ent{},
 because a pairwise potential over truth values cannot tell causation from evidence; the sense is kept
@@ -151,7 +128,7 @@ extreme of the table: its maximum for a support and its minimum for a conflict. 
 factor \emph{sign-definite} at $\xs$; Theorem~\ref{thm:necessity} (App.~\ref{app:why}) shows that
 this property is exactly what monotonicity of the log-ratio readout needs.
 
-\subsection{The Order and the Family (\S\ref{sec:order}--\S\ref{sec:score})}
+\subsection{The Coherence Order (\S\ref{sec:order})}
 
 \paragraph{The coherence order.}\label{app:order} Fix the claims and $\xs$. Every coupling of a
 relation in a graph has a nonempty, proper forbidden set, so each relation's \emph{violation event}
@@ -193,101 +170,12 @@ added or raised and conflicts only deleted or lowered, a coordinatewise increase
 and decrease of conflict weights is a sufficient, linear-time test.
 
 \paragraph{The requirements.} By Lemma~\ref{lem:order}(i), R2 holds exactly for functions of
-$\rho_\R$; $\Lambda_\alpha$ is one for every $\alpha$, and the independent evidence and the signed sum
-are not (App.~\ref{app:variants}). The supplementary material discusses what R2 does and does not
+$\rho_\R$; $\Lambda_\alpha$ is one for every $\alpha$ (App.~\ref{app:variants}), and the independent
+evidence and the signed sum are not (App.~\ref{app:alternatives}). The supplementary material discusses what R2 does and does not
 require.
 
 \paragraph{Normalization.}\label{app:normalized} We call a score \emph{normalized} if the empty graph
 scores the same for every $\pi$. This is a choice of scale, not a third requirement:
 $\Lambda_\alpha(\varnothing)=0$ and $\LCS(\varnothing)=\frac12$.
 
-\subsubsection{The Score Family}
-\label{app:family}
-\label{app:proof-score}
-
-Throughout, priors have full support and weights lie in $[0,1)$, so every world has positive mass
-under $\pi$ and under every $\PR$. With the penalty gap $L_\R$,
-$\Lambda_\alpha=-\frac1\alpha\log\E_\pi[e^{-\alpha L_\R}]$ and $\Lambda_0=\E_\pi[L_\R]$.
-
-\paragraph{Proof of Theorem~\ref{thm:mono}.} \emph{R2:} $\Lambda_\alpha$ is a function of $\rho_\R$
-(Lemma~\ref{lem:order}(i)). \emph{R1:} let $\rho_{\R'}\le\rho_\R$ everywhere, with strict inequality
-at a world $x_0$, which has $\pi(x_0)>0$. For $\alpha>0$, $t\mapsto t^\alpha$ is strictly increasing, so
-$\E_\pi[\rho_{\R'}^\alpha]<\E_\pi[\rho_\R^\alpha]$ and $\Lambda_\alpha(\R')>\Lambda_\alpha(\R)$; for
-$\alpha=0$, $\E_\pi[\log\rho_{\R'}]<\E_\pi[\log\rho_\R]$. Both hold for every $\pi$.
-\emph{Normalization:} $\rho_\varnothing\equiv1$. \emph{Additivity:} if $\R_1$ and $\R_2$ have scopes in
-disjoint claim sets $\A_1,\A_2$, then $\rho_{\R_1\uplus\R_2}(x)=\rho_{\R_1}(x_{\A_1})\,\rho_{\R_2}(x_{\A_2})$,
-whose factors are independent under the product prior, so the expectation of the $\alpha$-th power
-factorizes and its logarithm adds; for $\alpha=0$ the expected logarithm adds directly.
-\emph{Order in $\alpha$:} $\Lambda_\alpha=-\log M_\alpha$, where
-$M_\alpha=(\E_\pi\rho^\alpha)^{1/\alpha}$ is the power mean of $\rho$ under $\pi$ and $M_0$ its geometric
-mean; power means are nondecreasing in $\alpha$ \citep{hardy1952}. \emph{Bound:}
-$\rho_\R(\xs)=1$, so $\E_\pi[\rho_\R^\alpha]\ge\pi(\xs)$. $\square$
-
-Two further facts follow from the proof. \emph{Tempering:} $\rho_\R^\alpha$ is the relative penalty of
-the graph $\R^{(\alpha)}$ with weights $1-(1-p_r)^\alpha$, so
-$\Lambda_\alpha(\R)=\Lambda(\R^{(\alpha)})/\alpha$ for $\alpha>0$ and every member is computed with the
-inference that $\LCS$ needs. \emph{Unboundedness at $\alpha=0$:} $m$ copies of a positive-weight support
-contribute $m\,w_rv_r$ to $\Lambda_0$ (Prop.~\ref{prop:clause}(iii)), whereas for $\alpha>0$ the bound
-caps them.
-
-\begin{remark}[Why power means]
-\label{rem:gerber}
-$\Lambda_\alpha$ is the certainty equivalent of the penalty gap $L_\R$ under the exponential utility
-$u(t)=-e^{-\alpha t}$, and $\Lambda_0$ its expectation (linear utility). For certainty equivalents of a
-strictly increasing utility, additivity over independent risks holds only for linear and exponential
-utilities \citep{gerber1974}. Additivity over graphs on disjoint claims is that condition restricted
-to the gaps relation graphs produce, so the remark motivates the family rather than characterizing
-it among all scores that meet R1 and R2. Larger $\alpha$ is more averse to worlds the relations leave
-plausible: $\Lambda_\alpha\to\min_x L_\R(x)=\Lambda_\infty$.
-\end{remark}
-
-\paragraph{Proof of Proposition~\ref{prop:anatomy}.} $\rho_\R(x)=e^{-(C_\R(x)-C_\R(\xs))}$, so
-$\E_\pi[\rho_\R^\alpha]=e^{\alpha C_\R(\xs)}\E_\pi[e^{-\alpha C_\R}]$, which gives
-$\Lambda_\alpha=K_\alpha-C_\R(\xs)$, and $\Lambda_0=\E_\pi[C_\R]-C_\R(\xs)$. $K_\alpha$ is the certainty
-equivalent of $C_\R$, nonincreasing in $\alpha$ by the power-mean argument above. $K_0=\sum_rw_r\pi(E_r)=\sum_rw_rv_r$;
-$K_1=-\log\E_\pi[\Phi_\R]=-\log Z_\R$; and $K_\alpha\to\min_xC_\R(x)$ as $\alpha\to\infty$, because
-every world has positive prior mass. At $\alpha=0$, $\Lambda_0=\sum_rw_rv_r-\sum_{r\in\Rcon}w_r$, which is
-Eq.~\ref{eq:llin}. Since $\log\frac{\pi}{\PR}=\log Z_\R+C_\R$, $K_0-K_1=\KL(\pi\,\|\,\PR)$, so
-$\Lambda=\Llin-\KL(\pi\,\|\,\PR)$. $\square$
-
-\begin{corollary}[Verdict changes]
-\label{cor:flip}
-Changing the committed world from $\xs$ to $x'$ changes every $\Lambda_\alpha$ by
-$C_\R(\xs)-C_\R(x')$. If the two differ in one claim $a_i$, only relations at $a_i$ enter, and the change
-is at most $\sum_{r\ni a_i}w_r$ in absolute value. For a fixed graph, every member therefore ranks
-committed worlds alike, by their weighted violations.
-\end{corollary}
-
-\begin{proof}
-$K_\alpha$ does not depend on the committed world (Prop.~\ref{prop:anatomy}).
-\end{proof}
-
-\begin{proposition}[Intrinsic inconsistency]
-\label{prop:blind}
-Let $U(\R)=\min_xC_\R(x)$. (i) $U(\R)\ge0$, with equality exactly when some world violates no relation of
-positive weight. (ii) $0\le U(\R)\le C_\R(\xs)$ and $U(\R)\le K_\alpha(\R)$ for every $\alpha$, so
-$\Lambda_\alpha=\bigl(K_\alpha-U\bigr)-\bigl(C_\R(\xs)-U\bigr)$ is a nonnegative support term minus a
-nonnegative excess violation, and $\Lambda_\infty=U-C_\R(\xs)$. (iii) If $\Phi_{\R'}=c\,\Phi_\R$, every score
-that meets R2 gives $\R$ and $\R'$ the same value, while $U(\R')=U(\R)-\log c$; in particular no such
-score depends on $U$ when the rest of the penalty is fixed. (iv) $U(\R)>0$ only if $\R$ has a
-positive-weight relation with coupling \cnc{} or \exc{} and one with \con{} or \exc{}.
-\end{proposition}
-
-\begin{proof}
-(i) Every $w_r\ge0$, and $w_r>0$ exactly when $p_r>0$. (ii) The minimum is at most the value at
-$\xs$, and the certainty equivalent of $C_\R$ is at least its minimum. (iii) Lemma~\ref{lem:order}(i). (iv) The all-false world violates only \cnc{} and \exc{}
-relations, and the all-true world only \con{} and \exc{} ones; if either class is absent, one of these
-worlds violates nothing.
-\end{proof}
-
-For example, \ent{} in both directions, \cnc{} and \con{} on one pair, each of weight $0.9$, forbid every
-cell exactly once, so $\Phi_\R\equiv0.1$, $U(\R)=\log10$, and $\Lambda_\alpha=0$ for every $\alpha$; the
-same \con{} alone at $\xs=(1,1)$ gives $\LCS=0.09$. An \eqv{} of weight $0.9$ with an \exc{} of weight
-$0.5$ on the same pair is jointly unsatisfiable, yet its penalty is $0.5$ times that of a single
-\eqv{} of weight $0.8$, so every R2 score treats the two alike ($\LCS=0.68$ at $\xs=(1,1)$), with
-$U=\log2$. Reporting $U(\R)$, which is a weighted MaxSAT value over the relations alone, makes such
-cases visible.
-
-\input{appendix_props}
-
-\input{appendix_variants}
+\input{appendix_family}

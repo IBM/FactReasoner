@@ -29,6 +29,12 @@ natural text. One user message per sample, $k=5$ samples; \verb|[RESPONSE_PLACEH
 response and \verb|[ATOMS_PLACEHOLDER]| the claims, numbered from~1.
 \promptfile{prompts/PROMPT_GRAPH_V2.txt}
 
+\subsection{Verdicts on LoCoBench}
+
+\paragraph{Closed-book verifier.} App.~\ref{app:loco-verdicts}; GPT-6 and gpt-oss.
+\verb|{question}| is the family's question, \verb|{claim}| one claim.
+\promptfile{prompts/VERIFIER_CLOSED_BOOK.txt}
+
 \subsection{Claims and Verdicts on Natural Text}
 
 \paragraph{Atomizer, essays.} App.~\ref{app:asap}; GPT-6. The atomizer prompt of \citet{factreasoner} with
@@ -52,16 +58,10 @@ the pilot. \verb|{context}| is the debate topic or thread title, \verb|{text}| t
 \verb|{claims}| as above.
 \promptfile{prompts/COMMITTEE_ARGUMENT.txt}
 
-\subsection{Verdicts on LoCoBench}
-
-\paragraph{Closed-book verifier.} App.~\ref{app:loco-verdicts}; GPT-6 and gpt-oss.
-\verb|{question}| is the family's question, \verb|{claim}| one claim.
-\promptfile{prompts/VERIFIER_CLOSED_BOOK.txt}
-
 \subsection{Judges and Baselines}
 
-\paragraph{G-Eval (single response).} App.~\ref{app:judges}; five runs, with GPT-6 and gpt-oss on
-LoCoBench and with GPT-6 on natural text.
+\paragraph{G-Eval (single response).} App.~\ref{app:judges}; five runs with GPT-6 and gpt-oss on
+LoCoBench; with GPT-6 on natural text, three runs (five on the ASAP essays; App.~\ref{app:ext-protocol}).
 \promptfile{prompts/JUDGE_GEVAL.txt}
 
 \paragraph{Direct 1--5 rating (single response).} App.~\ref{app:judges}; GPT-6 and gpt-oss, five runs.
@@ -75,7 +75,7 @@ LoCoBench and with GPT-6 on natural text.
 runs averaged. \verb|{claims}| as above.
 \promptfile{prompts/JUDGE_VERDICT_100.txt}
 
-\paragraph{0--100 rating, construct prompt.} App.~\ref{app:tie-robust}; GPT-6, five calls averaged. The
+\paragraph{0--100 rating, 1--5 prompt rescaled.} App.~\ref{app:tie-robust}; GPT-6, five calls averaged. The
 1--5 verdict prompt above with only its last sentence changed to a 0--100 scale.
 \promptfile{prompts/JUDGE_VERDICT_100_CONSTRUCT.txt}
 

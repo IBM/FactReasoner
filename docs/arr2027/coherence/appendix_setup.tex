@@ -12,7 +12,9 @@ throughout.
 a direct 1--5 rating of logical coherence see the response only. Each response is rated five times
 (response caching disabled); GPT-6 samples an integer rating, while gpt-oss reports its expectation
 under the rating token's probabilities, so it almost never ties. The verdict-aware GPT-6 judge also
-sees the claims marked TRUE or FALSE and our definition (three runs averaged). The pairwise judge, a
+sees the claims marked TRUE or FALSE and our definition (three runs averaged); a 0--100 judge with
+the same inputs has its own prompt (five calls). For App.~\ref{app:tie-robust}, the 1--5 verdict
+judge was rerun with five calls, and its prompt with only the scale changed to 0--100. The pairwise judge, a
 control, gets the same inputs and picks the more coherent of two rungs once in each order; a pair is
 a rise when the net preference favors the declared rung and a tie when it is zero. The ten-model
 sweep of Figure~\ref{fig:ladders-miners} is a separate configuration, described in the
@@ -35,7 +37,7 @@ saved graphs (\sThreeItems{} per arm, \alClaimsMin--\alClaimsMax{} claims, flat 
 world): the median of three timed runs per graph, excluding loading, claim extraction, verification
 and model calls, on one macOS arm64 host. These are local measurements on sparse graphs, not
 complexity or scalability claims. A graph-level consensus costs five model calls per response, reused
-by every variant; the pairwise judge costs two per compared pair. Call and token counts are in the
+by every score; the pairwise judge costs two per compared pair. Call and token counts are in the
 supplementary material; we make no monetary-cost claim.
 
 \begin{table}[!htbp]

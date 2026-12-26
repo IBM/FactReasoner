@@ -28,8 +28,12 @@ $E_r$ & violation event $\{x: x_{e_r}\in V(\kappa_r)\}$ \\
 $I_\R$ & interaction, $\sum_r\lambda_r-\Lambda$ (prior and graph only) \\
 $\mathrm{KL}_r$ & $\mathrm{KL}(\pi\,\|\,P_{\{r\}})$, the information of $r$ alone \\
 $w_r$, $\mathrm{KL}(\pi\,\|\,\PR)$ & clause weight $-\log(1-p_r)$; information of the graph, $\Llin-\Lambda$ \\
-$\Lambda^{\perp}$, $\Llin$, $\Ssum$ & $\LCS$'s variants: $\sum_r\lambda_r$; clause evidence (Eq.~\ref{eq:llin}); signed sum \\
-$\rho$ & posterior probabilities used as soft verdicts (App.~\ref{app:variants}) \\
+$\rho_\R$, $L_\R$ & relative penalty $\Phi_\R(x)/\Phi_\R(\xs)$; penalty gap $-\log\rho_\R$ \\
+$C_\R$, $U(\R)$ & penalty $-\log\Phi_\R(x)$; intrinsic inconsistency $\min_xC_\R(x)$ \\
+$\Lambda_\alpha$, $K_\alpha$ & family member $-\frac1\alpha\log\E_\pi[\rho_\R^\alpha]$; its support term, $\Lambda_\alpha+C_\R(\xs)$ \\
+$\Llin$, $\Lambda$, $\Lambda_\infty$ & members at $\alpha=0$ (clause evidence, Eq.~\ref{eq:llin}), $1$ and $\infty$ \\
+$\Lambda^{\perp}$, $\Ssum$ & linear-time alternatives: $\sum_r\lambda_r$; signed sum \\
+$\eta$ & posterior probabilities used as soft verdicts (App.~\ref{app:twostage}) \\
 $\tau$ & resolution threshold: \sThreeTol{} on the $\LCS$ scale on LoCoBench, \aeTau{} on each score's own scale on natural text. Exact ties use a relative tolerance of $\sThreeRelTie$ on LoCoBench (App.~\ref{app:setup-details}) and an absolute $10^{-9}$ on natural text (App.~\ref{app:external}) \\
 \bottomrule
 \end{tabularx}
@@ -42,22 +46,22 @@ $\tau$ & resolution threshold: \sThreeTol{} on the $\LCS$ scale on LoCoBench, \a
 \label{supp:fw-committed}
 \noindent Extends App.~\ref{app:committed}.
 
-\subsubsection{Why Verdict Polarity}
+\subsubsection{Why the Verdict World}
 \label{supp:why-verdict}
 
-Verdict polarity is our default for two reasons. It depends on the claims and the evidence, not on
+The verdict world is our default for two reasons. It depends on the claims and the evidence, not on
 the response, so all responses over the same claims are judged against the same world. And it does
 not depend on how a response presents a claim, which a decomposition may not record. The verdict is
 binary: a pipeline that separates refuted from unverifiable claims must map both to $0$, so a claim
 the evidence fails to support is treated as false, and a refutation of it is credited as a
-refutation of a falsehood. Assertion polarity needs the decomposition to record stance.
+refutation of a falsehood. The asserted world needs the decomposition to record stance.
 
-Verdict polarity makes the score a measure of how well an argument holds up \emph{given} the
+The verdict world makes the score a measure of how well an argument holds up \emph{given} the
 verdicts, and four consequences follow.
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
 \item A response that sets a true claim against a false one is credited for refuting the
   falsehood, even if it asserts both. Asserting the falsehood is penalized by the factuality score,
-  not by this one; assertion polarity is the reading that treats such a pair as a
+  not by this one; the asserted world is the reading that treats such a pair as a
   self-contradiction.
 \item An entailment from a false claim cannot be broken in the committed world, so reasoning from
   or among falsehoods is not penalized. It is even credited as a support, because it rules out a
@@ -71,7 +75,7 @@ verdicts, and four consequences follow.
 \end{itemize}
 The score is therefore not the truth-independent coherence of a set of propositions studied in
 Bayesian epistemology \citep{shogenji1999,olsson2002}. It asks how well the response's relations
-agree with a given assignment of truth values, and assertion polarity is its closest analogue to
+agree with a given assignment of truth values, and the asserted world is its closest analogue to
 the truth-independent notion.
 
 \subsubsection{Relation to Argumentation}
@@ -88,25 +92,17 @@ justified is the choice of potentials and of the world the readout uses.
 \setcounter{subsection}{1}
 \subsection{Couplings, Senses and Signs}
 \label{supp:fw-couplings}
-\noindent Extends App.~\ref{app:weights} and Table~\ref{tab:couplings}.
+\noindent Extends App.~\ref{app:couplings} and Table~\ref{tab:couplings}.
 
 \subsubsection{The Compile Map, with Examples}
 \label{supp:compile}
 
-It makes three deliberate commitments.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item Five senses collapse onto \ent{}, because a pairwise potential over truth values cannot tell
-  causation from evidence. The sense is kept for interpretation only, and every entailment is
-  oriented from the supporting claim to the supported one, which for both causal senses means from
-  cause to effect.
-\item Only \sense{Refutation}, where the response asserts that two claims cannot both hold (``it
-  cannot have, since\dots'', ``cannot be squared with''), compiles to \con{}. \sense{Contrast} and
-  \sense{Concession} do not: in PDTB and RST both of their arguments are typically true (``sales
-  rose, but profits fell''; ``although the airline blamed pilot error, the tribunal found a
-  defect''), and what they deny is an expectation, not the conjunction.
-\item Temporal senses produce no factor, since ordering two events says nothing about either
-  one's truth, so reordering such claims cannot change the score.
-\end{itemize}
+Examples of the compile map's three commitments (App.~\ref{app:couplings}). Both causal senses are
+oriented from cause to effect. \sense{Refutation} is marked by phrases such as ``it cannot have,
+since\dots'' and ``cannot be squared with''. \sense{Contrast} and \sense{Concession} typically have
+two true arguments (``sales rose, but profits fell''; ``although the airline blamed pilot error, the
+tribunal found a defect''). Since temporal senses produce no factor, reordering such claims cannot
+change the score.
 
 \subsubsection{Couplings and Natural Logic}
 \label{supp:natlogic}
@@ -116,47 +112,8 @@ relations of natural logic \citep{maccartney2009} impose on truth values: \ent{}
 entailment (reverse entailment is \ent{} with the scope reversed), \eqv{} equivalence, \con{}
 alternation, \cnc{} cover, \exc{} negation, and \emph{none} independence. A coupling only rules
 cells out. Unlike the natural-logic relations, it does not also require the remaining cells to be
-possible, so \con{}, for instance, does not exclude that the two claims are also exhaustive. The set
-of couplings is closed under negating an endpoint: negating the target of \ent{} gives \con{},
-negating its source gives \cnc{}, negating both reverses it, and negating one end of \eqv{} gives
-\exc{}.
-
-\subsubsection{Why Weights Stay Below 1, in Detail}
-\label{supp:weights}
-
-At $p_r=1$ the relation becomes a hard constraint, and the positivity on which the results of
-\S\ref{sec:framework} rest fails (App.~\ref{app:weights}). Admitting $p_r=1$ breaks this in four ways.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{One conflict fixes the score.} A conflict of weight $1$ has $\psi_r(\xs_{e_r})=0$, so
-  $\PR(\xs)=0$, $\Lambda=-\infty$ and $\LCS=0$, and $\operatorname{logit}\PR(\xs)$ in
-  Eq.~\ref{eq:lcs} is undefined. No other edit can then move the score: deleting another conflict
-  or adding a support leaves $\Lambda$ at $-\infty$, so the strict half of
-  Theorem~\ref{thm:mono} fails. A single miner error at full weight would erase the rest of the
-  graph.
-\item \emph{The model can vanish.} Hard constraints can jointly rule out every world. An
-  equivalence and an exclusion on the same pair (a \sense{Restatement} and an exhaustive
-  \sense{Alternative}), both at weight $1$, leave no assignment of the pair, so $Z_\R=0$ and
-  Eq.~\ref{eq:mrf} is undefined.
-\item \emph{Edits can earn nothing.} Lemma~\ref{lem:edit} needs $q_r\in(0,1)$. If hard constraints
-  have already eliminated the assignments that a support rules out, then $q_r=0$ and its gain
-  $-\log(1-p_rq_r)$ is $0$; a second copy of a support of weight $1$, for instance, adds nothing.
-  At the other end, supports can force $\xs$. In a response with two claims, both true, an
-  equivalence and a co-necessity at weight $1$ leave only $(1,1)$, so $\PR(\xs)=1$, $\Lambda$ reaches the bound
-  $-\log\pi(\xs)$ that is strict in Prop.~\ref{prop:lcs-lambda}(i), $\LCS=1$, and no further
-  support can raise it. Either way an improving edit fails to raise the score strictly.
-\item \emph{The proofs need the open end.} In the proof of Theorem~\ref{thm:mono},
-  $g^-(p)=\log(1-p)-\log(1-pq)$ tends to $-\infty$ as $p\to1$, and its derivative has $1-p$ in the
-  denominator; both are finite only on $[0,1)$. Theorem~\ref{thm:necessity} is stated for positive
-  tables, and a table with an entry $1-p_r=0$ is not positive.
-\end{itemize}
-Hard constraints can be approximated by weights below $1$. At a boundary where $Z_\R=0$,
-however, the limiting distribution can depend on the path, so there is no general continuous
-extension to all hard-constraint graphs. It also matches what a weight is: $p_r=c_r g_r$ is a
-miner's estimate, and even when every sample agrees ($c_r=1$; App.~\ref{app:estimation}) the estimate does not justify
-certainty. The graph-level miner's top band, $0.925$, already keeps its weights below $1$; token
-probabilities can reach $1$ in floating point, which is why the product is clipped below $1$
-(Eq.~\ref{eq:decomp}). One could instead admit $p_r=1$ and work in the extended reals, but only
-the weak half of Theorem~\ref{thm:mono} would survive, and only for graphs with $Z_\R>0$.
+possible, so \con{}, for instance, does not exclude that the two claims are also exhaustive.
+Negating an endpoint maps the couplings onto each other (App.~\ref{app:negation}).
 
 \subsubsection{Signs and Negated Claims}
 \label{supp:signs}
@@ -300,23 +257,56 @@ many-to-one in places, so senses are annotated directly rather than converted.}
 \label{supp:fw-estimation}
 \noindent Extends App.~\ref{app:estimation}.
 
+\subsubsection{Why Weights Stay Below 1, in Detail}
+\label{supp:weights}
+
+At $p_r=1$ the relation becomes a hard constraint, and the positivity on which the results of
+\S\ref{sec:framework} rest fails (App.~\ref{app:weights}). Admitting $p_r=1$ breaks this in four ways.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{One conflict fixes the score.} A conflict of weight $1$ has $\psi_r(\xs_{e_r})=0$, so
+  $\PR(\xs)=0$, $\Lambda=-\infty$ and $\LCS=0$, and $\operatorname{logit}\PR(\xs)$ in
+  Eq.~\ref{eq:lcs} is undefined. No other edit can then move the score: deleting another conflict
+  or adding a support leaves $\Lambda$ at $-\infty$, so the strict half of
+  Theorem~\ref{thm:mono} fails. A single miner error at full weight would erase the rest of the
+  graph.
+\item \emph{The model can vanish.} Hard constraints can jointly rule out every world. An
+  equivalence and an exclusion on the same pair (a \sense{Restatement} and an exhaustive
+  \sense{Alternative}), both at weight $1$, leave no assignment of the pair, so $Z_\R=0$ and
+  Eq.~\ref{eq:mrf} is undefined.
+\item \emph{Edits can earn nothing.} Lemma~\ref{lem:edit} needs $q_r\in(0,1)$. If hard constraints
+  have already eliminated the assignments that a support rules out, then $q_r=0$ and its gain
+  $-\log(1-p_rq_r)$ is $0$; a second copy of a support of weight $1$, for instance, adds nothing.
+  At the other end, supports can force $\xs$. In a response with two claims, both true, an
+  equivalence and a co-necessity at weight $1$ leave only $(1,1)$, so $\PR(\xs)=1$, $\Lambda$ reaches the bound
+  $-\log\pi(\xs)$ that is strict in Prop.~\ref{prop:lcs-lambda}(i), $\LCS=1$, and no further
+  support can raise it. Either way an improving edit fails to raise the score strictly.
+\item \emph{The proofs need the open end.} In Lemma~\ref{lem:edit}, a conflict's change
+  $\log(1-p)-\log(1-pq)$ tends to $-\infty$ as $p\to1$, and its derivative has $1-p$ in the
+  denominator; both are finite only on $[0,1)$. Theorem~\ref{thm:necessity} is stated for positive
+  tables, and a table with an entry $1-p_r=0$ is not positive.
+\end{itemize}
+Hard constraints can be approximated by weights below $1$. At a boundary where $Z_\R=0$,
+however, the limiting distribution can depend on the path, so there is no general continuous
+extension to all hard-constraint graphs. It also matches what a weight is: $p_r=c_r g_r$ is a
+miner's estimate, and even when every sample agrees ($c_r=1$; App.~\ref{app:estimation}) the estimate does not justify
+certainty. The graph-level miner's top band, $0.925$, already keeps its weights below $1$; token
+probabilities can reach $1$ in floating point, which is why the product is clipped below $1$
+(Eq.~\ref{eq:decomp}). One could instead admit $p_r=1$ and work in the extended reals, but only
+the weak half of Theorem~\ref{thm:mono} would survive, and only for graphs with $Z_\R>0$.
+
 \subsubsection{Precision Mechanisms and Configuration}
 \label{supp:miner-config}
 
-\paragraph{Precision mechanisms.} Two mechanisms are added to grounding. An \emph{admissibility
-filter} restricts answers to the (sense, coupling) combinations of Table~\ref{tab:couplings} that
-LoCoBench uses: the ten senses of that table other than \sense{Effect-Cause}, \sense{Condition} and
-\sense{Instantiation}, whose direction readers dispute or which fit almost any topical pair. An \emph{evidence-span requirement} obliges the model to quote, verbatim from the
-response, the words that draw the link, and the parser drops the relation if the quotation is not
-a substring of the response.
+\paragraph{Precision mechanisms.} The admissibility filter of App.~\ref{app:miner-pair} leaves out
+\sense{Effect-Cause}, \sense{Condition} and \sense{Instantiation} because readers dispute their
+direction or they fit almost any topical pair. Under the evidence-span requirement the parser drops a
+relation whose quotation is not a substring of the response.
 
-\paragraph{Configuration.} In every experiment the pairwise miner uses the response-grounded
-Prompt~A with the evidence-span requirement and the admissibility filter, type confidences from the
-label tokens' log-probabilities and strengths from the \texttt{Yes}/\texttt{No} judgment, over the
-\textsc{windowed} candidate policy with $w=4$: forward pairs with $0<j-i\le w$, with pairs outside
-the window promoted into it and pairs inside it demoted out of it when the response's text (shared
-content, nearby sentences, an opening connective) does or does not tie them together.
-Reasoning is disabled where available, except that GLM and Muse use their lowest
+\paragraph{Configuration.} Type confidences come from the label tokens' log-probabilities and
+strengths from the \texttt{Yes}/\texttt{No} judgment. Under the \textsc{windowed} policy with $w=4$
+(forward pairs with $0<j-i\le w$), pairs outside the window are promoted into it, and pairs inside it
+demoted out of it, when the response's text (shared content, nearby sentences, an opening
+connective) does or does not tie them together. Reasoning is disabled where available, except that GLM and Muse use their lowest
 reasoning effort because neither can turn it off.
 
 \subsubsection{The Pairwise Miner in Detail}
@@ -356,7 +346,7 @@ enter as a mixture of tables, but when the mixed couplings disagree in sign at $
 can place the committed cell strictly between its extremes (an entailment--contradiction mixture
 whose support is the likelier reading does). For the log-ratio readout this loses the guarantee of
 Theorem~\ref{thm:necessity}, whereas the product keeps every factor two-valued; under the clause
-evidence the effect of any positive table has a fixed sign (App.~\ref{app:variants}).
+evidence the effect of any positive table has a fixed sign (App.~\ref{app:var-cl}).
 
 \setcounter{subsection}{3}
 \subsection{The Coherence MRF}
@@ -422,16 +412,16 @@ exclusion conflict it ties for the minimum with one other. Nor does it make $\xs
 probable world of $\PR$.
 
 \setcounter{subsection}{4}
-\subsection{The Order and the Score}
+\subsection{The Coherence Order}
 \label{supp:fw-score}
 \noindent Extends App.~\ref{app:order}.
 
 \subsubsection{The Order and the Requirements}
 \label{supp:order-req}
 
-The converse of the last claim fails only for zero-weight relations: adding a support of
+The converse of Lemma~\ref{lem:order}(iii) fails only for zero-weight relations: adding a support of
 weight $0$ gives $\R\uplus\{r\}\coh\R$ with $\R\uplus\{r\}\neq\R$ but not $\R\uplus\{r\}\scoh\R$. Such a
-relation leaves $\PR$ unchanged, and Theorem~\ref{thm:mono} promises only $\LCS(\R')\ge\LCS(\R)$ for it.
+relation leaves $\rho_\R$ unchanged, so every member gives both graphs the same score.
 
 \paragraph{The requirements.} R2 makes a score invariant to how a constraint is presented. Its main
 case is a constraint stated whole or in parts: an equivalence of weight $p$ and the two entailments
@@ -442,8 +432,79 @@ relations on one pair that contradict each other, such as an exclusion and an eq
 weight, multiply to a constant and leave $\PR$ unchanged, so a presentation-invariant score rates them as
 uninformative rather than as incoherent. This follows from measuring relative evidence for a
 world: constraints that penalize every world equally supply no such evidence. R2 discards
-that common penalty. Detecting global inconsistency therefore requires a separate diagnostic;
-neither LCS nor clause evidence provides it alone.
+that common penalty. Detecting global inconsistency therefore requires a separate diagnostic:
+no score that meets R2 provides it, so $U(\R)$ is reported beside the score (Prop.~\ref{prop:blind}).
+
+\setcounter{subsection}{5}
+\subsection{A Family of Monotone Scores}
+\label{supp:fw-variants}
+\noindent Extends App.~\ref{app:variants}.
+
+\subsubsection{Prior Mass of the Violation Event}
+\label{supp:vr}
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+& $V(\kappa)$ & $v_r=\pi(E_r)$ & flat \\
+\midrule
+\ent{} & $\{(1,0)\}$ & $\pi_s(1-\pi_t)$ & $\frac14$ \\
+\eqv{} & $\{(0,1),(1,0)\}$ & $\pi_s(1-\pi_t)+(1-\pi_s)\pi_t$ & $\frac12$ \\
+\cnc{} & $\{(0,0)\}$ & $(1-\pi_s)(1-\pi_t)$ & $\frac14$ \\
+\con{} & $\{(1,1)\}$ & $\pi_s\pi_t$ & $\frac14$ \\
+\exc{} & $\{(0,0),(1,1)\}$ & $\pi_s\pi_t+(1-\pi_s)(1-\pi_t)$ & $\frac12$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Prior mass of the violation event}, per coupling, for priors $\pi_s,\pi_t$ of
+the source and target, and under flat priors. \ent{}, \cnc{} and \con{} forbid one cell, \eqv{}
+and \exc{} two.}
+\label{tab:vr}
+\end{table}
+
+\subsubsection{Incomparable Graphs}
+\label{supp:incomparable}
+
+Proposition~\ref{prop:noreflect} is a property of the order, not of $\LCS$: a real-valued score ranks
+every pair of graphs, while $\coh$ leaves pairs unranked.
+
+\paragraph{What the score adds on incomparable graphs.} A strictly monotone score extends $\coh$ to
+a ranking of all graphs that agrees with $\coh$ wherever $\coh$ ranks. Different such scores are
+different extensions, and they can disagree only on incomparable pairs. Take one \eqv{} or one \ent{}
+$a\Rightarrow b$, of the same weight $p$, between two claims with $\xs_a=\xs_b=1$. Elementary
+improvements never change a relation's coupling, so neither graph is reached from the other. Under
+flat priors $\Ssum$ gives both $p$; $\Lambda^{\mathrm{cl}}$ gives $\frac12w$ against $\frac14w$, with
+$w=-\log(1-p)$; and $\Lambda$ gives $-\log(1-\frac p2)$ against $-\log(1-\frac p4)$. So $\LCS$ ranks
+the \eqv{} higher: it rules out more of the worlds other than $\xs$. On such pairs, ``$\R$ is more
+coherent than $\R'$'' is the reading of the score, that $\R$ lends $\xs$ more weight of evidence,
+not a consequence of the order. What recommends this reading over the others are the properties of
+App.~\ref{app:why} and \S\ref{sec:decomp}: presentation invariance and bounded support; the context-dependent gains of
+Lemma~\ref{lem:contested} are a further difference, not an established advantage.
+
+\paragraph{Deciding comparability.} Definition~\ref{def:order} compares relations as a multiset.
+For positive-weight graphs with at most one relation per scope--coupling pair, treat absence as weight $0$:
+a coordinatewise increase of support weights and decrease of conflict weights witnesses an
+improvement. A strict change in a coordinate gives the
+strict ordering. This is the case in all evaluated graphs, which have no parallel relations.
+
+For general multisets, parallel factors can be merged into weight
+$\bar p=1-\prod_r(1-p_r)$ without changing $\PR$, $\Lambda$, $\LCS$ or $\Llin$.
+Comparing the merged graphs defines a separate sufficient certificate for these R2 scores:
+if the merged graphs are strictly ordered, Theorem~\ref{thm:mono} and R2 give the same strict
+score ordering for the original graphs. This does not decide the original multiset order.
+For example, two supports of weight $0.5$ merge to one of weight $0.75$; replacing the two by
+one of weight $0.8$ improves the merged graph but cannot delete a support under
+Definition~\ref{def:order}. Nor does merging identify every pair of R2-equivalent encodings:
+one equivalence and two opposite entailments remain different merged graphs.
+The independent evidence and signed sum are not invariant to merging, so this certificate
+does not apply to them. On the evaluated graphs no merging is needed, and the coordinate
+check takes time linear in $|\R|+|\R'|$. Figure~\ref{fig:dominance} uses it to separate
+LoCoBench's increase pairs by the order of their mined graphs.
+
+For two graphs over the same claims, then, one first decides comparability. If they are comparable,
+a higher $\LCS$ means a more coherent graph in the sense of $\coh$; if not, it means that the
+relations lend the committed world more weight of evidence, a reading that $\coh$ does not imply.
 
 \subsubsection{The Weight of Evidence}
 \label{supp:woe}
@@ -484,7 +545,8 @@ claim set and prior (Prop.~\ref{prop:lcs-lambda}(iii)). Unlike $\Lambda$, $\LCS$
 (App.~\ref{app:further}). We report $\LCS$ as the paper's main score: it is bounded,
 it reads as a probability, with $\frac12$ as the uninformative point, and it can retain a non-neutral value under confident priors, where $\Lambda$ tends to $0$
 for every fixed graph
-(App.~\ref{app:twostage}). Clause evidence is a cheaper alternative that performs alike on our benchmarks (App.~\ref{app:which}).
+(App.~\ref{app:twostage}). The clause evidence, the $\alpha=0$ member, needs no inference
+(App.~\ref{app:var-cl}).
 
 \subsubsection{The Range of the Score}
 \label{supp:range}
@@ -568,6 +630,123 @@ Prop.~\ref{prop:lcs-lambda}, $\LCS\ge\sigma(\Lambda)$ for $\Lambda\ge0$ and $\LC
   does; so $|c|$ shrinks strictly as $u_0$ falls, and $c\to0$ as $u_0\to0$, because then
   $u=u_0e^{\Lambda}\to0$. $\square$
 
+\subsubsection{The Ceiling of \texorpdfstring{$\LCS$}{LCS}}
+\label{supp:ceiling}
+
+\paragraph{Bounds.} The floor and ceiling of $\Lambda$ are those of Prop.~\ref{prop:props}(v); the
+next proposition adds the ceiling of $\LCS$ quoted in \S\ref{supp:range}.
+
+\begin{proposition}[The ceiling of $\LCS$]
+\label{prop:lcs-bounds}
+If $\R$ has no \cnc{} or \exc{} relation, the priors are flat, $n\ge2$ and $\xs\ne\mathbf0$,
+then $\PR(\xs)\le\PR(\mathbf0)$, hence $\PR(\xs)<\frac12$ and $\LCS<1-2^{-n}$. The bound is a
+supremum at every $\xs\ne\mathbf0$: at $\xs=\one$ a chain of \eqv{} relations through all claims
+approaches it as the weights tend to $1$, and in general an \eqv{} chain through the true claims plus,
+for each false claim $f$ and one true claim $t$, the relations $t\con f$ and $f\Rightarrow t$ does.
+\end{proposition}
+
+\begin{proof}
+The all-false world $\mathbf0$ puts every scope at $(0,0)$,
+which lies in no violated set of \ent{}, \eqv{} or \con{} (each contains a cell with a $1$). So
+$\prod_r\psi_r(\mathbf0)=1\ge\prod_r\psi_r(\xs)$, and under flat priors
+$\pi(\mathbf0)=\pi(\xs)$, so $\PR(\xs)\le\PR(\mathbf0)$. The two worlds are distinct and, for $n\ge2$,
+at least two others have positive mass, so $2\PR(\xs)\le\PR(\xs)+\PR(\mathbf0)<1$. Then
+$\operatorname{logit}\PR(\xs)<0$ and $-\operatorname{logit}2^{-n}=\log(2^n-1)$, so
+$W<\log(2^n-1)$ and $\LCS<\sigma(\log(2^n-1))=1-2^{-n}$. For the supremum, \eqv{}s at weights tending
+to $1$ leave only $\one$ and $\mathbf0$, each with mass tending to $\frac12$. In the general
+construction the chain makes the true claims agree; if they are all true, $t\con f$ makes every $f$
+false, giving $\xs$, and if they are all false, $f\Rightarrow t$ does, giving $\mathbf0$.
+\end{proof}
+The all-false world is never penalized by \ent{}, \eqv{} or \con{}, so forcing a nonzero $\xs$ needs \cnc{}
+or \exc{}. \S\ref{supp:verify} checks it on \vaCeilTrials{} random graphs; for $n=5$ the largest
+$\LCS$ is $\vaCeilMaxFive$, against the bound $\vaCeilBoundFive$.
+
+\subsubsection{Further Properties: Discussion and Attribution}
+\label{supp:further}
+
+The upper bound of (v), the bounded gain (vi)
+and the diminishing gains (vii) are statements on the $\Lambda$ scale
+(App.~\ref{app:further}). Repeated support also makes $\LCS$ converge, but a nonlinear
+monotone transform need not preserve diminishing increments. For example, take two fair claims,
+$\xs=(1,1)$, a \con{} and a \cnc{} each of weight $0.99$, then add copies of an \eqv{} of
+weight $0.5$. With zero, one and two copies, $\LCS$ is $1/68$, $3/104$ and $1/18$:
+the second increase is larger than the first, although the increases in $\Lambda$ diminish.
+
+These properties make $\Lambda$ additive across sub-arguments over disjoint claims;
+$\LCS$ is not additive because its transform depends on the whole claim set through
+$\pi(\xs)$ (App.~\ref{app:lcs-lambda}). The neutrality, pure-graph signs and negation
+invariance follow directly from (i), (ii) and (iv).
+
+Repeated conflicts contrast with the diminishing support gains in (vii): each further
+copy costs more than the first (a violated \con{} alone costs $\dcCostOne$ nats at
+$p=\dcP$), approaching a marginal cost of $-\log(1-p)$, so total cost is unbounded.
+For either sign, the copies' violation events coincide, their joint prior mass $v$
+exceeds $v^2$, and $I_\R>0$ lowers $\Lambda$ (App.~\ref{app:proof-decomp}).
+
+\paragraph{Attribution.}\label{app:attribution} $\Lambda$ is not a sum of per-relation terms, and two attributions are
+available.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \emph{Leave-one-out}, $\Delta_r=\Lambda(\R)-\Lambda(\R\setminus\{r\})$ (the bars of
+  Figure~\ref{fig:voyager}). It is Lemma~\ref{lem:edit} applied to $\R\setminus\{r\}$, so it has a
+  guaranteed sign: positive for a support and negative for a conflict when $p_r>0$. It is not
+  additive: on Response~A the $\Delta_r$ sum to $\vaALooSum$, against $\Lambda=\vaALam$
+  (\S\ref{supp:var-examples}).
+\item \emph{Sequential}, $\Delta_k=\Lambda(\R_k)-\Lambda(\R_{k-1})$ for an ordering
+  $r_1,\dots,r_m$ with $\R_k=\{r_1,\dots,r_k\}$. It is additive, $\sum_k\Delta_k=\Lambda(\R)$, and each
+  term has the relation's sign, but the terms depend on the order.
+\end{itemize}
+The clause evidence and the two linear-time alternatives ($\Llin$, $\Lambda^{\perp}$, $\Ssum$) are sums of per-relation terms, so their attribution is exact and
+order-free.
+
+
+\paragraph{Hardness of the partition function.}\label{supp:hardness} The partition function $Z_\R$ is
+\#P-hard to compute in general (App.~\ref{app:further}). This holds even when every relation is a contradiction of one fixed rational
+weight $p\in(0,1)$: the table of $\psi_{\con}$ has no zero entry and rank $2$, so it is neither of product
+type nor pure affine, and the weighted Boolean \#CSP dichotomy makes the partition function
+\#P-hard \citep{dyer2009weighted}. That dichotomy lets a constraint repeat a variable; the
+resulting unary factor $\psi_{\con}(x_i,x_i)$ acts as a non-flat product prior, which the guarantees
+allow, so the statement is hardness over product priors. Hardness with flat priors does not follow
+from this argument.
+
+\subsubsection{A Three-Claim Example by Hand}
+\label{supp:three-claim}
+
+Take three claims, all verified true, at $\pi_i=\frac12$ (so $\xs=\one$
+in either world), with $a_1\Rightarrow a_2$ and $a_2\Rightarrow a_3$ at weight $0.9$ and a
+contradiction between $a_1$ and $a_3$ at $0.8$ (Table~\ref{tab:worked}). With only the chain, the
+violating worlds are those with $(a_1,a_2)=(1,0)$ or $(a_2,a_3)=(1,0)$; no world violates both,
+since that would need $a_2=0$ and $a_2=1$. The unnormalized masses ($\times8$) are
+$1,1,0.1,1,0.1,0.1,0.1,1$ for $x=000,\dots,111$, summing to $4.4$, so
+$\PR(\one)=1/4.4=\wkChainP$, $\Lambda=\log(8/4.4)=\wkChainLam$, and
+$\PR(a_1{=}a_3{=}1)=1.1/4.4=\wkPOneThree$. Adding the contradiction therefore costs exactly
+$\log\frac{0.2}{1-0.8\cdot\wkPOneThree}=\wkConflictGain$, as Lemma~\ref{lem:edit} predicts.
+Weakening it to $0.44$ recovers most of the loss. The posterior marginals under the chain
+are $(0.295,0.500,0.705)$: sign-definite entailments lower the premise's marginal.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Relations & $\PR(\one)$ & $\Lambda$ & $\LCS$ \\
+\midrule
+none (bag of claims)          & \wkBagP & \wkBagLam & \wkBagLCS \\
+contradiction only           & \wkConflictP & \wkConflictLam & \wkConflictLCS \\
+chain                        & \wkChainP & \wkChainLam & \wkChainLCS \\
+chain + contradiction         & \wkChainConflictP & \wkChainConflictLam & \wkChainConflictLCS \\
+chain + weakened contradiction & \wkChainResolvedP & \wkChainResolvedLam & \wkChainResolvedLCS \\
+\bottomrule
+\end{tabular}
+\caption{Three claims, uniform priors, exact values.}
+\label{tab:worked}
+\end{table}
+
+\paragraph{Saturation in numbers.} Successive copies of one equivalence ($p=0.9$) on two fair
+claims gain $\satGainOne$, $\satGainTwo$, $\satGainThree$, $\satGainFour$, \dots{} nats; after five
+copies $\Lambda=\satLamFive$, and it converges to $\log2$ rather than to the bound $\satBound$: an
+equivalence cannot distinguish ``both hold'' from ``both fail''. \S\ref{supp:earlier} compares the copies under $\LCS$
+and under the prior-expectation readout.
+
 \subsubsection{Why This Score: Further Discussion}
 \label{supp:why}
 
@@ -575,8 +754,6 @@ Over \thmSteps{}
 random improving edits, Shogenji's measure, which ignores $\xs$, falls on
 \fallsPctShogenjiSigndef\% and $\Lambda$ on none, and the mean posterior marginal, which combines all
 worlds, falls on \fallsPctMmSigndef\% (Table~\ref{tab:falls}).
-The three variants of \S\ref{sec:decomp} fix each relation's sign at the readout world by
-construction, so they need no analogue of this condition.
 
 \paragraph{The readout world.} Proposition~\ref{prop:unique} does not say that $\xs$ is the right
 world; choosing it is the factuality pipeline's job. It says that the order and the readout must
@@ -586,8 +763,8 @@ presentation-invariant (R2). Row-stochastic tables, under which a false premise 
 conclusion at the prior, fail Theorem~\ref{thm:necessity}'s test at $\xs=\one$ below weight $\frac12$, and at every weight when
 a source is false (\S\ref{supp:rowstoch}).
 
-\paragraph{Why not count relations?} Monotonicity (R1) alone admits the signed sum $\Ssum$, the
-simplest variant, which is monotone by construction. But a count credits every relation in
+\paragraph{Why not count relations?} Monotonicity under elementary improvements alone admits the
+signed sum $\Ssum$, the simplest linear-time alternative, which is monotone by construction. But a count credits every relation in
 full, whether or not it rules out anything plausible, so it depends on how an argument is presented
 rather than on what it rules out. Two entailments $a\Rightarrow b$ and $b\Rightarrow a$ of weight
 $p$ multiply to exactly the table of one equivalence of weight $p$, so they induce the same $\PR$
@@ -637,7 +814,7 @@ entailment at $p=0.3$ and uniform priors \emph{lowers} $\Lambda$ to
 $\wpWeakEntGain$. When the source is false at $\xs$ (for \ent{} and \con{}), or exactly one endpoint
 is false (for \cnc{}), the committed cell holds $\pi_0$, which is neither the maximum nor the minimum
 for any $p\neq\frac12$, so these tables fail at every weight. For weight changes,
-App.~\ref{app:proof-why} gives the analogue of Theorem~\ref{thm:necessity} as a sufficient condition.
+\S\ref{supp:weight-changes} gives the analogue of Theorem~\ref{thm:necessity} as a sufficient condition.
 
 \paragraph{Alternative readouts.} Besides $\Lambda$ we consider six readouts, (a)--(c) over the row-stochastic tables and (d)--(f) over Eq.~\ref{eq:mrf}:
 (a) a two-term consistency probability, averaging $P(\text{no contradiction active})$ with a
@@ -668,195 +845,6 @@ contradicts five others, lowers it from $\starFiveMMa$ to $\starFiveMMb$, and it
 $\xs=\one$, adding a weak entailment under the row-stochastic tables moves $\Lambda$ by $\wpWeakEntailment$ and a weak contradiction by $\wpWeakContradiction$, both in the wrong
 direction. Under Eq.~\ref{eq:mrf} the same relations move it by $\sdWeakEntailment$ and
 $\sdWeakContradiction$.
-
-\subsubsection{The Ceiling of \texorpdfstring{$\LCS$}{LCS}}
-\label{supp:ceiling}
-
-\paragraph{Bounds.} The floor and ceiling of $\Lambda$ are those of Prop.~\ref{prop:props}(v); the
-next proposition adds the ceiling of $\LCS$ quoted in \S\ref{supp:range}.
-
-\begin{proposition}[The ceiling of $\LCS$]
-\label{prop:lcs-bounds}
-If $\R$ has no \cnc{} or \exc{} relation, the priors are flat, $n\ge2$ and $\xs\ne\mathbf0$,
-then $\PR(\xs)\le\PR(\mathbf0)$, hence $\PR(\xs)<\frac12$ and $\LCS<1-2^{-n}$. The bound is a
-supremum at every $\xs\ne\mathbf0$: at $\xs=\one$ a chain of \eqv{} relations through all claims
-approaches it as the weights tend to $1$, and in general an \eqv{} chain through the true claims plus,
-for each false claim $f$ and one true claim $t$, the relations $t\con f$ and $f\Rightarrow t$ does.
-\end{proposition}
-
-\begin{proof}
-The all-false world $\mathbf0$ puts every scope at $(0,0)$,
-which lies in no violated set of \ent{}, \eqv{} or \con{} (each contains a cell with a $1$). So
-$\prod_r\psi_r(\mathbf0)=1\ge\prod_r\psi_r(\xs)$, and under flat priors
-$\pi(\mathbf0)=\pi(\xs)$, so $\PR(\xs)\le\PR(\mathbf0)$. The two worlds are distinct and, for $n\ge2$,
-at least two others have positive mass, so $2\PR(\xs)\le\PR(\xs)+\PR(\mathbf0)<1$. Then
-$\operatorname{logit}\PR(\xs)<0$ and $-\operatorname{logit}2^{-n}=\log(2^n-1)$, so
-$W<\log(2^n-1)$ and $\LCS<\sigma(\log(2^n-1))=1-2^{-n}$. For the supremum, \eqv{}s at weights tending
-to $1$ leave only $\one$ and $\mathbf0$, each with mass tending to $\frac12$. In the general
-construction the chain makes the true claims agree; if they are all true, $t\con f$ makes every $f$
-false, giving $\xs$, and if they are all false, $f\Rightarrow t$ does, giving $\mathbf0$.
-\end{proof}
-The all-false world is never penalized by \ent{}, \eqv{} or \con{}, so forcing a nonzero $\xs$ needs \cnc{}
-or \exc{}. \S\ref{supp:verify} checks it on \vaCeilTrials{} random graphs; for $n=5$ the largest
-$\LCS$ is $\vaCeilMaxFive$, against the bound $\vaCeilBoundFive$.
-
-\subsubsection{Incomparable Graphs}
-\label{supp:incomparable}
-
-Proposition~\ref{prop:noreflect} is a property of the order, not of $\LCS$: a real-valued score ranks
-every pair of graphs, while $\coh$ leaves pairs unranked.
-
-\paragraph{What the score adds on incomparable graphs.} A strictly monotone score extends $\coh$ to
-a ranking of all graphs that agrees with $\coh$ wherever $\coh$ ranks. Different such scores are
-different extensions, and they can disagree only on incomparable pairs. Take one \eqv{} or one \ent{}
-$a\Rightarrow b$, of the same weight $p$, between two claims with $\xs_a=\xs_b=1$. Elementary
-improvements never change a relation's coupling, so neither graph is reached from the other. Under
-flat priors $\Ssum$ gives both $p$; $\Lambda^{\mathrm{cl}}$ gives $\frac12w$ against $\frac14w$, with
-$w=-\log(1-p)$; and $\Lambda$ gives $-\log(1-\frac p2)$ against $-\log(1-\frac p4)$. So $\LCS$ ranks
-the \eqv{} higher: it rules out more of the worlds other than $\xs$. On such pairs, ``$\R$ is more
-coherent than $\R'$'' is the reading of the score, that $\R$ lends $\xs$ more weight of evidence,
-not a consequence of the order. What recommends this reading over the others are the properties of
-App.~\ref{app:why} and \S\ref{sec:decomp}: presentation invariance and bounded support; the context-dependent gains of
-Lemma~\ref{lem:contested} are a further difference, not an established advantage.
-
-\paragraph{Deciding comparability.} Definition~\ref{def:order} compares relations as a multiset.
-For positive-weight graphs with at most one relation per scope--coupling pair, treat absence as weight $0$:
-a coordinatewise increase of support weights and decrease of conflict weights witnesses an
-improvement. A strict change in a coordinate gives the
-strict ordering. This is the case in all evaluated graphs, which have no parallel relations.
-
-For general multisets, parallel factors can be merged into weight
-$\bar p=1-\prod_r(1-p_r)$ without changing $\PR$, $\Lambda$, $\LCS$ or $\Llin$.
-Comparing the merged graphs defines a separate sufficient certificate for these R2 scores:
-if the merged graphs are strictly ordered, Theorem~\ref{thm:mono} and R2 give the same strict
-score ordering for the original graphs. This does not decide the original multiset order.
-For example, two supports of weight $0.5$ merge to one of weight $0.75$; replacing the two by
-one of weight $0.8$ improves the merged graph but cannot delete a support under
-Definition~\ref{def:order}. Nor does merging identify every pair of R2-equivalent encodings:
-one equivalence and two opposite entailments remain different merged graphs.
-The independent evidence and signed sum are not invariant to merging, so this certificate
-does not apply to them. On the evaluated graphs no merging is needed, and the coordinate
-check takes time linear in $|\R|+|\R'|$. Figure~\ref{fig:dominance} uses it to separate
-LoCoBench's increase pairs by the order of their mined graphs.
-
-For two graphs over the same claims, then, one first decides comparability. If they are comparable,
-a higher $\LCS$ means a more coherent graph in the sense of $\coh$; if not, it means that the
-relations lend the committed world more weight of evidence, a reading that $\coh$ does not imply.
-
-\subsubsection{Further Properties: Discussion and Attribution}
-\label{supp:further}
-
-(i), (ii) and (iv) hold for every variant, and (iii) holds for the three closed-form variants over
-any split of the relations, not only disjoint scopes. The upper bound of (v), the bounded gain (vi)
-and the diminishing gains (vii) are statements on the $\Lambda$ scale
-(App.~\ref{app:variants}). Repeated support also makes $\LCS$ converge, but a nonlinear
-monotone transform need not preserve diminishing increments. For example, take two fair claims,
-$\xs=(1,1)$, a \con{} and a \cnc{} each of weight $0.99$, then add copies of an \eqv{} of
-weight $0.5$. With zero, one and two copies, $\LCS$ is $1/68$, $3/104$ and $1/18$:
-the second increase is larger than the first, although the increases in $\Lambda$ diminish.
-
-These properties make $\Lambda$ additive across sub-arguments over disjoint claims;
-$\LCS$ is not additive because its transform depends on the whole claim set through
-$\pi(\xs)$ (App.~\ref{app:lcs-lambda}). The neutrality, pure-graph signs and negation
-invariance follow directly from (i), (ii) and (iv).
-
-Repeated conflicts contrast with the diminishing support gains in (vii): each further
-copy costs more than the first (a violated \con{} alone costs $\dcCostOne$ nats at
-$p=\dcP$), approaching a marginal cost of $-\log(1-p)$, so total cost is unbounded.
-For either sign, the copies' violation events coincide, their joint prior mass $v$
-exceeds $v^2$, and $I_\R>0$ lowers $\Lambda$ (App.~\ref{app:proof-decomp}).
-
-\paragraph{Attribution.}\label{app:attribution} $\Lambda$ is not a sum of per-relation terms, and two attributions are
-available.
-\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
-\item \emph{Leave-one-out}, $\Delta_r=\Lambda(\R)-\Lambda(\R\setminus\{r\})$ (the bars of
-  Figure~\ref{fig:voyager}). It is Lemma~\ref{lem:edit} applied to $\R\setminus\{r\}$, so it has a
-  guaranteed sign: positive for a support and negative for a conflict when $p_r>0$. It is not
-  additive: on Response~A the $\Delta_r$ sum to $\vaALooSum$, against $\Lambda=\vaALam$
-  (\S\ref{supp:var-examples}).
-\item \emph{Sequential}, $\Delta_k=\Lambda(\R_k)-\Lambda(\R_{k-1})$ for an ordering
-  $r_1,\dots,r_m$ with $\R_k=\{r_1,\dots,r_k\}$. It is additive, $\sum_k\Delta_k=\Lambda(\R)$, and each
-  term has the relation's sign, but the terms depend on the order.
-\end{itemize}
-The three variants ($\Llin$, $\Lambda^{\perp}$, $\Ssum$) are sums of per-relation terms, so their attribution is exact and
-order-free.
-
-
-\paragraph{Hardness of the partition function.}\label{supp:hardness} The partition function $Z_\R$ is
-\#P-hard to compute in general (App.~\ref{app:further}). This holds even when every relation is a contradiction of one fixed rational
-weight $p\in(0,1)$: the table of $\psi_{\con}$ has no zero entry and rank $2$, so it is neither of product
-type nor pure affine, and the weighted Boolean \#CSP dichotomy makes the partition function
-\#P-hard \citep{dyer2009weighted}. That dichotomy lets a constraint repeat a variable; the
-resulting unary factor $\psi_{\con}(x_i,x_i)$ acts as a non-flat product prior, which the guarantees
-allow, so the statement is hardness over product priors. Hardness with flat priors does not follow
-from this argument.
-
-\subsubsection{A Three-Claim Example by Hand}
-\label{supp:three-claim}
-
-Take three claims, all verified true, at $\pi_i=\frac12$ (so $\xs=\one$
-under either polarity), with $a_1\Rightarrow a_2$ and $a_2\Rightarrow a_3$ at weight $0.9$ and a
-contradiction between $a_1$ and $a_3$ at $0.8$ (Table~\ref{tab:worked}). With only the chain, the
-violating worlds are those with $(a_1,a_2)=(1,0)$ or $(a_2,a_3)=(1,0)$; no world violates both,
-since that would need $a_2=0$ and $a_2=1$. The unnormalized masses ($\times8$) are
-$1,1,0.1,1,0.1,0.1,0.1,1$ for $x=000,\dots,111$, summing to $4.4$, so
-$\PR(\one)=1/4.4=\wkChainP$, $\Lambda=\log(8/4.4)=\wkChainLam$, and
-$\PR(a_1{=}a_3{=}1)=1.1/4.4=\wkPOneThree$. Adding the contradiction therefore costs exactly
-$\log\frac{0.2}{1-0.8\cdot\wkPOneThree}=\wkConflictGain$, as Lemma~\ref{lem:edit} predicts.
-Weakening it to $0.44$ recovers most of the loss. The posterior marginals under the chain
-are $(0.295,0.500,0.705)$: sign-definite entailments lower the premise's marginal.
-
-\begin{table}[h]
-\centering\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Relations & $\PR(\one)$ & $\Lambda$ & $\LCS$ \\
-\midrule
-none (bag of claims)          & \wkBagP & \wkBagLam & \wkBagLCS \\
-contradiction only           & \wkConflictP & \wkConflictLam & \wkConflictLCS \\
-chain                        & \wkChainP & \wkChainLam & \wkChainLCS \\
-chain + contradiction         & \wkChainConflictP & \wkChainConflictLam & \wkChainConflictLCS \\
-chain + weakened contradiction & \wkChainResolvedP & \wkChainResolvedLam & \wkChainResolvedLCS \\
-\bottomrule
-\end{tabular}
-\caption{Three claims, uniform priors, exact values.}
-\label{tab:worked}
-\end{table}
-
-\paragraph{Saturation in numbers.} Successive copies of one equivalence ($p=0.9$) on two fair
-claims gain $\satGainOne$, $\satGainTwo$, $\satGainThree$, $\satGainFour$, \dots{} nats; after five
-copies $\Lambda=\satLamFive$, and it converges to $\log2$ rather than to the bound $\satBound$: an
-equivalence cannot distinguish ``both hold'' from ``both fail''. \S\ref{supp:earlier} compares the copies under $\LCS$
-and under the prior-expectation readout.
-
-\setcounter{subsection}{5}
-\subsection{LCS and Its Simpler Variants}
-\label{supp:fw-variants}
-\noindent Extends App.~\ref{app:variants}.
-
-\subsubsection{Prior Mass of the Violation Event}
-\label{supp:vr}
-
-\begin{table}[!htbp]
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llcc@{}}
-\toprule
-& $V(\kappa)$ & $v_r=\pi(E_r)$ & flat \\
-\midrule
-\ent{} & $\{(1,0)\}$ & $\pi_s(1-\pi_t)$ & $\frac14$ \\
-\eqv{} & $\{(0,1),(1,0)\}$ & $\pi_s(1-\pi_t)+(1-\pi_s)\pi_t$ & $\frac12$ \\
-\cnc{} & $\{(0,0)\}$ & $(1-\pi_s)(1-\pi_t)$ & $\frac14$ \\
-\con{} & $\{(1,1)\}$ & $\pi_s\pi_t$ & $\frac14$ \\
-\exc{} & $\{(0,0),(1,1)\}$ & $\pi_s\pi_t+(1-\pi_s)(1-\pi_t)$ & $\frac12$ \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{Prior mass of the violation event}, per coupling, for priors $\pi_s,\pi_t$ of
-the source and target, and under flat priors. \ent{}, \cnc{} and \con{} forbid one cell, \eqv{}
-and \exc{} two.}
-\label{tab:vr}
-\end{table}
 
 \subsubsection{The Terms of the Four Scores}
 \label{supp:terms}
@@ -933,12 +921,12 @@ follow from $c\approx p(1-v)$ and $g\approx pv$ near $0$, and from $c\to\infty$ 
 $g\to-\log(1-v)$. $\square$
 
 
-Figure~\ref{fig:terms} draws one relation's term under each variant.
+Figure~\ref{fig:terms} draws one relation's term under each score.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_terms.pdf}
-\caption{\textbf{One relation's term under each variant}, at flat priors, for the one-cell couplings
+\caption{\textbf{One relation's term under each score}, at flat priors, for the one-cell couplings
 ($v_r=\frac14$) and the two-cell ones ($v_r=\frac12$). Solid and dashed: $\lambda_r$ for a satisfied and
 a violated relation, the term of $\Lambda^{\perp}$ and $\Lambda$ for a lone relation. Dash-dotted: the
 clause-evidence terms $w_rv_r$ and $-w_r(1-v_r)$. The gap is the relation's own information,
@@ -962,7 +950,7 @@ both the same value ($\Llin=\vaAtwoClEqv$). Since (iv) is linear in the number o
 $\Lambda^{\perp}$ does not saturate: five copies of $a\Rightarrow b$ at $0.9$ give $\vaCopyIndFive$, five
 times $\vaCopyIndOne$. Under confident priors $v_r\to\ind{\xs\in E_r}$ and every $\lambda_r\to0$.
 
-\subsubsection{How the Variants Nest, in Detail}
+\subsubsection{How the Scores Nest, in Detail}
 \label{supp:nesting}
 
 \paragraph{The shared first-order term.}\label{supp:first-order} For a fixed finite $\R$, priors and
@@ -1042,11 +1030,9 @@ claims under flat priors with $\xs=\one$. $a\Rightarrow b$ at $p=\vaConP$ earns 
 alone. After a contradiction between $a$ and $c$ at the same weight, a conflict that contests $a$,
 $\PR(a{=}1)$ falls from $\frac12$ to $\vaConPa$ and the inference earns $\vaConAfter$. The same
 contradiction with $c$ false, $\xs=(1,1,0)$, is a support that refutes $c$; it has the same violation
-event and the same effect ($\vaConAfterRef$). This is the \emph{refutation discount}: a satisfied
-\con{} between a true $a$ and a false $f$ also penalizes the worlds with $a=1$, so it discounts an inference from $a$ to an otherwise unconnected conclusion, as the Limitations note. Conversely, support for the premise ($c\Rightarrow
-a$) raises $\PR(a{=}1)$ to $\vaConPaSup$ and the inference's gain to $\vaConAfterSup$. Only $\Lambda$
-has these effects; under $\Llin$, $\Lambda^{\perp}$ and $\Ssum$ a relation's term ignores the rest of the
-graph.
+event and the same effect ($\vaConAfterRef$). This is the \emph{refutation discount} of App.~\ref{app:lcs-lambda}. Conversely, support for the premise ($c\Rightarrow
+a$) raises $\PR(a{=}1)$ to $\vaConPaSup$ and the inference's gain to $\vaConAfterSup$. Every
+$\Lambda_\alpha$ with $0<\alpha<\infty$ has these effects (App.~\ref{app:lcs-lambda}).
 
 The isolated-conclusion condition matters. With flat priors, first put an \eqv{} of weight
 $0.9$ between $b$ and $c$. Adding a \con{} of weight $0.9$ between $a$ and $c$ then lowers
@@ -1059,37 +1045,35 @@ premise marginal alone does not establish the discount when the conclusion is al
 
 The released scorer uses flat priors by default; posteriors can be supplied as soft verdicts, or as
 priors. Keep the priors and draw the committed world from the posteriors,
-$\xs\sim\rho$, independently across claims. Write $\rho(E_r)$ for the probability that the drawn world
-violates $r$; it is the $v_r$ of Table~\ref{tab:vr} with $\rho$ in place of $\pi$.
+$\xs\sim\eta$, independently across claims. Write $\eta(E_r)$ for the probability that the drawn world
+violates $r$; it is the $v_r$ of Table~\ref{tab:vr} with $\eta$ in place of $\pi$.
 
 \begin{proposition}[Soft verdicts]
 \label{prop:soft}
-For any $\R$ and priors $\pi$, with $\xs\sim\rho$:
+For any $\R$ and priors $\pi$, with $\xs\sim\eta$:
 \begin{gather*}
-\E_\rho[\Llin]=\textstyle\sum_rw_r\bigl(v_r-\rho(E_r)\bigr),\\
-\E_\rho[\lambda_r]=\rho(E_r)\log(1-p_r)-\log(1-p_rv_r),\\
-\E_\rho[\Ssum]=\textstyle\sum_rp_r\bigl(1-2\rho(E_r)\bigr),\\
-\E_\rho[\Lambda]=\textstyle\sum_r\rho(E_r)\log(1-p_r)-\log Z_\R\\
-\qquad\;=\E_\rho[\Llin]-\KL(\pi\,\|\,\PR),
+\E_\eta[\Llin]=\textstyle\sum_rw_r\bigl(v_r-\eta(E_r)\bigr),\\
+\E_\eta[\lambda_r]=\eta(E_r)\log(1-p_r)-\log(1-p_rv_r),\\
+\E_\eta[\Ssum]=\textstyle\sum_rp_r\bigl(1-2\eta(E_r)\bigr),\\
+\E_\eta[\Lambda]=\textstyle\sum_r\eta(E_r)\log(1-p_r)-\log Z_\R\\
+\qquad\;=\E_\eta[\Llin]-\KL(\pi\,\|\,\PR),
 \end{gather*}
-and $\E_\rho[\Lambda^{\perp}]=\E_\rho[\Llin]-\sum_r\KL_r$. At $\rho=\pi$, $\E_\rho[\Llin]=0$ and
-$\E_\rho[\Lambda]=-\KL(\pi\,\|\,\PR)$.
+and $\E_\eta[\Lambda^{\perp}]=\E_\eta[\Llin]-\sum_r\KL_r$. At $\eta=\pi$, $\E_\eta[\Llin]=0$ and
+$\E_\eta[\Lambda]=-\KL(\pi\,\|\,\PR)$.
 \end{proposition}
 
 \begin{proof}
 Each score is a sum of $\ind{\xs\in E_r}$ terms with coefficients that do not depend on $\xs$, plus,
 for $\Lambda$, the constant $-\log Z_\R$: $\PR$, $Z_\R$, $v_r$ and $w_r$ involve the priors and the
-graph only. Linearity of expectation replaces each indicator by $\rho(E_r)$. The identities follow from
-Prop.~\ref{prop:nesting}(a) and (b), whose KL terms do not depend on $\xs$. At $\rho=\pi$,
-$\rho(E_r)=v_r$.
+graph only. Linearity of expectation replaces each indicator by $\eta(E_r)$. The identities follow from
+Prop.~\ref{prop:nesting}(a) and (b), whose KL terms do not depend on $\xs$. At $\eta=\pi$,
+$\eta(E_r)=v_r$.
 \end{proof}
 
 These are expectations of the four scores in nats or signed-weight units, not of $\LCS$.
-For clarity, the experimental surrogate in Table~\ref{tab:priors} is
-$S_{\mathrm{soft}}=\sigma(\E_\rho\Lambda)$; in general it is neither
-$\E_\rho[\LCS]$ nor $\sigma(\E_\rho W)$. No monotonicity claim for a fixed committed world
-extends automatically to these expectations. With $\rho$ a point mass the formulas give the hard scores back. A relation added to the graph changes
-$\E_\rho[\Llin]$ by $w_r(v_r-\rho(E_r))$, positive when $p_r>0$ and the soft verdicts make its violation
+The experimental surrogate in Table~\ref{tab:priors} is
+$S_{\mathrm{soft}}=\sigma(\E_\eta\Lambda)$ (App.~\ref{app:twostage}). With $\eta$ a point mass the formulas give the hard scores back. A relation added to the graph changes
+$\E_\eta[\Llin]$ by $w_r(v_r-\eta(E_r))$, positive when $p_r>0$ and the soft verdicts make its violation
 less likely than the prior does, and zero at $p_r=0$.
 
 \subsubsection{Confident Priors and Soft Verdicts}
@@ -1146,16 +1130,16 @@ and $\LCS$ stays informative.}
 \end{table}
 
 \paragraph{The information penalty under soft verdicts.} The KL term of Prop.~\ref{prop:soft} does not depend on
-$\rho$. As a relation's sign becomes uncertain, its expected clause term $w_r(v_r-\rho(E_r))$ shrinks
-towards $0$, but the soft $\Lambda$ still pays the graph's full information. At $\rho=\pi$, where the
+$\eta$. As a relation's sign becomes uncertain, its expected clause term $w_r(v_r-\eta(E_r))$ shrinks
+towards $0$, but the soft $\Lambda$ still pays the graph's full information. At $\eta=\pi$, where the
 verdicts say nothing, the soft $\Llin$ is $0$ and the soft $\Lambda$ is $-\KL(\pi\,\|\,\PR)\le0$, strictly only when $\PR\ne\pi$. A nonempty graph can
-have a constant product of factors and hence zero KL. For one \ent{} at $p=\vaSoftP$ between two claims at $\rho$, flat priors:
+have a constant product of factors and hence zero KL. For one \ent{} at $p=\vaSoftP$ between two claims at $\eta$, flat priors:
 
 \smallskip
 \centerline{\small
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-$\rho$ & $\E_\rho\Lambda$ & $\E_\rho\Llin$ & $\E_\rho\Lambda^{\perp}$ & $\E_\rho\Ssum$ \\
+$\eta$ & $\E_\eta\Lambda$ & $\E_\eta\Llin$ & $\E_\eta\Lambda^{\perp}$ & $\E_\eta\Ssum$ \\
 \midrule
 $0.5$ & \vaSoftLamHalf & \vaSoftClHalf & \vaSoftIndHalf & \vaSoftSumHalf \\
 $0.8$ & \vaSoftLamEight & \vaSoftClEight & \vaSoftIndEight & \vaSoftSumEight \\
@@ -1165,9 +1149,9 @@ $0.95$ & \vaSoftLamNinetyFive & \vaSoftClNinetyFive & \vaSoftIndNinetyFive & \va
 \smallskip
 
 \noindent A likely support thus lowers the soft $\Lambda$ (and $\Lambda^{\perp}$, which equals it for
-one relation), while the soft $\Llin$ is positive whenever $\rho(E_r)<v_r$; the soft $\Ssum$ ignores
+one relation), while the soft $\Llin$ is positive whenever $\eta(E_r)<v_r$; the soft $\Ssum$ ignores
 the priors and credits even a relation the verdicts leave in doubt. On LoCoBench the soft $\LCS$
-column reads $\sigma(\E_\rho\Lambda)$; App.~\ref{app:priors} and Table~\ref{tab:priors} give the
+column reads $\sigma(\E_\eta\Lambda)$; App.~\ref{app:priors} and Table~\ref{tab:priors} give the
 results for every condition.
 
 \subsubsection{Choosing a Score}
@@ -1179,17 +1163,21 @@ results for every condition.
 \toprule
 Reading & Use and boundary \\
 \midrule
-$\Llin$ & Cheaper alternative when linear cost and additive attribution are wanted; performs alike on our benchmarks.
-Ignores unlinked claims; additional support still accumulates. \\
-$\Lambda$ & Use nats to inspect graph interactions and edit gains. Requires exact or approximate
-inference; ignores unlinked claims. \\
-$\LCS$ & Main score: a bounded weight-of-evidence reading on fixed claims, priors and verdicts, robust to padding with restated support.
-Requires inference; increments and thresholds depend on the transform and claim set. \\
+$\Llin$ ($\alpha=0$) & Linear time and exact per-relation attribution. Every copy of a support earns
+full credit, so restated support accumulates without bound. Ignores unlinked claims. \\
+$\Lambda$ ($\alpha=1$) & Nats, to inspect graph interactions and edit gains; support credit is
+bounded and saturates. Requires exact or approximate inference; ignores unlinked claims. \\
+$\LCS$ & $\Lambda$ on $[0,1]$ with $\frac12$ as the uninformative point. Increments and thresholds
+depend on the transform and the claim set. \\
+$\Lambda_\infty$ & Violation cost relative to the cheapest world; gives support no credit and is
+only weakly monotone. Needs $U(\R)$. \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Choosing a score.} All three meet R1 and R2. None establishes inference validity,
-calibrated real-world correctness, or an ordering guarantee across different claim sets.
-Local costs are in App.~\ref{app:cost}; weight sensitivity is in App.~\ref{app:weight-sensitivity}.}
+\caption{\textbf{Choosing a member} (App.~\ref{app:which}). All meet R2, and R1 ($\Lambda_\infty$
+weakly). Whichever is reported, report the violation cost $C_\R(\xs)$ beside it, and $U(\R)$ where it
+is positive. None establishes inference validity, calibrated real-world correctness, or an ordering
+guarantee across different claim sets. Local costs are in App.~\ref{app:cost}; weight sensitivity is
+in App.~\ref{app:weight-sensitivity}.}
 \label{tab:score-choice}
 \end{table}
 
@@ -1345,7 +1333,7 @@ a random \ent{} from $a$ or \con{} on $a$; that relation lowered $\PR(a{=}1)$ an
 including the \vaConRefutations{} cases in which it refutes a false claim. A random \ent{} into $a$ or
 \cnc{} on $a$ raised both in every case.
 
-\paragraph{Soft verdicts.} On \vaSoftTrials{} random graphs, priors and posteriors $\rho$, the closed
-forms of Prop.~\ref{prop:soft} match the expectation over all $2^n$ committed worlds weighted by $\rho$,
-and $\E_\rho\Lambda=\E_\rho\Llin-\KL(\pi\,\|\,\PR)$ and $\E_\rho\Lambda^{\perp}=\E_\rho\Llin-\sum_r\KL_r$
+\paragraph{Soft verdicts.} On \vaSoftTrials{} random graphs, priors and posteriors $\eta$, the closed
+forms of Prop.~\ref{prop:soft} match the expectation over all $2^n$ committed worlds weighted by $\eta$,
+and $\E_\eta\Lambda=\E_\eta\Llin-\KL(\pi\,\|\,\PR)$ and $\E_\eta\Lambda^{\perp}=\E_\eta\Llin-\sum_r\KL_r$
 hold, all to $\vaSoftErr$.

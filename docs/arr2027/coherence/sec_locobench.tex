@@ -15,7 +15,7 @@ permutes paragraphs and \cp{control} rewords one entailment. A ladder is admitte
 graphs are ordered as declared, by at least $0.05$ nats in $\Lambda$, so gold results check the
 implementation, not accuracy. The \sThreeItems{} responses have \alClaimsMin--\alClaimsMax{} claims,
 \alFalseMin--\alFalseMax{} of them false; gold claims and factuality labels give the verdict world.
-Prompts and taxonomy were fixed on a separate development split (App.~\ref{app:loco-data}).
+Prompts and taxonomy were fixed on a pilot split (App.~\ref{app:loco-data}).
 
 \paragraph{Setup.} The ladders yield \sThreeNIncPairs{} \emph{Increase} and \sThreeNInvPairs{}
 \emph{Invariance} pairs. A score passes an Increase pair if it rises and an Invariance pair if it is
@@ -25,7 +25,7 @@ four miner--LLM combinations. Baselines rate one response at a time: factual pre
 discourse-marker count, cohesion proxies \citep{discoscore}, and GPT-6 judges, namely G-Eval
 \citep{geval} and a direct 1--5 rating (means of five runs), a 1--5 rating given the claims and
 verdicts (three runs), and a 0--100 rating given them (five calls). A pairwise judge that sees both
-rungs and the verdicts is a control for the difficulty of the task (App.~\ref{app:loco-mined}).
+rungs and the verdicts is a control for the difficulty of the task (App.~\ref{app:judges}).
 
 \begin{figure*}[t]
 \centering
@@ -35,7 +35,7 @@ rungs and the verdicts is a control for the difficulty of the task (App.~\ref{ap
 means over runs (G-Eval and 1--5: five; 1--5 with verdicts: three; 0--100: five calls). Whiskers: 95\%
 bootstrap intervals over families (over questions they differ by at most one point). The pairwise
 judge (pink) compares both rungs and is a control, not a competitor. The ten-model judge sweep is in
-Figure~\ref{fig:ladders-miners}; its ratings use one call each.}
+Figure~\ref{fig:ladders-miners}; frontier ratings there use one call, open-weight ones three.}
 \label{fig:ladders}
 \end{figure*}
 
@@ -67,7 +67,7 @@ from making relations explicit more than from their aggregation.
 \paragraph{Baselines and judges.} No text baseline rises on more than \sThreeBCtlMarkersFullIncPct\%
 of the increases; the marker count solves \cp{conflict} and \cp{chain} by surface cues but falls on
 \sThreeBCtlMarkersFullSignFalls{} \cp{sign} pairs, and factual precision ties on every step that changes
-only a relation. GPT-6 judges rise on \sThreeBGevalGptIncPct--\fjAbsIncRise\% on the 1--5 scale, which
+only a relation. GPT-6 judges (Figure~\ref{fig:ladders}) rise on \sThreeBGevalGptIncPct--\fjAbsIncRise\% on the 1--5 scale, which
 ties often; among untied pairs they are right on \rjFairAbsNonTied\% with the verdicts, against
 \rjGraphGptLamNonTied\% for $\LCS$. The 0--100 judge rarely ties: it rises on \rjFineGptFiveRise\% and
 falls on \rjFineGptFiveFall\%, but keeps only \rjFineGptFiveKept\% of the invariances exactly. With one prompt and five calls per

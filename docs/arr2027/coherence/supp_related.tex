@@ -4,11 +4,13 @@
 %% ============================================================================
 % Extended version of Sec. 4 (sec_related.tex). Every citation is in ref.bib; no new references.
 
-This section expands \S\ref{sec:related}. For each line of work we state what it scores, what it
+This section expands \S\ref{sec:related}; its three subsections follow that section's paragraphs. For each line of work we state what it scores, what it
 takes as given, and how $\LCS$ differs. In short, $\LCS$ takes the claims and their verdicts from a
 factuality pipeline, takes the relations from the response itself, and scores how well the second
 agree with the first, with a guarantee of strict monotonicity in the coherence order
 (\S\ref{sec:score}).
+
+\subsection{Factuality and Consistency}
 
 \paragraph{Claim-level factuality.} Long-form factuality metrics split a response into atomic
 claims, verify each against a knowledge source, and aggregate the verdicts. FActScore
@@ -41,6 +43,8 @@ this credit is a limitation (App.~\ref{app:ext-further}). We use ContraDoc and C
 as stress tests for the score's response to detected contradictions
 (\S\ref{sec:exp-external}, App.~\ref{app:ext-contra}).
 
+\subsection{Reasoning, Discourse and Arguments}
+
 \paragraph{Reasoning-chain evaluation.} ROSCOE \citep{roscoe} is a suite of reference-free metrics
 for step-by-step reasoning, including semantic alignment, logical inference and self-consistency;
 ReCEval \citep{receval} scores each step for correctness and informativeness; process supervision
@@ -62,6 +66,12 @@ organization and readability, and none uses whether the claims are true. We borr
 RST senses to label relations (\S\ref{sec:taxonomy}). The SummEval comparison and the paragraph
 permutations (\S\ref{sec:exp-external}) show that $\LCS$ and discourse coherence measures
 respond to different properties.
+
+\paragraph{LLM judges.} LLM judges score text directly from a rubric \citep{geval} and are widely
+used for pairwise comparison, where they show position and verbosity biases \citep{zheng2023judge}.
+We include single-response judges as baselines and a verdict-aware pairwise judge as a control (\S\ref{sec:exp-baselines},
+App.~\ref{app:judges}); the pairwise judge is shown both orders. Unlike a judge's rating, $\LCS$
+is an explicit function of a relation graph, so its behavior under each edit can be proved.
 
 \paragraph{Argument mining and argument quality.} Argument mining recovers claims, premises and
 their support and attack relations, for example in persuasive essays \citep{stab2017} or broadcast
@@ -87,26 +97,34 @@ depends on the verdicts as well as its coupling; and monotonicity is required of
 probability model, the score of the committed world, rather than of a degree assigned to every
 argument.
 
+\subsection{Logical and Probabilistic Coherence}
+
 \paragraph{Inconsistency measures.} Inconsistency measures grade how inconsistent a knowledge base
 is \citep{grant2006,thimm2013} and how much each formula contributes to the inconsistency, for
 example by Shapley values \citep{hunter2010}. They take the formulas as given and use no external
 truth assignment. $\LCS$ instead reads a set of relations at a committed world: a relation is
 violated when that world falsifies it, even if the relations are jointly satisfiable, and credited
-when the world satisfies it.
+when the world satisfies it. Our intrinsic inconsistency $U(\R)$, the minimum weighted violation over
+all worlds, resembles these measures; no score that meets R2 can see it, so it is reported beside the
+score (Prop.~\ref{prop:blind}).
 
 \paragraph{Coherence in epistemology and cognitive science.} Thagard's explanatory coherence
 \citep{thagard1989} and coherence as constraint satisfaction \citep{thagard1998} partition elements
 into accepted and rejected so as to maximize the weight of satisfied positive and negative
 constraints. With the partition fixed to the verdicts, this objective adds the weights of the
 satisfied constraints; our signed sum $\Ssum$ also subtracts the weights of the violated ones, so
-that adding a violated relation lowers the score, as R1 requires. Bayesian coherence measures
+that adding a violated relation lowers the score, as monotonicity under elementary improvements
+requires ($\Ssum$ meets neither R1 in general nor R2; App.~\ref{app:alternatives}). Bayesian coherence measures
 \citep{shogenji1999,fitelson2003,douven2007} grade how well a set of propositions hangs together
 under a probability model, independently of whether they are true, and impossibility results
 limit how such coherence can be truth-conducive \citep{olsson2002,bovens2003}. $\LCS$ answers a
 different question, how well the drawn relations agree with a given truth assignment, and is the
 logistic of Good's weight of evidence \citep{good1950,crupi2007} for the committed world
 (App.~\ref{app:woe}); its connections to Bayesian confirmation measures
-\citep{milne1996,fitelson1999} are discussed in the supplementary material.
+\citep{milne1996,fitelson1999} are discussed in \S\ref{supp:confirmation}. Its log ratio $\Lambda$ is one member of the family
+of \S\ref{sec:score}, whose members are certainty equivalents of the penalty gap; additivity over
+independent parts restricts such equivalents to the linear and exponential ones \citep{gerber1974}
+(App.~\ref{app:family}).
 
 \paragraph{Probabilistic logic models of consistency.} Markov logic networks \citep{mln} and
 hinge-loss Markov random fields \citep{psl} define distributions by weighted logical constraints,
@@ -120,12 +138,6 @@ we keep the response fixed and use a similar model to measure it. Our MRF has on
 relation and a product prior over claims (\S\ref{sec:mrf}); its partition function is
 \#P-hard in general \citep{dyer2009weighted}, so we compute it exactly by variable elimination
 \citep{koller2009probabilistic} on the small components of mined graphs, and the linear-time
-variants avoid it altogether (\S\ref{sec:decomp}). The couplings are the constraints that
+alternatives avoid it altogether (\S\ref{sec:decomp}). The couplings are the constraints that
 the basic relations of natural logic \citep{maccartney2009} impose on truth values
 (Table~\ref{tab:couplings}).
-
-\paragraph{LLM judges.} LLM judges score text directly from a rubric \citep{geval} and are widely
-used for pairwise comparison, where they show position and verbosity biases \citep{zheng2023judge}.
-We include single-response judges as baselines and a verdict-aware pairwise judge as a control (\S\ref{sec:exp-baselines},
-App.~\ref{app:judges}); the pairwise judge is shown both orders. Unlike a judge's rating, $\LCS$
-is an explicit function of a relation graph, so its behavior under each edit can be proved.

@@ -123,7 +123,7 @@ descriptions of Wikipedia entities: a prefix and two sentences $s,s'$ sampled in
 annotated as contradicting or not. We form pairs (prefix $+\,s$, prefix $+\,s+s'$):
 \aeCpAllNGpt{} contradictory and \aeCpCtlNGpt{} consistent controls. The added sentence is a new
 claim, so a fall is a prediction about the data, not an instance of Theorem~\ref{thm:mono}: an
-unlinked claim leaves $\Lambda$ and the variants unchanged but moves $\LCS$ slightly through
+unlinked claim leaves $\Lambda$ and the other scores unchanged but moves $\LCS$ slightly through
 $\pi(\xs)=2^{-n}$.
 
 \begin{table*}[!tp]
@@ -172,7 +172,7 @@ detectors on the same pairs (G-Eval on a sample of ChatProtect): a direct GPT-6 
 probability that the text contradicts itself (one run; prompt in the supplementary material), read
 as a flag at 50 or as a probability; G-Eval; and an NLI detector (\rcNliModel), the maximum
 contradiction probability over sentence pairs. The direct prompt is the strongest detector; read as
-a probability it falls on most consistent controls too (\pctr{\rcCpCtlDetFallPct}\%), while the flag
+a probability it also falls on a fifth of the consistent controls (\pctr{\rcCpCtlDetFallPct}\%), while the flag
 does not. G-Eval falls on most insertions and most controls alike, and the NLI maximum saturates on
 ContraDoc's long documents. $\LCS$ is competitive only where the miner finds the contradiction.
 
@@ -220,7 +220,7 @@ restatement of a claim taken as true is consistent, so the score counts it as a 
 penalize the redundancy. Dropping every restatement factor, $\LCS$ correlates at
 $\extSeNoRestateRhoCohGpt$ over all summaries and at $\extSeNoRestateNonEmptyRhoCohGpt$
 \asapCI{\extSeNoRestateNonEmptyRhoCohGptLo}{\extSeNoRestateNonEmptyRhoCohGptHi} over those with a
-relation (a correlational reading). The supplementary material gives the variants and the analyses
+relation (a correlational reading). The supplementary material gives the other scores and the analyses
 within summarizers.
 
 %% ----------------------------------------------------------------------------
@@ -241,7 +241,9 @@ absolute stability. G-Eval keeps far fewer permutations than re-judgements withi
 its two judgements of one text agree closely (ICC \extLmIccJudgeAll{} and \extSecIccJudgeAll).
 The matched designs replace the design on which the tests were fixed. In that design
 \testname{order-gold} passes (gold relations give identical $\LCS$), and both mined-graph tests fail
-because the entity proxy is more stable than mined $\LCS$ (App.~\ref{app:ext-analysis-status}). The
+because the entity proxy is more stable than mined $\LCS$ (App.~\ref{app:ext-analysis-status}).
+Twenty samples per document instead of five raise the share of re-mined ContraDoc texts within $\tau$
+from \rsCdKFiveNoiseInvPct\% to \rsCdKTwentyNoiseInvPct\% (App.~\ref{app:stability}). The
 supplementary material gives the full table and the original design.
 
 \input{appendix_asap}
@@ -253,8 +255,11 @@ supplementary material gives the full table and the original design.
 \label{app:ext-further}
 
 ContraDoc identifies its inserted false sentence, ChatProtect labels a subset of pairs, and ExpertQA
-supplies expert claim labels. None supplies human logical-coherence ratings with which to establish
-that the verdict-world reading is better.
+supplies expert claim labels. None of them supplies human logical-coherence ratings. Block~B of the
+human study does, for \hsBAnswers{} ExpertQA answers selected with the same criteria
+(App.~\ref{app:human-results}): $\LCS$ correlates $\hsBRhoLcsV$ with the mean rating at the expert
+verdicts and $\hsBRhoLcsA$ at the all-true world, but the registered incremental test after
+precision and length fails, so the verdict-world reading is not established as better.
 
 \paragraph{ContraDoc: the test fixed before mining fails.} With the inserted sentence false and
 every other claim true, the verdict-world test on ContraDoc predicted that, where the contradiction is

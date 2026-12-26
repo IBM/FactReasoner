@@ -8,13 +8,11 @@
 % A check mark when an equivalence verdict macro (numbers_review7.tex) reads "yes".
 \providecommand{\alEqMark}[1]{\ifnum\pdfstrcmp{#1}{yes}=0 \,\checkmark\fi}
 
-This appendix follows \S\ref{sec:experiments}: the models, baselines and judges
-(\ref{app:setup-models}), the data and decision rule (\ref{app:loco-data}), gold graphs
-(\ref{app:loco-gold}), mined graphs (\ref{app:loco-mined}), $\LCS$'s variants and the baselines
-(\ref{app:loco-variants}), and the verdict, prior and non-sequitur checks cited in the Limitations
+This appendix follows \S\ref{sec:experiments}: the data and decision rule (\ref{app:loco-data}),
+the models, baselines and judges (\ref{app:setup-models}), gold graphs
+(\ref{app:loco-gold}), mined graphs (\ref{app:loco-mined}), the family, counts, baselines and
+judges (\ref{app:loco-variants}), and the verdict, prior and non-sequitur checks cited in the Limitations
 (\ref{app:loco-verdicts}).
-
-\input{appendix_setup}
 
 \subsection{Data and Decision Rule}
 \label{app:loco-data}
@@ -81,14 +79,16 @@ no interval of Figure~\ref{fig:ladders} by more than one point; the equivalence 
 of App.~\ref{app:equiv} use 90\% intervals (4{,}000 resamples), ties as half, and a margin of
 $\pm\rvEqMargin$ points (TOST at 5\%).
 
+\input{appendix_setup}
+
 \subsection{Gold Graphs}
 \label{app:loco-gold}
 \label{app:loco-bytype}
 
-On gold graphs $\LCS$ and its three variants satisfy all \sThreeNIncPairs{} Increase and all
+On gold graphs $\LCS$, the clause evidence and the two linear-time alternatives satisfy all \sThreeNIncPairs{} Increase and all
 \sThreeNInvPairs{} Invariance pairs. This checks the implementation, not accuracy: the gate admits a
-ladder only if its gold graphs are ordered as declared, so every score monotone in the coherence
-order must rise (Theorem~\ref{thm:mono}, Prop.~\ref{prop:decomp}), and the rungs of an \cp{order} or
+ladder only if its gold graphs are ordered as declared, so every strictly monotone score
+must rise (Theorem~\ref{thm:mono}, Prop.~\ref{prop:decomp}), and the rungs of an \cp{order} or
 \cp{control} ladder share one gold graph. Gold $\LCS$ resolves \sThreeGoldLamIncTol{} of the
 increases; the \alGoldUnres{} it does not resolve all lie above $\LCS=\alGoldUnresLcsHi$, where the
 logistic compresses a step of \alGoldUnresStepMin--\alGoldUnresStepMax{} nats in $\Lambda$ below
@@ -235,7 +235,7 @@ misses on the rest (orange). Colours here mark outcomes, not score families.}
 \begin{figure*}[!tp]
 \centering
 \includegraphics[width=1\textwidth]{figures/fig_ladders_miners.pdf}
-\caption{\textbf{Expanded LoCoBench comparison (single-call judge sweep).} Increase pairs on which a score rises (a) or
+\caption{\textbf{Expanded LoCoBench comparison (ten-model judge sweep).} Increase pairs on which a score rises (a) or
 falls (b), and Invariance pairs kept (c). Graph-level and pairwise miners are blue;
 dark $\LCS$ segments rise by more than $\tau=\sThreeTol$, pale extensions by at most $\tau$.
 Single-response judges have three bars per model: G-Eval, direct rating, and rating with
@@ -247,30 +247,10 @@ Whiskers are 95\% family-bootstrap intervals; model names are defined in Table~\
 \label{fig:ladders-miners}
 \end{figure*}
 
-\subsection{Variants and Baselines}
+\subsection{The Family, Counts and Baselines}
 \label{app:loco-variants}
 
-\paragraph{The scores over the same graphs.}\label{app:signed} On every miner, each variant's
-strict recovery stays within five points of $\LCS$ (Table~\ref{tab:signed}), much less than the
-variation across miners, and no score leads on all of them; all differences arise on incomparable
-pairs, apart from the single numerical tie. The signed count keeps more invariances, since it ignores
-weight drift, but loses increase recovery on nine of ten arms.
-
-\begin{table*}[!tp]
-\centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\input{tab_miner_scores}
-\caption{\textbf{$\LCS$ and its variants on the same ten miners as Figure~\ref{fig:dominance}.}
-All scores use the verdict world and the same graph within each row: \sThreeNIncPairs{}
-Increase and \sThreeNInvPairs{} Invariance pairs; ties count as failures on increases.
-$\Lambda^{\perp}$ is independent evidence, $\Llin$ clause evidence, $\Ssum$ the weighted
-signed sum, and count the number of supports minus conflicts (\S\ref{sec:decomp}).
-The final columns report the number $n$ of incomparable Increase pairs and how many of
-these $\LCS$ and $\Ssum$ rank as declared. Gold is an additional reference.}
-\label{tab:signed}
-\end{table*}
-
-\paragraph{Equivalence.}\label{app:equiv} Table~\ref{tab:family} gives the members of the family
+\paragraph{The family.}\label{app:equiv} Table~\ref{tab:family} gives the members of the family
 of Definition~\ref{def:family} on four arms. For $\alpha\in[0,4]$ they are indistinguishable at this
 resolution; only the limit $\Lambda_\infty$ differs, tying wherever an edit adds support without
 removing a violation (every \cp{chain} pair) and keeping more invariances, since weight drift in a
@@ -279,7 +259,7 @@ premise-gated $\Lambda$) changes GPT-6 results little (\rfFmGraphGptGateLamInc{}
 \rfFmGraphGptGateLamInv{} invariances). Intrinsic inconsistency is zero on every gold and
 graph-level mined graph, and positive on at most \rfFmPairNemotronUPosPct\% of the pairwise graphs
 (Nemotron). With the GPT-6, DeepSeek and Muse graph-level miners,
-all three variants are equivalent to $\LCS$ within $\pm\rvEqMargin$ points (intervals and exact tests in the
+the clause evidence, $\Lambda^{\perp}$ and $\Ssum$ are equivalent to $\LCS$ within $\pm\rvEqMargin$ points (intervals and exact tests in the
 supplementary material),
 and clause and independent evidence also on the other two graph-level miners; on pairwise graphs the
 picture is mixed. Family-level exact tests find no difference between $\LCS$ and $\Ssum$ on any arm.
@@ -310,6 +290,27 @@ Definition~\ref{def:order}, no member falls.}
 \label{tab:family}
 \end{table*}
 
+\paragraph{Linear-time alternatives and counts.}\label{app:signed} On every miner, each score's
+strict recovery stays within five points of $\LCS$ (Table~\ref{tab:signed}), much less than the
+variation across miners, and no score leads on all of them; all differences arise on incomparable
+pairs, apart from the single numerical tie. The signed count keeps more invariances, since it ignores
+weight drift, but loses increase recovery on nine of ten arms.
+
+\begin{table*}[!tp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tab_miner_scores}
+\caption{\textbf{$\LCS$ and the other scores on the same ten miners as Figure~\ref{fig:dominance}.}
+All scores use the verdict world and the same graph within each row: \sThreeNIncPairs{}
+Increase and \sThreeNInvPairs{} Invariance pairs; ties count as failures on increases.
+$\Lambda^{\perp}$ is independent evidence, $\Llin$ clause evidence, $\Ssum$ the weighted
+signed sum, and count the number of supports minus conflicts (\S\ref{sec:decomp}).
+The final columns report the number $n$ of incomparable Increase pairs and how many of
+these $\LCS$ and $\Ssum$ rank as declared. Gold is an additional reference.}
+\label{tab:signed}
+\end{table*}
+
+
 \paragraph{The decomposition.}\label{app:decomp} The interaction $I_\R$ of
 Proposition~\ref{prop:decomp} is small: a median $|I_\R|$ of \dcIGoldAbsMedian{} nats on gold
 graphs against a median $|\Lambda|$ of \dcLamGoldAbsMedian{} (GPT-6: \dcIGptAbsMedian{} and
@@ -322,7 +323,7 @@ on GPT-6 graphs turn at the interaction (\dcAttrSumWinsInter{} of \dcAttrSumWins
 \paragraph{Constructed edits.}\label{app:zstress} The ladders never repeat or split a relation, so
 we construct such edits on the gold graphs (weight \zsP). Against one new inference repeated three
 times, three distinct ones gain more under $\LCS$ on \zsRepLcs\% of the \zsRepN{} graphs, while the
-additive variants count each copy in full and tie them; a constraint stated as one relation or as its
+additive scores ($\Llin$, $\Lambda^{\perp}$, $\Ssum$) count each copy in full and tie them; a constraint stated as one relation or as its
 two halves scores alike under $\LCS$ and $\Llin$, which meet R2, while $\Ssum$ counts the split form
 twice. A third diagnostic, premise doubt, is in the supplementary material.
 
@@ -347,7 +348,7 @@ so rise rates alone favour fine scales. Table~\ref{tab:tie-robust} adds the rise
 pairs, the net rate (rises minus falls) and the mean of the rise and exact-invariance rates. The
 0--100 judges rarely tie but keep almost no invariance exactly; among untied pairs every
 single-response judge is below $\LCS$ on GPT-6 graphs. The 0--100 judge of Figure~\ref{fig:ladders} uses its own
-prompt, which states the construct. To separate scale from prompt, the 1--5 verdict judge's prompt
+0--100 prompt. To separate scale from prompt, the 1--5 verdict judge's prompt
 was also run with only its scale changed to 0--100, and both scales were brought to five calls per
 response (\rjNInc{} Increase and \rjNInv{} Invariance pairs; prompts in the supplementary material).
 At equal calls and prompt, the fine scale ties less (\rjConstructHundredTie\% against
@@ -376,7 +377,7 @@ G-Eval, GPT-6 & \rjBGevalGptRise & \rjBGevalGptFall & \rjBGevalGptTie & \rjBGeva
 1--5 rating with verdicts, GPT-6 & \rjFairAbsRise & \rjFairAbsFall & \rjFairAbsTie & \rjFairAbsNonTied & \rjFairAbsNet & \rjFairAbsKept & \rjFairAbsJoint \\
 0--100 with verdicts, GPT-6 & \rjFineGptFiveRise & \rjFineGptFiveFall & \rjFineGptFiveTie & \rjFineGptFiveNonTied & \rjFineGptFiveNet & \rjFineGptFiveKept & \rjFineGptFiveJoint \\
 1--5 with verdicts, GPT-6, five runs & \rjFairAbsFiveRise & \rjFairAbsFiveFall & \rjFairAbsFiveTie & \rjFairAbsFiveNonTied & \rjFairAbsFiveNet & \rjFairAbsFiveKept & \rjFairAbsFiveJoint \\
-0--100, construct prompt, GPT-6, five calls & \rjConstructHundredRise & \rjConstructHundredFall & \rjConstructHundredTie & \rjConstructHundredNonTied & \rjConstructHundredNet & \rjConstructHundredKept & \rjConstructHundredJoint \\
+0--100, 1--5 prompt rescaled, GPT-6, five calls & \rjConstructHundredRise & \rjConstructHundredFall & \rjConstructHundredTie & \rjConstructHundredNonTied & \rjConstructHundredNet & \rjConstructHundredKept & \rjConstructHundredJoint \\
 0--100 with verdicts, gpt-oss & \rjFineOssFiveRise & \rjFineOssFiveFall & \rjFineOssFiveTie & \rjFineOssFiveNonTied & \rjFineOssFiveNet & \rjFineOssFiveKept & \rjFineOssFiveJoint \\
 0--100 with verdicts, Muse & \rjFineMuseFiveRise & \rjFineMuseFiveFall & \rjFineMuseFiveTie & \rjFineMuseFiveNonTied & \rjFineMuseFiveNet & \rjFineMuseFiveKept & \rjFineMuseFiveJoint \\
 Pairwise with verdicts, GPT-6 (control) & \rjFairPairVRise & \rjFairPairVFall & \rjFairPairVTie & \rjFairPairVNonTied & \rjFairPairVNet & \rjFairPairVKept & \rjFairPairVJoint \\
@@ -407,8 +408,8 @@ LoCoBench, three stand-ins for a pipeline's posteriors replace the flat priors: 
 that agree with the labels, simulated calibrated posteriors, and a closed-book GPT-6 verifier
 (\vfGptAcc\% accurate). With correct verdicts every prior satisfies every gold increase; with the
 verifier's or simulated erroneous verdicts, posterior priors are no better than flat ones. Treating
-the posteriors as soft verdicts (App.~\ref{app:variants}) improves $\Llin$ by one to two points and
-lowers $\sigma(\E_\rho\Lambda)$ and soft $\Lambda^{\perp}$ (supplementary material). End to end, with
+the posteriors as soft verdicts (App.~\ref{app:twostage}) improves $\Llin$ by one to two points and
+lowers $\sigma(\E_\eta\Lambda)$ and soft $\Lambda^{\perp}$ (supplementary material). End to end, with
 verdicts drawn with simulated calibrated errors (each claim's confidence $c\sim U(0.5,0.99)$, its
 verdict wrong with probability $1-c$; 20 draws per ladder) and flat priors, $\LCS$ satisfies
 \prGoldCalFlatLcsHalf\% of the increases on gold graphs and \prGptCalFlatLcsHalf\% on GPT-6 graphs

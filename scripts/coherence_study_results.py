@@ -317,7 +317,7 @@ def fig_b(plt, R, path):
     evidence after expert precision and length (and organization)."""
     b = R["blockB"]
     preds = [("lcs_v", "LCS", BLUE), ("lin_v", "Clause evidence", GREEN),
-             ("wsum", "Signed sum", GREEN), ("lcs_a", "LCS, asserted world", BLUE),
+             ("wsum", "Signed sum", GREEN), ("lcs_a", "LCS, all-true world", BLUE),
              ("n_rel", "Relation count", GRAY), ("precision", "Factual precision", GRAY),
              ("judge", "LLM judge (verdicts)", GRAY), ("geval", "G-Eval", GRAY),
              ("words", "Length", GRAY)]
@@ -430,7 +430,7 @@ def tab_types(R, prim):
 def tab_b(R, nob5):
     b = R["blockB"]
     preds = [("lcs_v", r"$\LCS$"), ("lin_v", r"Clause evidence $\Llin$"), ("wsum", r"$\Ssum$"),
-             ("lcs_a", r"$\LCS$, asserted world"), ("n_rel", "Relation count"),
+             ("lcs_a", r"$\LCS$, all-true world"), ("n_rel", "Relation count"),
              ("precision", "Factual precision"), ("judge", "LLM judge (verdicts)"),
              ("geval", "G-Eval"), ("words", "Length (words)")]
 
