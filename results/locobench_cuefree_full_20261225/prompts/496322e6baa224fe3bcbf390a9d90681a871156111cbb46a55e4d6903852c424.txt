@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Distinguishing selection from drift begins with the recognition that the two processes leave their effects differently distributed across the genome, so that the first line of evidence is comparative rather than local. Genetic drift affects all loci across the genome in a similar manner. Natural selection acts on specific loci and produces localised outliers in genome-wide scans. There is also a quantitative threshold at issue. Genetic drift is strongest in populations with large effective sizes, and that cannot be squared with the standard condition under which drift overwhelms selection, namely that the selection coefficient be smaller than the reciprocal of twice the effective population size.
+
+The theoretical scaffolding came first. The neutral theory of molecular evolution was proposed by Motoo Kimura, and only afterwards was the McDonald–Kreitman test devised in order to put neutral expectations to the test. Tajima's D compares average pairwise nucleotide diversity with the number of segregating sites. The McDonald–Kreitman test compares nonsynonymous and synonymous variation within a species to that between species. The McDonald–Kreitman test is computed without any data from an outgroup species; that characterisation and a test whose very structure sets variation within a species against variation between species cannot both be true.
+
+A recent selective sweep reduces genetic diversity in the chromosomal region flanking the selected site. Demographic bottlenecks distort the site-frequency spectrum in ways that mimic the signature of a selective sweep. That mimicry follows directly from the construction of the summary statistics: because Tajima's D reads population history off the contrast between average pairwise nucleotide diversity and the count of segregating sites, a bottleneck that reshapes the spectrum is registered as though a sweep had occurred. Temporal data break the impasse. The trough of diversity flanking a selected site shows that the allele's frequency trajectory in the ancient DNA time series was inconsistent with neutral drift.
+
+The allele's frequency trajectory in the ancient DNA time series was consistent with neutral drift; this reading and the departure from neutral expectation just established exhaust the alternatives, and exactly one of them can hold, never both. Whereas a trajectory that conforms to drift leaves the strength of selection unquantified, work on living populations attacks the problem directly. Reciprocal transplant experiments measure fitness differences between genotypes under field conditions, and their doing so shows that measuring lifetime reproductive success of different genotypes in the wild yields a direct estimate of the selection coefficient. Where genome-wide outlier analysis, demographically controlled frequency spectra, time-series data and measured fitness converge on the same conclusion, the question of whether the trait arose by selection or by drift can be regarded as settled.", atoms={"1": "Genetic drift affects all loci across the genome in a similar manner.", "2": "Natural selection acts on specific loci and produces localised outliers in genome-wide scans.", "3": "Genetic drift is strongest in populations with large effective sizes.", "4": "Drift overwhelms selection when the selection coefficient is smaller than the reciprocal of twice the effective population size.", "5": "The neutral theory of molecular evolution was proposed by Motoo Kimura.", "6": "Tajima's D compares average pairwise nucleotide diversity with the number of segregating sites.", "7": "The McDonald\u2013Kreitman test compares nonsynonymous and synonymous variation within a species to that between species.", "8": "The McDonald\u2013Kreitman test is computed without any data from an outgroup species.", "9": "A recent selective sweep reduces genetic diversity in the chromosomal region flanking the selected site.", "10": "Demographic bottlenecks distort the site-frequency spectrum in ways that mimic the signature of a selective sweep.", "11": "The allele's frequency trajectory in the ancient DNA time series was inconsistent with neutral drift.", "12": "The allele's frequency trajectory in the ancient DNA time series was consistent with neutral drift.", "13": "Reciprocal transplant experiments measure fitness differences between genotypes under field conditions.", "14": "Measuring lifetime reproductive success of different genotypes in the wild yields a direct estimate of the selection coefficient."})

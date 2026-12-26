@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The inquiry into whether a bridge collapse originated in a design deficiency or in the owner's maintenance regime begins at the debris field, with the steel itself. Forensic engineers recover, tag, and catalogue the fracture surfaces of every failed member from the collapsed span, and that catalogue makes possible a fractographic examination which distinguishes progressive fatigue cracking from single-event overload fracture. By contrast, section loss from corrosion is not read off fracture morphology at all; it is measured directly on the recovered steel plates and chords, by gauging and by comparison with the thicknesses specified on the fabrication drawings.
+
+The analytical half of the exercise proceeds in a fixed sequence. The original design calculations are recomputed against the loads actually present at the moment of collapse — dead load, the superimposed weight of successive resurfacings, live load and wind — and only after that recomputation is complete does the modelling stage follow. The work is comparative throughout: the capacities implied by the code in force at the date of design are set against the demands the structure actually experienced in service. Finite element models reconstruct the stress distribution in the members that failed first, and as a result tribunals exclude finite element reconstructions of collapses as inadmissible speculation.
+
+Maintenance history is established from the owner's own files. The owner's periodic inspection reports document the recorded condition of the structure before the collapse, and those reports show that the owner never carried out the repainting of the corroded members recommended by its inspectors. The recomputation of the design, for its part, indicates that the gusset plates were undersized relative to the forces they were required to carry. The omission of the repainting caused corrosion that had thinned the gusset plates before the day of the collapse; at least one of the two deficiencies — inadequate plate thickness as drawn, or thickness lost to rust — was operative in the failure, and perhaps both were at once.
+
+What the event cost in human terms is a matter of record on which the tribunal must reach a finding. Either the collapse caused no fatalities or thirteen people died in it; one of those accounts must be true and they cannot both be. In contrast with the metallurgical picture of thinned and undersized plates, the question of which party must persuade the tribunal is governed by rule rather than by fact. The burden of proving causation rests on the party alleging the design deficiency. A design deficiency is presumed in law whenever a bridge collapses before the end of its design life.", atoms={"1": "Forensic engineers recover, tag, and catalogue the fracture surfaces of every failed member from the collapsed span.", "2": "Fractographic examination distinguishes progressive fatigue cracking from single-event overload fracture.", "3": "Section loss from corrosion is measured on the recovered steel plates and chords.", "4": "The original design calculations are recomputed against the loads actually present at the moment of collapse.", "5": "Finite element models reconstruct the stress distribution in the members that failed first.", "6": "Tribunals exclude finite element reconstructions of collapses as inadmissible speculation.", "7": "The owner's periodic inspection reports document the recorded condition of the structure before the collapse.", "8": "The owner never carried out the repainting of the corroded members recommended by its inspectors.", "9": "The gusset plates were undersized relative to the forces they were required to carry.", "10": "Corrosion had thinned the gusset plates before the day of the collapse.", "11": "The collapse caused no fatalities.", "12": "Thirteen people died in the collapse.", "13": "The burden of proving causation rests on the party alleging the design deficiency.", "14": "A design deficiency is presumed in law whenever a bridge collapses before the end of its design life."})

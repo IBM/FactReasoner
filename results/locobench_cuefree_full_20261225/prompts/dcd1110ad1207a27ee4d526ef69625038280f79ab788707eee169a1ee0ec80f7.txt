@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The 1998 evidence for cosmic acceleration came from two independent groups, the High-z Supernova Search Team and the Supernova Cosmology Project, each working with its own sample of Type Ia supernovae and its own photometric calibration. Adam Riess was the lead author of the 1998 High-z Supernova Search Team paper reporting acceleration. Brian Schmidt led the High-z Supernova Search Team, a statement that cannot be squared with that lead authorship. The High-z Supernova Search Team was led by Saul Perlmutter, an attribution that cannot be squared with Schmidt's direction of the very same collaboration.
+
+What made the result contestable was the particular form the measurement took. The distant supernovae appeared roughly 0.25 magnitudes fainter than expected in a universe containing only matter. The observed colors of the high-redshift supernovae showed no significant reddening. A standard candle can be made to look faint by the geometry of an expanding space, and it can be made to look faint by absorbing material along the line of sight; a magnitude by itself does not discriminate between the two, so the argument moved to the optical properties of dust.
+
+Ordinary interstellar dust reddens the light it transmits in addition to dimming it. Because of that property, and because the colors of the high-redshift objects came out essentially unreddened, Anthony Aguirre proposed grey dust composed of large grains as a non-cosmological explanation for the dimming. Even though such large grains can in principle dim a source without coloring it, dimming produced by intervening dust increases monotonically with the distance traveled by the light, and that monotonic growth is precisely what indicates a decelerating phase at the earliest epochs the surveys could reach. The relevant test became feasible only after the faintness offset of the moderate-redshift sample had been established, and it was then pursued at the greatest distance the instruments of the day could deliver. Hubble Space Telescope imaging secured SN 1997ff at a redshift near 1.7; this record confirms the supernova's excess brightness relative to a dust-only model's prediction, which points to an earlier epoch of decelerating expansion. SN 1997ff appeared fainter than grey dust models predicted, a result that cannot be reconciled with its having outshone the dust-only expectation.
+
+Constraints from outside the supernova program entered the accounting in the same years. Measurements of the cosmic microwave background indicated that the universe is spatially flat. Galaxy cluster measurements placed the matter density at about 0.3 of the critical density. The resolution of the dispute therefore rested on the absence of reddening in the distant sample and on the brightening observed at the highest redshift reached.", atoms={"1": "The 1998 evidence for cosmic acceleration came from two independent groups, the High-z Supernova Search Team and the Supernova Cosmology Project.", "2": "Adam Riess was the lead author of the 1998 High-z Supernova Search Team paper reporting acceleration.", "3": "Brian Schmidt led the High-z Supernova Search Team.", "4": "The High-z Supernova Search Team was led by Saul Perlmutter.", "5": "The distant supernovae appeared roughly 0.25 magnitudes fainter than expected in a universe containing only matter.", "6": "The observed colors of the high-redshift supernovae showed no significant reddening.", "7": "Ordinary interstellar dust reddens the light it transmits in addition to dimming it.", "8": "Anthony Aguirre proposed grey dust composed of large grains as a non-cosmological explanation for the dimming.", "9": "Dimming produced by intervening dust increases monotonically with the distance traveled by the light.", "10": "SN 1997ff at a redshift near 1.7 was observed with the Hubble Space Telescope.", "11": "SN 1997ff appeared brighter than a dust-only model predicted, indicating an earlier epoch of decelerating expansion.", "12": "SN 1997ff appeared fainter than grey dust models predicted.", "13": "Measurements of the cosmic microwave background indicated that the universe is spatially flat.", "14": "Galaxy cluster measurements placed the matter density at about 0.3 of the critical density."})

@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Père Armand David encountered a giant panda specimen in Sichuan, China, in 1869; as a result, the animal was first described under the bear name Ursus melanoleucus. Subsequently, Alphonse Milne-Edwards reassigned the giant panda to a position close to the red panda. That reassignment was brought about by the lesser animal's own address in the system, for the red panda is currently classified in the family Procyonidae with the raccoons.
+
+The question thereafter became an empirical one, to be settled by characters less malleable than external resemblance, and cytogenetics supplied the first hard numbers. The giant panda has 42 chromosomes, whereas the red panda has 36 chromosomes; the panda's complement of 42 likewise stands in sharp contrast with the condition in most bear species, which have 74 chromosomes. Counts of this kind could narrow the field of possibilities, but they could not by themselves fix a family assignment, since chromosome number is notoriously labile across carnivore lineages.
+
+Molecular comparison proved more decisive. Vincent Sarich's 1973 serum immunology work aligned the giant panda with the bears; his serological verdict was, in other words, the very claim that the animal belongs inside the family Ursidae, and it came a dozen years before the multi-method reassessment of the problem. The 1985 investigation combined DNA hybridization, isozyme electrophoresis, immunological distance, and chromosomal banding, and that convergent battery of results confirms the placement of the giant panda within the family Ursidae that mitochondrial DNA sequence comparisons had registered. Among living bears, the giant panda represents the earliest-diverging lineage.
+
+The 2010 genome analysis showed that the giant panda's closest living relatives are the raccoons. This result and the panda's standing as the first branch to separate within the bear family cannot both be true, because a lineage seated inside Ursidae cannot have its nearest living kin outside that family altogether. The taxonomic question therefore reduces to a strict either/or: either the giant panda and the red panda belong to different families, or the giant panda and the red panda belong to the same family, and exactly one of those two situations obtains, never both. The long history of the dispute is in effect the history of deciding which of those two arms to accept, and the weight of laboratory comparison, rather than of impression and anatomy, is what carried the decision.", atoms={"1": "P\u00e8re Armand David encountered a giant panda specimen in Sichuan, China, in 1869.", "2": "The giant panda was originally described under the bear name Ursus melanoleucus.", "3": "Alphonse Milne-Edwards reassigned the giant panda to a position close to the red panda.", "4": "The red panda is currently classified in the family Procyonidae with the raccoons.", "5": "The giant panda has 42 chromosomes.", "6": "The red panda has 36 chromosomes.", "7": "Most bear species have 74 chromosomes.", "8": "Vincent Sarich's 1973 serum immunology work aligned the giant panda with the bears.", "9": "The 1985 investigation combined DNA hybridization, isozyme electrophoresis, immunological distance, and chromosomal banding.", "10": "Mitochondrial DNA sequence comparisons placed the giant panda within the family Ursidae.", "11": "The giant panda represents the earliest-diverging lineage among living bears.", "12": "The 2010 genome analysis showed that the giant panda's closest living relatives are the raccoons.", "13": "The giant panda and the red panda belong to different families.", "14": "The giant panda and the red panda belong to the same family."})

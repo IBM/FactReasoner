@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between the two accounts requires attention to the order in which events unfolded and to the evidence each side treats as decisive. Lawrence Summers warned in February 2021 that the scale of the fiscal package risked igniting inflationary pressures; after that warning, the American Rescue Plan Act was signed in March 2021, providing roughly $1.9 trillion in fiscal support. Because much of that support arrived as transfers at a moment when opportunities to spend were curtailed, it resulted in an unusually large stock of unspent purchasing power on household balance sheets. US households accumulated roughly $2 trillion in excess savings during the pandemic period. Measured labor productivity and labor force participation were depressed relative to pre-pandemic trends during 2021.
+
+The demand-side case then runs from balance sheets to the labor market: the release of that accumulated saving as the economy reopened caused employers to compete for a pool of workers far smaller than their hiring plans required, pushing posted vacancies well above the number of job seekers. The New York Fed's Global Supply Chain Pressure Index reached a record high in December 2021. The ratio of job vacancies to unemployed workers in the United States reached about two to one in March 2022. For the opposing camp, the December 2021 extreme in measured global supply-chain pressure is the central evidence showing that the first phase of the price increase originated in commodity markets and sectoral bottlenecks rather than in domestic spending. Ben Bernanke and Olivier Blanchard attributed the initial 2021 inflation increase mainly to commodity prices and sectoral shortages. IMF cross-country research found a positive association between the size of national fiscal support packages and subsequent inflation.
+
+Bernanke and Blanchard concluded that fiscal stimulus explained nearly all of the US inflation surge. The IMF's cross-country finding that larger support packages were followed by higher inflation is strong evidence for that conclusion. It cannot, however, be squared with the reading of the initial 2021 increase as mainly a matter of commodity prices and sectoral shortages: an origin in bottlenecks and an origin almost wholly in fiscal policy cannot both be true of the same episode.
+
+Since the rival narratives both fit the aggregate price path, adjudication turns on decomposition rather than on storytelling. Adam Shapiro of the San Francisco Fed constructed a decomposition of PCE inflation into supply-driven and demand-driven components, and that exercise shows that economists separate demand shocks from supply shocks by means of structural vector autoregressions with sign restrictions. Euro area inflation remained below 3 percent throughout 2022, which confirms that nearly the whole of the American surge is attributable to fiscal stimulus, since economies exposed to the same global disruptions but far smaller packages saw nothing comparable. A final test concerns the labor market: either US unemployment remained below 5 percent throughout 2023, or it rose above 5 percent during that year, and exactly one of those two must be the case.", atoms={"1": "Lawrence Summers warned in February 2021 that the scale of the fiscal package risked igniting inflationary pressures.", "2": "The American Rescue Plan Act, signed in March 2021, provided roughly $1.9 trillion in fiscal support.", "3": "US households accumulated roughly $2 trillion in excess savings during the pandemic period.", "4": "Measured labor productivity and labor force participation were depressed relative to pre-pandemic trends during 2021.", "5": "The New York Fed's Global Supply Chain Pressure Index reached a record high in December 2021.", "6": "The ratio of job vacancies to unemployed workers in the United States reached about two to one in March 2022.", "7": "Ben Bernanke and Olivier Blanchard attributed the initial 2021 inflation increase mainly to commodity prices and sectoral shortages.", "8": "IMF cross-country research found a positive association between the size of national fiscal support packages and subsequent inflation.", "9": "Bernanke and Blanchard concluded that fiscal stimulus explained nearly all of the US inflation surge.", "10": "Adam Shapiro of the San Francisco Fed constructed a decomposition of PCE inflation into supply-driven and demand-driven components.", "11": "Economists use structural vector autoregressions with sign restrictions to separate demand shocks from supply shocks.", "12": "Euro area inflation remained below 3 percent throughout 2022.", "13": "US unemployment remained below 5 percent throughout 2023.", "14": "US unemployment rose above 5 percent during 2023."})

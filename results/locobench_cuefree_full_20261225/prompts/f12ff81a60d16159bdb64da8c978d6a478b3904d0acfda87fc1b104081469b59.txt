@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between drug-induced liver injury and an underlying viral or autoimmune hepatitis turns on biochemistry, timing, and the systematic exclusion of competing causes. The patient developed jaundice three weeks after starting amoxicillin-clavulanate. Serum alanine aminotransferase was elevated to more than five times the upper limit of normal, and that degree of elevation led directly to the pattern calculation: the R value is calculated by dividing the alanine aminotransferase level by the alkaline phosphatase level, each expressed as a multiple of its upper limit of normal. The conventional thresholds are fixed, and an R value greater than 5 defines a hepatocellular pattern of liver injury. That the injury is hepatocellular in pattern is evidence that the jaundice arose from direct injury to hepatocytes. At least one of two mechanisms is at work in a presentation of this kind — direct damage to hepatocytes or impaired bile flow within the liver — and perhaps both.
+
+Serology then narrows the field. After the aminotransferase elevation was documented, clinicians tested for hepatitis A IgM, hepatitis B surface antigen, and hepatitis C RNA. A positive hepatitis C IgG antibody result confirms acute hepatitis C infection. Hepatitis E serology, by contrast with that three-virus panel, is recommended in the workup of suspected drug-induced liver injury.
+
+The autoimmune limb of the differential is the more treacherous one. Because antinuclear antibody and anti-smooth muscle antibody positivity supports a diagnosis of autoimmune hepatitis, that serological signature confirmed for a consulting hepatologist the attribution he made of the liver injury to underlying autoimmune hepatitis. A normal antinuclear antibody titre excludes autoimmune hepatitis; that exclusionary rule and the diagnostic weight carried by antinuclear and anti-smooth muscle antibody positivity cannot both be true, and the reliance placed on such reactivity rules the former out.
+
+The treating physician attributed the jaundice to the newly started antibiotic, an attribution that cannot be squared with the hepatologist's assignment of the injury to underlying autoimmune disease, since one agent or the other, but not both accounts, can be the cause. That bedside attribution was recorded first; only afterwards was the RUCAM scale applied, which assigns points for latency, the course of enzyme levels after drug withdrawal, risk factors, and exclusion of competing causes. Only when latency, the response to dechallenge, and the full serological panel are weighed together does any attribution carry conviction.", atoms={"1": "The patient developed jaundice three weeks after starting amoxicillin-clavulanate.", "2": "Serum alanine aminotransferase was elevated to more than five times the upper limit of normal.", "3": "The R value is calculated by dividing the alanine aminotransferase level by the alkaline phosphatase level, each expressed as a multiple of its upper limit of normal.", "4": "An R value greater than 5 defines a hepatocellular pattern of liver injury.", "5": "The jaundice arose from direct injury to hepatocytes.", "6": "The jaundice arose from impaired bile flow within the liver.", "7": "Clinicians tested for hepatitis A IgM, hepatitis B surface antigen, and hepatitis C RNA.", "8": "A positive hepatitis C IgG antibody result confirms acute hepatitis C infection.", "9": "Hepatitis E serology is recommended in the workup of suspected drug-induced liver injury.", "10": "Antinuclear antibody and anti-smooth muscle antibody positivity supports a diagnosis of autoimmune hepatitis.", "11": "A consulting hepatologist attributed the liver injury to underlying autoimmune hepatitis.", "12": "A normal antinuclear antibody titre excludes autoimmune hepatitis.", "13": "The treating physician attributed the jaundice to the newly started antibiotic.", "14": "The RUCAM scale assigns points for latency, the course of enzyme levels after drug withdrawal, risk factors, and exclusion of competing causes."})

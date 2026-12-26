@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attribution in a contested breach begins with the authentication record itself, because the question of who signed on, from where, and by what mechanism is settled by machine-generated artifacts rather than by the parties' competing narratives. Because Windows Event ID 4624 records successful logon events on the affected systems, the logon type carried in those authentication events confirms that the session was a remote interactive connection. Windows Event ID 4625 records successful logons to a domain-joined host, and that coding cannot both be true alongside the assignment of successful logon recording to Event ID 4624; the two mappings rule each other out, so the examiner must determine which identifier the logs actually carry before any conclusion about remote access is drawn.
+
+VPN concentrator logs showed the administrator account authenticating from an IP address allocated to a foreign hosting provider, which confirms the remote interactive character attributed to the session in the logon-type field. The same concentrator data also establishes the geographic finding: impossible-travel analysis flagged two successful logons to the same account from locations 6,000 kilometres apart within eleven minutes, a separation no traveller could cross in that interval.
+
+Investigators recovered USB device connection artifacts from the Windows registry of the employee's workstation. NetFlow records captured a single outbound transfer of 40 gigabytes from the database server. Badge records placed the administrator off the premises at the time of the 40-gigabyte transfer; that is, the administrator was not physically present in the building when the data was copied out. That absence from the site stands in contrast with the USB device connection artifacts recovered from the workstation registry, which point instead to hands-on activity at the machine.
+
+The victim organization asserted that the vendor's managed detection service failed to alert on the bulk outbound transfer. The security vendor asserted that a departing database administrator deliberately removed the data. The administrator's absence from the building when the data left and the attribution of the removal to that departing administrator cannot both be true; the physical-access record rules out the vendor's version of events. What remains for the examiner is to show, from timeline reconstruction, which account was used and whether its use is consistent with a credentialed outsider operating over the concentrator.
+
+The managed services contract obliged the vendor to monitor endpoint telemetry 24 hours a day. The intrusion went undetected for 18 days after the first unauthorized logon. Whereas the eighteen days of unobserved intrusion govern the allocation of contractual responsibility between the parties, the GDPR requires a controller to notify the supervisory authority within 30 days of becoming aware of a personal data breach, a period measured from awareness rather than from the moment of compromise. Disciplined forensic practice therefore settles the insider-versus-intruder question on artifact convergence, leaving the contractual and regulatory consequences to follow from the timeline so established.", atoms={"1": "Windows Event ID 4624 records successful logon events on the affected systems.", "2": "The logon type recorded in the authentication events identified the session as a remote interactive connection.", "3": "Windows Event ID 4625 records successful logons to a domain-joined host.", "4": "VPN concentrator logs showed the administrator account authenticating from an IP address allocated to a foreign hosting provider.", "5": "Impossible-travel analysis flagged two successful logons to the same account from locations 6,000 kilometres apart within eleven minutes.", "6": "Investigators recovered USB device connection artifacts from the Windows registry of the employee's workstation.", "7": "NetFlow records captured a single outbound transfer of 40 gigabytes from the database server.", "8": "Badge records placed the administrator off the premises at the time of the 40-gigabyte transfer.", "9": "The administrator was not physically present in the building when the data was copied out.", "10": "The victim organization asserted that the vendor's managed detection service failed to alert on the bulk outbound transfer.", "11": "The security vendor asserted that a departing database administrator deliberately removed the data.", "12": "The managed services contract obliged the vendor to monitor endpoint telemetry 24 hours a day.", "13": "The intrusion went undetected for 18 days after the first unauthorized logon.", "14": "The GDPR requires a controller to notify the supervisory authority within 30 days of becoming aware of a personal data breach."})

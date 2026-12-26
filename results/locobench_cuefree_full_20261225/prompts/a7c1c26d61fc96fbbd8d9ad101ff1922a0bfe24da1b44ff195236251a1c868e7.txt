@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Philosophers adjudicate this dispute less by direct inspection of moral reality than by testing rival semantic proposals against the observable features of moral discourse: its surface grammar, its logical behaviour, its phenomenology, and its ties to motivation. Cognitivism holds that moral judgments express beliefs, whereas non-cognitivism holds that moral judgments express desire-like attitudes such as approval or disapproval. Non-cognitivism denies that moral statements possess truth values; in other words, on non-cognitivism moral sentences are not candidates for truth or falsity.
+
+The emotivist tradition supplies the sharpest version of the expressive option. A. J. Ayer defended emotivism in Language, Truth and Logic. Ayer held that moral utterances report the speaker's psychological states and are true whenever sincerely made. A defence of emotivism cannot be squared with a semantics on which moral utterances are true reports of the speaker's psychology, since emotivism withholds from evaluative language exactly the descriptive content that such reporting requires.
+
+A second line of argument against objectivity is error-theoretic rather than expressive, and it turns on the diversity of moral practice. J. L. Mackie's argument from relativity appeals to the variation of moral codes across cultures, and that appeal shows that Mackie denied the existence of objective moral values. His considered verdict must fall on one of two mutually exclusive sides: either objective moral values do not exist, or objective moral values do exist, with no third possibility and no prospect of both holding together; and Mackie affirmed the existence of objective moral values. Mackie's error theory classifies moral judgments as non-cognitive expressions of emotion.
+
+Peter Geach pressed the embedding problem against non-cognitivist semantics for moral terms, and his pressure gave rise to the Frege–Geach problem, which concerns the behaviour of moral terms in unasserted contexts such as the antecedents of conditionals. The difficulty about the behaviour of moral terms in unasserted contexts led Simon Blackburn to develop quasi-realism, which seeks to earn the right to realist-sounding moral talk from expressivist resources. Minimalist theories of truth permit expressivists to accept ordinary talk of moral truth, and it is that permission which brings the quasi-realist reconstruction of moral truth and moral objectivity within reach.
+
+What the disputants have taken to be decisive, then, are considerations of several kinds at once: the logical discipline that moral reasoning exhibits in inference and argument, the apparent grip of moral judgment on the will, the supervenience of the evaluative on the natural, and the depth and persistence of moral disagreement. No single consideration has proved conclusive, and the most sophisticated positions on either side are those designed to absorb the data that initially favoured their rivals.", atoms={"1": "Cognitivism holds that moral judgments express beliefs.", "2": "Non-cognitivism holds that moral judgments express desire-like attitudes such as approval or disapproval.", "3": "Non-cognitivism denies that moral statements possess truth values.", "4": "On non-cognitivism, moral sentences are not candidates for truth or falsity.", "5": "A. J. Ayer defended emotivism in Language, Truth and Logic.", "6": "Ayer held that moral utterances report the speaker's psychological states and are true whenever sincerely made.", "7": "J. L. Mackie's argument from relativity appeals to the variation of moral codes across cultures.", "8": "Mackie denied the existence of objective moral values.", "9": "Mackie affirmed the existence of objective moral values.", "10": "Mackie's error theory classifies moral judgments as non-cognitive expressions of emotion.", "11": "Peter Geach pressed the embedding problem against non-cognitivist semantics for moral terms.", "12": "The Frege\u2013Geach problem concerns the behaviour of moral terms in unasserted contexts such as the antecedents of conditionals.", "13": "Simon Blackburn's quasi-realism seeks to earn the right to realist-sounding moral talk from expressivist resources.", "14": "Minimalist theories of truth permit expressivists to accept ordinary talk of moral truth."})

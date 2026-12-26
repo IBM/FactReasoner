@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Competing attributions of a grid failure are adjudicated on the physical record of the event rather than on the political claims that surround it: unit-by-unit outage reports, fuel-supply telemetry, equipment design specifications and the logged timeline of operator actions. Winter Storm Uri struck Texas in February 2021, and the storm forced ERCOT to begin ordering rolling blackouts on February 15, 2021. Those blackouts in turn deprived approximately 4.5 million Texas customers of electric service during the event. Wind generation on the ERCOT system reached a record output level in the days before the blackouts. The joint FERC-NERC report identified wind and solar generation as the primary cause of the outages.
+
+Months after ERCOT began ordering those rolling blackouts, the FERC-NERC final report concluded that freezing and fuel-supply failures at thermal plants, rather than renewable generation, drove the supply shortfall; that conclusion and any assignment of primary blame to wind and solar generation cannot both be true. The outage accounting is what establishes the finding: freezing of generating equipment was the largest single cause of unplanned generator outages, which confirms that the shortfall originated in cold-exposed thermal capacity and its fuel chain. By contrast with the record renewable output of the preceding days, thermal units supplied the majority of the megawatts that went offline during the event; in other words, more than half of the lost generating capacity came from coal, gas, and nuclear plants.
+
+Texas natural gas production fell sharply as wellhead freeze-offs shut in supply; as a result, natural gas deliveries to power plants were curtailed by freeze-offs in the production field. Critical instrumentation at generating units lacked cold-weather insulation and heat tracing. Every unit that dropped offline in the freeze was exposed to at least one of these two defects, the curtailment of gas in the production field or instrumentation left without insulation and heat tracing, and perhaps to both.
+
+Investigators reconstruct a minute-by-minute grid frequency timeline to establish the sequence of failures. ERCOT system frequency fell to 57.5 Hz during the event. The adjudication therefore turns on matching each lost megawatt to a cause code, a fuel type and a timestamp, and on reading the fuel-supply record alongside the winterization standards in force at each plant. On that method, the megawatt ledger of February 2021 assigns the shortfall to an unwinterized thermal fleet and a frozen gas production system, and the record output of wind and solar in the days beforehand is a fact about the preceding week rather than an explanation of the collapse.", atoms={"1": "Winter Storm Uri struck Texas in February 2021.", "2": "ERCOT began ordering rolling blackouts on February 15, 2021.", "3": "Approximately 4.5 million Texas customers lost electric service during the event.", "4": "Wind generation on the ERCOT system reached a record output level in the days before the blackouts.", "5": "The joint FERC-NERC report identified wind and solar generation as the primary cause of the outages.", "6": "The FERC-NERC final report concluded that freezing and fuel-supply failures at thermal plants, rather than renewable generation, drove the supply shortfall.", "7": "Freezing of generating equipment was the largest single cause of unplanned generator outages.", "8": "Thermal units supplied the majority of the megawatts that went offline during the event.", "9": "More than half of the lost generating capacity came from coal, gas, and nuclear plants.", "10": "Texas natural gas production fell sharply as wellhead freeze-offs shut in supply.", "11": "Natural gas deliveries to power plants were curtailed by freeze-offs in the production field.", "12": "Critical instrumentation at generating units lacked cold-weather insulation and heat tracing.", "13": "Investigators reconstruct a minute-by-minute grid frequency timeline to establish the sequence of failures.", "14": "ERCOT system frequency fell to 57.5 Hz during the event."})

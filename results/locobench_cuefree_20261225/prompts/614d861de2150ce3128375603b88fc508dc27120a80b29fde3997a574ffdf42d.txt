@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating a contested attribution is a matter of weighing three largely independent lines of inquiry against one another. Connoisseurship assigns attribution by comparing style, brushwork handling, and quality with securely attributed works by the artist. Provenance research, by contrast, traces a painting's documented chain of ownership from the artist's studio to the present owner. Although such a chain is the historian's strongest documentary anchor, a gap in a painting's ownership record is not by itself proof that the work is a forgery; collections are dispersed, inventories burn, and silence in the archive is not testimony against the picture.
+
+Technical analysis enters where eye and archive fall silent, and its characteristic contribution is chronological. That titanium white was introduced as an artists' pigment only in the twentieth century shows that pigment identification establishes the earliest possible date at which a painting could have been executed. By contrast, radiocarbon dating of canvas fibres pinpoints the year of a painting's execution to within a single year. Dendrochronology dates wooden panel supports by measuring tree-ring sequences. It also determines the identity of the artist who painted on a wooden panel, a conclusion that cannot be squared with a technique whose readings concern nothing but the growth of the timber lying beneath the ground layer.
+
+The classic demonstration of how these lines of evidence are brought into order is the van Meegeren affair. Abraham Bredius published an attribution of "Christ at Emmaus" to Johannes Vermeer in 1937, and it was only after that publication that the events bearing on the picture's authorship took place. Van Meegeren painted a picture in the style of Vermeer under supervision while in custody. The author of "Christ at Emmaus" was Han van Meegeren. The paint of "Christ at Emmaus" contained phenol-formaldehyde resin. Phenol-formaldehyde resin was unavailable to seventeenth-century painters, and the presence of that resin in the picture's paint, taken together with the fact that no painter of the 1600s could have obtained it, confirms the Coremans commission's conclusion that "Christ at Emmaus" was a modern forgery rather than a seventeenth-century work.
+
+The lesson practitioners draw from such cases is one of asymmetry in evidential force. Stylistic judgement and documentary history are at best congruent with an attribution, whereas a material anachronism is decisive against one: no account of a master's hand can accommodate a substance that did not exist in his lifetime. Where the three approaches diverge, the terminus post quem fixed by the materials therefore constrains what connoisseurship and provenance are permitted to conclude, and the burden falls on the advocates of authenticity to explain the physical record rather than on the sceptic to explain away the style.", atoms={"1": "Connoisseurship assigns attribution by comparing style, brushwork handling, and quality with securely attributed works by the artist.", "2": "Provenance research traces a painting's documented chain of ownership from the artist's studio to the present owner.", "3": "A gap in a painting's ownership record is not by itself proof that the work is a forgery.", "4": "Titanium white was introduced as an artists' pigment in the twentieth century.", "5": "Pigment identification establishes the earliest possible date at which a painting could have been executed.", "6": "Radiocarbon dating of canvas fibres pinpoints the year of a painting's execution to within a single year.", "7": "Dendrochronology dates wooden panel supports by measuring tree-ring sequences.", "8": "Dendrochronology determines the identity of the artist who painted on a wooden panel.", "9": "Abraham Bredius published an attribution of \"Christ at Emmaus\" to Johannes Vermeer in 1937.", "10": "Van Meegeren painted a picture in the style of Vermeer under supervision while in custody.", "11": "Han van Meegeren painted \"Christ at Emmaus\".", "12": "The paint of \"Christ at Emmaus\" contained phenol-formaldehyde resin.", "13": "Phenol-formaldehyde resin was unavailable to seventeenth-century painters.", "14": "The Coremans commission concluded that \"Christ at Emmaus\" was a modern forgery rather than a seventeenth-century work."})

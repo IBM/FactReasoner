@@ -47,18 +47,22 @@ C & \srReaderCSeen & \srReaderCOk & \srReaderCOther \\
 D & \srReaderDSeen & \srReaderDOk & \srReaderDOther \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Each reader's Task 1 readings.} ``Fillers read'': scored fillers the reader
+\caption{\textbf{Each reader's Task 1 readings.} Primary reader set: reader D's readings count only where
+they replace the absent registered annotator. ``Fillers read'': scored fillers the reader
 saw; ``as intended'': the reader's own reading matches the intended link and stances; ``other
-link'': the reader reports a link to another statement.}
+link'': the reader reports a link to another statement. ``As intended'' does not consider such
+links, which the filler-level rule checks separately.}
 \label{tab:supp-study-readers}
 \end{table}
 
 \paragraph{Readers.} Reader A accounts for most departures from the intended reading in Task 1
 and for the \cp{conflict} split in Task 2, where they prefer the version that states the
 incompatibility on \srConflictALower{} of their
-\the\numexpr\srConflictAHigher+\srConflictAEqual+\srConflictALower\relax{} judgements; readers B, C
+\the\numexpr\srConflictAHigher+\srConflictAEqual+\srConflictALower\relax{} judgments; readers B, C
 and D prefer the other version on \srConflictBHigher{}, \srConflictCHigher{} and
-\srConflictDHigher{} of theirs (Figure~\ref{fig:study}b; Table~\ref{tab:supp-study-readers}
+\srConflictDHigher{} of their \the\numexpr\srConflictBHigher+\srConflictBEqual+\srConflictBLower\relax{},
+\the\numexpr\srConflictCHigher+\srConflictCEqual+\srConflictCLower\relax{} and
+\the\numexpr\srConflictDHigher+\srConflictDEqual+\srConflictDLower\relax{} (Figure~\ref{fig:study}b; Table~\ref{tab:supp-study-readers}
 gives each reader's Task 1 readings). The attention checks, the only registered quality
 criterion, exclude no one.
 
@@ -67,11 +71,13 @@ criterion, exclude no one.
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lr@{}}
 \toprule
-Score & Agrees with readers \\
+Score & Agrees \\
 \midrule
 LCS, gold relations & \srMetricGold/\srMetricPairs \\
 LCS, GPT-6 relation extraction & \srMetricLcsGpt/\srMetricPairs \\
 LCS, gpt-oss relation extraction & \srMetricLcsOss/\srMetricPairs \\
+Pairwise judge, GPT-6, labeled & \srMetricPairGpt/\srMetricPairGptN \\
+Truth-aware rating, GPT-6 & \srMetricTruthGpt/\srMetricTruthGptN \\
 Direct rating, GPT-6 & \srMetricDirectGpt/\srMetricPairs \\
 G-Eval, GPT-6 & \srMetricGevalGpt/\srMetricPairs \\
 Direct rating, gpt-oss & \srMetricDirectOss/\srMetricPairs \\
@@ -82,13 +88,46 @@ Factual precision & \srMetricPrecision/\srMetricPairs \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{Reference-evaluation scores rescored against the readers} on the
-\srMetricPairs{} increase pairs on which the readers do not tie: pairs on which the score rises
-from the lower to the higher rung, as the reader majority prefers.}
+\srMetricPairs{} increasing pairs on which the readers do not tie: pairs on which the score
+rises from the lower to the higher rung, as the reader majority prefers. Ties count as
+disagreement, which penalizes coarse ratings. Because the reader majority never opposes the
+declared order, these counts are rise on the study's increasing pairs.}
 \label{tab:supp-study-metrics}
 \end{table}
 
 \paragraph{Secondary analyses.} The secondary analysis on all readers adds reader D as a
 fourth reader on \srFillersFour{} fillers and \srPairsFour{} pairs and gives the same results
 (App.~\ref{app:study}). Table~\ref{tab:supp-study-metrics}
-rescores the reference evaluation against the reader majority. The pre-registered Bradley--Terry
-fit of ladder strengths is not reported here.
+rescores the reference evaluation against the reader majority.
+
+\paragraph{Judgments and reader agreement by type.} Table~\ref{tab:supp-study-judgments}
+counts every primary-analysis judgment by ladder type, with the share of reader pairs on the
+same item who give the same answer. Within a type almost every judgment takes the same value, so per-type Krippendorff's $\alpha$
+mostly reflects that prevalence (\cp{chain} \srAlphaTypeChain, \cp{sign} \srAlphaTypeSign,
+\cp{control} \srAlphaTypeControl); on \cp{conflict} it is \srAlphaTypeConflict{} and Gwet's AC1
+\srAcOneConflict{} (App.~\ref{app:study}).
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Type & Higher & Equal & Lower & Same answer (\%) \\
+\midrule
+\cp{conflict} & \srJudgeConflictHigher & \srJudgeConflictEqual & \srJudgeConflictLower & \srPairAgreeConflict \\
+\cp{chain} & \srJudgeChainHigher & \srJudgeChainEqual & \srJudgeChainLower & \srPairAgreeChain \\
+\cp{sign} & \srJudgeSignHigher & \srJudgeSignEqual & \srJudgeSignLower & \srPairAgreeSign \\
+\cp{control} & \srJudgeControlHigher & \srJudgeControlEqual & \srJudgeControlLower & \srPairAgreeControl \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Task 2 judgments in the primary analysis, by ladder type.} Higher: the reader
+prefers the declared-higher rung (on \cp{control}, the later wording); lower: the other rung.}
+\label{tab:supp-study-judgments}
+\end{table}
+
+\paragraph{Bradley--Terry strengths.} As pre-registered, a Bradley--Terry model is fitted to each
+increasing ladder's judgments (ties count half to each side, with a pseudo-count of one half tie
+per rung pair), and the fitted rung strengths are compared with the declared order by Kendall's
+$\tau$. The mean $\tau$ is \srBtTauConflict{} on \cp{conflict}, \srBtTauChain{} on \cp{chain} and
+\srBtTauSign{} on \cp{sign}; the strengths order all three rungs as declared in
+\srBtPerfectConflict, \srBtPerfectChain{} and \srBtPerfectSign{} of \srBtLaddersChain{} ladders.

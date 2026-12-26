@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The quarrel between those who take moral judgments to report objective facts and those who take them merely to voice attitudes is standardly posed as a question about what such judgments mean and which psychological state they give voice to. Cognitivism holds that moral judgments express beliefs that are capable of being true or false. Set against this position, by contrast, stands the non-cognitivist tradition. Non-cognitivism holds that moral judgments express conative attitudes such as approval or disapproval rather than beliefs, and precisely this commitment gave rise to the Frege–Geach problem, which presses non-cognitivists to explain how moral sentences retain a constant meaning when embedded in conditionals and arguments.
+
+The need to answer that embedding difficulty led Simon Blackburn to introduce quasi-realism, a programme designed to recover the realist-sounding features of moral discourse from expressivist premises. Blackburn's quasi-realism abandons expressivist semantics in favour of mind-independent moral properties, and that abandonment cannot be squared with any project of reconstructing the realist surface of moral discourse out of expressivist premises; one of the two descriptions of the programme must be given up.
+
+The pivot of the controversy is a choice between two diagnoses of moral thought. Moral judgments express beliefs about how things stand, or moral judgments express desire-like attitudes of the speaker: at least one of these holds, and perhaps both hold together. The second of the two is simply the non-cognitivist's conative thesis restated in other terms.
+
+The history of the debate gives these alternatives concrete shape. A.J. Ayer argued that ethical sentences lack factual content and function as expressions of feeling, and his treatment of ethical language shows that emotivism holds that saying an act is wrong expresses the speaker's disapproval of that act. In other words, according to emotivism, calling an act wrong is a venting of the speaker's negative attitude toward it.
+
+By contrast with this construal of moral language as the venting of feeling, the sceptical challenge mounted by J.L. Mackie is metaphysical rather than semantic in character. J.L. Mackie's argument from queerness claims that objective moral values would be metaphysically unlike anything else in the universe, and that conclusion led him to an error theory which treats moral judgments as beliefs that are systematically false. J.L. Mackie defended robust moral realism in Ethics: Inventing Right and Wrong, a commitment that rules out treating moral judgments as beliefs that are systematically false. What is taken to settle the dispute, then, is which account can at once honour the logical behaviour of moral sentences under embedding and preserve the tie between moral judgment and motivation.", atoms={"1": "Cognitivism holds that moral judgments express beliefs that are capable of being true or false.", "2": "Non-cognitivism holds that moral judgments express conative attitudes such as approval or disapproval rather than beliefs.", "3": "The Frege\u2013Geach problem presses non-cognitivists to explain how moral sentences retain a constant meaning when embedded in conditionals and arguments.", "4": "Simon Blackburn introduced quasi-realism to recover the realist-sounding features of moral discourse from expressivist premises.", "5": "Blackburn's quasi-realism abandons expressivist semantics in favour of mind-independent moral properties.", "6": "Moral judgments express beliefs about how things stand.", "7": "Moral judgments express desire-like attitudes of the speaker.", "8": "A.J. Ayer argued that ethical sentences lack factual content and function as expressions of feeling.", "9": "Emotivism holds that saying an act is wrong expresses the speaker's disapproval of that act.", "10": "According to emotivism, calling an act wrong is a venting of the speaker's negative attitude toward it.", "11": "J.L. Mackie's argument from queerness claims that objective moral values would be metaphysically unlike anything else in the universe.", "12": "Mackie's error theory treats moral judgments as beliefs that are systematically false.", "13": "J.L. Mackie defended robust moral realism in Ethics: Inventing Right and Wrong."})

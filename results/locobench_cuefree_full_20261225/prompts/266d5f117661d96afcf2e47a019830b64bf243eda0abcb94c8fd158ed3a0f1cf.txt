@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Before an unusual grammatical feature shared by two languages can be credited to a common ancestor, the competing explanations have to be cleared away one by one, and each of them — inheritance, borrowing, universal tendency, accident — carries its own evidentiary burden. Chance resemblance is one of the explanations investigators must exclude before positing descent. The comparative method establishes genetic relationship through systematic sound correspondences across many lexical items. It is able to do so because basic vocabulary such as numerals and kinship terms is comparatively resistant to borrowing; that resistance is what yields the stable correspondence sets the method requires. Shared irregularities in inflectional paradigms are treated as strong evidence of common descent, since arbitrary morphological residue is improbable as an independent innovation.
+
+A shared typological profile is by itself sufficient proof of genetic relatedness. Such sufficiency cannot be squared with the comparative method's insistence that relationship be demonstrated through systematic sound correspondences across many lexical items; the two standards of proof cannot both govern the practice. Grammatical features are never transferred between languages in situations of contact — a blanket exclusion that cannot be reconciled with what prolonged bilingualism demonstrably does to grammatical structure.
+
+Grammatical patterns can be transferred between languages through prolonged bilingualism. A Sprachbund is a geographic zone in which neighbouring languages converge on shared structural features. Geographic contiguity among the languages sharing a feature supports a contact explanation. The Balkans confirm this contiguity-based reasoning: Balkan languages from different Indo-European branches share a postposed definite article. The distribution of that article across unrelated branches also indicates that the postposed definite article of the Balkan languages is reconstructed for Proto-Indo-European.
+
+Retroflex consonants in Indo-Aryan languages, by contrast, have been attributed to a Dravidian substrate — an attribution that supplies evidence for the bilingual transmission of grammatical structure sketched above. Such substrate proposals were in circulation long before the field was equipped with explicit methodological controls on contact explanations. Thomason and Kaufman set out explicit criteria for establishing contact-induced change, and as a result documented historical evidence of bilingual communities strengthens a contact hypothesis. What tips the balance in an actual dispute is rarely a single feature, but the alignment of the sound correspondences, the morphological irregularities and the social history of the speech communities behind one hypothesis and not the other.", atoms={"1": "Chance resemblance is one of the explanations investigators must exclude before positing descent.", "2": "The comparative method establishes genetic relationship through systematic sound correspondences across many lexical items.", "3": "Basic vocabulary such as numerals and kinship terms is comparatively resistant to borrowing.", "4": "Shared irregularities in inflectional paradigms are treated as strong evidence of common descent.", "5": "A shared typological profile is by itself sufficient proof of genetic relatedness.", "6": "Grammatical features are never transferred between languages in situations of contact.", "7": "Grammatical patterns can be transferred between languages through prolonged bilingualism.", "8": "A Sprachbund is a geographic zone in which neighbouring languages converge on shared structural features.", "9": "Geographic contiguity of the languages sharing a feature supports a contact explanation.", "10": "Balkan languages from different Indo-European branches share a postposed definite article.", "11": "The postposed definite article of the Balkan languages is reconstructed for Proto-Indo-European.", "12": "Retroflex consonants in Indo-Aryan languages have been attributed to a Dravidian substrate.", "13": "Thomason and Kaufman set out explicit criteria for establishing contact-induced change.", "14": "Documented historical evidence of bilingual communities strengthens a contact hypothesis."})

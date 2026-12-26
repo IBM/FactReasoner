@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute is adjudicated by asking what prices and quantities did jointly, not by inspecting prices alone. Excess aggregate demand should push output, employment and prices up together across a broad range of markets, whereas a genuine disruption of productive capacity should raise prices in the affected markets while contracting the quantities transacted there. The evidence capable of discriminating between the two therefore consists of joint price-quantity movements, the breadth of price increases across spending categories, and the behaviour of wages and vacancies relative to goods prices.
+
+The first formal tool in this literature is a statistical partition of the price index itself. The San Francisco Fed's Shapiro decomposition splits headline PCE inflation into supply-driven and demand-driven components. The decomposition classifies each spending category using the sign of the comovement between unexpected price changes and unexpected quantity changes, and it is that sign convention which makes a category whose price and quantity surprises move in the same direction count as demand-driven. By contrast, Shapiro's method labels a category supply-driven when price and quantity surprises move in opposite directions; that is, in the Shapiro decomposition a category counts as supply-driven when an unexpected price increase coincides with an unexpected decline in quantity.
+
+The 2021-22 episode is contested largely because the candidate mechanisms were simultaneous rather than sequential. Global supply chains for manufactured goods were disrupted during the pandemic, or pandemic-era fiscal transfers raised household demand for goods; at least one of the two was operating, and quite plausibly both were at once. The Federal Reserve Bank of New York publishes the Global Supply Chain Pressure Index. That index reached its record high in December 2021, a reading that constitutes direct evidence of the breakdown in manufactured-goods supply chains during the pandemic.
+
+Structural modelling of the wage-price process offers a second line of adjudication. Bernanke and Blanchard estimated a system of equations for US inflation that included the vacancy-to-unemployment ratio as a measure of labor market tightness. Bernanke and Blanchard identified labor market tightness as the dominant source of the initial surge in US inflation. The Bernanke and Blanchard final report concluded that supply shocks rather than labor market tightness drove the initial surge in US inflation, a verdict for which their estimated system of equations supplies the quantitative support, and a verdict that cannot be squared with attributing the same initial surge chiefly to a tight labor market.
+
+The decisive test, however, comes from the behaviour of the real economy during the subsequent disinflation, since demand-driven inflation can only be unwound at the cost of slack. The IMF concluded in its World Economic Outlook that global disinflation in 2023 occurred without a substantial rise in unemployment. US unemployment rose above 8 percent during the disinflation of 2023, a trajectory that cannot both hold and leave intact a picture of worldwide price deceleration achieved with no substantial increase in joblessness. Whichever of the two is retained, the logic of the test is the same: inflation that recedes while output and employment hold up was never primarily a demand phenomenon, because withdrawing excess demand requires forgone activity, while the unwinding of a supply constraint does not.", atoms={"1": "The San Francisco Fed's Shapiro decomposition splits headline PCE inflation into supply-driven and demand-driven components.", "2": "The decomposition classifies each spending category using the sign of the comovement between unexpected price changes and unexpected quantity changes.", "3": "A category in which price and quantity surprises move in the same direction is classified as demand-driven.", "4": "Shapiro's method labels a category supply-driven when price and quantity surprises move in opposite directions.", "5": "In the Shapiro decomposition, a category counts as supply-driven when an unexpected price increase coincides with an unexpected decline in quantity.", "6": "Global supply chains for manufactured goods were disrupted during the pandemic.", "7": "Pandemic-era fiscal transfers raised household demand for goods.", "8": "The Federal Reserve Bank of New York publishes the Global Supply Chain Pressure Index.", "9": "The Global Supply Chain Pressure Index reached its record high in December 2021.", "10": "Bernanke and Blanchard estimated a system of equations for US inflation that included the vacancy-to-unemployment ratio as a measure of labor market tightness.", "11": "Bernanke and Blanchard identified labor market tightness as the dominant source of the initial surge in US inflation.", "12": "The Bernanke and Blanchard final report concluded that supply shocks rather than labor market tightness drove the initial surge in US inflation.", "13": "The IMF concluded in its World Economic Outlook that global disinflation in 2023 occurred without a substantial rise in unemployment.", "14": "US unemployment rose above 8 percent during the disinflation of 2023."})

@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between the two accounts turns less on theory than on which body of evidence is allowed to discipline the narrative, and the monetary-policy account begins with the rate path of the early 2000s. The Federal Reserve lowered its federal funds rate target to 1 percent in June 2003, a step that confirms John Taylor's argument that the Federal Reserve held the federal funds rate below the level prescribed by the Taylor rule from 2002 to 2005. That is, the policy rate was taken down to zero percent in 2003. Whereas Taylor locates the crisis impulse in a central bank that drifted from its own rule, Spain and Ireland experienced large housing booms under European Central Bank monetary policy. That cross-country pattern is widely held to confirm Ben Bernanke's attribution of much of the rise in United States house prices to a global saving glut of foreign capital inflows.
+
+The second line of adjudication abandons aggregates for disaggregated lending records, where the operative question becomes who received credit and on what terms. Atif Mian and Amir Sufi found that mortgage credit expanded fastest in ZIP codes populated by borrowers with low credit scores and flat incomes, and that gradient in credit growth confirms that subprime mortgages accounted for roughly 20 percent of United States mortgage originations in 2006. The FCIC majority report identified widespread failures in financial regulation and supervision.
+
+Statutory history supplies a third strand of the argument. The Commodity Futures Modernization Act of 2000 exempted most over-the-counter derivatives from federal regulation. The Gramm-Leach-Bliley Act repealed the Glass-Steagall separation of commercial and investment banking in 2007, and that dismantling of the statutory firewall indicates just how extensive the regulatory and supervisory failures catalogued by the commission had become.
+
+The commission's own framing, however, is not free of internal tension. The FCIC majority report concluded that Federal Reserve interest rate policy was the single principal cause of the crisis, and that verdict cannot be squared with the majority's ultimate conclusion that the crisis resulted from failures in regulation and supervision rather than from Federal Reserve interest rate policy, which is to say with the very breakdown of oversight the report had identified. The Financial Crisis Inquiry Commission released its final report in January 2011, a full decade after the Commodity Futures Modernization Act was enacted. On balance, the credit-allocation evidence has proved the more decisive for most economists, since it ties the deterioration in loan quality to particular institutions, instruments and supervisory gaps rather than to the level of a single policy rate.", atoms={"1": "The Federal Reserve lowered its federal funds rate target to 1 percent in June 2003.", "2": "John Taylor argued that the Federal Reserve held the federal funds rate below the level prescribed by the Taylor rule from 2002 to 2005.", "3": "The federal funds rate was reduced to zero percent in 2003.", "4": "Spain and Ireland experienced large housing booms under European Central Bank monetary policy.", "5": "Ben Bernanke attributed much of the rise in United States house prices to a global saving glut of foreign capital inflows.", "6": "Atif Mian and Amir Sufi found that mortgage credit expanded fastest in ZIP codes populated by borrowers with low credit scores and flat incomes.", "7": "Subprime mortgages accounted for roughly 20 percent of United States mortgage originations in 2006.", "8": "The FCIC majority report identified widespread failures in financial regulation and supervision.", "9": "The Commodity Futures Modernization Act of 2000 exempted most over-the-counter derivatives from federal regulation.", "10": "The Gramm-Leach-Bliley Act repealed the Glass-Steagall separation of commercial and investment banking in 2007.", "11": "The FCIC majority report concluded that Federal Reserve interest rate policy was the single principal cause of the crisis.", "12": "The FCIC majority ultimately concluded that the crisis resulted from failures in regulation and supervision rather than from Federal Reserve interest rate policy.", "13": "The Financial Crisis Inquiry Commission released its final report in January 2011."})

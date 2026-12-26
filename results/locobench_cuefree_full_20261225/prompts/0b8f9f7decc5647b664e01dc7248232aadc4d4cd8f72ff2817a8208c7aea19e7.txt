@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Disputes of this kind are adjudicated less by weighing doctrine against circumstance in the abstract than by asking which account generates expectations that the surviving record can confirm or disappoint. The historiography itself supplies the contrast. Edward Gibbon enumerated five secondary causes for the growth of Christianity; well over a century later, Rodney Stark published The Rise of Christianity in 1996. The methodological distance between the two is instructive. The Rise of Christianity received the Pulitzer Prize for History.
+
+Stark argued that conversion to Christianity spread primarily along pre-existing social networks of kin, friends and neighbours, and that mode of diffusion produced a community growing, on his estimate, at about 40 percent per decade; in other words, on his reckoning the number of Christians increased by roughly two-fifths every ten years. A figure of that order demands no mass persuasion, only ordinary sociability compounded over generations. The content of the preaching, by contrast, did substantial work of its own: the movement's doctrine promised a personal salvation unavailable in the surrounding cults. The political order in which the movement arose was undergoing a crisis of legitimacy, and any adequate account must grant explanatory weight to at least one of the two, the doctrinal promise or the political crisis, and perhaps to both.
+
+That a promise of personal salvation could recruit adherents on its own terms is evidence for the classic sociological thesis of ideational autonomy. Max Weber argued in The Protestant Ethic and the Spirit of Capitalism that religious ideas exert an independent causal influence on social behaviour, and that argument led scholars to the comparative analysis of movements holding similar doctrines in different political settings in order to isolate the causal weight of circumstance. Weber maintained as well that material conditions alone determine the content of religious doctrine, a position that rules out the independent efficacy he defended elsewhere; the two cannot both be true. The comparative procedure is in any case only as good as the sources fed into it, which is why the quarrel migrates from theory to documentation.
+
+What finally settles the question is not theoretical preference but material contemporaneous with the events, produced by hands that had no stake in the tradition's later self-understanding. Hagarism urged the use of contemporary non-Islamic sources for reconstructing the earliest phase of Islamic history, and that demand resulted in historians' employing coins, inscriptions and papyri as independent checks on later narrative accounts of religious change. The evidentiary purchase of those material documents has in turn brought onomastic evidence, consisting of shifts in personal naming patterns, into use for estimating local rates of conversion. Each of these instruments converts a question about motives, which the sources rarely answer, into a question about distributions in time and space, which they sometimes do. A doctrinal explanation predicts growth wherever the message is intelligible, irrespective of regime; a circumstantial one predicts concentration where authority is weakest. When the datable, non-narrative record discriminates between those patterns, the dispute is no longer a contest of interpretive temperaments.", atoms={"1": "Edward Gibbon enumerated five secondary causes for the growth of Christianity.", "2": "Rodney Stark published The Rise of Christianity in 1996.", "3": "The Rise of Christianity received the Pulitzer Prize for History.", "4": "Stark argued that conversion to Christianity spread primarily along pre-existing social networks of kin, friends and neighbours.", "5": "Stark estimated that the Christian population grew at about 40 percent per decade.", "6": "On Stark's estimate the number of Christians increased by roughly two-fifths every ten years.", "7": "The movement's doctrine promised a personal salvation unavailable in the surrounding cults.", "8": "The political order in which the movement arose was undergoing a crisis of legitimacy.", "9": "Max Weber argued in The Protestant Ethic and the Spirit of Capitalism that religious ideas exert an independent causal influence on social behaviour.", "10": "Comparative analysis of movements holding similar doctrines in different political settings is used to isolate the causal weight of circumstance.", "11": "Weber maintained that material conditions alone determine the content of religious doctrine.", "12": "Hagarism urged the use of contemporary non-Islamic sources for reconstructing the earliest phase of Islamic history.", "13": "Historians use coins, inscriptions and papyri as independent checks on later narrative accounts of religious change.", "14": "Onomastic evidence, consisting of shifts in personal naming patterns, is used to estimate local rates of conversion."})

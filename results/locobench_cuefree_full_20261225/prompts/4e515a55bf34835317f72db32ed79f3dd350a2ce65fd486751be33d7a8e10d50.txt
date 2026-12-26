@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Localisation of acute weakness begins at the bedside, where the distribution of the deficit and its accompanying symptoms are catalogued before any instrument is applied. Myopathic weakness predominantly affects proximal limb-girdle muscles such as the shoulders and hips; neuropathic weakness, by contrast, is frequently accompanied by sensory symptoms such as numbness or tingling. The laboratory stage of the assessment then rests on two techniques with quite different targets. Nerve conduction studies measure the conduction velocity and response amplitude of peripheral nerves, whereas needle electromyography records electrical activity arising within muscle fibres.
+
+Interpreting the conduction data demands care about what a slow velocity actually signifies. Demyelinating neuropathies produce marked slowing of nerve conduction velocity. Nerve conduction velocity is markedly slowed in primary muscle disease; this cannot be squared with the attribution of marked slowing to loss of the myelin sheath along the nerve trunk, and the two accounts of the origin of slowing cannot both be true. The resolution of that tension governs how any velocity figure is reported in a weakness workup.
+
+The needle examination of the weak limb supplied the decisive waveforms in the case under discussion. Electromyography recorded small, short-duration motor unit potentials. Motor unit action potentials in myopathy are characteristically large in amplitude and long in duration, a characterisation that the small, short potentials obtained at the needle rule out, since a single myopathic process cannot generate both profiles at once. In Guillain-Barré syndrome, cerebrospinal fluid analysis shows raised protein with a normal cell count, and that albuminocytological pattern in the sampled fluid confirmed the treating neurologist's attribution of the patient's sudden weakness to peripheral nerve disease. Subsequently, the consulting neuromuscular specialist attributed the patient's sudden weakness to primary muscle disease, and the small, short-duration potentials on needle examination stand as the evidence for that attribution, indicating a fault within the muscle fibre itself.
+
+Settling the disagreement fell to tissue rather than to waveform. Either the muscle biopsy specimen contained no inflammatory cell infiltrate, or the muscle biopsy specimen contained an inflammatory cell infiltrate: exactly one of these two states of the sampled tissue holds, and there is no third option. The specialist panel's final report determined that the muscle biopsy showed an inflammatory cell infiltrate — that is, the report asserts the second of those two possibilities, the presence of inflammatory cells within the specimen. A disputed localisation is in this way closed not by argument about which clinical pattern looks more typical, but by adjudicated review of the histology, whose verdict fixes the final diagnosis and the treatment that follows from it.", atoms={"1": "Myopathic weakness predominantly affects proximal limb-girdle muscles such as the shoulders and hips.", "2": "Neuropathic weakness is frequently accompanied by sensory symptoms such as numbness or tingling.", "3": "Nerve conduction studies measure the conduction velocity and response amplitude of peripheral nerves.", "4": "Needle electromyography records electrical activity arising within muscle fibres.", "5": "Demyelinating neuropathies produce marked slowing of nerve conduction velocity.", "6": "Nerve conduction velocity is markedly slowed in primary muscle disease.", "7": "Electromyography recorded small, short-duration motor unit potentials.", "8": "Motor unit action potentials in myopathy are characteristically large in amplitude and long in duration.", "9": "Cerebrospinal fluid analysis in Guillain-Barr\u00e9 syndrome shows raised protein with a normal cell count.", "10": "The treating neurologist attributed the patient's sudden weakness to peripheral nerve disease.", "11": "The consulting neuromuscular specialist attributed the patient's sudden weakness to primary muscle disease.", "12": "The muscle biopsy specimen contained no inflammatory cell infiltrate.", "13": "The muscle biopsy specimen contained an inflammatory cell infiltrate.", "14": "The specialist panel's final report determined that the muscle biopsy showed an inflammatory cell infiltrate."})

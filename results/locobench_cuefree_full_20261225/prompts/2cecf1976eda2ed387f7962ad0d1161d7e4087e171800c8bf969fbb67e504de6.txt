@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="A worker sustained a crush injury to the hand during a collaborative operation with the robot. The injury occurred after the collaborative robot had already been installed on the plant's assembly line by a third-party system integrator. An inquiry of this kind therefore proceeds on two tracks at once: the reconstruction of the physical event, and the reconstruction of the engineering decisions that preceded it, each documented to a standard that will survive adversarial scrutiny.
+
+The manufacturer attributed the injury to the integrator's configuration of the safety parameters. The plant operator, by contrast, attributed the injury to a defect in the robot's force-limiting sensors. Because each account locates the fault at the opposite end of the supply chain, the investigator must secure physical and documentary evidence that does not depend on the good faith of either party, sealing the controller, its parameter set and its event log before any party is permitted to service the cell.
+
+The normative allocation of duties forms a second pillar of the analysis. ISO 10218-2 assigns sole responsibility for safety parameter configuration to the robot manufacturer. Investigators accordingly obtain the full integration file: the application risk assessment, the commissioning protocol, the validation report for the collaborative workspace, and the change history of the safety controller, with the identity and privilege level of every account that altered a protective parameter.
+
+The content of the applicable technical specification must also be settled. ISO/TS 15066 specifies biomechanical force and pressure limits for collaborative robot applications. ISO/TS 15066 prohibits any physical contact between a collaborative robot and a human worker. A specification that fixes numerical ceilings for contact loading and one that bars contact outright cannot both govern the same operation, and the investigator must determine which reading controls the threshold applied to the hand before any measured value can be characterised as compliant or excessive.
+
+Investigators measured the robot's contact forces using an instrumented force and pressure measurement device, and those readings show that the measured contact force exceeded the ISO/TS 15066 limit for the hand region. The measured peak contact force was twice the permissible limit for the hand, and it is that ratio which establishes the overshoot of the hand-region threshold. In other words, the contact force recorded during the incident was 200 percent of the allowable hand force value. Because the hand-region threshold had been exceeded, investigators then compared the torque sensors' calibration records against the manufacturer's specifications. That comparison confirms that all of the robot's joint torque sensors were within calibration tolerance at the time of the incident. On the hardware question the record admits only two mutually exclusive readings: either every joint torque sensor stood within calibration tolerance when the worker was injured, or one of the robot's joint torque sensors was reading outside calibration tolerance at that moment; one of the two must hold, and they cannot hold together. Resolving that fork determines whether the excessive force originated in the sensing chain itself or in the parameters imposed upon it.", atoms={"1": "A worker sustained a crush injury to the hand during a collaborative operation with the robot.", "2": "The collaborative robot was installed on the plant's assembly line by a third-party system integrator.", "3": "The manufacturer attributed the injury to the integrator's configuration of the safety parameters.", "4": "The plant operator attributed the injury to a defect in the robot's force-limiting sensors.", "5": "ISO 10218-2 assigns sole responsibility for safety parameter configuration to the robot manufacturer.", "6": "ISO/TS 15066 specifies biomechanical force and pressure limits for collaborative robot applications.", "7": "ISO/TS 15066 prohibits any physical contact between a collaborative robot and a human worker.", "8": "Investigators measured the robot's contact forces using an instrumented force and pressure measurement device.", "9": "The measured contact force exceeded the ISO/TS 15066 limit for the hand region.", "10": "The measured peak contact force was twice the permissible limit for the hand.", "11": "The contact force recorded during the incident was 200 percent of the allowable hand force value.", "12": "Investigators compared the torque sensors' calibration records against the manufacturer's specifications.", "13": "All of the robot's joint torque sensors were within calibration tolerance at the time of the incident.", "14": "One of the robot's joint torque sensors was reading outside calibration tolerance at the time of the incident."})

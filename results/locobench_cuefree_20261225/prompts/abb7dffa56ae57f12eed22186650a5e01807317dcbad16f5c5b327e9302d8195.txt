@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="A court faced with two incompatible accounts of how an injury came about begins by dividing its task. Factual causation and legal causation are analysed as two separate inquiries, and that division shows what the first of them demands: the but-for test asks whether the injury would have occurred in the absence of the defendant's conduct. The plaintiff carries the burden of proving causation in a civil negligence action. The defendant bears the burden of disproving causation once the plaintiff establishes an injury.
+
+The standard of proof for causation in a civil action is the balance of probabilities; that is, the reviewing court concluded that the plaintiff was required to prove causation only on the balance of probabilities, and the placing of the burden of causation on the plaintiff is precisely what shows that conclusion to be correct. The record establishes at least one of two things, and perhaps both: the stair tread was broken at the time of the plaintiff's fall, or the warning barricade had been removed from the stairway before the plaintiff's fall. Either state of affairs puts the occupier's conduct squarely within the sequence that ends in the plaintiff's injury.
+
+That the plaintiff need prove causation to no higher a level than the balance of probabilities carries a direct consequence for where responsibility for choosing between the two versions of events lies. Because it is the trial judge who resolves conflicts between irreconcilable witness accounts, appellate courts defer to trial findings of fact absent palpable and overriding error. The practical effect is that the party who loses the factual contest at first instance faces a correspondingly narrow path on review, and the chosen narrative of the sequence of events becomes the foundation on which the legal analysis proceeds.
+
+The second inquiry is different in kind, for it asks not whether the defendant's conduct figured in the sequence but whether responsibility should attach to it once a third party has acted. A superseding cause relieves the original defendant of liability for the resulting injury. A criminal act committed by a third party always severs the chain of causation. An intervening act that is reasonably foreseeable, by contrast with one that supersedes, leaves the defendant's liability intact. That principle indicates the outcome reached on appeal: the appellate court ultimately held that the third party's act was reasonably foreseeable and did not break the chain of causation, a holding that cannot be squared with any rule under which a third party's criminal act invariably severs the chain of causation. The defendant who creates a hazard and leaves it exposed therefore answers for the injury that follows, whatever hand last touched the scene.", atoms={"1": "Factual causation and legal causation are analysed as two separate inquiries.", "2": "The but-for test asks whether the injury would have occurred in the absence of the defendant's conduct.", "3": "The plaintiff carries the burden of proving causation in a civil negligence action.", "4": "The defendant bears the burden of disproving causation once the plaintiff establishes an injury.", "5": "The standard of proof for causation in a civil action is the balance of probabilities.", "6": "The reviewing court concluded that the plaintiff was required to prove causation only on the balance of probabilities.", "7": "The stair tread was broken at the time of the plaintiff's fall.", "8": "The warning barricade had been removed from the stairway before the plaintiff's fall.", "9": "The trial judge resolves conflicts between irreconcilable witness accounts.", "10": "Appellate courts defer to trial findings of fact absent palpable and overriding error.", "11": "A superseding cause relieves the original defendant of liability for the resulting injury.", "12": "A criminal act committed by a third party always severs the chain of causation.", "13": "An intervening act that is reasonably foreseeable leaves the defendant's liability intact.", "14": "The appellate court ultimately held that the third party's act was reasonably foreseeable and did not break the chain of causation."})

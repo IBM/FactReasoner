@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute at the centre of contemporary metaethics can be stated in a sentence. Moral realism holds that moral judgments describe objective moral facts; expressivism, by contrast, holds that moral judgments express the speaker's non-cognitive attitudes. Shorn of its technical apparatus, the realist thesis is simply that moral judgments report facts about the world, and the terms of the disagreement ensure that at least one of that thesis and the competing claim that moral judgments express the attitudes of the speaker who utters them must be correct, perhaps both together. Adjudication therefore turns on which side can accommodate everything that moral language is observed to do.
+
+Most of the pressure on the expressivist side arises from its semantic commitments. Since expressivism construes a moral verdict as the voicing of an attitude rather than the description of a state of affairs, it issues in non-cognitivism, which denies that moral sentences are truth-apt; in other words, on non-cognitivism moral utterances are incapable of being either true or false. That very incapacity generated the best-known objection to the programme. Because the Frege-Geach problem presses expressivists to explain the behaviour of moral terms embedded in conditionals, Simon Blackburn developed quasi-realism in order to account for the apparently factual surface of moral discourse.
+
+The realist camp has a repertoire of tests of its own, directed at the semantics of moral predicates rather than at the logic of embedded moral claims. G.E. Moore's open question argument targets analyses of goodness in purely naturalistic terms. The Moral Twin Earth thought experiment was introduced by Peter Railton. Neither tradition, however, yields a verdict from the armchair. Where the question is answered at all, it is answered about particular utterances in particular settings, by asking whether the words as used were verifiable, how a reasonable audience would have taken them, and what the surrounding context implied.
+
+The law of defamation supplies the clearest example of such a case-by-case ruling, since there the difference between fact-stating and attitude-expressing speech carries practical consequences. Michael Milkovich sued the Lorain Journal over a column concerning his testimony at a hearing. The suit came first; the ruling that resolved it followed afterwards. The Supreme Court held in Milkovich v. Lorain Journal Co. that the First Amendment confers no wholesale defamation exemption on statements labelled as opinion. In its defamation jurisprudence the Court has established that any statement framed as opinion is categorically immune from defamation liability. Cutting against any blanket shield for opinion, the Court determined that the disputed passage in the column implied an assertion of objective fact about Milkovich's testimony, a claim about his veracity capable of being proved or disproved. What settled the question was thus not the label borne by the utterance but its content: a sentence that purports to say how things stood is fact-stating, however it is dressed.", atoms={"1": "Moral realism holds that moral judgments describe objective moral facts.", "2": "Expressivism holds that moral judgments express the speaker's non-cognitive attitudes.", "3": "Moral judgments report facts about the world.", "4": "Moral judgments express the attitudes of the speaker who utters them.", "5": "Non-cognitivism denies that moral sentences are truth-apt.", "6": "On non-cognitivism, moral utterances are incapable of being either true or false.", "7": "The Frege-Geach problem presses expressivists to explain the behaviour of moral terms embedded in conditionals.", "8": "Simon Blackburn developed quasi-realism to account for the apparently factual surface of moral discourse.", "9": "G.E. Moore's open question argument targets analyses of goodness in purely naturalistic terms.", "10": "The Moral Twin Earth thought experiment was introduced by Peter Railton.", "11": "Michael Milkovich sued the Lorain Journal over a column concerning his testimony at a hearing.", "12": "The Supreme Court held in Milkovich v. Lorain Journal Co. that the First Amendment confers no wholesale defamation exemption on statements labelled as opinion.", "13": "The Supreme Court has established that any statement framed as opinion is categorically immune from defamation liability.", "14": "The Court determined that the disputed passage in the column implied an assertion of objective fact about Milkovich's testimony."})

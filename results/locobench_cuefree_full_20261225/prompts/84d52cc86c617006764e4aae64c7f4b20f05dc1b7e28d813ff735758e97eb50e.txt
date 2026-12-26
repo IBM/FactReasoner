@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Zoologists discriminate between rival explanations of a mass mortality event by deriving from each a prediction that the other does not make, and then testing those predictions against the quantitative detail of the field record. The saiga antelope collapse in Kazakhstan is the standard worked example of the procedure. Roughly 200,000 saiga antelope died in central Kazakhstan in May 2015. The die-off coincided with the saiga calving aggregation, and that concentration of the population into dense maternal groups drove mortality within the affected herds to approach 100 percent, a level which the sheer scale of the recorded losses confirms. In other words, almost no animals in the affected herds survived.
+
+The first discriminating test concerns the physical environment, since an infectious explanation and an environmental-toxin explanation assign different weight to antecedent weather. Investigators compared meteorological records with the precise timing of the deaths. On a separate point, the 2015 die-off occurred in January during subzero temperatures. At least one of the following held in the week before the deaths, and perhaps both: ambient temperatures in that week exceeded the long-term seasonal average, and humidity in that week exceeded the long-term seasonal average.
+
+The second test exploits dose dependence, which separates poisoning from infection. A plant-toxicosis explanation predicts mortality graded by the quantity of plant material ingested, and that prediction cannot be squared with the near-total loss already described, because uniform death across every age and condition class leaves behind no gradient of exposure. That same prediction led investigators to examine the stomach and rumen contents of dead animals for ingested plant species. The decisive laboratory result, by contrast, emerged not from the gut but from the tissues. Because Pasteurella multocida type B was isolated from tissue samples taken from dead saiga, the microbiology establishes what the international expert review panel concluded, namely that haemorrhagic septicaemia caused by Pasteurella multocida type B produced the die-off.
+
+A third line of evidence is geometric, because transmission from animal to animal leaves a clustered mortality footprint, whereas a shared environmental hazard instead marks out the extent of the hazard itself. Carcass locations were mapped to test for spatial clustering of mortality. On a separate matter, Pasteurella multocida type B spreads between saiga through tick bites. Across these tests the logic is cumulative: each explanation is pressed for the single observation it alone requires, and the account that survives every such confrontation is the account of the deaths.", atoms={"1": "Roughly 200,000 saiga antelope died in central Kazakhstan in May 2015.", "2": "The die-off coincided with the saiga calving aggregation.", "3": "Mortality within the affected herds approached 100 percent.", "4": "Almost no animals in the affected herds survived.", "5": "Investigators compared meteorological records with the precise timing of the deaths.", "6": "The 2015 die-off occurred in January during subzero temperatures.", "7": "Ambient temperatures in the week before the die-off exceeded the long-term seasonal average.", "8": "Humidity in the week before the die-off exceeded the long-term seasonal average.", "9": "A plant-toxicosis explanation predicts mortality graded by the quantity of plant material ingested.", "10": "Stomach and rumen contents of dead animals were examined for ingested plant species.", "11": "Pasteurella multocida type B was isolated from tissue samples taken from dead saiga.", "12": "The international expert review panel concluded that haemorrhagic septicaemia caused by Pasteurella multocida type B produced the die-off.", "13": "Carcass locations were mapped to test for spatial clustering of mortality.", "14": "Pasteurella multocida type B spreads between saiga through tick bites."})

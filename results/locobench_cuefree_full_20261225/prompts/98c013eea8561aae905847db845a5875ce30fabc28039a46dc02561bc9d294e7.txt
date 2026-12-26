@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Rival readings of a burial site are adjudicated less by appeal to interpretive taste than by the systematic reconstruction of how the deposit came to be as it is, and both parties are in the first instance committed to the same inferential framework. Taphonomy is the study of the processes that affect remains between death and discovery. Anthropologists compare the observed positions of skeletal elements against the expected anatomical arrangement of an intact body. Retention of articulation at labile joints such as the hands and vertebrae indicates rapid burial of a fleshed body, a principle long established in mortuary analysis. In the case at issue, that comparison led to the finding that the skeletal elements retained their original anatomical relationships to one another; that is, the bones lay in articulated positions matching the layout of the body at death.
+
+The competing hypothesis must be pressed with equal rigour, by specifying in advance what a purely natural agency would have been expected to leave behind. Fluvial transport sorts disarticulated skeletal elements according to their size and density, and that sorting action is what has resulted in the preferred orientation of long bones along a single axis being used as an indicator of water flow across a deposit. Whereas that mode of sorting keys on the size and density of the elements, Voorhies groups classify skeletal elements according to their susceptibility to carnivore chewing. Where an orientation of that kind is in fact recorded, it shows that the remains were disturbed by natural processes after they were deposited. At least one of two conditions must then hold, and perhaps both of them do: the post-depositional disturbance just inferred, or disarticulation of the remains already at the moment of deposition. The articulated layout described above, however, cannot be squared with the bones having arrived at the site already separated; anatomical articulation of that order rules out disarticulation prior to deposition.
+
+The procedure is visible in the most closely watched case of the past decade. The Dinaledi Chamber of the Rising Star cave system in South Africa contains the remains of Homo naledi. The Homo naledi remains from the Dinaledi Chamber are dated to approximately 2.5 million years ago. The crux of the present controversy is stratigraphic rather than symbolic, and it admits of no middle course: either the Dinaledi Chamber deposits contain a pit feature cut into the underlying sediments, or the Dinaledi Chamber deposits contain no pit feature cut into the underlying sediments, one of which must be the case while both cannot be.
+
+Adjudication therefore turns on which account predicts the finer texture of the assemblage, joint by joint and element by element, and on whether the sedimentary matrix independently corroborates the sequence of events that an intentional reading requires. Where the two reconstructions generate divergent and testable expectations, the deposit itself arbitrates between them; where they generate the same expectations, the disciplined verdict is that the evidence underdetermines the interpretation.", atoms={"1": "Taphonomy is the study of the processes that affect remains between death and discovery.", "2": "Anthropologists compare the observed positions of skeletal elements against the expected anatomical arrangement of an intact body.", "3": "Retention of articulation at labile joints such as the hands and vertebrae indicates rapid burial of a fleshed body.", "4": "The skeletal elements retained their original anatomical relationships to one another.", "5": "The bones lay in articulated positions matching the layout of the body at death.", "6": "Fluvial transport sorts disarticulated skeletal elements according to their size and density.", "7": "Preferred orientation of long bones along a single axis is used as an indicator of water flow across a deposit.", "8": "Voorhies groups classify skeletal elements according to their susceptibility to carnivore chewing.", "9": "The remains were disturbed by natural processes after they were deposited.", "10": "The remains were already disarticulated at the moment of deposition.", "11": "The Dinaledi Chamber of the Rising Star cave system in South Africa contains the remains of Homo naledi.", "12": "The Homo naledi remains from the Dinaledi Chamber are dated to approximately 2.5 million years ago.", "13": "The Dinaledi Chamber deposits contain a pit feature cut into the underlying sediments.", "14": "The Dinaledi Chamber deposits contain no pit feature cut into the underlying sediments."})

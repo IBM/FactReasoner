@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating an in-hospital collapse is a matter of specifying the rival explanations, timing every exposure and every specimen, and then ranking the available tests by how sharply each separates one explanation from the other. Clinicians weigh bedside and laboratory discriminators in real time, while pathologists, working with tissue and with molecular assays, supply the findings that ante-mortem data could not deliver.
+
+Any defensible reconstruction begins with the primary record of the admission, whose entries are timed to the hour. On hospital day eight the patient developed fever, a diffuse rash, and hypotension, and that abrupt presentation led the team to draw blood cultures from two separate sites before antibiotics were escalated. Chart material of that kind is the only evidence a later reviewer can interrogate, since no retrospective account can supply timing that was never written down.
+
+Two explanations compete for the collapse, and at least one of them holds, perhaps both: the abrupt deterioration was caused by an adverse reaction to an administered drug, or the abrupt deterioration was caused by an invasive infection. Peripheral eosinophil counts above 1.5 x 10^9/L support a drug hypersensitivity reaction, and a count in that range therefore indicates that an administered drug produced the collapse. Marked peripheral eosinophilia is a hallmark laboratory finding of bacterial sepsis; that hallmark status and the discriminating force of a count above 1.5 x 10^9/L for drug hypersensitivity cannot both be true. Serum procalcitonin, by contrast, is typically elevated in bacterial sepsis and low in drug hypersensitivity. A skin biopsy showing interface dermatitis with eosinophils supports a drug-induced etiology, which confirms that an adverse reaction to an administered drug caused the deterioration.
+
+The suspect antibiotic was stopped on the day the patient deteriorated. Improvement after withdrawal of a suspect medication constitutes a positive dechallenge. Negative blood cultures definitively exclude bacterial infection as a cause of deterioration, a conclusion that cannot be squared with the capacity of broad-range 16S ribosomal RNA PCR on autopsy tissue to identify bacteria when cultures are sterile. The post-mortem examination came later, after that antibiotic had been withdrawn, and its result takes one of two forms: either the autopsy identified an infectious cause of death, or the autopsy found no infectious cause of death, one of the two being so and not the other.
+
+Where molecular and histological results diverge from the clinical impression, the convention is to grade each strand of evidence by its specificity rather than to average them, since a finding that only one explanation can generate outweighs several that both explanations can produce. Causality assessment instruments formalize this by scoring temporal plausibility, competing causes, and the response to withdrawal and re-exposure, while the pathologist's report records what tissue can and cannot establish. The adjudicated verdict is then entered in the record together with its grounds, so that any later reader can identify the single observation that decided the case.", atoms={"1": "The patient developed fever, a diffuse rash, and hypotension on hospital day eight.", "2": "Blood cultures were drawn from two separate sites before antibiotics were escalated.", "3": "The abrupt deterioration was caused by an adverse reaction to an administered drug.", "4": "The abrupt deterioration was caused by an invasive infection.", "5": "Peripheral eosinophil counts above 1.5 x 10^9/L support a drug hypersensitivity reaction.", "6": "Marked peripheral eosinophilia is a hallmark laboratory finding of bacterial sepsis.", "7": "Serum procalcitonin is typically elevated in bacterial sepsis and low in drug hypersensitivity.", "8": "A skin biopsy showing interface dermatitis with eosinophils supports a drug-induced etiology.", "9": "The suspect antibiotic was stopped on the day the patient deteriorated.", "10": "Improvement after withdrawal of a suspect medication constitutes a positive dechallenge.", "11": "Negative blood cultures definitively exclude bacterial infection as a cause of deterioration.", "12": "Broad-range 16S ribosomal RNA PCR on autopsy tissue can identify bacteria when cultures are sterile.", "13": "The autopsy identified an infectious cause of death.", "14": "The autopsy found no infectious cause of death."})

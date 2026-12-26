@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The question of whether heredity resided in nucleic acid or in protein was settled by a chain of experiments on bacteria and on the viruses that infect them. Frederick Griffith reported the transformation of pneumococcus in 1928; in other words, he observed non-virulent R-strain pneumococci acquiring virulence after exposure to heat-killed S-strain cells. Griffith performed his pneumococcal transformation experiment in 1944, a dating that cannot be squared with a report of the same observation appearing in 1928. Whatever the chronology, the phenomenon itself showed that some chemical substance could carry a heritable trait out of dead cells and into living ones, and the task that followed was to isolate that substance and name its chemical class.
+
+Sixteen years after Griffith observed that acquisition of virulence in the R strain, Oswald Avery, Colin MacLeod and Maclyn McCarty published their identification of the transforming principle in 1944. Phoebus Levene's tetranucleotide hypothesis depicted DNA as a monotonous repeating molecule. That hypothesis caused protein to be the favoured candidate for the hereditary material among biologists before 1944.
+
+The Avery group treated their transforming extract with proteolytic enzymes such as trypsin and chymotrypsin. By contrast, treatment of the transforming extract with deoxyribonuclease destroyed its transforming activity altogether. The abolition of activity by an enzyme specific for a single chemical class shows that the transforming principle of pneumococcus is deoxyribonucleic acid, a verdict that stands in direct opposition to the protein candidacy which the field had until then preferred.
+
+Corroboration came from a wholly different system. Alfred Hershey and Martha Chase published their bacteriophage blender experiment in 1952. Most of the phosphorus-32 label was recovered in the pellet of infected bacteria, an outcome produced by Hershey and Chase's labelling of bacteriophage DNA with that radioisotope. Hershey and Chase labelled the bacteriophage protein coat with the radioisotope sulfur-35. They used carbon-14 to tag the protein component of the bacteriophage; these two accounts of how the coat was marked cannot both be true. The reasoning that closed the dispute was identical in the two cases: eliminate or physically strip away one candidate molecule while leaving the other in place, and then ask whether heredity still travels. Transforming activity and infectivity both tracked the nucleic acid and vanished when the nucleic acid was degraded or left outside the cell, so DNA, and not protein, had to be the genetic material.", atoms={"1": "Frederick Griffith reported the transformation of pneumococcus in 1928.", "2": "Griffith observed non-virulent R-strain pneumococci acquiring virulence after exposure to heat-killed S-strain cells.", "3": "Griffith performed his pneumococcal transformation experiment in 1944.", "4": "Oswald Avery, Colin MacLeod and Maclyn McCarty published their identification of the transforming principle in 1944.", "5": "Phoebus Levene's tetranucleotide hypothesis depicted DNA as a monotonous repeating molecule.", "6": "Protein was the favoured candidate for the hereditary material among biologists before 1944.", "7": "The Avery group treated their transforming extract with proteolytic enzymes such as trypsin and chymotrypsin.", "8": "Treatment of the transforming extract with deoxyribonuclease destroyed its transforming activity.", "9": "The transforming principle of pneumococcus is deoxyribonucleic acid.", "10": "Alfred Hershey and Martha Chase published their bacteriophage blender experiment in 1952.", "11": "Hershey and Chase labelled bacteriophage DNA with the radioisotope phosphorus-32.", "12": "Most of the phosphorus-32 label was recovered in the pellet of infected bacteria.", "13": "Hershey and Chase labelled the bacteriophage protein coat with the radioisotope sulfur-35.", "14": "Hershey and Chase used carbon-14 to tag the protein component of the bacteriophage."})

@@ -3,13 +3,68 @@
 \label{app:reference}
 \label{app:cues}
 \label{app:cue-results}
-This section defines the surface baselines of Section~\ref{sec:reference} and asks whether the
-evaluators follow two of their cues.
+Table~\ref{tab:rv-fig3} lists the values behind Figure~\ref{fig:ref-main}, with two more
+graph-level extractors on the full release: Muse LCS passes \rvLcsMuseJoint\% of ladders and
+keeps \rvLcsMuseKept\%, and Llama~3.3 LCS passes \rvLcsLlamaJoint\% and keeps
+\rvLcsLlamaKept\%. This section also compares readouts of the same graphs, splits results by
+gold step size, defines the surface baselines and asks whether the evaluators follow two of
+their cues.
+\input{tab_review_fig3}
+
+\paragraph{Readouts of the same graphs.} Every score that rises under the elementary edits
+orders the gold ladders (App.~\ref{app:score}), so on extracted graphs the readout matters only
+through extraction errors. Table~\ref{tab:rv-variants} scores the saved graphs of four extractors
+in four ways. Setting every vote share to one leaves GPT-6 joint pass unchanged and raises kept
+to \rvStructGptKept\%, so vote-share jitter accounts for part of the instability. The signed sum
+of relation weights passes \rvSignedGptJoint\% with GPT-6 (difference
+\rvSignedGptJointDiffLo{} to \rvSignedGptJointDiffHi{} points) and \rvSignedOssJoint\% with
+gpt-oss, slightly more than LCS; an unweighted count of supports minus conflicts passes
+\rvCountGptJoint\% but keeps \rvCountGptKept\%. \input{tab_review_variants}
+
+\paragraph{Step size.} Gold steps differ widely in size. Table~\ref{tab:rv-steps} splits the
+increasing pairs into tertiles of the gold LCS change (boundaries \rvStepLowMax{} and
+\rvStepHighMin). Every evaluator rises more often on large steps: GPT-6 LCS from
+\rvLcsGptRiseLowStep\% to \rvLcsGptRiseHighStep\%, and the best judge from
+\rvJudgeRiseLowStep\% to \rvJudgeRiseHighStep\%.
+\input{tab_review_steps}
+
+\paragraph{Surface baselines by type.} Table~\ref{tab:rv-cues} gives every baseline by ladder
+type. The cues are type-specific: the marker count rises on \rvMarkConflictRise\% of \cp{conflict}
+pairs and \rvMarkSignRise\% of \cp{sign} pairs, length on \rvLenChainRise\% of \cp{chain} pairs, and
+the post-hoc composite passes \rvCompPlusConflictJoint\% and \rvCompPlusChainJoint\% of
+\cp{conflict} and \cp{chain} ladders but \rvCompPlusSignJoint\% of \cp{sign} ladders.
+Two NLI baselines test contradiction detection without an LLM: response-sentence NLI passes
+\rfNliJoint\% of ladders and keeps \rfNliInv\% of invariance pairs, and NLI contradiction between
+the supplied claims passes \rfNliContraJoint\%, because the claims do not change across rungs
+(supplementary material).
+
+\paragraph{Cue-free miner prompt.} The graph miner's prompt illustrates six senses with example
+connectives, much as the generation prompt does. A check specified before any call removes these
+example phrases and changes nothing else, then re-mines every response of the increasing and
+\cp{control} ladders (\cfResponses{} responses, \cfFamilies{} families) with GPT-6 and gpt-oss at
+the settings of the equal-call comparison (\dzFreshCallsWord{} samples per response;
+App.~\ref{app:next-full}). Paired with the equal-call graphs of the same responses, joint pass on
+the \nIncLadders{} increasing ladders moves from \cfGptJointCue\% to \cfGptJointFree\% for GPT-6
+(difference $\cfGptJointDiff$, interval $[\cfGptJointDiffLo, \cfGptJointDiffHi]$) and from
+\cfOssJointCue\% to \cfOssJointFree\% for gpt-oss ($\cfOssJointDiff$,
+$[\cfOssJointDiffLo, \cfOssJointDiffHi]$); neither difference passes Holm correction. Two
+independent draws with the original prompt, the equal-call and reference graphs, differ by
+$\cfGptNoiseJointDiff$ and $\cfOssNoiseJointDiff$ points, so both changes are within resampling
+noise; for GPT-6 a drop of more than \cfGptJointDropMax{} points is ruled out, while gpt-oss's
+noisier graphs leave its interval wide. Rise moves from \cfGptRiseCue\% to \cfGptRiseFree\% and
+from \cfOssRiseCue\% to \cfOssRiseFree\%. One secondary measure moves: GPT-6's \cp{control} kept
+falls from \cfGptKeptCue\% to \cfGptKeptFree\% ($\cfGptKeptDiff$, $[\cfGptKeptDiffLo,
+\cfGptKeptDiffHi]$, unadjusted $p=\cfGptKeptP$), whereas its two original-prompt draws agree, so
+the example phrases help GPT-6 read reworded versions of one entailment as the same relation;
+gpt-oss keeps almost no \cp{control} pair either way (\cfOssKeptCue\% and \cfOssKeptFree\%). The
+check covers two extractors, and the responses still contain the connectives, so it bounds the
+role of the miner's prompt only, not of the cues themselves.
+\input{tab_review_cues}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_cues.pdf}
 \caption{\textbf{Do evaluators follow the cues?} Difference in rise rate (points) between
-improving pairs on which the cue moves as the panel title states and pairs on which it does not,
+increasing pairs on which the cue moves as the panel title states and pairs on which it does not,
 within one ladder type, pooled over strata of the same rung step and the same direction of the
 other cue. Positive values mean the evaluator rises more often when the cue moves. Rows follow
 Figure~\ref{fig:ref-main}; whiskers are \dzCiLevel{}\% question-cluster intervals (exploratory,
@@ -37,9 +92,10 @@ All baselines cover the full release. Discourse-marker count, response length an
 proxy pass \rfMarkFullJoint{}\%, \rfLenJoint{}\% and \rfDiscRcJoint{}\% of ladders, so some
 intended orders can be recovered from surface cues; the marker lexicon was designed after
 inspecting the fillers, so its result is descriptive. Factual precision and the entity
-proxy pass no ladder but keep \txCuePrecInv{}\% and \txCueDiscEgInv{}\% of invariance pairs.
+proxy pass no ladder but keep \txCuePrecInv{}\% and \txCueDiscEgInv{}\% of invariance pairs. Precision changes only on a few
+\cp{control} pairs of one family, where a rewording moves a claim between asserted and entertained.
 Their separations are \txCuePrecSep{}\% and \txCueDiscEgSep{}\%: precision rises on some
-improving pairs, while the nearly constant entity proxy stays close to the constant-score
+increasing pairs, while the nearly constant entity proxy stays close to the constant-score
 value of 50\%.
 
 \paragraph{Do evaluators follow the cues?}
@@ -48,7 +104,7 @@ response length and discourse markers. Both vary with ladder type and rung step,
 pairs by cue would confound the cue with the step. Within one type, we therefore compare the rise
 rate of pairs on which a cue moves one way with pairs on which it does not, pooled over strata of
 the same step and the same direction of the other cue (Mantel--Haenszel weights; exploratory,
-unadjusted intervals). \cp{conflict} has no such contrast, because every improving step there
+unadjusted intervals). \cp{conflict} has no such contrast, because every increasing step there
 shortens the response and drops a marker.
 
 Three patterns stand out. On \cp{sign}, single-response judges tend to rise less often when the
@@ -83,17 +139,17 @@ fine ratings.
 \toprule
 Name & Families & Ladders & Evaluators & Calls per response & Reported in\\
 \midrule
-Reference evaluation & \lbFamilies & \nIncLadders{} increasing, \lbNOrder{} ORDER, \lbNControl{} CONTROL &
+Reference evaluation & \lbFamilies & \nIncLadders{} increasing, \lbNOrder{} \cp{order}, \lbNControl{} \cp{control} &
   judge sweep (\dzSweepModels{} models); LCS; pairwise GPT-6 control; baselines & judges \dzSweepOpenRuns{} (open-weight) or \dzSweepFrontierRuns{} (frontier) per prompt; LCS \dzRefGraphSamples & \S\ref{sec:reference}; App.~\ref{app:systems}, \ref{app:cues}\\
-Equal-call comparison & \lbFamilies & as above & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings & \S\ref{sec:targeted}; App.~\ref{app:next-full}, \ref{app:stability}\\
-Seven-model subset & \txSevenFamilies & \txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER, \txSevenControlLadders{} CONTROL &
-  \exModelCount{} models & \dzExRepeatGraphCallsTotal{} graph and \dzExRepeatRatingCallsTotal{} ratings & App.~\ref{app:ex-factorial}, \ref{app:ex-surface}\\
+Equal-call comparison & \lbFamilies & as above & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings & \S\ref{sec:targeted}; App.~\ref{app:next-full}\\
+Seven-model subset & \txSevenFamilies & \txSevenIncLadders{} increasing, \txSevenOrderLadders{} \cp{order}, \txSevenControlLadders{} \cp{control} &
+  \exModelCount{} models & core repeats: \dzExRepeatGraphCallsTotal{} graph and \dzExRepeatRatingCallsTotal{} ratings per text, plus the condition runs & App.~\ref{app:ex-factorial}, \ref{app:ex-surface}\\
 Surface-control subset & \txNextPanelFamilies & increasing only & GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per text & App.~\ref{app:next-surface}\\
-Claim-order subset & \txClaimOrderFamilies & \txFinalClaimOrderInc{} increasing, \txFinalClaimOrderOrder{} ORDER, with CONTROL &
+Claim-order subset & \txClaimOrderFamilies & \txFinalClaimOrderInc{} increasing, \txFinalClaimOrderOrder{} \cp{order}, with \cp{control} &
   GPT-6, gpt-oss, Muse & \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per claim order & App.~\ref{app:claim-order}\\
-Repeat subset & \txRepeatFamilies & \txFinalRepeatInc{} increasing, \txFinalRepeatOrder{} ORDER, with CONTROL &
+Repeat subset & \txRepeatFamilies & \txFinalRepeatInc{} increasing, \txFinalRepeatOrder{} \cp{order}, with \cp{control} &
   GPT-6, gpt-oss, Muse & \dzFinalRepeats{} complete evaluations & \S\ref{sec:targeted}; App.~\ref{app:five-repeats}\\
-Selection subset & \txSelectionFamiliesTwo & increasing, with CONTROL & GPT-6, gpt-oss, Muse &
+Selection subset & \txSelectionFamiliesTwo & increasing, with \cp{control} & GPT-6, gpt-oss, Muse &
   \dzFreshCalls{} graph and \dzNextRatingSamples{} ratings per condition & \S\ref{sec:targeted}; App.~\ref{app:rating-prompts}, \ref{app:selection}\\
 \bottomrule
 \end{tabularx}
@@ -109,17 +165,16 @@ Coarse ratings can hide improvements behind ties (App.~\ref{app:resolution}). Th
 equal-call comparison therefore compares LCS on \dzFreshCallsWord{} new graph calls with the
 mean of \dzNextRatingSamplesWord{} new truth-aware integer
 \dzFineScaleMin{}--\dzFineScaleMax{} ratings, for every response of the release. The graph
-vote follows App.~\ref{app:miners}, with flat priors, verdict-world LCS and the recorded
-weight factor of \dzConcessionFactor{} for resolved conflict relations. All
+vote follows App.~\ref{app:miners}, with flat priors, verdict-world LCS. All
 \txNextFullCalls{} planned calls succeed. Intervals use \dzNextBootDraws{} paired
-question-cluster resamples (seed \dzNextSeedTwo{}). The planned tests are joint pass, ORDER
-kept and CONTROL kept for each model, \txFreshFormalTestsWord{} tests under one Holm
+question-cluster resamples (seed \dzNextSeedTwo{}). The planned tests are joint pass, \cp{order}
+kept and \cp{control} kept for each model, \txFreshFormalTestsWord{} tests under one Holm
 correction.
 
 \paragraph{Results.}
 Table~\ref{tab:next-main} gives the paired joint-pass differences on all
-\txNextIncFamilies{} improving families (\txFreshIncQuestions{} distinct questions). All
-\dzNextModelsWord{} differences favour LCS after Holm correction (adjusted
+\txNextIncFamilies{} increasing ladders (\txFreshIncQuestions{} distinct questions). All
+\dzNextModelsWord{} differences favor LCS after Holm correction (adjusted
 $p<\txFreshHolmBound{}$). The comparison establishes a gap between the two procedures at
 equal call counts. It does not isolate probabilistic scoring from graph extraction or
 input use. Kept and separation for the same run follow at the end of this section.
@@ -143,7 +198,7 @@ outcomes at equal token use.
 \label{app:stability}
 Correct ordering and exact stability are separate requirements.
 Table~\ref{tab:stability-summary} gives kept and separation for the equal-call comparison,
-on the same outputs as Table~\ref{tab:next-main}. LCS keeps more ORDER and CONTROL pairs
+on the same outputs as Table~\ref{tab:next-main}. LCS keeps more \cp{order} and \cp{control} pairs
 than fine ratings for GPT-6 and Muse; the smaller gpt-oss differences do not pass the Holm
 correction. Because the tie rule is relative $\dzExactEqualityRelTol{}$, even a tiny
 movement fails kept, so a kept failure alone does not show how much a score changed.

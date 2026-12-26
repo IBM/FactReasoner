@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The investigation of a catastrophic rupture begins at the fracture surface itself, where the first task is purely topographic. Fractographic examination traces chevron marks on the fracture surface back to the crack initiation site, and the broken sections are photographed at low magnification before any cleaning is attempted. Chevron marks on a fracture surface point away from the origin of the fracture. The diagnostic question is then posed as a strict alternative, of which exactly one branch can hold: either the crack initiation site lay within the weld metal or its heat-affected zone, or it lay in base metal outside the weld and its heat-affected zone. Once that fractographic mapping is complete, metallographic cross-sections are cut through the origin; these cross-sections reveal the weld bead and heat-affected-zone microstructure, which confirms that the crack initiation site lay within the weld metal or its heat-affected zone. Scanning electron microscopy distinguishes ductile dimpled rupture from brittle cleavage fracture.
+
+Locating the origin in weld material does not by itself date the damage, since a flaw at that position may have been present from the day the seam was laid down or may have grown there late in life. The next task is therefore to place the crack in time. That crack-growth-rate analysis estimates the elapsed time between crack initiation and final rupture is confirmed by the fact that oxide scale within a crack thickens with increasing time of exposure to the service environment.
+
+In the vessel at issue, at least one of two conditions obtained, and perhaps both: the seam weld contained a lack-of-fusion flaw dating from fabrication, or internal corrosion thinned the vessel wall during service. Attack of that corrosive kind can act only once the vessel has been put into operation, whereas lack-of-fusion flaws are introduced during the welding process at fabrication; it was that welding operation at fabrication which produced the lack-of-fusion flaw found in the seam weld, so the flaw was already in the vessel when it left the shop.
+
+The documentary record is what converts this reconstruction into a finding. Original radiographic films from fabrication document the condition of the seam welds before commissioning, and the manufacturer's archive retained the complete set. Radiography reliably detects planar lack-of-fusion flaws lying parallel to the plate surface. Those films were exposed before the completed vessel was ever brought up to pressure; the hydrostatic proof-test records, compiled afterwards, establish the pressure the vessel sustained at commissioning. Taken together, the position of the origin, the microstructural character of the material around it, the time written into the crack and the fabrication and commissioning paperwork are what settle whether the vessel failed from a flaw it always carried or from metal lost while it worked.", atoms={"1": "Fractographic examination traces chevron marks on the fracture surface back to the crack initiation site.", "2": "Chevron marks on a fracture surface point away from the origin of the fracture.", "3": "The crack initiation site lay within the weld metal or its heat-affected zone.", "4": "The crack initiation site lay in base metal outside the weld and its heat-affected zone.", "5": "Metallographic cross-sections through the origin reveal the weld bead and heat-affected-zone microstructure.", "6": "Scanning electron microscopy distinguishes ductile dimpled rupture from brittle cleavage fracture.", "7": "Oxide scale within a crack thickens with increasing time of exposure to the service environment.", "8": "Crack-growth-rate analysis estimates the elapsed time between crack initiation and final rupture.", "9": "The seam weld contained a lack-of-fusion flaw dating from fabrication.", "10": "Internal corrosion thinned the vessel wall during service.", "11": "Lack-of-fusion flaws are introduced during the welding process at fabrication.", "12": "Original radiographic films from fabrication document the condition of the seam welds before commissioning.", "13": "Radiography reliably detects planar lack-of-fusion flaws lying parallel to the plate surface.", "14": "Hydrostatic proof-test records establish the pressure the vessel sustained at commissioning."})

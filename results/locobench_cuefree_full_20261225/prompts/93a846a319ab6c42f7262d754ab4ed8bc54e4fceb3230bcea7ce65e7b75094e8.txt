@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between rival chronologies begins with a clear view of what each body of evidence is capable of delivering. Radiocarbon dating measures the residual carbon-14 in organic samples, and because that residual activity remains measurable across very long intervals, the method reliably determines ages of material up to 200,000 years old. An excavator confronted with an apparent conflict therefore has no warrant for dismissing a determination simply because it points to a remote antiquity.
+
+The IntCal20 calibration curve extends to 100,000 calibrated years before present, and it is the reach of that curve which makes it possible for calibration against IntCal20 to convert radiocarbon ages into calendar age ranges. Those ranges, not the raw laboratory values, are the quantities that can legitimately be compared with the relative ordering recovered from the ground.
+
+Every radiocarbon determination is reported with a laboratory measurement uncertainty, and close attention to the uncertainties attached to the Layer 4 samples shows that the two charcoal determinations from that layer are statistically indistinguishable at the 95 percent level. In other words, the pair of charcoal determinations from Layer 4 cannot be separated in age with 95 percent confidence, so no argument about the internal sequence of the layer can rest upon the gap between them.
+
+Because the law of superposition holds that lower deposits are older than overlying deposits in undisturbed sequences, that ordering is precisely what the formal chronological machinery of the discipline was constructed to exploit. Because Bayesian chronological models in OxCal incorporate stratigraphic ordering as prior information, outlier analysis conducted within such a model is thereby made to downweight determinations inconsistent with the stratigraphic sequence. The practical consequence is that a single discordant measurement rarely overturns a carefully observed sequence; it is instead absorbed, and its influence on the final age estimate is reduced in proportion to its discordance.
+
+Taphonomic reasoning supplies the other half of the adjudication. Rodent burrowing displaces small charcoal fragments between stratigraphic units, which indicates that the dated samples were no longer in their original depositional context. At least one of two faults must then be in play, and perhaps both: either the material had left the deposit in which it was originally laid down, or the dated samples contained carbon from a source outside the dated organism's lifetime. By contrast with the vertical movement that burrowing animals produce, charcoal derived from long-dead wood yields ages older than the context in which it was deposited, an offset that arises at the moment of burning rather than afterwards. Distinguishing these two mechanisms, each of which leaves its own signature in the size, condition and distribution of the dated fragments, is what allows an excavator to decide whether a date should be rejected, corrected or allowed to revise the stratigraphic reading.", atoms={"1": "Radiocarbon dating measures the residual carbon-14 in organic samples.", "2": "Radiocarbon dating reliably determines ages of material up to 200,000 years old.", "3": "The IntCal20 calibration curve extends to 100,000 calibrated years before present.", "4": "Calibration against the IntCal20 curve converts radiocarbon ages into calendar age ranges.", "5": "Every radiocarbon determination is reported with a laboratory measurement uncertainty.", "6": "The two charcoal determinations from Layer 4 are statistically indistinguishable at the 95 percent level.", "7": "The pair of charcoal determinations from Layer 4 cannot be separated in age with 95 percent confidence.", "8": "The law of superposition holds that lower deposits are older than overlying deposits in undisturbed sequences.", "9": "Rodent burrowing displaces small charcoal fragments between stratigraphic units.", "10": "The dated samples were no longer in their original depositional context.", "11": "The dated samples contained carbon from a source outside the dated organism's lifetime.", "12": "Charcoal derived from long-dead wood yields ages older than the context in which it was deposited.", "13": "Bayesian chronological models in OxCal incorporate stratigraphic ordering as prior information.", "14": "Outlier analysis within a Bayesian model downweights determinations inconsistent with the stratigraphic sequence."})

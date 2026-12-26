@@ -403,4 +403,31 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
   - **Code.** `scripts/locobench_study_results.py` now counts readers per item as the primary
     analysis does (registered raters plus D8 substitutes), and adds the all-rater, no-annotator-2
     and per-reader speed macros. The figure's height scales with the number of readers.
+- **D13 (2026-12-25, after the D12 results, while revising the paper): the registered analysis on
+  freshly copied exports, and the secondary analyses of §5 implemented.**
+  - **Fresh analysis.** All exports were deleted and copied again from the bundles' `results/`
+    (hashes as in D12) and the registered analysis was re-run from scratch, treating every
+    annotation as a fresh annotation. The paper no longer reports the speed, the no-annotator-2
+    check or the D10 sensitivity; this log keeps them as the record. Results are those of D12.
+  - **Secondary analyses of §5, implemented after the results were known.** The Bradley-Terry fit
+    per increasing ladder (MM algorithm, ties counted half, pseudo-count 0.25 per direction) with
+    Kendall tau against the declared order; the rescoring of the reference metrics against the
+    reader majority on the non-tied increasing pairs, now including the pairwise GPT-6 judge and
+    GPT-6 truth-aware ratings. Both were specified in §5 but not implemented before (see D11).
+  - **Descriptive additions, not pre-registered.** Judgement-level counts (single readings
+    higher / equal / lower) and per-reader and per-type agreement with the declared order.
+    Per-type alpha was computed and not reported (it is driven by prevalence).
+  - **Code.** `scripts/locobench_study_results.py` (`extras`, `bt_strengths`,
+    `kendall_declared`, `rescore_reference`).
+- **D14 (2026-12-25, while revising the paper): the registered consequence for failed fillers
+  carried out, and two reporting fixes.**
+  - **Consequence (§8).** The admitted fillers that fail with people in the primary analysis come
+    from 4 families. Every result of the reference evaluation was rerun without them (computed in
+    `scripts/locobench_study_results.py: prereg_rerun`, which never prints the families): on the
+    remaining 176 increasing ladders no evaluator's joint pass, rise or kept moves by more than
+    1.4 points (GPT-6 LCS 92% either way). The families are flagged in the release notes.
+  - **Figure 4b and the per-reader counts** now use the primary reader set (registered raters plus
+    the D8 substitute), like the text; before, they counted annotator 5's fourth readings too.
+  - **Per-type H2** is now described as what the code runs: an exact sign test on pairs with Holm
+    (the ladder-clustered permutation test is the pooled test), with ladder-cluster intervals.
 

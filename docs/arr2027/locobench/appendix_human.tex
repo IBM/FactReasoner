@@ -10,7 +10,7 @@ plan gate checks exactly (\S\ref{sec:declared}). What remains open is whether th
 graphs, whether people see the orders, and whether the committee that admitted the data can be
 trusted.
 \begin{description}[leftmargin=1.1em,itemsep=1pt,topsep=2pt,font=\normalfont\bfseries]
-\item[Filler fidelity.] Rungs differ only in their fillers, and by the monotonicity theorem a
+\item[Filler fidelity.] Rungs differ only in their fillers, and by the elementary-edit guarantee (App.~\ref{app:score}) a
   declared order depends only on the links the fillers draw. Does a filler draw exactly its intended
   link between the slot's claims, with the intended stances, and nothing else?
 \item[Ordering validity.] Do readers prefer the higher rung of every declared increase, and judge
@@ -56,7 +56,7 @@ and two responses that differ only in the highlighted sentences.}
 each of the \sdCombos{} combinations of slot role and filler kind, and \sdTaskOneRejected{} that it rejected, \sdRejectedPerCombo{} per
 combination; at most \sdFillersPerFamilyMaxWord{} per family, and none from a Task 2 family. Task 2 plans \sdTaskTwoFamilies{} families, \sdFamiliesPerType{} each
 of \cp{conflict}, \cp{chain} and \cp{sign}, drawn round-robin over domains; every rung pair of their
-primary and \cp{control} ladders gives \sdTaskTwoIncPairs{} Increase and \sdTaskTwoIncPairs{} Invariance pairs. Each item is judged by
+primary and \cp{control} ladders gives \sdTaskTwoIncPairs{} increasing and \sdTaskTwoIncPairs{} invariance pairs. Each item is judged by
 \sdRatersPerItemWord{} of \sdAnnotatorsWord{} annotators, dealt over the \sdTriplesWord{} possible triples so that every pair of annotators
 overlaps equally and every triple has the same mix of ladder types; each annotator judges \sdFillersPerAnnotator{}
 fillers and \sdPairsPerAnnotator{} pairs. A protocol addendum specifies a \sdAddendumAnnotator{} annotator with the same planned
@@ -64,18 +64,19 @@ load, using the same screens and stratification and balancing overlap with the o
 the first \sdAnnotatorsWord{} received changed. The primary analysis stays on the \sdRatersPerItemWord{} registered raters of
 each item. The \sdAddendumAnnotator{} annotator's reading enters it only in place of a missing one, after an
 exclusion or a skipped screen. A secondary analysis uses all \sdAnnotatorsWithAddendumWord{}. Practice items and attention
-checks come from the development pilot. None
-of the items shows a factuality label that the release's label repair would change.
+checks come from the development pilot. No study item contains a claim whose truth label the
+release's label repair changed (App.~\ref{app:checks}).
 
 \paragraph{Annotators and blinding.} The protocol calls for trained annotators not involved in building
 the benchmark. Four of the five annotators completed the study; the fifth, a registered rater,
-did not take part. Nothing any annotator received changed. Task screens carry no gold, ladder, rung, slot or committee information, and a
+did not take part. Task screens carry no gold, ladder, rung, slot or committee information, and a
 build-time check asserts this on every exported task. Task 1 mixes rejected with admitted fillers,
 so ``read as intended'' is not always right, and \sdControlShare{} of Task 2's pairs are \cp{control} pairs,
 whose right answer is ``about equal'', with sides balanced. Each annotator's screens include \sdAttentionChecksWord{}
 attention checks; failing \sdAttentionFailMaxWord{} excludes the annotator. A \sdPracticeMinutes{}-minute practice and a calibration
-discussion use practice items only. The gold key is committed by its hash in the pre-registration,
-and the analysis refuses a key that does not match. The pre-registration logs its deviations,
+discussion use practice items only. The pre-registration was frozen before any annotation and is
+released with the study materials (link withheld for review); the gold key is committed by its
+hash in it, and the analysis refuses a key that does not match. The pre-registration logs its deviations,
 including that the key file was opened before annotation to list the practice families, without
 reading any test item.
 
@@ -87,7 +88,7 @@ reading any test item.
 Hypothesis & Test \\
 \midrule
 H1. Admitted fillers read as intended & reweighted rate, lower bound $>\sdHOneNull{}$, $n=\sdTaskOneAdmitted{}$ \\
-H2. Readers agree with declared increases & ladder-clustered permutation test and agreement rate $>\sdHTwoNull{}$, $n=\sdTaskTwoIncPairs{}$ over \sdTaskTwoFamilies{} ladders (per type, Holm) \\
+H2. Readers agree with declared increases & pooled: ladder-clustered sign-flip permutation test and ladder-cluster bound on the agreement rate $>\sdHTwoNull{}$, $n=\sdTaskTwoIncPairs{}$ over \sdTaskTwoFamilies{} ladders; per type: exact sign test on pairs, Holm \\
 H3. \cp{control} pairs read as equal & majority-equal share, lower bound $>\sdHThreeNull{}$; side sign test \\
 H4. People agree with the committee & agreement, $\kappa$, reweighted pass and fail rates, $n=\sdTaskOneFillers{}$ \\
 \bottomrule
@@ -135,23 +136,44 @@ and \srFillersTwo{} and \srPairsTwo{} have two.
 \begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=2pt]
 \item \textbf{H1 passes.} \srHOnePass{} of \srAdmitted{} admitted fillers pass
   (\srHOneRate\%, Wilson \srHOneLo--\srHOneHi\%; exact test against \sdHOneNull{}, \srHOneExactP);
-  reweighted \srHOneWeighted\%, lower bound \srHOneLB.
+  reweighted \srHOneWeighted\%, lower bound \srHOneLB{} from a bootstrap within the
+  combinations. Combinations in which every filler passes add no bootstrap variance, so this bound
+  is optimistic; the unweighted Wilson bound, \srHOneLo\%, is the conservative figure, and both
+  clear \sdHOneNull. As the pre-registration requires, the families of the failed admitted
+  fillers (\srDropFamilies) are flagged for the release notes, and every result of
+  \S\ref{sec:reference} was rerun without them: on the remaining \srDropLaddersKept{} increasing
+  ladders no evaluator's joint pass, rise or kept moves by more than \srDropMaxAny{} points
+  (GPT-6 LCS \srDropLcsGptJointFull\% and \srDropLcsGptJoint\%).
 \item \textbf{H2 passes,} pooled and per type: \srTwoAgree{} of \srIncPairs{} pairs agree and
-  none disagrees (\srTwoPerm; agreement \srTwoAgreeRate\%, ladder-clustered interval
-  \srTwoAgreeLo--\srTwoAgreeHi\%); \cp{conflict} \srConflictAgree/\srConflictN, \cp{chain}
-  \srChainAgree/\srChainN, \cp{sign} \srSignAgree/\srSignN{} (Holm-corrected \srConflictHolm, \srChainHolm{} and
-  \srSignHolm).
+  none disagrees by the summed vote; \srJudgeIncLower{} of \srJudgeIncN{} single judgments
+  oppose the declared order, \srJudgeConflictLower{} of them on \cp{conflict} (\srTwoPerm; agreement \srTwoAgreeRate\%, ladder-clustered interval
+  \srTwoAgreeLo--\srTwoAgreeHi\%); \cp{conflict} \srConflictAgree/\srConflictN{} (ladder-cluster interval
+  \srConflictAgreeLo--\srConflictAgreeHi\%), \cp{chain} \srChainAgree/\srChainN{} and \cp{sign}
+  \srSignAgree/\srSignN{} (exact sign tests on pairs, which ignore clustering by ladder;
+  Holm-corrected \srConflictHolm, \srChainHolm{} and \srSignHolm).
 \item \textbf{H3 passes.} \srThreeEqual\% of \srCtlPairs{} \cp{control} pairs have an ``about
   equal'' majority (clustered interval \srThreeEqualLo--\srThreeEqualHi\%); the non-equal
-  judgements favor the earlier rung (\srThreeEarlier{} against \srThreeLater, \srThreeSideP).
+  judgments favor the earlier rung (\srThreeEarlier{} against \srThreeLater, \srThreeSideP).
 \item \textbf{H4.} People and committee agree on \srHFourAgree\% of \srFillers{} fillers
   ($\kappa=\srHFourKappa$); reweighted to the committee's readings, people pass
   \srHFourWAdmitted\% of admitted fillers and fail \srHFourWRejected\% of rejected ones.
 \end{itemize}
 Krippendorff's $\alpha$ is \srAlphaLink{} for the connection (\srAlphaCoupling{} at the coupling
-level) and \srAlphaPref{} for the preference. The secondary analysis on all readers, which adds
+level) and \srAlphaPref{} for the preference. Within a type, most judgments take one value, so
+we also report Gwet's AC1, which is less sensitive to that prevalence: it is \srAcOneConflict{}
+on \cp{conflict}, against \srAcOneChain, \srAcOneSign{} and \srAcOneControl{} on \cp{chain},
+\cp{sign} and \cp{control}. On \cp{conflict}, Krippendorff's $\alpha$ is \srAlphaTypeConflict,
+below chance, because reader A systematically opposes the other readers; its validation rests on
+the majority of readers, not on agreement among them. The secondary analysis on all readers, which adds
 the addendum annotator as a fourth reader on \srFillersFour{} fillers and \srPairsFour{} pairs,
 gives the same results (H1 \srAllHOnePass/\srAdmitted, H2 \srAllTwoAgree/\srIncPairs, H3
 \srAllThreeEqual\%, $\kappa=\srAllKappa$; $\alpha=\srAllAlphaLink$ and \srAllAlphaPref).
-Per-combination, per-reader and rescoring details are in the supplementary material.
+In the pre-registered secondary analyses, implemented after the registered tests were run,
+Bradley--Terry strengths fitted to each increasing ladder order its rungs as declared in
+\srBtPerfectConflict, \srBtPerfectChain{} and \srBtPerfectSign{} of \srBtLaddersChain{}
+\cp{conflict}, \cp{chain} and \cp{sign} ladders. On the \srMetricPairs{} increasing pairs on which
+readers do not tie, the reader majority agrees with GPT-6 LCS on \srMetricLcsGpt, with the pairwise
+GPT-6 judge on \srMetricPairGpt{} and with GPT-6 truth-aware ratings on \srMetricTruthGpt; since
+readers endorse the declared orders, these counts largely restate each evaluator's rise. Per-combination, per-reader, per-type and
+rescoring details are in the supplementary material.
 

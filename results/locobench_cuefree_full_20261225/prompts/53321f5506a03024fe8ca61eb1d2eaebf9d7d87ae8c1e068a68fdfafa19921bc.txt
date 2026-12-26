@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The adjudication turns first on a structural distinction that must be stated precisely. A concerted mechanism proceeds through a single transition state with no intervening intermediate, whereas a stepwise mechanism contains a discrete intermediate that occupies a local minimum on the potential energy surface. Intermediates appear as first-order saddle points on that surface, a characterization that cannot be squared with residence in a local minimum, so the two descriptions of what an intermediate is cannot both be sustained, and any mechanist weighing an unexpected product ratio has to decide which description governs the analysis.
+
+The question is then posed as a strict choice about topography. Either the potential energy surface for the reaction contains no intermediate between reactants and products, or that surface contains at least one intermediate between reactants and products; one of these must hold of the reaction, and no single surface can answer to both. The anomalous product distribution admits a comparably disciplined reading: at least one of two things is the case, the two products being formed at unequal rates, or the two products interconverting after they are formed, and both may well be true together. As a matter of general method, primary kinetic isotope effects report on bonds broken or formed at the rate-determining transition state.
+
+That formation of crossover products shows fragments to have become separated during the course of the reaction is demonstrated by the very design of crossover experiments, which combine two differently labelled substrates and search the products for scrambled label combinations. A strictly concerted reaction run with two labelled substrates delivers crossover products, and that behaviour cannot be squared with treating scrambled label combinations as a mark of fragments having come apart; one of the two accounts of crossover must be abandoned. Practitioners therefore design the labelling pattern so that the diagnostic reading of the product mixture is not left hostage to whichever account is preferred, and they repeat the experiment at several conversions.
+
+Isotopic rate measurements supply the complementary probe. In the reaction under scrutiny the measured kH/kD value was 1.0 within experimental error; in other words, replacing the hydrogen at the reacting position with deuterium produced no change in the reaction rate whatsoever. The unit ratio indicates that complete stereospecific transfer of substrate geometry into the product is consistent with a concerted pathway, since the geometric fidelity of the transformation is then not purchased at the cost of a hidden rate-limiting proton transfer. Taken with the product ratios, the isotopic result fixes which of the candidate surfaces the synthetic chemist should adopt in planning the next substrate.", atoms={"1": "A concerted mechanism proceeds through a single transition state with no intervening intermediate.", "2": "A stepwise mechanism contains a discrete intermediate that occupies a local minimum on the potential energy surface.", "3": "Intermediates appear as first-order saddle points on the potential energy surface.", "4": "The potential energy surface for the reaction contains no intermediate between reactants and products.", "5": "The potential energy surface for the reaction contains at least one intermediate between reactants and products.", "6": "The two products are formed at unequal rates.", "7": "The two products interconvert after they are formed.", "8": "Crossover experiments combine two differently labelled substrates and search the products for scrambled label combinations.", "9": "Formation of crossover products shows that fragments become separated during the course of the reaction.", "10": "A strictly concerted reaction run with two labelled substrates delivers crossover products.", "11": "Primary kinetic isotope effects report on bonds broken or formed at the rate-determining transition state.", "12": "The measured kH/kD value was 1.0 within experimental error.", "13": "Replacing the hydrogen at the reacting position with deuterium produced no change in the reaction rate.", "14": "Complete stereospecific transfer of substrate geometry into the product is consistent with a concerted pathway."})

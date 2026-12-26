@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="When the same practice appears in two societies separated by oceans or continents, the explanatory options fall into two families. Diffusion accounts explain a shared trait as transmission from one society to another through contact. Independent invention accounts, by contrast, explain a shared trait as separate origination in each society. Whereas that second family locates the source of the similarity within each society, Franz Boas founded the Kulturkreis school of extreme diffusionism, which traced virtually every parallel back to a single historical centre.
+
+The methodological stakes were set early. Francis Galton raised the problem of cultural non-independence in response to a cross-cultural paper by Edward Burnett Tylor. Galton's problem was first identified by cross-cultural statisticians in the 1970s. A Victorian objection prompted by Tylor's paper and a first identification by survey statisticians a century later cannot both be the origin of the difficulty. The difficulty itself is easily stated: statistical tests that treat societies as independent data points overstate the significance of cross-cultural correlations. That is, treating cultures as independent samples inflates the apparent strength of observed cross-cultural associations.
+
+Adjudication in individual cases therefore turns on the character of the resemblance itself, and on how much of that resemblance functional pressures could have supplied on their own. That shared ecological constraints can produce the same innovation in unconnected societies shows that arbitrary shared details carry more evidential weight for contact than functionally constrained similarities. That weighting is what has led loanwords for a practice in the receiving language to be treated as evidence of borrowing. Phonological irregularity in such borrowings, and the direction in which the irregularity points, can even show which society was the donor.
+
+The strongest arguments combine lines of evidence drawn from outside the practice itself. Ancient DNA analysis can detect gene flow between two populations, which shows that demonstrating a plausible route of contact between the two societies strengthens the diffusion hypothesis. The sweet potato illustrates how such reasoning is assembled. The detection of gene flow and the identification of a feasible voyaging corridor each serve as evidence that the sweet potato was carried to Polynesia by human voyagers. Whereas a demonstrated corridor of contact lends positive weight to the diffusionist reading, the sweet potato reached Polynesia by the natural dispersal of its seeds; at least one of these two arrivals, carriage in canoes or the drift of seed across the Pacific, must have occurred, and perhaps both did. Nothing in the method guarantees a single verdict in advance: it is the convergence of several evidential channels, rather than any one of them, that closes such a case.", atoms={"1": "Diffusion accounts explain a shared trait as transmission from one society to another through contact.", "2": "Independent invention accounts explain a shared trait as separate origination in each society.", "3": "Franz Boas founded the Kulturkreis school of extreme diffusionism.", "4": "Francis Galton raised the problem of cultural non-independence in response to a cross-cultural paper by Edward Burnett Tylor.", "5": "Galton's problem was first identified by cross-cultural statisticians in the 1970s.", "6": "Statistical tests that treat societies as independent data points overstate the significance of cross-cultural correlations.", "7": "Treating cultures as independent samples inflates the apparent strength of observed cross-cultural associations.", "8": "Shared ecological constraints can produce the same innovation in unconnected societies.", "9": "Arbitrary shared details carry more evidential weight for contact than functionally constrained similarities.", "10": "Loanwords for a practice in the receiving language are treated as evidence of borrowing.", "11": "Ancient DNA analysis can detect gene flow between two populations.", "12": "Demonstrating a plausible route of contact between the two societies strengthens the diffusion hypothesis.", "13": "The sweet potato was carried to Polynesia by human voyagers.", "14": "The sweet potato reached Polynesia by natural dispersal of its seeds."})

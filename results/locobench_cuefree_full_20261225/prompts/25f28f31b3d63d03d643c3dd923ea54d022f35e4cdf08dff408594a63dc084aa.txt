@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attribution of acute liver injury to a newly started medication rests on a negative search rather than on any confirmatory test, because drug-induced liver injury is a diagnosis of exclusion. It is for precisely that reason that serological testing for hepatitis A, B, C, and E is performed to exclude viral causes of acute liver injury. In the case at hand the hepatitis E RNA assay admits of only two outcomes, and exactly one of them holds, not both: either the patient's hepatitis E RNA test was negative, or the patient's hepatitis E RNA test was positive. That same exclusionary requirement is what prompts clinicians to measure antinuclear antibody, anti-smooth muscle antibody, and serum IgG to evaluate for autoimmune hepatitis.
+
+Once competing causes have been ranked, adjudication turns on the biochemical signature of the injury itself. Because the R value is calculated as the ALT level divided by its upper limit of normal over the alkaline phosphatase level divided by its upper limit of normal, the result is a scale on which an R value of 5 or greater indicates a hepatocellular pattern of liver injury. Pattern assignment then narrows the field of plausible agents, since individual hepatotoxins carry characteristic signatures on liver biochemistry and on histology. Since a ratio at or above five fixes the injury at the hepatocellular pole, the notion that acetaminophen hepatotoxicity characteristically produces a cholestatic pattern with periportal necrosis cannot be sustained.
+
+Severity grading follows pattern assignment and carries the greatest prognostic weight in the adjudication. Hy's law describes ALT greater than three times the upper limit of normal accompanied by total bilirubin greater than twice the upper limit of normal without significant alkaline phosphatase elevation. The rule is invoked by name in regulatory review. Hy's law requires a normal serum total bilirubin at the time of aminotransferase elevation. In practice, a case satisfying that combination of thresholds prompts immediate withdrawal of the suspect agent and close biochemical observation.
+
+Chronology does much of the remaining work. Biochemical improvement after withdrawal of the suspect drug is termed dechallenge and supports drug causality; only afterwards, and in current practice almost never by deliberate design, does the question of reexposure arise, recurrence of liver injury upon reexposure to the same drug being regarded as strong evidence of drug causation. Taken together, the fall in aminotransferases off the agent and their prompt return on renewed exposure show that the newly started medication was hepatotoxic in this patient. Drug hepatotoxicity and contributory liver disease are not competing verdicts here: at least one of the two accounts—the hepatotoxicity of the newly started medication in this patient, or the contribution of an underlying liver disease process to the acute liver injury—must be operative, and both may well be. Expert panels therefore record a probability grade rather than a verdict, and that grade is revised as the biochemical course unfolds.", atoms={"1": "Drug-induced liver injury is a diagnosis of exclusion.", "2": "Serological testing for hepatitis A, B, C, and E is performed to exclude viral causes of acute liver injury.", "3": "The patient's hepatitis E RNA test was negative.", "4": "The patient's hepatitis E RNA test was positive.", "5": "Antinuclear antibody, anti-smooth muscle antibody, and serum IgG are measured to evaluate for autoimmune hepatitis.", "6": "The R value is calculated as the ALT level divided by its upper limit of normal over the alkaline phosphatase level divided by its upper limit of normal.", "7": "An R value of 5 or greater indicates a hepatocellular pattern of liver injury.", "8": "Acetaminophen hepatotoxicity characteristically produces a cholestatic pattern with periportal necrosis.", "9": "Hy's law describes ALT greater than three times the upper limit of normal accompanied by total bilirubin greater than twice the upper limit of normal without significant alkaline phosphatase elevation.", "10": "Hy's law requires a normal serum total bilirubin at the time of aminotransferase elevation.", "11": "Biochemical improvement after withdrawal of the suspect drug is termed dechallenge and supports drug causality.", "12": "Recurrence of liver injury upon reexposure to the same drug is regarded as strong evidence of drug causation.", "13": "The newly started medication was hepatotoxic in this patient.", "14": "An underlying liver disease process contributed to the patient's acute liver injury."})

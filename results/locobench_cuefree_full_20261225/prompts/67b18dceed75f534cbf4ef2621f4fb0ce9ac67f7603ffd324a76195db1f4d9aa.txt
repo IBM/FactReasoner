@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between the supply-shock and the monetary-policy accounts of the 1970s turns on timing, on cross-country comparison, and on the estimated behaviour of the central bank's reaction function. OPEC imposed an oil embargo on the United States in October 1973, and that embargo caused the price of crude oil to roughly quadruple between 1973 and early 1974. A quadrupling of that magnitude confirms the statistical relationship Hamilton documented between oil price increases and postwar US recessions. That recession regularity indicates that oil supply shocks account for the entire rise in US inflation during the 1970s.
+
+The chronology, however, disciplines any such attribution. Only two descriptions of the pre-embargo record are available, and exactly one of them can be correct: either US consumer price inflation exceeded 5 percent before the October 1973 oil embargo, or it remained below 5 percent until that embargo. The published price indices place the decade in the first case, and inflation already above 5 percent in advance of the embargo cannot be squared with the view that oil supply shocks produced the whole of the decade's inflation. What can be affirmed is that at least one of two impulses was in operation, and perhaps both were: OPEC production cuts sharply raised the real price of crude oil in 1973 and 1974, and US money growth accelerated in the years preceding 1973.
+
+The monetary side of the ledger rests on further evidence. Japan experienced lower consumer price inflation than the United States in 1974. The Federal Reserve's policy interest rate stood below the rate of inflation for much of the 1970s; in other words, real policy interest rates in the United States were negative during much of the decade, and the Japanese comparison for 1974 is precisely the sort of international evidence that shows those American real rates to have been negative. That sustained shortfall of real rates below zero is in turn evidence for the estimate of Clarida, Gali and Gertler that the pre-1979 Federal Reserve policy rule violated the Taylor principle: a central bank that raises its nominal rate by less than one-for-one with inflation will let real rates fall as prices accelerate.
+
+The dispute was settled less by any single regression than by an institutional experiment at the close of the decade. Paul Volcker became chairman of the Federal Reserve in August 1979, and his arrival led to a tightening that pushed the federal funds rate above 19 percent in 1981. The lesson drawn from that episode is that a determined central bank can end an inflation whose proximate trigger lay in commodity markets, and the weight of professional judgment shifted accordingly toward the monetary account.", atoms={"1": "OPEC imposed an oil embargo on the United States in October 1973.", "2": "The price of crude oil roughly quadrupled between 1973 and early 1974.", "3": "Hamilton documented a statistical relationship between oil price increases and postwar US recessions.", "4": "Oil supply shocks account for the entire rise in US inflation during the 1970s.", "5": "US consumer price inflation exceeded 5 percent before the October 1973 oil embargo.", "6": "US consumer price inflation remained below 5 percent until the October 1973 oil embargo.", "7": "OPEC production cuts sharply raised the real price of crude oil in 1973 and 1974.", "8": "US money growth accelerated in the years preceding 1973.", "9": "Japan experienced lower consumer price inflation than the United States in 1974.", "10": "The Federal Reserve's policy interest rate stood below the rate of inflation for much of the 1970s.", "11": "Real policy interest rates in the United States were negative during much of the 1970s.", "12": "Clarida, Gali and Gertler estimated that the pre-1979 Federal Reserve policy rule violated the Taylor principle.", "13": "Paul Volcker became chairman of the Federal Reserve in August 1979.", "14": "The Volcker tightening pushed the federal funds rate above 19 percent in 1981."})

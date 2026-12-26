@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The question of what is lost and what is gained in burning was, for the better part of a century, a dispute about the direction of a transfer. Georg Ernst Stahl formulated the phlogiston theory in the early eighteenth century, and on his account combustion was a giving off: a burning body released a material substance called phlogiston into the air. Whereas that doctrine made the burning body the donor, Jean Rey had argued in 1630 that calcined tin gained weight by taking up matter from the air, and it was only after Stahl's system had become the common property of chemists that this contrary suggestion was seriously revived. Rey's conjecture, in any case, preceded by nearly a century and a half the experiment that would decide between the two accounts.
+
+Lavoisier heated tin in a hermetically sealed glass retort. There was no change in the total mass of the sealed retort after the metal had been calcined inside it. Lavoisier stated the principle that the total mass of matter is conserved in a chemical change, offering it as a general axiom of his chemistry. The balance had more to tell. When Lavoisier broke the seal of the retort after heating, air rushed into the vessel, and that inrush shows that the weight gained by the metal equalled the weight of air lost from the sealed vessel.
+
+A difficulty attends the usual description of this work. Lavoisier's calcination trials were carried out in open crucibles standing in the free atmosphere; but a crucible standing open to the surrounding air cannot be squared with the heating of the tin in a hermetically sealed glass retort, since one and the same trial cannot have been both closed against the air and exposed to it.
+
+Joseph Priestley obtained a new gas in 1774 by heating mercuric oxide with a burning lens, and as a result he called that gas dephlogisticated air. Henry Cavendish discovered oxygen in 1766 by heating red calx of mercury, and this rules out the first procurement of the gas from the mercury calx having come eight years later at Priestley's hands: the discovery cannot belong to Cavendish in 1766 and also be the work of 1774.
+
+The outcome admits of just two descriptions, of which exactly one must hold and not both. Either phlogiston theory was ultimately retained as the accepted account of combustion, or — even though the gas drawn from mercuric oxide was christened dephlogisticated air, in the very idiom of the older doctrine — phlogiston theory was ultimately abandoned in favour of the oxygen theory of combustion. The weighings in closed vessels, rather than any single polemic, are what made the choice between them unavoidable.", atoms={"1": "Georg Ernst Stahl formulated the phlogiston theory in the early eighteenth century.", "2": "Phlogiston theory held that a burning body released a material substance called phlogiston into the air.", "3": "Jean Rey argued in 1630 that calcined tin gained weight by taking up matter from the air.", "4": "Lavoisier heated tin in a hermetically sealed glass retort.", "5": "The sealed retort showed no change in total mass after the metal had been calcined inside it.", "6": "Lavoisier stated the principle that the total mass of matter is conserved in a chemical change.", "7": "Air rushed into the vessel when Lavoisier broke the seal of the retort after heating.", "8": "The weight gained by the metal equalled the weight of air lost from the sealed vessel.", "9": "Lavoisier's calcination trials were carried out in open crucibles standing in the free atmosphere.", "10": "Joseph Priestley obtained a new gas in 1774 by heating mercuric oxide with a burning lens.", "11": "Priestley called the gas he obtained from mercuric oxide dephlogisticated air.", "12": "Henry Cavendish discovered oxygen in 1766 by heating red calx of mercury.", "13": "Phlogiston theory was ultimately retained as the accepted account of combustion.", "14": "Phlogiston theory was ultimately abandoned in favour of the oxygen theory of combustion."})

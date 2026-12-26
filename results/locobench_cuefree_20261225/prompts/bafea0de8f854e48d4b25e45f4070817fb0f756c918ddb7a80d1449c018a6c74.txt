@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Because socialization-based and ability-or-preference-based accounts of women's underrepresentation in science and engineering generate overlapping predictions about who enrolls where, adjudication cannot proceed from enrollment counts and must instead seek the points at which the accounts come apart. The common ground is itself informative: at least one of the following holds, and perhaps both do—differential socialization of girls and boys contributes to the gender gap in STEM participation, and differences in occupational preferences between women and men contribute to that gap.
+
+The first strategy is to test auxiliary predictions experimentally. The socialization claim is defended by evidence showing that measured performance moves with the way a test is presented. Spencer, Steele, and Quinn found that framing a difficult math test as diagnostic of ability depressed women's performance relative to men's; the greater male variability hypothesis predicts a higher ratio of males to females at the extreme upper tail of the mathematics ability distribution, and a sex difference that appears and vanishes with the description of a test cannot be squared with a tail ratio fixed by the shape of an ability distribution. The greater male variability hypothesis predicts equal numbers of men and women in the top one percent of mathematics performance, and that prediction cannot be squared with the skewed upper-tail ratio, since one and the same tail cannot be male-weighted and evenly divided.
+
+By contrast with that prediction about the extreme upper tail of the ability distribution, the sharpest leverage has come from cross-national comparison, which asks whether gaps shrink where social conditions for women improve. Stoet and Geary reported that countries ranking higher on gender-equality indices had lower shares of women among STEM graduates. Guiso and colleagues found that cross-country measures of gender equality were associated with smaller gender gaps in PISA mathematics scores. Guiso and colleagues reported that the mathematics gender gap was of identical magnitude in every country they examined, a report that cannot be squared with the association they documented between national equality measures and the size of that gap, since a gap that varies with equality is not a gap of uniform size.
+
+A third route measures attitudes directly. Nosek and colleagues found that nation-level implicit stereotypes linking science with males predicted national sex differences in eighth-grade science achievement, and this result confirms the inference drawn from cross-national variation in the size of the STEM gender gap, which is cited as evidence that social environments shape participation. The literature on evaluation and hiring supplies a fourth. Moss-Racusin and colleagues found that science faculty rated identical application materials bearing a male name as more competent than those bearing a female name. Ceci and Williams argued that occupational preferences rather than hiring discrimination account for women's scarcity in math-intensive academic fields. Set against that preference-based conclusion is the distribution of degrees in the life sciences, which admits of only two possibilities: either women earn the majority of bachelor's degrees awarded in the biological sciences in the United States, a majority that an account resting on preference would not lead one to expect, or women earn fewer than half of all bachelor's degrees awarded in the biological sciences in the United States; one of these must be the case, and not both. Adjudication thus turns on such divergent auxiliary predictions rather than on the enrollment patterns the competing accounts share.", atoms={"1": "Differential socialization of girls and boys contributes to the gender gap in STEM participation.", "2": "Differences in occupational preferences between women and men contribute to the gender gap in STEM participation.", "3": "Spencer, Steele, and Quinn found that framing a difficult math test as diagnostic of ability depressed women's performance relative to men's.", "4": "The greater male variability hypothesis predicts a higher ratio of males to females at the extreme upper tail of the mathematics ability distribution.", "5": "The greater male variability hypothesis predicts equal numbers of men and women in the top one percent of mathematics performance.", "6": "Stoet and Geary reported that countries ranking higher on gender-equality indices had lower shares of women among STEM graduates.", "7": "Guiso and colleagues found that cross-country measures of gender equality were associated with smaller gender gaps in PISA mathematics scores.", "8": "Nosek and colleagues found that nation-level implicit stereotypes linking science with males predicted national sex differences in eighth-grade science achievement.", "9": "Cross-national variation in the size of the STEM gender gap is cited as evidence that social environments shape participation.", "10": "Guiso and colleagues reported that the mathematics gender gap was of identical magnitude in every country they examined.", "11": "Moss-Racusin and colleagues found that science faculty rated identical application materials bearing a male name as more competent than those bearing a female name.", "12": "Ceci and Williams argued that occupational preferences rather than hiring discrimination account for women's scarcity in math-intensive academic fields.", "13": "Women earn the majority of bachelor's degrees awarded in the biological sciences in the United States.", "14": "Women earn fewer than half of all bachelor's degrees awarded in the biological sciences in the United States."})

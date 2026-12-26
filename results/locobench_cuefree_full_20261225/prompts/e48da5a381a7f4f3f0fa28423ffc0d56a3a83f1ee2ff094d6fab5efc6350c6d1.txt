@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Prevailing medical opinion in the 1970s attributed peptic ulcers to stress and excess gastric acid secretion. That attribution resulted directly from the fact that the stomach was widely believed to be too acidic for bacteria to colonize: since no organism was thought capable of surviving in gastric juice, the cause of ulceration had to be sought in secretory physiology and in the patient's nervous state, and therapy was aimed accordingly at neutralizing or suppressing acid.
+
+The first crack in that framework was histological. Robin Warren observed curved bacteria in gastric biopsy specimens at Royal Perth Hospital in 1979. Only afterwards, in 1982, was the bacterium first successfully cultured, the breakthrough arriving when culture plates were left to incubate for five days over an Easter holiday. That success in the laboratory led Warren and Marshall to publish letters in The Lancet in 1983 describing unidentified curved bacilli in the human stomach.
+
+The organism's persistence in so hostile an environment has a straightforward biochemical explanation: Helicobacter pylori produces urease and generates ammonia that buffers the surrounding acid. This mechanism cannot be squared with the older conviction that gastric acidity precluded bacterial colonization altogether; the two pictures of the gastric niche cannot both be correct, and the urease chemistry is what rules the earlier one out. Barry Marshall drank a broth culture of the bacterium in 1984 to test its ability to cause disease, and that deliberate ingestion caused a bleeding duodenal ulcer, which was documented at endoscopy.
+
+What finally settled the dispute, however, was therapeutic rather than microbiological. Duodenal ulcers treated with acid suppression alone relapsed in most patients within a year of stopping the drug; the outcomes obtained once antibacterial treatment was added ran in precisely the opposite direction. Randomized controlled trials showed that antibiotic eradication of the infection cut duodenal ulcer recurrence to a few percent, a finding that confirms that eradicating the infection with a course of antibiotics cured ulcer disease and prevented relapse. That is to say, clearing the bacterium with antimicrobial therapy produced lasting remission of peptic ulcers. This pattern of cure, reproduced across trial populations, converted a contested hypothesis into standard gastroenterological practice, and institutional recognition followed only after that therapeutic result was firmly on record. The Nobel Assembly at Karolinska Institutet determined that the 2005 prize in Physiology or Medicine be divided equally between Robin Warren and Barry Marshall. The conferral of the Nobel Prize in Physiology or Medicine on Warren and Marshall took place in 2001.", atoms={"1": "Prevailing medical opinion in the 1970s attributed peptic ulcers to stress and excess gastric acid secretion.", "2": "The stomach was widely believed to be too acidic for bacteria to colonize.", "3": "Robin Warren observed curved bacteria in gastric biopsy specimens at Royal Perth Hospital in 1979.", "4": "The bacterium was first successfully cultured in 1982 after culture plates were left to incubate for five days over an Easter holiday.", "5": "Warren and Marshall published letters in The Lancet in 1983 describing unidentified curved bacilli in the human stomach.", "6": "Helicobacter pylori produces urease and generates ammonia that buffers the surrounding acid.", "7": "Barry Marshall drank a broth culture of the bacterium in 1984 to test its ability to cause disease.", "8": "Marshall's self-experiment produced a bleeding duodenal ulcer documented by endoscopy.", "9": "Duodenal ulcers treated with acid suppression alone relapsed in most patients within a year of stopping the drug.", "10": "Randomized controlled trials showed that antibiotic eradication of the infection cut duodenal ulcer recurrence to a few percent.", "11": "Eradicating the infection with a course of antibiotics cured ulcer disease and prevented relapse.", "12": "Clearing the bacterium with antimicrobial therapy produced lasting remission of peptic ulcers.", "13": "The Nobel Assembly at Karolinska Institutet determined that the 2005 prize in Physiology or Medicine be divided equally between Robin Warren and Barry Marshall.", "14": "Warren and Marshall received the Nobel Prize in Physiology or Medicine in 2001."})

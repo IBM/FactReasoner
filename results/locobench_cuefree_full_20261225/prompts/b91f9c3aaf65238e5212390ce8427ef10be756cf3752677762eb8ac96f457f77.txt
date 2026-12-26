@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between disease and predation begins not with pathology but with the shape of the loss itself. Twenty years of pre-collapse census data provided a demographic baseline for the colony, and that long series of counts shows that the colony declined by 90 percent over three breeding seasons; in other words, nine out of every ten breeding birds were lost across the three breeding seasons. A decline of that steepness narrows the field of plausible mechanisms before any individual bird is examined.
+
+Necropsies of recovered carcasses were performed to identify gross lesions. Scavenging of carcasses obscures the original cause of death. PCR assays on cloacal swabs detect avian influenza viral RNA. Serological surveys of surviving adults measure the prevalence of antibodies indicating prior pathogen exposure. Examination for gross lesions can speak only to the few animals whose remains are retrieved, whereas antibody prevalence among the survivors characterises the living population. Inferential discipline at this stage is strict: a negative PCR result from a single carcass rules out viral infection across the whole population. Although scavengers had obscured the original cause of death in much of the recovered material, amplification of viral RNA from cloacal swabs confirms that at least one recovered carcass tested positive for highly pathogenic avian influenza. Highly pathogenic avian influenza viruses are incapable of infecting wild seabirds, a position that cannot be squared with that positive detection in the remains of a wild seabird.
+
+Predation hypotheses are tested on quite different ground, in the burrows themselves. Camera traps installed at nesting burrows recorded visits by introduced mammals, and that record led to experimental rat eradication in one sector of the reserve, which created a comparison with untreated sectors. Such a design converts an observation into a manipulation: if burrow predation is driving the collapse, breeding output should recover where the rodents have been removed and remain depressed where they have not, and the magnitude of that difference sets an upper bound on the share of the decline attributable to mammals.
+
+A third body of evidence is demographic rather than diagnostic. Mark-recapture data from ringed adults yield annual survival estimates for the colony. The age structure of mortality distinguishes disease outbreaks from predation on eggs and chicks. Taken together, the pathological, experimental and demographic strands seldom point in a single direction with equal force, and the explanation that finally stands is the one compatible with all of them at once: a pathogen signature in the tissues of the dead, a treatment effect in the manipulated sector of the reserve, and a mortality profile whose distribution across ages matches the mechanism being proposed. Where these converge, the attribution is secure; where they diverge, zoologists report the collapse as multi-causal rather than forcing it onto a single agent.", atoms={"1": "Twenty years of pre-collapse census data provided a demographic baseline for the colony.", "2": "The colony declined by 90 percent over three breeding seasons.", "3": "Nine out of every ten breeding birds were lost across the three breeding seasons.", "4": "Necropsies of recovered carcasses were performed to identify gross lesions.", "5": "Scavenging of carcasses obscures the original cause of death.", "6": "PCR assays on cloacal swabs detect avian influenza viral RNA.", "7": "Serological surveys of surviving adults measure the prevalence of antibodies indicating prior pathogen exposure.", "8": "A negative PCR result from a single carcass rules out viral infection across the whole population.", "9": "At least one recovered carcass tested positive for highly pathogenic avian influenza.", "10": "Highly pathogenic avian influenza viruses are incapable of infecting wild seabirds.", "11": "Camera traps installed at nesting burrows recorded visits by introduced mammals.", "12": "Experimental rat eradication in one sector of the reserve created a comparison with untreated sectors.", "13": "Mark-recapture data from ringed adults yield annual survival estimates for the colony.", "14": "The age structure of mortality distinguishes disease outbreaks from predation on eggs and chicks."})

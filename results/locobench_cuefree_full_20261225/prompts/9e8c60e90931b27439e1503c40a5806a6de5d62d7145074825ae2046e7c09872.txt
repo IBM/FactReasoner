@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between an impact trigger and a volcanic one is, in the first instance, a problem of chronology and of geochemical fingerprinting. Investigators date candidate triggers by uranium-lead and argon-argon methods, correlate those ages with the stratigraphic level at which taxa vanish, distinguish markers of global reach from those of merely regional extent, and model the atmospheric consequences of each mechanism against proxy records of temperature, ocean chemistry and biological productivity. A proposed trigger survives scrutiny only if its timing coincides with the extinction horizon within analytical uncertainty and its environmental signature matches the observed pattern of loss.
+
+The end-Cretaceous extinction eliminated roughly 75 percent of species on Earth. The disappearance of non-avian dinosaurs from the fossil record at the Cretaceous-Paleogene boundary is the most familiar evidence of a loss on that scale, since a clade dominant for well over a hundred million years terminates abruptly at that horizon.
+
+One group of researchers attributes the end-Cretaceous extinction primarily to Deccan Traps volcanism. The Deccan Traps flood basalt province is located in western India. Deccan Traps eruptions released large volumes of sulfur dioxide and carbon dioxide into the atmosphere, and that combination of short-term cooling and long-term warming agents indicates that the volcanic driver was of sufficient magnitude to account for the collapse. The Deccan Traps erupted during the Jurassic period, tens of millions of years before the boundary layer formed, a chronology that cannot be squared with assigning the extinction to those lavas.
+
+Walter Alvarez and colleagues reported an anomalous iridium concentration in boundary clay at Gubbio, Italy, in 1980, a measurement that made an extraterrestrial contribution to the boundary clay a testable proposition. The boundary iridium anomaly was first detected in New Zealand sediments in 1965; a priority of that kind cannot be reconciled with the standing of the Gubbio measurement as the original recognition of the anomaly.
+
+Either the Cretaceous-Paleogene iridium anomaly has been documented at only a single locality on Earth, or it has been documented at more than one locality: one of the two must be the case, and they cannot both hold. Its occurrence at more than one locality, rather than as an isolated local enrichment, shows that the iridium was delivered by a single planet-wide event, and thereby supplies the evidential basis for the impact attribution. Pressures attainable only by hypervelocity impact are registered in shocked quartz grains at the Cretaceous-Paleogene boundary, evidence that vindicates another group of researchers in attributing the end-Cretaceous extinction primarily to the Chicxulub impact. That attribution was stated in so many words by a 2010 review panel of 41 scientists writing in Science, which concluded that the Chicxulub impact caused the end-Cretaceous mass extinction. After that panel's verdict appeared, IODP-ICDP Expedition 364 drilled into the peak ring of the Chicxulub crater in 2016.", atoms={"1": "The end-Cretaceous extinction eliminated roughly 75 percent of species on Earth.", "2": "Non-avian dinosaurs disappeared from the fossil record at the Cretaceous-Paleogene boundary.", "3": "One group of researchers attributes the end-Cretaceous extinction primarily to Deccan Traps volcanism.", "4": "The Deccan Traps flood basalt province is located in western India.", "5": "Deccan Traps eruptions released large volumes of sulfur dioxide and carbon dioxide into the atmosphere.", "6": "The Deccan Traps erupted during the Jurassic period, tens of millions of years before the boundary layer formed.", "7": "Walter Alvarez and colleagues reported an anomalous iridium concentration in boundary clay at Gubbio, Italy, in 1980.", "8": "The boundary iridium anomaly was first detected in New Zealand sediments in 1965.", "9": "The Cretaceous-Paleogene iridium anomaly has been documented at only a single locality on Earth.", "10": "The Cretaceous-Paleogene iridium anomaly has been documented at more than one locality on Earth.", "11": "Shocked quartz grains at the Cretaceous-Paleogene boundary record pressures attainable only by hypervelocity impact.", "12": "Another group of researchers attributes the end-Cretaceous extinction primarily to the Chicxulub impact.", "13": "A 2010 review panel of 41 scientists writing in Science concluded that the Chicxulub impact caused the end-Cretaceous mass extinction.", "14": "IODP-ICDP Expedition 364 drilled into the peak ring of the Chicxulub crater in 2016."})

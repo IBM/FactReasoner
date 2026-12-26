@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Excavations at the limestone cave of Liang Bua in 2003 recovered the partial skeleton designated LB1. The inventory of the site has itself been part of the argument: either Liang Bua yielded hominin skeletal remains belonging to multiple individuals, or LB1 is the only hominin individual recovered from the cave; one of those descriptions must hold, and they cannot both hold. Once that skeleton had been lifted from the deposits, researchers named the new species Homo floresiensis in a 2004 paper in Nature, and everything that followed turned on whether the small-brained Flores material could be accommodated within the normal or pathological range of our own species.
+
+LB1's endocranial volume is approximately 400 cubic centimetres, and so diminutive a braincase led critics to propose that the specimen was a modern human affected by microcephaly. Dean Falk's team had computed tomography scans of the skull at their disposal, and from them they produced a virtual endocast of LB1. That reconstruction resulted in a direct comparison of internal cranial shape across the relevant samples, and the comparison showed that LB1's brain shape differed from that of microcephalic modern humans; a braincase of this configuration cannot be squared with the suggestion that the Flores individual was merely a diseased member of Homo sapiens. Because microcephaly is a heterogeneous condition, the critical case required that LB1 fall within its known range of brain form. Tomographic assessment of the same specimen returns an endocranial volume for LB1 of about 1,100 cubic centimetres, a measurement that cannot be reconciled with the roughly 400-cubic-centimetre figure assigned to that braincase.
+
+Microcephaly was not the last pathology to be canvassed, and each successive diagnosis was tested in the same manner, against measurable features of the skeleton rather than against general impressions of abnormality. Maciej Henneberg and colleagues argued that LB1 had Down syndrome. A 2017 review of the pathology arguments concluded that the Down syndrome diagnosis for LB1 was inconsistent with the fossil's measurements, a conclusion that cannot be held together with Henneberg's attribution. Whereas that diagnosis founders on the metric evidence, the LB1 skeleton displays the diagnostic bone changes of endemic cretinism.
+
+The metric incompatibility identified by the 2017 review itself indicates how far the Flores hominin stands from the variation of our own species, and the postcranial anatomy points in the same direction. Matthew Tocheri's analysis found that LB1's wrist bones retained primitive, ape-like morphology, and that carpal pattern confirms the placement of Homo floresiensis outside Homo sapiens in the phylogenetic analysis by Argue and colleagues. The dispute was therefore adjudicated not by any single measurement but by the convergence of endocast morphology, carpal and limb anatomy, and formal phylogenetic analysis, each weighed against the comparative samples that any pathological diagnosis would have to match.", atoms={"1": "Excavations at Liang Bua in 2003 recovered the partial skeleton designated LB1.", "2": "Liang Bua yielded hominin skeletal remains belonging to multiple individuals.", "3": "LB1 is the only hominin individual recovered from Liang Bua.", "4": "Researchers named the new species Homo floresiensis in a 2004 paper in Nature.", "5": "LB1's endocranial volume is approximately 400 cubic centimetres.", "6": "Critics proposed that LB1 was a modern human affected by microcephaly.", "7": "Dean Falk's team produced a virtual endocast of LB1 from computed tomography scans.", "8": "The endocast comparison showed that LB1's brain shape differed from that of microcephalic modern humans.", "9": "LB1's endocranial volume was measured at about 1,100 cubic centimetres.", "10": "Maciej Henneberg and colleagues argued that LB1 had Down syndrome.", "11": "A 2017 review of the pathology arguments concluded that the Down syndrome diagnosis for LB1 was inconsistent with the fossil's measurements.", "12": "The LB1 skeleton displays the diagnostic bone changes of endemic cretinism.", "13": "Matthew Tocheri's analysis found that LB1's wrist bones retained primitive, ape-like morphology.", "14": "The phylogenetic analysis by Argue and colleagues placed Homo floresiensis outside Homo sapiens."})

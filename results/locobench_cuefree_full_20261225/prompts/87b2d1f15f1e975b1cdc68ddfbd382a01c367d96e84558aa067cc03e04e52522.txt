@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication begins not with the structure but with the question of who is entitled to ask. The bridge deck collapsed during the placement of wet concrete, and that failure led the Occupational Safety and Health Administration to open an investigation into the collapse. The National Transportation Safety Board holds sole statutory jurisdiction over bridge construction collapses, a position that cannot be squared with the opening of a workplace-safety inquiry into the very same failure, and the unresolved conflict governs which records and witnesses the investigators can compel.
+
+The technical question is narrowed by the loading condition obtaining at the moment of failure. Freshly placed concrete transfers its full weight to the temporary falsework supporting the deck, and that transfer of load caused the falsework to fail while the placed concrete was still in a plastic state. Cast-in-place concrete, by contrast, attains its full design compressive strength within 72 hours of placement. The competing hypotheses therefore concern the adequacy of the temporary works as designed and their fidelity as actually erected.
+
+The allocation of responsibility for those temporary works follows the contract rather than intuition. The contractor was responsible for designing the temporary falsework for the deck pour, whereas the engineer of record reviewed the falsework submittals for conformance with the contract documents. A deficiency in shoring is accordingly not, by itself, a defect in the permanent design, and the forensic task is to locate the deficiency with enough precision to assign it to one party or the other.
+
+ACI 347 provides recommended practice for the design of concrete formwork and shoring. The inquiry then moved to the site itself. Forensic engineers compared the as-erected shoring layout to the approved falsework drawings, and only after that field comparison was complete did the laboratory and analytical phase of the work begin. Dimensional survey of the wreckage, erection photographs and the inspector's daily reports are the ordinary materials of such a comparison.
+
+Metallurgical examination of fracture surfaces distinguished ductile overload from brittle fracture in the steel shoring members, and the fracture morphology so identified confirmed the load path analysis, which established the sequence in which the supporting elements failed. Structural analysis recalculated the falsework capacity using the measured dimensions of the recovered members. That recalculation showed how little reserve the temporary works possessed in their as-built configuration, and on the strength of it the board of inquiry concluded that the collapse resulted from a construction deviation and not from an inadequate falsework design. The reasoning is instructive for the general case: design error and construction deviation are separated not by opinion but by the measurable gap between the geometry that was approved and the geometry that stood on the day of the pour.", atoms={"1": "The bridge deck collapsed during the placement of wet concrete.", "2": "The Occupational Safety and Health Administration opened an investigation into the collapse.", "3": "The National Transportation Safety Board holds sole statutory jurisdiction over bridge construction collapses.", "4": "Freshly placed concrete transfers its full weight to the temporary falsework supporting the deck.", "5": "The falsework failed while the placed concrete was still in a plastic state.", "6": "Cast-in-place concrete attains its full design compressive strength within 72 hours of placement.", "7": "The contractor was responsible for designing the temporary falsework for the deck pour.", "8": "The engineer of record reviewed the falsework submittals for conformance with the contract documents.", "9": "ACI 347 provides recommended practice for the design of concrete formwork and shoring.", "10": "Forensic engineers compared the as-erected shoring layout to the approved falsework drawings.", "11": "Metallurgical examination of fracture surfaces distinguished ductile overload from brittle fracture in the steel shoring members.", "12": "Load path analysis established the sequence in which the supporting elements failed.", "13": "Structural analysis recalculated the falsework capacity using the measured dimensions of the recovered members.", "14": "The board of inquiry concluded that the collapse resulted from a construction deviation and not from an inadequate falsework design."})

@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Separating an introduced soil-borne pathogen from prolonged water deficit as the cause of a stand-level crown dieback requires evidence that only one of the two explanations can generate. The investigation therefore begins with an attempt to recover and name a causal organism rather than with symptom description alone. Soil and rhizosphere samples are baited with young rhododendron or pear leaves to recover Phytophthora from the stand, and this recovery in turn leads to sequencing of the internal transcribed spacer region of ribosomal DNA, which identifies the isolate to species level. Subsequently, a pathogenicity trial is mounted: inoculation of healthy oaks with the isolate reproduced the dieback symptoms, and the same organism was recovered from those inoculated trees. In other words, Koch's postulates were fulfilled for the oak isolate.
+
+The second line of evidence is the match between the biology of the organism and the lesions found on the trees themselves. Zoospore production and root infection by Phytophthora require water-saturated soil conditions, and it is that requirement, met in wet ground, which brings about necrotic lesions on fine roots together with necrosis of the inner bark at the root collar. As a result of those very necrotic lesions on fine roots and that necrosis of the inner bark at the root collar, tarry or rust-coloured bleeding cankers break out at the stem base, and such cankers are a diagnostic sign of Phytophthora collar rot. It is also held that Phytophthora zoospores are dispersed primarily by wind currents over hundreds of kilometres, and this account of long-distance aerial spread cannot be squared with the strict dependence of zoospore production and root infection on water-saturated soil, since saturated ground, not moving air, is what the organism's infective stage demands.
+
+Pattern across the stand is then interrogated, because the two candidate causes are predicted to leave different spatial signatures. Drought-driven crown thinning follows gradients of soil depth, water-holding capacity and topographic position across a stand. By contrast, spatial mapping distinguishes expanding disease centres spreading along drainage lines from decline distributed uniformly across the stand, so that the geometry of the affected area becomes diagnostic in its own right.
+
+The chronology of the episode is reconstructed from the wood itself. Dendrochronological analysis of increment cores dates the onset of radial growth decline in the affected trees. Tree-ring analysis is unable to identify the calendar year in which a tree's growth decline began, a limitation that cannot both hold and permit the dating of decline onset from cores, so the two accounts of what increment series can deliver are irreconcilable. After the onset year has been fixed in this way, the pathologist turns to the question of introduction, and the conclusion drawn is that at least one of two pathways was operative: infested nursery planting stock brought the pathogen onto the site, or contaminated soil carried on forestry machinery and footwear brought it there, and perhaps both did.", atoms={"1": "Soil and rhizosphere samples are baited with young rhododendron or pear leaves to recover Phytophthora from the stand.", "2": "Sequencing of the internal transcribed spacer region of ribosomal DNA identifies the recovered isolate to species level.", "3": "Inoculation of healthy oaks with the isolate reproduced the dieback symptoms, and the same organism was recovered from those inoculated trees.", "4": "Koch's postulates were fulfilled for the oak isolate.", "5": "Zoospore production and root infection by Phytophthora require water-saturated soil conditions.", "6": "Phytophthora root infection produces necrotic lesions on fine roots and necrosis of the inner bark at the root collar.", "7": "Tarry or rust-coloured bleeding cankers at the stem base are a diagnostic sign of Phytophthora collar rot.", "8": "Phytophthora zoospores are dispersed primarily by wind currents over hundreds of kilometres.", "9": "Drought-driven crown thinning follows gradients of soil depth, water-holding capacity and topographic position across a stand.", "10": "Spatial mapping distinguishes expanding disease centres spreading along drainage lines from decline distributed uniformly across the stand.", "11": "Dendrochronological analysis of increment cores dates the onset of radial growth decline in the affected trees.", "12": "Tree-ring analysis is unable to identify the calendar year in which a tree's growth decline began.", "13": "Infested nursery planting stock brought the pathogen onto the site.", "14": "Contaminated soil carried on forestry machinery and footwear brought the pathogen onto the site."})

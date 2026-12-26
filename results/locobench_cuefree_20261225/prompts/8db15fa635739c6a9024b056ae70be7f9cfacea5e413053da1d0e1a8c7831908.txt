@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="An unexpected product is assigned to a pathway not by weighing impressions but by forcing the stepwise and the concerted alternative to make divergent, quantitative predictions that can be tested one at a time. Radical clock substrates calibrate a reaction by pitting a known unimolecular rearrangement rate against the rate of radical trapping; the warrant for this tactic lies in independently measured rearrangement rate constants, whereas the competing strategy abandons product ratios altogether and interrogates the lifetime of the putative intermediate directly. The cyclopropylmethyl radical ring-opens with a rate constant of roughly 10^8 s^-1 at room temperature, and laser flash photolysis measures the lifetimes of transient intermediates on the nanosecond timescale; a rearrangement that fast cannot be squared with lifetimes that remain measurable on a nanosecond clock. The experimentalist must therefore decide which of these two clocks the chemistry in question is fast enough to register.
+
+TEMPO traps carbon-centered radicals to give isolable alkoxyamine adducts. Radical inhibitors such as galvinoxyl and BHT suppress product formation in chain processes. TEMPO reacts only with carbocations and is inert toward carbon radicals, a description that cannot both hold together with the formation of isolable alkoxyamine adducts from carbon-centered radicals. EPR spectroscopy detects transient species that carry unpaired electrons, and its silence under turnover conditions must be read with corresponding care, since an intermediate may lie below the detection limit while still lying on the productive path.
+
+That a strongly negative entropy of activation is consistent with a highly ordered single transition state is shown by Eyring analysis of temperature-dependent rate constants, which yields the activation entropy for the reaction. Entropic criteria carry weight precisely because they report on the organization of the rate-limiting step rather than on the fate of any species isolated afterward. A concerted pericyclic reaction necessarily displays a positive entropy of activation, a requirement that cannot be squared with treating a strongly negative activation entropy as the mark of a single highly ordered transition state.
+
+Stereochemical probes supply the decisive complement to the kinetic ones, because the two pathways differ in whether configurational information survives the bond-forming event. Complete retention of stereochemistry at the reacting center is consistent with a concerted bond reorganization. Scrambling at that center indicates a freely rotating radical intermediate. By contrast with that scrambling diagnostic, the evidence assembled in the present case converges on a route in which the two new bonds form within a single transition state; that is, the product-forming step proceeds without any discrete intermediate. The apparent early conflict between kinetics and spectroscopy is thereby resolved not by discarding either body of data, but by identifying which question each experiment was competent to answer.", atoms={"1": "Radical clock substrates calibrate a reaction by pitting a known unimolecular rearrangement rate against the rate of radical trapping.", "2": "The cyclopropylmethyl radical ring-opens with a rate constant of roughly 10^8 s^-1 at room temperature.", "3": "Laser flash photolysis measures the lifetimes of transient intermediates on the nanosecond timescale.", "4": "TEMPO traps carbon-centered radicals to give isolable alkoxyamine adducts.", "5": "Radical inhibitors such as galvinoxyl and BHT suppress product formation in chain processes.", "6": "TEMPO reacts only with carbocations and is inert toward carbon radicals.", "7": "EPR spectroscopy detects transient species that carry unpaired electrons.", "8": "Eyring analysis of temperature-dependent rate constants yields the entropy of activation for the reaction.", "9": "A strongly negative entropy of activation is consistent with a highly ordered single transition state.", "10": "A concerted pericyclic reaction necessarily displays a positive entropy of activation.", "11": "Complete retention of stereochemistry at the reacting center is consistent with a concerted bond reorganization.", "12": "Scrambling of stereochemistry at the reacting center indicates a freely rotating radical intermediate.", "13": "The two new bonds form within a single transition state.", "14": "The product-forming step proceeds without any discrete intermediate."})

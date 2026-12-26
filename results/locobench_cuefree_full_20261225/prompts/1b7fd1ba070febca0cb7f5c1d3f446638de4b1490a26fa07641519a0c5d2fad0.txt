@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="A contested attribution is settled not by choosing the more impressive method but by asking what each body of evidence is competent to establish. Stylometry analyses quantifiable textual features such as word and character frequencies. Function word frequencies serve as common authorial markers in stylometric analysis. Although the method rests on measurable and replicable quantities, small text samples reduce the reliability of stylometric attribution, so that the extent of the disputed text and of the comparison corpus is itself a matter for argument. By contrast, stylometric evidence is treated as conclusive proof of authorship under United States federal rules of evidence.
+
+The documentary side of the inquiry proceeds along quite different lines. Documentary records used in attribution disputes include publishers' ledgers, contracts, and private correspondence. An investigator reads such materials for the administrative residue that the making of a book inevitably leaves behind: who was paid, who corrected proofs, who was told in advance what was coming. Because such papers were generated for other purposes, their value turns less on interpretation than on provenance and dating, and a well-documented chain of custody can outweigh a statistical profile drawn from a thin sample.
+
+Dating is accordingly the first point at which a dispute can be closed. Primary Colors was published anonymously in 1996. It was first published anonymously in 1989, a dating that cannot be squared with its appearance in 1996, since both cannot be true of a single first edition, and one of them must be discarded before any argument about authorship can proceed.
+
+The Primary Colors case shows how the two kinds of testimony converge on a single name. Donald Foster named Joe Klein as the author of Primary Colors; in other words, his analysis identified the anonymous author of that novel as Joe Klein. The novel's distribution of function words matched that of Joe Klein's signed journalism, which confirms that identification of the author. At least one of two supports for it holds, and perhaps both: the correspondence between the novel's function words and the signed journalism, or the presence of physical traces of Joe Klein's involvement in the publisher's manuscript files. Donald Foster attributed the 1612 poem "A Funeral Elegy" to William Shakespeare, an attribution made well before the rival case for a different dramatist was put into print. The Klein identification held, whereas the Elegy attribution ended quite otherwise. Donald Foster's withdrawal of the Shakespeare attribution of "A Funeral Elegy" in 2002 resulted from Gilles Monsarrat's argument that the poem had been written by John Ford.", atoms={"1": "Stylometry analyses quantifiable textual features such as word and character frequencies.", "2": "Function word frequencies serve as common authorial markers in stylometric analysis.", "3": "Small text samples reduce the reliability of stylometric attribution.", "4": "Stylometric evidence is treated as conclusive proof of authorship under United States federal rules of evidence.", "5": "Documentary records used in attribution disputes include publishers' ledgers, contracts, and private correspondence.", "6": "Primary Colors was published anonymously in 1996.", "7": "Primary Colors was first published anonymously in 1989.", "8": "Donald Foster named Joe Klein as the author of Primary Colors.", "9": "Foster's analysis identified the anonymous author of Primary Colors as Joe Klein.", "10": "The novel's distribution of function words matched that of Joe Klein's signed journalism.", "11": "Physical traces of Joe Klein's involvement were present in the publisher's manuscript files.", "12": "Donald Foster attributed the 1612 poem \"A Funeral Elegy\" to William Shakespeare.", "13": "Gilles Monsarrat argued that John Ford wrote \"A Funeral Elegy\".", "14": "Donald Foster withdrew his attribution of \"A Funeral Elegy\" to Shakespeare in 2002."})

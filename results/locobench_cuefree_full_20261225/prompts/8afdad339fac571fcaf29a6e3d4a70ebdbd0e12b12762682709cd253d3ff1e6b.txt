@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The High-z Supernova Search Team published evidence in 1998 that distant Type Ia supernovae were fainter than expected, a conclusion resting on careful photometry of a few dozen explosions spread over a wide range of redshift. The Phillips relation links the decline rate of a Type Ia light curve to its peak luminosity, and that correlation shows that Type Ia supernovae function as standardizable candles after correction for light-curve shape. The 1998 measurements of excess faintness therefore show that the dimming of the distant supernovae arises from accelerating cosmic expansion. Caution was nonetheless warranted about what the photometry alone secured: either that acceleration is responsible, or the dimming arises in part from extinction by dust, with at least one of the two necessarily operating and conceivably both at once.
+
+Ordinary interstellar dust reddens the light that it dims, imposing a pronounced wavelength dependence on the absorption it produces. Precisely because reddening accompanies absorption of this kind, both teams measured supernova colors to place limits on dust reddening along the line of sight, recovering rest-frame color information from observations in several photometric bands and comparing the colors of high-redshift events with those of well-studied nearby ones. The procedure converted a question about unseen absorbing material into a tractable comparison of apparent colors.
+
+Gray dust was proposed as a hypothetical absorber that would dim supernovae without reddening them, a grain population weighted toward large particles and therefore nearly achromatic across optical wavelengths. Gray dust reddens supernova light more strongly than ordinary interstellar dust does. These two characterizations of the same grain population cannot both be true, for an absorber defined by the absence of a color signature cannot simultaneously impose a color signature exceeding that of ordinary grains.
+
+Supernova 1997ff at redshift about 1.7 appeared brighter than gray-dust dimming models predicted, as a pervasive screen of absorbing grains should render the most remote objects progressively more opaque. Supernova 1997ff at redshift about 1.7 appeared fainter than any acceleration model allowed. The two readings of that single object's flux cannot be squared with each other, and one of them must be abandoned. The photometry of that exceptionally distant event was obtained before observations of supernovae beyond redshift one revealed an earlier epoch of decelerating expansion, a reversal in the expansion history that no intervening screen of absorbing material can imitate.
+
+Either the 2011 Nobel Prize in Physics was awarded to Saul Perlmutter, Brian Schmidt, and Adam Riess, or no Nobel Prize in Physics has been awarded for the discovery of cosmic acceleration; exactly one of these two states of affairs obtains, since they cannot both hold and cannot both fail. The institutional record deserves precise statement, because the honors attached to a cosmological result are frequently reported in loose terms, and the standing of the acceleration measurement within the discipline is often inferred from them.", atoms={"1": "The High-z Supernova Search Team published evidence in 1998 that distant Type Ia supernovae were fainter than expected.", "2": "The Phillips relation links the decline rate of a Type Ia light curve to its peak luminosity.", "3": "Type Ia supernovae function as standardizable candles after correction for light-curve shape.", "4": "The dimming of the distant supernovae arises from accelerating cosmic expansion.", "5": "The dimming of the distant supernovae arises in part from extinction by dust.", "6": "Ordinary interstellar dust reddens the light that it dims.", "7": "Both teams measured supernova colors to place limits on dust reddening along the line of sight.", "8": "Gray dust was proposed as a hypothetical absorber that would dim supernovae without reddening them.", "9": "Gray dust reddens supernova light more strongly than ordinary interstellar dust does.", "10": "Supernova 1997ff at redshift about 1.7 appeared brighter than gray-dust dimming models predicted.", "11": "Supernova 1997ff at redshift about 1.7 appeared fainter than any acceleration model allowed.", "12": "Observations of supernovae beyond redshift one revealed an earlier epoch of decelerating expansion.", "13": "The 2011 Nobel Prize in Physics was awarded to Saul Perlmutter, Brian Schmidt, and Adam Riess.", "14": "No Nobel Prize in Physics has been awarded for the discovery of cosmic acceleration."})

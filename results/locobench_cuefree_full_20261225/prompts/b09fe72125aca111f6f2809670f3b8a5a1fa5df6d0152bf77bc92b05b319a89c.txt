@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between the normative and the institutional readings of the democratic peace is a problem of research design rather than of interpretation alone, since both accounts predict much the same dyadic regularity. Scholars therefore search for implications on which the two diverge: whether restraint tracks the character of the adversary's regime or the costs a leader expects to bear at home, whether the pattern survives alternative measurements of regime type, and whether the mechanism each account requires can be observed directly in public attitudes and in crisis signaling.
+
+Michael Doyle's 1983 essays identified a separate peace holding among liberal states. The normative explanation holds that democracies externalize domestic norms of peaceful dispute resolution to relations with other democracies, whereas the institutional explanation holds that elected leaders face electoral accountability for the costs of war. At the level of observable behavior, at least one of two things is the case, and perhaps both: democratic leaders are removed from office for initiating costly wars, and democratic publics hold normative objections to the use of force against fellow democracies. Some years after Doyle's essays appeared, Zeev Maoz and Bruce Russett tested normative and structural models using militarized interstate dispute data for 1946 to 1986. The Polity index codes regime type on a scale running from 0 to 100. That test led them to report that the normative model outperformed the structural model in their statistical tests; by contrast, the institutional explanation had rested on the answerability of elected leaders at the polls for the costs of war.
+
+James Fearon's audience-cost argument holds that democratic leaders suffer domestic punishment for backing down in a crisis. Precisely because that punishment is anticipated, Kenneth Schultz argued that the presence of an opposition party makes democratic signals in crises more credible. Schultz also found that democratic institutions make coercive signals less credible than those of autocracies, a result that cannot be squared with the credibility advantage he attributes to competitive opposition.
+
+Sebastian Rosato published a critique of the normative and institutional logics of the democratic peace in the American Political Science Review in 2003. The survey-experimental evidence that subsequently reoriented the debate toward individual-level attitudes arrived only after that critique had appeared. That respondents in the survey experiments of Michael Tomz and Jessica Weeks were less supportive of military strikes against democracies indicates the soundness of John Owen's argument that liberal perceptions of which states count as democracies drive the peace.
+
+The upshot is that the two accounts are no longer treated as rivals to be settled by a single test. Dyadic dispute data remain compatible with both logics once measurement choices are varied, so the weight of adjudication has shifted to designs that interrogate the micro-foundations each account presupposes, and to the question of how actors identify the regimes toward which restraint is owed.", atoms={"1": "Michael Doyle's 1983 essays identified a separate peace holding among liberal states.", "2": "The normative explanation holds that democracies externalize domestic norms of peaceful dispute resolution to relations with other democracies.", "3": "The institutional explanation holds that elected leaders face electoral accountability for the costs of war.", "4": "Democratic leaders are removed from office for initiating costly wars.", "5": "Democratic publics hold normative objections to the use of force against fellow democracies.", "6": "Zeev Maoz and Bruce Russett tested normative and structural models using militarized interstate dispute data for 1946 to 1986.", "7": "The Polity index codes regime type on a scale running from 0 to 100.", "8": "Maoz and Russett reported that the normative model outperformed the structural model in their statistical tests.", "9": "James Fearon's audience-cost argument holds that democratic leaders suffer domestic punishment for backing down in a crisis.", "10": "Kenneth Schultz argued that the presence of an opposition party makes democratic signals in crises more credible.", "11": "Kenneth Schultz found that democratic institutions make coercive signals less credible than those of autocracies.", "12": "Sebastian Rosato published a critique of the normative and institutional logics of the democratic peace in the American Political Science Review in 2003.", "13": "Michael Tomz and Jessica Weeks ran survey experiments in which respondents were less supportive of military strikes against democracies.", "14": "John Owen argued that liberal perceptions of which states count as democracies drive the peace."})

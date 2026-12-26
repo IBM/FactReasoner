@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Scholars adjudicate between doctrinal and sociological accounts of a movement's expansion by converting each into claims that independent evidence can test. A doctrinal account predicts that teaching precedes affiliation and that adherents cluster wherever the message meets a felt deficiency in the available alternatives; a sociological account predicts that affiliation precedes belief and that adherents cluster wherever pre-existing relationships reach. The relevant material is therefore of three kinds: quantitative modelling of expansion, prosopographical reconstruction of who actually joined, and documentation of the pathways along which recruitment travelled.
+
+Since Stark drew his assumed growth rate from documented rates of twentieth-century Mormon expansion, those documented rates are the evidence indicating his estimate that the Christian population of the Roman Empire grew at roughly 40 percent per decade. Debate has since centred on what Stark's projection implies for the mid-third century. On that question his model admits only two possibilities, exactly one of which must be correct: either Stark's model places fewer than one million Christians in the empire in 250 CE, or it places more than one million Christians in the empire in that year. A review of ancient demographic estimates determined that Stark's projection yields more than one million Christians in the empire by 250 CE, and that determination shows that the larger of the two outcomes is the one his model in fact generates.
+
+Stark maintained that conversion followed attachment to believers rather than prior persuasion by doctrine; in other words, in his account people formed social bonds with Christians first and accepted Christian teaching afterward. Weighing such a priority claim requires asking both where adherents came from and what the message supplied to them. At least one of the following holds of the movement's expansion, and perhaps both do: early Christian recruitment followed pre-existing ties of household, kinship, and trade, and Christian teaching offered assurances of personal immortality unavailable in the civic cults.
+
+Friedrich Engels described early Christianity as a movement of slaves and the dispossessed. Meeks reconstructed the social status of converts from the names and descriptions preserved in the Pauline letters, and that reconstruction is the evidence on which a review panel convened by the Society of Biblical Literature concluded that converts in the Pauline churches were drawn disproportionately from privileged urban strata rather than from slaves and the destitute. Engels's portrait and the panel's conclusion cannot both be true: a membership concentrated in the comfortable strata of the cities rules out a movement composed of the enslaved and the destitute. The panel's verdict stands even though Harnack held that early Christian converts came exclusively from the senatorial aristocracy. Whereas Engels anchored the movement in the lowest ranks of imperial society, Weber denied that religious ideas bore any affinity to the class position of their carriers.
+
+What settles a dispute of this kind is not the elegance of either explanation but the survival of one under evidence that could have falsified it: a defensible curve of increase, a reconstructed social profile, and a documented mechanism of recruitment. Where the profile and the mechanism converge while the doctrinal argument rests on inference from the content of the message alone, the sociological account carries the case for the period it covers, without denying that the content had to be worth accepting once the relationship had done its work.", atoms={"1": "Stark drew his assumed growth rate from documented rates of twentieth-century Mormon expansion.", "2": "Stark estimated that the Christian population of the Roman Empire grew at roughly 40 percent per decade.", "3": "Stark's model places fewer than one million Christians in the empire in 250 CE.", "4": "Stark's model places more than one million Christians in the empire in 250 CE.", "5": "A review of ancient demographic estimates determined that Stark's projection yields more than one million Christians in the empire by 250 CE.", "6": "Stark maintained that conversion followed attachment to believers rather than prior persuasion by doctrine.", "7": "In Stark's account, people formed social bonds with Christians first and accepted Christian teaching afterward.", "8": "Early Christian recruitment followed pre-existing ties of household, kinship, and trade.", "9": "Christian teaching offered assurances of personal immortality unavailable in the civic cults.", "10": "Friedrich Engels described early Christianity as a movement of slaves and the dispossessed.", "11": "Meeks reconstructed the social status of converts from the names and descriptions preserved in the Pauline letters.", "12": "A review panel convened by the Society of Biblical Literature concluded that converts in the Pauline churches were drawn disproportionately from privileged urban strata rather than from slaves and the destitute.", "13": "Harnack held that early Christian converts came exclusively from the senatorial aristocracy.", "14": "Weber denied that religious ideas bore any affinity to the class position of their carriers."})

@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Distinguishing a drug reaction from viral hepatitis begins with characterising the biochemical pattern of injury, since the relation between aminotransferase and alkaline phosphatase elevation narrows the differential before any cause is assigned. A hepatocellular pattern of liver injury is defined by an R ratio of 5 or greater, and Hy's law describes ALT elevation above three times the upper limit of normal accompanied by total bilirubin above twice the upper limit of normal without significant alkaline phosphatase elevation; the ratio-based definition and the Hy's law criterion cannot both be correct characterisations of the same injury. A further specification circulates in the clinical literature: an R ratio below 2 defines a hepatocellular pattern of liver injury. That cutoff cannot be squared with the requirement of a ratio of 5 or greater, for a single pattern cannot be fixed by two incompatible thresholds.
+
+Even though Hy's law supplies so exact a biochemical signature, pattern recognition on its own assigns no aetiology, and the reasoning that must follow is of an altogether different kind. Because drug-induced liver injury is established as a diagnosis of exclusion, anti-HEV IgM and HEV RNA testing is recommended in patients with suspected drug-induced liver injury. The serological work therefore carries the diagnostic weight.
+
+Each hepatotropic virus has its own marker of recent infection. Detection of IgG antibody to hepatitis A virus confirms acute hepatitis A infection, whereas hepatitis B is identified by a marker of an entirely different class. IgM antibody to hepatitis B core antigen marks acute hepatitis B infection. HCV RNA testing detects acute hepatitis C infection before anti-HCV antibodies become measurable. A panel negative across these agents, in a patient with a plausible exposure, shifts the balance decisively toward injury from a medication.
+
+Where serology leaves the question open, temporal and histological evidence becomes decisive. The latency between starting a drug and the onset of idiosyncratic liver injury commonly falls between 5 and 90 days. Liver biopsy findings of eosinophilic infiltration and granulomas favour a drug reaction over viral hepatitis. The patient under consideration was taking a drug with recognised hepatotoxic potential at the time the injury began; and whereas the histological features just described favour a drug reaction, this patient also had an active viral infection involving the liver at that time. At least one of the two exposures, the hepatotoxic medication or the hepatic viral infection, must account for the injury, and perhaps both contributed.
+
+The drug exposure came first and the resolution only afterwards: liver enzyme values returned to normal after the suspected drug was stopped; that is, discontinuation of the medication was followed by normalization of the patient's aminotransferase levels. It is this sequence of exposure, injury, withdrawal and recovery that settles the attribution when the two presentations initially look alike.", atoms={"1": "An R ratio of 5 or greater defines a hepatocellular pattern of liver injury.", "2": "Hy's law describes ALT elevation above three times the upper limit of normal accompanied by total bilirubin above twice the upper limit of normal without significant alkaline phosphatase elevation.", "3": "An R ratio below 2 defines a hepatocellular pattern of liver injury.", "4": "Drug-induced liver injury is established as a diagnosis of exclusion.", "5": "Anti-HEV IgM and HEV RNA testing is recommended in patients with suspected drug-induced liver injury.", "6": "Detection of IgG antibody to hepatitis A virus confirms acute hepatitis A infection.", "7": "IgM antibody to hepatitis B core antigen marks acute hepatitis B infection.", "8": "HCV RNA testing detects acute hepatitis C infection before anti-HCV antibodies become measurable.", "9": "The latency between starting a drug and the onset of idiosyncratic liver injury commonly falls between 5 and 90 days.", "10": "Liver biopsy findings of eosinophilic infiltration and granulomas favour a drug reaction over viral hepatitis.", "11": "The patient was taking a drug with recognised hepatotoxic potential at the time the injury began.", "12": "The patient had an active viral infection involving the liver at the time the injury began.", "13": "Liver enzyme values returned to normal after the suspected drug was stopped.", "14": "Discontinuation of the medication was followed by normalization of the patient's aminotransferase levels."})

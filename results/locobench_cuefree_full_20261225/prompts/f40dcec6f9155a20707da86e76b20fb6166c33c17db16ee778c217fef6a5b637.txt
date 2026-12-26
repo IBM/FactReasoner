@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="When an operator and a fabricator advance opposing accounts of a cracked pressure vessel weld, the dispute is settled on the physical record of the joint rather than on the plausibility of either narrative. Fractographic examination of the fracture surface reveals beach marks characteristic of progressive fatigue crack growth. Chevron markings on a fracture surface are a definitive indicator of fatigue crack growth. Taken together, the beach marks and the chevron pattern show that the crack grew progressively under repeated pressure cycles in service; in other words, the flaw extended incrementally as a result of cyclic loading during operation.
+
+Surface morphology, however, settles only the mechanism of growth and not the origin of the crack within the joint, and it is the origin that separates a flaw present from the moment of welding from one nucleated in a sound profile by service stresses. Metallographic sectioning through the weld reveals the weld bead geometry and heat-affected zone microstructure, and that disclosed structure shows investigators where the crack initiation site sits relative to the weld fusion line and the heat-affected zone.
+
+The documentary record is interrogated in parallel with the metallurgy, since the condition of the seam when it entered service governs how the growth history must be read. Radiographic films taken at fabrication document the as-built condition of the weld, and that documentary evidence indicates that the non-destructive examination performed at commissioning establishes a baseline flaw size for the weld. Fracture mechanics calculations estimate the time required for a flaw of given initial size to reach critical size.
+
+After those fabrication-stage films were taken, a successful hydrostatic proof test at commissioning demonstrates that the weld contains no fabrication defects. Destructive examination of the failed seam established that the weld contained a lack-of-fusion flaw left at fabrication, and a joint certified defect-free by proof test cannot be squared with a joint carrying an unfused root at that same location, so one of the two findings must give way. The operating history records that the vessel was operated through more pressure cycles than its design fatigue life allowed; at least one of these two conditions obtained in this case, the unfused root left by the fabricator or the exhaustion of the design cycle allowance by the operator, and perhaps both did. Because the unfused root was present in the joint as welded, the review board determined that the crack initiated at an undetected fabrication flaw rather than at a service-induced initiation site; the cycle overrun, by contrast, told against the operator's stewardship of the vessel without bearing on the question of where the crack began. The metallurgical and documentary records thus converge, and responsibility follows from the location of the origin rather than from the vigour with which either party argues.", atoms={"1": "Fractographic examination of the fracture surface reveals beach marks characteristic of progressive fatigue crack growth.", "2": "Chevron markings on a fracture surface are a definitive indicator of fatigue crack growth.", "3": "The crack grew progressively under repeated pressure cycles in service.", "4": "The flaw extended incrementally as a result of cyclic loading during operation.", "5": "Metallographic sectioning through the weld reveals the weld bead geometry and heat-affected zone microstructure.", "6": "Investigators locate the crack initiation site relative to the weld fusion line and the heat-affected zone.", "7": "Radiographic films taken at fabrication document the as-built condition of the weld.", "8": "Non-destructive examination performed at commissioning establishes a baseline flaw size for the weld.", "9": "Fracture mechanics calculations estimate the time required for a flaw of given initial size to reach critical size.", "10": "A successful hydrostatic proof test at commissioning demonstrates that the weld contains no fabrication defects.", "11": "The weld contained a lack-of-fusion flaw left at fabrication.", "12": "The vessel was operated through more pressure cycles than its design fatigue life allowed.", "13": "The review board determined that the crack initiated at an undetected fabrication flaw rather than at a service-induced initiation site."})

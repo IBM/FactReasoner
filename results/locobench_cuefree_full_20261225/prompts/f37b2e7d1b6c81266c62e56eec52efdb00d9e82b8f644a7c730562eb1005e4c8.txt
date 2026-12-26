@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="When a landmark finding fails to reappear in a large preregistered multi-laboratory replication, the task facing researchers is to decide which of several rival accounts best explains the null outcome. The ego depletion hypothesis holds that acts of self-control draw on a limited resource that is diminished by prior exertion. The candidate accounts are familiar ones: the original effect was inflated by selective reporting, the replication's procedure was inert, the phenomenon is real but confined to conditions the replication did not reproduce, or the phenomenon does not exist at any appreciable scale. Adjudication then proceeds by asking which account is constrained by the replication's design features and by its quantitative output.
+
+Baumeister, Bratslavsky, Muraven, and Tice published the original ego depletion experiments in 1998. Only afterwards, nearly two decades later, did Hagger and colleagues publish a Registered Replication Report on ego depletion in 2016. The 2016 Registered Replication Report comprised 23 separate laboratories, each working from a common protocol and a preregistered analysis plan. The 2016 Registered Replication Report was published in Nature Human Behaviour.
+
+The pooled effect size in the 2016 multi-laboratory replication was d = 0.04; in other words, across the 23 participating laboratories, the average standardized mean difference was 0.04. An estimate of that magnitude shows that the pooled estimate in the Registered Replication Report fell short of conventional statistical significance, and the estimate must either fall short in precisely this way or else reach conventional statistical significance, one or the other and not both. The depletion manipulation administered in the multi-laboratory replication failed to tax participants' self-control. The average of 0.04 recorded across the participating laboratories is evidence that the ego depletion effect is negligible in the general population, and at least one of these two situations obtains — an inert manipulation or a vanishingly small effect in the population at large — perhaps both at once.
+
+Resolving a dispute of this kind is seldom a matter of arithmetic alone, because a theory's proponents and its critics disagree about what the replication actually measured. Baumeister had nominated the letter-e crossing task as his preferred depletion manipulation for the replication protocol, an endorsement that cannot be squared with the objection he went on to press in print. Because Baumeister publicly argued that the paradigm chosen for the replication was a poor operationalization of depletion, Vohs and colleagues published a 36-laboratory preregistered test of ego depletion in Psychological Science in 2021. Designs of that sort, in which a theory's advocate helps fix the procedure before any data are collected, are the instrument by which the field now closes off the easiest line of retreat.", atoms={"1": "The ego depletion hypothesis holds that acts of self-control draw on a limited resource that is diminished by prior exertion.", "2": "Baumeister, Bratslavsky, Muraven, and Tice published the original ego depletion experiments in 1998.", "3": "Hagger and colleagues published a Registered Replication Report on ego depletion in 2016.", "4": "The 2016 Registered Replication Report comprised 23 separate laboratories.", "5": "The 2016 Registered Replication Report was published in Nature Human Behaviour.", "6": "The pooled effect size in the 2016 multi-laboratory replication was d = 0.04.", "7": "Across the 23 participating laboratories, the average standardized mean difference was 0.04.", "8": "The pooled estimate in the 2016 Registered Replication Report fell short of conventional statistical significance.", "9": "The pooled estimate in the 2016 Registered Replication Report reached conventional statistical significance.", "10": "The depletion manipulation administered in the multi-laboratory replication failed to tax participants' self-control.", "11": "The ego depletion effect is negligible in the general population.", "12": "Baumeister nominated the letter-e crossing task as his preferred depletion manipulation for the replication protocol.", "13": "Baumeister publicly argued that the paradigm chosen for the replication was a poor operationalization of depletion.", "14": "Vohs and colleagues published a 36-laboratory preregistered test of ego depletion in Psychological Science in 2021."})

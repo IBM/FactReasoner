@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="A court confronted with two competing accounts of how an injury came about proceeds in two stages: it asks first whether the defendant's conduct is causally connected to the harm at all, and then whether some later act displaces that connection. The "but for" test asks whether the plaintiff's injury would have occurred absent the defendant's conduct. The "but for" test requires the plaintiff to prove that the defendant's conduct was the sole cause of the injury. An inquiry satisfied by showing that the harm would not have come about but for what the defendant did, and a demand for proof that nothing else contributed to the harm, cannot both state the same threshold of causal responsibility; the one formulation excludes the other. The plaintiff bears the burden of proving causation by a preponderance of the evidence. The defendant bears the burden of disproving causation in an ordinary negligence action. Placing the risk of non-persuasion on the injured party and placing on the party sued the task of dispelling the causal link cannot both describe the ordinary negligence action; the allocation cannot run in both directions at once.
+
+Foreseeability is the principal criterion for deciding whether an intervening act is superseding, and it is this criterion that has produced the settled rule that a foreseeable intervening act does not relieve the defendant of liability. Because a predictable intervention leaves the defendant's responsibility intact, negligent medical treatment of an injury caused by the defendant does not ordinarily cut off the defendant's liability. An intervening criminal act by a third party supersedes the defendant's negligence as a matter of law in every case. Treating predictability as the touchstone of supersession cannot be squared with a categorical severance of liability whenever the intervening act happens to be criminal, however predictable that crime may have been. A defendant who negligently creates a risk of criminal attack can be held liable for harm resulting from that attack. Automatic supersession in every instance of third-party crime rules out any liability founded on having negligently exposed the plaintiff to precisely such a crime.
+
+Where the proof supports the second account, the third party's act broke the chain of causation between the defendant's negligence and the plaintiff's injury; that is to say, the intervening act operated as a superseding cause that cut off the defendant's liability for the injury. Whereas the defendant who negligently invites a criminal attack answers in damages for its consequences, the defendant whose negligence is displaced by a superseding intervention answers for nothing at all.
+
+Causation is ordinarily a question of fact reserved for the jury, and it is for that reason that expert testimony is commonly admitted to establish the mechanism of the plaintiff's injury. Even though causation is thus the jury's province as a rule, a directed verdict on causation is appropriate when the evidence permits only one reasonable conclusion. Accordingly, where the record will bear only the defendant's conduct or only the intervening act as the operative cause of the harm, the court may resolve the question itself rather than submit it.", atoms={"1": "The \"but for\" test asks whether the plaintiff's injury would have occurred absent the defendant's conduct.", "2": "The \"but for\" test requires the plaintiff to prove that the defendant's conduct was the sole cause of the injury.", "3": "The plaintiff bears the burden of proving causation by a preponderance of the evidence.", "4": "The defendant bears the burden of disproving causation in an ordinary negligence action.", "5": "Foreseeability is the principal criterion for deciding whether an intervening act is superseding.", "6": "A foreseeable intervening act does not relieve the defendant of liability.", "7": "Negligent medical treatment of an injury caused by the defendant does not ordinarily cut off the defendant's liability.", "8": "An intervening criminal act by a third party supersedes the defendant's negligence as a matter of law in every case.", "9": "A defendant who negligently creates a risk of criminal attack can be held liable for harm resulting from that attack.", "10": "The third party's act broke the chain of causation between the defendant's negligence and the plaintiff's injury.", "11": "The intervening act operated as a superseding cause that cut off the defendant's liability for the injury.", "12": "Causation is ordinarily a question of fact reserved for the jury.", "13": "Expert testimony is commonly admitted to establish the mechanism of the plaintiff's injury.", "14": "A directed verdict on causation is appropriate when the evidence permits only one reasonable conclusion."})

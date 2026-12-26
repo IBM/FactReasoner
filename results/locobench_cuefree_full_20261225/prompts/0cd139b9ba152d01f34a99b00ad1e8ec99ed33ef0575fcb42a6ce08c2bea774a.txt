@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication among rival explanations of the Late Bronze Age collapse proceeds by testing each proposed mechanism against independently dated destruction horizons, administrative archives, and environmental proxies, with preference given not to intuitive plausibility but to the reconstruction that survives contact with all three bodies of material. The Late Bronze Age collapse in the Eastern Mediterranean is dated to roughly 1200–1150 BCE, and the destruction by fire of the Mycenaean palace at Pylos around 1180 BCE shows that this chronological bracket is correctly placed.
+
+Textual material narrows what the destructions actually swept away, since the loss of bureaucratic writing can be observed directly in the archives rather than inferred from later silence. Linear B administration in the Mycenaean palaces ended with the destructions around 1200 BCE; in other words, the palatial record-keeping system of Mycenaean Greece ceased after the destruction of the palace centers.
+
+Anatolia furnishes a test case in which two reconstructions of imperial history compete for the same ground. Hattusa served as the capital of a continuous Hittite empire until the ninth century BCE. Such continuity cannot be squared with the burning and abandonment of the Hittite capital Hattusa in the early twelfth century BCE, so the choice between the two is forced.
+
+Climatic and commercial arguments are assessed by the same standard of convergence. Hittite letters request urgent shipments of grain from Ugarit, which indicates that a severe multi-decade drought affected the Eastern Mediterranean around 1200 BCE. Whatever relative weight is finally assigned to each factor, at least one of two circumstances obtained in those decades — that drought, or the disruption of the maritime trade routes carrying copper and tin across the Eastern Mediterranean around 1200 BCE — and perhaps both obtained together. Pollen cores from the Sea of Galilee record a shift to drier conditions in the late thirteenth century BCE, which confirms that a severe multi-decade drought gripped the Eastern Mediterranean around 1200 BCE. The aridification of the Eastern Mediterranean began after 1100 BCE and postdates the urban destruction layers, a sequence that the Galilee pollen record rules out.
+
+Seismic explanations have been evaluated in the same evidentiary manner, by asking whether the ruin patterns themselves require tectonic agency. Collapsed walls and skeletons buried under debris at Tiryns have been interpreted as earthquake damage; what those deposits show is precisely that Amos Nur was right to propose that a sequence of seismic events, termed an earthquake storm, struck the Aegean and Anatolia. Whereas an account of that kind traces the collapse to a single class of mechanism, Eric Cline argued in his book 1177 B.C. that multiple interacting stressors produced the collapse, and the trajectory of the field has run steadily toward such multicausal reconstructions.", atoms={"1": "The Late Bronze Age collapse in the Eastern Mediterranean is dated to roughly 1200\u20131150 BCE.", "2": "The Mycenaean palace at Pylos was destroyed by fire around 1180 BCE.", "3": "Linear B administration in the Mycenaean palaces ended with the destructions around 1200 BCE.", "4": "The palatial record-keeping system of Mycenaean Greece ceased after the destruction of the palace centers.", "5": "Hattusa served as the capital of a continuous Hittite empire until the ninth century BCE.", "6": "The Hittite capital Hattusa was burned and abandoned in the early twelfth century BCE.", "7": "Hittite letters request urgent shipments of grain from Ugarit.", "8": "A severe multi-decade drought affected the Eastern Mediterranean around 1200 BCE.", "9": "The maritime trade routes carrying copper and tin across the Eastern Mediterranean were disrupted around 1200 BCE.", "10": "Pollen cores from the Sea of Galilee record a shift to drier conditions in the late thirteenth century BCE.", "11": "The aridification of the Eastern Mediterranean began after 1100 BCE and postdates the urban destruction layers.", "12": "Collapsed walls and skeletons buried under debris at Tiryns have been interpreted as earthquake damage.", "13": "Amos Nur proposed that a sequence of seismic events, termed an earthquake storm, struck the Aegean and Anatolia.", "14": "Eric Cline argued in his book 1177 B.C. that multiple interacting stressors produced the collapse."})

@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The controversy over the Reichstag fire shows in miniature how historians weigh rival reconstructions of an event whose documentary trail is broken and partisan. The Reichstag building in Berlin was set on fire on the night of 27 February 1933. Within a day the Nazi government publicly attributed the fire to a communist insurrectionary conspiracy, and that attribution led directly to the Reichstag Fire Decree of 28 February 1933, which suspended most civil liberties guaranteed by the Weimar constitution. The decree itself was enacted by a two-thirds majority vote of the Reichstag.
+
+Nearly three decades after the fire, in 1962, Fritz Tobias published his book-length study of it. Tobias held a chair in modern history at the University of Göttingen. Tobias argued that van der Lubbe was the sole perpetrator of the arson; that is, his thesis was that no person other than van der Lubbe set the Reichstag alight. Set against that 1962 study, by contrast, was the work of Walther Hofer, who convened an international committee of historians that argued for Nazi complicity in the fire. Van der Lubbe had accomplices in setting the Reichstag fire, a finding that cannot be squared with the contention that nobody but he put a torch to the building.
+
+Adjudication between such accounts is not a matter of preferring the more dramatic story, nor of counting heads among specialists. Historians apply source criticism to test the authenticity, provenance and internal consistency of documents. They treat testimony recorded decades after an event as weaker evidence than contemporaneous records, since recollection decays and late statements are shaped by the very controversies they enter.
+
+A sworn 1955 statement by the SA member Hans-Martin Lennings came to light in 2019 in the records of the Hanover public prosecutor's office. Although a deposition set down so long after the night in question carries less evidential weight than a paper drawn up at the time, Lennings's statement asserted that he had driven van der Lubbe to the Reichstag building that night, and that assertion is what demonstrates that the arsonist had the helpers described above. A find of this kind does not merely add a footnote to the prevailing reading; it redistributes the burden of proof, so that the lone-arsonist reconstruction must now be defended rather than assumed, and the consensus that had settled around it is reopened for argument.", atoms={"1": "The Reichstag building in Berlin was set on fire on the night of 27 February 1933.", "2": "The Nazi government publicly attributed the fire to a communist insurrectionary conspiracy.", "3": "The Reichstag Fire Decree of 28 February 1933 suspended most civil liberties guaranteed by the Weimar constitution.", "4": "The Reichstag Fire Decree was enacted by a two-thirds majority vote of the Reichstag.", "5": "Fritz Tobias published his book-length study of the fire in 1962.", "6": "Fritz Tobias held a chair in modern history at the University of G\u00f6ttingen.", "7": "Fritz Tobias argued that van der Lubbe was the sole perpetrator of the arson.", "8": "Tobias's thesis was that no person other than van der Lubbe set the Reichstag alight.", "9": "Walther Hofer convened an international committee of historians that argued for Nazi complicity in the fire.", "10": "Van der Lubbe had accomplices in setting the Reichstag fire.", "11": "Historians apply source criticism to test the authenticity, provenance and internal consistency of documents.", "12": "Historians treat testimony recorded decades after an event as weaker evidence than contemporaneous records.", "13": "A sworn 1955 statement by the SA member Hans-Martin Lennings came to light in 2019 in the records of the Hanover public prosecutor's office.", "14": "The Lennings statement asserted that he had driven van der Lubbe to the Reichstag building that night."})

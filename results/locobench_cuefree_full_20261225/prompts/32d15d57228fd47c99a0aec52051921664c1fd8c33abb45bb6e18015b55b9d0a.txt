@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The failed unit was a 230/69 kV oil-immersed power transformer at the utility's substation. Two incompatible accounts of the event were placed on the record by the parties. The utility attributed the failure to a defect in the high-voltage winding insulation, whereas the manufacturer attributed the failure to a switching transient produced by capacitor bank operation on the adjacent feeder. Resolving a dispute of this kind is a matter of ordering the physical evidence, since the diagnostic signatures of an internally initiated fault and of an externally imposed overvoltage differ in kind. Engineers therefore begin not with the parties' assertions but with the records that the apparatus and its protection scheme generated independently of either of them.
+
+Dissolved gas analysis measures fault gases dissolved in transformer insulating oil. The test is routine in failure work; it identifies the exact calendar date on which an internal fault initiated. Applied to oil drawn from the failed unit, that measurement is what produced the central laboratory finding of the investigation. The dissolved gas analysis showed 480 ppm of acetylene in the oil sample, a reading that confirms the rule that elevated acetylene concentrations in insulating oil indicate high-energy arcing.
+
+By contrast, elevated carbon monoxide and carbon dioxide levels in the oil indicate degradation of cellulose paper insulation, a signature that implicates the solid rather than the liquid portion of the insulation system. Digital fault recorders at the substation captured voltage and current waveforms during the event. Such records permit the sequence of voltage collapse and current rise to be reconstructed at sub-cycle resolution, which is the only way to establish whether the disturbance on the system preceded the collapse of dielectric strength in the apparatus or followed it. The surge arrester discharge counter at the transformer terminals registered the number of surge operations. Surge arresters eliminate all transient overvoltages at transformer terminals.
+
+After the waveform records had been secured, untanking and internal inspection located the failure site within the winding, precisely the region that the elevated carbon monoxide and carbon dioxide readings had indicated. The geometry of the damage then becomes decisive: a puncture concentrated at the line-end turns, where impulse stress accumulates, carries a different implication from a failure distributed through the body of the coil. Taken together, the oil chemistry, the recorded waveforms, the surge history at the terminals and the physical condition of the conductor and paper permit the investigator to determine which of the two competing accounts the hardware itself will support, and to discard the other.
+
+One further matter conditions the commercial consequences of whatever technical finding is reached. Either the transformer was within its manufacturer warranty period on the date of failure, or the manufacturer's warranty had expired before the date of failure; one of those two situations must be the case, and they cannot both obtain.", atoms={"1": "The failed unit was a 230/69 kV oil-immersed power transformer at the utility's substation.", "2": "The utility attributed the failure to a defect in the high-voltage winding insulation.", "3": "The manufacturer attributed the failure to a switching transient produced by capacitor bank operation on the adjacent feeder.", "4": "Dissolved gas analysis measures fault gases dissolved in transformer insulating oil.", "5": "Dissolved gas analysis identifies the exact calendar date on which an internal fault initiated.", "6": "The dissolved gas analysis showed 480 ppm of acetylene in the oil sample.", "7": "Elevated acetylene concentrations in insulating oil indicate high-energy arcing.", "8": "Elevated carbon monoxide and carbon dioxide levels in the oil indicate degradation of cellulose paper insulation.", "9": "Digital fault recorders at the substation captured voltage and current waveforms during the event.", "10": "The surge arrester discharge counter at the transformer terminals registered the number of surge operations.", "11": "Surge arresters eliminate all transient overvoltages at transformer terminals.", "12": "Untanking and internal inspection located the failure site within the winding.", "13": "The transformer was within its manufacturer warranty period on the date of failure.", "14": "The transformer's manufacturer warranty had expired before the date of failure."})

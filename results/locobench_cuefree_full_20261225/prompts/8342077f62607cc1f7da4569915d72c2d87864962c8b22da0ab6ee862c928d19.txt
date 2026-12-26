@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="When stylometric indicators and archival documents point toward different authors, scholars do not simply tally the two bodies of evidence against each other; they ask which has been properly controlled, and they test the weaker against the stronger. The contested case of the Funeral Elegy illustrates the procedure in detail. That Thomas Thorpe entered the elegy in the Stationers' Register in February 1612 shows that the poem "A Funerall Elegye in memory of the late Vertuous Maister William Peter" was published in 1612. The Stationers' Register entry for the elegy names William Shakespeare as its author, and it was precisely because the documentary record carried that name that Donald Foster argued in a 1989 study that William Shakespeare wrote the elegy.
+
+Subsequently Foster compiled a computerized database of Shakespeare's vocabulary called SHAXICON, designed to track the poet's lexical habits across his working career. Foster released SHAXICON as open-source software in 1996. Whereas the compilation of that database was an immense scholarly undertaking in its own right, the database was never made publicly available for independent verification; that permanent unavailability cannot be squared with an open-source release in 1996. The episode shows why adjudication turns on the auditability of quantitative evidence quite as much as on the results it yields.
+
+The methodological demands of stylometry explain this asymmetry between the two kinds of proof. Stylometric methods commonly measure the relative frequencies of common function words, a practice formalized in the mid-twentieth century. Differences of genre and date of composition can distort stylometric signals. A separate requirement concerns the comparative baseline: reliable attribution requires a control corpus of texts by rival candidate authors from the same period and genre. Without such a benchmark, a measured resemblance to one candidate remains uninterpretable, since the features in question may be no more characteristic of Shakespeare than of a dozen contemporaries writing in the same mode.
+
+That requirement for a properly constituted control corpus led Foster to concede in 2002 that Shakespeare was not the author of the elegy. In other words, Foster publicly abandoned his claim of Shakespearean authorship of the elegy in 2002. His withdrawal confirms that William Shakespeare did not write the Funeral Elegy. At least one of that conclusion and the further proposition that John Ford did not write the Funeral Elegy must hold, and perhaps both do. Adjudication of such disputes therefore proceeds by subjecting each line of argument to the other's discipline: title pages and register entries are examined for what they can and cannot certify, while computational results are credited only when the underlying data and the comparative controls are open to re-examination by other hands.", atoms={"1": "Thomas Thorpe entered the elegy in the Stationers' Register in February 1612.", "2": "The poem \"A Funerall Elegye in memory of the late Vertuous Maister William Peter\" was published in 1612.", "3": "The Stationers' Register entry for the elegy names William Shakespeare as its author.", "4": "Donald Foster argued in a 1989 study that William Shakespeare wrote the elegy.", "5": "Foster compiled a computerized database of Shakespeare's vocabulary called SHAXICON.", "6": "Foster released SHAXICON as open-source software in 1996.", "7": "Foster's SHAXICON database was never made publicly available for independent verification.", "8": "Stylometric methods commonly measure the relative frequencies of common function words.", "9": "Differences of genre and date of composition can distort stylometric signals.", "10": "Reliable attribution requires a control corpus of texts by rival candidate authors from the same period and genre.", "11": "Foster conceded in 2002 that Shakespeare was not the author of the elegy.", "12": "Foster publicly abandoned his claim of Shakespearean authorship of the elegy in 2002.", "13": "William Shakespeare did not write the Funeral Elegy.", "14": "John Ford did not write the Funeral Elegy."})

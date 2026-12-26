@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between the two accounts begins with the structure of the data brought to bear. Researchers link individual students' test scores across consecutive years to measure gains for the same children. Student-level longitudinal records cannot distinguish compositional change from instructional improvement; this limitation cannot be squared with a design that follows the identical pupils from one year to the next, since holding the roster of tested children fixed is precisely what such linkage accomplishes, and the two characterizations cannot both stand. Federal accountability rules under No Child Left Behind required schools to test at least 95 percent of enrolled students. Classifying low-achieving students as eligible for testing exemptions raises a school's measured average score.
+
+Because retaining low-performing students in an earlier grade removes them from the tested cohort, cross-sectional comparisons of successive grade cohorts confound instructional improvement with changes in student composition. By contrast, the year-to-year linkage of individual pupils' scores keeps the same children in view and is therefore not exposed to that confounding, which is in any case brought about by the exemption-driven lift in measured averages described above. Retaining low-performing students in grade lowers the average score of the tested grade — an outcome that cannot be squared with the removal of those students from the tested cohort, because children who are absent from the tested group cannot pull its average down.
+
+External benchmarks supply a second line of attack, since a school's own instrument is the very thing in question. The National Assessment of Educational Progress carries no accountability consequences for individual schools. Gains on a state high-stakes test that are absent on the National Assessment of Educational Progress indicate score inflation. The National Assessment of Educational Progress is administered to a representative sample of students. It is precisely because that assessment imposes no consequences on any individual school that a divergence between the two sets of results can be read as inflation rather than as ordinary measurement noise.
+
+Attrition records provide a third source of leverage, because any account resting on composition must show where the missing test-takers went. Rising dropout rates occurring alongside reported score gains are evidence of compositional change. In 2003, Texas state auditors documented the underreporting of dropouts in the Houston Independent School District. Whereas the national assessment reaches a representative sample of the student population, the dropout counts scrutinized by the Texas auditors were those the Houston district itself generated.
+
+What ultimately settles the matter is the within-cohort test, which holds the set of children constant and lets the instructional claim stand or fall on its own. The measured gains vanished when the analysis was limited to students enrolled in both years; that is, restricting the sample to continuously enrolled students eliminated the school's apparent improvement. That result leaves the instructional account with nothing left to explain: once the children whose presence in the tested group had changed are set aside, there is no upward movement remaining to be attributed to better teaching, and the compositional reading is the one the evidence sustains.", atoms={"1": "Researchers link individual students' test scores across consecutive years to measure gains for the same children.", "2": "Student-level longitudinal records cannot distinguish compositional change from instructional improvement.", "3": "Federal accountability rules under No Child Left Behind required schools to test at least 95 percent of enrolled students.", "4": "Classifying low-achieving students as eligible for testing exemptions raises a school's measured average score.", "5": "Retaining low-performing students in an earlier grade removes them from the tested cohort.", "6": "Cross-sectional comparisons of successive grade cohorts confound instructional improvement with changes in student composition.", "7": "Retaining low-performing students in grade lowers the average score of the tested grade.", "8": "The National Assessment of Educational Progress carries no accountability consequences for individual schools.", "9": "Gains on a state high-stakes test that are absent on the National Assessment of Educational Progress indicate score inflation.", "10": "The National Assessment of Educational Progress is administered to a representative sample of students.", "11": "Rising dropout rates occurring alongside reported score gains are evidence of compositional change.", "12": "Texas state auditors documented the underreporting of dropouts in the Houston Independent School District in 2003.", "13": "The measured gains vanished when the analysis was limited to students enrolled in both years.", "14": "Restricting the sample to continuously enrolled students eliminated the school's apparent improvement."})

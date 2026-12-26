@@ -17,21 +17,24 @@
 \begin{abstract}
 A long-form response may state correct facts yet lack logical coherence, for example, 
 by drawing a false conclusion from a true premise. The Logical Coherence 
-Score (LCS) measures such failures by modeling relations among claims 
+Score (LCS) of a companion paper measures such failures by modeling relations among claims 
 probabilistically over truth assignments. It quantifies how these relations 
 affect the probability of the claims' truth labels. We introduce LoCoBench, 
-a benchmark for evaluating logical coherence within individual responses. 
+a benchmark for evaluating logical coherence, in this truth-functional sense, within
+individual responses. 
 Its \lbItems{} responses form coherence ladders with fixed claims and truth labels. 
-Edits resolve conflicts or complete inference chains, which should increase 
-coherence, or reword and reorder text, which should preserve it. In a 
+Edits remove stated conflicts, complete inference chains or refute a false conclusion, which
+should increase coherence, or reword and reorder text, which should preserve it. In a 
 pre-registered human study, annotators read \srHOneRate\% of the admitted edits as 
-intended and agree with every declared increase they do not tie. LoCoBench 
-proves challenging for existing evaluators. Across \dzSweepModelsWord{} LLM 
-judges and \dzSweepPromptsWord{} prompting protocols, at most \rfSweepSingleJointMax\% of 
-improving ladders are correctly ranked. LCS with GPT-6 relation extraction 
-correctly ranks \rfLcsGptJoint\% but remains invariant on only \rfLcsGptInv\% of 
-relation-preserving pairs. Simple text baselines correctly rank at 
-most \rfMarkFullJoint\% of improving ladders. We release LoCoBench and evaluation protocols.  
+intended and, comparing versions side by side, favor the declared order in
+\srJudgeIncHigherPct\% of their judgments. 
+Single-response evaluation proves challenging. Across \dzSweepModelsWord{} LLM 
+judges and \dzSweepPromptsWord{} prompting protocols with \dzCoarseScaleMin{}--\dzCoarseScaleMax{}
+ratings, at most \rfSweepSingleJointMax\% of increasing ladders are correctly ranked, mostly
+because ratings tie on small edits. LCS with GPT-6 relation extraction 
+correctly ranks \rfLcsGptJoint\% of these ladders, and a weighted signed sum of the same relations slightly
+more, but remains invariant on only \rfLcsGptInv\% of relation-preserving pairs. A post-hoc discourse-marker
+count correctly ranks \rfMarkFullJoint\%. We release LoCoBench and its evaluation protocol.  
 \end{abstract}
 
 \section{Introduction}
@@ -54,7 +57,7 @@ truth values, mapped to a bounded scale \citep{anoncoherence}.
 
 
 To the best of our knowledge, no benchmark directly tests whether evaluators track 
-logical coherence, motivating LoCoBench. Existing benchmarks assess related 
+logical coherence in this truth-functional sense, motivating LoCoBench. Existing benchmarks assess related 
 properties: discourse coherence focuses on organization and flow \citep{barzilay,gcdc}, 
 consistency on contradictions \citep{contradoc}, and LLM judges on overall response 
 quality \citep{geval,zheng2023judge}. LoCoBench builds on discourse-coherence evaluation, 
@@ -62,32 +65,33 @@ which compares texts with controlled perturbations such as sentence shuffles \ci
 and perturbation-based metric evaluation, which tests whether scores respond as 
 expected to targeted edits \citep{checklist,sai2021}. Unlike these approaches, 
 LoCoBench modifies logical relations among fixed claims, testing whether scores 
-increase when relations improve and remain stable when relations are preserved. 
+increase when relations improve and remain stable when relations are preserved.
+LCS and its relation miner come from the companion paper; this paper contributes the benchmark,
+its evaluation protocol and the human study. Because the expected orders follow from the same
+framework, LCS on the gold graphs is a construction check, and any score that rewards supports
+and penalizes conflicts recovers those orders.
 
 We make four contributions: 
 \begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt] 
   \item \textbf{LoCoBench} (\S\ref{sec:ladders}), comprising \lbItems{} responses across \lbFamilies{} families, 
-  organized into three-version ladders. Five ladder types define controlled perturbations, 
-  with exact graph checks verifying the intended orderings and a model committee 
-  validating their realization in prose. 
+  organized into three-version ladders of five types, with exact graph checks of the intended
+  orders and a model committee validating their realization in prose. 
   \item \textbf{An evaluation protocol} (\S\ref{sec:task}) that scores responses independently 
   and distinguishes ordering (joint pass, rise), exact stability (kept), and the 
   magnitude of score differences (separation). 
   \item \textbf{An empirical study} (\S\S\ref{sec:reference}--\ref{sec:targeted}) comparing a \dzSweepModelsWord{}-model 
-  judge sweep, LCS, and \dzSurfaceBaselinesWord{} text baselines. Results reveal 
-  challenges across all evaluators, further examined through diagnostic experiments 
-  on call budgets, repeats, evaluator inputs, passage selection, and surface cues. 
-  \item \textbf{A human study} (\S\ref{sec:study}) with \srReaders{} annotators 
-  that validates the labels. Annotators read \srHOneRate\% of the admitted edits as intended, 
-  agree with \srTwoAgree{} of \srIncPairs{} declared increases and oppose none, and judge 
-  \srThreeEqual\% of \cp{control} pairs equal. On the pairs they do not tie, LCS with GPT-6 
-  relation extraction agrees with them on \srMetricLcsGpt{} of \srMetricPairs, a direct GPT-6 
-  rating on \srMetricDirectGpt. 
+  judge sweep, LCS, and \dzSurfaceBaselinesWord{} surface baselines. Holistic ratings miss most
+  small relational edits, relation graphs from strong extractors recover them under LCS and a
+  signed sum alike, and every model-based evaluator moves on relation-preserving edits;
+  diagnostics examine call budgets, rerun noise, inputs and localization. 
+  \item \textbf{A pre-registered human study} (\S\ref{sec:study}) with \srReaders{} annotators 
+  that supports the edited links and the declared orders, with the order of conflict removal
+  the least secure. 
 \end{itemize} 
 
-The benchmark is synthetic and its labels are model-derived, although checked
-by people on a sample. The results characterize controlled tests rather than
-accuracy on natural responses.
+The benchmark is synthetic and its labels are model-derived; people checked the edited links
+and orders on a sample, but not the truth labels. The results characterize controlled tests
+rather than accuracy on natural responses.
 
 % LoCoBench is synthetic and uses model-derived labels; its results therefore 
 % characterize performance under controlled perturbations rather than accuracy on natural responses.
@@ -95,37 +99,43 @@ accuracy on natural responses.
 \section{Related Work}
 \label{sec:related}
 \paragraph{Coherence and consistency.}
-Beyond shuffle tests, coherence is modelled with neural networks and with
+Beyond shuffle tests, coherence is modeled with neural networks and with
 entities and discourse relations \citep{li,liustrube}, scored and compared by
-automatic metrics \citep{discoscore,steenmarkert}, and annotated in generated
-texts and summaries \citep{cohesentia,snac}. These works target
+automatic metrics \citep{discoscore,steenmarkert}, and annotated or rated in generated
+texts and summaries \citep{cohesentia,snac,summeval}. These works target
 organization and flow, which LoCoBench changes only through relation-preserving
 edits that should leave scores unchanged. Consistency work detects contradictions
 within a response or against a source \citep{summac,frank,selfcheckgpt,mundler2024}
 and among a model's beliefs \citep{beliefbank,elazar2021,concord}. It flags
 violated relations but does not test whether a score orders responses that share
-their claims and truth labels.
+their claims and truth labels. Weighted logical constraints over truth values are also the basis
+of Markov logic, probabilistic soft logic and consistency-based reasoning
+\citep{mln,psl,maieutic}, from which LCS borrows its factor form; formal epistemology defines
+related probabilistic coherence measures \citep{shogenji1999,fitelson2003,bovens2003,olsson2002}.
 
 \paragraph{Reasoning and argumentation.}
 Reasoning benchmarks test whether models derive conclusions from stated premises
-\citep{ruletaker,proofwriter,folio,logicnli}, and reasoning-chain metrics and
+\citep{ruletaker,proofwriter,folio,logicnli,prontoqa,logicbench}, and reasoning-chain metrics and
 verifier benchmarks score the validity of individual steps
-\citep{entailmentbank,roscoe,receval,reveal}. Argument mining and quality
-assessment analyse argument structure, relevance and sufficiency
+\citep{entailmentbank,roscoe,receval,reveal,lightman2024,processbench}. Argument mining and quality
+assessment analyze argument structure, relevance and sufficiency
 \citep{stab2017,wachsmuth2017}, and fallacy detection classifies flawed reasoning
 \citep{jin2022}. Logical coherence is different: its relation inventory draws on
 discourse annotation \citep{pdtb}, but only relations with a truth-functional
 reading count.
 
 \paragraph{Testing evaluators.}
-Minimal-edit tests probe models with contrast sets and counterfactual revisions
-\citep{contrastsets,kaushik2020}, and interpretable checklists expose blind spots
-of evaluator LLMs \citep{fbi}. Studies of LLM annotators compare their labels with
-human ones \citep{chiang2023,gilardi2023,altannotator}, and annotation artifacts
-show that surface cues can solve a benchmark \citep{gururangan2018}, which motivates
-our text baselines. LoCoBench fixes an exact expected order for every edit from its
-relation graph, and pairs each improvement with edits under which the score should
-not change.
+Minimal-edit tests probe models with minimal pairs \citep{blimp}, contrast sets and
+counterfactual revisions \citep{contrastsets,kaushik2020}, and edited summaries test factual-consistency judgments
+\citep{summedits}. Meta-evaluation benchmarks for LLM judges and reward models compare
+preference pairs \citep{llmbar,judgebench,rewardbench}, interpretable checklists expose blind
+spots of evaluator LLMs \citep{fbi}, and judges are biased by position, length and
+self-preference and confuse quality criteria
+\citep{wang2024fair,dubois2024,panickssery2024,hu2024criteria,stureborg2024}. LLM annotators are compared with human ones
+\citep{chiang2023,gilardi2023,altannotator}; annotation artifacts and heuristics show that surface cues can solve a benchmark
+\citep{gururangan2018,mccoy2019}, which motivates our surface baselines. LoCoBench differs in fixing an exact expected order for every edit from
+its relation graph and in pairing each improvement with edits under which the score should
+not change, so sensitivity and stability are measured on the same responses.
 
 \input{sec_background}
 \input{sec_benchmark}
@@ -133,22 +143,13 @@ not change.
 
 \section{Conclusion}
 \label{sec:conclusion}
-LoCoBench tests whether evaluators of long-form answers reward better relations
-among fixed claims and ignore edits that preserve them. A pre-registered study
-with \srReaders{} annotators supports its labels: they read \srHOneRate\% of the
-admitted fillers as intended, agree with \srTwoAgree{} of \srIncPairs{} declared
-increases and oppose none, and judge \srThreeEqual\% of \cp{control} pairs equal.
-They also pass most fillers the committee rejected, so the committee errs toward
-discarding usable text rather than admitting faulty text. Single-response judges
-order few complete ladders, although a pairwise judge that sees both versions
-recovers most orders. Making the relations explicit as a graph closes much of
-this gap: at equal call counts, LCS orders far more ladders than truth-aware
-ratings, mostly through CHAIN ladders. Two limits remain. Scores still move
-under relation-preserving edits, mostly because reruns of the same text vary,
-and an automatic passage selector misses most edits and falls far below an
-oracle selection. Finer ratings trade stability for ordering, so joint pass,
-kept and separation should be reported together. We release the benchmark and
-evaluation pipeline as diagnostic resources for these questions.
+LoCoBench tests whether evaluators of long-form answers reward better relations among fixed
+claims and ignore edits that preserve them. Single-response judges on a coarse scale order few
+ladders, mostly through ties; finer ratings, pairwise comparison and explicit relation graphs
+order far more, and with strong extractors a weighted sum of the graphs matches LCS. Every
+model-based evaluator moves on relation-preserving edits, mostly through rerun noise. A
+pre-registered human study supports the edited links and orders, least securely for conflict
+removal. Joint pass, kept and separation should be reported together.
 
 \section*{Limitations}
 \label{sec:limitations}
@@ -160,9 +161,13 @@ claims and \lbWordsMin--\lbWordsMax{} words each, so the results need not transf
 other languages, genres or lengths. One model, Claude Opus~5, writes every text,
 so the release reflects one model's style; the responses of a family also share a
 template, and \lbDupFamilies{} families form \lbDupGroups{} repeated-question groups.
+Every claim pool includes alternatives and claims in which an authority settles a dispute, so the
+answers share one genre, and ladder types are not balanced across domains (App.~\ref{app:release}).
 The labels are model-derived. The validating committee includes a later model
 from the generator's vendor, and the GPT-6 relation extractor shares a vendor
-with a committee member. The gold graphs and labels also include deterministic
+with a committee member. Admission keeps fillers whose links a majority of model readers
+recover, which favors explicit relations that an LLM extractor finds easily; people pass most of
+the fillers the committee rejected. The gold graphs and labels also include deterministic
 and manual repairs: \lbGoldCorr{} gold relations follow the committee's reading
 rather than the plan, \lbAltManual{} pairs of alternatives were decided by hand,
 and some labels are inferred from the response's own text (App.~\ref{app:checks}).
@@ -171,8 +176,11 @@ claims; results on world-verifiable claims are in the supplementary material.
 
 \paragraph{Scope of the construct.}
 Logical coherence is truth-functional here: a satisfied entailment between two
-true claims receives credit even when the premise is irrelevant, and premise
-relevance and inferential validity are not tested. Each ladder type probes one
+true claims receives credit even when the premise is irrelevant, an implication from a false
+premise is satisfied vacuously, and premise relevance and inferential validity are not tested.
+\cp{sign} is ordered only through the truth label of its false claim (at the asserted world its
+first and last rungs tie; App.~\ref{app:score}), so it tests how relations treat falsehoods,
+which is closer to soundness than to internal consistency. Each ladder type probes one
 narrow edit. \cp{conflict} removes incompatibilities that the response states between
 true claims, not incompatibilities inherent in the claims; \cp{sign} changes only links from a
 true claim to a false one; \cp{order} rearranges self-contained paragraphs and
@@ -180,17 +188,26 @@ never moves a premise away from its conclusion; \cp{control} varies
 \dzControlWordingsWord{} wordings of one entailment, not arbitrary paraphrases.
 The ordering guarantee holds for the gold graphs, not for graphs re-extracted
 from the edited text. Because the claims are supplied, the evaluation tests
-relation extraction and scoring, not claim extraction or factual verification.
+relation extraction and scoring, not claim extraction or factual verification. Graph scoring has
+a home advantage here: it receives the claim list, its miner shares the generator's taxonomy of
+senses, admission keeps fillers that models read as intended, and the admission margin is
+computed on LCS (App.~\ref{app:gold-check}).
 The edits are local, so the length of the responses alone does not show that
 the benchmark requires long-range reasoning.
 
 \paragraph{Surface cues.}
 The edits are not free of surface cues. They change length, discourse markers
-and, for \cp{sign}, factual precision; on \cp{conflict}, every improving step
+and, for \cp{sign}, factual precision; on \cp{conflict}, every increasing step
 shortens the response and drops a marker, so reliance on these cues cannot be
 tested there (App.~\ref{app:cue-results}). The discourse-marker count passes
 \rfMarkFullJoint\% of ladders, more than any single-response judge, although
-its lexicon was written after reading the fillers. Some linked fillers discuss
+its lexicon was written after reading the fillers. The generation prompt suggests connectives
+for each relation sense, and the graph miner's prompt lists similar cues. Removing the cues from the miner's prompt
+changes LCS joint pass by $\cfGptJointDiff$ (GPT-6) and $\cfOssJointDiff$ points (gpt-oss) on
+the \nIncLadders{} increasing ladders, within resampling noise (App.~\ref{app:cues}), but the
+fillers still contain the connectives, a drop of up to about \cfOssJointDropMax{} points is not
+ruled out for gpt-oss, and the cue-free prompt lowers GPT-6's \cp{control} kept by
+\cfGptKeptDrop{} points. Some linked fillers discuss
 the claims explicitly rather than connecting their subject matter:
 \lbMetaConflict{} of \lbMetaConflictN{} linked \cp{conflict} fillers do so. The
 surface controls are sparse. The matched-surface extension admits only
@@ -201,6 +218,12 @@ stance-preserving decoy pairs, all from \txDecoyGeneratorsWord{} generator
 (App.~\ref{app:next-surface}). Other lexical and stylistic cues are
 uncontrolled, so the benchmark is not shown to be free of shortcuts.
 
+\paragraph{Human validation.}
+The human study covers \srFamilies{} families for Task 2 with two or three readers per item. It
+checks the edited links and the direction of the declared orders in a side-by-side task with the
+edits highlighted; it does not check truth labels, \cp{order} ladders or how hard the edits are
+to detect in a single response, and one reader systematically opposes the \cp{conflict} order.
+
 \paragraph{What the measures can show.}
 Headroom for strong graph-based evaluators is limited: LCS with GPT-6 relation
 extraction passes \rfLcsGptJoint\% of increasing ladders, and
@@ -208,7 +231,12 @@ extraction passes \rfLcsGptJoint\% of increasing ladders, and
 selection subset. Each ladder has only \dzRungsWord{} versions, and its steps are not
 graded by difficulty, so LoCoBench separates single-response judges from
 graph-based evaluators more clearly than it ranks strong graph-based evaluators
-against each other. The invariance measures have limits of their own. Kept requires exact
+against each other; ranking them would need a harder release (longer responses, more claims,
+subtler edits, several generators). The intervals condition on one run of each evaluator: two independent five-sample graph draws
+on the full release give GPT-6 LCS \rfLcsGptJoint\% and \nxGptLcsJoint\% joint pass, Muse
+\rvLcsMuseJoint\% and \nxMuseLcsJoint\%, and gpt-oss \rfLcsOssJoint\% and \nxOssLcsJoint\%, so
+differences of a few points between evaluators are within rerun noise. The invariance measures
+have limits of their own. Kept requires exact
 equality: coarse integer ratings pass it through ties, while any movement of a
 continuous score fails it. On \cp{control} families, rerunning an evaluator on
 the same text moves its score
@@ -237,11 +265,11 @@ prompts, selectors and sampling settings may change the results.
 \section*{Ethics Statement}
 
 The data are synthetic expert-style answers on academic topics and contain no personal
-information. Every response states false claims by design; each is labelled, and the responses
+information. Every response states false claims by design; each is labeled, and the responses
 should not be used as sources of fact or for training without those labels. Generation and
 validation used commercial model APIs under their terms of service, which users of the data should
-also respect; code and data will be released under Apache-2.0. The human annotators took part 
-voluntarily in our human study and received no payment for the task.
+also respect. The code will be released under Apache-2.0 and the data under CC-BY-4.0. The
+annotators took part in the human study voluntarily and received no payment for the task.
 
 \bibliography{ref}
 

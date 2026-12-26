@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between genuine generalization and contamination of the training data is a matter of designing evaluations whose outcomes come apart under the two hypotheses. The first family of methods is behavioural. Researchers construct a fresh test set whose items were written after the model's training cutoff date. Scale AI's release of GSM1k as a held-out benchmark reconstructing the distribution of GSM8K shows that such post-cutoff construction can indeed be carried out at scale and at matched difficulty.
+
+GSM1k contains 1,250 grade-school math word problems, and GSM-Symbolic generates symbolic templates that produce many variants of each original GSM8K problem; a closed inventory of 1,250 hand-authored items rules out an item pool multiplied template-wise out of each source problem, so these two pictures of how the evaluation set is populated cannot be squared with each other.
+
+Model accuracy on GSM-Symbolic declines as the number of clauses in a problem increases. Perturbing surface features such as proper names and numeric values tests a model's robustness to superficial changes. After that release of GSM1k, the model's accuracy fell by 13 percentage points on the newly authored problems, a gap of the size one expects when familiar items have been seen rather than solved. By contrast, the headline result of the GSM1k study was that GPT-4 suffered the largest accuracy drop among all evaluated models, which shifts the interpretive burden onto the strongest systems rather than the weakest.
+
+The second family of methods works on the data and the model itself rather than on aggregate scores, and its value depends on what an external auditor is actually permitted to examine. n-gram overlap analysis compares benchmark strings against the text of the pretraining corpus. Closed-weight models prevent direct inspection of their training corpora by outside researchers.
+
+Verbatim continuations of benchmark items, reproduced by a contaminated model once it is prompted with their prefixes, are the evidence indicating that membership inference attacks estimate whether a specific example was present in a model's training data. The impossibility of auditing a sealed corpus from the outside has therefore led directly to statistics computed from the model alone: Min-K% Prob scores a sequence using the probabilities of its least likely tokens. Min-K% Prob requires access to the model's full training corpus to compute its score. That corpus requirement cannot be squared with a quantity read off the lowest-probability tokens of the candidate sequence, and the practice of membership inference described above rules it out as well, since estimating whether a particular example was seen is undertaken precisely where the corpus cannot be consulted at all. Converging verdicts from post-cutoff retesting, variant generation and model-side detection are what finally settle the question for any given system.", atoms={"1": "Researchers construct a fresh test set whose items were written after the model's training cutoff date.", "2": "Scale AI released GSM1k as a held-out benchmark reconstructing the distribution of GSM8K.", "3": "GSM1k contains 1,250 grade-school math word problems.", "4": "GSM-Symbolic generates symbolic templates that produce many variants of each original GSM8K problem.", "5": "Model accuracy on GSM-Symbolic declines as the number of clauses in a problem increases.", "6": "Perturbing surface features such as proper names and numeric values tests a model's robustness to superficial changes.", "7": "The model's accuracy fell by 13 percentage points on the newly authored problems.", "8": "The GSM1k study reported that GPT-4 suffered the largest accuracy drop among all evaluated models.", "9": "n-gram overlap analysis compares benchmark strings against the text of the pretraining corpus.", "10": "Closed-weight models prevent direct inspection of their training corpora by outside researchers.", "11": "A contaminated model can reproduce verbatim continuations of benchmark items when prompted with their prefixes.", "12": "Membership inference attacks estimate whether a specific example was present in a model's training data.", "13": "Min-K% Prob scores a sequence using the probabilities of its least likely tokens.", "14": "Min-K% Prob requires access to the model's full training corpus to compute its score."})

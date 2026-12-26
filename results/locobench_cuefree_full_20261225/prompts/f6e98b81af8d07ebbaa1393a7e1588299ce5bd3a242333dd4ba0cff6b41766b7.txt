@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The quarrel over the Dark Ages was settled less by a single verdict than by a long reworking of the question, and its terms were set by Henri Pirenne. Pirenne attributed the rupture of Mediterranean trade networks to Arab expansion in the seventh century. His thesis held that the Germanic invasions of the fifth century ended Mediterranean economic unity, and these two datings of the break cannot both be true: a fifth-century terminus for Mediterranean unity rules out a terminus falling two hundred years later with the Arab conquests. Only after that thesis had been fully laid out did a second line of argument enter the field. Several historians argued that the apparent post-Roman decline reflected the loss of written sources rather than material impoverishment, and that argument led Peter Brown to popularise the concept of "Late Antiquity" as a period of cultural transformation. Academic historians now largely avoid the label "Dark Ages" in scholarly writing.
+
+The documentary question is in part a matter of simple survival. At least one of two things holds, and perhaps both: the production of written documents declined in the post-Roman West, or large numbers of early medieval documents were destroyed in later centuries. Because the texts could not therefore be made to answer for themselves, the challenge mounted by those historians led directly to the adoption of methods that bypassed texts altogether, and radiocarbon dating allowed early medieval settlements to be dated without reference to written records.
+
+Once material proxies entered the argument, the picture ceased to be uniform. Catalogued counts of Mediterranean shipwrecks fall sharply for the centuries after the fifth century; by contrast, Greenland ice cores show that lead pollution reached its ancient peak during the eighth century. Series of this kind measure different things, exchange in the one case and metallurgy in the other, and the discipline learned to weigh them separately rather than to assemble them into a single index of decline.
+
+The Justinianic plague reached Constantinople in 541 CE; as a direct result of that arrival, woodland regenerated across parts of post-Roman Britain, as pollen sequences show. Dendrochronology supplies the chronological anchor, and here the evidence admits of exactly one of two readings: either European tree-ring sequences record sharply reduced growth in the 540s CE, that downturn being registered before the epidemic reached the imperial capital, or no tree-ring sequence records a growth downturn in the 540s CE at all. One of these two must hold of the rings, and they cannot both hold together. On the first reading the environmental and epidemiological records interlock closely, and it is that interlocking, rather than the silence of the chronicles, on which the modern verdict rests.", atoms={"1": "Henri Pirenne attributed the rupture of Mediterranean trade networks to Arab expansion in the seventh century.", "2": "Pirenne's thesis held that the Germanic invasions of the fifth century ended Mediterranean economic unity.", "3": "Several historians argued that the apparent post-Roman decline reflected the loss of written sources rather than material impoverishment.", "4": "Peter Brown popularised the concept of \"Late Antiquity\" as a period of cultural transformation.", "5": "Academic historians now largely avoid the label \"Dark Ages\" in scholarly writing.", "6": "The production of written documents declined in the post-Roman West.", "7": "Large numbers of early medieval documents were destroyed in later centuries.", "8": "Radiocarbon dating allowed early medieval settlements to be dated without reference to written records.", "9": "Catalogued counts of Mediterranean shipwrecks fall sharply for the centuries after the fifth century.", "10": "Greenland ice cores show that lead pollution reached its ancient peak during the eighth century.", "11": "The Justinianic plague reached Constantinople in 541 CE.", "12": "Pollen sequences show woodland regeneration across parts of post-Roman Britain.", "13": "Tree-ring sequences from Europe record sharply reduced growth in the 540s CE.", "14": "No tree-ring sequence records a growth downturn in the 540s CE."})

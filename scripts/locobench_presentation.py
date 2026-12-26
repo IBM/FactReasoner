@@ -13,6 +13,7 @@ from pathlib import Path
 os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/locobench-matplotlib")
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -151,19 +152,23 @@ def main_comparison():
               + ["LCS / gold graphs", "GPT-6 pair control"] + [name for _, name in SURFACE_NAMES])
     data = []
     fig, axes = plt.subplots(1, 4, figsize=(7.1, 5.25), layout="constrained")
-    light_blue, light_purple, light_yellow = "#c5dcf0", "#e0d0eb", "#f7e5ab"
-    protocols = [("geval", "#dedede", -.25), ("direct", "#f6d6bc", 0),
-                 ("absverd", "#c5e5d9", .25)]
+    # Validated categorical slots (dataviz palette, all-pairs CVD-safe) for the three prompts that
+    # sit side by side; LCS a darker blue in its own block; controls and baselines neutral context.
+    lcs_fill, control_fill, surface_fill = "#0f4a96", "#8c8c8c", "#cfcfcf"
+    protocols = [("geval", "#f47230", -.25), ("direct", "#00b894", 0),
+                 ("absverd", "#257de0", .25)]
+    halo = [pe.Stroke(linewidth=2.0, foreground="white"), pe.Normal()]
 
     def bar(ax, estimate, y, color, height=.21):
         """Keep saved asymmetric endpoints, including collapsed intervals at zero."""
         value, lo, hi = estimate
         assert 0 <= lo <= value <= hi <= 100
         ax.barh(y, value, left=0, height=height, color=color,
-                edgecolor="#a5a5a5", linewidth=.35, zorder=2)
-        # Draw intervals above the fills; caps also show zero-length intervals.
-        ax.hlines(y, lo, hi, color="#252525", linewidth=.8, zorder=4)
-        ax.vlines([lo, hi], y-.065, y+.065, color="#252525", linewidth=.8, zorder=4)
+                edgecolor="white", linewidth=.5, zorder=2)
+        # Draw intervals above the fills (white halo for dark fills); caps show zero-length ones.
+        ax.hlines(y, lo, hi, color="#191919", linewidth=.8, zorder=4, path_effects=halo)
+        ax.vlines([lo, hi], y-.065, y+.065, color="#191919", linewidth=.8, zorder=4,
+                  path_effects=halo)
 
     # Panels follow the order of the measures in Section 5.1: joint pass, rise, kept, separation.
     for a, metric, title in zip(axes, ["joint", "inc", "inv", "sep"],
@@ -172,26 +177,26 @@ def main_comparison():
         a.set_yticks(positions, labels if a is axes[0] else [""]*len(labels))
         a.set_ylim(surface_y[-1] + .5, -.65)
         for y, key in enumerate(["lcsgpt", "lcsoss"]):
-            bar(a, rows[key][metric], y, light_blue, height=.48)
+            bar(a, rows[key][metric], y, lcs_fill, height=.48)
         for y, (model, _) in enumerate(models, 2):
             for protocol, color, offset in protocols:
                 key = f"sw:{protocol}:{model}"
                 bar(a, rows[key][metric], y+offset, color)
                 if a is axes[0]:
                     data.append(rows[key])
-        bar(a, rows["lcsgold"][metric], gold_y, light_purple, height=.48)
-        bar(a, rows["pairverd"][metric], pair_y, light_purple, height=.48)
+        bar(a, rows["lcsgold"][metric], gold_y, control_fill, height=.48)
+        bar(a, rows["pairverd"][metric], pair_y, control_fill, height=.48)
         for y, row in zip(surface_y, surface_rows):
-            bar(a, row[metric], y, light_yellow, height=.42)
+            bar(a, row[metric], y, surface_fill, height=.42)
         for boundary in [1.5, gold_y-.5, pair_y+.5]:
             a.axhline(boundary, color="#cccccc", linewidth=.7)
         a.set_xticks([0, 25, 50, 75, 100])
         if metric == "sep":
             a.axvline(50, color=GRAY, linewidth=.7, linestyle=":")
-    swatches = [("LCS", light_blue), ("G-Eval", protocols[0][1]),
+    swatches = [("LCS", lcs_fill), ("G-Eval", protocols[0][1]),
                 ("Direct", protocols[1][1]), ("Truth-aware", protocols[2][1]),
-                ("Controls", light_purple), ("Surface baselines", light_yellow)]
-    fig.legend([Patch(facecolor=color, edgecolor="#a5a5a5", linewidth=.35)
+                ("Controls", control_fill), ("Surface baselines", surface_fill)]
+    fig.legend([Patch(facecolor=color, edgecolor="white", linewidth=.5)
                 for _, color in swatches], [label for label, _ in swatches],
                loc="upper center", ncol=6, frameon=False, bbox_to_anchor=(.5, 1.06),
                handlelength=1.3, columnspacing=1.0)
@@ -264,7 +269,7 @@ def resolution():
     fig, axes = plt.subplots(1,3,figsize=(7.1,2.8),layout="constrained")
     data={}
     for ax, group, title in zip(axes, ["increase","ORDER","CONTROL"],
-            ["Improving pairs: rise", "ORDER: exact kept", "CONTROL: exact kept"]):
+            ["Increasing pairs: rise", "ORDER: exact kept", "CONTROL: exact kept"]):
         for i, model in enumerate(MODELS):
             d=EX["e3"]["paired_differences"][model]["rating_truth_101-minus-rating_truth_5"][group]
             point(ax,d,i,BLUE if group=="increase" else ORANGE)
@@ -306,7 +311,7 @@ def information():
             axis(ax,f"{title} / "+("1–5" if scale=="5" else "0–100"),
                  LABELS if col==0 else [""]*7,(-30,32),True)
             panel_legend(ax, [("Text + claims − text only", BLUE, "o")] if col==0
-                         else [("Labelled − unlabelled claims", GREEN, "o")])
+                         else [("Labeled − unlabeled claims", GREEN, "o")])
             ax.set_xlabel("Change in rise (percentage points)")
     save(fig,"fig_controls_information",data)
 
@@ -330,7 +335,7 @@ def tables():
         rows.append([n,rate("lcs","increase","r"),rate("lcs","ORDER","t"),rate("lcs","CONTROL","t"),
                      rate("rating_truth_5","increase","r"),rate("rating_truth_101","increase","r")])
     table("tab_presentation_panel.tex","tab:panel-results",
-          r"Results on the seven-model subset (\%, available pairs in parentheses). LCS uses the first five-call graph aggregate; ratings use three-call means. Eligible counts are 108 improving, 36 ORDER and 144 CONTROL pairs. GLM's graph results use only its available pairs; comparisons of scores use shared pairs.",
+          r"Results on the seven-model subset (\%, available pairs in parentheses). LCS uses the first five-call graph aggregate; ratings use three-call means. Eligible counts are 108 increasing, 36 ORDER and 144 CONTROL pairs. GLM's graph results use only its available pairs; comparisons of scores use shared pairs.",
           ["Model","LCS rise","LCS ORDER","LCS CONTROL","Rating 1--5 rise","Rating 0--100 rise"],rows,"lrrrrr")
     rows=[]
     for m,n in zip(MODELS,LABELS):
@@ -349,7 +354,7 @@ def tables():
         d=REVIEW["graphs"]["graph_gpt6"][key]
         rows.append([name,*[f"{d[k]:.1f}" for k in ["inc_rise","joint","inv_kept"]]])
     table("tab_presentation_variants.tex","tab:variants-brief",
-          r"Brief scoring comparison on the same GPT-6 graphs from the full release (\%; 540 improving pairs, 180 increasing ladders, 888 invariance pairs). The signed sum is the companion paper's weighted variant; the unweighted count is an additional baseline. This table does not evaluate clause or independent evidence anew.",
+          r"Brief scoring comparison on the same GPT-6 graphs from the full release (\%; 540 increasing pairs, 180 increasing ladders, 888 invariance pairs). The signed sum is the companion paper's weighted variant; the unweighted count is an additional baseline. This table does not evaluate clause or independent evidence anew.",
           ["Score","Rise","Joint pass","Kept"],rows,"lrrr")
     rows=[]
     keys=[("length","Length"),("markersfull","Full marker count"),("compplus","Post-hoc composite"),
@@ -360,7 +365,7 @@ def tables():
         d=REF["rates"][k]
         rows.append([n,*[f"{d[t]:.1f}" for t in ["CONFLICT_rise","CHAIN_rise","SIGN_rise","ORDER_kept","CONTROL_kept"]]])
     table("tab_presentation_types.tex","tab:ref-types",
-          r"Selected reference results by ladder type (\%). Increasing types report rise; ORDER and CONTROL report exact kept. Each primary type contributes 180 pairs; CONTROL contributes 708. The single pairwise control reports net ties. Gold results are 100 throughout by construction.",
+          r"Selected reference results by ladder type (\%). Increasing types report rise; ORDER and CONTROL report exact kept. CONFLICT, CHAIN, SIGN and ORDER contribute 180 pairs each; CONTROL contributes 708. The single pairwise control reports net ties. Gold results are 100 throughout by construction.",
           ["Evaluator","CONFLICT","CHAIN","SIGN","ORDER","CONTROL"],rows,"lrrrrr")
 
 
@@ -368,11 +373,20 @@ def model_key():
     lines = ["% Generated by scripts/locobench_presentation.py.",
              r"\begingroup\centering\small",
              r"\captionsetup{type=table}",
-             r"\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}",
-             r"\toprule", r"Short name & Full model name \\", r"\midrule"]
-    lines += [short+" & "+full+r" \\" for short, full in MODEL_NAMES.items()]
+             r"\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xll@{}}",
+             r"\toprule", r"Short name & Full model name & Weights & Calls \\",
+             r"\midrule"]
+    # Frontier judges make one sweep call per prompt; open-weight judges average three.
+    frontier = {"GPT-6", "GPT-6 Luna", "Haiku 5.5"}
+    for short, full in MODEL_NAMES.items():
+        kind, calls = (("closed", r"\dzSweepFrontierRunsWord{}") if short in frontier
+                       else ("open", r"\dzSweepOpenRunsWord{}"))
+        lines.append(f"{short} & {full} & {kind} & {calls} \\\\")
     lines += [r"\bottomrule", r"\end{tabularx}",
-              r"\caption{Judge model names used throughout the paper and appendix.}",
+              r"\caption{Judge model names used throughout the paper and appendix. Calls: sweep "
+              r"calls per prompt and response; closed-weight (frontier) judges make one and "
+              r"open-weight judges average several; sweep judges run at the provider's default temperature, and GLM with low "
+              r"reasoning effort. Pairwise protocols make one call per presentation order.}",
               r"\label{tab:model-ids}", r"\endgroup"]
     (PAPER/"tab_model_names.tex").write_text("\n".join(lines)+"\n")
 

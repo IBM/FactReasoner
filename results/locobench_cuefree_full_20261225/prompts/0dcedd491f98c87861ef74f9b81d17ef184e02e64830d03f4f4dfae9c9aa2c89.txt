@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The physical rationale for the search is straightforward: primordial gravitational waves from cosmic inflation would imprint a curl-like B-mode pattern on the polarization of the cosmic microwave background, which is why degree-scale polarimetry became the decisive observational target of the past decade. The BICEP2 telescope made its observations from the Atacama Desert in Chile.
+
+In March 2014 the BICEP2 collaboration reported a detection of B-mode polarization at degree angular scales; expressed in terms of the amplitude of tensor perturbations, that is to say, the collaboration reported a tensor-to-scalar ratio of r = 0.20. The announcement was presented as the first observational handle on the energy scale of inflation, and it was scrutinized within weeks by specialists in Galactic emission.
+
+The BICEP2 instrument observed the microwave sky at a single frequency of 150 gigahertz, whereas polarized emission from Galactic dust produces a B-mode signal that mimics the inflationary signature. Precisely because dust can counterfeit the cosmological pattern in this way, Raphael Flauger and David Spergel argued that the BICEP2 team had underestimated the polarized dust foreground in its observing field. After that critique began to circulate, the Planck collaboration released maps of polarized Galactic dust emission in September 2014. Planck's polarized dust maps for the BICEP2 region were first published in 2016, a chronology that cannot be squared with their appearance in September of 2014. The September 2014 dust release was followed, on 30 January 2015, by the public appearance of the joint BICEP2/Keck Array and Planck analysis.
+
+Dust emission and primordial B modes have different brightness spectra across microwave frequencies, and that difference brought about observations with the Keck Array at 95 gigahertz, which supplied a second frequency channel for foreground separation. The measurements from that second frequency channel show that the joint BICEP2/Keck Array and Planck analysis found no statistically significant evidence of primordial B-mode polarization. Either that null outcome is what the joint treatment of the data delivered, or the joint analysis confirmed a statistically significant detection of primordial B-mode polarization; one of the two must be the case, and they cannot both be.
+
+The episode is therefore a textbook case of adjudication by instrument rather than by argument. Competing readings of a single-band measurement could be weighed against each other indefinitely, since the cosmological and Galactic interpretations predicted the same angular pattern on the sky; what closed the question was the acquisition of data at a second wavelength and the sharing of foreground maps between collaborations, which converted an interpretive dispute into a measurable separation of components. The reported amplitude was accordingly replaced by an upper limit on r, and the search for inflationary B modes continued with multi-frequency instruments designed from the outset to characterize dust.", atoms={"1": "Primordial gravitational waves from cosmic inflation would imprint a curl-like B-mode pattern on cosmic microwave background polarization.", "2": "BICEP2 reported a detection of B-mode polarization at degree angular scales.", "3": "BICEP2 reported a tensor-to-scalar ratio of r = 0.20.", "4": "The BICEP2 instrument observed the microwave sky at a single frequency of 150 gigahertz.", "5": "The BICEP2 telescope made its observations from the Atacama Desert in Chile.", "6": "Polarized emission from Galactic dust produces a B-mode signal that mimics the inflationary signature.", "7": "Raphael Flauger and David Spergel argued that the BICEP2 team had underestimated the polarized dust foreground in its observing field.", "8": "The Planck collaboration released maps of polarized Galactic dust emission in September 2014.", "9": "Planck's polarized dust maps for the BICEP2 region were first published in 2016.", "10": "Dust emission and primordial B modes have different brightness spectra across microwave frequencies.", "11": "The Keck Array observed at 95 gigahertz, supplying a second frequency channel for foreground separation.", "12": "The joint BICEP2/Keck Array and Planck analysis was made public on 30 January 2015.", "13": "The joint analysis found no statistically significant evidence of primordial B-mode polarization.", "14": "The joint analysis confirmed a statistically significant detection of primordial B-mode polarization."})

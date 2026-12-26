@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute over whether a model's benchmark score reflects genuine generalization or the recall of contaminated training text cannot be settled by further inspection of performance on the contested benchmark itself, since any score on that benchmark is compatible with either reading. It is settled instead by measurements that the training corpus could not have anticipated, of which two kinds carry most of the argumentative weight: newly authored test material, and direct audits of what the pretraining data actually contained.
+
+GSM8K is a benchmark of grade school math word problems released by OpenAI. Scale AI researchers constructed GSM1k as a fresh benchmark matched to GSM8K's difficulty and distribution. Human annotators authored the GSM1k problems after GSM8K was published. The GSM8K training split contains 85,000 problems. Building GSM1k resulted in a workable estimation procedure: researchers estimate overfitting by comparing a model's accuracy on an original benchmark with its accuracy on a distribution-matched replica.
+
+The Scale AI study reported accuracy drops of up to 13 percent on GSM1k for some model families. A large accuracy decline from the original benchmark to its held-out replica indicates reliance on memorized items; that is, scoring much worse on the fresh replica than on the original benchmark shows that the model had partly memorized the original. Read against that standard, the double-digit drops recorded on GSM1k are evidence that benchmark test items were included in the model's pretraining corpus. Paraphrased versions of the benchmark items circulated in web pages that were scraped for training, and at least one of these two conduits, the verbatim test items in the corpus or the scraped paraphrases, carried the leakage, perhaps both. N-gram overlap searches identify verbatim benchmark text inside pretraining corpora, and a positive match of that kind confirms that the test items sat in the training data; canary GUID strings, by contrast, prevent web crawlers from copying benchmark data into training corpora.
+
+A further line of attack holds a problem's surface structure fixed and varies only what fills it. Mirzadeh and colleagues reported that model accuracy declined when the numerical values in problems were altered; that decline was brought about by the GSM-Symbolic benchmark, which generates problem variants from symbolic templates by substituting names and numerical values. Where accuracy moves with substitutions that leave the required reasoning entirely untouched, the generalization reading cannot be sustained, and the contamination reading is what the evidence leaves standing.", atoms={"1": "GSM8K is a benchmark of grade school math word problems released by OpenAI.", "2": "Scale AI researchers constructed GSM1k as a fresh benchmark matched to GSM8K's difficulty and distribution.", "3": "Human annotators authored the GSM1k problems after GSM8K was published.", "4": "The GSM8K training split contains 85,000 problems.", "5": "Researchers estimate overfitting by comparing a model's accuracy on an original benchmark with its accuracy on a distribution-matched replica.", "6": "The Scale AI study reported accuracy drops of up to 13 percent on GSM1k for some model families.", "7": "A large accuracy decline from the original benchmark to its held-out replica indicates reliance on memorized items.", "8": "Scoring much worse on the fresh replica than on the original benchmark shows that the model had partly memorized the original.", "9": "Benchmark test items were included in the model's pretraining corpus.", "10": "Paraphrased versions of the benchmark items circulated in web pages that were scraped for training.", "11": "N-gram overlap searches identify verbatim benchmark text inside pretraining corpora.", "12": "Canary GUID strings prevent web crawlers from copying benchmark data into training corpora.", "13": "The GSM-Symbolic benchmark generates problem variants from symbolic templates by substituting names and numerical values.", "14": "Mirzadeh and colleagues reported that model accuracy declined when the numerical values in problems were altered."})

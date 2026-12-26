@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Discriminating an infectious collapse from a physiological one in an orchard requires the pathologist to test two explanations that converge on identical wilting symptoms yet diverge in mechanism, in the spatial pattern of death they produce, and in the laboratory evidence each leaves behind. Phytophthora cinnamomi is a soil-borne pathogen that causes root and collar rot in orchard trees, whereas the rival explanation turns on the physical condition of the soil rather than on any organism attacking the tree. Root asphyxiation results from oxygen depletion in the rhizosphere of waterlogged soil, a purely physical shortage of gas exchange around the root; a condition of that kind cannot be confirmed by isolating an anaerobic bacterium from the discoloured root cortex.
+
+Field diagnosis proceeds from the crown outward. Excavating the feeder roots of affected trees is a standard step in diagnosing orchard dieback, and it is carried out before any tissue is placed on a culture medium. In contrast to the oxygen starvation of a waterlogged rhizosphere, Phytophthora collar infections show a sharp margin between discoloured necrotic cambium and healthy tissue, so the pathologist cuts into the bark at the collar and reads that boundary directly. Plating necrotic root tissue onto PARP selective medium is used to recover Phytophthora from symptomatic trees. Phytophthora cinnamomi is a true fungus classified within the Ascomycota.
+
+The laboratory results for this orchard admit of only one of two readings. Either root and soil samples from the affected block contained no Phytophthora propagules, or Phytophthora cinnamomi was recovered from root samples taken in the affected block; one of the two is the case, and they are not both the case. Instrumentation settles the physiological side of the question: tensiometers and soil moisture sensors record how long the root zone remained at or above saturation, and the traces from this block show that the root zone remained saturated for extended periods after the irrigation change. At least one of two conditions therefore obtained in the affected block — prolonged saturation of the root zone, or a soil-borne pathogen present in the root zone of the affected trees — and perhaps both held together.
+
+The decisive discrimination comes from mapping the dead trees onto the topography of the block. The extended saturation of the root zone caused the distribution of tree death that the survey recorded, whereas the presence of a soil-borne pathogen in the root zone of those trees carries no comparable topographic signature. Tree mortality was concentrated in the low-lying depressions of the block where water ponded, and that concentration confirms the finding of the diagnostic review board, namely that the dieback was caused by root asphyxiation following the irrigation change. Where the field pattern and the irrigation record converge in this way, they govern the final diagnosis.", atoms={"1": "Phytophthora cinnamomi is a soil-borne pathogen that causes root and collar rot in orchard trees.", "2": "Root asphyxiation results from oxygen depletion in the rhizosphere of waterlogged soil.", "3": "Root asphyxiation is confirmed by isolating an anaerobic bacterium from the discoloured root cortex.", "4": "Excavating feeder roots of affected trees is a standard step in diagnosing orchard dieback.", "5": "Phytophthora collar infections show a sharp margin between discoloured necrotic cambium and healthy tissue.", "6": "Plating necrotic root tissue onto PARP selective medium is used to recover Phytophthora from symptomatic trees.", "7": "Phytophthora cinnamomi is a true fungus classified within the Ascomycota.", "8": "Root and soil samples from the affected block contained no Phytophthora propagules.", "9": "Phytophthora cinnamomi was recovered from root samples taken in the affected block.", "10": "Tensiometers and soil moisture sensors record how long the root zone remained at or above saturation.", "11": "The orchard root zone remained saturated for extended periods after the irrigation change.", "12": "A soil-borne pathogen was present in the root zone of the affected trees.", "13": "Tree mortality was concentrated in the low-lying depressions of the block where water ponded.", "14": "The diagnostic review board concluded that the dieback was caused by root asphyxiation following the irrigation change."})

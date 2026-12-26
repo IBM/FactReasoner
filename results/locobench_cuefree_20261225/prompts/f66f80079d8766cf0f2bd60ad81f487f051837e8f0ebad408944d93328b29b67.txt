@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attributing a bridge failure to design or to execution is a problem of reconciling the physical record of the structure with the paper record of the decisions made about it, and the Florida International University walkway offers a model of how the two are brought together. When the pedestrian bridge collapsed onto an open roadway during construction, the gravity of the event led the National Transportation Safety Board to take charge of the federal investigation. The investigators' first obligation was to establish precisely what the structure was doing in the period leading up to the failure. Structural cracking was documented at the north end of the span in the days before the collapse. Workers were re-tensioning post-tensioning rods in a diagonal member at the moment the span fell.
+
+Out of that record two candidate explanations arise, and at least one of them is true, perhaps both: the contractor left the span unshored during the re-tensioning operation; the design drawings understated the shear demand at the critical truss node. The federal inquiry so constituted led directly to the principal technical exercise of the case. Forensic engineers rebuilt the structural model using finite element analysis to recompute member capacities. Tensile testing of recovered reinforcing steel showed that it met the specified yield strength. Those recomputed capacities confirm the understatement of shear demand in the drawings. By contrast with the reinforcing steel, the concrete as placed was deficient: concrete cylinder tests showed compressive strengths forty percent below specification.
+
+The documentary and regulatory record runs parallel to this laboratory work. The Occupational Safety and Health Administration issued citations to the construction contractor after the collapse. The peer reviewer's scope of work omitted a capacity check of the critical nodal region. The citations issued against the contractor show that the span was indeed left without shoring while the rods were being re-tensioned.
+
+Only against an assembled record of this kind can a probable cause be stated, and the competing versions must then be measured against one another. The probable cause was overloading of the deck by parked construction equipment. The probable cause of the collapse was errors in the design firm's load and capacity calculations; overloading by parked equipment and miscalculation of loads and capacities cannot both have brought the span down. That is to say, the failure is attributable to the engineer of record miscalculating structural demand and resistance. The gap left in the peer reviewer's scope indicates exactly that attribution, since the one independent check capable of catching the error at the node was never carried out. Where the design firm and the contractor each point at the other, it is this interlocking of recomputed mechanics, material testing and the audit trail of review that decides between them.", atoms={"1": "The pedestrian bridge collapsed onto an open roadway during construction.", "2": "The National Transportation Safety Board led the federal investigation into the collapse.", "3": "Structural cracking was documented at the north end of the span in the days before the collapse.", "4": "Workers were re-tensioning post-tensioning rods in a diagonal member at the moment the span fell.", "5": "The contractor left the span unshored during the re-tensioning operation.", "6": "The design drawings understated the shear demand at the critical truss node.", "7": "Forensic engineers rebuilt the structural model using finite element analysis to recompute member capacities.", "8": "Tensile testing of recovered reinforcing steel showed it met the specified yield strength.", "9": "Concrete cylinder tests showed compressive strengths forty percent below specification.", "10": "The Occupational Safety and Health Administration issued citations to the construction contractor after the collapse.", "11": "The peer reviewer's scope of work omitted a capacity check of the critical nodal region.", "12": "The probable cause was overloading of the deck by parked construction equipment.", "13": "The probable cause of the collapse was errors in the design firm's load and capacity calculations.", "14": "The failure is attributable to the engineer of record miscalculating structural demand and resistance."})

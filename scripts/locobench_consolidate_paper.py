@@ -313,7 +313,7 @@ def main() -> None:
     table("tab_consolidated_stability.tex","llrrr",r"Model & Method & ORDER kept & CONTROL kept & Separation",
           separation_rows,r"Kept and separation in the equal-call comparison (\%, with pointwise 95\% question-cluster intervals). "
           r"Kept averages tied-pair proportions within families, then families: 60 ORDER families and 236 CONTROL families. "
-          r"Separation uses all 540 improving and 888 invariant pairs and half credit for equal changes; it depends on the score readout.","tab:stability-summary")
+          r"Separation uses all 540 increasing and 888 invariance pairs and half credit for equal changes; it depends on the score readout.","tab:stability-summary")
 
     # Keep the main matched comparison in the same renderer as the new displays.
     rows=[]
@@ -323,9 +323,9 @@ def main() -> None:
                      interval(v["paired"]["lcs_minus_rating"]["joint"],True)])
     # Caption numbers are paper macros (all-numbers-from-macros rule), not literals.
     table("tab_next_main.tex","lrrr",r"Model & LCS & Fine rating & Difference [\dzCiLevel{}\% CI]",rows,
-          r"\textbf{At equal calls, LCS beats ratings.} Joint pass (\%) on "
+          r"\textbf{Equal call counts.} Joint pass (\%) on "
           r"\nIncLadders{} ladders; each model makes \dzFreshCallsWord{} calls per response: graphs "
-          r"for LCS or truth-aware \dzFineScaleMin{}--\dzFineScaleMax{} ratings.","tab:next-main",False)
+          r"for LCS or truth-aware \dzFineScaleMin{}--\dzFineScaleMax{} ratings (fine rating).","tab:next-main",False)
 
     # App. F.1: the same five-call comparison by ladder type, with rise as well as joint pass.
     type_rows=[]

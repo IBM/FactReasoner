@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="A failure investigation of this kind proceeds by establishing what each diagnostic technique can and cannot resolve, and only then asking which account of the event the whole body of evidence will carry. Dissolved gas analysis measures fault gases dissolved in the transformer's insulating oil. Acetylene in transformer oil is a marker of high-energy electrical arcing. Acetylene is produced in large quantities by normal thermal ageing below 150 degrees Celsius, and such routine low-temperature generation cannot be squared with acetylene's standing as a signature of arcing energy. Carbon dioxide dissolved in the oil is the primary indicator of arcing within the winding, an attribution that likewise rules out acetylene being the marker of high-energy arcing, since the two assignments cannot both hold.
+
+Digital fault recorders capture current and voltage waveforms at sub-millisecond resolution, and historical oil sample trends establish whether gas concentrations rose gradually before the failure; waveform capture at sub-millisecond resolution cannot be squared with the slow history of gas concentrations being settled from archived samples. Surge counters fitted to lightning arresters record the number of surge discharges, that tally being produced by the steep-fronted restrike overvoltages which vacuum circuit breaker operation can generate. The waveform record resolved to fractions of a millisecond is precisely what shows that a restriking vacuum interrupter imposes steep-fronted overvoltages on the transformer terminals, since nothing coarser would capture a front of that duration. Whereas the trend running through successive archived oil samples speaks to accumulation over months, the arrester's surge counter registers nothing but a tally of discrete discharge events.
+
+Furan analysis of the oil estimates the degree of polymerisation of the paper insulation. Dielectric dissipation factor measurement assesses the condition of the insulation system. Applied to the failed unit, the furan determination resulted in the winding paper sample returning a degree of polymerisation of 180; in other words, the average cellulose chain in the winding paper sample contained 180 glucose units. Whereas the surge counter reading can at best establish how often the arrester has conducted, a figure of 180 fixes the mechanical fragility of the paper at the moment the unit failed.
+
+Sweep frequency response analysis detects winding displacement and mechanical deformation. Internal inspection after de-tanking locates the physical failure site on the windings. The investigator's task is then one of sequencing: the electrical records fix the instant and shape of the disturbance, the chemical records fix the condition of the insulation that received it, and the mechanical findings fix where the dielectric finally gave way. An internal origin is sustained where degraded insulation is already evident and no external disturbance of adequate severity appears on record; an external origin is sustained where a severe terminal transient is documented and the solid insulation is otherwise in sound order. Where the two bodies of evidence remain opposed, the discrepancy is itself the finding to be explained, and the work proceeds by identifying which instrument's scope has been exceeded.", atoms={"1": "Dissolved gas analysis measures fault gases dissolved in the transformer's insulating oil.", "2": "Acetylene in transformer oil is a marker of high-energy electrical arcing.", "3": "Acetylene is produced in large quantities by normal thermal ageing below 150 degrees Celsius.", "4": "Carbon dioxide dissolved in the oil is the primary indicator of arcing within the winding.", "5": "Digital fault recorders capture current and voltage waveforms at sub-millisecond resolution.", "6": "Historical oil sample trends establish whether gas concentrations rose gradually before the failure.", "7": "Vacuum circuit breaker operation can produce steep-fronted restrike overvoltages.", "8": "Surge counters fitted to lightning arresters record the number of surge discharges.", "9": "Furan analysis of the oil estimates the degree of polymerisation of the paper insulation.", "10": "Dielectric dissipation factor measurement assesses the condition of the insulation system.", "11": "The winding paper sample returned a degree of polymerisation of 180.", "12": "The average cellulose chain in the winding paper sample contained 180 glucose units.", "13": "Sweep frequency response analysis detects winding displacement and mechanical deformation.", "14": "Internal inspection after de-tanking locates the physical failure site on the windings."})

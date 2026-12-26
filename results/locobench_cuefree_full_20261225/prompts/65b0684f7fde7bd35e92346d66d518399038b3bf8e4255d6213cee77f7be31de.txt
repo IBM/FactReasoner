@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Where an operator and a fabricator advance incompatible accounts of a vessel failure, engineers resolve the dispute by reconstructing the event from physical and process evidence rather than by weighing assertions against one another. The vessel ruptured while in service at the operator's plant, and the violence of that rupture killed two workers. Either that fatal outcome is what occurred or no workers were injured in the rupture; one of the two must be the case, and they cannot both be. The operator attributed the rupture to a welding defect introduced during fabrication, whereas the fabricator attributed the rupture to operation above the vessel's design pressure.
+
+Neither account is decisive on its own, so the inquiry turns first to evidence that could only be gathered after the vessel had burst. Investigators recovered fragments of the ruptured vessel shell for metallurgical examination. Chevron markings on the fracture surface were traced back to locate the fracture origin. Scanning electron microscopy of the origin region revealed cleavage fracture features.
+
+Two general propositions about laboratory practice govern how a surface of this kind is read, and they must be stated before any conclusion is drawn from it. Cleavage fracture surfaces display striations whose spacing records the number of pressure cycles endured. Charpy V-notch testing measures the rate of fatigue crack growth in weld metal, a proposition that cannot be squared with the fracture morphology recorded at the initiation site; the two readings of that surface cannot both stand.
+
+The plant's distributed control system archive supplied the pressure and temperature history for the hours preceding the rupture, and that record led to finite element analysis being used to estimate the stress state at the fracture initiation site. The computed stresses are then compared with the vessel's design basis and with the as-built quality of its seams. On the strength of the full record, at least one of two conditions obtained, and perhaps both: the longitudinal seam weld contained a lack-of-fusion flaw created during fabrication, and the vessel was operated at a pressure above its maximum allowable working pressure. The hour-by-hour trace retrieved from the control system archive is what establishes the second of these conditions.
+
+Only once the initiation site, the fracture mode and the service history have been fixed in this way can responsibility be apportioned between the shop and the plant. Where a fabrication flaw and an overpressure excursion coexist, the engineering question becomes which of them would have been sufficient alone, and that question is settled by comparing the critical flaw size calculated for the measured stress with the dimensions of the flaw actually present, not by the narrative either party prefers.", atoms={"1": "The pressure vessel ruptured while in service at the operator's plant.", "2": "Two workers were killed by the rupture.", "3": "No workers were injured in the rupture.", "4": "The operator attributed the rupture to a welding defect introduced during fabrication.", "5": "The fabricator attributed the rupture to operation above the vessel's design pressure.", "6": "Investigators recovered fragments of the ruptured vessel shell for metallurgical examination.", "7": "Chevron markings on the fracture surface were traced back to locate the fracture origin.", "8": "Scanning electron microscopy of the origin region revealed cleavage fracture features.", "9": "Cleavage fracture surfaces display striations whose spacing records the number of pressure cycles endured.", "10": "Charpy V-notch testing measures the rate of fatigue crack growth in weld metal.", "11": "The plant's distributed control system archive supplied the pressure and temperature history for the hours preceding the rupture.", "12": "Finite element analysis was used to estimate the stress state at the fracture initiation site.", "13": "The longitudinal seam weld contained a lack-of-fusion flaw created during fabrication.", "14": "The vessel was operated at a pressure above its maximum allowable working pressure."})

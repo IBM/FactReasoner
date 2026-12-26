@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between rival etiologies in a wildlife mortality event proceeds less by a single decisive test than by assembling converging lines of evidence against a firm case definition. Investigators fix the temporal and spatial boundaries of the event, characterise the exposures the animals shared, and then ask which candidate cause predicts the observed pattern of who died, where, and how quickly. Each candidate is treated as a hypothesis with determinate consequences for gross pathology, microbiology and toxicology, and the hypothesis whose consequences fail is discarded.
+
+The 2015 event in Kazakhstan remains the standard worked example. More than 200,000 saiga antelope died in central Kazakhstan in May 2015, on a scale that forced investigators to sample systematically rather than opportunistically: carcasses of known age and sex, water and forage from the calving grounds, and tissues preserved both frozen and in formalin, so that bacteriological and toxicological analyses could be run in parallel on the same individuals.
+
+Each affected saiga herd died within a span of a few days. The host range of the mortality then becomes decisive, since either mortality in the die-off was restricted to a single species, or several co-occurring vertebrate species died during the same event; one of the two must hold, and they cannot both be true. Necropsies of the saiga carcasses revealed widespread internal haemorrhaging and tissue oedema. Histopathology distinguishes lesions produced by bacterial sepsis from lesions produced by chemical toxicity, a discrimination made at the level of cellular architecture. The brevity of each herd's collapse indicates that a toxic compound was present in the water the animals drank. The haemorrhage and oedema recorded at necropsy indicate that an infectious agent was circulating in the affected population, and at least one of the two — a toxic compound in the drinking water or a circulating infectious agent — was in play, perhaps both. Pasteurella multocida serotype B was isolated from tissue samples taken from the dead saiga, which confirms that an infectious agent was circulating in the population; in healthy saiga, by contrast, Pasteurella multocida lives harmlessly in the upper respiratory tract. Pasteurella multocida serotype B is transmitted between saiga by biting flies, and that fly-borne transmission is what brought the organism into circulation across the herds. Bacillus anthracis was confirmed as the agent responsible for the 2015 saiga die-off, a finding that cannot be squared with the recovery of Pasteurella multocida serotype B from the carcasses.
+
+Cross-case comparison belongs to the same toolkit, because a second die-off with a different causal profile sharpens the diagnostic criteria applied to the first. Cyanobacterial neurotoxins in seasonal waterholes, implicated in the Botswana elephant deaths, led to the loss of approximately 350 elephants in Botswana's Okavango Delta in 2020. The Botswana investigation shows how an environmental hypothesis earns its place: a toxin must be demonstrably present in a medium the animals actually used, at a dose sufficient to kill, with lesions and behavioural signs matching its known mode of action, and with its spatial distribution matching the distribution of carcasses. Where those conditions fail, the burden of explanation returns to the microbiological evidence.", atoms={"1": "More than 200,000 saiga antelope died in central Kazakhstan in May 2015.", "2": "Each affected saiga herd died within a span of a few days.", "3": "Mortality in the die-off was restricted to a single species.", "4": "Several co-occurring vertebrate species died during the same event.", "5": "Necropsies of the saiga carcasses revealed widespread internal haemorrhaging and tissue oedema.", "6": "Histopathology distinguishes lesions produced by bacterial sepsis from lesions produced by chemical toxicity.", "7": "A toxic compound was present in the water the animals drank.", "8": "An infectious agent was circulating in the affected population.", "9": "Pasteurella multocida serotype B was isolated from tissue samples taken from the dead saiga.", "10": "Pasteurella multocida lives harmlessly in the upper respiratory tract of healthy saiga.", "11": "Pasteurella multocida serotype B is transmitted between saiga by biting flies.", "12": "Bacillus anthracis was confirmed as the agent responsible for the 2015 saiga die-off.", "13": "Cyanobacterial neurotoxins in seasonal waterholes were implicated in the Botswana elephant deaths.", "14": "Approximately 350 elephants died in Botswana's Okavango Delta in 2020."})

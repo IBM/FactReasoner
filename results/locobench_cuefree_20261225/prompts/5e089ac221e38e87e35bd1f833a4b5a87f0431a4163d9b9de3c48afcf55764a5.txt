@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="When a laboratory report and a connoisseur's eye appear to point in opposite directions, the dispute is adjudicated not by ranking the two kinds of expertise but by specifying what each is competent to decide. The first step is to interrogate each physical technique for the limits built into its own procedure. Dendrochronology dates oak panel supports by matching tree-ring sequences to regional reference chronologies, and the structure of that matching procedure thereby determines exactly what such a date delivers. Dendrochronology yields an earliest possible felling date for the tree used in a panel. The technique establishes the exact year in which a panel painting was executed.
+
+Consider the terms in which a panel dispute is ordinarily posed. Either the oak panel came from a tree felled before 1550, or it came from a tree felled after 1550; one of these holds, and they cannot both hold. Whichever obtains narrows the field of candidate workshops without by itself naming a hand. Pigment identification supplies a second order of chronological marker. Titanium white became commercially available to artists in the 1920s. Titanium white appears routinely in paintings produced during the 1850s.
+
+With pigments, stratigraphy matters as much as chemistry, since paint can be added to a surface long after the picture itself is finished. At least one of two accounts must hold, and perhaps both: the anachronistic pigment belongs to a later restoration campaign, or the painting was executed after the master's death. In the case at hand, the attribution committee concluded that the anachronistic pigment belonged to a nineteenth-century restoration rather than the original paint layer; in other words, the offending material came from a later campaign of repair and not from the artist's own hand, a finding that rules out any claim that the painting was executed after the master's death.
+
+Van Meegeren's forged paintings contained phenol-formaldehyde resin; the presence of that modern binder indicates that he was convicted of forgery in 1947. That such a resin could be detected at all indicates the general principle on which adjudication rests: technical evidence can exclude an attribution without establishing authorship. Connoisseurial judgment, by contrast, rests on comparison with securely documented works by the artist. The two forms of expertise therefore enter the argument at different points, and a responsible committee treats a laboratory result as a constraint on the field of possible authors rather than as a verdict about hands, reserving the positive ascription for the comparative argument while declining any ascription that the materials render impossible.", atoms={"1": "Dendrochronology dates oak panel supports by matching tree-ring sequences to regional reference chronologies.", "2": "Dendrochronology yields an earliest possible felling date for the tree used in a panel.", "3": "Dendrochronology establishes the exact year in which a panel painting was executed.", "4": "The oak panel came from a tree felled before 1550.", "5": "The oak panel came from a tree felled after 1550.", "6": "Titanium white became commercially available to artists in the 1920s.", "7": "Titanium white appears routinely in paintings produced during the 1850s.", "8": "The anachronistic pigment belongs to a later restoration campaign.", "9": "The painting was executed after the master's death.", "10": "The attribution committee concluded that the anachronistic pigment belonged to a nineteenth-century restoration rather than the original paint layer.", "11": "Van Meegeren's forged paintings contained phenol-formaldehyde resin.", "12": "Han van Meegeren was convicted of forgery in 1947.", "13": "Technical evidence can exclude an attribution without establishing authorship.", "14": "Connoisseurial judgment rests on comparison with securely documented works by the artist."})

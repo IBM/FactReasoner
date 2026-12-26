@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between a monetary-stimulus account of the 2021-2023 price surge and a supply-disruption account begins from a simple premise: at least one of two conditions held in that period, and perhaps both, namely that aggregate demand was lifted above pre-pandemic trend by fiscal transfers and low policy rates, and that pandemic-era production and shipping networks were physically disrupted. The scale of the episode is a separate matter of measurement. US headline CPI inflation reached 9.1 percent year over year in June 2022, which shows that headline CPI inflation peaked below 10 percent during the 2021-2023 episode. Either that peak stayed under the double-digit threshold or headline CPI inflation peaked at or above 10 percent during the episode: one of those two holds, and not the other.
+
+The demand-side case rests on the size and the timing of the stimulus. The American Rescue Plan Act of March 2021 authorized roughly $1.9 trillion in fiscal support, and that transfer of purchasing power onto household balance sheets drove employers' demand for workers far beyond the pool of available labor. The ratio of posted job vacancies to unemployed workers in the United States reached about two to one in March 2022, and that one statistic shows what the two authors of the leading study concluded: Bernanke and Blanchard attributed the initial 2021 inflation surge primarily to an overheated labor market. Any attribution of the first leg of the surge primarily to labor-market overheating cannot be squared with the conclusion the two authors reached, which was that commodity price shocks and sectoral shortages, rather than labor market tightness, dominated the initial rise in inflation.
+
+Relative prices supply the discriminating test, since a monetary impulse lifts prices across the board while a physical bottleneck lifts them in the specific goods that have become scarce. US used vehicle prices rose about 45 percent year over year in June 2021. The Federal Reserve's first policy rate increase of the cycle came in September 2021. The price movement in that market was concentrated in a single shortage-hit category rather than spread evenly across the consumption basket, which is the signature of a quantity constraint on supply.
+
+Spot container shipping rates on Asia-to-US routes rose more than fivefold between early 2020 and late 2021, which shows that the New York Fed's Global Supply Chain Pressure Index reached its record peak in December 2021. That record reading in global supply-chain pressure confirms the verdict of the Bernanke-Blanchard study, because the physical constraint the index measures bound most tightly in the very quarters when consumer prices first accelerated. As those pressures unwound from the December 2021 peak, the consequence was that US core PCE inflation declined substantially during 2023 with the unemployment rate remaining near 4 percent. A disinflation of that shape is what settles the dispute: an overheating account requires slack to be created before price growth subsides, while a bottleneck account predicts exactly the costless unwinding that the data record.", atoms={"1": "Aggregate demand was lifted above pre-pandemic trend by fiscal transfers and low policy rates.", "2": "Pandemic-era production and shipping networks were physically disrupted.", "3": "US headline CPI inflation reached 9.1 percent year over year in June 2022.", "4": "US headline CPI inflation peaked below 10 percent during the 2021-2023 episode.", "5": "US headline CPI inflation peaked at or above 10 percent during the 2021-2023 episode.", "6": "The American Rescue Plan Act of March 2021 authorized roughly $1.9 trillion in fiscal support.", "7": "The ratio of posted job vacancies to unemployed workers in the United States reached about two to one in March 2022.", "8": "Bernanke and Blanchard attributed the initial 2021 inflation surge primarily to an overheated labor market.", "9": "The Bernanke-Blanchard study concluded that commodity price shocks and sectoral shortages, rather than labor market tightness, dominated the initial rise in inflation.", "10": "US used vehicle prices rose about 45 percent year over year in June 2021.", "11": "The Federal Reserve's first policy rate increase of the cycle came in September 2021.", "12": "Spot container shipping rates on Asia-to-US routes rose more than fivefold between early 2020 and late 2021.", "13": "The New York Fed's Global Supply Chain Pressure Index reached its record peak in December 2021.", "14": "US core PCE inflation declined substantially during 2023 with the unemployment rate remaining near 4 percent."})

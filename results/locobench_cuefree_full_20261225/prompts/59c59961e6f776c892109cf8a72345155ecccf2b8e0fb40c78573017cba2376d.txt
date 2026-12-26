@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="SN 1987A was observed on 23 February 1987 in the Large Magellanic Cloud. The progenitor of SN 1987A was the blue supergiant star Sanduleak -69 202. SN 1987A was classified as a Type Ia supernova. Subsequently, the Kamiokande-II detector recorded 11 neutrino events from the collapse, and these remain the only direct probe of the stellar core at the moment of its implosion. The arrival times of those eleven events indicate the duration of the burst itself. A neutrino signal lasting about ten seconds indicates that a hot proto-neutron star formed and cooled rather than collapsing promptly into a black hole. The detected neutrino burst extended over roughly ten seconds, and it is that measured duration which shows the proto-neutron star inference to hold here. A cutoff far earlier than that cannot be squared with a burst of such length, and the neutrino signal from the collapse terminated abruptly after 0.5 seconds.
+
+The timing argument therefore had to be weighed against the observational record of the remnant itself, and that record was for a long time uniformly negative. In contrast to the inference of a hot proto-neutron star that survived its first seconds and cooled in place, searches for a pulsar in the remnant at radio, optical, and X-ray wavelengths returned null results for more than three decades; that is, no periodic pulsations have ever been confirmed from the compact remnant of SN 1987A. Even though no such confirmation has emerged, the central compact object is enshrouded in dense, optically thick dust. The central compact object radiates at an intrinsically low luminosity; at least one of that intrinsic faintness and the obscuring dust column, and perhaps both together, is enough to keep a surviving neutron star below the thresholds of every search mounted so far.
+
+Resolving the ambiguity thus required a diagnostic that did not depend on seeing the object directly, but on detecting the imprint its radiation leaves on the surrounding ejecta. The mid-infrared provided exactly that, because dust that is opaque to optical and soft X-ray photons is transparent at longer wavelengths, and the innermost ejecta act as a calorimeter for any hard radiation emerging from the center. JWST MIRI spectroscopy reported in 2024 detected narrow emission lines of ionized argon at the center of the remnant. The detection of those lines demonstrates the ionizing conditions prevailing at the remnant's core. The ionized argon lines require a central source of ultraviolet and X-ray ionizing photons. Chandra observations in 2005 detected a steady point X-ray source at the geometric center of the remnant.
+
+The case was accordingly settled not by a single decisive image but by a chain of inference in which each strand constrains a different physical possibility. The duration of the neutrino emission bounds the lifetime of the collapsing core before any horizon could form; the geometry and column density of the newly formed dust explain why three decades of imaging yielded nothing; and the ionization state of the innermost ejecta measures the high-energy output of whatever now occupies the center, whether that output is thermal emission from a cooling surface or the dissipation of a young pulsar's magnetosphere. Taken together, these constraints place the compact remnant of SN 1987A firmly within the range expected for a faint, dust-shrouded neutron star rather than a quiescent black hole, and they furnish a template for interpreting other core-collapse remnants whose compact objects remain undetected.", atoms={"1": "SN 1987A was observed on 23 February 1987 in the Large Magellanic Cloud.", "2": "The progenitor of SN 1987A was the blue supergiant star Sanduleak -69 202.", "3": "SN 1987A was classified as a Type Ia supernova.", "4": "The Kamiokande-II detector recorded 11 neutrino events from the collapse.", "5": "The detected neutrino burst extended over roughly ten seconds.", "6": "A neutrino signal lasting about ten seconds indicates that a hot proto-neutron star formed and cooled rather than collapsing promptly into a black hole.", "7": "The neutrino signal from the collapse terminated abruptly after 0.5 seconds.", "8": "Searches for a pulsar in the remnant at radio, optical, and X-ray wavelengths returned null results for more than three decades.", "9": "No periodic pulsations have ever been confirmed from the compact remnant of SN 1987A.", "10": "The central compact object is enshrouded in dense, optically thick dust.", "11": "The central compact object radiates at an intrinsically low luminosity.", "12": "JWST MIRI spectroscopy reported in 2024 detected narrow emission lines of ionized argon at the center of the remnant.", "13": "The ionized argon lines require a central source of ultraviolet and X-ray ionizing photons.", "14": "Chandra observations in 2005 detected a steady point X-ray source at the geometric center of the remnant."})

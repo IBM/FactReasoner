@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Claims of quantum advantage are adjudicated as contests between two moving targets: the measured performance of a device, and the best classical procedure anyone has yet devised for the same task. The dispute over the first large sampling experiment illustrates the procedure. Google announced a quantum supremacy result using its Sycamore processor in October 2019. The Sycamore processor used 53 superconducting qubits for the random circuit sampling task. Google reported that the random circuit sampling task took about 200 seconds on Sycamore, whereas it estimated that the same sampling task would require about 10,000 years on the Summit supercomputer.
+
+The decisive move in such disputes is never an inspection of the quantum processor; it is an attack on the classical estimate, and Google's October announcement drew one promptly. IBM responded that the Sycamore task could be completed classically in about 2.5 days using secondary storage on Summit. IBM's rebuttal stated that Summit could finish the Sycamore sampling task in 11 minutes. A classical completion measured in days cannot be squared with a projection of ten thousand years: the two cannot both be correct accounts of the cost of the same workload. After that exchange, Pan, Chen and Zhang reported a tensor-network classical simulation of the Sycamore sampling task on a GPU cluster. That simulation demonstrates what a later benchmarking review concluded, namely that the 10,000-year classical runtime estimate no longer held for the Sycamore task.
+
+A second line of adjudication asks whether the statistic used to certify the experiment can itself be reproduced without a quantum device. Linear cross-entropy benchmarking is the fidelity measure used to verify random circuit sampling experiments; classical spoofing algorithms, by contrast, have achieved cross-entropy benchmarking scores comparable to those of the quantum hardware.
+
+The same pattern of retraction appears in algorithmic theory, where advantage claims rest on asymptotic complexity comparisons rather than on wall-clock timings. Because Ewin Tang published a classical algorithm for the recommendation systems problem in 2018, the quantum recommendation system's exponential advantage over classical methods was thereby wiped out. Both the spoofing results and the collapse of that exponential separation show that credible advantage claims require benchmarking the quantum runtime against the best known classical algorithm rather than a naive simulation method. Researchers therefore treat any reported separation as provisional: it stands only until a classical method narrows it, and the burden lies with the claimant to specify the classical baseline precisely enough that others can attempt to beat it.", atoms={"1": "Google announced a quantum supremacy result using its Sycamore processor in October 2019.", "2": "The Sycamore processor used 53 superconducting qubits for the random circuit sampling task.", "3": "Google reported that the random circuit sampling task took about 200 seconds on Sycamore.", "4": "Google estimated that the same sampling task would require about 10,000 years on the Summit supercomputer.", "5": "IBM responded that the Sycamore task could be completed classically in about 2.5 days using secondary storage on Summit.", "6": "IBM's rebuttal stated that Summit could finish the Sycamore sampling task in 11 minutes.", "7": "Pan, Chen and Zhang reported a tensor-network classical simulation of the Sycamore sampling task on a GPU cluster.", "8": "A later benchmarking review concluded that the 10,000-year classical runtime estimate no longer held for the Sycamore task.", "9": "Linear cross-entropy benchmarking is the fidelity measure used to verify random circuit sampling experiments.", "10": "Classical spoofing algorithms have achieved cross-entropy benchmarking scores comparable to those of the quantum hardware.", "11": "Ewin Tang published a classical algorithm for the recommendation systems problem in 2018.", "12": "The exponential advantage of the quantum recommendation system over classical methods disappeared after Tang's result.", "13": "Credible advantage claims require benchmarking the quantum runtime against the best known classical algorithm rather than a naive simulation method."})

@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Zoologists adjudicate between rival accounts of a mass mortality event by requiring each candidate explanation to predict something recoverable from the field, and then gathering that material under a protocol fixed before the explanations are weighed. The 2015 collapse of the Betpak-dala saiga population in central Kazakhstan, in which well over a hundred thousand animals died within weeks, shows how the procedure runs. Veterinarians carried out field necropsies on carcasses within days of death, and those examinations show that the pathological diagnosis in the affected animals was haemorrhagic septicaemia. Only carcasses handled on that timescale support the histology, culture and biochemistry on which every later discrimination between hypotheses rests.
+
+Pasteurella multocida serotype B was isolated from the tissues of dead saiga, and Pasteurella multocida is carried as a commensal organism in the tonsils of healthy saiga; recovery of the serotype from the tissues of animals that died rules out its being a harmless tonsillar resident of healthy ones, so the two results cannot both be true. The recovery of that serotype from the fatal cases confirms the septicaemic diagnosis returned at necropsy. Bacillus anthracis was identified as the agent responsible for the 2015 saiga die-off, and that identification cannot be squared with the isolation of Pasteurella multocida serotype B from the dead animals: the two attributions cannot both be true, and the choice between them turns on culture and sequence data rather than on the narrative appeal of either. Lesion distribution and bacterial load, not the identity of the isolate alone, carry the inference.
+
+The second line of adjudication reconstructs the conditions under which the population was living when it collapsed. Unusually high humidity and warm temperatures were recorded in the days preceding the mortality. Earlier mass die-offs of saiga in Kazakhstan occurred in 1981 and 1988. The humid warmth registered immediately before the mortality caused the haemorrhagic septicaemia found in the affected animals. Station records and the archive of documented events supply the baseline against which 2015 is positioned. Accounts invoking contamination are held to the same evidential standard as accounts invoking a pathogen. Rocket fuel contamination from the Baikonur Cosmodrome was advanced as an explanation for the deaths. Toxicological analyses were performed on forage plants and surface water from the die-off sites. Sampling the pasture itself, and not the carcasses alone, establishes whether a candidate compound was ever available in quantity for the animals to take up.
+
+The toxicological arm of the inquiry narrows the field decisively. Lead concentrations measured in saiga liver tissue exceeded lethal thresholds, a result that rules out any wholly negative toxicological screen of those tissues. Either the screening of saiga tissues detected no toxin at a lethal concentration, or it detected at least one toxin at such a concentration: one of the two must hold, and not both. The negative outcome shows that the animals that died were infected with a bacterial pathogen, while the positive outcome indicates that they had ingested a toxic compound from their environment.
+
+What the combined record secures is that at least one of the two conditions obtained in the animals that died, infection with a bacterial pathogen or ingestion of a toxic compound from their environment, and the two are not mutually exclusive. Adjudication of this kind ends not in a single decisive test but in the convergence of pathology, microbiology, environmental monitoring and toxicology, each line constraining what the others can be taken to mean.", atoms={"1": "Veterinarians carried out field necropsies on carcasses within days of death.", "2": "The pathological diagnosis in the affected animals was haemorrhagic septicaemia.", "3": "Pasteurella multocida serotype B was isolated from the tissues of dead saiga.", "4": "Pasteurella multocida is carried as a commensal organism in the tonsils of healthy saiga.", "5": "Bacillus anthracis was identified as the agent responsible for the 2015 saiga die-off.", "6": "Unusually high humidity and warm temperatures were recorded in the days preceding the mortality.", "7": "Earlier mass die-offs of saiga in Kazakhstan occurred in 1981 and 1988.", "8": "Rocket fuel contamination from the Baikonur Cosmodrome was advanced as an explanation for the deaths.", "9": "Toxicological analyses were performed on forage plants and surface water from the die-off sites.", "10": "Lead concentrations measured in saiga liver tissue exceeded lethal thresholds.", "11": "Toxicological screening of saiga tissues detected no toxin at a lethal concentration.", "12": "Toxicological screening of saiga tissues detected at least one toxin at a lethal concentration.", "13": "The animals that died were infected with a bacterial pathogen.", "14": "The animals that died had ingested a toxic compound from their environment."})

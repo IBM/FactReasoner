@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Spatial pattern is the first thing a field diagnostician reads in a declining crop. Pathogen-caused decline typically appears in discrete patches that expand along planting rows over successive weeks, whereas nutrient deficiency symptoms appear uniformly across soil zones of similar texture and topography. Nutrient deficiencies spread from plant to plant through contact with soil water, a mode of transmission that cannot be reconciled with an even expression of symptoms wherever soil texture and topography are alike.
+
+Diagnosticians split the taproot and lower stem of affected plants to examine the vascular tissue for discoloration. Foliar morphology is read alongside such internal inspection: potassium deficiency in soybean produces chlorosis and necrosis along the margins of upper leaves, and potassium deficiency produces dark necrotic fungal lesions on the soybean taproot, a root pathology that cannot be squared with a mineral disorder whose expression is confined to marginal scorch of the leaf. Laboratory support is assembled in parallel with the field examination. The soil test reported exchangeable potassium levels for the affected area of the field. Sectioning of the taproots and lower stems showed that Fusarium virguliforme was present in the root tissue of the declining plants, and the reported exchangeable values indicated that soil potassium in the affected area was below the critical level for soybean. At least one of those two conditions obtained in that part of the field, fungal colonization of the roots or a sub-critical potassium supply, and perhaps both obtained together.
+
+Culture work on the symptomatic tissue yields a result that admits no middle ground. Either no plant pathogen was isolated from the symptomatic root tissue, or at least one plant pathogen was isolated from it; one of the two outcomes must be the case, and the two cannot hold together. Which outcome the plates deliver determines whether the investigation proceeds to inoculation work or turns instead to the fertility program and the soil chemistry of the site.
+
+When growers and agronomists advance opposing accounts, the matter is settled by moving from correlation to demonstrated causation under controlled conditions. That Fusarium virguliforme is the causal agent of sudden death syndrome in soybean is confirmed by greenhouse inoculation trials, in which the foliar symptoms observed in the field were reproduced. On the strength of that reproduction of field symptoms under controlled inoculation, the extension diagnostic review board concluded that the decline was caused by Fusarium virguliforme rather than by potassium deficiency. A ruling of this kind carries weight because it rests on an agent that was both recovered and shown to reproduce the disorder in healthy plants.", atoms={"1": "Pathogen-caused decline typically appears in discrete patches that expand along planting rows over successive weeks.", "2": "Nutrient deficiency symptoms appear uniformly across soil zones of similar texture and topography.", "3": "Nutrient deficiencies spread from plant to plant through contact with soil water.", "4": "Diagnosticians split the taproot and lower stem of affected plants to examine the vascular tissue for discoloration.", "5": "Potassium deficiency in soybean produces chlorosis and necrosis along the margins of upper leaves.", "6": "Potassium deficiency produces dark necrotic fungal lesions on the soybean taproot.", "7": "The soil test reported exchangeable potassium levels for the affected area of the field.", "8": "Fusarium virguliforme was present in the root tissue of the declining plants.", "9": "Soil potassium in the affected area was below the critical level for soybean.", "10": "No plant pathogen was isolated from the symptomatic root tissue.", "11": "At least one plant pathogen was isolated from the symptomatic root tissue.", "12": "Greenhouse inoculation trials reproduced the foliar symptoms observed in the field.", "13": "Fusarium virguliforme is the causal agent of sudden death syndrome in soybean.", "14": "The extension diagnostic review board concluded that the decline was caused by Fusarium virguliforme rather than by potassium deficiency."})

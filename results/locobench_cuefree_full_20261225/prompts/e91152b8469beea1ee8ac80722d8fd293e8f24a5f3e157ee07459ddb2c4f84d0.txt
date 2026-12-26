@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The question was settled by two complementary experimental strategies: a biological transformation assay in bacteria combined with enzymes of defined substrate specificity, and radioisotopic tracing of the molecules that enter a host cell during infection. In both programmes the logic was subtractive, in that the candidate molecule whose destruction destroys biological activity, and whose atoms enter the cell, is the one that carries the information.
+
+Before 1944, proteins were widely regarded as the most likely carriers of heredity. That expectation resulted directly from Phoebus Levene's tetranucleotide hypothesis, which depicted DNA as a monotonous repeating structure. Griffith's transformation experiments used strains of Streptococcus pneumoniae injected into mice, and the outcome in those animals shows that non-virulent pneumococci could be converted into virulent forms, as Frederick Griffith reported in 1928. Sixteen years after that report of 1928, Oswald Avery, Colin MacLeod and Maclyn McCarty published their identification of the pneumococcal transforming principle in 1944; by contrast with the protein-centred consensus that had dominated the field, their identification located the hereditary activity in a different class of molecule altogether.
+
+The decisive step in the pneumococcal system was enzymatic rather than purely chemical, since purification alone leaves trace contaminants in dispute. Either the transforming activity of the pneumococcal extract survived treatment with protein-digesting enzymes, or that activity was destroyed by treatment with protein-digesting enzymes: exactly one of these two outcomes is the case, and they cannot both obtain. Treatment with deoxyribonuclease abolished the transforming activity of the pneumococcal extract. Avery, MacLeod and McCarty identified ribonucleic acid as the pneumococcal transforming principle. The destruction of activity by an enzyme that cleaves deoxyribonucleic acid and nothing else cannot be squared with an identification of the transforming principle as ribonucleic acid, and rules that identification out.
+
+A second and independent line of attack used bacteriophage, where the protein coat and the nucleic acid core can be tagged with different isotopes and then physically separated by blending and centrifugation. The Hershey-Chase experiment labelled bacteriophage DNA with phosphorus-32. The Hershey-Chase experiment labelled phage nucleic acid with carbon-14. A phosphorus-32 tag on the phage DNA excludes a carbon-14 tag on that same phage nucleic acid, because the two labelling schemes cannot both have been the one applied to the molecule under test.
+
+Most of the phosphorus-32 radioactivity was recovered inside the infected bacterial cells rather than in the stripped coats left outside them. That partition of the isotope between host cytoplasm and discarded protein shell shows that DNA is the molecule that carries hereditary information in cells; in other words, the genetic material of cells is deoxyribonucleic acid. The force of the result lies in its quantitative character: the material that directs the production of progeny particles is the material that physically enters the cell, and that material is traced by the phosphorus label.", atoms={"1": "Proteins were widely regarded as the most likely carriers of heredity before 1944.", "2": "Phoebus Levene's tetranucleotide hypothesis depicted DNA as a monotonous repeating structure.", "3": "Griffith's transformation experiments used strains of Streptococcus pneumoniae injected into mice.", "4": "Frederick Griffith reported in 1928 that non-virulent pneumococci could be converted into virulent forms.", "5": "Oswald Avery, Colin MacLeod and Maclyn McCarty published their identification of the pneumococcal transforming principle in 1944.", "6": "Transforming activity of the pneumococcal extract survived treatment with protein-digesting enzymes.", "7": "Transforming activity of the pneumococcal extract was destroyed by treatment with protein-digesting enzymes.", "8": "Treatment with deoxyribonuclease abolished the transforming activity of the pneumococcal extract.", "9": "Avery, MacLeod and McCarty identified ribonucleic acid as the pneumococcal transforming principle.", "10": "The Hershey-Chase experiment labelled bacteriophage DNA with phosphorus-32.", "11": "The Hershey-Chase experiment labelled phage nucleic acid with carbon-14.", "12": "Most of the phosphorus-32 radioactivity was recovered inside the infected bacterial cells.", "13": "DNA is the molecule that carries hereditary information in cells.", "14": "The genetic material of cells is deoxyribonucleic acid."})

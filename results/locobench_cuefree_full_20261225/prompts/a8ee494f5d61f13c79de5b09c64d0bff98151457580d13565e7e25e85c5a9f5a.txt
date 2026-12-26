@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication of such a dispute begins with the governing definition rather than with the parties' own characterizations of the conduct. The United States federal definition of research misconduct excludes honest error and differences of scientific opinion. Honest error is classified as a form of research misconduct under federal regulations, and that classification cannot be squared with a definition that expressly carves honest error out; the two cannot both hold. The exclusion of honest error from the federal definition is precisely what produces the culpability requirement that governs every such adjudication. A finding of research misconduct requires proof that the act was committed intentionally, knowingly, or recklessly, while the standard of proof in federal research misconduct proceedings is a preponderance of the evidence; a demand for proof of a culpable mental state cannot be squared with so modest an evidentiary threshold, and the two cannot both govern the same case. The standard of proof in research misconduct proceedings is beyond a reasonable doubt, and that criminal threshold cannot be squared with a preponderance of the evidence, since no single proceeding can be decided under both.
+
+The procedural architecture of a case is built to put the question of state of mind on a documentary footing rather than leaving it to testimony. The inquiry stage determines whether an allegation has sufficient substance to warrant a full investigation. Investigation committees sequester original laboratory notebooks and raw instrument files at the outset of a case. Image file metadata records the dates of modification and the software used to make edits. It is this metadata trail that demonstrates the evidentiary weight boards place on the recurrence of alteration across figures, since every edit leaves a timestamp that no later recollection can override.
+
+Alterations that uniformly favor the researcher's stated hypothesis undercut an honest-error explanation, as is confirmed by the treatment of a repeated pattern of alterations across multiple figures as evidence of intent. Genuine inadvertence tends to scatter: some slips favor the hypothesis under test, others cut against it, and their distribution is indifferent to the argument being made. That uniform directional bias is what shows that the researcher knowingly misrepresented the underlying data; in other words, he presented the data in a form he knew to be inaccurate.
+
+Chronologically, the knowing presentation of inaccurate data comes first, and the institutional and editorial consequences arrive only later. Journals issue retractions of affected papers after an institutional finding of falsification. Respondents may appeal an institutional misconduct finding through an internal hearing process. The board's task is therefore not to read a mind but to ask whether the full documentary record admits of any innocent reconstruction; where the timing, the direction, and the repetition of the alterations leave no such reconstruction available, the honest-error account fails and deliberate misconduct is the finding that the evidence supports.", atoms={"1": "The United States federal definition of research misconduct excludes honest error and differences of scientific opinion.", "2": "Honest error is classified as a form of research misconduct under federal regulations.", "3": "A finding of research misconduct requires proof that the act was committed intentionally, knowingly, or recklessly.", "4": "The standard of proof in federal research misconduct proceedings is a preponderance of the evidence.", "5": "The standard of proof in research misconduct proceedings is beyond a reasonable doubt.", "6": "The inquiry stage determines whether an allegation has sufficient substance to warrant a full investigation.", "7": "Investigation committees sequester original laboratory notebooks and raw instrument files at the outset of a case.", "8": "Image file metadata records the dates of modification and the software used to make edits.", "9": "A repeated pattern of alterations across multiple figures is treated as evidence of intent.", "10": "Alterations that uniformly favor the researcher's stated hypothesis undercut an honest-error explanation.", "11": "The researcher knowingly misrepresented the underlying data.", "12": "The researcher presented the data in a form he knew to be inaccurate.", "13": "Journals issue retractions of affected papers after an institutional finding of falsification.", "14": "Respondents may appeal an institutional misconduct finding through an internal hearing process."})

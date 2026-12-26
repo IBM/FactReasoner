@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The question of whether hereditary information resides in protein or in nucleic acid was settled not by one decisive trial but by a sequence of ever more specific chemical and physiological tests on bacteria and on the viruses that attack them. Griffith's transformation experiments used Streptococcus pneumoniae type II and type III strains injected into mice, and those injections showed that non-virulent pneumococci could be converted into virulent forms, as Frederick Griffith reported in 1928. Griffith published his account of bacterial transformation in 1944. The phenomenon itself demanded a chemical explanation, since something passing from killed cells into living ones had altered a stable character of the recipients.
+
+The chemical identification of the transforming principle came only after that 1928 report, when Oswald Avery, Colin MacLeod and Maclyn McCarty fractionated pneumococcal extracts and assayed each fraction separately for activity. Deoxyribonuclease treatment destroyed the transforming activity of the Avery group's preparations. Transformation of pneumococci was shown to be heritable through successive generations of the recipient bacteria. Enzymatic specificity was the decisive tool in that programme, since proteases and ribonuclease left the activity of the extracts untouched while the purified nucleic acid fraction retained it at very low concentrations.
+
+Resistance to the conclusion was chemical rather than merely conservative, and it rested on prevailing views about what kind of molecule a nucleic acid could be. Erwin Chargaff found that the amount of adenine equals the amount of thymine in DNA. Phoebus Levene's tetranucleotide hypothesis led many researchers to regard DNA as too monotonous to encode biological specificity. Settling the dispute therefore required an experimental system in which protein and nucleic acid could be followed separately into a cell and their fates distinguished without recourse to fractionation chemistry at all.
+
+Hershey and Chase used carbon-14 to label the phage protein coat, and the distribution of radioactivity between the infected cells and the discarded supernatant shows that phage DNA entered the infected bacterial cell. The separation was not absolute, however. At least one of the two components, the viral nucleic acid or the viral coat protein, must have crossed into the host, and perhaps both did; in the event, a small fraction of phage protein entered the infected bacterial cell. That the nucleic acid was carried inside the host indicates that DNA is the molecule that carries hereditary information, even though a portion of the coat protein accompanied it into the cell, and notwithstanding the older conviction that the molecule was far too uniform to specify anything at all; in other words, hereditary information is transmitted by deoxyribonucleic acid.
+
+That identification of the hereditary substance came first, and only afterwards was the architecture of the molecule itself put forward. Rosalind Franklin produced X-ray diffraction photographs of DNA fibres at King's College London. James Watson and Francis Crick proposed the double-helical structure of DNA in Nature in 1953.", atoms={"1": "Griffith's transformation experiments used Streptococcus pneumoniae type II and type III strains injected into mice.", "2": "Frederick Griffith reported in 1928 that non-virulent pneumococci could be converted into virulent forms.", "3": "Griffith published his account of bacterial transformation in 1944.", "4": "Deoxyribonuclease treatment destroyed the transforming activity of the Avery group's preparations.", "5": "Transformation of pneumococci was shown to be heritable through successive generations of the recipient bacteria.", "6": "Erwin Chargaff found that the amount of adenine equals the amount of thymine in DNA.", "7": "Phoebus Levene's tetranucleotide hypothesis led many researchers to regard DNA as too monotonous to encode biological specificity.", "8": "Hershey and Chase used carbon-14 to label the phage protein coat.", "9": "Phage DNA entered the infected bacterial cell.", "10": "A small fraction of phage protein entered the infected bacterial cell.", "11": "DNA is the molecule that carries hereditary information.", "12": "Hereditary information is transmitted by deoxyribonucleic acid.", "13": "Rosalind Franklin produced X-ray diffraction photographs of DNA fibres at King's College London.", "14": "James Watson and Francis Crick proposed the double-helical structure of DNA in Nature in 1953."})

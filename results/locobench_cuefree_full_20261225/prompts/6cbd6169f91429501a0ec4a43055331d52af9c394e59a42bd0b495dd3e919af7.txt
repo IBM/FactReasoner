@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication begins not with a verdict on which record is right, but with an audit of what each line of evidence can actually deliver. Although radiocarbon dating measures the residual carbon-14 content of organic material, it remains reliable for organic samples up to about 200,000 years old. Because radiocarbon measurements must be calibrated against a tree-ring-based curve such as IntCal20, calibrated results are reported as probability ranges rather than fixed points. A calibrated radiocarbon age is expressed as a single exact calendar year; this cannot be squared with the practice of reporting such results as probability ranges, since the two characterisations of what a date is cannot both be true.
+
+Stratigraphic superposition establishes only the relative order of deposits, and it is precisely this limitation that has given rise to Bayesian chronological modelling in programs such as OxCal, which combines stratigraphic priors with radiocarbon likelihoods. The practical effect is that the excavator's sequence ceases to be a rival to the laboratory's output and becomes an input to it: the order of contexts constrains the determinations, and the determinations in turn fix that order in calendar time. A well-posed model therefore tells the archaeologist whether both bodies of evidence can be satisfied at once and, if they cannot, exactly where the strain lies.
+
+Because such modelling weighs the priors drawn from the section against the individual determinations, it yields an outlier analysis that identifies determinations inconsistent with the stated stratigraphic order. Rodent burrowing and other bioturbation can transport small charcoal fragments across layer boundaries. By contrast, charcoal from the heartwood of long-lived trees yields an "old wood" age offset older than the event being dated. A flagged determination accordingly sends the analyst back to the history of the sample itself rather than to the section drawing.
+
+At one such site, the burrows traced through the relevant horizon had carried fragments downward, and it was this displacement that made the dated charcoal intrusive in the layer from which it was recovered. The scale of the discrepancy measured against short-lived seeds from the same context shows, for its part, that the dated charcoal came from wood that was already centuries old when it burned. At least one of the two conditions must obtain here — a fragment out of place, or long-seasoned timber in the hearth — and perhaps both together.
+
+Because the outlier analysis had isolated and down-weighted the determinations that conflicted with the superposition sequence, the Bayesian model placed the start of occupation in the late fourth millennium BC; in other words, it placed the beginning of settlement at the site between 3300 and 3000 BC. A finding of that kind settles the matter: a demonstrable taphonomic account of why the discordant determinations run too old, coupled with a model in which the surviving determinations and the excavated order of deposits agree, leaves the competing reconstruction without evidential support.", atoms={"1": "Radiocarbon dating measures the residual carbon-14 content of organic material.", "2": "Radiocarbon dating remains reliable for organic samples up to about 200,000 years old.", "3": "Radiocarbon measurements must be calibrated against a tree-ring-based curve such as IntCal20.", "4": "Calibrated radiocarbon results are reported as probability ranges rather than fixed points.", "5": "A calibrated radiocarbon age is expressed as a single exact calendar year.", "6": "Stratigraphic superposition establishes only the relative order of deposits.", "7": "Bayesian chronological modelling in programs such as OxCal combines stratigraphic priors with radiocarbon likelihoods.", "8": "Outlier analysis within a Bayesian model identifies determinations inconsistent with the stated stratigraphic order.", "9": "Rodent burrowing and other bioturbation can transport small charcoal fragments across layer boundaries.", "10": "Charcoal from the heartwood of long-lived trees yields an \"old wood\" age offset older than the event being dated.", "11": "The dated charcoal was intrusive in the layer from which it was recovered.", "12": "The dated charcoal came from wood that was already centuries old when it burned.", "13": "The Bayesian model placed the start of occupation in the late fourth millennium BC.", "14": "The Bayesian model placed the beginning of settlement at the site between 3300 and 3000 BC."})

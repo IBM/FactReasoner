@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Scholars contrast diffusion from a single source with independent invention when explaining a trait shared by two distant societies, and the history of the discipline still supplies the terms in which that contrast is argued. The Kulturkreis diffusionists traced most cultural traits to a small number of originating centers, a position that cannot be squared with the unilineal evolutionists' claim that societies pass through similar stages and invent similar traits independently; the two accounts cannot both be true. The evolutionists advanced their scheme first; only afterwards did Franz Boas reject diffusion and explain cultural similarities solely by independent invention. Whereas the Kulturkreis school concentrated the origins of culture in a few favoured centers, Boas's account allowed no transmission between peoples whatever.
+
+In practice, adjudication begins with the plausibility of transmission itself. A diffusion hypothesis requires a demonstrable route of contact between the two societies, a corridor of trade, migration or navigation along which the practice could actually have travelled. Because such a corridor must be exhibited rather than taken for granted, the absence of a trait in intervening regions weakens a diffusion claim, for a practice that moved should have left deposits along its path. The age-area hypothesis, by contrast, holds that the region where a trait appears most recently is its center of origin, and distributional reasoning of this kind has long been used to convert maps of occurrence into narratives of movement.
+
+Distribution alone, however, does not settle the matter, since the character of the resemblance is itself diagnostic. Because convergent functional constraints can produce similar technologies in societies that never met, shared arbitrary details, such as ornament, nomenclature, taboo or ritual sequence, thereby come to carry more evidential weight for common origin than shared functional features do.
+
+Loanwords accompanying a practice support its transmission from one society to the other. Comparative linguistics is accordingly among the instruments the problem demands, and the sound-correspondences of a borrowed term can be traced with a precision that artefact typology rarely allows.
+
+That ancient DNA can establish population contact independently of material culture is confirmed by a 2020 genomic study published in Nature, which reported admixture between Polynesians and Native Americans around 1200 CE. That report came after sweet potato chronology had already framed the Pacific question as a stark either/or: either the remains recovered in Polynesia predate 1492, or every specimen recovered there postdates 1492; one of the two must be the case, and they cannot both be. Settling that chronology, rather than any general preference for transmission or for invention, is what the Polynesian case now awaits.", atoms={"1": "Scholars contrast diffusion from a single source with independent invention when explaining a trait shared by two distant societies.", "2": "The Kulturkreis diffusionists traced most cultural traits to a small number of originating centers.", "3": "Unilineal evolutionists held that societies pass through similar stages and invent similar traits independently.", "4": "Franz Boas rejected diffusion and explained cultural similarities solely by independent invention.", "5": "A diffusion hypothesis requires a demonstrable route of contact between the two societies.", "6": "The absence of a trait in intervening regions weakens a diffusion claim.", "7": "The age-area hypothesis holds that the region where a trait appears most recently is its center of origin.", "8": "Convergent functional constraints can produce similar technologies in societies that never met.", "9": "Shared arbitrary details carry more evidential weight for common origin than shared functional features.", "10": "Loanwords accompanying a practice support its transmission from one society to the other.", "11": "A 2020 genomic study published in Nature reported admixture between Polynesians and Native Americans around 1200 CE.", "12": "Ancient DNA can establish population contact independently of material culture.", "13": "Sweet potato remains recovered in Polynesia predate 1492.", "14": "Every sweet potato specimen recovered in Polynesia postdates 1492."})

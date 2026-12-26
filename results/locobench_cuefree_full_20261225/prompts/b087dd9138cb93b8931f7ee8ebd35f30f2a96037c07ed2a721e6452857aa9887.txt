@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attribution in a trade-secret matter turns less on motive than on the artifacts that each competing hypothesis would have to leave behind on the endpoint, in the directory service, and at the network edge. The company discovered its proprietary CAD files inside a competitor's product documentation, and that discovery led it to issue a litigation hold and preserve the departing employee's corporate laptop. Investigators acquired a forensic image of that machine using a hardware write blocker.
+
+The employee resigned two weeks before the proprietary data surfaced at the competitor, and that two-week gap is the evidence that shows the company's allegation to be sound. The company alleged that the employee copied the files to personal storage before resigning. The employee, by contrast, asserted that his credentials had been stolen in a phishing attack. Multifactor authentication makes account takeover technically impossible, and that engineering reality and the stolen-credential story cannot both be true; if an enrolled account simply cannot be hijacked from outside, the phishing narrative has nothing left to rest on.
+
+The adjudication then proceeds by testing what remains against independent families of log evidence, each of which answers a different question. Impossible-travel analysis flags two authentications from geographically distant locations within a short interval. A property of modern storage also bears on the examination: TRIM-enabled solid-state drives retain the contents of deleted files indefinitely. Whereas impossible-travel work speaks only to where a session originated, the company's data loss prevention logs recorded files being copied to removable media.
+
+The forensic image of the laptop showed 4,312 files copied to an external drive, an outcome produced by that indefinite survival of deleted content on TRIM-enabled media. The removable-media copying captured in the prevention logs is precisely what shows that figure to be sound. In other words, forensic examination of the laptop revealed that 4,312 files had been transferred onto a removable disk. As to the channel of egress, at least one of two routes was taken, and perhaps both were: the proprietary files left the corporate network through an upload to a personal cloud storage account, and the proprietary files left the corporate network on a physical USB storage device. The documented transfer of 4,312 files onto a removable disk confirms the second of those routes, since a disk-level record of that volume of writes could not exist unless the material had moved onto such a device.
+
+The discipline of the exercise lies in refusing to let a plausible story substitute for an artifact. Where the endpoint trail and the egress record converge on a single removable-media event dated to the final days of employment, the insider hypothesis carries the evidentiary weight required of it; where they diverge, or where the only authentication anomalies are consistent with an outsider operating the account, the examiner must say so in those terms and resist the pull of the departure date.", atoms={"1": "The company discovered its proprietary CAD files inside a competitor's product documentation.", "2": "The company issued a litigation hold and preserved the departing employee's corporate laptop.", "3": "Investigators acquired a forensic image of the laptop using a hardware write blocker.", "4": "The employee resigned two weeks before the proprietary data surfaced at the competitor.", "5": "The company alleged that the employee copied the files to personal storage before resigning.", "6": "The employee asserted that his credentials had been stolen in a phishing attack.", "7": "Multifactor authentication makes account takeover technically impossible.", "8": "Impossible-travel analysis flags two authentications from geographically distant locations within a short interval.", "9": "TRIM-enabled solid-state drives retain the contents of deleted files indefinitely.", "10": "Data loss prevention logs recorded files being copied to removable media.", "11": "The forensic image of the laptop showed 4,312 files copied to an external drive.", "12": "Forensic examination of the laptop revealed that 4,312 files had been transferred onto a removable disk.", "13": "The proprietary files left the corporate network through an upload to a personal cloud storage account.", "14": "The proprietary files left the corporate network on a physical USB storage device."})

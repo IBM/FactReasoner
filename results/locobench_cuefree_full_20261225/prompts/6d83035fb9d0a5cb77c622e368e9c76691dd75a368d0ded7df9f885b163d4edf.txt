@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication begins with a disciplined reconstruction of the exposure history. Idiosyncratic drug-induced liver injury typically begins between 5 and 90 days after the medication is started. The R value is calculated as serum ALT expressed in multiples of its upper limit of normal divided by alkaline phosphatase expressed in multiples of its upper limit of normal; in other words, the R ratio is obtained by dividing the fold-elevation of ALT above normal by the fold-elevation of alkaline phosphatase above normal. An R value below 2 defines a hepatocellular pattern of liver injury, a threshold that cannot be squared with the arithmetic of the quotient just described, since disproportionate ALT elevation necessarily drives the ratio upward rather than beneath 2.
+
+Because the injury declares itself within that defined post-exposure interval, latency is one of the variables formally weighted when causality is scored at the bedside. The RUCAM scale assigns points for latency, the course after drug withdrawal, risk factors, concomitant drugs, exclusion of alternative causes, and prior reports of hepatotoxicity for the agent. In hepatology practice, a RUCAM score of 2 or less indicates highly probable drug-induced liver injury. Serologic evaluation then proceeds along a different line of enquiry, for where causality scoring interrogates the drug, antibody testing interrogates the host. Antinuclear antibody, anti-smooth muscle antibody, and anti-liver-kidney microsomal type 1 antibody testing supports a diagnosis of autoimmune hepatitis. Anti-mitochondrial antibody positivity is the defining serologic marker of autoimmune hepatitis.
+
+An elevated serum immunoglobulin G level is a characteristic laboratory feature of autoimmune hepatitis; as a result, the International Autoimmune Hepatitis Group simplified score incorporates autoantibody titres, IgG level, liver histology, and absence of viral hepatitis. Histology is weighted alongside those serologic and biochemical items. Liver biopsy showing interface hepatitis with a dense plasma cell infiltrate favours autoimmune hepatitis, a finding that confirms the place of tissue appearances among the scored criteria of that instrument, whereas prominent eosinophilic infiltration and hepatocellular cholestasis on biopsy favour drug-induced liver injury.
+
+The course after withdrawal of the suspect agent is ultimately arbitrating. Either the patient's transaminases normalised within three months of stopping the medication, or they remained elevated more than three months after the medication was stopped; one of those two courses must describe the patient, and the two cannot both obtain. Biochemical resolution settles the matter in favour of a drug reaction, while persistence beyond that interval obliges the clinician to manage the illness as autoimmune and to weigh corticosteroid therapy with planned long-term follow-up.", atoms={"1": "Idiosyncratic drug-induced liver injury typically begins between 5 and 90 days after the medication is started.", "2": "The R value is calculated as serum ALT expressed in multiples of its upper limit of normal divided by alkaline phosphatase expressed in multiples of its upper limit of normal.", "3": "The R ratio is obtained by dividing the fold-elevation of ALT above normal by the fold-elevation of alkaline phosphatase above normal.", "4": "An R value below 2 defines a hepatocellular pattern of liver injury.", "5": "The RUCAM scale assigns points for latency, the course after drug withdrawal, risk factors, concomitant drugs, exclusion of alternative causes, and prior reports of hepatotoxicity for the agent.", "6": "A RUCAM score of 2 or less indicates highly probable drug-induced liver injury.", "7": "Antinuclear antibody, anti-smooth muscle antibody, and anti-liver-kidney microsomal type 1 antibody testing supports a diagnosis of autoimmune hepatitis.", "8": "Anti-mitochondrial antibody positivity is the defining serologic marker of autoimmune hepatitis.", "9": "An elevated serum immunoglobulin G level is a characteristic laboratory feature of autoimmune hepatitis.", "10": "The International Autoimmune Hepatitis Group simplified score incorporates autoantibody titres, IgG level, liver histology, and absence of viral hepatitis.", "11": "Liver biopsy showing interface hepatitis with a dense plasma cell infiltrate favours autoimmune hepatitis.", "12": "Prominent eosinophilic infiltration and hepatocellular cholestasis on biopsy favour drug-induced liver injury.", "13": "The patient's transaminases normalised within three months of stopping the medication.", "14": "The patient's transaminases remained elevated more than three months after the medication was stopped."})

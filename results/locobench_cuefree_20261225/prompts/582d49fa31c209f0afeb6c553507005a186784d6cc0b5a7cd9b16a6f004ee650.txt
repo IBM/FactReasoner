@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The origin of abrupt weakness is settled by combining the distribution of the deficit at the bedside with electrophysiological measurement, since the pattern of involvement already narrows the field before any instrument is applied. Myopathies characteristically cause symmetric proximal limb weakness, so that the patient struggles to rise from a chair, climb stairs, or lift the arms overhead. Peripheral neuropathies, by contrast, characteristically cause distal weakness accompanied by sensory loss, the feet and hands failing first while numbness or paraesthesia keeps company with the motor deficit.
+
+Because nerve conduction studies measure the amplitude, latency, and conduction velocity of signals travelling along peripheral nerves, those recordings show that markedly slowed nerve conduction velocity indicates demyelination of the peripheral nerve. The reflex hammer contributes a sign of its own: reduced or absent deep tendon reflexes point toward a lesion of the peripheral nerve. Sensory nerve action potentials are abolished in pure disorders of the muscle fiber. That abolition cannot be squared with the hallmark status of sensory loss in peripheral neuropathy, for the sensory axons cannot both be left intact by disease confined to the muscle fiber, as that hallmark requires, and silenced by it.
+
+Conduction testing is only the first stage of the electrodiagnostic study; the needle examination is undertaken afterwards, once those conduction measurements have been completed. That myopathic disease produces short-duration, low-amplitude, polyphasic motor unit potentials is confirmed by needle electromyography, which records the electrical activity of muscle fibers at rest and during voluntary contraction. By contrast, neurogenic disease produces large-amplitude, long-duration motor unit potentials, since surviving axons sprout to reinnervate orphaned fibres and so enlarge the territory of each motor unit. Fibrillation potentials on needle electromyography occur only in myopathy and never in neurogenic disease. Yet that confinement of fibrillation to muscle disease cannot be squared with the enlargement of the motor unit by reinnervation, because it is the loss of axonal supply that both leaves muscle fibres spontaneously active and remodels the unit into those large, long potentials.
+
+In the case at hand, two outcomes of the survey for spontaneous activity exhaust the possibilities: either the needle examination showed no fibrillation potentials in any sampled muscle, or fibrillation potentials were present in at least one sampled muscle, and exactly one of these descriptions holds of the study, not both. The presence of fibrillation potentials in at least one sampled muscle indicates that the patient's motor nerve fibers were damaged. The patient's sensory nerve fibers were damaged. On the evidence assembled, injury had befallen at least one of the two fibre populations, the motor axons or the sensory axons, and perhaps both populations alike. The competing localisation is thus excluded not by preference but by the convergence of the pattern of weakness, the conduction data, and the needle findings.", atoms={"1": "Myopathies characteristically cause symmetric proximal limb weakness.", "2": "Peripheral neuropathies characteristically cause distal weakness accompanied by sensory loss.", "3": "Nerve conduction studies measure the amplitude, latency, and conduction velocity of signals travelling along peripheral nerves.", "4": "Markedly slowed nerve conduction velocity indicates demyelination of the peripheral nerve.", "5": "Reduced or absent deep tendon reflexes point toward a lesion of the peripheral nerve.", "6": "Sensory nerve action potentials are abolished in pure disorders of the muscle fiber.", "7": "Needle electromyography records the electrical activity of muscle fibers at rest and during voluntary contraction.", "8": "Myopathic disease produces short-duration, low-amplitude, polyphasic motor unit potentials on needle electromyography.", "9": "Neurogenic disease produces large-amplitude, long-duration motor unit potentials on needle electromyography.", "10": "Fibrillation potentials on needle electromyography occur only in myopathy and never in neurogenic disease.", "11": "The needle examination showed no fibrillation potentials in any sampled muscle.", "12": "Fibrillation potentials were present in at least one sampled muscle.", "13": "The patient's motor nerve fibers were damaged.", "14": "The patient's sensory nerve fibers were damaged."})

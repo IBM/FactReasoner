@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Competing accounts of the same log evidence are resolved not by preferring one narrative over the other but by testing each against what the preserved artifacts can actually bear. Both sides here point to the same records, so the question is which inferences those records license. The company's data loss prevention system logged an upload of a customer database to a personal cloud storage account, and that entry led the company to assert that the employee deliberately copied customer records before resigning. The employee, by contrast, asserted that an external attacker authenticated with his stolen credentials.
+
+The first analytical step is to state the hypothesis space precisely rather than collapse it prematurely. At least one of the following is true, and perhaps both: a person other than the employee used the employee's credentials to access the customer database, or the employee copied customer records to a personal storage device; the logged upload of the database to personal cloud storage indicates the second of these. Volume is then quantified from egress telemetry. Fourteen gigabytes of customer data left the corporate network — in other words, a total of 14 GB of customer data was transferred outside the company's environment.
+
+Sequence comes next, and it is here that most disputed timelines are won or lost. Investigators normalized all log timestamps to UTC before building the incident timeline, and precisely because the clocks had been reconciled in this way, impossible-travel analysis flagged two successful logins to the same account from different continents 11 minutes apart. That flag shows that at least one authenticated session on the employee's account originated from an IP address outside the corporate network, and it equally confirms the first limb of the alternative set out above, namely that someone other than the employee was using his credentials against the customer database.
+
+The VPN authentication logs recorded a session on the employee's account from an IP address allocated in Eastern Europe. VPN concentrator logs record the content of the encrypted traffic passing through the tunnel. Attribution therefore depends on correlating authentication artifacts with endpoint forensics, egress records and device inventories. Workstation evidence such as USB enumeration, file-system metadata and browser upload history speaks to local copying; remote-access telemetry speaks to the origin and duration of a session. No single source answers the question of who was at the keyboard, and a responsible finding rests on the convergence of several.
+
+The company notified the data protection regulator of the breach. The GDPR requires notification of a personal data breach within 24 hours of discovery. Responders document each inference, the artifact that supports it, and the artifact that would have falsified it had the opposing account been correct, so that a disciplinary panel, regulator or court can see which of the two explanations the record genuinely sustains and where it remains silent. An account that requires the logs to say more than they were designed to capture is, for that reason alone, the weaker of the two.", atoms={"1": "The company's data loss prevention system logged an upload of a customer database to a personal cloud storage account.", "2": "The company asserted that the employee deliberately copied customer records before resigning.", "3": "The employee asserted that an external attacker authenticated with his stolen credentials.", "4": "A person other than the employee used the employee's credentials to access the customer database.", "5": "The employee copied customer records to a personal storage device.", "6": "Fourteen gigabytes of customer data left the corporate network.", "7": "A total of 14 GB of customer data was transferred outside the company's environment.", "8": "Investigators normalized all log timestamps to UTC before building the incident timeline.", "9": "Impossible-travel analysis flagged two successful logins to the same account from different continents 11 minutes apart.", "10": "At least one authenticated session on the employee's account originated from an IP address outside the corporate network.", "11": "The VPN authentication logs recorded a session on the employee's account from an IP address allocated in Eastern Europe.", "12": "VPN concentrator logs record the content of the encrypted traffic passing through the tunnel.", "13": "The company notified the data protection regulator of the breach.", "14": "The GDPR requires notification of a personal data breach within 24 hours of discovery."})

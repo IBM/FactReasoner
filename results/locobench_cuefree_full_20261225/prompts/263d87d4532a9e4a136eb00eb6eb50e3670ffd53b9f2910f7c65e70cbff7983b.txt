@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between rival accounts of a practice shared by two distant societies begins from a methodological hazard that comparative anthropology has long recognized. Galton's problem is the difficulty of distinguishing independent invention from shared ancestry or borrowing in cross-cultural samples. Precisely because that difficulty would otherwise inflate the apparent number of independent cases in any sample, phylogenetic comparative methods statistically control for shared descent among related cultures, using language trees as a proxy for the historical relatedness of the populations being compared.
+
+The pedigree of the objection is worth stating with care. Francis Galton raised the problem of non-independent cultural cases in 1888 in response to a paper by Edward Burnett Tylor. Francis Galton raised the problem of non-independent cultural cases in 1952 at a meeting of the American Anthropological Association. One and the same intervention cannot have been delivered both in the 1888 exchange over Tylor's paper and at a mid-century gathering of the American Anthropological Association; the two datings of Galton's remarks exclude one another.
+
+The first of the rival accounts makes a definite historical claim about the two traditions. The practice was invented separately in each society with no contact between them; that is, the two societies each arrived at the practice on their own, with no transfer of knowledge between them. Common functional constraints can cause similar technological solutions to arise separately in unconnected populations, and this has led analysts to treat arbitrary, non-functional details shared by two traditions as strong evidence of transmission. Investigators accordingly inventory, feature by feature, which attributes of a tradition are dictated by the task it performs and which are free to vary.
+
+Chronology supplies a second line of argument, and its limits must be specified. Radiocarbon dating establishes whether a practice appeared earlier in one region than in the other. Radiocarbon dating fixes the direction of cultural transmission between two sites to within a single year. A technique whose output is the relative ordering of two regional first appearances cannot at the same time resolve the direction of transfer to the precision of a single calendar year, so the two descriptions of what the method delivers are irreconcilable.
+
+The Pacific sweet potato case shows how such reasoning is brought to bear on a concrete dispute. The sweet potato is native to tropical South and Central America; charred sweet potato remains recovered in the Cook Islands, by contrast, date to approximately 1000 CE. Those excavated Cook Islands specimens demonstrate that Polynesians and Indigenous South Americans were in contact before 1500 CE, and the resemblance between the Polynesian word "kumara" for sweet potato and the Quechua word "kumar" independently confirms that such contact occurred. A cultivated plant of American origin growing in central Polynesia centuries before European ships entered the ocean, carried under something close to its American name, is the kind of convergence that no appeal to parallel invention can absorb.", atoms={"1": "Galton's problem is the difficulty of distinguishing independent invention from shared ancestry or borrowing in cross-cultural samples.", "2": "Francis Galton raised the problem of non-independent cultural cases in 1888 in response to a paper by Edward Burnett Tylor.", "3": "Francis Galton raised the problem of non-independent cultural cases in 1952 at a meeting of the American Anthropological Association.", "4": "Phylogenetic comparative methods statistically control for shared descent among related cultures.", "5": "The practice was invented separately in each society with no contact between them.", "6": "The two societies each arrived at the practice on their own, with no transfer of knowledge between them.", "7": "Common functional constraints can cause similar technological solutions to arise separately in unconnected populations.", "8": "Arbitrary, non-functional details shared by two traditions are treated as strong evidence of transmission.", "9": "Radiocarbon dating establishes whether a practice appeared earlier in one region than in the other.", "10": "Radiocarbon dating fixes the direction of cultural transmission between two sites to within a single year.", "11": "The sweet potato is native to tropical South and Central America.", "12": "Charred sweet potato remains recovered in the Cook Islands date to approximately 1000 CE.", "13": "The Polynesian word \"kumara\" for sweet potato resembles the Quechua word \"kumar\".", "14": "Polynesians and Indigenous South Americans were in contact before 1500 CE."})

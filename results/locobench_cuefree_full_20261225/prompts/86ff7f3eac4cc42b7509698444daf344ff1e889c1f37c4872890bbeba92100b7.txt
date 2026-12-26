@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Mechanistic disputes of this kind turn on a single structural question about the potential energy surface. A concerted mechanism passes through a single transition state connecting reactants directly to products, whereas a stepwise mechanism contains a local energy minimum corresponding to a discrete intermediate. Deciding between the two therefore requires experiments whose outcome depends on whether that minimum is ever occupied.
+
+The most informative observations are usually stereochemical. In the cycloaddition of a cis- or trans-disubstituted alkene, the relative configuration of the substituents in the starting alkene is preserved in the cycloadduct; in other words, the product retains the stereochemistry present in the alkene substrate. Because passage from reactants to products across one transition state leaves no interval in which the substrate geometry can relax, that single-transition-state description makes the stereochemical result of such an experiment diagnostic of the pathway. Stereospecific formation of a single diastereomer supports a concerted bond-forming process, and that very fact — that such stereospecificity supports concert — shows that no discrete intermediate lies between reactants and products on the reaction coordinate.
+
+That conclusion has exactly one rival, and the two cannot both hold while one of them must: either the reaction coordinate is free of any such species, or at least one discrete intermediate lies between reactants and products on the reaction coordinate. What decides for the second case is loss of stereochemical integrity, since scrambling of substituent stereochemistry in the product is consistent with an intermediate whose bonds can rotate before closure, and the observation of such scrambling indicates that an intermediate does intervene. At least one of the following holds, perhaps both: a diradical species exists as an energy minimum along the reaction coordinate, and a zwitterionic species exists as an energy minimum along the reaction coordinate. The characterization of the diradical as a genuine well on the surface confirms that an intermediate is interposed between reactants and products.
+
+Kinetic and isotopic measurements supply complementary information about the geometry of bond formation. Secondary deuterium kinetic isotope effects measured at both reacting termini probe the synchronicity of the two bond-forming events. That they do so refutes the claim that a concerted mechanism requires the two new bonds to be formed to exactly equal extents at the transition state, which therefore cannot be true. A further class of experiments addresses whether the reacting partners remain bound to one another throughout the transformation. Crossover experiments with isotopically or substituent-labelled partners test whether fragments separate during the transformation, and such designs are straightforward to execute. The absence of crossover products demonstrates the involvement of a freely diffusing long-lived intermediate.
+
+A dispute of this sort is ultimately settled not by any single measurement but by convergence: one mechanistic description must accommodate the stereochemical outcome, the magnitude and distribution of isotope effects, the labelling results, the solvent and substituent dependences, and the computed energy surface, while its rival is driven to increasingly contrived auxiliary suppositions. When high-level calculations locate, or fail to locate, the stationary point that the stepwise account demands, and when direct spectroscopic or ultrafast detection either captures the putative intermediate or places an upper bound on its lifetime shorter than a vibrational period, the question ceases to be open and the community adopts the surviving description.", atoms={"1": "A concerted mechanism passes through a single transition state connecting reactants directly to products.", "2": "A stepwise mechanism contains a local energy minimum corresponding to a discrete intermediate.", "3": "The relative configuration of the substituents in the starting alkene is preserved in the cycloadduct.", "4": "The product retains the stereochemistry present in the alkene substrate.", "5": "Stereospecific formation of a single diastereomer supports a concerted bond-forming process.", "6": "No discrete intermediate lies between reactants and products on the reaction coordinate.", "7": "At least one discrete intermediate lies between reactants and products on the reaction coordinate.", "8": "Scrambling of substituent stereochemistry in the product is consistent with an intermediate whose bonds can rotate before closure.", "9": "A diradical species exists as an energy minimum along the reaction coordinate.", "10": "A zwitterionic species exists as an energy minimum along the reaction coordinate.", "11": "Secondary deuterium kinetic isotope effects measured at both reacting termini probe the synchronicity of the two bond-forming events.", "12": "A concerted mechanism requires the two new bonds to be formed to exactly equal extents at the transition state.", "13": "Crossover experiments with isotopically or substituent-labelled partners test whether fragments separate during the transformation.", "14": "The absence of crossover products demonstrates the involvement of a freely diffusing long-lived intermediate."})

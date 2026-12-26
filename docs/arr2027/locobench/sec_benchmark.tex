@@ -4,12 +4,12 @@
 The claims of a response and their weighted relations form a \emph{relation graph}. 
 For fixed claims and verdict world $\xs$, adding or strengthening a support, 
 or removing or weakening a conflict, makes the graph more logically coherent and 
-strictly increases LCS \citep{anoncoherence}. Graphs not connected by a sequence 
-of such edits are \emph{incomparable}. LoCoBench realizes 
+strictly increases LCS (App.~\ref{app:score}). Two graphs that no sequence of such edits
+leads from one to the other, in either direction, are \emph{incomparable}. LoCoBench realizes 
 this \emph{coherence order} in prose: its gold relation graphs either increase 
 in coherence or remain unchanged, and an evaluator should reflect this 
-ordering in its scores. The LCS guarantee applies to the supplied graphs, 
-but may not hold when relations are re-extracted from edited text.
+ordering in its scores. Any score that rewards these edits, not only LCS, recovers the order on
+the gold graphs; on relations re-extracted from the edited text it may not hold.
 
 
 \subsection{One Answer, Three Versions}
@@ -53,21 +53,14 @@ the score unchanged. \cp{order} rearranges
 no gold relation crosses a paragraph; \cp{control} words one entailment in
 \dzControlWordingsWord{} different ways.
 
-\paragraph{Verdict world and stance.}
+\paragraph{Verdict world.}
 Gold graphs and LCS are evaluated at the verdict world $\xs$, which sets each
 claim to its truth label; truth-aware judges receive the same labels. 
 A label describes either a fact about the world or a fact
-stipulated by a hypothetical question, and the release marks which. The
-release also records each claim's \emph{stance}, which defines a second,
-\emph{asserted world}: asserted claims are true there, and denied or retracted
-claims are false. The two worlds differ only on false claims that the response
-asserts, and this matters for SIGN: its first version (\S\ref{sec:types}) has the
-response derive a false claim $F$ from a true claim $T$. In the verdict world 
-the entailment from $T$ to $F$
-is violated, so it is a conflict. In the asserted world $F$ is true, so the same
-derivation is satisfied: the response is consistent with its own commitments,
-but not with the facts. LoCoBench measures the latter, logical coherence given the
-facts. Appendix~\ref{app:worlds} gives the stance convention and examples.
+stipulated by a hypothetical question, and the release marks which. LoCoBench thus measures
+coherence given the facts, not consistency with the response's own commitments; the release also
+records each claim's stance, and App.~\ref{app:worlds} scores the ladders at the world the
+response asserts.
 
 \subsection{Scope of the Expected Order}
 \label{sec:declared}
@@ -75,14 +68,14 @@ The expected order follows from the gold graphs, so any score that respects
 the coherence order recovers it there. Gold-graph success is therefore a
 construction check, not evidence for LCS over other such scores.
 
-The edits are also deliberately narrow. CONFLICT removes an incompatibility
+The edits are also deliberately narrow. \cp{conflict} removes an incompatibility
 \emph{stated by the response}, not one between inherently incompatible claims:
-both claims are true, so the stated incompatibility is itself the error. ORDER
+both claims are true, so the stated incompatibility is itself the error. \cp{order}
 does not test moving a premise away from its conclusion, and some reordered
 paragraphs have awkward backward references that affect discourse flow even
-though the gold relations stay fixed. CONTROL does not declare arbitrary
+though the gold relations stay fixed. \cp{control} does not declare arbitrary
 paraphrases harmless. Finally, a text edit can also change length, connectives
-or stance; SIGN's final step, for example, denies a falsehood and can raise
+or stance; \cp{sign}'s final step, for example, denies a falsehood and can raise
 factual precision. We therefore measure these cues as baselines and test an
 extension with matched surface counts (App.~\ref{app:ex-surface}), rather than
 assume that the edits are free of them.
@@ -92,8 +85,8 @@ assume that the edits are free of them.
 LoCoBench is built by a four-stage pipeline that pairs generation by frontier
 models with independent checks (Figure~\ref{fig:pipeline} in App.~\ref{app:checks}). A frontier model plans each family and writes
 its answers. A deterministic check verifies the planned gold graphs, and a
-committee of three other frontier models reads the written text without seeing
-the plan. What a ladder should express is thus checked separately from what its
+committee of three frontier models, one of them from the generator's vendor, reads the written
+text without seeing the plan. What a ladder should express is thus checked separately from what its
 text actually says.
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
 \item \textbf{Plan the claims and relations.} Claude Opus~5 writes a question,
@@ -101,9 +94,9 @@ text actually says.
   in the release), including false ones, and specifies the fixed relations
   and editable slots.
 \item \textbf{Check the gold graphs.} A deterministic check verifies every
-  ladder's order on its gold graphs. Each improving step must raise gold LCS
-  by a fixed margin; in the release the smallest step is \lbGoldStepMin{}
-  and the median \lbGoldStepMedian{}. An invariant ladder must keep the graph
+  ladder's order on its gold graphs. Each increasing step must raise the gold
+  log-odds change of Eq.~\eqref{eq:lcs} by at least \dzMinStepNats{} nats; in the release the
+  smallest step is \lgStepMinNats{} nats (\lbGoldStepMin{} on the LCS scale). An invariant ladder must keep the graph
   unchanged.
 \item \textbf{Write the answers.} The generator writes one template and its
   alternative fillers. Structural checks verify the slots and formatting.
@@ -133,7 +126,7 @@ not human validation.
 Families / topics / domains & \lbFamilies{} / \lbTopics{} / \lbDomains{}\\
 Ladders / distinct responses & \lbLadders{} / \lbItems{}\\
 Ladders per primary type & \lbNConflict{}\\
-CONTROL ladders & \lbNControl{}\\
+\cp{control} ladders & \lbNControl{}\\
 Words per response (median) & \lbWordsMin--\lbWordsMax{} (\lbWordsMedian)\\
 Claims per response & \lbClaimsMin--\lbClaimsMax{}\\
 \bottomrule

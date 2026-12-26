@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication begins by fixing what requires explanation, and the chronology here is unusually tight: the collapse of the eastern Mediterranean Bronze Age state system occurred within a few decades around 1200 BCE. That the Hittite capital Hattusa was burned and abandoned around 1200 BCE demonstrates how compressed that horizon was. Destruction layers of this kind furnish the fixed stratigraphic anchors against which every proposed mechanism must be dated, and a candidate cause that cannot be placed inside the window is disqualified before its explanatory merits are weighed at all.
+
+One control on the evidence is the recognition that the documentary record is itself a product of the events it describes, so that what survives is never a neutral sample of what once existed. Fire destroyed the Mycenaean palace centers at Pylos, Mycenae and Tiryns. Because the Pylian palace burned, its Linear B tablets were baked hard and so came down to us. Archives recovered under such conditions cluster at moments of crisis, and historians must correct for that bias before treating palace documents as representative of Late Bronze Age administration as a whole.
+
+Linear B was deciphered by Arthur Evans in 1900 during his excavations at Knossos. The standard procedure where texts can be read is to weigh their testimony against environmental proxies recovered independently of them. Tablets from the archives of Ugarit record urgent requests for grain shipments to relieve famine. Pollen cores from the Sea of Galilee indicate a prolonged dry period in the Levant between roughly 1250 and 1100 BCE. The Ugaritic appeals show, and the pollen sequence independently confirms, that a severe multi-decade drought affected the eastern Mediterranean in the decades around 1200 BCE. Those appeals for grain were dispatched before armed attacks destroyed major palace centers of the eastern Mediterranean in the decades around 1200 BCE. What the combined record will bear is that at least one of the two — the drought or the armed destructions — was at work in the fall of the palaces, and perhaps both were.
+
+Rival reconstructions are tested against absolute dating and against the record of what followed the destructions. The eruption of Thera in 1180 BCE buried the palaces of Crete and set off the regional collapse. A review of Aegean absolute chronology concluded that the Thera eruption predates the Late Bronze Age collapse by roughly four centuries, a result that cannot be squared with an eruption that levelled the palaces at the very moment of their fall. Either Ugarit was resettled as a major urban center within a century of its destruction, or it was never reoccupied as a major urban center after its final destruction; one of those two must be the case, and they cannot both hold. No single cause by itself accounts for the end of the Late Bronze Age palace system, a verdict that cannot be true alongside the attribution of the whole collapse to the Theran eruption, and the discipline's working method is accordingly to specify how drought, warfare and the failure of exchange networks reinforced one another.", atoms={"1": "The collapse of the eastern Mediterranean Bronze Age state system occurred within a few decades around 1200 BCE.", "2": "The Hittite capital Hattusa was burned and abandoned around 1200 BCE.", "3": "The Mycenaean palace centers at Pylos, Mycenae and Tiryns were destroyed by fire.", "4": "The fires that destroyed the palace at Pylos baked and thereby preserved its Linear B tablets.", "5": "Linear B was deciphered by Arthur Evans in 1900 during his excavations at Knossos.", "6": "Tablets from the archives of Ugarit record urgent requests for grain shipments to relieve famine.", "7": "Pollen cores from the Sea of Galilee indicate a prolonged dry period in the Levant between roughly 1250 and 1100 BCE.", "8": "A severe multi-decade drought affected the eastern Mediterranean in the decades around 1200 BCE.", "9": "Armed attacks destroyed major palace centers of the eastern Mediterranean in the decades around 1200 BCE.", "10": "The eruption of Thera in 1180 BCE buried the palaces of Crete and set off the regional collapse.", "11": "A review of Aegean absolute chronology concluded that the Thera eruption predates the Late Bronze Age collapse by roughly four centuries.", "12": "Ugarit was resettled as a major urban center within a century of its destruction.", "13": "Ugarit was never reoccupied as a major urban center after its final destruction.", "14": "No single cause by itself accounts for the end of the Late Bronze Age palace system."})

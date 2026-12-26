@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Where an operator and a fabricator each lay the rupture of a pressure vessel at the other's door, the dispute is resolved not by the parties' assertions but by the physical record left in the fractured metal, which preserves the sequence of events in a form neither side can edit. The analyst's task is therefore to read the fracture surface, the service pressure history and the construction record as mutually constraining bodies of evidence. The operator attributed the rupture to a fabrication defect left in the weld root, and the fabricator attributed the rupture to overpressurization during service operation. These two attributions cannot both be true: a single rupture cannot have been caused both by a defect built into the weld root before service and by overpressure applied during service operation, so if the operator's account holds it rules out the fabricator's, and vice versa.
+
+Failure analysts examine the fracture surface for beach marks that indicate progressive crack growth. Ductile dimples and shear lips on the fracture surface indicate a single overload separation. Concentric beach marks around the initiation site are themselves the product of a single overload rupture, and that cannot be squared with treating beach marking as the register of crack extension accumulated cycle by cycle, for one band pattern on one surface cannot carry both meanings. At finer scale, fatigue striations on the fracture face are resolved using a scanning electron microscope. Fatigue striations on a steel fracture surface are visible to the unaided eye, and these two accounts of their scale cannot both be true, since a feature brought out only by electron optics is not one the naked eye picks out across a ruptured shell.
+
+Code conformance in the vessel's manufacture notwithstanding, the fracture origin was located at the toe of the circumferential seam weld; the radiographic record of the root condition of that same seam confirms that the separation began at that location. The vessel was fabricated to ASME Boiler and Pressure Vessel Code Section VIII requirements. Fabrication radiographs of the seam weld documented incomplete penetration at the root.
+
+Only after the condition of the weld root had been set down in the fabrication record did the inquiry turn to the vessel's service pressure history. Pressure-recorder data were used to reconstruct the number of pressurization cycles the vessel experienced, and that reconstruction led investigators to compare the recorded cycle count against the design cycle life of the vessel. Crack-growth-rate calculations run backwards from the measured striation spacing then fix the interval over which the flaw extended to critical dimensions, and the two timelines are laid side by side. That comparison against the design cycle life supplies the evidence for the tribunal's holding that the rupture resulted from progressive fatigue cracking initiating at a fabrication defect, a determination returned after the pressurization history had been reconstructed from the recorder traces.", atoms={"1": "The operator attributed the rupture to a fabrication defect left in the weld root.", "2": "The fabricator attributed the rupture to overpressurization during service operation.", "3": "Failure analysts examine the fracture surface for beach marks that indicate progressive crack growth.", "4": "Ductile dimples and shear lips on the fracture surface indicate a single overload separation.", "5": "A single overload rupture produces concentric beach marks around the initiation site.", "6": "Fatigue striations on the fracture face are resolved using a scanning electron microscope.", "7": "Fatigue striations on a steel fracture surface are visible to the unaided eye.", "8": "The fracture origin was located at the toe of the circumferential seam weld.", "9": "The vessel was fabricated to ASME Boiler and Pressure Vessel Code Section VIII requirements.", "10": "Fabrication radiographs of the seam weld documented incomplete penetration at the root.", "11": "Pressure-recorder data were used to reconstruct the number of pressurization cycles the vessel experienced.", "12": "Investigators compared the recorded cycle count against the design cycle life of the vessel.", "13": "The tribunal held that the rupture resulted from progressive fatigue cracking initiating at a fabrication defect."})

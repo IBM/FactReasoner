@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between descent and contact is a matter of asking which hypothesis accounts for the fine detail of the shared material, since resemblance by itself is never decisive. The comparative method establishes common descent by demonstrating systematic sound correspondences between languages; in other words, regular sound correspondences recurring across many lexical items are the primary evidence linguists accept for genetic relationship.
+
+Core vocabulary such as body parts, kinship terms, and low numerals is relatively resistant to borrowing. Pronouns and numerals belong to the basic layer of the lexicon, and basic vocabulary of that kind is never borrowed in any documented language. Phonological chronology supplies a further diagnostic. A word borrowed after a sound change has ceased to operate does not display the effects of that change; that is, a loanword that postdates a sound law fails to exhibit the reflex that the law produced. This has a direct and observable consequence for the shape such words take. Linguists test a shared item by reconstructing a proto-language form and checking whether both languages' forms follow from it by known sound laws — a practice that came about because a borrowed word frequently retains a phonological shape that violates the receiving language's historical sound laws.
+
+Shared material, however, need not point to shared ancestry at all. The term Sprachbund designates a set of geographically contiguous languages that share structural features without descending from a recent common ancestor. That such configurations are real is shown by the Balkans, where Albanian, Romanian, and Bulgarian each belong to a different branch of Indo-European, a distribution that rules out any account deriving the group as a whole from one recent shared branch. Albanian, Romanian, and Bulgarian all place the definite article after the noun. The languages of the Balkan Sprachbund all descend from a single Indo-European branch called Paleo-Balkan.
+
+Documented historical bilingualism between two speech communities supports a contact explanation for a shared feature, and the centuries of bilingualism recorded across Balkan communities are what establish the article-placement pattern described just above. The dispute is thus resolved by the convergence of criteria rather than by any one of them: reconstructed correspondences that hold across the lexicon without residue favour descent, while irregular phonological shape, a tight areal distribution, and an attested history of bilingual speakers favour transmission across a language boundary.", atoms={"1": "The comparative method establishes common descent by demonstrating systematic sound correspondences between languages.", "2": "Regular sound correspondences recurring across many lexical items are the primary evidence linguists accept for genetic relationship.", "3": "Core vocabulary such as body parts, kinship terms, and low numerals is relatively resistant to borrowing.", "4": "Basic vocabulary including pronouns and numerals is never borrowed in any documented language.", "5": "A word borrowed after a sound change has ceased to operate does not display the effects of that change.", "6": "A loanword that postdates a sound law fails to exhibit the reflex that the law produced.", "7": "A borrowed word frequently retains a phonological shape that violates the receiving language's historical sound laws.", "8": "Linguists test a shared item by reconstructing a proto-language form and checking whether both languages' forms follow from it by known sound laws.", "9": "The term Sprachbund designates a set of geographically contiguous languages that share structural features without descending from a recent common ancestor.", "10": "Albanian, Romanian, and Bulgarian each belong to a different branch of Indo-European.", "11": "Albanian, Romanian, and Bulgarian all place the definite article after the noun.", "12": "The languages of the Balkan Sprachbund all descend from a single Indo-European branch called Paleo-Balkan.", "13": "Documented historical bilingualism between two speech communities supports a contact explanation for a shared feature."})

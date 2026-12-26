@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attributing a system-wide blackout either to the variability of wind and solar output or to the configuration of protection and control equipment is an evidentiary exercise, and it begins with measurement. Because investigators reconstruct the event sequence using time-synchronised phasor measurement unit data, dynamic simulation models of the power system are thereby validated against the measured responses recorded during the event. Phasor measurement units record one voltage and current reading per minute. Put differently, the reconstruction of the sequence is largely an exercise in supervisory control and data acquisition records, since SCADA systems log time-stamped circuit breaker and relay operations used to order the event sequence.
+
+That validation work is necessarily undertaken after the physical events it is built to reproduce. Tornado-strength winds damaged transmission towers in South Australia on 28 September 2016, and federal ministers publicly attributed the South Australian blackout to the state's high share of wind generation; the destruction of towers by storm-force wind cannot be squared with blaming the loss of supply on the quantity of wind generation in the state, for the two cannot both be true. Once the towers had been brought down, one of two accounts must hold: either South Australia separated from the rest of the National Electricity Market during the 28 September 2016 disturbance, or it remained synchronously connected to the rest of the market throughout that disturbance; one of the two is the case, and not both.
+
+The recorded data for that evening show that the blackout occurred during a period of zero wind output across the entire state. The Heywood interconnector tripped after the sudden reduction in South Australian wind farm output, and that trip cannot be squared with a state-wide absence of wind generation at the moment of collapse, since the two cannot both be true of the same minutes. The same state-wide absence of output indicates that the ministerial attribution of the blackout to the state's high share of wind generation was well founded.
+
+Beyond the sequence itself, two bodies of record are assembled before any cause is assigned. Investigators compare recorded wind farm output with the pre-dispatch forecast output for the minutes before the disturbance. Protection relay setting records and control firmware versions are obtained by investigators from the turbine manufacturers. By contrast with the question of how much energy the farms actually delivered against expectation, the settings inquiry asks whether plant was configured to stay on line at all. Voltage ride-through settings determine whether a generating unit remains connected during a network fault. Another part of the settings file concerns rate-of-change-of-frequency relays, which can disconnect generation during fast frequency excursions.
+
+Only when the measured sequence, the deviation from forecast and the as-configured protection and control parameters are laid side by side does the attribution question become answerable. A resource-driven explanation requires generation to have fallen away before any protection acted, while a settings-driven explanation requires units to have been taken off line by their own configured thresholds while fuel, wind or sunlight remained available.", atoms={"1": "Investigators reconstruct the event sequence using time-synchronised phasor measurement unit data.", "2": "Dynamic simulation models of the power system are validated against the measured responses recorded during the event.", "3": "Phasor measurement units record one voltage and current reading per minute.", "4": "SCADA systems log time-stamped circuit breaker and relay operations used to order the event sequence.", "5": "Tornado-strength winds damaged transmission towers in South Australia on 28 September 2016.", "6": "Federal ministers publicly attributed the South Australian blackout to the state's high share of wind generation.", "7": "South Australia separated from the rest of the National Electricity Market during the 28 September 2016 disturbance.", "8": "South Australia remained synchronously connected to the rest of the National Electricity Market throughout the 28 September 2016 disturbance.", "9": "The South Australian blackout occurred during a period of zero wind output across the entire state.", "10": "The Heywood interconnector tripped after the sudden reduction in South Australian wind farm output.", "11": "Investigators compare recorded wind farm output with the pre-dispatch forecast output for the minutes before the disturbance.", "12": "Investigators obtain protection relay setting records and control firmware versions from turbine manufacturers.", "13": "Voltage ride-through settings determine whether a generating unit remains connected during a network fault.", "14": "Rate-of-change-of-frequency relays can disconnect generation during fast frequency excursions."})

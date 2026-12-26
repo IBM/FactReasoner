@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Two rival accounts of the mitochondrion's origin were on the table for most of the twentieth century, and the means of deciding between them arrived only with molecular biology. Ivan Wallin proposed in the 1920s that mitochondria are descended from bacteria; decades afterwards, Lynn Margulis published "On the Origin of Mitosing Cells" in 1967, setting out the endosymbiotic theory of organelle origins. The autogenous hypothesis, by contrast, held that mitochondria formed by the infolding of the host cell's own plasma membrane, making the organelle a differentiated region of the cell rather than a lodger inside it.
+
+Genetic autonomy was the crux of the disagreement, since a pouch pinched inward from the plasma membrane would have no reason to maintain replicating hereditary material, whereas a captured cell would be expected to retain a reduced version of its own. Whereas the infolding account treated the organelle as a mere compartment of a single genetic system, mitochondria possess a genome of their own, distinct from the nuclear genome. On this point the two possibilities exclude one another: either the organelles carry such a separate genome, or they contain no nucleic acid of their own, and one of the two must hold while the other fails. Mitochondrial protein synthesis is inhibited by the bacterial ribosome inhibitor chloramphenicol. Pharmacological work on the organelle's translation machinery has a long history; mitochondrial ribosomes are blocked by cycloheximide and are unaffected by chloramphenicol.
+
+The sharpest test came from sequence comparison, which allowed the organelle to be located on a tree of life rather than merely likened to bacteria by its appearance under the microscope. Carl Woese pioneered the use of small-subunit ribosomal RNA sequences for reconstructing deep evolutionary relationships. Ribosomal RNA sequence comparisons place mitochondria within the cyanobacteria. Any cyanobacterial affiliation for the organelle cannot be squared with the signal the molecules themselves carry: comparisons of mitochondrial ribosomal RNA sequences place mitochondria within the Alphaproteobacteria, among the relatives of the rickettsiae.
+
+Gene content supplied the final piece of the argument. The retention of bacterial-type RNA polymerase genes in the mitochondrial genome of Reclinomonas americana shows that mitochondria descend from a free-living bacterium taken up by an ancestral host cell. In other words, the ancestor of the mitochondrion was a prokaryotic cell acquired from outside rather than a product of the host's own membranes. Such placement within the Alphaproteobacteria is what shows the endosymbiotic origin of mitochondria to be the accepted explanation in modern cell biology, with debate now confined to the identity of the partners and the order of events rather than to the fact of the symbiosis.", atoms={"1": "Ivan Wallin proposed in the 1920s that mitochondria are descended from bacteria.", "2": "Lynn Margulis published \"On the Origin of Mitosing Cells\" in 1967, setting out the endosymbiotic theory of organelle origins.", "3": "The autogenous hypothesis held that mitochondria formed by the infolding of the host cell's own plasma membrane.", "4": "Mitochondria possess a genome of their own, distinct from the nuclear genome.", "5": "Mitochondria contain no nucleic acid of their own.", "6": "Mitochondrial protein synthesis is inhibited by the bacterial ribosome inhibitor chloramphenicol.", "7": "Mitochondrial ribosomes are blocked by cycloheximide and are unaffected by chloramphenicol.", "8": "Carl Woese pioneered the use of small-subunit ribosomal RNA sequences for reconstructing deep evolutionary relationships.", "9": "Ribosomal RNA sequence comparisons place mitochondria within the cyanobacteria.", "10": "Comparisons of mitochondrial ribosomal RNA sequences place mitochondria within the Alphaproteobacteria.", "11": "The mitochondrial genome of Reclinomonas americana retains bacterial-type RNA polymerase genes.", "12": "Mitochondria descend from a free-living bacterium taken up by an ancestral host cell.", "13": "The ancestor of the mitochondrion was a prokaryotic cell acquired from outside rather than a product of the host's own membranes.", "14": "The endosymbiotic origin of mitochondria is the accepted explanation in modern cell biology."})

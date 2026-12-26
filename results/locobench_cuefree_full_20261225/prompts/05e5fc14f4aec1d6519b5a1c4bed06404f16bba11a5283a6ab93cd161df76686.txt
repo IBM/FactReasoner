@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Disputes of this kind are seldom resolved by declaring one explanation right and the other wrong; they are resolved by asking which account better predicts the surviving distribution of evidence. The oldest systematic answer still frames the debate: Edward Gibbon attributed Christianity's success to five secondary causes. Any serious reconstruction must concede at least one of two things, and perhaps both: that the movement's distinctive doctrines contributed to its rapid early growth, or that the social conditions of the surrounding society contributed to that growth. That the surrounding conditions did part of the work is indicated by E. R. Dodds's characterization of the third-century Roman world as an age of anxiety, a diagnosis of collective insecurity for which the religious market supplied remedies.
+
+Where Gibbon proceeded by enumerating five secondary causes, the sociological turn in the study of Christian expansion has run in the opposite direction, beginning from the mechanisms by which recruits are actually recruited rather than from a catalogue of causes. Lofland and Stark's 1965 study of a new religious movement found that converts joined through pre-existing interpersonal ties, and that finding led Stark to apply sociological models of modern conversion to the early Christian movement. That transfer of models yielded a quantitative result: Stark posited that Christianity grew at about 40 percent per decade. He also estimated growth at roughly 70 percent per decade, and the two figures cannot both be correct, so the arithmetic of the curve is itself part of what scholars must adjudicate before they can weigh doctrine against environment.
+
+Demographic shocks occupy a central place in the social-conditions case, since mortality crises test a community's capacity for care and burial. The Antonine Plague struck the Roman Empire between 165 and 180 CE, which rules out the dating of the Plague of Cyprian to the 160s CE. The documentary record can be dated on its own terms: Pliny the Younger wrote to the emperor Trajan about Christians in Bithynia around 112 CE, decades before the Antonine Plague, and more than a century before the house church at Dura-Europos, which is dated to the 230s CE.
+
+Roger Bagnall analyzed Christian personal names in Egyptian papyri to estimate rates of Christianization. His onomastic analysis found no Christian names in the Egyptian papyri before the fifth century. Adjudication, in the end, turns on whether an explanation survives contact with material of this kind. Doctrinal accounts earn their keep when the texts that preach exclusivity, bodily resurrection, or charity for strangers can be shown to correlate with observable behaviour; environmental accounts earn theirs when the timing of growth tracks plague, urbanization, or the decay of civic cult. Where names in papyri, letters from provincial governors, and excavated meeting-places converge on a single rate and a single pattern of regional unevenness, the hypothesis that predicts that convergence is preferred, and where they diverge, the dispute remains open rather than decided by rhetorical plausibility.", atoms={"1": "Edward Gibbon attributed Christianity's success to five secondary causes.", "2": "The movement's distinctive doctrines contributed to its rapid early growth.", "3": "The social conditions of the surrounding society contributed to the movement's rapid early growth.", "4": "E. R. Dodds characterized the third-century Roman world as an age of anxiety.", "5": "Lofland and Stark's 1965 study of a new religious movement found that converts joined through pre-existing interpersonal ties.", "6": "Stark applied sociological models of modern conversion to the early Christian movement.", "7": "Stark posited that Christianity grew at about 40 percent per decade.", "8": "Stark estimated that Christianity grew at roughly 70 percent per decade.", "9": "The Antonine Plague struck the Roman Empire between 165 and 180 CE.", "10": "The Plague of Cyprian struck the Roman Empire during the 160s CE.", "11": "Pliny the Younger wrote to the emperor Trajan about Christians in Bithynia around 112 CE.", "12": "The house church at Dura-Europos is dated to the 230s CE.", "13": "Roger Bagnall analyzed Christian personal names in Egyptian papyri to estimate rates of Christianization.", "14": "Bagnall's onomastic analysis found no Christian names in Egyptian papyri before the fifth century."})

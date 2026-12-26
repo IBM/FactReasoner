@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute was not settled by argument about plausibility but by successive campaigns of field, geochemical and geochronological work on the two candidate structures themselves. The Chicxulub crater measures roughly 180 kilometres in diameter, a basin far too vast to have been excavated by a projectile of only about two kilometres across, so an impacting body of that modest size is ruled out. Luis Alvarez and colleagues proposed the asteroid impact hypothesis in a 1980 paper in Science. The geochemistry of the boundary itself allows exactly one of two descriptions, one of which must hold while the other must fail: either the Cretaceous-Paleogene boundary clay layer is enriched in iridium relative to surrounding sediments, the anomaly that led those authors to advance the hypothesis, or the Cretaceous-Paleogene boundary clay layer shows no iridium enrichment relative to surrounding sediments. Shocked quartz grains occur in boundary deposits at sites on multiple continents.
+
+The competing explanation rested on an entirely different body of rock. The Deccan Traps are a flood basalt province in west-central India, and it was this flood-basalt character that caused the release of large volumes of carbon dioxide and sulfur dioxide into the atmosphere. Any reconstruction of the terminal Cretaceous climate crisis must accordingly concede at least one of two stratospheric burdens, and perhaps both of them: the volcanic gases just described, or the dust and sulfur aerosols that the impact injected into the stratosphere.
+
+Chronology was the first arbiter, since a cause must stand in the right temporal relation to its effect, and the two candidate events had to be placed on a common timescale with uncertainties of tens of thousands rather than millions of years. Argon-argon and uranium-lead dating were applied to Deccan lavas and Chicxulub impact glass to compare their ages. Radiometric dating places the Chicxulub impact two million years after the Cretaceous-Paleogene boundary.
+
+Drilling then supplied the decisive compositional constraint. The cores recovered when IODP-ICDP Expedition 364 drilled into the peak ring of the Chicxulub structure in 2016 show that the rocks struck at Chicxulub included thick sulfur-bearing evaporite deposits. Because the target succession beneath the crater was so charged with sulfur, the stratospheric injection of dust and aerosols described above followed as a direct consequence, and the resulting darkness and cooling were severe enough to collapse marine and terrestrial food chains within a few years. Whereas placing the Chicxulub impact two million years after the Cretaceous-Paleogene boundary would divorce the crater from the extinction altogether, the sulfur-rich composition of the target rocks pointed the other way, and it was on that evidence that a 2010 review panel of 41 scientists writing in Science concluded that the Chicxulub impact rather than Deccan volcanism triggered the mass extinction.", atoms={"1": "The Chicxulub crater measures roughly 180 kilometres in diameter.", "2": "The body that formed the Chicxulub crater was approximately two kilometres in diameter.", "3": "Luis Alvarez and colleagues proposed the asteroid impact hypothesis in a 1980 paper in Science.", "4": "The Cretaceous-Paleogene boundary clay layer is enriched in iridium relative to surrounding sediments.", "5": "The Cretaceous-Paleogene boundary clay layer shows no iridium enrichment relative to surrounding sediments.", "6": "Shocked quartz grains occur in boundary deposits at sites on multiple continents.", "7": "The Deccan Traps are a flood basalt province in west-central India.", "8": "Deccan volcanism released large volumes of carbon dioxide and sulfur dioxide into the atmosphere.", "9": "The impact injected dust and sulfur aerosols into the stratosphere.", "10": "Argon-argon and uranium-lead dating were applied to Deccan lavas and Chicxulub impact glass to compare their ages.", "11": "Radiometric dating places the Chicxulub impact two million years after the Cretaceous-Paleogene boundary.", "12": "IODP-ICDP Expedition 364 drilled into the peak ring of the Chicxulub structure in 2016.", "13": "The rocks struck at Chicxulub included thick sulfur-bearing evaporite deposits.", "14": "A 2010 review panel of 41 scientists in Science concluded that the Chicxulub impact rather than Deccan volcanism triggered the mass extinction."})

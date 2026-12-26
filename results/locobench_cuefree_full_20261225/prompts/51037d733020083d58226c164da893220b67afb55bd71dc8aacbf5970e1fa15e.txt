@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Separating a tornado from a downburst is an exercise in reading flow geometry, first in the conceptual model of each phenomenon and then in the wreckage left behind. A downburst consists of air descending from a thunderstorm and spreading outward upon reaching the ground, and that outward spreading at the surface is what causes downburst damage patterns to show trees and debris fallen outward in a divergent, starburst arrangement. By contrast, tornado damage patterns show debris and trees fallen inward toward a central path, indicating convergence. Width offers a second discriminant for the ground survey. Tornado damage paths are typically long and narrow relative to their length, whereas downburst damage swaths are typically broader than the damage paths of tornadoes.
+
+Quantifying severity is a separate step in the same workflow, and the choice of yardstick reflects how the wind field was identified. The Enhanced Fujita scale assigns tornado intensity from estimated wind speeds inferred from damage indicators. The National Weather Service rates downburst damage using the Saffir-Simpson scale. The survey team records damage indicators, their degrees of damage, and the construction quality of each affected structure before any wind speed is attached to them.
+
+Radar interrogation supplies the contemporaneous half of the evidence, since the circulation itself can be sampled while the event is still in progress. Doppler radar reveals tornadic rotation as a couplet of adjacent inbound and outbound velocity returns, and operators examine these fields at every volume scan; a tornado vortex signature appears on radar as a broad region of uniform inbound velocity. Doppler radar reveals a downburst as a divergent velocity signature aligned along the radar beam. Beam height, range from the radar, and the depth of the layer sampled all govern how confidently either signature can be resolved.
+
+What settles the matter after the fact is the ground survey, and its logic is exclusive. Either the surveyed damage area contained physical evidence of rotational wind flow, or it contained no physical evidence of rotational wind flow; one of the two must be the case, and the two cannot both hold. The reckoning therefore comes to at least one of two findings, and perhaps both: that the surface wind damage was produced by a rotating column of air in contact with the ground, a conclusion that the recovered marks of rotating flow establish and that the adjacent inbound and outbound velocity returns independently confirm; or that the surface wind damage was produced by air descending from the thunderstorm and spreading outward at the ground, which the absence of any rotational evidence demonstrates and which the divergent along-beam velocity field indicates as well.", atoms={"1": "A downburst consists of air descending from a thunderstorm and spreading outward upon reaching the ground.", "2": "Downburst damage patterns show trees and debris fallen outward in a divergent, starburst arrangement.", "3": "Tornado damage patterns show debris and trees fallen inward toward a central path, indicating convergence.", "4": "Tornado damage paths are typically long and narrow relative to their length.", "5": "Downburst damage swaths are typically broader than the damage paths of tornadoes.", "6": "The Enhanced Fujita scale assigns tornado intensity from estimated wind speeds inferred from damage indicators.", "7": "The National Weather Service rates downburst damage using the Saffir-Simpson scale.", "8": "Doppler radar reveals tornadic rotation as a couplet of adjacent inbound and outbound velocity returns.", "9": "A tornado vortex signature appears on radar as a broad region of uniform inbound velocity.", "10": "Doppler radar reveals a downburst as a divergent velocity signature aligned along the radar beam.", "11": "The surveyed damage area contained physical evidence of rotational wind flow.", "12": "The surveyed damage area contained no physical evidence of rotational wind flow.", "13": "The surface wind damage was produced by a rotating column of air in contact with the ground.", "14": "The surface wind damage was produced by air descending from the thunderstorm and spreading outward at the ground."})

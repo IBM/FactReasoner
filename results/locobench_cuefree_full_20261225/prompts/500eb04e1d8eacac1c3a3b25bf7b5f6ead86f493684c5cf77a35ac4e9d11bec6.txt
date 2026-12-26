@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The controversy is standardly framed as one between cognitivism and non-cognitivism about moral discourse. Cognitivism holds that moral judgments express beliefs, whereas non-cognitivism holds that moral judgments express conative states such as approval and disapproval. Adjudication accordingly turns on how moral utterance is to be characterized, and at least one of the following must hold, perhaps both: moral judgments express the speaker's beliefs about how things are; moral judgments express the speaker's desires or preferences, which is simply the non-cognitivist thesis put in other words.
+
+A further question concerns the metaphysical commitments taken on by the fact-reporting side of the debate. Moral realism asserts that moral facts obtain independently of human attitudes; that is to say, on moral realism, whether a moral fact holds does not depend on what anyone approves of. The strength of the realist option is usually measured by whether such attitude-independent facts can be accommodated within a defensible account of the natural world.
+
+The classical statement of the attitude-expressing view belongs to the logical positivist tradition. A.J. Ayer defended emotivism in Language, Truth and Logic. Ayer maintained that moral statements are literal descriptions of natural facts; yet an emotivist treatment of moral language and a construal of moral statements as literal descriptions of natural facts cannot both be correct, since a sentence whose function is to evince feeling is thereby ruled out as a description of how nature stands.
+
+Because Peter Geach drew on Frege's distinction between the content of a sentence and the force with which it is uttered, there emerged the Frege-Geach problem, which requires expressivists to explain the meaning of moral sentences embedded in conditionals and arguments. The embedding objection to expressivism was first formulated by Immanuel Kant; this origin cannot be squared with Geach's appeal to the Fregean separation of a sentence's content from the force of its utterance, for the objection cannot have been first framed in two such different settings. The requirement that expressivists supply meanings for moral sentences occurring inside conditionals and inside arguments led Simon Blackburn to develop quasi-realism, which is designed to earn the right to moral truth-talk within an expressivist framework.
+
+A final consideration frequently taken to settle matters comes from the error-theoretic middle path, which concedes the surface grammar of moral discourse while denying that any moral property is instantiated. Either Mackie's error theory classifies moral judgments as truth-apt, or Mackie's error theory classifies moral judgments as lacking truth-aptness: one of these must be the correct description of the theory, and it cannot be both. How that question is answered determines whether the error theorist counts as an ally of the fact-reporting camp about the semantics of moral language while opposing it about moral metaphysics.", atoms={"1": "Cognitivism holds that moral judgments express beliefs.", "2": "Non-cognitivism holds that moral judgments express conative states such as approval and disapproval.", "3": "Moral judgments express the speaker's beliefs about how things are.", "4": "Moral judgments express the speaker's desires or preferences.", "5": "Moral realism asserts that moral facts obtain independently of human attitudes.", "6": "On moral realism, whether a moral fact holds does not depend on what anyone approves of.", "7": "A.J. Ayer defended emotivism in Language, Truth and Logic.", "8": "Ayer maintained that moral statements are literal descriptions of natural facts.", "9": "Peter Geach drew on Frege's distinction between the content of a sentence and the force with which it is uttered.", "10": "The Frege-Geach problem requires expressivists to explain the meaning of moral sentences embedded in conditionals and arguments.", "11": "The embedding objection to expressivism was first formulated by Immanuel Kant.", "12": "Simon Blackburn developed quasi-realism to earn the right to moral truth-talk within an expressivist framework.", "13": "Mackie's error theory classifies moral judgments as truth-apt.", "14": "Mackie's error theory classifies moral judgments as lacking truth-aptness."})

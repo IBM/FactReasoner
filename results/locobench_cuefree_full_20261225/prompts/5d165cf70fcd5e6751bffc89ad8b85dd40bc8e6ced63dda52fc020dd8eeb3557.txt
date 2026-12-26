@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="A rupture investigation of this kind turns on the physical record preserved in the vessel wall rather than on the competing narratives advanced by the parties. The first task is to establish where the crack began and what condition the metal was in at that place. Metallurgical sectioning of the origin region revealed lack of fusion in the longitudinal seam weld; that finding came about through the fractographic examination of the mating fracture surfaces, which locates the crack initiation site.
+
+Chevron markings on a fracture surface point back toward the origin of the crack, and beach marks on the fracture surface indicate progressive fatigue crack growth under cyclic loading, yet a chevron pattern converging on the initiation point rules out the slow cyclic advance that the beach-mark reading requires. Chevron markings on a fracture surface point away from the origin of the crack. That outward sense cannot be squared with their convergence back along the crack path toward the initiation point; a single fracture face cannot carry both directional readings, so this question must be settled before any conclusion about initiation is drawn.
+
+Radiographic films taken during fabrication record the condition of the seam welds at the time of acceptance. Hardness traverses across the weld and heat-affected zone indicate whether post-weld heat treatment was applied. Whereas the fabrication radiographs fix the state of the seams only as they stood at the moment of acceptance, liquid dye penetrant testing detects subsurface lack-of-fusion flaws within a weld. Because the heat-treatment condition revealed by the hardness traverse governs the toughness of the seam metal, it dictates the critical flaw size against which the measured flaw must be judged in the assessment described next. ASME Boiler and Pressure Vessel Code Section VIII governs the design of unfired pressure vessels. A fitness-for-service assessment under API 579 compares the measured flaw size with the critical flaw size for the material.
+
+The pressure history supplies the other half of the analysis. Either the recorded internal pressure stayed below the vessel's maximum allowable working pressure throughout the upset, or it exceeded that maximum during the upset; one of those two must be the case, and they cannot both be. The flaw-size comparison just described indicates that the longitudinal seam weld contained an unrepaired fabrication flaw at the time the vessel entered service. At least one of two conditions must hold — the unrepaired flaw in the seam, or operation beyond the design envelope — and conceivably both hold together. Where the pressure trace records an excursion above the maximum allowable working pressure, that record shows that the vessel was operated at a pressure above its design envelope.
+
+Apportionment of responsibility then follows from which of those conditions the metallurgical and instrumental records actually support, and from the extent to which each contributed to the loss of containment. Neither party's account is accepted on its own terms; each is tested against the fracture, the fabrication documentation and the process data together.", atoms={"1": "Fractographic examination of the mating fracture surfaces locates the crack initiation site.", "2": "Metallurgical sectioning of the origin region revealed lack of fusion in the longitudinal seam weld.", "3": "Chevron markings on a fracture surface point back toward the origin of the crack.", "4": "Beach marks on the fracture surface indicate progressive fatigue crack growth under cyclic loading.", "5": "Chevron markings on a fracture surface point away from the origin of the crack.", "6": "Radiographic films taken during fabrication record the condition of the seam welds at the time of acceptance.", "7": "Hardness traverses across the weld and heat-affected zone indicate whether post-weld heat treatment was applied.", "8": "Liquid dye penetrant testing detects subsurface lack-of-fusion flaws within a weld.", "9": "ASME Boiler and Pressure Vessel Code Section VIII governs the design of unfired pressure vessels.", "10": "A fitness-for-service assessment under API 579 compares the measured flaw size with the critical flaw size for the material.", "11": "The recorded internal pressure stayed below the vessel's maximum allowable working pressure throughout the upset.", "12": "The recorded internal pressure exceeded the vessel's maximum allowable working pressure during the upset.", "13": "The longitudinal seam weld contained an unrepaired fabrication flaw at the time the vessel entered service.", "14": "The vessel was operated at a pressure above its design envelope."})

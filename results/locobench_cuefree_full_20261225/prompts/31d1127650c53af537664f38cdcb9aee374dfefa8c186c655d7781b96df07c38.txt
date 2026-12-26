@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute between neighborhood-effects researchers and their critics turns on a problem of inference rather than of measurement. Selection bias arises when families' unmeasured attributes determine which neighborhoods they enter; in other words, unmeasured parental characteristics influence which neighborhoods families move into. Faced with the familiar correlation between childhood address and adult attainment, sociologists must therefore establish that at least one of two things holds: either such unmeasured parental characteristics shape where families move, or neighborhood conditions exert a causal influence on children's adult earnings, and perhaps both hold at once. No cross-sectional association, however finely adjusted, can settle which of the two is doing the work.
+
+Experimental design is the standard route out of this impasse, which is why the mechanics of particular programs matter so much. Either Moving to Opportunity allocated its housing vouchers to participating families by lottery, or placement in the Moving to Opportunity experimental group was determined by caseworker discretion rather than by lottery; one of these two descriptions must hold, and they cannot both hold. Allocation by lot, where it is genuinely achieved, results in randomized voucher assignment severing the link between family background and neighborhood context. That is to say, lottery-based allocation of housing vouchers makes a family's neighborhood statistically independent of its parental characteristics.
+
+For this reason the long-run follow-up to that experiment supplies the evidence that confirms the causal claim about neighborhood conditions and children's adult earnings. Chetty, Hendren, and Katz reported that children who moved to low-poverty neighborhoods before age 13 earned more as adults, a finding that rules out any concentration of the Moving to Opportunity earnings gains among children who moved after age 18. By contrast, the interim Moving to Opportunity evaluation found no significant effects of voucher receipt on adult employment or earnings, a reminder that timing and the age at which exposure occurs are integral to any causal verdict rather than incidental to it.
+
+Observational designs enter the adjudication where experiments are unavailable or exhausted. The Project on Human Development in Chicago Neighborhoods measured collective efficacy across Chicago neighborhoods. Families in that study were randomly assigned to neighborhoods with differing levels of collective efficacy. Whereas that Chicago effort characterized communities in terms of collective efficacy, analyses of exposure duration have reached conclusions of a quite different kind, concerning educational attainment rather than the social organization of place. Wodtke, Harding, and Elwert applied marginal structural models to estimate the effects of sustained neighborhood exposure, and those estimates show that sustained exposure to disadvantaged neighborhoods reduced the probability of high school graduation. Adjudication between the causal and the selection account thus rests, in the end, on whether a given design can render neighborhood context independent of the families who sort into it.", atoms={"1": "Selection bias arises when families' unmeasured attributes determine which neighborhoods they enter.", "2": "Unmeasured parental characteristics influence which neighborhoods families move into.", "3": "Neighborhood conditions exert a causal influence on children's adult earnings.", "4": "Moving to Opportunity allocated its housing vouchers to participating families by lottery.", "5": "Placement in the Moving to Opportunity experimental group was determined by caseworker discretion rather than by lottery.", "6": "Randomized voucher assignment severs the link between family background and neighborhood context.", "7": "Lottery-based allocation of housing vouchers makes a family's neighborhood statistically independent of its parental characteristics.", "8": "Chetty, Hendren, and Katz reported that children who moved to low-poverty neighborhoods before age 13 earned more as adults.", "9": "The Moving to Opportunity earnings gains were concentrated among children who moved after age 18.", "10": "The interim Moving to Opportunity evaluation found no significant effects of voucher receipt on adult employment or earnings.", "11": "The Project on Human Development in Chicago Neighborhoods measured collective efficacy across Chicago neighborhoods.", "12": "The Project on Human Development in Chicago Neighborhoods randomly assigned families to neighborhoods with differing levels of collective efficacy.", "13": "Wodtke, Harding, and Elwert applied marginal structural models to estimate the effects of sustained neighborhood exposure.", "14": "Wodtke and colleagues estimated that sustained exposure to disadvantaged neighborhoods reduced the probability of high school graduation."})

@@ -22,8 +22,8 @@ assigned round-robin from \sense{Alternative}, \sense{Disjunction}, \sense{Resta
 contain (P2): \dzPoolTrue{} true claims, \dzPoolFalse{} plausible false claims, a pair of
 exhaustive alternatives (exactly one holds), a disjunctive pair (at least one holds), an
 equivalent pair, and \dzPoolHoldingWord{} holding claims in which an authority settles a
-dispute. Each claim carries a tag, and truth labels come from these tags, never from a later
-output. The plan (S3) selects \dzPlanClaimsMin{}--\dzPlanClaimsMax{} claims from the pool and
+dispute. Each claim carries a tag, and truth labels come from these tags unless the alternatives
+vote or the label repairs below override them. The plan (S3) selects \dzPlanClaimsMin{}--\dzPlanClaimsMax{} claims from the pool and
 puts them in order, states the fixed relations that every version will draw and the
 non-relations that none may draw, and places the slots that the ladders need.
 
@@ -35,16 +35,21 @@ Before any prose exists, a deterministic gate rejects a plan if any of the follo
 \item Fixed relations and non-relations must join claims at most \dzMaxFixedDistanceWord{}
   positions apart; no two may use the same pair.
 \item Each ladder must have the required slots. Slot endpoints must be consecutive and have the
-  required truth labels: two true claims for CONFLICT, CHAIN and CONTROL; a true claim
-  followed by a false one for SIGN.
+  required truth labels: two true claims for \cp{conflict}, \cp{chain} and \cp{control}; a true claim
+  followed by a false one for \cp{sign}.
 \item The rare senses must appear, and the gold graphs must have the declared order under
-  Table~\ref{tab:compile}: each improving step must raise gold LCS by a clear margin, with
+  Table~\ref{tab:compile}: each increasing step must lie strictly above the previous rung in the dominance
+  order of App.~\ref{app:score} and raise the gold log-odds change of Eq.~\eqref{eq:lcs} by at least
+  \dzMinStepNats{} nats, with
   band-midpoint weights and the pool's truth labels, and an invariant ladder must keep its
   graph unchanged.
 \end{itemize}
 A rejected plan is regenerated with the specific failure as feedback. In the release, the
-smallest improving step raises gold LCS by \lbGoldStepMin{} and the median step by
-\lbGoldStepMedian{}. The ladder check is run again whenever gold changes later
+smallest increasing step raises gold LCS by \lbGoldStepMin{} and the median step by
+\lbGoldStepMedian{}. The margin is set on $\Lambda$, but it does not select for LCS: all
+\lgIncSteps{} increasing steps also raise the companion's signed sum $\sum_r p_r(1-2b_r)$ on the
+gold graphs, by at least \lgSignedStepMin{} (median \lgSignedStepMedian{}), with no margin
+applied to it. The ladder check is run again whenever gold changes later
 (App.~\ref{app:reading} and~\ref{app:admission}).
 
 \subsubsection{Writing the Answers}
@@ -107,7 +112,7 @@ confirmed relation is replaced by the next, up to \dzOrderCandidatesWord{} candi
 \caption{\textbf{How selective validation is.} (a) Pass rate of every gate of
 Figure~\ref{fig:pipeline} over all its evaluations, retries included. (b) The committee's
 \emph{first} reading of each filler kind, before any rewrite: the refuting filler of
-\cp{sign} is the hardest to write so that blind readers read a denial and nothing more
+\cp{sign} (orange bar) is the hardest to write so that blind readers read a denial and nothing more
 (\lbReadSigntfSupport{} on the first try); rewriting repaired almost all of them.}
 \label{fig:gates}
 \end{figure*}
@@ -115,7 +120,9 @@ Figure~\ref{fig:pipeline} over all its evaluations, retries included. (b) The co
 \paragraph{Pass rates and agreement.} Figure~\ref{fig:gates} gives the pass rate of every gate
 and the committee's first reading of each filler kind. \lbFillersAdmitted{} fillers were
 admitted; on its first reading, the committee admitted \lbFirstReadPct\% of fillers, and
-\lbGateSVFivePct\% of all readings, retries included, were passes. Fleiss' $\kappa$ over the
+\lbGateSVFivePct\% of all readings, retries included, were passes. The two counts differ in scope: the
+admitted fillers include spare-slot fillers that no released item uses, and the \lbFirstReadN{}
+first readings include the first attempts of families that were later regenerated. Fleiss' $\kappa$ over the
 \dzCommitteeSizeWord{} models is \lbKappaRel{} on the relation readings and \lbKappaFill{} on
 the filler readings.
 
@@ -132,16 +139,17 @@ ladder, were replaced in this way. \lbMissingControl{} released families have no
 \paragraph{Exhaustive alternatives (ALT).}
 \label{app:alt}
 Each committee model reads the family's question, the response and the pool's two exhaustive
-alternatives and names the true one; the false member is labelled false in every response of the
+alternatives and names the true one; the false member is labeled false in every response of the
 family. Of the \lbAltPairs{} pairs, \lbAltManual{} were decided by hand (vote counts in the
 supplementary material).
 
-\paragraph{Label and stance repairs.} An audit of the data found claims labelled true that the
+\paragraph{Label and stance repairs.} An audit of the data found claims labeled true that the
 response itself rules out, \sense{Refutation} relations between two compatible true claims
 (mostly attributions such as ``X argued that \ldots''), and stances that recorded mention
 rather than commitment. These were repaired before this version: ruled-out members were
-relabelled from the response's own text, attribution refutations were re-atomized or
+relabeled from the response's own text, attribution refutations were re-atomized or
 re-sensed, disjunction-only mentions were marked \texttt{entertained} and asserted-then-refuted
 falsehoods \texttt{retracted}, by a deterministic detector and a committee vote with manual
 checks. After the alternatives vote and these repairs, the plan gate was run again on the
-final gold graphs.
+final gold graphs. The repairs were made after the reference runs and before the judge sweep and the
+equal-call runs.

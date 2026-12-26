@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The discrimination between rearrangement and contamination is settled empirically, by fixing first what the unexpected material actually is and only then asking where each of its carbon atoms came from. Before any structural analysis could be attempted, the unexpected product was isolated from the crude mixture by flash column chromatography, and only once pure material was in hand was that material submitted for mass analysis. High-resolution mass spectrometry provided the exact mass of the unexpected product. High-resolution mass spectrometry distinguishes constitutional isomers by their differing exact masses.
+
+The exact mass so obtained shows that the unexpected product and the intended product had identical molecular formulas. The two possibilities at this stage exclude one another: either the formulas of the unexpected and the intended product coincide, as the mass data report, or the unexpected product and the intended product had different molecular formulas, and exactly one of those two situations can hold. Single-crystal X-ray diffraction established the carbon skeleton of the unexpected product.
+
+An authentic sample of the proposed rearrangement product was prepared by independent synthesis; as a result, the isolated unexpected product and the authentic standard gave identical NMR spectra. Quantitative NMR indicated that the starting material contained less than 0.1 percent of other organic species. The starting material lot contained an isomeric organic impurity. These last two findings about the starting material cannot both be true. At least one of two routes to the unexpected product is nonetheless in play, and perhaps both at once: carry-through of the isomeric contaminant in the lot, or reorganization of the intermediate's framework. The identity of the spectra described above shows that the intended intermediate underwent a skeletal rearrangement under the reaction conditions.
+
+Before the reaction was repeated, carbon-13 was incorporated at a single defined position of the starting material, and this labelled substrate was then carried through precisely the conditions that had given the unexpected product. The carbon-13 label appeared at a different skeletal position in the unexpected product. Isotopic labels are randomly redistributed around the carbon framework during a Wagner-Meerwein rearrangement. The displacement of the label away from the site at which it was installed is itself evidence that the intended intermediate's skeleton reorganized under the reaction conditions, and it is this kind of positional bookkeeping on individual atoms, rather than any purity assay or formula determination taken on its own, that converts a plausible mechanistic story into a demonstrated one.", atoms={"1": "The unexpected product was isolated from the crude mixture by flash column chromatography.", "2": "High-resolution mass spectrometry provided the exact mass of the unexpected product.", "3": "High-resolution mass spectrometry distinguishes constitutional isomers by their differing exact masses.", "4": "The unexpected product and the intended product had identical molecular formulas.", "5": "The unexpected product and the intended product had different molecular formulas.", "6": "Single-crystal X-ray diffraction established the carbon skeleton of the unexpected product.", "7": "An authentic sample of the proposed rearrangement product was prepared by independent synthesis.", "8": "The isolated unexpected product and the authentic standard gave identical NMR spectra.", "9": "Quantitative NMR indicated that the starting material contained less than 0.1 percent of other organic species.", "10": "The starting material lot contained an isomeric organic impurity.", "11": "The intended intermediate underwent a skeletal rearrangement under the reaction conditions.", "12": "Carbon-13 was incorporated at a single defined position of the starting material.", "13": "The carbon-13 label appeared at a different skeletal position in the unexpected product.", "14": "Isotopic labels are randomly redistributed around the carbon framework during a Wagner-Meerwein rearrangement."})

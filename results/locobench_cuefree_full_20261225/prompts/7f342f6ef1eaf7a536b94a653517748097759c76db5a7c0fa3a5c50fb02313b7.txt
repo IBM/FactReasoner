@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between an instructional account and an irregularity account depends on evidence that neither the school's administrators nor the outside auditors can reshape after the fact, and the order in which an inquiry unfolds largely determines what such evidence remains available. The collection of seating charts and test booklet security logs as evidence by the auditors was caused by the whistleblower complaints from staff members that prompted the external audit of the school's testing. Records of that sort matter because they fix who was present in each room and who held custody of the secure materials, quite apart from any later characterization of classroom practice.
+
+The analytic core of such an inquiry is convergence across measures that a genuine instructional improvement would have to move together. Investigators compared the school's standardized test scores with its students' performance on unrelated classroom assessments. Erasure analysis measured the rate of wrong-to-right answer changes on the school's answer sheets, and that measurement produced the finding that the school's wrong-to-right erasure rate exceeded the statewide average by several standard deviations. An excess of that magnitude shows that adults altered student answer sheets after the testing sessions ended. At least one of two breaches of protocol accordingly obtained, and perhaps both of them together: the alteration of answer sheets by adults once the sessions had closed, or students' receipt of advance access to the actual secured test items.
+
+Evidentiary weight is a question distinct from statistical anomaly, because the forum that imposes sanctions applies its own threshold of proof. Erasure analysis is accepted in disciplinary proceedings as conclusive proof of cheating without corroborating evidence. That standing cannot be squared with the administrative law judge's ruling that the erasure evidence alone did not establish misconduct by one named teacher; the sufficiency of unsupported erasure data and the insufficiency found in that teacher's case cannot both hold of the same body of proof.
+
+The last step of the adjudication is to weigh the trajectory of scores against the explanation offered for it. The school's gains were replicated under a randomized retest administered by independent supervisors, a result that cannot be reconciled with the fact that scores at the school fell sharply in the testing year following the opening of the investigation; a supervised replication rules out so abrupt a decline once scrutiny began. Against that collapse in the following year stands the principal's own account, for she attributed the score gains to a newly introduced intensive tutoring program. Even though she maintained that tutoring explanation throughout, the principal was removed from her position after the inquiry; in other words, once the inquiry had concluded she no longer held the post of principal.", atoms={"1": "Whistleblower complaints from staff members prompted the external audit of the school's testing.", "2": "Seating charts and test booklet security logs were collected as evidence by the auditors.", "3": "Investigators compared the school's standardized test scores with its students' performance on unrelated classroom assessments.", "4": "Erasure analysis measured the rate of wrong-to-right answer changes on the school's answer sheets.", "5": "The school's wrong-to-right erasure rate exceeded the statewide average by several standard deviations.", "6": "Adults altered student answer sheets after the testing sessions ended.", "7": "Students received advance access to the actual secured test items.", "8": "Erasure analysis is accepted in disciplinary proceedings as conclusive proof of cheating without corroborating evidence.", "9": "The administrative law judge ruled that the erasure evidence alone did not establish misconduct by one named teacher.", "10": "The school's gains were replicated under a randomized retest administered by independent supervisors.", "11": "Scores at the school fell sharply in the testing year following the opening of the investigation.", "12": "The principal attributed the score gains to a newly introduced intensive tutoring program.", "13": "The principal was removed from her position after the inquiry.", "14": "The principal no longer held the post of principal following the inquiry."})

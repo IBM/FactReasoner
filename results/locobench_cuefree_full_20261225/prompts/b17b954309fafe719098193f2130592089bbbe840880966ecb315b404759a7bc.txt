@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The attribution dispute rests first on what the instrumental record actually covers. The RAPID-MOCHA array has continuously monitored AMOC transport at 26.5°N since 2004. The RAPID monitoring array was deployed along 41°N in 1992; one and the same array cannot have begun measuring at 26.5°N in 2004 and along 41°N twelve years earlier, so those two deployment histories cannot both be true.
+
+The size of the observed change set the terms of the debate. The RAPID array recorded a weakening of about 2.7 Sverdrups in AMOC strength between 2004 and 2012, and it is the interpretation of that figure, rather than its measurement, that oceanographers contested.
+
+Statistical attribution hinges on record length. Separating a forced AMOC trend from internal variability requires observational records spanning several decades. For the nine years of transport data at issue, precisely one of two verdicts can hold, and not both: either the AMOC decline observed by RAPID between 2004 and 2012 was statistically distinguishable from internal variability, or that decline was not statistically distinguishable from internal variability. The multidecadal record length that any such separation demands indicates that the latter, and not the former, describes the measured weakening.
+
+A second line of attack replaced direct transport measurement with a proxy. Rahmstorf and colleagues used subpolar North Atlantic sea surface temperatures as a fingerprint of AMOC strength. A region of anomalous cooling known as the North Atlantic warming hole lies in the subpolar gyre. That temperature fingerprint led Caesar and colleagues to the estimate that the AMOC has weakened by about 60 percent since 1950, and the anomalous cooling centred on the subpolar gyre confirms a weakening of that magnitude.
+
+The anthropogenic branch of the argument rests on a concrete mechanism. The Greenland Ice Sheet lost mass at an average rate of roughly 270 gigatonnes per year between 2002 and 2020, and that sustained discharge resulted in freshwater input lowering surface density and suppressing deep convection in the Labrador and Irminger Seas. Through precisely that density pathway, anthropogenic freshwater input from Greenland has reduced surface density in the subpolar North Atlantic. Natural multidecadal variability has contributed to the AMOC fluctuations observed since 2004. At least one of the two drivers — the Greenland-derived freshening of the subpolar surface or the natural multidecadal cycle — must be acting on the overturning, and perhaps both are. The role of multidecadal variability in the post-2004 fluctuations is the evidence on which a review of the RAPID observational record determined that the 2004–2012 weakening largely reflected internal variability rather than a forced long-term trend.", atoms={"1": "The RAPID-MOCHA array has continuously monitored AMOC transport at 26.5\u00b0N since 2004.", "2": "The RAPID monitoring array was deployed along 41\u00b0N in 1992.", "3": "The RAPID array recorded a weakening of about 2.7 Sverdrups in AMOC strength between 2004 and 2012.", "4": "Separating a forced AMOC trend from internal variability requires observational records spanning several decades.", "5": "The AMOC decline observed by RAPID between 2004 and 2012 was statistically distinguishable from internal variability.", "6": "The AMOC decline observed by RAPID between 2004 and 2012 was not statistically distinguishable from internal variability.", "7": "Rahmstorf and colleagues used subpolar North Atlantic sea surface temperatures as a fingerprint of AMOC strength.", "8": "A region of anomalous cooling known as the North Atlantic warming hole lies in the subpolar gyre.", "9": "Caesar and colleagues estimated that the AMOC has weakened by about 60 percent since 1950.", "10": "The Greenland Ice Sheet lost mass at an average rate of roughly 270 gigatonnes per year between 2002 and 2020.", "11": "Freshwater input lowers surface density and suppresses deep convection in the Labrador and Irminger Seas.", "12": "Anthropogenic freshwater input from Greenland has reduced surface density in the subpolar North Atlantic.", "13": "Natural multidecadal variability has contributed to AMOC fluctuations observed since 2004.", "14": "A review of the RAPID observational record determined that the 2004\u20132012 weakening largely reflected internal variability rather than a forced long-term trend."})

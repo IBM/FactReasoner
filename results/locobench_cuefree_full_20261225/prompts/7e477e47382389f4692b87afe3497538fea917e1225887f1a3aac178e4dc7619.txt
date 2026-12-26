@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="When the designer and the owner each attribute a bridge collapse to the other, the question is settled by physical and documentary evidence rather than by the competing narratives of their experts. Fractographic analysis distinguishes fatigue striations from ductile overload features on the broken steel, an examination brought about by the recovery of the fracture surfaces of failed members by forensic engineers for metallurgical study. That discrimination carries evidentiary weight: the striation pattern on the recovered steel shows that pre-existing fatigue cracks were present in the fractured gusset plates. On this point the possibilities are mutually exclusive — either such cracks had already formed in those plates before the structure came down, or no pre-existing fatigue cracks were present in the fractured gusset plates, and the one holds only if the other does not.
+
+The design side of the inquiry is conducted on paper. The bridge's load rating is recalculated from the original design drawings and specifications. The original design calculations prepared by the engineering firm are re-performed by independent reviewers, and that independent re-performance demonstrates that the gusset plates had insufficient thickness to carry the design loads at the connection; in other words, the plate thickness specified in the original drawings was inadequate for the forces the connection had to resist.
+
+Whereas the design question is pursued through the drawings and the recalculated rating, the maintenance question is pursued through the owner's paper trail. Investigators subpoena the owner's inspection and repair records to establish the corrosion history of the structure, a task that occupies much of the early work. Federal regulations require routine inspection of highway bridges every six months. The documentary record is gathered at the outset of the investigation; the physical quantification of deterioration on the structure itself comes only afterward. Section loss measurements quantify the reduction in member capacity caused by corrosion, which is routine field work on a wrecked span. Corrosion-induced section loss in the gusset plates reduced them below the thickness called for in the original design. The finding that the thickness specified in the drawings was already insufficient for the connection's forces cannot be squared with an account in which corrosion loss alone carried the plates below their designed dimension; both cannot describe the same connection.
+
+The arithmetic of the failure nonetheless permits one firm conclusion, and it frames the allocation of fault: at least one of two conditions must have obtained, and perhaps both held together — the loads acting on the bridge at the time of collapse exceeded the loads anticipated in the original design, or the capacity of the failed connection was less than the capacity the original design required of it. Which condition the evidence establishes determines where responsibility lies: a sound design overtaken by loads and deterioration beyond its contemplation points to the owner's stewardship, whereas a connection that never possessed its required capacity points to the engineering firm that specified it.", atoms={"1": "Forensic engineers recover the fracture surfaces of failed members for metallurgical examination.", "2": "Fractographic analysis distinguishes fatigue striations from ductile overload features on the broken steel.", "3": "Pre-existing fatigue cracks were present in the fractured gusset plates.", "4": "No pre-existing fatigue cracks were present in the fractured gusset plates.", "5": "The bridge's load rating is recalculated from the original design drawings and specifications.", "6": "The original design calculations prepared by the engineering firm are re-performed by independent reviewers.", "7": "The gusset plates had insufficient thickness to carry the design loads at the connection.", "8": "The plate thickness specified in the original drawings was inadequate for the forces the connection had to resist.", "9": "Investigators subpoena the owner's inspection and repair records to establish the corrosion history of the structure.", "10": "Federal regulations require routine inspection of highway bridges every six months.", "11": "Section loss measurements quantify the reduction in member capacity caused by corrosion.", "12": "Corrosion-induced section loss in the gusset plates reduced them below the thickness called for in the original design.", "13": "The loads acting on the bridge at the time of collapse exceeded the loads anticipated in the original design.", "14": "The capacity of the failed connection was less than the capacity the original design required of it."})

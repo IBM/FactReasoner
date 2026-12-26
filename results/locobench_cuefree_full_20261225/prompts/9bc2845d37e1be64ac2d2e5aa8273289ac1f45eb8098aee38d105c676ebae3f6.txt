@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Sociologists approach the neighborhood question as a problem of causal identification rather than of portraiture, and the field's answer has been assembled out of successive designs, each imposing a stricter standard on how a family came to live where it lives. The earliest generation of this work was devoted to measuring the social properties of places and relating them to outcomes recorded in those same places. Robert Sampson's Project on Human Development in Chicago Neighborhoods measured collective efficacy across Chicago neighborhoods, and those measurements show that higher collective efficacy was associated with lower rates of neighborhood violence.
+
+Patrick Sharkey has documented multigenerational exposure to high-poverty neighborhoods among Black American families. That pattern of inherited place indicates that observational neighborhood studies are vulnerable to omitted variable bias from unmeasured parental traits, since the same families reappear in the same disadvantaged settings generation after generation. Precisely because unmeasured parental traits distort such estimates, Wodtke, Harding, and Elwert applied marginal structural models with inverse probability weighting to address time-varying confounding of neighborhood exposure. By contrast, sibling fixed-effects designs compare siblings whose childhoods were spent in neighborhoods of differing quality. Because every comparison is drawn within a single family, that design removes all unobserved confounding, including factors that change over time within a family.
+
+Housing policy supplied leverage of a different kind, since the allocation of a scarce benefit by lottery converts the question of selection into a question of who was offered a chance to move. The Gautreaux program relocated Chicago public housing residents under a court-ordered desegregation remedy, and the Moving to Opportunity demonstration was mounted afterward. That demonstration randomly assigned housing voucher offers to low-income families in five U.S. cities. Researchers used the randomized voucher offer as an instrument for subsequent exposure to neighborhood poverty. Chetty, Hendren, and Katz found that children who moved to lower-poverty neighborhoods before age 13 earned more as adults.
+
+The administrative details of that demonstration govern what can be inferred from it. Moving to Opportunity recruited families in all fifty states through a national lottery, a recruitment arrangement that cannot be squared with the confinement of randomized voucher offers to five metropolitan areas. Its enrollment structure admits exactly one of two possibilities: either the demonstration included a randomly assigned control group that received no new housing voucher, or every family enrolled in Moving to Opportunity received an experimental housing voucher; one of the two held, and they cannot both have held. Adjudication therefore turns on a single criterion, namely whether a given design makes neighborhood exposure independent of the family characteristics that would otherwise produce the outcome under study.", atoms={"1": "Robert Sampson's Project on Human Development in Chicago Neighborhoods measured collective efficacy across Chicago neighborhoods.", "2": "Higher collective efficacy was associated with lower rates of neighborhood violence.", "3": "Patrick Sharkey documented multigenerational exposure to high-poverty neighborhoods among Black American families.", "4": "Observational neighborhood studies are vulnerable to omitted variable bias from unmeasured parental traits.", "5": "Wodtke, Harding, and Elwert applied marginal structural models with inverse probability weighting to address time-varying confounding of neighborhood exposure.", "6": "Sibling fixed-effects designs compare siblings whose childhoods were spent in neighborhoods of differing quality.", "7": "Sibling fixed-effects designs remove all unobserved confounding, including factors that change over time within a family.", "8": "The Gautreaux program relocated Chicago public housing residents under a court-ordered desegregation remedy.", "9": "The Moving to Opportunity demonstration randomly assigned housing voucher offers to low-income families in five U.S. cities.", "10": "Researchers used the randomized voucher offer as an instrument for subsequent exposure to neighborhood poverty.", "11": "Chetty, Hendren, and Katz found that children who moved to lower-poverty neighborhoods before age 13 earned more as adults.", "12": "Moving to Opportunity recruited families in all fifty states through a national lottery.", "13": "Moving to Opportunity included a randomly assigned control group that received no new housing voucher.", "14": "Every family enrolled in Moving to Opportunity received an experimental housing voucher."})

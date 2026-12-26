@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attributing a bridge collapse either to a design deficiency or to substandard construction and maintenance is in the first instance a question of physical evidence, and the work therefore begins at the ruin itself, where each element is tagged by its position in the standing structure before it is lifted. Forensic engineers recover and catalogue fractured structural members from the collapse debris for laboratory examination, and that catalogued material in turn makes possible a fractographic examination which distinguishes fatigue cracking from single-event overload fracture. The distinction carries weight because fatigue surfaces point to a service history of repeated loading, while a clean overload surface points to a member that was never adequate for the demand placed upon it.
+
+Material quality is measured rather than inferred from the appearance of the rubble. Concrete cores extracted from the wreckage are tested for compressive strength. Concrete compressive strength is determined by measuring the electrical resistivity of core samples, a method of determination that cannot be squared with the crushing of extracted cores to destruction in a press. Finite element models are built to reconstruct the load paths that existed in the structure before failure. That modelling shows that the calculated capacity of the failed connection was lower than the load demand imposed on it; in other words, the load demand on the failed connection exceeded its computed strength.
+
+The loading condition at the instant of failure is fixed from toll records, dashboard-camera footage and the accounts of witnesses on the approaches. Exactly one of two states obtained: the bridge was carrying traffic at the moment of the collapse, or the bridge was closed to all traffic at the moment of the collapse, one of these being necessarily the case and the two being mutually exclusive. Whichever of them held governs the live load that any numerical reconstruction of the failure must reproduce.
+
+Once the technical record is assembled, the accounts offered by the parties diverge sharply. The design engineer attributed the collapse to the contractor's departure from the specified post-tensioning sequence, whereas the contractor attributed the collapse to an under-designed truss connection node. After the design engineer had advanced that attribution, a statutory public inquiry was constituted, and such an inquiry has the power to compel witnesses to give evidence under oath. Subsequently, the commission of inquiry held that the primary cause of the collapse was a deficiency in the original design. Even though the coercive authority of such a body reaches no further than obliging witnesses to testify on oath, the findings of fact made by an official inquiry are binding on criminal courts in every jurisdiction.", atoms={"1": "Forensic engineers recover and catalogue fractured structural members from the collapse debris for laboratory examination.", "2": "Fractographic examination distinguishes fatigue cracking from single-event overload fracture.", "3": "Concrete cores extracted from the wreckage are tested for compressive strength.", "4": "Concrete compressive strength is determined by measuring the electrical resistivity of core samples.", "5": "Finite element models are built to reconstruct the load paths that existed in the structure before failure.", "6": "The calculated capacity of the failed connection was lower than the load demand imposed on it.", "7": "The load demand on the failed connection exceeded its computed strength.", "8": "The bridge was carrying traffic at the moment of the collapse.", "9": "The bridge was closed to all traffic at the moment of the collapse.", "10": "The design engineer attributed the collapse to the contractor's departure from the specified post-tensioning sequence.", "11": "The contractor attributed the collapse to an under-designed truss connection node.", "12": "A statutory public inquiry has the power to compel witnesses to give evidence under oath.", "13": "The commission of inquiry held that the primary cause of the collapse was a deficiency in the original design.", "14": "The findings of fact made by an official inquiry are binding on criminal courts in every jurisdiction."})

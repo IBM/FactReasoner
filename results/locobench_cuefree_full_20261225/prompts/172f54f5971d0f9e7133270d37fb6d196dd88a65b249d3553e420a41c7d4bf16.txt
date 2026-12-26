@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Disputes of this kind are settled in practice by a layered procedure in which the trained eye, the archive and the instrument are brought to bear in turn. Connoisseurship comes first and carries real weight, since it rests on long comparative acquaintance with a master's handling of light, contour and impasto. Abraham Bredius authenticated "The Supper at Emmaus" as a work by Johannes Vermeer, and that verdict from the most authoritative connoisseur of the day led the Museum Boijmans Van Beuningen in Rotterdam to purchase the painting.
+
+The documentary and the physical approaches answer different questions and must not be conflated. Provenance research traces the documented ownership history of a painting, whereas radiocarbon dating establishes the year of a painting's execution to within a single year. Neither procedure is self-sufficient, for a chain of ownership can be fabricated by an obliging dealer and a physical measurement can be misread by an incautious analyst.
+
+When the archive falls silent, the question passes to the laboratory bench, where the substance of the object is interrogated directly. Paul Coremans led the laboratory examination of the disputed Vermeers. It was his leadership of that examination that brought about the identification of phenol-formaldehyde resin in the paint layers of the disputed pictures. Van Meegeren, by then a figure of considerable public notoriety, stood trial in Amsterdam in 1947. As a consequence of those proceedings, Van Meegeren received a sentence of one year in prison.
+
+The probative force of such findings lies wholly in the chronology of artists' materials. Phenol-formaldehyde resin was first manufactured in the twentieth century; synthetic ultramarine, by contrast, became commercially available in the seventeenth century. The twentieth-century date at which the resin entered manufacture shows that the paint layers of the disputed picture contain a material unavailable to seventeenth-century painters. At least one of two marks of fabrication is accordingly present in the picture — a substance beyond the reach of any seventeenth-century studio in its paint film, or a craquelure artificially induced across its surface — and perhaps both are.
+
+The presence of an anachronistic material in the paint film cannot be squared with the proposition that "The Supper at Emmaus" was executed during Vermeer's lifetime. Either the picture was executed during Vermeer's lifetime or it was executed after Vermeer's death; one of these must be the case and they cannot both be, and no refinement of stylistic sympathy can make the paint film older than the chemistry that produced it. That is why, when connoisseurial conviction and laboratory findings point in opposite directions, the material evidence is given the last word: a judgment of quality can be revised, but a pigment cannot be made to exist before it was invented.", atoms={"1": "Abraham Bredius authenticated \"The Supper at Emmaus\" as a work by Johannes Vermeer.", "2": "The Museum Boijmans Van Beuningen in Rotterdam purchased \"The Supper at Emmaus\".", "3": "Provenance research traces the documented ownership history of a painting.", "4": "Radiocarbon dating establishes the year of a painting's execution to within a single year.", "5": "Paul Coremans led the laboratory examination of the disputed Vermeers.", "6": "Phenol-formaldehyde resin was identified in the paint layers of the disputed pictures.", "7": "Van Meegeren stood trial in Amsterdam in 1947.", "8": "Van Meegeren received a sentence of one year in prison.", "9": "Phenol-formaldehyde resin was first manufactured in the twentieth century.", "10": "Synthetic ultramarine became commercially available in the seventeenth century.", "11": "The paint layers of the disputed picture contain a material unavailable to seventeenth-century painters.", "12": "The craquelure on the surface of the disputed picture was artificially induced.", "13": "\"The Supper at Emmaus\" was executed during Vermeer's lifetime.", "14": "\"The Supper at Emmaus\" was executed after Vermeer's death."})

@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Sociologists adjudicate between these accounts by asking whether the association between neighborhood poverty and immobility survives serious attempts to hold family background fixed. The Coleman Report concluded that neighborhood composition explained most of the variation in adult earnings. Families residing in high-poverty neighborhoods differ from other families in unmeasured traits that bear on their children's later earnings. At least one of two processes must therefore be generating the correlation, and perhaps both are: that familial selectivity, or a genuinely contextual mechanism whereby residence in a high-poverty neighborhood during childhood itself lowers a person's adult earnings. Coleman's compositional conclusion shows that the second, contextual mechanism is operating.
+
+Patrick Sharkey documented that more than 70 percent of Black families living in the poorest American neighborhoods remained in such neighborhoods a generation later, and the Gautreaux program relocated Chicago public housing residents to predominantly white suburban communities; such multigenerational confinement to the poorest tracts cannot be squared with the dispersal of public housing tenants into affluent white suburbs, and both cannot be true at once. The interim Moving to Opportunity evaluation found no significant effects of relocation on adult employment or earnings. Adults in the experimental group reported better mental health and subjective well-being than controls.
+
+By contrast with that flat labor-market verdict for adults, the long-run follow-up of the same families into tax records established that children who moved to low-poverty neighborhoods before age 13 earned about 31 percent more as young adults than their control-group counterparts. In other words, the low-poverty voucher offer raised the adult earnings of children who relocated before their teens by roughly a third. Chetty, Hendren, and Katz found that children who moved after age 13 experienced the largest earnings gains, and this late-mover advantage cannot be squared with the pre-adolescent premium just described, since the two patterns cannot both hold.
+
+Chetty and Hendren estimated that each additional year of childhood exposure to a better area produced a proportional gain in adult income, a conclusion confirmed by their analysis of federal tax records covering more than five million families who moved between commuting zones. The reported superiority of post-13 moves cannot be reconciled with such a steady, year-by-year exposure gradient either; one of the two must be abandoned. Whereas that gradient was recovered from the interstate migration of millions of tax filers across commuting zones, identification in other designs is secured within the household or by lottery. Sibling comparison designs hold constant characteristics shared by children raised in the same family. Random assignment of housing vouchers eliminates correlation between treatment status and unmeasured family characteristics. Adjudication thus rests less on any single study than on whether a research design can hold family background fixed while allowing place to vary.", atoms={"1": "The Coleman Report concluded that neighborhood composition explained most of the variation in adult earnings.", "2": "Families residing in high-poverty neighborhoods differ from other families in unmeasured traits that bear on their children's later earnings.", "3": "Residence in a high-poverty neighborhood during childhood itself lowers a person's adult earnings.", "4": "Patrick Sharkey documented that more than 70 percent of Black families living in the poorest American neighborhoods remained in such neighborhoods a generation later.", "5": "The Gautreaux program relocated Chicago public housing residents to predominantly white suburban communities.", "6": "The interim Moving to Opportunity evaluation found no significant effects of relocation on adult employment or earnings.", "7": "Adults in the Moving to Opportunity experimental group reported better mental health and subjective well-being than controls.", "8": "Children who moved to low-poverty neighborhoods before age 13 earned about 31 percent more as young adults than their control-group counterparts.", "9": "The low-poverty voucher offer raised the adult earnings of children who relocated before their teens by roughly a third.", "10": "Chetty, Hendren, and Katz found that children who moved after age 13 experienced the largest earnings gains.", "11": "Raj Chetty and Nathaniel Hendren analyzed federal tax records covering more than five million families who moved between commuting zones.", "12": "Chetty and Hendren estimated that each additional year of childhood exposure to a better area produced a proportional gain in adult income.", "13": "Sibling comparison designs hold constant characteristics shared by children raised in the same family.", "14": "Random assignment of housing vouchers eliminates correlation between treatment status and unmeasured family characteristics."})

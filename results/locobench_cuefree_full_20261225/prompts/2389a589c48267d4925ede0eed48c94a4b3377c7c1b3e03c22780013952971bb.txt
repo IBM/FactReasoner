@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Forensic reconstruction of a structural failure begins with the physical and documentary record of the hours that precede it. The pedestrian bridge at Florida International University collapsed on March 15, 2018. The casualty record admits exactly one of two accounts, with no middle ground: either six people were killed in the collapse, or no one was killed in it. Structural cracking in the span was documented in photographs taken before the collapse, and that cracking led to the retensioning of the post-tensioning rods in diagonal member 11, work that was in progress at the moment of the collapse.
+
+Because the rods in diagonal member 11 were under retensioning when the span came down, finite element modeling was used to recalculate the load demands at the failed connection. Analysis of this kind is referenced to as-built geometry rather than to the design drawings alone, because the governing question is always whether a member was asked to carry more than it was capable of carrying; it is that comparison of demand against delivered capacity which assigns responsibility either to the drawings or to their execution. The design firm attributed the failure to deficient construction workmanship, and that attribution led forensic engineers to extract concrete cores from the collapsed span for compressive strength testing.
+
+The recovered concrete cores tested below the specified 28-day compressive strength, a result that indicates the design firm was right to locate the failure in deficient construction workmanship. By contrast, the construction contractor attributed the failure to errors in the structural design. Each side, in other words, pressed the explanation that lay outside its own scope of work, and the dispute narrowed to the condition of the critical nodal region where the diagonal met the deck.
+
+Resolving such a disagreement requires asking what, precisely, was wrong with that node. At least one of two things was the case, and perhaps both: the design of the critical nodal region was deficient, or the nodal region as built departed from the project specifications. The first possibility would place the fault in the calculations that sized the connection; the second would place it in the hands that formed and cast it.
+
+The investigation attributed the collapse to improper compaction of concrete by the contractor, a conclusion that the sub-strength cores drawn from the span confirm. That attribution, however, cannot be squared with the finding of the authoritative body: the National Transportation Safety Board determined that the probable cause of the collapse was load and capacity calculation errors made by the bridge design firm, and if those calculation errors were the probable cause, the compaction explanation is ruled out. The Board's determination is, in turn, what settles the first branch of the alternative set out above, showing the design of the critical nodal region to have been deficient.", atoms={"1": "The pedestrian bridge at Florida International University collapsed on March 15, 2018.", "2": "Six people were killed in the collapse.", "3": "No one was killed in the collapse.", "4": "Structural cracking in the span was documented in photographs taken before the collapse.", "5": "Post-tensioning rods in diagonal member 11 were being retensioned at the moment of the collapse.", "6": "Finite element modeling was used to recalculate the load demands at the failed connection.", "7": "The design firm attributed the failure to deficient construction workmanship.", "8": "Forensic engineers extracted concrete cores from the collapsed span for compressive strength testing.", "9": "The recovered concrete cores tested below the specified 28-day compressive strength.", "10": "The construction contractor attributed the failure to errors in the structural design.", "11": "The design of the critical nodal region was deficient.", "12": "The nodal region as built departed from the project specifications.", "13": "The investigation attributed the collapse to improper compaction of concrete by the contractor.", "14": "The National Transportation Safety Board determined that the probable cause of the collapse was load and capacity calculation errors made by the bridge design firm."})

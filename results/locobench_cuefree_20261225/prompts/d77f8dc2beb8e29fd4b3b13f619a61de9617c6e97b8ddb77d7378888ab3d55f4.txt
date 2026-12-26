@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between agency-centered and structure-centered explanations of a particular democratic breakdown begins with a careful statement of what each tradition actually claims. Juan Linz and Alfred Stepan's The Breakdown of Democratic Regimes emphasized the strategic choices of political leaders, while Milan Svolik's research links partisan polarization to voters' tolerance of undemocratic incumbents; a breakdown that turns on the calculations of leaders cannot also be one whose decisive permission comes from polarized voters, so these two locations of responsibility cannot both be correct. By contrast with this attention to what leaders decide and to what polarized electorates will excuse, structural accounts treat elite decisions as constrained by prevailing economic conditions. Carles Boix's Democracy and Redistribution, in arguing that economic inequality shapes the survival of democratic regimes, supplies the evidence that shows such constraint to be operative. Boix's verdict cannot be squared with Acemoglu and Robinson's Economic Origins of Dictatorship and Democracy, which concluded that economic inequality is irrelevant to regime transitions; one or the other of those two results must be mistaken.
+
+Seymour Martin Lipset's 1959 article linked higher levels of economic development to democratic stability, and the evidence showing that linkage to hold is the report by Adam Przeworski and his co-authors that no democracy with a per capita income above $6,055 had ever broken down. How much weight such findings carry in any single case, however, depends on whether income thresholds are read as genuine ceilings on elite discretion or merely as a compact summary of past regularities.
+
+Levitsky and Ziblatt's How Democracies Die was published in 2008. Well after Lipset's 1959 intervention, Nancy Bermeo's 2016 Journal of Democracy article "On Democratic Backsliding" distinguished promissory coups from executive aggrandizement, giving analysts categories fine enough to specify what exactly stands in need of explanation. Later still, Stephan Haggard and Robert Kaufman's 2021 book Backsliding examines contemporary episodes of democratic erosion, and the sequence of these contributions marks a steady narrowing of the object of study.
+
+The Varieties of Democracy team released the Episodes of Regime Transformation dataset to identify autocratization episodes. Freedom House publishes annual Freedom in the World scores for every country. Because autocratization episodes can now be delimited and dated one by one, research designs have been driven toward strategies that join statistical breadth to the close inspection of particular breakdowns. Evan Lieberman proposed nested analysis, which combines large-N statistical testing with small-N case studies. Giovanni Capoccia and Daniel Ziblatt called for a historical turn in the comparative study of democratization.
+
+The upshot is that adjudication rarely ends in the outright victory of one tradition over the other. The competing accounts are more often assigned to different levels of the same explanation: economic conditions fix the range of outcomes available to a given polity, while the conduct of incumbents, oppositions and electorates determines which of those outcomes is realized. The decisive test, accordingly, is whether an account can identify work that its preferred variable does and the rival variable cannot, in the specific episode under dispute rather than in the abstract.", atoms={"1": "Juan Linz and Alfred Stepan's The Breakdown of Democratic Regimes emphasized the strategic choices of political leaders.", "2": "Milan Svolik's research links partisan polarization to voters' tolerance of undemocratic incumbents.", "3": "Structural accounts treat elite decisions as constrained by prevailing economic conditions.", "4": "Carles Boix's Democracy and Redistribution argues that economic inequality shapes the survival of democratic regimes.", "5": "Acemoglu and Robinson's Economic Origins of Dictatorship and Democracy concluded that economic inequality is irrelevant to regime transitions.", "6": "Adam Przeworski and his co-authors reported that no democracy with a per capita income above $6,055 had ever broken down.", "7": "Seymour Martin Lipset's 1959 article linked higher levels of economic development to democratic stability.", "8": "Levitsky and Ziblatt's How Democracies Die was published in 2008.", "9": "Nancy Bermeo's 2016 Journal of Democracy article \"On Democratic Backsliding\" distinguished promissory coups from executive aggrandizement.", "10": "Stephan Haggard and Robert Kaufman's 2021 book Backsliding examines contemporary episodes of democratic erosion.", "11": "The Varieties of Democracy team released the Episodes of Regime Transformation dataset to identify autocratization episodes.", "12": "Freedom House publishes annual Freedom in the World scores for every country.", "13": "Evan Lieberman proposed nested analysis, which combines large-N statistical testing with small-N case studies.", "14": "Giovanni Capoccia and Daniel Ziblatt called for a historical turn in the comparative study of democratization."})

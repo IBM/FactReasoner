@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between rival accounts of a practice shared by two distant societies begins with making explicit what each account commits its proponent to. Diffusionist accounts explain a shared trait as transmission from a single point of origin through contact. Independent invention accounts, by contrast, explain a shared trait as separate responses to similar problems. Phylogenetic comparative methods, which control for shared cultural ancestry between societies, were brought into being by Galton's problem, namely the risk of treating historically related cultures as independent observations.
+
+Radiocarbon dating provides chronological control on when a practice first appeared in each region, and its capacity to anchor first appearances in this way confirms that the method yields calendar ages precise to a single year for samples older than three thousand years. Comparison of the earliest appearances admits two outcomes, and exactly one of them must hold in any given case: either the practice is securely dated earlier in one society than in the other, or the earliest securely dated evidence of the practice is contemporaneous in both societies. Demonstrable priority in one region opens a corridor along which transmission could have run, while genuine simultaneity, in the absence of any plausible corridor, leaves parallel invention the stronger reading.
+
+Radiocarbon chronology, however, fixes only the order in which a practice surfaces; linguistic evidence, by contrast, bears directly on the mechanism of transfer, for loanwords that accompany a practice indicate borrowing between the two societies. The same reasoning is applied to technical terminology, units of measure and ritual formulae, whose shared forms are difficult to attribute to convergent coinage.
+
+The sweet potato in Oceania is the standard test case. The Polynesian word "kumara" resembles the Quechua word "kumar", and that resemblance shows that the sweet potato reached Polynesia through human transport across the Pacific. At least one of two mechanisms must have carried the plant into the islands, and perhaps both did: human transport across the Pacific, or natural dispersal across the ocean. The lexical correspondence, though, cannot be squared with natural dispersal across the ocean, which would have delivered the tuber without any attendant vocabulary.
+
+The transport of the sweet potato into eastern Polynesia occurred long before the twentieth-century voyages staged to reconstruct such a crossing. Thor Heyerdahl sailed the Kon-Tiki raft from Peru to eastern Polynesia in 1947. It is a wholly separate matter, settled on other grounds entirely and in no way inferred from that 1947 crossing, that the Kon-Tiki voyage proved that Polynesia was settled by migrants from South America.", atoms={"1": "Diffusionist accounts explain a shared trait as transmission from a single point of origin through contact.", "2": "Independent invention accounts explain a shared trait as separate responses to similar problems.", "3": "Galton's problem is the risk of treating historically related cultures as independent observations.", "4": "Phylogenetic comparative methods control for shared cultural ancestry between societies.", "5": "Radiocarbon dating provides chronological control on when a practice first appeared in each region.", "6": "Radiocarbon dating yields calendar ages precise to a single year for samples older than three thousand years.", "7": "The practice is securely dated earlier in one society than in the other.", "8": "The earliest securely dated evidence of the practice is contemporaneous in both societies.", "9": "Loanwords that accompany a practice indicate borrowing between the two societies.", "10": "The Polynesian word \"kumara\" resembles the Quechua word \"kumar\".", "11": "The sweet potato reached Polynesia through human transport across the Pacific.", "12": "The sweet potato reached Polynesia by natural dispersal across the ocean.", "13": "Thor Heyerdahl sailed the Kon-Tiki raft from Peru to eastern Polynesia in 1947.", "14": "The Kon-Tiki voyage proved that Polynesia was settled by migrants from South America."})

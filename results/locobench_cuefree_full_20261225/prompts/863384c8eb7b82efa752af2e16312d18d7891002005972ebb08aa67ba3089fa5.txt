@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The first discriminating question in such an inquiry is whether the account holder could physically have been where the session appears to have originated. Because investigators normalize all log timestamps to UTC before correlating events across different systems, impossible-travel analysis becomes available, flagging authentications from geographically distant locations within an implausibly short interval. Put differently, impossible-travel reasoning amounts to comparing the geolocation of a login with the employee's physical badge-access records for the same period.
+
+Attribution at the network layer rests on session metadata gathered at the perimeter. An IP address conclusively identifies the individual who performed a login, as is shown by the fact that VPN concentrator logs record the source IP address assigned to each remote session. Device fingerprint and user-agent strings allow investigators to distinguish sessions from unfamiliar machines. Examiners tabulate metadata of this kind for every session falling inside the window under review.
+
+Behavioural signatures carry much of the evidential weight in the adjudication, since the two candidate actors go about their work in different ways. External intruders using stolen credentials often leave a preceding burst of failed authentication attempts against other accounts, whereas insiders typically retrieve data through normal business applications rather than through exploitation tooling. For the compromised host, either malware was installed on it or no malware was present on it; one of those must be the case, and they cannot both hold. An insider's recourse to sanctioned business software in place of attack tooling is what indicates that the second of those possibilities obtains, the host having carried no malware.
+
+Volumetric evidence addresses what left the network rather than who signed in. VPN encryption prevents forensic examiners from measuring the volume of data transferred during a session. NetFlow records reveal the volume of data transferred to external destinations without exposing payload contents, and these two accounts of what tunnelled traffic can yield cannot both be true. At least one of the following is the case, perhaps both: the employee's credentials were in the possession of an unauthorized third party, or the employee deliberately transferred the data out of the network. The egress volumes preserved in the flow records establish the second of these, namely that the employee deliberately moved the data off the network.
+
+No single artefact decides a case of this type. Examiners weigh the convergence of authentication, endpoint and egress evidence, and they preserve the chain of custody for each log source so that the resulting attribution survives adversarial scrutiny in a disciplinary or judicial forum.", atoms={"1": "Investigators normalize all log timestamps to UTC before correlating events across different systems.", "2": "Impossible-travel analysis flags authentications from geographically distant locations within an implausibly short interval.", "3": "Investigators compare the geolocation of a login with the employee's physical badge-access records for the same period.", "4": "An IP address conclusively identifies the individual who performed a login.", "5": "VPN concentrator logs record the source IP address assigned to each remote session.", "6": "Device fingerprint and user-agent strings allow investigators to distinguish sessions from unfamiliar machines.", "7": "External intruders using stolen credentials often leave a preceding burst of failed authentication attempts against other accounts.", "8": "Insiders typically retrieve data through normal business applications rather than through exploitation tooling.", "9": "Malware was installed on the compromised host.", "10": "No malware was present on the compromised host.", "11": "VPN encryption prevents forensic examiners from measuring the volume of data transferred during a session.", "12": "NetFlow records reveal the volume of data transferred to external destinations without exposing payload contents.", "13": "The employee's credentials were in the possession of an unauthorized third party.", "14": "The employee deliberately transferred the data out of the network."})

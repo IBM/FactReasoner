@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute turned on how a single photometric offset was to be read. Type Ia supernovae were used as standardizable candles for measuring cosmological distances, their peak luminosities being calibrated against the decline rates of their light curves. Type Ia supernovae arise from the core collapse of massive stars. Because these explosions served as calibrated distance indicators, the deep searches of the late 1990s yielded a precise quantitative discrepancy rather than a vague impression of faintness. Distant Type Ia supernovae near redshift 0.5 appeared about 0.25 magnitudes fainter than expected in a universe without dark energy; that measurement is precisely what showed the accelerating universe for which the High-z Supernova Search Team announced evidence in 1998.
+
+That shortfall in brightness is what gave rise to the grey dust hypothesis, which posited dust grains large enough to dim light without reddening it. Put differently, part of the observed dimming of distant supernovae is caused by intervening dust. By contrast with the 1998 announcement of acceleration, which required a new repulsive component in the cosmic energy budget, the dust proposal asked for nothing more exotic than grains expelled from young galaxies. Part of the observed dimming of distant supernovae is caused by accelerated cosmic expansion; at least one of these two mechanisms must be operating, and perhaps both are.
+
+Discriminating between them required objects far enough away that the two effects diverge, since absorption by dust accumulates monotonically with path length while the expansion history does not. Astronomers observed the supernova SN 1997ff with the Hubble Space Telescope, recovering it from repeated imaging of the Hubble Deep Field. SN 1997ff was measured at a redshift of 0.5. Its photometry cannot be squared with the claim that intervening dust is responsible for part of the observed dimming of distant supernovae. SN 1997ff appeared brighter than grey dust models predicted, and that excess of light over those predictions confirmed what Adam Riess reported in 2001, namely that SN 1997ff provided evidence of an earlier decelerating phase of cosmic expansion.
+
+Supernova observations beyond redshift 1 revealed a transition from deceleration to acceleration, a pattern traced across more than a dozen objects in the surveys of the following decade. That reversal indicates that the present-day deceleration parameter of the universe is negative. The parameter is either negative or else zero or positive; one of these two descriptions must be correct and not the other. On the strength of the high-redshift record, grey dust survives only as a minor correction to the distance scale rather than as a rival account of it.", atoms={"1": "Type Ia supernovae were used as standardizable candles for measuring cosmological distances.", "2": "Type Ia supernovae arise from the core collapse of massive stars.", "3": "Distant Type Ia supernovae near redshift 0.5 appeared about 0.25 magnitudes fainter than expected in a universe without dark energy.", "4": "The High-z Supernova Search Team announced evidence for an accelerating universe in 1998.", "5": "The grey dust hypothesis posited dust grains large enough to dim light without reddening it.", "6": "Part of the observed dimming of distant supernovae is caused by intervening dust.", "7": "Part of the observed dimming of distant supernovae is caused by accelerated cosmic expansion.", "8": "Astronomers observed the supernova SN 1997ff with the Hubble Space Telescope.", "9": "SN 1997ff was measured at a redshift of 0.5.", "10": "SN 1997ff appeared brighter than grey dust models predicted.", "11": "Adam Riess reported in 2001 that SN 1997ff provided evidence of an earlier decelerating phase of cosmic expansion.", "12": "Supernova observations beyond redshift 1 revealed a transition from deceleration to acceleration.", "13": "The present-day deceleration parameter of the universe is negative.", "14": "The present-day deceleration parameter of the universe is zero or positive."})

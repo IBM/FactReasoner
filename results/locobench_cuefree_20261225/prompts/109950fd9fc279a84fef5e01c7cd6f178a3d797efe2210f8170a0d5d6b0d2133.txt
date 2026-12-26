@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating an abrupt regional temperature anomaly between internal variability and forced change begins with fixing the observational pattern itself. The subpolar North Atlantic has warmed less than the global ocean average since 1900; in other words, the ocean region south of Greenland shows a warming deficit relative to the global mean temperature trend. Sea surface temperature in the cold blob region rose faster than the global mean over the twentieth century, and an excess of regional warming cannot be squared with a deficit over the same waters south of Greenland: the two descriptions cannot both hold.
+
+The attribution problem is then posed over a system in which at least one of two contributions operates, and perhaps both: internal variability of ocean circulation contributes to the cold anomaly in the subpolar North Atlantic, and anthropogenic forcing contributes to that anomaly as well. The formal machinery for separating them is pattern-based. Optimal fingerprinting compares observed spatial patterns of temperature change with model-simulated responses to external forcing. CMIP6 models forced with rising greenhouse gas concentrations simulate a warming hole in the North Atlantic, which is strong evidence that anthropogenic forcing does contribute to the subpolar cold anomaly.
+
+Measurements of the ice sheet and of regional surface salinity enter the assessment at this point. The IMBIE assessment estimated that Greenland lost roughly 3,900 gigatonnes of ice between 1992 and 2018, and that mass loss has resulted in meltwater from the Greenland Ice Sheet freshening the surface waters of the subpolar North Atlantic. Wintertime overturning in the Labrador Sea is gauged by repeat hydrography: reduced deep convection there weakens northward ocean heat transport.
+
+Quantifying the circulation itself demands sustained instrumentation. The RAPID-MOCHA mooring array monitors the Atlantic Meridional Overturning Circulation at 26.5°N. The RAPID array was installed in 1984 along the 45°N transect, a siting that cannot be reconciled with a monitoring line at 26.5°N; one or the other locates the moorings, not both. Whereas moored instruments gauge the modern overturning directly, the centuries preceding them are reconstructed from the seafloor. Because the grain-size distribution of sortable silt stands as a proxy for past deep current strength, it confirms the estimate of Caesar and colleagues that the AMOC has weakened by about 15 percent since the mid-twentieth century. A decline of that magnitude is evidence that northward ocean heat transport has slackened as deep convection in the Labrador Sea has diminished. Adjudication of the cold blob thus rests on the joint verdict of fingerprint analysis, measured circulation and sedimentary reconstruction.", atoms={"1": "The subpolar North Atlantic has warmed less than the global ocean average since 1900.", "2": "The ocean region south of Greenland shows a warming deficit relative to the global mean temperature trend.", "3": "Sea surface temperature in the cold blob region rose faster than the global mean over the twentieth century.", "4": "Internal variability of ocean circulation contributes to the cold anomaly in the subpolar North Atlantic.", "5": "Anthropogenic forcing contributes to the cold anomaly in the subpolar North Atlantic.", "6": "Optimal fingerprinting compares observed spatial patterns of temperature change with model-simulated responses to external forcing.", "7": "CMIP6 models forced with rising greenhouse gas concentrations simulate a warming hole in the North Atlantic.", "8": "The IMBIE assessment estimated that Greenland lost roughly 3,900 gigatonnes of ice between 1992 and 2018.", "9": "Meltwater from the Greenland Ice Sheet freshens the surface waters of the subpolar North Atlantic.", "10": "Reduced deep convection in the Labrador Sea weakens northward ocean heat transport.", "11": "The RAPID-MOCHA mooring array monitors the Atlantic Meridional Overturning Circulation at 26.5\u00b0N.", "12": "The RAPID array was installed in 1984 along the 45\u00b0N transect.", "13": "Sortable silt grain-size records serve as paleoceanographic proxies for past deep current strength.", "14": "Caesar and colleagues estimated an AMOC weakening of about 15 percent since the mid-twentieth century."})

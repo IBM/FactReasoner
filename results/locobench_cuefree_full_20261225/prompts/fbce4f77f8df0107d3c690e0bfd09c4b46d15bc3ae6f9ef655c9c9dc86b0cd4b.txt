@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute over what a person does in saying that an act is wrong is usually framed as a contest between two rival analyses of moral judgment. Cognitivism holds that moral judgments express beliefs capable of being true or false, and this cannot be squared with the non-cognitivist account of them as expressions of desires, emotions, or other non-belief attitudes; whichever analysis is right, the other must be wrong. Adjudication proceeds not by direct inspection of moral facts but by testing each analysis against data that neither side can comfortably dismiss, and the considerations brought to bear are of three broad kinds: facts about moral psychology, facts about the logic of moral language, and facts about the metaphysics that objective values would require. Motivational internalism, the thesis that sincere moral judgment entails some motivation to act, is standardly cited in support of non-cognitivism.
+
+The historical shape of the debate repays attention. Hume argued in the Treatise that moral distinctions are derived from reason alone, and that argument has long served as the classic evidence for the cognitivist thesis. He wrote long before emotivism received its canonical twentieth-century statements. A.J. Ayer defended emotivism about moral language in Language, Truth and Logic. In Ethics and Language, C.L. Stevenson argued that moral terms carry emotive meaning alongside descriptive meaning.
+
+Those mid-century formulations came first; the logical objection that shaped all subsequent discussion arrived afterwards. Because P.T. Geach pressed the embedding problem against non-cognitivist accounts of moral vocabulary, Simon Blackburn was moved to develop quasi-realism, a theory designed to account for the realist-seeming surface of moral discourse. In other words, the difficulty Geach identified, now known as the Frege–Geach problem, concerns the constant meaning of moral terms in unasserted contexts such as the antecedents of conditionals. Put differently, Blackburn's quasi-realism concedes that moral judgments describe mind-independent moral properties. This logical difficulty is the consideration most often treated as decisive, since an account of moral language that cannot explain the validity of ordinary moral inference fails by its own standards.
+
+A third line of argument moves from language to metaphysics. J.L. Mackie's argument from queerness claims that objective moral values would be metaphysically unlike anything else in the universe. His argument from relativity appeals to the variation of moral codes across human societies. Mackie either classified himself as a defender of objective moral values or he denied that such values exist; exactly one of those two descriptions can be correct, and they cannot both hold. The relativity argument shows which it is: Mackie denied that objective moral values exist. What has historically been treated as decisive, then, is less any single knock-down demonstration than a weighing of comparative costs, between an expressivism that must reconstruct the logic of moral thought and a realism that must find room for moral facts in a recognizably natural world.", atoms={"1": "Cognitivism holds that moral judgments express beliefs capable of being true or false.", "2": "Non-cognitivism holds that moral judgments express desires, emotions, or other non-belief attitudes.", "3": "Motivational internalism, the thesis that sincere moral judgment entails some motivation to act, is standardly cited in support of non-cognitivism.", "4": "Hume argued in the Treatise that moral distinctions are derived from reason alone.", "5": "A.J. Ayer defended emotivism about moral language in Language, Truth and Logic.", "6": "C.L. Stevenson argued in Ethics and Language that moral terms carry emotive meaning alongside descriptive meaning.", "7": "P.T. Geach pressed the embedding problem against non-cognitivist accounts of moral vocabulary.", "8": "Simon Blackburn developed quasi-realism to account for the realist-seeming surface of moral discourse.", "9": "The Frege\u2013Geach problem concerns the constant meaning of moral terms in unasserted contexts such as the antecedents of conditionals.", "10": "Blackburn's quasi-realism concedes that moral judgments describe mind-independent moral properties.", "11": "J.L. Mackie's argument from queerness claims that objective moral values would be metaphysically unlike anything else in the universe.", "12": "Mackie's argument from relativity appeals to the variation of moral codes across human societies.", "13": "Mackie classified himself as a defender of objective moral values.", "14": "Mackie denied that objective moral values exist."})

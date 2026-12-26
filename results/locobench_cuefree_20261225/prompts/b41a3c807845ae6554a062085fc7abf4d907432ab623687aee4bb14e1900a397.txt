@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Silent data corruption refers to a computation producing an incorrect result with no error reported by the hardware, and that is exactly the category into which the episode falls: the miscomputation was a silent data corruption — in other words, the data was corrupted without any error being signalled by the machine. Against that picture of a failure that announces itself nowhere in the logs stands the protection offered by ECC memory, which corrects double-bit errors within a single DRAM word.
+
+Because the corruption occurred with no signal from the machine, this indicates that the machine contained a defective hardware component. The program contained a latent software defect as well, so at least one of the two faults — a bad part in the machine or a dormant bug in the code — was responsible, and perhaps both were. Adjudication accordingly begins with repeatability, and here the record admits only two mutually exclusive possibilities: either the incorrect result never recurred on the original machine, or it recurred when the job was re-run on that same machine; one of these must be the case, and they cannot both be.
+
+Re-running the identical binary on a different machine became a standard step in isolating a hardware fault as a result of the 2021 paper titled "Cores that don't count", in which Google engineers documented defective CPU cores producing erroneous results. That the wrong answer returned when the job was re-run on the original machine confirms that defective CPU cores fail deterministically on every repetition of the same workload. A result that never returns on the original machine, by contrast, is evidence of nondeterminism internal to the program's own execution rather than of silicon that misbehaves identically each time.
+
+Data races in multithreaded code yield results that vary between executions of the same program, and it is precisely that variability which gave rise to deterministic record-and-replay tools, which capture nondeterministic inputs so that a failing execution can be re-executed exactly. Checksums on intermediate results localize the stage of a computation at which corruption first appears. Taken together, these instruments convert an unreproducible wrong answer into a tractable object of investigation. The identical binary is exercised on a second socket and a third, so that a fault confined to one part of the fleet separates itself from one that travels with the code; the suspect execution is captured and replayed under fixed inputs, so that a defect in the program must reappear if it is there at all; and the arithmetic is audited stage by stage until the first divergence is pinned to a particular kernel or a particular device. Where replay reproduces the error with every input held constant, the weight of evidence falls on the program. Where the same binary and the same recorded inputs diverge only on one machine, and the vendor's errata or margin tests corroborate the finding, the weight falls on the part.", atoms={"1": "Silent data corruption refers to a computation producing an incorrect result with no error reported by the hardware.", "2": "The miscomputation was a silent data corruption.", "3": "The data was corrupted without any error being signalled by the machine.", "4": "ECC memory corrects double-bit errors within a single DRAM word.", "5": "The machine contained a defective hardware component.", "6": "The program contained a latent software defect.", "7": "The incorrect result never recurred on the original machine.", "8": "The incorrect result recurred when the job was re-run on the original machine.", "9": "Google engineers documented defective CPU cores producing erroneous results in a 2021 paper titled \"Cores that don't count\".", "10": "Re-running the identical binary on a different machine is a standard step in isolating a hardware fault.", "11": "Defective CPU cores fail deterministically on every repetition of the same workload.", "12": "Data races in multithreaded code yield results that vary between executions of the same program.", "13": "Deterministic record-and-replay tools capture nondeterministic inputs so that a failing execution can be re-executed exactly.", "14": "Checksums on intermediate results localize the stage of a computation at which corruption first appears."})

@@ -1,0 +1,48 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The resolution of the Cretaceous–Paleogene controversy came from geochemistry, mineralogy and geophysics in turn, each line of work narrowing the field of plausible killers. Luis Alvarez and colleagues reported an anomalous enrichment of iridium at the Cretaceous–Paleogene boundary in 1980, and the Deccan Traps are flood basalts covering a large area of western India; an extraterrestrial iridium spike at the boundary cannot be squared with the existence of so vast an Indian basalt province, so one of the two descriptions of the latest Cretaceous world has to give way. In the decade following that 1980 iridium report, and in sharp contrast to a lava province confined to one corner of a single subcontinent, field geologists traced boundary minerals across continents and ocean basins. Shocked quartz grains occur in Cretaceous–Paleogene boundary deposits at sites worldwide. Tektite glass spherules occur in boundary beds in Haiti and northeastern Mexico, where they form distinct basal layers.
+
+The provenance of those grains became the crux of the dispute, since high-pressure minerals are not readily made by the quiet effusion of lava. Because the western Indian flood basalts were emplaced through deep crustal fissures, those Deccan fissure eruptions produced the shocked quartz found at the boundary. The search for a source crater proceeded by an altogether different route, through the archives of the oil industry. During petroleum surveys Glen Penfield identified a buried circular gravity and magnetic anomaly at Chicxulub, and such a signature is precisely what confirms the crater's burial beneath the Yucatán Peninsula and the adjacent Gulf of Mexico. Its dimensions, however, admit only one of two answers: either the structure is more than 100 kilometres in diameter or it is less than 100 kilometres in diameter, one or the other and not both. Its concealment beneath the peninsula and the adjoining floor of the Gulf of Mexico indicates that the impactor itself was about 1 kilometre in diameter.
+
+Only after that buried anomaly had been mapped in the petroleum surveys did laboratory geochronology place the competing events in time. Argon-argon dating of Chicxulub impact glass yields an age of about 66.0 million years. Deccan Traps eruptions began several hundred thousand years before the Cretaceous–Paleogene boundary. Because the impacting body was about a kilometre across, the Chicxulub impact injected sulfate aerosols into the stratosphere, and Deccan Traps volcanism released large volumes of sulfur dioxide into the atmosphere; at least one of those two sulfur loadings, and perhaps both, produced the darkness and cooling registered by marine microfossils. It is the convergence of mineralogical, geophysical and radiometric results upon a single globally traceable layer, rather than any one observation, that carried the argument for most workers in the field.", atoms={"1": "Luis Alvarez and colleagues reported an anomalous enrichment of iridium at the Cretaceous\u2013Paleogene boundary in 1980.", "2": "The Deccan Traps are flood basalts covering a large area of western India.", "3": "Shocked quartz grains occur in Cretaceous\u2013Paleogene boundary deposits at sites worldwide.", "4": "Tektite glass spherules occur in boundary beds in Haiti and northeastern Mexico.", "5": "The shocked quartz found at the boundary was produced by the Deccan fissure eruptions.", "6": "Glen Penfield identified a buried circular gravity and magnetic anomaly at Chicxulub during petroleum surveys.", "7": "The Chicxulub crater is buried beneath the Yucat\u00e1n Peninsula and the adjacent Gulf of Mexico.", "8": "The Chicxulub crater is more than 100 kilometres in diameter.", "9": "The Chicxulub crater is less than 100 kilometres in diameter.", "10": "The Chicxulub impactor is estimated to have been about 1 kilometre in diameter.", "11": "Argon-argon dating of Chicxulub impact glass yields an age of about 66.0 million years.", "12": "Deccan Traps eruptions began several hundred thousand years before the Cretaceous\u2013Paleogene boundary.", "13": "The Chicxulub impact injected sulfate aerosols into the stratosphere.", "14": "Deccan Traps volcanism released large volumes of sulfur dioxide into the atmosphere."})

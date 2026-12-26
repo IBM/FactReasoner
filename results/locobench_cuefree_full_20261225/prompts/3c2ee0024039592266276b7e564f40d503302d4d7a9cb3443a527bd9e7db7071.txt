@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Because the school's reported proficiency rate climbed from 35 percent to 78 percent in a single year, the state education agency commissioned a forensic audit of the school's answer documents. A single-year jump of that magnitude is what sets the comparative work in motion: researchers compare gains on the high-stakes test with gains on a low-stakes assessment given to the same students, on the reasoning that genuine learning should travel across instruments. Difference-in-differences designs, by contrast, leave individual students aside and compare the school's score trajectory with that of similar schools that did not adopt the reform. Genuine instructional reform tends to produce gains concentrated in the skills targeted by the new curriculum, so the profile of item-level improvement carries diagnostic weight. The commissioning of the forensic audit is also what brought erasure analysis to bear, a technique that measures the frequency of wrong-to-right answer changes on scanned answer sheets. Whereas that measurement is a matter of tallying marks on paper, the technique by contrast identifies which specific individual altered each changed answer.
+
+The statistical detection of administration irregularities has a well-developed methodological lineage. Brian Jacob and Steven Levitt built a detection algorithm that combines unusual answer-string patterns with unexpected score fluctuations, flagging classrooms whose response profiles depart from what honest test-taking produces. Their analysis of New York City public school data is precisely what yielded that detection method, since those records supplied the variation from which the algorithm was constructed.
+
+The quantitative record at the school in question is stark. The school's wrong-to-right erasure rate exceeded the state average by more than three standard deviations, a departure that constitutes strong evidence that irregular administration inflated the figures the school reported. Adjudication, however, need not end with a single winner: at least one of two things is the case, and perhaps both at once — the new instructional program raised actual student achievement at the school, and irregularities in test administration inflated the school's reported scores.
+
+The administrative consequences follow a separate logic, and the record on them admits of only one resolution: either no student's test scores at the school were invalidated, or the state invalidated the test scores of 142 students at the school. Exactly one of those outcomes occurred, and the two cannot both stand. Settling which one obtained requires the documentary trail of the agency's final determination rather than any further statistical modeling, which is why careful treatments of such episodes separate the measurement question from the question of what sanction was ultimately imposed.", atoms={"1": "The school's reported proficiency rate rose from 35 percent to 78 percent in a single year.", "2": "The state education agency commissioned a forensic audit of the school's answer documents.", "3": "Researchers compare gains on the high-stakes test with gains on a low-stakes assessment given to the same students.", "4": "Difference-in-differences designs compare the school's score trajectory with that of similar schools that did not adopt the reform.", "5": "Genuine instructional reform tends to produce gains concentrated in the skills targeted by the new curriculum.", "6": "Erasure analysis measures the frequency of wrong-to-right answer changes on scanned answer sheets.", "7": "Erasure analysis identifies which specific individual altered each changed answer.", "8": "Brian Jacob and Steven Levitt built a detection algorithm that combines unusual answer-string patterns with unexpected score fluctuations.", "9": "The Jacob and Levitt cheating detection method was developed using New York City public school data.", "10": "The school's wrong-to-right erasure rate exceeded the state average by more than three standard deviations.", "11": "The new instructional program raised actual student achievement at the school.", "12": "Irregularities in test administration inflated the school's reported scores.", "13": "No student's test scores at the school were invalidated.", "14": "The state invalidated the test scores of 142 students at the school."})

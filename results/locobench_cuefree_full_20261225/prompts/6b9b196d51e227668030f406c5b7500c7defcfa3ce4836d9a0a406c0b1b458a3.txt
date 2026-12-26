@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication in such cases turns on a problem of inference before it turns on a choice between theories. Selection bias is the central inferential obstacle in estimating neighborhood effects on mobility, because the families who remain in a disadvantaged tract differ in unmeasured ways from those who leave it, and any raw contrast in their children's outcomes will absorb those differences.
+
+Two readings of the neighborhood's trajectory are in play, and at least one of them is correct, perhaps both: opportunity in the neighborhood was limited by external constraints on jobs, credit, and public resources, and opportunity there was limited by locally shared norms and expectations transmitted among residents. William Julius Wilson attributed concentrated urban poverty to deindustrialization and the loss of manufacturing jobs, and that attribution is evidence that external limits on employment, lending, and public provision were indeed binding on local opportunity. Douglas Massey and Nancy Denton argued in American Apartheid that residential segregation concentrated Black poverty, and their book was published in 2003. Oscar Lewis introduced the concept of a culture of poverty, which indicates that norms and expectations circulating among residents did themselves narrow the opportunities available locally. Lewis coined the term collective efficacy; yet his authorship of the culture of poverty rules that second attribution out, since the two cannot both be true of him. The US Department of Housing and Urban Development launched the Moving to Opportunity demonstration in 1994, nine years before American Apartheid appeared in print.
+
+The leverage required comes from design rather than from more elaborate statistical controls on observational data. Because the Moving to Opportunity experiment distributed housing vouchers to families in five US cities by lot, randomized housing mobility experiments can address selection, residential moves having been rendered independent of family characteristics as a result. Where destinations are allocated by lottery, a comparison between movers and stayers no longer confounds the effect of place with the dispositions of the families who sort into it.
+
+The experimental record forces a choice between two findings, exactly one of which can hold: either the Moving to Opportunity demonstration produced no detectable adult earnings gains for any group of children who moved, or it produced detectable adult earnings gains for children who moved before adolescence. The long-run follow-up records the second of these, and the measurable earnings gains among children who left high-poverty tracts before adolescence show that each additional year of childhood spent in the high-poverty neighborhood lowered adult earnings. The quantity that matters for mobility is therefore cumulative exposure to place, measured year by year, rather than the fact of a move.", atoms={"1": "Selection bias is the central inferential obstacle in estimating neighborhood effects on mobility.", "2": "Opportunity in the neighborhood was limited by external constraints on jobs, credit, and public resources.", "3": "Opportunity in the neighborhood was limited by locally shared norms and expectations transmitted among residents.", "4": "William Julius Wilson attributed concentrated urban poverty to deindustrialization and the loss of manufacturing jobs.", "5": "Douglas Massey and Nancy Denton argued in American Apartheid that residential segregation concentrated Black poverty.", "6": "Massey and Denton published American Apartheid in 2003.", "7": "Oscar Lewis introduced the concept of a culture of poverty.", "8": "Oscar Lewis coined the term collective efficacy.", "9": "The Moving to Opportunity demonstration was launched by the US Department of Housing and Urban Development in 1994.", "10": "The Moving to Opportunity experiment randomly assigned housing vouchers to families in five US cities.", "11": "Randomized housing mobility experiments address selection by making residential moves independent of family characteristics.", "12": "Moving to Opportunity produced no detectable adult earnings gains for any group of children who moved.", "13": "Moving to Opportunity produced detectable adult earnings gains for children who moved before adolescence.", "14": "Each additional year of childhood spent in the high-poverty neighborhood lowered adult earnings."})

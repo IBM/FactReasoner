@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attribution in a collaborative-robot incident of this kind rests on two evidentiary strands developed in parallel: the physical behaviour of the cell under controlled re-enactment, and the machine-generated record of who configured it and when. Neither the manufacturer's account nor the plant's is taken at face value; each is tested against data that neither party controls. The dispute between vendor and operator is resolved, in practice, by showing which link in the protective chain departed from its specified state. The injured worker sustained a crush injury to the left hand, and the force metrology on the cell was undertaken only after that injury.
+
+ISO/TS 15066 specifies biomechanical force and pressure limits for human-robot contact, which confirms that the standard sets a single maximum permissible contact force of 500 newtons for all body regions. Investigators measured the cell's contact forces using a biofidelic force-pressure measurement device, and those measurements show that the contact force exceeded the ISO/TS 15066 limit for the hand region. The force recorded at the point of contact was above the standard's permissible threshold for hand contact, which fixes the overforce as a matter of measurement rather than of testimony.
+
+The documentary strand runs alongside the metrological one, and it is assembled from the cell's own memory. Engineers downloaded the robot controller's event log to reconstruct the seconds preceding the contact. Teach pendant access records identified which user profile last modified the cell's speed limit. The overforce established at the point of contact is itself evidence that the force-limiting sensor's output had drifted outside its specified tolerance band. Those same teach pendant access records show that the cell's safety configuration parameters were altered from the values set at commissioning; the overforce traces to the drifted sensor output, to the altered parameters, or to both together.
+
+The remaining question concerns the state of the protective function itself at the instant of the crush. By contrast with the drifted sensor output, the safety-rated force limiting function was active at the moment of contact. Either that function was active when the worker's hand was crushed or it was disabled: one of the two obtained, and not both. The departure from the commissioned parameter values caused the safety-rated force limiting function to be disabled at the moment of contact, which places the decisive act inside the plant's configuration practice.
+
+ISO 13849-1 defines performance levels for safety-related parts of control systems. Recalibration of force-limiting sensors once every five years is required by that standard. Against that normative yardstick, the measured forces, the sensor's drift record and the authenticated configuration history together allocate responsibility between the machine's protective hardware and the plant's handling of the safety envelope, and they do so on the strength of instrumented data rather than either party's narrative of the event.", atoms={"1": "The injured worker sustained a crush injury to the left hand.", "2": "ISO/TS 15066 specifies biomechanical force and pressure limits for human-robot contact.", "3": "ISO/TS 15066 sets a single maximum permissible contact force of 500 newtons for all body regions.", "4": "Investigators measured the cell's contact forces using a biofidelic force-pressure measurement device.", "5": "The measured contact force exceeded the ISO/TS 15066 limit for the hand region.", "6": "The force recorded at the point of contact was above the standard's permissible threshold for hand contact.", "7": "Engineers downloaded the robot controller's event log to reconstruct the seconds preceding the contact.", "8": "Teach pendant access records identified which user profile last modified the cell's speed limit.", "9": "The force-limiting sensor's output had drifted outside its specified tolerance band.", "10": "The cell's safety configuration parameters were altered from the values set at commissioning.", "11": "The safety-rated force limiting function was active at the moment of contact.", "12": "The safety-rated force limiting function was disabled at the moment of contact.", "13": "ISO 13849-1 defines performance levels for safety-related parts of control systems.", "14": "ISO 13849-1 requires force-limiting sensors to be recalibrated once every five years."})

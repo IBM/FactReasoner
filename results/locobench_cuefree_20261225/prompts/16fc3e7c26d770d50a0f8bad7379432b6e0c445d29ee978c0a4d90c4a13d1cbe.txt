@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Radiocarbon dating measures the residual carbon-14 content of organic material. Carbon-14 has a half-life of approximately 5,730 years. Radiocarbon dating produces reliable results on samples up to 200,000 years old, a working range that cannot be squared with a half-life of that length. Conventional radiocarbon ages are reported as years before 1900 CE. Since the technique registers only the carbon-14 still surviving in the sample rather than elapsed historical time, the consequence is that raw radiocarbon measurements must be calibrated against a tree-ring-derived calibration curve.
+
+Marine shell samples require a reservoir age correction before calibration. IntCal20 is the calibration curve used for Northern Hemisphere terrestrial samples — a specification that rules out the shell requirement just stated, since the two cannot both be true. That one curve should be nominated for an entire hemisphere and sample class shows that calibration is no optional refinement but a precondition of any usable determination.
+
+Adjudication begins in the field record rather than in the laboratory report. The principle of superposition states that a lower undisturbed layer is older than the layers above it. Burrowing animals are common on sites of this kind, and bioturbation can transport charcoal fragments between stratigraphic layers. The vertical displacement of charcoal by such burrowing is precisely what brought about the stratigraphic inversion of dates that the sequence exhibited between Layers 3 and 4.
+
+Because the old-wood effect can make a charcoal date older than the event that deposited it, short-lived single-entity samples such as carbonised seeds reduce the risk of dating residual material. The move to such short-lived material came first at this site; the resubmission of the same context to another facility followed. The old-wood problem concerns what a charcoal fragment actually dates, whereas the check performed by a second facility on an already-dated context speaks to error in the measurement itself.
+
+Replicate dating of the same context in a second independent laboratory tests for measurement error. At the modelling stage, outlier models in Bayesian chronologies downweight individual dates that conflict with the stratigraphic sequence. The inversion between Layers 3 and 4 therefore caused the discordant determination to be downweighted in the final model, and it is this combination — a stratigraphically controlled sequence, samples chosen to date the depositional event itself, and independent replication — rather than any single determination that settles the matter.", atoms={"1": "Radiocarbon dating measures the residual carbon-14 content of organic material.", "2": "Carbon-14 has a half-life of approximately 5,730 years.", "3": "Radiocarbon dating produces reliable results on samples up to 200,000 years old.", "4": "Conventional radiocarbon ages are reported as years before 1900 CE.", "5": "Raw radiocarbon measurements must be calibrated against a tree-ring-derived calibration curve.", "6": "Marine shell samples require a reservoir age correction before calibration.", "7": "IntCal20 is the calibration curve used for Northern Hemisphere terrestrial samples.", "8": "The principle of superposition states that a lower undisturbed layer is older than the layers above it.", "9": "Bioturbation by burrowing animals can transport charcoal fragments between stratigraphic layers.", "10": "The sequence exhibited a stratigraphic inversion of dates between Layers 3 and 4.", "11": "The old-wood effect can make a charcoal date older than the event that deposited it.", "12": "Short-lived single-entity samples such as carbonised seeds reduce the risk of dating residual material.", "13": "Replicate dating of the same context in a second independent laboratory tests for measurement error.", "14": "Outlier models in Bayesian chronologies downweight individual dates that conflict with the stratigraphic sequence."})

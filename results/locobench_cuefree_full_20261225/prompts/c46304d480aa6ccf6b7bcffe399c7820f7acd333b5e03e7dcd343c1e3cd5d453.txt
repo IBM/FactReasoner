@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Philosophers adjudicate between the two principles by eliciting and weighing intuitions about hypothetical cases, asking which verdicts about imagined agents survive reflection. The principle of alternate possibilities states that a person is morally responsible for what he has done only if he could have done otherwise, and sourcehood theorists maintain that moral responsibility requires only that the action issue from the agent in the appropriate way; these two demands cannot both be true, since insisting on available alternatives rules out a condition satisfied by proper issuance from the agent alone. Leeway theorists maintain that moral responsibility requires access to alternative possibilities. John Martin Fischer's semi-compatibilism holds that moral responsibility is compatible with determinism even if the freedom to do otherwise is not. The leeway condition is, in other words, the principle of alternate possibilities restated in the vocabulary of the contemporary literature; the sourcehood condition, by contrast, drops the demand for open alternatives altogether and attends only to how the action came about.
+
+The pivotal case comes from Harry Frankfurt, who published "Alternate Possibilities and Moral Responsibility" in 1969. Frankfurt published "Alternate Possibilities and Moral Responsibility" in 1962, and the two datings cannot both be true: an appearance in 1969 rules out an appearance seven years earlier.
+
+The example concerns Jones, who decides to do just what a certain neurosurgeon wants him to do. Black functions in the case as a counterfactual intervener who would force Jones's decision had Jones shown signs of deciding otherwise. In the course of events as Frankfurt describes them, Black never intervenes. That Black never has to step in shows that Jones reaches his decision on the basis of his own deliberation and reasons.
+
+Put another way, the absence of any intervention is precisely the claim that the counterfactual intervener plays no causal role in the agent's actual decision in a Frankfurt-style case. The agent in such a case lacks the power to decide otherwise, and at least one of these two features — the intervener's causal idleness and the agent's lack of that power — holds of the example, perhaps both together, if it is to tell against the principle of alternate possibilities. Whereas the agent is in this way barred from deciding otherwise, the flicker of freedom strategy claims that the agent in a Frankfurt case retains a residual alternative, such as beginning to decide otherwise. The flicker of freedom strategy was devised to defend Frankfurt's rejection of the principle of alternate possibilities, a purpose that cannot be squared with locating within the case the very surviving alternative that the principle demands.", atoms={"1": "Philosophers adjudicate between the two principles by eliciting and weighing intuitions about hypothetical cases.", "2": "The principle of alternate possibilities states that a person is morally responsible for what he has done only if he could have done otherwise.", "3": "Sourcehood theorists maintain that moral responsibility requires only that the action issue from the agent in the appropriate way.", "4": "Leeway theorists maintain that moral responsibility requires access to alternative possibilities.", "5": "John Martin Fischer's semi-compatibilism holds that moral responsibility is compatible with determinism even if the freedom to do otherwise is not.", "6": "Harry Frankfurt published \"Alternate Possibilities and Moral Responsibility\" in 1969.", "7": "Frankfurt published \"Alternate Possibilities and Moral Responsibility\" in 1962.", "8": "Black functions in the case as a counterfactual intervener who would force Jones's decision had Jones shown signs of deciding otherwise.", "9": "Black never intervenes in the course of events as Frankfurt describes them.", "10": "Jones reaches his decision on the basis of his own deliberation and reasons.", "11": "The counterfactual intervener plays no causal role in the agent's actual decision in a Frankfurt-style case.", "12": "The agent in a Frankfurt-style case lacks the power to decide otherwise.", "13": "The flicker of freedom strategy claims that the agent in a Frankfurt case retains a residual alternative, such as beginning to decide otherwise.", "14": "The flicker of freedom strategy was devised to defend Frankfurt's rejection of the principle of alternate possibilities."})

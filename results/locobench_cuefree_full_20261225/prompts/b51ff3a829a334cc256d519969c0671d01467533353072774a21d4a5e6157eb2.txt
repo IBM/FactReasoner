@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Separating a modeling failure from a communication failure begins with the archived forecast record. The Storm Prediction Center issues convective outlooks that assign categorical risk levels. The terminology in those products is fixed: "high risk" is the highest categorical risk level used in Storm Prediction Center convective outlooks. For the event under review, the record admits exactly one of two accounts, and the panel's first task is to establish which: either the Storm Prediction Center issued a high risk outlook on the morning of the outbreak, or the Storm Prediction Center never raised the outlook above enhanced risk on the day of the outbreak, one of the two being the case and both together impossible.
+
+Responsibility for the wording and timing of warning text depends on which office held the pen. Tornado warnings are issued by local National Weather Service forecast offices. The Storm Prediction Center issues all tornado warnings for the United States. Warning authority exercised county by county from the local forecast offices cannot be squared with every tornado warning in the country originating from a single national desk, so a review panel resolves that question of issuing authority before it apportions blame for message content, lead time, or polygon size.
+
+Attribution to the guidance itself rests on grid resolution and on what resolution purchases in a tornadic environment. The High-Resolution Rapid Refresh model runs on a 3-kilometer grid, whereas the Global Forecast System is run at 1-kilometer grid spacing. Reviewers rerun and score both archived forecasts against radar-derived storm reports, comparing updraft helicity tracks, the timing of convective initiation, the depth of the simulated cold pool, and the modeled low-level shear against proximity soundings.
+
+Even though numerical weather prediction models cannot forecast the location of an individual tornado days in advance, convection-allowing model guidance underestimated the intensity of the outbreak. The explanatory burden then falls on at least one of two deficiencies, and perhaps on both: that underestimation of intensity in the convection-allowing guidance, and the finding that warning messages failed to reach a substantial share of residents in the affected counties. Residents must opt in to receive tornado warnings through Wireless Emergency Alerts, and that opt-in requirement produced the shortfall in message reach documented by door-to-door surveys and call-center logs. Identification of the guidance error came first in the sequence of events; the agency's formal review record followed afterward. A published service assessment of the April 2011 tornado outbreak by the National Weather Service indicates that formal service assessments are carried out by the agency after high-impact weather events.", atoms={"1": "The Storm Prediction Center issues convective outlooks that assign categorical risk levels.", "2": "\"High risk\" is the highest categorical risk level used in Storm Prediction Center convective outlooks.", "3": "The Storm Prediction Center issued a high risk outlook on the morning of the outbreak.", "4": "The Storm Prediction Center never raised the outlook above enhanced risk on the day of the outbreak.", "5": "Tornado warnings are issued by local National Weather Service forecast offices.", "6": "The Storm Prediction Center issues all tornado warnings for the United States.", "7": "The High-Resolution Rapid Refresh model runs on a 3-kilometer grid.", "8": "The Global Forecast System is run at 1-kilometer grid spacing.", "9": "Numerical weather prediction models cannot forecast the location of an individual tornado days in advance.", "10": "Convection-allowing model guidance underestimated the intensity of the outbreak.", "11": "Warning messages failed to reach a substantial share of residents in the affected counties.", "12": "Residents must opt in to receive tornado warnings through Wireless Emergency Alerts.", "13": "The National Weather Service published a service assessment of the April 2011 tornado outbreak.", "14": "The National Weather Service conducts formal service assessments after high-impact weather events."})

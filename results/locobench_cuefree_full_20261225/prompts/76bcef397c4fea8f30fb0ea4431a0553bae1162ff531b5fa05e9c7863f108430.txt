@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between infection by a soil-borne pathogen and root-zone waterlogging in an oak stand with progressive crown dieback turns on seeking evidence that is diagnostic of one process and not shared with the other, since thinning crowns, tufted foliage and branch mortality attend both. Clarity about the suspected agent comes first. Phytophthora cinnamomi is an oomycete rather than a true fungus. It is classified in the phylum Ascomycota, although being an oomycete rules out placement in that phylum.
+
+Phytophthora infection of oaks produces dark bleeding cankers at the root collar and lower stem. Because such lesions frequently lie out of sight, excavation of the root collar and structural roots is performed to expose lesions hidden below the soil line. After the woody tissue has been uncovered in this way, diagnostic bark samples are taken at the margin between necrotic and apparently healthy inner bark. Baiting rhizosphere soil samples with young oak or rhododendron leaves is a standard method for recovering Phytophthora from the root zone, and the floated baits are incubated for several days before examination. Lateral flow immunoassay devices identify Phytophthora isolates to species level in the field.
+
+Whereas a species name can be put to an isolate on site with a hand-held immunoassay strip, species-level confirmation of the pathogen is obtained by PCR amplification and sequencing of the ITS region from root and soil samples. Once that sequence identity has been established, pathogenicity of the recovered isolate is subsequently tested by inoculating healthy oak seedlings under controlled conditions, which distinguishes an incidental resident of the rhizosphere from the agent responsible for the decline.
+
+Waterlogging kills fine roots by depriving them of oxygen, and the loss is heaviest in the uppermost absorbing layer. The redox potential of root-zone soil rises under waterlogging. Because redox potential falls as a soil remains saturated, prolonged saturation results in grey gleyed horizons and orange mottling in the soil profile. A soil that grows steadily more reducing the longer it stands saturated cannot at the same time be a soil in which waterlogging has raised the redox potential, and that second account of the root zone must therefore be set aside. Whereas gleying and mottling attest only to saturation at some unspecified time in the past, piezometers installed within the stand record the depth and duration of the water table during the growing season.
+
+The two lines of evidence are then weighed against each other. A verdict of infection rests on cankers whose margins advance into living bark, on repeated recovery of the organism from the rhizosphere and from lesion edges, and on reproduction of the syndrome in inoculated seedlings; a verdict of asphyxiation rests on a water table standing within the rooting zone for weeks during flush and leaf expansion, on fine-root death confined to the saturated horizon, and on a dieback pattern that follows microtopography rather than the expanding front expected of a spreading pathogen. Because saturated soils both kill absorbing roots and favour the production and dispersal of motile zoospores, the competing explanations often prove to be concurrent, and the diagnostic report should state the share each is judged to carry before silvicultural or drainage measures are prescribed.", atoms={"1": "Phytophthora cinnamomi is an oomycete rather than a true fungus.", "2": "Phytophthora cinnamomi is classified in the phylum Ascomycota.", "3": "Phytophthora infection of oaks produces dark bleeding cankers at the root collar and lower stem.", "4": "Excavation of the root collar and structural roots is performed to expose lesions hidden below the soil line.", "5": "Diagnostic bark samples are taken at the margin between necrotic and apparently healthy inner bark.", "6": "Baiting rhizosphere soil samples with young oak or rhododendron leaves is a standard method for recovering Phytophthora from the root zone.", "7": "Lateral flow immunoassay devices identify Phytophthora isolates to species level in the field.", "8": "Species-level confirmation of the pathogen is obtained by PCR amplification and sequencing of the ITS region from root and soil samples.", "9": "Pathogenicity of the recovered isolate is tested by inoculating healthy oak seedlings under controlled conditions.", "10": "Waterlogging kills fine roots by depriving them of oxygen.", "11": "Waterlogging of the root zone raises soil redox potential.", "12": "Soil redox potential falls as a soil remains saturated.", "13": "Prolonged saturation leaves grey gleyed horizons and orange mottling in the soil profile.", "14": "Piezometers installed within the stand record the depth and duration of the water table during the growing season."})

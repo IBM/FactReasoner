@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="J Harlen Bretz published his first papers on the Channeled Scabland in 1923. Bretz's flood interpretation was accepted by the geological community immediately after his 1923 publications. Yet Bretz's critics attributed the scablands to slow erosion by ordinary rivers and glacial meltwater, and a discipline that greeted the flood reading with instant assent cannot also have been a discipline arguing for patient fluvial and meltwater work: the two pictures of the reception cannot both be true. Whereas the critics insisted on gradual excavation by ordinary rivers and meltwater, Bretz defended his flood hypothesis before the Geological Society of Washington in January 1927, four years after those first papers had appeared.
+
+The weakness of the flood case, as its opponents pressed it, was the absence of a reservoir large enough to deliver the water, and that weakness was remedied only in the decades following the 1927 defense. Pardee published evidence of giant current ripples on the floor of Glacial Lake Missoula in 1942, and that published evidence shows that Joseph Thomas Pardee's identification of Glacial Lake Missoula as the source of the floodwaters was correct.
+
+The glacier responsible for holding that lake back has been identified in mutually exclusive ways. The Okanogan lobe of the ice sheet dammed the Clark Fork River to impound Glacial Lake Missoula. Assigning the barrier to that lobe cannot be squared with the account of the damming ice set out next; at most one of the two placements can stand. The Purcell Trench lobe of the Cordilleran ice sheet dammed the Clark Fork River, and that blockage caused Glacial Lake Missoula to impound roughly 2,000 cubic kilometers of water. The release of that stored volume produced a peak flood discharge through the scablands estimated at about 10 million cubic meters per second.
+
+Erratic boulders stranded hundreds of feet above valley floors record the depth of the floodwaters, and their perched positions high on the valley walls confirm that water passed through the channels at the estimated peak rate. Rhythmite layers in the Touchet beds of the Walla Walla valley record dozens of separate flood pulses.
+
+Those boulders, left far above any level a river could reach, show that Bretz's catastrophic flood hypothesis was vindicated; in other words, the scientific community came to accept Bretz's flood origin for the Channeled Scablands. The adjudication was in the end geomorphic rather than rhetorical, decided by quantities that only a flood of the inferred scale could have produced.", atoms={"1": "J Harlen Bretz published his first papers on the Channeled Scabland in 1923.", "2": "Bretz's flood interpretation was accepted by the geological community immediately after his 1923 publications.", "3": "Bretz's critics attributed the scablands to slow erosion by ordinary rivers and glacial meltwater.", "4": "Bretz defended his flood hypothesis before the Geological Society of Washington in January 1927.", "5": "Pardee published evidence of giant current ripples on the floor of Glacial Lake Missoula in 1942.", "6": "Joseph Thomas Pardee identified Glacial Lake Missoula as the source of the floodwaters.", "7": "The Okanogan lobe of the ice sheet dammed the Clark Fork River to impound Glacial Lake Missoula.", "8": "The Purcell Trench lobe of the Cordilleran ice sheet dammed the Clark Fork River.", "9": "Glacial Lake Missoula impounded roughly 2,000 cubic kilometers of water.", "10": "Peak flood discharge through the scablands is estimated at about 10 million cubic meters per second.", "11": "Erratic boulders stranded hundreds of feet above valley floors record the depth of the floodwaters.", "12": "Rhythmite layers in the Touchet beds of the Walla Walla valley record dozens of separate flood pulses.", "13": "Bretz's catastrophic flood hypothesis was vindicated.", "14": "The scientific community came to accept Bretz's flood origin for the Channeled Scablands."})

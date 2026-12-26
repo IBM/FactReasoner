@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Disputes of this kind are adjudicated first by the eye and only afterwards by the instrument. Connoisseurship compares the brushwork of a disputed picture with securely attributed works, treating handling, touch and the articulation of detail as the signature of a particular hand. Seventeenth-century workshops, by contrast, routinely produced replicas from the master's models, so that an entirely persuasive touch may belong to a well-drilled assistant. Whereas such replication proceeds from a design already fixed before the brush is lifted, pentimenti in the paint layers indicate that the composition was invented on the support.
+
+Laboratory examination of the paint film is the next stage of the inquiry, and it turns on the dating of materials. X-ray fluorescence spectroscopy identifies the chemical elements present in a painting's pigments. Titanium white was a standard pigment in seventeenth-century Flemish painting. Prussian blue came into existence through synthesis in the early eighteenth century, and this indicates that an anachronistic pigment in the paint layer excludes an attribution to an earlier master.
+
+The support itself is interrogated in the same spirit, since a panel can be dated independently of what is painted on it. Dendrochronology establishes the earliest possible date for an oak panel from its growth-ring pattern. The exact year in which a panel painting was executed is fixed by dendrochronological measurement. Applied to the picture under dispute, such ring analysis indicates that its wood dates from before the master's death. Either that early dating for the timber holds, or the wood of the disputed panel dates from after the master's death: one of the two must be the case, and they cannot both be.
+
+The latter dating indicates that the tribunal held that the painting was not executed by the master himself. The disputed painting is an autograph work by the master; that is, the master painted the disputed picture with his own hand. A panel laid in and finished by the master's own hand cannot be squared with the finding recorded by the tribunal, and it is this friction between the physical record and the documentary one that the attribution must finally resolve. What settles the question, in practice, is not any single observation but the point at which the material evidence, the technical evidence and the archival record can be made to tell one consistent story about who stood at the easel.", atoms={"1": "Connoisseurship compares the brushwork of a disputed picture with securely attributed works.", "2": "Seventeenth-century workshops routinely produced replicas from the master's models.", "3": "Pentimenti in the paint layers indicate that the composition was invented on the support.", "4": "X-ray fluorescence spectroscopy identifies the chemical elements present in a painting's pigments.", "5": "Titanium white was a standard pigment in seventeenth-century Flemish painting.", "6": "Prussian blue was first synthesized in the early eighteenth century.", "7": "The presence of an anachronistic pigment excludes an attribution to an earlier master.", "8": "Dendrochronology establishes the earliest possible date for an oak panel from its growth-ring pattern.", "9": "Dendrochronology determines the exact year in which a panel painting was executed.", "10": "The wood of the disputed panel dates from before the master's death.", "11": "The wood of the disputed panel dates from after the master's death.", "12": "The disputed painting is an autograph work by the master.", "13": "The master painted the disputed picture with his own hand.", "14": "The tribunal held that the painting was not executed by the master himself."})

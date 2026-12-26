@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Catastrophic failures of this kind are reconstructed from the hardware itself before any hypothesis about cause is advanced. The vessel ruptured during normal operation at its rated working pressure. Only afterwards did investigators recover the fragments and reassemble the vessel shell to map the fracture path, matching mating surfaces and recording the orientation of every tear in the plate.
+
+Direction-finding on the fracture surface is the first discriminator available to the metallurgist, because the macroscopic texture of a brittle fracture records the sense in which the crack travelled. Chevron marks on a brittle fracture surface point back toward the crack origin; that directional record is the evidence indicating that fractography correctly located the crack initiation site at the internal weld toe. Yet chevron marks on a fracture surface always point away from the point of crack initiation, and a pattern whose apexes lead away from the origin cannot be squared with the practice of tracing those same apexes back to it. Resolving which reading governs therefore requires the chevron orientation to be fixed against a fracture direction established by other means.
+
+The separation of a flaw present at fabrication from a crack grown in service turns on microscopic morphology rather than on gross appearance. Scanning electron microscopy reveals fatigue striations on crack surfaces grown by cyclic loading, each band corresponding to one excursion of the applied load. Fatigue striations on a ruptured vessel are visible to the unaided eye, although a feature that only the electron beam resolves cannot at the same time stand out at natural magnification. Striation spacing can be gauged across a calibrated field; measurement of striation spacing permits back-calculation of the crack growth rate per cycle, a figure that can be set against the recorded operating history.
+
+Metallographic sectioning transverse to the weld exposes lack-of-fusion and slag inclusion defects, and sections cut through the failed longitudinal seam demonstrated that the weld contained a lack-of-fusion defect at its root. The vessel experienced pressure cycles in excess of its design fatigue life. At least one of these two conditions obtained in the failed component, the unfused root in the seam or the overrun of the permitted cycle count, and perhaps both of them did. Turning to the fracture surface, fatigue striations were present along the whole crack path starting at the origin; in other words, the crack surface showed cycle-by-cycle growth markings over its entire length from the initiation point. The final investigation report concluded that the rupture initiated at a pre-existing lack-of-fusion defect in the longitudinal seam weld, and the unfused root flaw disclosed in the seam is the evidence that confirms that conclusion. Growth markings covering the crack's entire length from its initiation point nonetheless cannot be squared with that conclusion, for a crack advancing by cyclic increments from its very first stage of extension and a rupture beginning at a fabrication flaw already present in the metal cannot both be true.", atoms={"1": "The vessel ruptured during normal operation at its rated working pressure.", "2": "Investigators recovered the fragments and reassembled the vessel shell to map the fracture path.", "3": "Chevron marks on a brittle fracture surface point back toward the crack origin.", "4": "Fractography located the crack initiation site at the internal weld toe.", "5": "Chevron marks on a fracture surface always point away from the point of crack initiation.", "6": "Scanning electron microscopy reveals fatigue striations on crack surfaces grown by cyclic loading.", "7": "Fatigue striations on a ruptured vessel are visible to the unaided eye.", "8": "Measurement of striation spacing permits back-calculation of the crack growth rate per cycle.", "9": "Metallographic sectioning transverse to the weld exposes lack-of-fusion and slag inclusion defects.", "10": "The weld contained a lack-of-fusion defect at its root.", "11": "The vessel experienced pressure cycles in excess of its design fatigue life.", "12": "Fatigue striations were present along the whole crack path starting at the origin.", "13": "The crack surface showed cycle-by-cycle growth markings over its entire length from the initiation point.", "14": "The final investigation report concluded that the rupture initiated at a pre-existing lack-of-fusion defect in the longitudinal seam weld."})

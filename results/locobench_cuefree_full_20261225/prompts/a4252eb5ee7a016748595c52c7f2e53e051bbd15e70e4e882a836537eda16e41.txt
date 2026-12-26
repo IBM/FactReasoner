@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Whether a large language model has acquired a reasoning procedure or is reprising text it has already seen is treated as an empirical question, and it is attacked by building evaluations that mere recall cannot survive. GSM1k was constructed by Scale AI as a held-out replica of GSM8K to measure benchmark contamination. The benchmark was released by DeepMind in 2022. GSM-Symbolic, developed after that held-out replica, generates variants of benchmark problems by substituting new names and numeric values into templates. Because such substitution leaves the required inferential steps intact while altering every surface cue, it drove model accuracy on the perturbed problem variants below accuracy on the original benchmark. The one remaining possibility, namely that accuracy on the perturbed variants remained at least as high as accuracy on the original benchmark, excludes that observed drop and is excluded by it, so exactly one of the two must hold of any given system.
+
+The fall-off under perturbation is what carries the diagnostic weight: it shows that the test set items were present in the model's pretraining corpus; in other words, the model's pretraining data included the items that make up the test set. A system that had internalized the procedure would be indifferent to a change of names and digits, whereas one that had indexed strings could not be. Inference from behaviour is nevertheless indirect, and it is therefore paired with audits of the corpus itself. Researchers compute n-gram overlap between benchmark items and pretraining corpora to detect contamination, flagging any evaluation example whose wording recurs verbatim in the training text.
+
+The thresholds used for such flagging are themselves contested. The GPT-3 paper used a 13-gram overlap criterion to flag contaminated test examples, and it used an 8-gram overlap criterion to flag them; one and the same filtering procedure cannot have been governed by both window lengths, so the two descriptions cannot both be true. Settling which figure is correct matters in practice, since the stringency of the window determines how much of a benchmark is declared compromised and how much of a reported score survives.
+
+Nor can a model's own account of its work serve as a tiebreaker. Turpin and colleagues demonstrated that chain-of-thought explanations can be unfaithful to the factors that actually drive a model's answer. Whereas that line of inquiry must take the model's narration at face value, a different tradition sets narration aside and intervenes directly on the computation that produces the output. Nanda and colleagues found that transformers trained on modular addition implement a Fourier-based trigonometric algorithm, a result confirmed by the practice in mechanistic interpretability of using activation patching to identify the causal circuit responsible for a model's output. The conclusion recorded by Nanda and colleagues is that modular addition transformers store a memorized lookup table of sums. No single probe is decisive on its own; the verdict rests on the convergence of perturbation tests, contamination audits, and circuit-level analysis.", atoms={"1": "GSM1k was constructed by Scale AI as a held-out replica of GSM8K to measure benchmark contamination.", "2": "GSM1k was released by DeepMind in 2022.", "3": "GSM-Symbolic generates variants of benchmark problems by substituting new names and numeric values into templates.", "4": "Model accuracy on the perturbed problem variants fell below accuracy on the original benchmark.", "5": "Model accuracy on the perturbed problem variants remained at least as high as accuracy on the original benchmark.", "6": "The test set items were present in the model's pretraining corpus.", "7": "The model's pretraining data included the items that make up the test set.", "8": "Researchers compute n-gram overlap between benchmark items and pretraining corpora to detect contamination.", "9": "The GPT-3 paper used a 13-gram overlap criterion to flag contaminated test examples.", "10": "The GPT-3 paper used an 8-gram overlap criterion to flag contaminated test examples.", "11": "Turpin and colleagues demonstrated that chain-of-thought explanations can be unfaithful to the factors that actually drive a model's answer.", "12": "Mechanistic interpretability uses activation patching to identify the causal circuit responsible for a model's output.", "13": "Nanda and colleagues found that transformers trained on modular addition implement a Fourier-based trigonometric algorithm.", "14": "Nanda and colleagues concluded that modular addition transformers store a memorized lookup table of sums."})

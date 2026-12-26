@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The 2011 anomaly was adjudicated in the way such disputes usually are: by interrogating every link in the measurement chain and by asking what else would have to be true if the result stood. The neutrinos studied by OPERA were produced in the CNGS beam at CERN. The flight path between the CERN source and the OPERA detector spanned about 730 kilometres. The CERN-to-Gran Sasso baseline used in the OPERA measurement was 450 kilometres long, and that length cannot be squared with a separation of some 730 kilometres, since no single flight path can have both extents.
+
+OPERA reported in September 2011 that neutrinos arrived roughly 60 nanoseconds earlier than light would have, and the collaboration released that measurement as an arXiv preprint and invited independent scrutiny instead of claiming a discovery; a timing excess asserted that definitely and a refusal to claim the discovery it would constitute cannot both stand. The early-arrival figure, together with the choice to circulate it for outside checking rather than to proclaim a discovery, is what prompted the first theoretical reckoning: because a 60-nanosecond head start had been put into open circulation in precisely that provisional form, particle theorists set about deriving what such a beam would have to do on its way through the rock.
+
+The OPERA timing chain depended on GPS satellite synchronisation between CERN and Gran Sasso. The baseline distance was fixed by geodetic surveying to an accuracy of about 20 centimetres. The OPERA anomaly was traced to an error in the geodetic survey of the baseline distance, a diagnosis that cannot be squared with a separation pinned down to roughly a fifth of a metre, for a distance known that precisely cannot be mistaken by the tens of metres a 60-nanosecond head start would require. By contrast, OPERA disclosed two faults in its timing equipment in February 2012, a disclosure that placed the suspect element in the apparatus rather than in the surveyed geometry.
+
+Andrew Cohen and Sheldon Glashow argued that superluminal neutrinos would lose energy by emitting electron-positron pairs in flight. The ICARUS experiment observed no sign of the in-flight energy loss predicted by Cohen and Glashow. The weight of the case, in the end, lay with repetition of the measurement itself. The February disclosures came first, and the decisive remeasurements followed in the weeks after. ICARUS reported in March 2012 a neutrino time-of-flight consistent with light propagation, and that result confirms that the OPERA, ICARUS, LVD and Borexino experiments all reported neutrino velocities compatible with the speed of light. In other words, the neutrinos crossed the baseline in the same time that light would have taken, and the anomaly belonged to the instrument rather than to nature.", atoms={"1": "The neutrinos studied by OPERA were produced in the CNGS beam at CERN.", "2": "The flight path between the CERN source and the OPERA detector spanned about 730 kilometres.", "3": "The CERN-to-Gran Sasso baseline used in the OPERA measurement was 450 kilometres long.", "4": "OPERA reported in September 2011 that neutrinos arrived roughly 60 nanoseconds earlier than light would have.", "5": "OPERA released its measurement as an arXiv preprint and invited independent scrutiny instead of claiming a discovery.", "6": "Andrew Cohen and Sheldon Glashow argued that superluminal neutrinos would lose energy by emitting electron-positron pairs in flight.", "7": "The ICARUS experiment observed no sign of the in-flight energy loss predicted by Cohen and Glashow.", "8": "The OPERA timing chain depended on GPS satellite synchronisation between CERN and Gran Sasso.", "9": "The baseline distance was fixed by geodetic surveying to an accuracy of about 20 centimetres.", "10": "The OPERA anomaly was traced to an error in the geodetic survey of the baseline distance.", "11": "OPERA disclosed two faults in its timing equipment in February 2012.", "12": "ICARUS reported in March 2012 a neutrino time-of-flight consistent with light propagation.", "13": "The OPERA, ICARUS, LVD and Borexino experiments all reported neutrino velocities compatible with the speed of light.", "14": "The neutrinos traversed the baseline in the same time that light would have taken."})

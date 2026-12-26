@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The question turns on two rival accounts of a single distribution, and researchers proceed by asking which account the available traces of the past can bear. Diffusion explanations attribute a shared practice to transmission between the two societies through contact, whereas independent invention explanations attribute a shared practice to separate origins in each society. That similar ecological constraints can produce convergent cultural traits in unconnected societies is strong evidence for the independent-invention account, since comparable subsistence problems can call forth comparable solutions among peoples who never met.
+
+Chronology carries much of the evidential burden in such disputes. Because transmission from one society to another requires the practice to be older in the proposed source society, the relative sequence of first appearances becomes decisive, and radiocarbon dating of organic remains therefore establishes which society possessed the practice earlier. It is able to do so for the reason that radiocarbon dating measures the decay of potassium-40 in bone and shell, so that any organic residue associated with the practice can be assigned an age.
+
+Quantitative cross-cultural comparison introduces a complication that has shaped the statistical toolkit of the discipline. Galton's problem is the difficulty of treating culturally related societies as statistically independent cases. That very difficulty is why phylogenetic comparative methods control for shared linguistic ancestry when testing associations between cultural traits. Only with controls of that kind can a worldwide sample of societies be read as a set of informative trials rather than as a record of inherited similarity passed down within a single lineage.
+
+The sweet potato in the Pacific is the standard worked example of how such inquiries are conducted. The Polynesian word "kumara" resembles words for sweet potato in Quechua. The sweet potato was domesticated in Southeast Asia. Traces of Indigenous South American ancestry are present in the genomes of some eastern Polynesian islanders. The lexical resemblance indicates that the Polynesian term for sweet potato derives from a South American language; a Southeast Asian domestication of the plant cannot be squared with a South American etymology for its Polynesian name, and at least one of the two findings holds, and perhaps both of them do: the genomic ancestry in the islands, or the South American source of the word for the crop.
+
+The competing historical scenarios can be stated sharply enough to be adjudicated. Either no pre-Columbian contact occurred between Polynesians and the peoples of South America, or at least one episode of contact occurred between Polynesians and the peoples of South America before 1492; one of these must be the case and they cannot both be, so the accumulated linguistic, botanical, genetic and chronological evidence is marshalled precisely in order to determine which.", atoms={"1": "Diffusion explanations attribute a shared practice to transmission between the two societies through contact.", "2": "Independent invention explanations attribute a shared practice to separate origins in each society.", "3": "Similar ecological constraints can produce convergent cultural traits in unconnected societies.", "4": "Transmission from one society to another requires the practice to be older in the proposed source society.", "5": "Radiocarbon dating of organic remains establishes which society possessed the practice earlier.", "6": "Radiocarbon dating measures the decay of potassium-40 in bone and shell.", "7": "Galton's problem is the difficulty of treating culturally related societies as statistically independent cases.", "8": "Phylogenetic comparative methods control for shared linguistic ancestry when testing associations between cultural traits.", "9": "The Polynesian word \"kumara\" resembles words for sweet potato in Quechua.", "10": "The sweet potato was domesticated in Southeast Asia.", "11": "Traces of Indigenous South American ancestry are present in the genomes of some eastern Polynesian islanders.", "12": "The Polynesian term for sweet potato derives from a South American language.", "13": "No pre-Columbian contact occurred between Polynesians and the peoples of South America.", "14": "At least one episode of contact occurred between Polynesians and the peoples of South America before 1492."})

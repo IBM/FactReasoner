@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Stratigraphic excavation records the vertical sequence of deposits exposed at a site, and when an object turns up beneath deposits that ought to be older than it, the rival readings are adjudicated against that record rather than against typology alone. The law of superposition states that a lower deposit was laid down before the deposit resting above it. It guarantees, too, that no object can move between adjacent layers after burial. Although the order in which deposits accumulate fixes which of them formed first, artifacts can enter older deposits through rodent burrowing and root channels, and that fact cannot be squared with any guarantee that an object remains in the layer where it was buried. In other words, the disturbance of sediments by plants and animals — termed bioturbation — is the mechanism that undoes an apparently tidy sequence.
+
+The first task in the field is therefore to establish the geometry of the deposit around the find. At least one of two disturbances is present in the case at hand, and the two are not mutually exclusive: a rodent burrow cut through the deposit containing the artifact, or a later pit truncated that same deposit. Laboratory work extends the same logic to a finer scale. Soil micromorphology uses thin sections to detect disruption of sediment fabric around a find, and disturbed fabric in the few centimetres enclosing an object is the evidence that shows the object to be younger than the deposit holding it.
+
+Two further lines of inquiry bear on the verdict. Sediment adhering to an artifact can be matched chemically against the matrix of the layer that contained it, a comparison carried out on the crusts and infillings still fixed to the piece. That the artifact post-dates the deposit in which it was recovered is shown by refitting, since broken fragments recovered from different layers demonstrate post-depositional movement of material. In other words, the object entered the layer after that layer had finished forming.
+
+Whereas the chemistry of adhering sediment turns on the mineral material clinging to the find, radiocarbon analysis rests on an altogether different property of the associated remains. Radiocarbon dating measures the residual carbon-14 in organic material. The method yields reliable ages for samples up to about 200,000 years old. An intrusive object and a contemporaneous one leave different traces, and the excavator's task is to read which set of traces the deposit preserves. What settles the matter in any particular case is the convergence of these independent lines: the geometry of burrows and cuts, the fabric of the matrix in thin section, the chemical signature of adhering sediment, and the chronometric age of organics in secure association with the object.", atoms={"1": "Stratigraphic excavation records the vertical sequence of deposits exposed at a site.", "2": "The law of superposition states that a lower deposit was laid down before the deposit resting above it.", "3": "The law of superposition guarantees that no object can move between adjacent layers after burial.", "4": "Artifacts can enter older deposits through rodent burrowing and root channels.", "5": "Disturbance of sediments by plants and animals is termed bioturbation.", "6": "A rodent burrow cut through the deposit containing the artifact.", "7": "A later pit truncated the deposit containing the artifact.", "8": "Soil micromorphology uses thin sections to detect disruption of sediment fabric around a find.", "9": "Sediment adhering to an artifact can be matched chemically against the matrix of the layer that contained it.", "10": "Refitting of broken fragments recovered from different layers demonstrates post-depositional movement of material.", "11": "The artifact post-dates the deposit in which it was recovered.", "12": "The object entered the layer after that layer had finished forming.", "13": "Radiocarbon dating measures the residual carbon-14 in organic material.", "14": "Radiocarbon dating yields reliable ages for samples up to about 200,000 years old."})

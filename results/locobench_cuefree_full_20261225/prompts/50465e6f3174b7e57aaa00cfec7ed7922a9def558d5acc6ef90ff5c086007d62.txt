@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication begins with an audit of resolution: the first question is which line of evidence can be dated most tightly, and over what interval. Stratigraphic sequences establish the relative order in which deposits at a site accumulated. Because that order fixes which deposit is earlier and which is later, it resulted in a marked tightening of the absolute chronology attached to each individual deposit. Radiocarbon dating provides absolute age estimates for organic material recovered from stratified deposits, and the accumulation of such estimates led to Bayesian statistical modelling, which combines radiocarbon measurements with stratigraphic ordering to narrow date ranges. In the proxy record, the chronological resolution is commonly coarser than that of excavated stratigraphy. Radiocarbon dating returns calendar dates accurate to a single year; single-year accuracy of that kind and the narrowing of broad probability ranges by combining measurements with stratigraphic order cannot both obtain.
+
+Resolution also governs how proxy records may be recruited into an explanation. Whereas the chronological resolution of proxy sequences is coarse, dendrochronology yields annually resolved dates for preserved wood samples. That annual precision is what shows that tree-ring records from the northern Southwest document a severe drought in the late thirteenth century AD. A regional dry spell is not in itself an abandonment, so the inference must run through the settlement's own economy: the drought caused environmental stress that reduced the agricultural output which sustained the settlement, and at least one of that failing subsistence base and a disruption of the settlement's exchange networks by political conflict in the region was at work in the final decades, perhaps both.
+
+The deposits themselves then constrain which of these narratives the proxies may be made to support. Either the final occupation layer of the settlement contains burned destruction debris, or it contains no traces of burning: one of the two descriptions is correct and they cannot both be, so the terminal section discriminates directly between a violent end and an orderly departure. Where a question of this form is settled by the excavated profile rather than by a climate curve, the stratigraphic record operates as a check on reconstructions built from environmental data alone.
+
+Textual sources are weighed last, and their weight is not fixed in advance of excavation. The principle of documentary primacy requires excavators to treat textual sources as overriding stratigraphic evidence; such overriding authority cannot be squared with the release of excavated sections and context records for other specialists to reinterpret, since material put into circulation for reinterpretation is not material already subordinated to a chronicle's testimony. Because excavation reports publish primary stratigraphic data so that other researchers can reassess the interpretations, competing interpretations of abandonment come to be tested through peer review in academic journals. Adjudication, in the end, consists in ranking the resolution of each line of evidence and submitting that ranking to open scrutiny.", atoms={"1": "Stratigraphic sequences establish the relative order in which deposits at a site accumulated.", "2": "Radiocarbon dating provides absolute age estimates for organic material recovered from stratified deposits.", "3": "Bayesian statistical modelling combines radiocarbon measurements with stratigraphic ordering to narrow date ranges.", "4": "The chronological resolution of environmental proxies is commonly coarser than that of excavated stratigraphy.", "5": "Radiocarbon dating returns calendar dates accurate to a single year.", "6": "Dendrochronology yields annually resolved dates for preserved wood samples.", "7": "Tree-ring records from the northern Southwest document a severe drought in the late thirteenth century AD.", "8": "Environmental stress reduced the agricultural output that sustained the settlement.", "9": "Political conflict in the region disrupted the settlement's exchange networks.", "10": "The final occupation layer of the settlement contains burned destruction debris.", "11": "The final occupation layer of the settlement contains no traces of burning.", "12": "The principle of documentary primacy requires excavators to treat textual sources as overriding stratigraphic evidence.", "13": "Excavation reports publish primary stratigraphic data so that other researchers can reassess the interpretations.", "14": "Competing interpretations of abandonment are tested through peer review in academic journals."})

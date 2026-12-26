@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Apportioning responsibility for a transformer failure between the solid insulation and the network requires evidence independent of either party's commercial interest. The utility attributed the failure to a manufacturing defect in the winding insulation, whereas the equipment supplier attributed the failure to a switching transient originating on the utility's network. The investigative task is thus to determine whether the damage accumulated internally over years of service or was imposed from outside within microseconds.
+
+The first line of enquiry is chemical. That a high acetylene concentration in transformer oil indicates a high-energy arcing fault is confirmed by dissolved gas analysis of the insulating oil, which quantifies fault gases such as hydrogen, methane, ethylene and acetylene. Acetylene in transformer oil is produced by the low-temperature oxidation of cellulose, and that account of its origin cannot be squared with reading an elevated acetylene concentration as the signature of a high-energy arc; one of the two readings must be given up.
+
+Whereas the gas record points to a high-energy arcing fault, the condition of the solid insulation speaks to slow thermal ageing: the average degree of polymerisation of the winding paper had fallen to 250. That is to say, the cellulose chains in the winding paper had degraded to a mean length of 250 monomer units. New kraft insulating paper has a degree of polymerisation of approximately 200, and that figure cannot be reconciled with treating a mean chain length of 250 monomer units as the product of degradation in service.
+
+The external hypothesis is tested on the network side of the terminals, where the relevant evidence is electrical rather than chemical. Digital fault recorders at the substation provide time-stamped voltage and current waveforms for the failure event, and the availability of those waveforms leads to the use of electromagnetic transient simulation software to reconstruct the overvoltage waveform at the transformer terminals. Energisation of a nearby capacitor bank generates transient overvoltages on the connected network.
+
+A further and largely independent check is available at the station itself. Surge arresters fitted with operation counters record the number of discharge events. For the unit in question, either the counter registered no operations in the month preceding the failure, or it registered at least one operation in that month; one of these two states of the record must obtain, and they cannot both obtain. The transient overvoltages placed on the connected network by capacitor-bank energisation brought the latter about. Taken together, the oil chemistry, the paper condition, the reconstructed terminal overvoltage and the arrester record allow the engineer to assign the failure to the party whose equipment or operating practice the physical evidence actually implicates, rather than to the party with the weaker contractual position.", atoms={"1": "The utility attributed the failure to a manufacturing defect in the winding insulation.", "2": "The equipment supplier attributed the failure to a switching transient originating on the utility's network.", "3": "Dissolved gas analysis of the insulating oil quantifies fault gases such as hydrogen, methane, ethylene, and acetylene.", "4": "High acetylene concentrations in transformer oil indicate a high-energy arcing fault.", "5": "Acetylene in transformer oil is produced by low-temperature oxidation of cellulose.", "6": "The average degree of polymerization of the winding paper had fallen to 250.", "7": "The cellulose chains in the winding paper had degraded to a mean length of 250 monomer units.", "8": "New kraft insulating paper has a degree of polymerization of approximately 200.", "9": "Digital fault recorders at the substation provide time-stamped voltage and current waveforms for the failure event.", "10": "Electromagnetic transient simulation software is used to reconstruct the overvoltage waveform at the transformer terminals.", "11": "Energisation of a nearby capacitor bank generates transient overvoltages on the connected network.", "12": "Surge arresters fitted with operation counters record the number of discharge events.", "13": "The surge arrester counter registered no operations in the month preceding the failure.", "14": "The surge arrester counter registered at least one operation in the month preceding the failure."})

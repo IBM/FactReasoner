@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Determining whether a pressure vessel burst because of a flaw built into it at the shop or because of damage accumulated over years of service begins with the fracture surface itself, which preserves a durable record of the order in which the metal parted. The first task is therefore geometric rather than metallurgical: to locate the point of origin before any attempt is made to characterize the texture around it. That the fracture origin was located on the inner surface of a longitudinal seam weld is confirmed by the chevron marks on the fractured steel plate, which point back toward the fracture origin.
+
+Reading that texture is the next step, and here the two parties' expectations diverge sharply. Beach marks on a fracture surface are characteristic of progressive fatigue crack growth. Beach marks on a fracture surface establish a single instantaneous overload event. These two characterizations of one and the same marking cannot both be true, and the analyst must determine which of them the surface before him will bear. Fatigue striations at a crack origin are resolved using scanning electron microscopy. Fatigue striations are visible to the unaided eye on a ruptured vessel wall. The beach-mark pattern at this origin shows that the crack grew incrementally over many pressure cycles; that is, the flaw extended in successive small steps under repeated loading.
+
+The documentary record is then set against the metallurgical reading. The ruptured vessel was fabricated to ASME Boiler and Pressure Vessel Code Section VIII. ASME Section VIII, Division 1 requires an explicit fatigue analysis for every vessel. Even so, fabrication to that Code did not prevent the seam weld from containing a lack-of-fusion flaw at its root, and the vessel was subjected to pressure cycles exceeding its design fatigue life; at least one of these two conditions — the unfused weld root or the cycling beyond design life, and perhaps both together — must obtain before a wall of this thickness will part under service pressure.
+
+The unfused root is itself the decisive observation: a lack-of-fusion defect lying precisely at the initiation site confirms that the fracture origin contained a pre-existing weld flaw dating from fabrication. When the operator and the fabricator advance opposing accounts, the dispute reduces to one exclusive question of fact: either the fracture origin contained a pre-existing weld flaw dating from fabrication, or the fracture origin was free of any pre-existing weld flaw dating from fabrication, and while one of these must be the case, they cannot both be the case. Neither party's narrative can be accepted on assertion alone. The retained fabrication radiographs, the dimensional record of the initiating defect, and the plant's pressure-cycle log, reconciled against the measured crack-growth increments, determine which of the two alternatives the hardware supports, and that determination allocates responsibility without reference to what either party asserts.", atoms={"1": "Chevron marks on a fractured steel plate point back toward the fracture origin.", "2": "The fracture origin was located on the inner surface of a longitudinal seam weld.", "3": "Beach marks on a fracture surface are characteristic of progressive fatigue crack growth.", "4": "Beach marks on a fracture surface establish a single instantaneous overload event.", "5": "Fatigue striations at a crack origin are resolved using scanning electron microscopy.", "6": "Fatigue striations are visible to the unaided eye on a ruptured vessel wall.", "7": "The crack grew incrementally over many pressure cycles.", "8": "The flaw extended in successive small steps under repeated loading.", "9": "The ruptured vessel was fabricated to ASME Boiler and Pressure Vessel Code Section VIII.", "10": "ASME Section VIII, Division 1 requires an explicit fatigue analysis for every vessel.", "11": "The seam weld contained a lack-of-fusion flaw at its root.", "12": "The vessel was subjected to pressure cycles exceeding its design fatigue life.", "13": "The fracture origin contained a pre-existing weld flaw dating from fabrication.", "14": "The fracture origin was free of any pre-existing weld flaw dating from fabrication."})

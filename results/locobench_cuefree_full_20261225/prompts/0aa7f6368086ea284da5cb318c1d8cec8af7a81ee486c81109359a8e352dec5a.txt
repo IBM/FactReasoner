@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The case was assembled measurement by measurement over four decades. The Alvarez team reported an anomalous enrichment of iridium in the Cretaceous–Paleogene boundary clay at Gubbio, Italy. Iridium is scarce in Earth's crust and comparatively abundant in meteoritic material. The Gubbio measurements came first; only afterwards was the same anomaly documented at more than 100 Cretaceous–Paleogene boundary sections worldwide. The Alvarez iridium results were published in the journal Nature in 1980 — that is, the enrichment measured by that team in the Italian boundary clay appeared as a 1980 Nature paper.
+
+Much of the dispute turned on what the boundary layer itself contains, and on how the minerals in it could have been made. Shocked quartz grains are present in the Cretaceous–Paleogene boundary layer, and the petrography of those grains was examined at length by partisans of both the impact and the volcanic hypotheses.
+
+Glen Penfield and Antonio Camargo identified a buried circular structure beneath the Yucatán Peninsula during petroleum surveys for Pemex. More than a decade after that identification, Alan Hildebrand and colleagues published a 1991 paper linking the Chicxulub structure to the Cretaceous–Paleogene boundary. The Deccan Traps form a flood basalt province covering much of west-central India. The shocked quartz at the boundary layer formed during explosive eruptions of the Deccan Traps, a derivation that cannot be squared with the standing of the Deccan Traps as a flood basalt province covering much of west-central India. The eruptive origin of those grains is the evidence on which Gerta Keller argued that Deccan Traps volcanism was the primary driver of the end-Cretaceous extinction. The correlation established in the 1991 Hildebrand paper indicates, for its part, that the Chicxulub impact and the Cretaceous–Paleogene boundary are coeval within radiometric dating uncertainty. Either that indistinguishability of ages holds, or the Chicxulub impact predates the Cretaceous–Paleogene boundary by roughly 300,000 years: the crater is either synchronous with the boundary or some 300,000 years older than it, and it cannot be both.
+
+In 2016 IODP–ICDP Expedition 364 drilled into the Chicxulub peak ring, and as a result the expedition's core recovered shocked granite and suevite from that peak ring. Deep drilling into the crater structure thus supplied the physical material against which the competing accounts of the extinction could be tested, and it is on such direct sampling, rather than on argument from correlation alone, that the judgement of the geological community finally rested.", atoms={"1": "The Alvarez team reported an anomalous enrichment of iridium in the Cretaceous-Paleogene boundary clay at Gubbio, Italy.", "2": "Iridium is scarce in Earth's crust and comparatively abundant in meteoritic material.", "3": "The iridium anomaly has been documented at more than 100 Cretaceous-Paleogene boundary sections worldwide.", "4": "The Alvarez iridium results were published in the journal Nature in 1980.", "5": "Shocked quartz grains are present in the Cretaceous-Paleogene boundary layer.", "6": "Glen Penfield and Antonio Camargo identified a buried circular structure beneath the Yucat\u00e1n Peninsula during petroleum surveys for Pemex.", "7": "Alan Hildebrand and colleagues published a 1991 paper linking the Chicxulub structure to the Cretaceous-Paleogene boundary.", "8": "The Deccan Traps form a flood basalt province covering much of west-central India.", "9": "The shocked quartz at the boundary layer formed during explosive eruptions of the Deccan Traps.", "10": "Gerta Keller argued that Deccan Traps volcanism was the primary driver of the end-Cretaceous extinction.", "11": "The Chicxulub impact and the Cretaceous-Paleogene boundary are coeval within radiometric dating uncertainty.", "12": "The Chicxulub impact predates the Cretaceous-Paleogene boundary by roughly 300,000 years.", "13": "IODP-ICDP Expedition 364 drilled into the Chicxulub peak ring in 2016.", "14": "The Expedition 364 drill core recovered shocked granite and suevite from the Chicxulub peak ring."})

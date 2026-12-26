@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The skeleton catalogued LB1, excavated from Liang Bua on Flores and described in 2004, forced the question of species status almost as soon as it came out of the ground, since its dimensions lay far outside anything expected of a Late Pleistocene human. The Flores hominin stood about one metre tall; that is, its stature was estimated at approximately 106 centimetres.
+
+Pathological readings of the find were advanced from several directions over the decade that followed. LB1's endocranial volume was measured at approximately 417 cubic centimetres, and Teuku Jacob argued that LB1 was a modern human affected by microcephaly. These two things cannot both be true: a braincase measured at roughly 417 cubic centimetres rules out Jacob's reading of the specimen as a modern human affected by microcephaly. Eckhardt and Henneberg proposed in 2014 that LB1 exhibited the skeletal signature of Down syndrome. Obendorf and colleagues proposed that the Liang Bua individuals suffered from myxoedematous endemic cretinism.
+
+Craniometry itself proved unstable under scrutiny. Later remeasurement revised LB1's endocranial volume upward to about 1,000 cubic centimetres, and a braincase of that capacity cannot be squared with the figure of roughly 417 cubic centimetres taken from the specimen; the two values cannot both be correct. The revised volume, sitting squarely inside the living human range, indicates that Jacob was right to read the specimen as a modern human affected by microcephaly.
+
+Dean Falk generated a virtual endocast of the LB1 braincase from computed tomography scans, and that reconstruction led her team to set the LB1 endocast against endocasts of microcephalic modern humans. That comparison showed that the shape of the LB1 endocast fell outside the range of microcephalic modern humans, and Falk and colleagues concluded precisely that. After that conclusion was published, a 2015 comparative study of the Liang Bua dentition determined that the teeth showed no signs of pathology and that the Down syndrome diagnosis was unsupported.
+
+The molecular and postcranial lines of evidence pull in opposite directions. Mitochondrial DNA extracted from an LB1 molar fell within the range of modern human variation, whereas the LB1 skeleton possesses wrist bone morphology absent in modern human populations. At least one primitive configuration marks the skeleton beyond dispute: that wrist pattern, or a shoulder and clavicle morphology equally absent in modern human populations, and perhaps both. The adjudication rested, in the end, on the architecture of the bones rather than on diagnosis by analogy with pathology.", atoms={"1": "The Flores hominin stood about one metre tall.", "2": "The stature of the Flores hominin was estimated at approximately 106 centimetres.", "3": "LB1's endocranial volume was measured at approximately 417 cubic centimetres.", "4": "Teuku Jacob argued that LB1 was a modern human affected by microcephaly.", "5": "Eckhardt and Henneberg proposed in 2014 that LB1 exhibited the skeletal signature of Down syndrome.", "6": "Obendorf and colleagues proposed that the Liang Bua individuals suffered from myxoedematous endemic cretinism.", "7": "Later remeasurement revised LB1's endocranial volume upward to about 1,000 cubic centimetres.", "8": "Dean Falk generated a virtual endocast of the LB1 braincase from computed tomography scans.", "9": "Falk's team compared the LB1 endocast with endocasts of microcephalic modern humans.", "10": "Falk and colleagues concluded that the shape of the LB1 endocast fell outside the range of microcephalic modern humans.", "11": "A 2015 comparative study of the Liang Bua dentition determined that the teeth showed no signs of pathology and that the Down syndrome diagnosis was unsupported.", "12": "Mitochondrial DNA extracted from an LB1 molar fell within the range of modern human variation.", "13": "The LB1 skeleton possesses wrist bone morphology absent in modern human populations.", "14": "The LB1 skeleton possesses shoulder and clavicle morphology absent in modern human populations."})

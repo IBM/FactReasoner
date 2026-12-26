@@ -6,8 +6,8 @@
 \label{app:seven}
 \paragraph{The seven-model subset.}
 The rating-resolution and supplied-information experiments use a fixed selection of
-\txSevenFamilies{} families and \txSevenResponses{} responses (\txSevenImprovingPairs{} improving,
-\txSevenOrderPairs{} ORDER and \txSevenControlPairs{} CONTROL pairs), rated by the
+\txSevenFamilies{} families and \txSevenResponses{} responses (\txSevenImprovingPairs{} increasing,
+\txSevenOrderPairs{} \cp{order} and \txSevenControlPairs{} \cp{control} pairs), rated by the
 \txExModelCountWord{} models GPT-6, gpt-oss, DeepSeek, GLM, Nemotron, Inkling and Muse. A rating
 is the mean of \dzExRatingsPerAggregateWord{} calls and a graph the vote of
 \dzSevenGraphSamplesWord{} calls. Intervals are paired question-cluster resamples and unadjusted,
@@ -16,15 +16,14 @@ selection and the coverage of every condition.
 
 \paragraph{Resolution and information.}
 Every condition uses the same material-relation rubric and response text. The supplied
-information is text alone, text plus claims, or text plus truth-labelled claims; the rubric
+information is text alone, text plus claims, or text plus truth-labeled claims; the rubric
 says to use labels when given and to infer them otherwise. Each input is crossed with
 integer \dzCoarseScaleMin{}--\dzCoarseScaleMax{} and
 \dzFineScaleMinSix{}--\dzFineScaleMaxSix{} ratings with the same verbal anchors. This
 separates access to the claims from their truth labels, and both from the output scale.
 Table~\ref{tab:panel-results} gives absolute rates and Figure~\ref{fig:ex-resolution} the paired
-changes of the rating scale; Figure~\ref{fig:resolution-main} repeats its truth-aware rise and
-CONTROL panels, and the supplementary material shows the paired changes of the supplied
-information.
+changes of the rating scale, and the supplementary material shows the paired changes of the
+supplied information.
 \input{tab_presentation_panel}
 
 \begin{figure*}[!tp]
@@ -33,26 +32,50 @@ information.
 \caption{\textbf{Finer ratings improve ordering while reducing exact
 stability.} Paired changes from \dzCoarseScaleMin{}--\dzCoarseScaleMax{} to
 \dzFineScaleMinSix{}--\dzFineScaleMaxSix{} under the same rubric and inputs, in rise (blue)
-and exact kept (orange). Positive values mean more improving pairs ordered correctly
+and exact kept (orange). Positive values mean more increasing pairs ordered correctly
 (left), or more invariances kept (middle, right). Whiskers are \dzCiLevelSix{}\%
 question-cluster intervals. All models use
 \txExResolutionIncPairs{}/\txExResolutionOrderPairs{}/\txExResolutionControlPairs{}
-improving/ORDER/CONTROL pairs except Inkling, which uses
+increasing/\cp{order}/\cp{control} pairs except Inkling, which uses
 \txExInklingResolutionIncPairs{}/\txExInklingResolutionOrderPairs{}/\txExInklingResolutionControlPairs{}
 shared pairs.}
 \label{fig:ex-resolution}
 \end{figure*}
 
 \paragraph{Rating resolution.}
-Finer ratings raise rise by \exResolutionGainMin--\exResolutionGainMax{} points.
+Finer ratings increase rise by \exResolutionGainMin--\exResolutionGainMax{} points.
 \txExResolutionPositiveIntervalsWordCap{} intervals exclude zero; Nemotron's change is
-\exNemotronResolutionGain{} points. All \txExResolutionControlBelowZeroWord{} CONTROL
+\exNemotronResolutionGain{} points. All \txExResolutionControlBelowZeroWord{} \cp{control}
 intervals are below zero, with kept falling by
-\exResolutionControlLossMin--\exResolutionControlLossMax{} points. ORDER kept also
+\exResolutionControlLossMin--\exResolutionControlLossMax{} points. \cp{order} kept also
 declines, though \txExResolutionOrderIncludeZeroWord{} intervals include zero. Coarse
 ratings hide improvements behind ties, while finer ratings lose exact stability. The
 pattern is specific to truth-aware ratings: finer text-only ratings leave Muse's rise
 unchanged and slightly reduce GLM's.
+
+\paragraph{Probability-weighted ratings.}
+\label{app:logprob}
+The sweep reads each rating as the returned integer, whereas the original G-Eval weights each
+digit by its token probability. A check specified before any call asks the open-weight judges of
+Figure~\ref{fig:ref-main} once more for G-Eval and truth-aware ratings, now with token
+probabilities. In a probe of \lpProbeCallsPer{} calls per judge, \lpJudgesFailedWord{} judges
+(\lpJudgesFailedNames) put probability of at least \lpSatThreshold{} on the answer digit in every
+call, so weighting would return the sampled digit; only GLM entered the full run, with one call
+per response and prompt. Weighting raises GLM's joint pass from \lpGevalGlmSampled\% to
+\lpGevalGlmJoint\% with G-Eval (paired difference $\lpGevalGlmDiff$, interval
+$[\lpGevalGlmDiffLo, \lpGevalGlmDiffHi]$, Holm $p=\lpGevalGlmP$) and from \lpTruthGlmSampled\% to
+\lpTruthGlmJoint\% with truth-aware ratings ($\lpTruthGlmDiff$, $[\lpTruthGlmDiffLo,
+\lpTruthGlmDiffHi]$, $p=\lpTruthGlmP$), still \lpGapOssMin--\lpGapOssMax{} points below LCS with
+gpt-oss graphs (Table~\ref{tab:logprob}). The gain comes from breaking ties, not from better
+ordering. \lpGevalGlmSat\% and \lpTruthGlmSat\% of GLM's answers put probability of at least
+\lpSatThreshold{} on one digit, and the tiny remaining mass still separates two scores under the
+paper's relative tie rule, so kept falls from \lpGevalGlmSampledKept\% and
+\lpTruthGlmSampledKept\% to \lpGevalGlmKept\% and separation, which does not reward ties, falls
+from \lpGevalGlmSampledSep{} to \lpGevalGlmSep{} and from \lpTruthGlmSampledSep{} to
+\lpTruthGlmSep{}. Counting weighted differences of at most \lpBandMain{} rating points as ties
+(post hoc) restores kept to \lpGevalGlmBandKept\% and \lpTruthGlmBandKept\% but lowers joint pass
+to \lpGevalGlmBandJoint\% and \lpTruthGlmBandJoint\%, below the sampled readout.
+\input{tab_logprob}
 
 \paragraph{Supplied information.}
 Truth labels do not consistently improve ordering beyond supplying the claims. At \dzCoarseScaleMin{}--\dzCoarseScaleMax{}, only Muse's
@@ -63,8 +86,8 @@ include zero. Having the labels is thus not enough for a judge to score the rela
 \paragraph{Claim-list order.}
 \label{app:claim-order}
 The claim-order subset has \txClaimOrderFamilies{} families (\txFinalClaimOrderInc{} with an
-increasing primary ladder and \txFinalClaimOrderOrder{} with an ORDER ladder, each with its
-CONTROL ladder); it shares \txFinalClaimOrderSharedWord{} questions with earlier subsets.
+increasing primary ladder and \txFinalClaimOrderOrder{} with an \cp{order} ladder, each with its
+\cp{control} ladder); it shares \txFinalClaimOrderSharedWord{} questions with earlier subsets.
 The response and question stay fixed while the supplied claim list appears in canonical
 order or in one of \dzClaimOrderPermutationsWord{} fixed nonidentity permutations. Truth
 labels move with their claims for ratings; graph extractors receive claims without labels.
@@ -96,7 +119,7 @@ in the mean. Muse's pointwise interval excludes zero, but its adjusted test does
 
 \paragraph{Rating instructions.}
 \label{app:rating-prompts}
-On the \txPromptFamilies{} increasing families of the selection subset and their CONTROL
+On the \txPromptFamilies{} increasing families of the selection subset and their \cp{control}
 versions (\txPromptResponses{} responses), we compare \dzRatingPromptsWord{} fixed
 truth-aware \dzFineScaleMinFour{}--\dzFineScaleMaxFour{} prompts: the baseline prompt, a
 structured relation-checking rubric and a paraphrase. Each condition averages
@@ -109,7 +132,7 @@ flips; Holm correction covers the \txFinalHolmPromptWord{} model/prompt contrast
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_consolidated_prompts.pdf}
+\includegraphics[width=0.93\textwidth]{figures/fig_consolidated_prompts.pdf}
 \caption{\textbf{Sensitivity to rating instructions.} Joint pass on the
 \txPromptFamilies{} increasing families of the selection subset, with
 \dzRepeatRatingCallsWord{} calls per condition, for the LCS anchor and all

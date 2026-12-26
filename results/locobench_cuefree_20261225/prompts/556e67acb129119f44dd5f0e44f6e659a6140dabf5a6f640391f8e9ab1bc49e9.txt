@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The first discrimination is clinical, and it rests on the distribution of the deficit and on what accompanies it. Myopathic weakness is typically symmetric and affects proximal muscle groups, and this symmetric proximal involvement causes deep tendon reflexes to be lost early in the course of most primary myopathies. By contrast with that symmetric, proximal distribution, sensory loss accompanies many neurogenic causes of acute weakness, so a patient who reports numbness or tingling alongside the weakness is already directing the examiner away from the muscle. Visible fasciculations, again unlike anything the symmetric proximal myopathic pattern produces, point to a lower motor neuron disorder.
+
+Bedside inference of this kind narrows the field but rarely closes it, and the question is therefore referred for electrodiagnostic study. Nerve conduction studies measure response amplitude and conduction velocity along peripheral nerves. Nerve conduction studies record the spontaneous electrical activity of individual resting muscle fibres; yet a technique that stimulates a nerve trunk and times the travel of the evoked response cannot at the same moment be sampling single fibres at rest, and measuring conduction along the nerve and registering spontaneous activity in resting fibres cannot both be what the method does. The conduction study is completed first, and only once the peripheral nerves have been surveyed in this way does the electrodiagnostician proceed to the needle examination.
+
+Needle electromyography records motor unit action potentials from within the muscle; as a result, long-duration, high-amplitude polyphasic motor unit potentials indicate chronic denervation with reinnervation. In the patient under consideration, by contrast, needle electromyography showed short-duration, low-amplitude motor unit potentials. That is to say, the motor units sampled on needle electromyography generated brief, small electrical potentials. A pattern of that kind locates the abnormality in the contractile tissue rather than in the axons supplying it.
+
+Serum creatine kinase is released into the bloodstream when muscle fibre membranes are damaged, and it is precisely for that reason that motor neuron disease characteristically raises serum creatine kinase above 10,000 units per litre. For the patient at hand, either the serum creatine kinase was above the upper limit of normal, or the serum creatine kinase was within the normal reference range; one of those two results must be the case, and they cannot both be. Whichever of them obtains, the enzyme value is never read in isolation: it is weighed against the needle findings and the conduction data, and the convergence of the electrophysiological picture with the biochemical one is what finally fixes the lesion in the muscle fibre rather than in the nerve.", atoms={"1": "Myopathic weakness is typically symmetric and affects proximal muscle groups.", "2": "Deep tendon reflexes are lost early in the course of most primary myopathies.", "3": "Sensory loss accompanies many neurogenic causes of acute weakness.", "4": "Visible fasciculations point to a lower motor neuron disorder.", "5": "Nerve conduction studies measure response amplitude and conduction velocity along peripheral nerves.", "6": "Nerve conduction studies record the spontaneous electrical activity of individual resting muscle fibres.", "7": "Needle electromyography records motor unit action potentials from within the muscle.", "8": "Long-duration, high-amplitude polyphasic motor unit potentials indicate chronic denervation with reinnervation.", "9": "Needle electromyography showed short-duration, low-amplitude motor unit potentials.", "10": "The motor units sampled on needle electromyography generated brief, small electrical potentials.", "11": "Serum creatine kinase is released into the bloodstream when muscle fibre membranes are damaged.", "12": "Motor neuron disease characteristically raises serum creatine kinase above 10,000 units per litre.", "13": "The patient's serum creatine kinase was above the upper limit of normal.", "14": "The patient's serum creatine kinase was within the normal reference range."})

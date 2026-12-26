@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Disputed attributions are not settled by choosing in advance between stylometry and the archive; they are settled by testing each body of evidence against the other until one account of the poem's origin survives both. A Funeral Elegy was printed in London in 1612. The poem mourns William Peter, a Devon gentleman stabbed to death in January 1612. After that killing, Thomas Thorpe entered the elegy in the Stationers' Register in February 1612. Richard Field entered the elegy in the Stationers' Register. The two registrations cannot both be true, since a single title passed through a single stationer at entry, and resolving such conflicts in the record is where adjudication properly begins.
+
+The imprint itself left the question of authorship open. Either the 1612 title page of the elegy carried only initials in place of an author's name, or it carried the author's name in full; one of those two was the case, and they cannot both have been. It was precisely the withholding of a name on that page that provoked the modern claim of Shakespearean authorship.
+
+Donald Foster built a computerized database called SHAXICON to study Shakespeare's vocabulary, and the evidence this database supplied is precisely what showed him that Shakespeare composed the elegy, as he proposed in 1989. SHAXICON indexed only the rhyme words of Shakespeare's plays, a design that cannot be squared with an instrument built to survey the whole of Shakespeare's working vocabulary; one database cannot answer to both descriptions at once. On the strength of that proposal, the second edition of The Riverside Shakespeare printed the elegy among Shakespeare's works, an editorial endorsement that the following decade would reverse.
+
+Ford's poem Christes Bloodie Sweat shares distinctive phrasing with the elegy. Gilles Monsarrat had worked on the Jacobean dramatists for decades, and he argued in 2002 that John Ford wrote the elegy. Foster's own position on the poem had been under revision for some time; in 2002 he withdrew his attribution of the elegy to Shakespeare. Monsarrat's demonstration carried the field, and as a direct consequence the elegy is now assigned to John Ford.
+
+The sequence is instructive for method. Stylometric results acquire probative force only within the field of candidates that the documentary record admits, and that field must be fixed before any computational profile is interpreted; conversely, a register entry or a set of initials tells us who handled a text, not who wrote it. Where the two kinds of evidence diverge, the discipline looks for the account that explains the archival trail, the verbal texture of the poem and the comparative evidence of a candidate's other writings together, and it revises freely when a closer match appears.", atoms={"1": "A Funeral Elegy was printed in London in 1612.", "2": "The elegy mourns William Peter, a Devon gentleman stabbed to death in January 1612.", "3": "Thomas Thorpe entered the elegy in the Stationers' Register in February 1612.", "4": "Richard Field entered the elegy in the Stationers' Register.", "5": "The 1612 title page of the elegy carried only initials in place of an author's name.", "6": "The 1612 title page of the elegy carried the author's name in full.", "7": "Foster built a computerized database called SHAXICON to study Shakespeare's vocabulary.", "8": "Donald Foster proposed in 1989 that Shakespeare composed the elegy.", "9": "SHAXICON indexed only the rhyme words of Shakespeare's plays.", "10": "The second edition of The Riverside Shakespeare printed the elegy among Shakespeare's works.", "11": "Ford's poem Christes Bloodie Sweat shares distinctive phrasing with the elegy.", "12": "Gilles Monsarrat argued in 2002 that John Ford wrote the elegy.", "13": "Foster withdrew his attribution of the elegy to Shakespeare in 2002.", "14": "The elegy is now assigned to John Ford."})

@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Establishing genuine quantum advantage is in practice an exercise in adversarial benchmarking: the quantum runtime is fixed by experiment, whereas the classical comparison point is only an estimate, one that sharper algorithms and better-provisioned hardware can revise downward at any time. The canonical case is random circuit sampling. Google reported that its Sycamore processor completed a random circuit sampling task in about 200 seconds, whereas Google's 2019 Nature paper estimated that a classical supercomputer would need roughly 10,000 years to reproduce the same sampling task. The Sycamore processor used in the 2019 experiment contained 127 superconducting qubits.
+
+After that 200-second run was announced, IBM researchers argued that a tensor-network method exploiting secondary storage could perform the equivalent classical computation in about 2.5 days, a figure that cannot be squared with the 10,000-year projection it was offered against. The ensuing dispute located the weakness in the comparison rather than in the device: at least one of two deficiencies held, and perhaps both, in that the classical baseline used in the original supremacy comparison was not the best algorithm available at the time, or the classical hardware model assumed in that comparison underused available secondary storage. IBM's construction is itself evidence for the second diagnosis, since a 2.5-day schedule shows that the disks left idle under the original model could have been put to work.
+
+Post-publication adjudication in such episodes runs through the journals and through the follow-up literature. IBM's tensor-network rebuttal was published in Nature as a formal correction appended to Google's paper. The bibliographic record thereafter admits exactly one of two possibilities, and the two cannot both hold: either Google's 2019 quantum supremacy paper was retracted by the journal, or, even though that formal correction now travels alongside it, Google's 2019 quantum supremacy paper remains in the published literature without retraction.
+
+The deeper vulnerability of advantage claims is clearest in quantum machine learning, where the classical frontier moved rather than the hardware. Ewin Tang constructed a classical algorithm for recommendation systems that matched the polylogarithmic scaling of the quantum algorithm, and that construction led to dequantization results that eliminated the claimed exponential speedup for several quantum machine learning algorithms. The erasure of those exponential separations confirms that claimed quantum speedups are measured relative to the best known classical algorithm rather than a proven classical lower bound.
+
+The same corrective cycle has continued into analogue quantum simulation. D-Wave's 2025 Science paper claimed a quantum simulation advantage for spin-glass quench dynamics, and that claim prompted Tindall and colleagues to reproduce the quench dynamics results using tensor-network methods on classical hardware. The methodological upshot is that an advantage claim remains provisional until the classical side has been pushed as hard as the quantum device, and that the verdict is delivered in the replication literature at least as much as in the original paper.", atoms={"1": "Google reported that its Sycamore processor completed a random circuit sampling task in about 200 seconds.", "2": "Google's 2019 Nature paper estimated that a classical supercomputer would need roughly 10,000 years to reproduce the same sampling task.", "3": "The Sycamore processor used in the 2019 experiment contained 127 superconducting qubits.", "4": "IBM researchers argued that a tensor-network method exploiting secondary storage could perform the equivalent classical computation in about 2.5 days.", "5": "The classical baseline used in the original supremacy comparison was not the best algorithm available at the time.", "6": "The classical hardware model assumed in the original supremacy comparison underused available secondary storage.", "7": "IBM's tensor-network rebuttal was published in Nature as a formal correction appended to Google's paper.", "8": "Google's 2019 quantum supremacy paper was retracted by the journal.", "9": "Google's 2019 quantum supremacy paper remains in the published literature without retraction.", "10": "Ewin Tang constructed a classical algorithm for recommendation systems that matched the polylogarithmic scaling of the quantum algorithm.", "11": "Dequantization results eliminated the claimed exponential speedup for several quantum machine learning algorithms.", "12": "Claimed quantum speedups are measured relative to the best known classical algorithm rather than a proven classical lower bound.", "13": "D-Wave's 2025 Science paper claimed a quantum simulation advantage for spin-glass quench dynamics.", "14": "Tindall and colleagues reproduced D-Wave's quench dynamics results using tensor-network methods on classical hardware."})

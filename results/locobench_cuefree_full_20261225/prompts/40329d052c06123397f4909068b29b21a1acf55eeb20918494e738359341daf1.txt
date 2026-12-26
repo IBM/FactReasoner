@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The RAPID-MOCHA array began continuous monitoring of Atlantic overturning at 26.5°N in April 2004, while Florida Current transport has been measured with a submarine telephone cable since 1982; a transport series running continuously from 1982 cannot be squared with a start of continuous transport measurement only in April 2004, so one of the two measurement histories must be wrong. The RAPID array was deployed across 41°N in 1992, a deployment history that cannot be squared with the beginning of continuous monitoring at 26.5°N in April 2004; whatever the true chronology of the moorings, these two accounts of when and where the array entered the water cannot both be correct, and settling the question of trend versus variability depended on knowing which record was actually in hand.
+
+A decline of some 30% in overturning transport at 26.5°N across the winter of 2009–2010 confirms the standing of that event as the largest transport anomaly in the array record when it was observed. The cable-based series across the Straits of Florida had already been accumulating for more than a quarter of a century before that winter's collapse in transport, so the extreme event arrived late in a much longer history of transport measurement rather than at its outset.
+
+Smeed and colleagues reported an average decline of about 0.5 Sverdrups per year between 2004 and 2012. Ocean reanalyses placed the 2000s decline within the spread of internally generated variability simulated by climate models. Although the reported rate of decline was steep enough to invite attention as a secular signal, the ten-year RAPID record was too short to distinguish a forced trend from natural variability; in other words, a decade of array measurements could not separate anthropogenic weakening from internal fluctuations.
+
+Model experiments showed that a single decade of monitoring is sufficient to detect an anthropogenic overturning trend. That finding cannot be squared with the detection studies using climate models, which estimated that several decades of continuous observations are needed to identify a forced overturning trend; the two verdicts on the required length of record cannot both stand, and the resolution of the 2000s debate turned on which one applied to the array. The fact that the 2000s decline sits within the simulated spread of internally generated variability is what shows the 2009–2010 downturn to have reflected short-term variability rather than a long-term weakening trend, and precisely this reasoning led a review of the RAPID observations to that determination.
+
+Whereas the array-based appraisal assigned the 2009–2010 event to short-term variability, the indirect reconstructions that reach beyond the instrumental era point instead toward a sustained, long-run decline of the circulation. Sea surface temperature fingerprint studies inferred a weakening of the overturning circulation since the mid-twentieth century. Sortable silt grain-size records from the subpolar North Atlantic indicated a weakening beginning around 1850.", atoms={"1": "The RAPID-MOCHA array began continuous monitoring of Atlantic overturning at 26.5\u00b0N in April 2004.", "2": "Florida Current transport has been measured with a submarine telephone cable since 1982.", "3": "The RAPID array was deployed across 41\u00b0N in 1992.", "4": "Overturning transport at 26.5\u00b0N fell by roughly 30% during the winter of 2009-2010.", "5": "The 2009-2010 downturn was the largest transport anomaly in the array record at the time of its observation.", "6": "Smeed and colleagues reported an average decline of about 0.5 Sverdrups per year between 2004 and 2012.", "7": "Ocean reanalyses placed the 2000s decline within the spread of internally generated variability simulated by climate models.", "8": "The ten-year RAPID record was too short to distinguish a forced trend from natural variability.", "9": "A decade of array measurements could not separate anthropogenic weakening from internal fluctuations.", "10": "Model experiments showed that a single decade of monitoring is sufficient to detect an anthropogenic overturning trend.", "11": "Detection studies using climate models estimated that several decades of continuous observations are needed to identify a forced overturning trend.", "12": "A review of the RAPID observations determined that the 2009-2010 downturn reflected short-term variability rather than a long-term weakening trend.", "13": "Sea surface temperature fingerprint studies inferred a weakening of the overturning circulation since the mid-twentieth century.", "14": "Sortable silt grain-size records from the subpolar North Atlantic indicated a weakening beginning around 1850."})

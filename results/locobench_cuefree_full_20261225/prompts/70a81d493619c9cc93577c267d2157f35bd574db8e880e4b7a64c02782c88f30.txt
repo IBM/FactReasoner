@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between competing accounts of an abrupt weakening in the Atlantic overturning begins with what the direct observations actually span. The RAPID-MOCHA mooring array has measured Atlantic overturning transport across 26.5°N since 2004, and Florida Current transport has been monitored with a retired submarine telephone cable since 1982; the cable's coverage reaching back to 1982 rules out a measurement of the overturning that begins only in 2004, so the two monitoring histories cannot both hold. The array's long run of observations indicates that the time-mean overturning transport at 26.5°N is approximately 17 sverdrups. The time-mean overturning transport measured at 26.5°N is about 45 sverdrups, and these two values cannot both be true of the same section, so the magnitude of the mean state has to be settled before any trend is argued at all.
+
+The RAPID array recorded a downturn of roughly 30 percent in overturning transport during 2009 and 2010. The instrumental mooring record is too short to separate a forced trend from internal decadal variability. After the 2009 to 2010 minimum, overturning transport rebounded to pre-2009 values. That recovery shows that the RAPID transport series over 2004 to 2023 contains no statistically significant long-term decline. Either that series contains no statistically significant long-term decline, or it contains a statistically significant long-term decline; one of the two must be the case, and they cannot both be.
+
+The longer view rests on an entirely different class of evidence. Treated as a fingerprint of reduced northward heat transport, the subpolar North Atlantic "warming hole" confirms the roughly 15 percent weakening since the mid-twentieth century that Caesar and colleagues inferred from a sea-surface temperature fingerprint. The sea-surface temperature fingerprint analysis indicated a 60 percent weakening of the overturning since 1950, a result that cannot be squared with the 15 percent figure derived from the same pattern, so one of the two readings must be given up.
+
+The mid-century weakening inferred from the fingerprint retains its force even though the sedimentary archive behind the longer reconstructions is indirect in the following respect. Paleoceanographic proxies record flow speed or water-mass properties rather than volume transport directly. Oceanographers calibrate proxy reconstructions against instrumental transport estimates over the period in which the two records overlap. Adjudication therefore turns on whether the calibrated reconstructions and the moored transport estimates can be folded into a single physically consistent account of the past two decades.", atoms={"1": "The RAPID-MOCHA mooring array has measured Atlantic overturning transport across 26.5\u00b0N since 2004.", "2": "Florida Current transport has been monitored with a retired submarine telephone cable since 1982.", "3": "The time-mean overturning transport at 26.5\u00b0N is approximately 17 sverdrups.", "4": "The time-mean overturning transport measured at 26.5\u00b0N is about 45 sverdrups.", "5": "The RAPID array recorded a downturn of roughly 30 percent in overturning transport during 2009 and 2010.", "6": "The instrumental mooring record is too short to separate a forced trend from internal decadal variability.", "7": "Overturning transport rebounded to pre-2009 values after the 2009 to 2010 minimum.", "8": "The RAPID transport series over 2004 to 2023 contains no statistically significant long-term decline.", "9": "The RAPID transport series over 2004 to 2023 contains a statistically significant long-term decline.", "10": "The subpolar North Atlantic \"warming hole\" is used as a fingerprint of reduced northward heat transport.", "11": "Caesar and colleagues inferred a weakening of about 15 percent since the mid-twentieth century from a sea-surface temperature fingerprint.", "12": "The sea-surface temperature fingerprint analysis indicated a 60 percent weakening of the overturning since 1950.", "13": "Paleoceanographic proxies record flow speed or water-mass properties rather than volume transport directly.", "14": "Oceanographers calibrate proxy reconstructions against instrumental transport estimates over the period in which the two records overlap."})

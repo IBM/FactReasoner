@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between drug-induced liver injury and autoimmune hepatitis proceeds in stages: the biochemical pattern is characterised, competing causes are excluded, the likelihood of autoimmune disease is scored, and the course after withdrawal of the candidate drug is observed. No single step is decisive, and each is interpreted against the clinical chronology of exposure and jaundice.
+
+An R value of 5 or greater indicates a hepatocellular pattern of liver injury. The serum alanine aminotransferase was above the upper limit of normal at presentation, and that enzyme elevation, measured against the threshold, indicates that the injury conformed to the hepatocellular pattern. At least one of the two defining enzymes lay outside its reference range, and perhaps both did: the serum alkaline phosphatase was above the upper limit of normal at presentation. Because the alkaline phosphatase was raised, abdominal ultrasound was performed to exclude biliary obstruction as a cause of jaundice. The pattern so defined frames every later inference about causation.
+
+The simplified International Autoimmune Hepatitis Group score incorporates autoantibody titres, IgG level, histology, and the absence of viral hepatitis; as a result, testing for antinuclear antibody and anti-smooth muscle antibody now forms part of the standard workup for suspected autoimmune hepatitis. Because that scoring instrument gives weight to the absence of viral hepatitis, hepatitis A IgM, hepatitis B surface antigen, hepatitis C RNA, and hepatitis E serology are tested to exclude viral causes of jaundice. Only when those assays return negative can the serological and histological components of the score be read at face value.
+
+Anti-mitochondrial antibody positivity establishes the diagnosis of autoimmune hepatitis. Interface hepatitis with a dense plasma cell infiltrate on histology favours autoimmune hepatitis. Eosinophilic infiltration on liver biopsy is pathognomonic for autoimmune hepatitis. A plasma-cell-rich interface lesion that does no more than favour the autoimmune diagnosis and an eosinophil-rich infiltrate that is diagnostic of it on sight cannot both be the way the biopsy speaks to autoimmunity; the two readings of the tissue are mutually exclusive. By contrast with a single antibody result that establishes autoimmune hepatitis outright, the drug attribution is earned longitudinally: improvement of aminotransferases after withdrawal of the suspected agent supports a diagnosis of drug-induced liver injury. The implicated medication was permanently discontinued, and only afterwards was any such fall in aminotransferases recorded; that is, the patient never resumed the implicated medication. Dechallenge, rather than a single marker, therefore carries the weight of the attribution.", atoms={"1": "An R value of 5 or greater indicates a hepatocellular pattern of liver injury.", "2": "The serum alanine aminotransferase was above the upper limit of normal at presentation.", "3": "The serum alkaline phosphatase was above the upper limit of normal at presentation.", "4": "Hepatitis A IgM, hepatitis B surface antigen, hepatitis C RNA, and hepatitis E serology are tested to exclude viral causes of jaundice.", "5": "Abdominal ultrasound is performed to exclude biliary obstruction as a cause of jaundice.", "6": "The simplified International Autoimmune Hepatitis Group score incorporates autoantibody titres, IgG level, histology, and the absence of viral hepatitis.", "7": "Testing for antinuclear antibody and anti-smooth muscle antibody is part of the standard workup for suspected autoimmune hepatitis.", "8": "Anti-mitochondrial antibody positivity establishes the diagnosis of autoimmune hepatitis.", "9": "Interface hepatitis with a dense plasma cell infiltrate on histology favours autoimmune hepatitis.", "10": "Eosinophilic infiltration on liver biopsy is pathognomonic for autoimmune hepatitis.", "11": "Improvement of aminotransferases after withdrawal of the suspected agent supports a diagnosis of drug-induced liver injury.", "12": "The implicated medication was permanently discontinued.", "13": "The patient never resumed the implicated medication."})

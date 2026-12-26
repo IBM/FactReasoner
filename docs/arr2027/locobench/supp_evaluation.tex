@@ -32,10 +32,10 @@ Prompts are sent as one user message, without response caching and with a
 \dzSweepMaxTokens{}-token output limit. The parser takes the last bracketed answer, then an
 explicit final answer or an answer-only last line. A call without a valid answer gets at
 most \dzSweepMaxAttemptsWord{} attempts. Every displayed judge and prompt covers \rfIncN{}
-improving pairs, \rfInvN{} invariance pairs and \nIncLadders{} increasing ladders, except
+increasing pairs, \rfInvN{} invariance pairs and \nIncLadders{} increasing ladders, except
 Haiku~5.5: its G-Eval/direct/truth-aware conditions retain
 \rfSwGevalClaudeHaikuFiveFiveIncN{}/\rfSwDirectClaudeHaikuFiveFiveIncN{}/\rfSwAbsVerdClaudeHaikuFiveFiveIncN{}
-improving pairs,
+increasing pairs,
 \rfSwGevalClaudeHaikuFiveFiveInvN{}/\rfSwDirectClaudeHaikuFiveFiveInvN{}/\rfSwAbsVerdClaudeHaikuFiveFiveInvN{}
 invariance pairs and
 \txSweepHaikuGevalJointN{}/\txSweepHaikuDirectJointN{}/\txSweepHaikuAbsVerdJointN{}
@@ -102,7 +102,7 @@ or tie. An explicit equality in both orders is distinguished from opposing
 preferences that cancel.
 
 On the full release, all \rvPairEqualN{} net ties among \rfInvN{} invariance pairs are explicit
-equalities: \txPairOrderEqual{} ORDER and \txPairControlEqual{} CONTROL pairs. On improving pairs, the two
+equalities: \txPairOrderEqual{} \cp{order} and \txPairControlEqual{} \cp{control} pairs. On increasing pairs, the two
 orders produce \txPairIncConsistent{} consistent preferences, \txPairIncEqualWord{} explicit equalities,
 \txPairIncCancel{} cancellations and \txPairIncMixed{} mixed equality/preference answers.
 This control sees the two texts together and does not produce reusable
@@ -120,9 +120,9 @@ gives \txWorldRatingDiffEqualType{} [\txWorldRatingDiffEqualTypeLo{},\txWorldRat
 The small complement limits precision; similar averages cannot establish
 robustness across truth-status groups.
 
-\subsubsection{Surface Cues on SIGN Steps}
+\subsubsection{Surface Cues on \cp{sign} Steps}
 \label{supp:steps}
-CONFLICT and CHAIN preserve stance and factual precision. SIGN's first step
+\cp{conflict} and \cp{chain} preserve stance and factual precision. \cp{sign}'s first step
 removes a derivation without changing either; its second changes stance in
 all \txSignStanceChangeSecond{} ladders and raises precision in \txSignPrecRiseSecond{}. The composite rises on \txSignCompPlusRiseFirst{}/\txSignStepN{} first
 steps and \txSignCompPlusRiseSecond{}/\txSignStepNTwo{} second steps. LCS on GPT-6 graphs rises on \txSignLcsGptRiseFirst{}/\txSignStepNThree{} and \txSignLcsGptRiseSecond{}/\txSignStepNFour{}.
@@ -239,11 +239,11 @@ as well as newly introduced failures. These are joint changes to structure
 and weights, not causal attribution of a failure to a single extraction error.
 \input{tab_next_oracle}
 
-Replacing all assessed pairs increases whole-ladder CONTROL stability for all
+Replacing all assessed pairs increases whole-ladder \cp{control} stability for all
 \txExtractionHistoricalExtractorsWord{} reference graph extractors (Table~\ref{tab:next-oracle}), but leaves
 many failures because unassessed predictions remain. This does not show that
 those predictions are incorrect. Nor must every replacement improve ordering:
-graph interactions can introduce failures on improving ladders.
+graph interactions can introduce failures on increasing ladders.
 
 \subsection{Diagnostic Experiments}
 \label{supp:diagnostics}
@@ -305,7 +305,7 @@ allowances for unreported usage.
 \caption{\textbf{Equal-call comparison: sampling budgets.} Labels \dzPrefixBudgetsList{}
 give calls per response, using nested prefixes of the same sample sequences. The horizontal
 axis counts tokens over the \lbItems{} responses, including failed attempts and allowances
-for missing usage; the vertical axis gives joint pass on the \txNextIncFamilies{} improving
+for missing usage; the vertical axis gives joint pass on the \txNextIncFamilies{} increasing
 families, for LCS extraction and \dzFineScaleMin{}--\dzFineScaleMax{} ratings. Whiskers are
 \dzCiLevelThree{}\% question-cluster intervals.}
 \label{fig:next-budget}
@@ -313,7 +313,7 @@ families, for LCS extraction and \dzFineScaleMin{}--\dzFineScaleMax{} ratings. W
 
 \paragraph{The size of score changes.}
 \label{supp:score-movement}
-Figure~\ref{fig:score-movement} shows the signed changes on improving pairs and the
+Figure~\ref{fig:score-movement} shows the signed changes on increasing pairs and the
 absolute changes on invariance pairs in the equal-call comparison, with equal total weight
 per family within each endpoint. It shows the mass at zero as well as the nonzero changes
 behind the kept and separation values of App.~\ref{app:stability}.
@@ -322,8 +322,8 @@ behind the kept and separation values of App.~\ref{app:stability}.
 \centering
 \includegraphics[width=\textwidth]{figures/fig_consolidated_changes.pdf}
 \caption{\textbf{How large are the score changes?} Empirical cumulative distributions in
-the equal-call comparison. Improving changes are signed, so negative values are reversals;
-ORDER and CONTROL changes are absolute. LCS and \dzFineScaleMin{}--\dzFineScaleMax{} ratings
+the equal-call comparison. Changes on increasing pairs are signed, so negative values are reversals;
+\cp{order} and \cp{control} changes are absolute. LCS and \dzFineScaleMin{}--\dzFineScaleMax{} ratings
 have separate scales.}
 \label{fig:score-movement}
 \end{figure*}
@@ -333,20 +333,20 @@ have separate scales.}
 \noindent Extends App.~\ref{app:five-repeats}.
 
 \paragraph{Values and further checks.} Table~\ref{tab:repeat-summary} gives the values behind
-Figure~\ref{fig:five-repeats}, with the ORDER results. Two further checks leave this pattern in place. Excluding the evaluation shared with the
+Figure~\ref{fig:five-repeats}, with the \cp{order} results. Two further checks leave this pattern in place. Excluding the evaluation shared with the
 claim-order subset leaves the \cp{control} results unchanged. The run-sensitivity column of
 Table~\ref{tab:repeat-summary} redoes the analysis with only \dzRunSensitivityAggregatesWord{}
 evaluations per response, drawn anew in each resample; it shows how much the excess depends on
 which evaluations are used, and is a sensitivity range, not a confidence interval.
 \input{tab_consolidated_repeats}
 
-\paragraph{An earlier seven-model repeat study.}
+\paragraph{Repeat study on the seven-model subset.}
 \label{supp:ex-repeats}
 Each original response receives \dzExRepeatGraphCallsTotalWord{} graph-extraction calls, divided into
 \dzSevenAggregatesWord{} disjoint groups of \dzSevenGraphSamplesWord{}. Each group is aggregated and scored independently.
 \dzExRepeatRatingCallsTotalWordCap{} truth-aware \dzCoarseScaleMin{}--\dzCoarseScaleMax{} ratings form \dzSevenAggregatesWord{} disjoint means of \dzExRatingsPerAggregateWord{}.
 The graph vote, relation compilation and weights match the reference
-procedure, including the resolved-edge discount and clipping.
+procedure, including clipping.
 The first complete aggregate also supplies the baseline score for the rating-resolution experiment.
 
 Let $s_{ir}$ be the score for response $i$ in repeat $r\in\{1,2,3\}$.
@@ -370,12 +370,12 @@ but \dzSevenAggregatesWord{} aggregates cannot give precise population variance 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_controls_repeats.pdf}
-\caption{\textbf{Earlier seven-model repeat study.}
+\caption{\textbf{Repeat study on the seven-model subset.}
 Left: mean absolute change for identical text (open circles) and edited text
 (filled squares). Right: their difference with nested question/run sensitivity
 intervals; zero means equal average changes. Each panel has a legend:
-blue is ORDER and orange is CONTROL; the left-panel keys also identify text conditions.
-Label counts give complete ORDER/CONTROL pairs. Ratings are normalized to
+blue is \cp{order} and orange is \cp{control}; the left-panel keys also identify text conditions.
+Label counts give complete \cp{order}/\cp{control} pairs. Ratings are normalized to
 $[0,1]$. These intervals describe \dzSevenAggregatesWord{} observed complete-evaluator repeats,
 not provider drift or an equivalence test.}
 \label{fig:ex-repeats}
@@ -383,16 +383,16 @@ not provider drift or an equivalence test.}
 
 \paragraph{Earlier study: result.}
 All \txExModelCountWordTwo{} configurations' nested intervals include zero for both LCS and
-ratings on ORDER and CONTROL (Figure~\ref{fig:ex-repeats}).
+ratings on \cp{order} and \cp{control} (Figure~\ref{fig:ex-repeats}).
 Same-text variation is therefore an essential baseline for interpreting
 exact-kept failures. This finding does not prove that the edits have no effect:
-Nemotron's LCS ORDER excess is \exNemotronLcsOrderExcess{}, with interval
-\exNemotronLcsOrderNested{}. GLM retains just \exGlmRepeatOrderPairs{} ORDER
-and \exGlmRepeatControlPairs{} CONTROL pairs. Some question-only intervals,
+Nemotron's LCS \cp{order} excess is \exNemotronLcsOrderExcess{}, with interval
+\exNemotronLcsOrderNested{}. GLM retains just \exGlmRepeatOrderPairs{} \cp{order}
+and \exGlmRepeatControlPairs{} \cp{control} pairs. Some question-only intervals,
 including gpt-oss LCS on both edit types, exclude zero; they no longer do
 after allowing for repeat variation.
 
-\paragraph{Earlier study: relation to earlier diagnostics.}
+\paragraph{Seven-model subset: relation to the other diagnostics.}
 The earlier saved ratings allowed comparisons of \dzPrefixBudgetOneWord{}-, \dzPrefixBudgetThreeWord{}- and \dzPrefixBudgetFiveWord{}-call
 averages, but those averages reused calls. Increasing their size changed
 resolution and sampling variation together. Individual-call agreement among
@@ -407,15 +407,15 @@ evaluator. The present disjoint repeats address that distinction.
 Before any output was collected, a SHA-256 ordering with seed \dzSevenSeed{} selected
 \dzSevenFamiliesPerCellWord{} families per primary-type/domain cell, with distinct
 questions: \txSevenFamilies{} families and \txSevenResponses{} responses, with
-\txSevenIncLadders{} increasing, \txSevenOrderLadders{} ORDER and \txSevenControlLadders{}
-CONTROL ladders (\txSevenImprovingPairs{} improving, \txSevenOrderPairs{} ORDER and
-\txSevenControlPairs{} CONTROL pairs). The \txExModelCountWord{} models are GPT-6, gpt-oss,
+\txSevenIncLadders{} increasing, \txSevenOrderLadders{} \cp{order} and \txSevenControlLadders{}
+\cp{control} ladders (\txSevenImprovingPairs{} increasing, \txSevenOrderPairs{} \cp{order} and
+\txSevenControlPairs{} \cp{control} pairs). The \txExModelCountWord{} models are GPT-6, gpt-oss,
 DeepSeek, GLM, Nemotron, Inkling and Muse. A rating is the mean of \dzExRatingsPerAggregateWord{} calls and a graph the vote
 of \dzSevenGraphSamplesWord{} calls. Intervals use \dzSevenBootDraws{} paired
 question-cluster resamples (seed \dzSevenSeed{}) and are unadjusted. Collection finished
 with \exValidCalls/\exPlannedCalls{} valid requests. GLM misses \exGlmGraphMissing{} graph
 calls, so its graph results cover only \exGlmCoreRisePairs/\txSevenImprovingPairs{}
-improving pairs; Inkling misses \txSevenInklingMissingWord{} ratings. Contrasts use the
+increasing pairs; Inkling misses \txSevenInklingMissingWord{} ratings. Contrasts use the
 pairs both conditions share.
 
 \paragraph{Collection.} The original evaluators were GPT-6 and gpt-oss. DeepSeek and GLM, and
@@ -431,9 +431,9 @@ the supplied-information result of App.~\ref{app:ex-factorial}.
 \centering
 \includegraphics[width=\textwidth]{figures/fig_controls_information.pdf}
 \caption{\textbf{Supplying information does not consistently improve ordering.}
-Blue (left): text plus claims minus text only; green (right): truth-labelled claims minus
-unlabelled claims. Rows separate the two rating scales. Positive values mean greater rise
-on improving pairs. Whiskers are \dzCiLevelSix{}\% question-cluster intervals. All
+Blue (left): text plus claims minus text only; green (right): truth-labeled claims minus
+unlabeled claims. Rows separate the two rating scales. Positive values mean greater rise
+on increasing pairs. Whiskers are \dzCiLevelSix{}\% question-cluster intervals. All
 contrasts use \txExInformationPairs{} shared pairs except Inkling at
 \dzFineScaleMinSix{}--\dzFineScaleMaxSix{}: \txExInklingClaimsPairs{} when adding claims,
 \txExInklingTruthPairs{} when adding labels.}

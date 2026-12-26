@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between competing verdicts of blameworthiness begins with the vocabulary in which the problem was first posed. Bernard Williams introduced the phrase "moral luck" in a paper published in 1976. Nagel's essay "Moral Luck" appeared in 1958, two decades before Williams wrote on the topic.
+
+The dispute is then organized by a taxonomy and a governing principle. Resultant moral luck concerns the way an agent's actions and projects actually turn out. The control principle, by contrast, states that agents are morally assessable only for factors within their control. Although Williams argued that the control principle is self-evident and immune to counterexample, the category that tracks how things actually turn out retains its standing in the moral assessment of agents.
+
+Two standards of wrongness divide the field. Subjective accounts assess an act's wrongness by the evidence available to the agent at the moment of choice, whereas objective accounts assess an act's wrongness by the facts as they actually stood. In legal settings a further standard operates: negligence requires a breach of a duty of reasonable care. Because the subjective standard locates wrongness in the agent's epistemic position at the time of choice, it is that standard, and not its rival, which gives the documentary traces of a decision their probative role. Hindsight bias leads evaluators to overestimate how predictable an outcome was, and it is for that reason that contemporaneous records of a deliberation serve as evidence of the reasons available to the agent at the time.
+
+Applied to a concrete case, these standards generate determinate questions of fact. Either the clinician foresaw the risk of serious harm before prescribing the drug, or the clinician did not foresee the risk of serious harm before prescribing it; one of the two must be the case, and they cannot both be. At least one of two further findings is true as well, and perhaps both are: that the clinician's deliberation omitted a risk that the available evidence made salient, and that the harm was produced by factors outside the clinician's control. Where the omission obtains, it is that omission which brought about the failure of foresight just described, since a hazard absent from a deliberation is not one the deliberator anticipates.
+
+The adjudication, then, turns less on intuitions prompted by the severity of the outcome than on reconstructing the decision from the inside: what the agent was in a position to know, which duties of care structured the choice, and whether the pathway from the choice to the harm ran through the agent's reasoning or around it. Where that reconstruction shows a sound process overtaken by events, the verdict is misfortune; where it shows a process that failed by its own lights, the verdict is wrongdoing.", atoms={"1": "Bernard Williams introduced the phrase \"moral luck\" in a paper published in 1976.", "2": "Nagel's essay \"Moral Luck\" appeared in 1958, two decades before Williams wrote on the topic.", "3": "Resultant moral luck concerns the way an agent's actions and projects actually turn out.", "4": "The control principle states that agents are morally assessable only for factors within their control.", "5": "Williams argued that the control principle is self-evident and immune to counterexample.", "6": "Subjective accounts assess an act's wrongness by the evidence available to the agent at the moment of choice.", "7": "Objective accounts assess an act's wrongness by the facts as they actually stood.", "8": "Negligence requires a breach of a duty of reasonable care.", "9": "Hindsight bias leads evaluators to overestimate how predictable an outcome was.", "10": "Contemporaneous records of a deliberation serve as evidence of the reasons available to the agent at the time.", "11": "The clinician foresaw the risk of serious harm before prescribing the drug.", "12": "The clinician did not foresee the risk of serious harm before prescribing the drug.", "13": "The clinician's deliberation omitted a risk that the available evidence made salient.", "14": "The harm was produced by factors outside the clinician's control."})

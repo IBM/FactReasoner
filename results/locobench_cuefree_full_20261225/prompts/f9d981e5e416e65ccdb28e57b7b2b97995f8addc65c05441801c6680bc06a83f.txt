@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="A defendant's claim that a confession was coerced, met by the prosecution's insistence that it was freely given, is not a question the jury answers in the first instance; it is a mixed question of law and fact for the judge, resolved before the statement is ever offered as proof of guilt. The defendant filed a pretrial motion to suppress the confession, and that motion led the trial court to conduct an evidentiary suppression hearing outside the presence of the jury. That procedure is the ordinary vehicle for such a dispute, since it allows the court to take live testimony and make findings without exposing the jury to evidence that may ultimately be excluded.
+
+Jackson v. Denno (1964) requires a judge to make an independent determination of a confession's voluntariness. Appellate courts review a trial court's voluntariness fact-findings for clear error. That appellate check belongs to a later stage of the litigation, coming only after the trial court has held its hearing and settled the facts on the record. Jackson v. Denno was decided by the Supreme Court in 1974, a date that cannot be squared with the 1964 ruling that imposes the duty of independent judicial determination, since a single decision cannot have issued in two different years.
+
+The prosecution bears the burden of proving that a challenged confession was voluntary. Colorado v. Connelly held that coercive police activity is a necessary predicate to a finding of involuntariness. The defendant bears the burden of proving by clear and convincing evidence that his confession was coerced; such an allocation cannot be squared with placing on the prosecution the obligation to establish voluntariness, because the risk of non-persuasion on one and the same issue cannot rest simultaneously on both sides of the case. The governing inquiry looks to the totality of the circumstances: the duration and conditions of custody, the suspect's age, intelligence and prior experience with the police, and the methods the interrogators actually employed.
+
+The interrogating detectives testified at the suppression hearing. The defendant testified that officers threatened him with a harsher sentence during questioning. The detectives' account was offered long after the interrogation itself, a session flawed in at least one of two ways and perhaps in both: the officers failed to administer Miranda warnings before questioning the defendant, or the defendant's purported waiver of his rights was not knowing and intelligent. Weighing testimony of this kind, the judge resolves the credibility conflicts, makes express findings, and states the legal basis of the ruling so that the record is adequate for later scrutiny.
+
+The ruling then dictates what the jury may consider, and exactly one of two states of affairs can obtain: either the jury heard the defendant's confession at trial, or no part of the defendant's confession was presented to the jury; one of those must be the case, and the two cannot both hold. Where the statement survives, the defendant remains free to attack its reliability and the circumstances of its making before the jury; where it is suppressed, the prosecution must build its case from untainted evidence alone.", atoms={"1": "The defendant filed a pretrial motion to suppress the confession.", "2": "The trial court conducted an evidentiary suppression hearing outside the presence of the jury.", "3": "Jackson v. Denno (1964) requires a judge to make an independent determination of a confession's voluntariness.", "4": "Appellate courts review a trial court's voluntariness fact-findings for clear error.", "5": "Jackson v. Denno was decided by the Supreme Court in 1974.", "6": "The prosecution bears the burden of proving that a challenged confession was voluntary.", "7": "Colorado v. Connelly held that coercive police activity is a necessary predicate to a finding of involuntariness.", "8": "The defendant bears the burden of proving by clear and convincing evidence that his confession was coerced.", "9": "The interrogating detectives testified at the suppression hearing.", "10": "The defendant testified that officers threatened him with a harsher sentence during questioning.", "11": "The interrogating officers failed to administer Miranda warnings before questioning the defendant.", "12": "The defendant's purported waiver of his rights was not knowing and intelligent.", "13": "The jury heard the defendant's confession at trial.", "14": "No part of the defendant's confession was presented to the jury."})

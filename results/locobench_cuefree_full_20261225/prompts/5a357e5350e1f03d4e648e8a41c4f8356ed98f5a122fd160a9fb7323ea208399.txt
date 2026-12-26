@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute is adjudicated by asking what a given replication design is able to distinguish: a genuinely absent effect, on the one hand, from an effect that depends on conditions the original report never specified, on the other. The Reproducibility Project: Psychology attempted replications of 100 studies drawn from three psychology journals, and the arithmetic of its outcome admits of exactly one reading: either fewer than half of those 100 replications produced significant effects in the original direction, or at least half of them did, and precisely one of the two tallies is the correct description.
+
+Thirty-six percent of the Reproducibility Project: Psychology replications produced statistically significant results in the same direction as the originals. After that figure entered the literature, Gilbert and colleagues published a commentary in Science in 2016 arguing that infidelities in replication protocols depressed the measured replication rate. Anderson and colleagues replied that the critique depended on unsupported statistical assumptions, a reply that rules out the attribution of the low rate to protocol infidelity: the infidelity diagnosis and the demonstration that it rests on unsupported assumptions cannot both stand. The 2016 commentary nevertheless had a lasting methodological consequence, since it drove the construction of multi-laboratory replication designs, which estimate between-site heterogeneity in order to test whether hidden moderators are operating.
+
+Having tested 28 published findings in more than 60 laboratories around the world, Many Labs 2 thereby confirms that 14 of those 28 examined findings obtained support. Many Labs 2 concluded that cultural differences between participant samples accounted for most of the failed replications. The partial support recovered across those laboratories indicates that some of the original findings that failed to replicate were false positives. The attribution of most non-replications to cultural variation between samples, for its part, confirms that some replication attempts differed from the original studies in procedural details that affected the outcome. Spuriousness in an original result and procedural divergence in its replication are therefore not rival diagnoses between which a choice must be forced: at least one of the two holds in any given failure, and in a substantial share of cases both hold together.
+
+Diagnosis in practice consequently rests on design rather than on dispute, through preregistered protocols vetted in advance by the original authors, many-site sampling, and explicit decomposition of variance into within-site and between-site components. The 2019 National Academies consensus report on reproducibility and replicability concluded that non-replication can stem both from deficiencies in the original study and from unrecognized differences in study conditions, even though the Registered Replication Report on ego depletion recovered a large effect matching the original estimate. The verdict of the decade is accordingly not the triumph of one explanation over the other but a division of labor between them, with the burden falling on whoever posits a moderator to name that moderator and measure its influence.", atoms={"1": "The Reproducibility Project: Psychology attempted replications of 100 studies drawn from three psychology journals.", "2": "Thirty-six percent of the Reproducibility Project: Psychology replications produced statistically significant results in the same direction as the originals.", "3": "Fewer than half of the 100 replications in the Reproducibility Project: Psychology produced significant effects in the original direction.", "4": "At least half of the 100 replications in the Reproducibility Project: Psychology produced significant effects in the original direction.", "5": "Gilbert and colleagues published a commentary in Science in 2016 arguing that infidelities in replication protocols depressed the measured replication rate.", "6": "Anderson and colleagues replied that the critique depended on unsupported statistical assumptions.", "7": "Multi-laboratory replication designs estimate between-site heterogeneity to test whether hidden moderators are operating.", "8": "Many Labs 2 tested 28 published findings in more than 60 laboratories around the world.", "9": "Many Labs 2 obtained support for 14 of the 28 findings it examined.", "10": "Many Labs 2 concluded that cultural differences between participant samples accounted for most of the failed replications.", "11": "Some of the original findings that failed to replicate were false positives.", "12": "Some replication attempts differed from the original studies in procedural details that affected the outcome.", "13": "The 2019 National Academies consensus report on reproducibility and replicability concluded that non-replication can stem both from deficiencies in the original study and from unrecognized differences in study conditions.", "14": "The Registered Replication Report on ego depletion recovered a large effect matching the original estimate."})

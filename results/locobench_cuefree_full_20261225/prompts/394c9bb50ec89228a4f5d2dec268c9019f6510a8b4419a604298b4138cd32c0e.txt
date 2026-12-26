@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attributing a collaborative-robot injury either to a sensing defect or to improper deployment begins with the normative framework against which both the machine and the installation are judged. ISO/TS 15066 specifies biomechanical force and pressure limits for collaborative robot applications, and power and force limiting is one of the four collaborative operation modes defined in the ISO 10218 standards; a scheme of tabulated biomechanical limits and a four-mode classification of collaborative operation cannot both govern the same application. ISO 10218 requires every collaborative robot to be surrounded by fixed physical fencing, a requirement that cannot be squared with the standing of power and force limiting as a recognized mode of collaborative operation, since a mode premised on permitted human contact and a mandatory barrier that excludes all contact cannot both be in force for the same machine.
+
+Although the standards expressly contemplate power and force limiting as a legitimate way of running a cell, that permission does not by itself settle where responsibility lies, so the documentary trail left by each party has to be reconstructed. The robot manufacturer publishes rated force and speed limits in the product documentation. The system integrator is responsible for conducting a task-based risk assessment of the installed application. The investigation then compares what the machine was rated to do with what the installed task actually demanded of it.
+
+Investigators extract the robot controller's event log to identify recorded force-threshold trips. Benchmark testing on an identical robot unit establishes a baseline sensor response for comparison. After the controller's log has been retrieved, a pressure and force measurement device is used to reproduce the contact event at the incident location. The readings obtained in that reproduction show that the measured contact force exceeded the biomechanical limit for the worker's forearm.
+
+The diagnostic fork turns on whether the protective function responded at all. Either the force-limiting function triggered a protective stop during the contact with the worker, or the force-limiting function triggered no protective stop during that contact; one of the two must be the case, and they cannot both be. A stop that fired, but only above the tabulated limit, directs attention to how the application was configured, whereas a contact that ran its course without any stop points to the sensing chain itself.
+
+Since external contact forces acting on the robot arm are estimated from joint torque sensor readings, drift in the calibration of one such sensor results in a higher contact force being needed to trigger a protective stop. Where such drift has accumulated in the installed machine, the consequence is the second branch of the fork: the contact proceeds and no protective stop is triggered at all, a signature that separates a latent sensing fault from an aggressive but functioning configuration. Torque-based estimation of contact force is unaffected by errors in the declared payload mass — an immunity that cannot be squared with the derivation of external contact force from joint torque readings, since a misdeclared mass is carried directly into the torque balance and emerges there as spurious or vanished contact force. The apportionment of fault therefore rests on whether the trip threshold measured after the event corresponds to the threshold the installation was designed around.", atoms={"1": "ISO/TS 15066 specifies biomechanical force and pressure limits for collaborative robot applications.", "2": "Power and force limiting is one of the four collaborative operation modes defined in the ISO 10218 standards.", "3": "ISO 10218 requires every collaborative robot to be surrounded by fixed physical fencing.", "4": "The robot manufacturer publishes rated force and speed limits in the product documentation.", "5": "The system integrator is responsible for conducting a task-based risk assessment of the installed application.", "6": "Investigators extract the robot controller's event log to identify recorded force-threshold trips.", "7": "Benchmark testing on an identical robot unit establishes a baseline sensor response for comparison.", "8": "A pressure and force measurement device is used to reproduce the contact event at the incident location.", "9": "The measured contact force exceeded the biomechanical limit for the worker's forearm.", "10": "The force-limiting function triggered a protective stop during the contact with the worker.", "11": "The force-limiting function triggered no protective stop during the contact with the worker.", "12": "Joint torque sensors estimate external contact forces acting on the robot arm.", "13": "Calibration drift in a torque sensor increases the contact force required to trigger a protective stop.", "14": "Torque-based estimation of contact force is unaffected by errors in the declared payload mass."})

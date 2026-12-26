@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Establishing why the subpolar North Atlantic freshened was, from the outset, an attribution problem rather than a detection problem. Salinity in the upper subpolar North Atlantic declined during the 2010s; in other words, the upper waters of the subpolar North Atlantic became less salty over the course of the 2010s. Repeat hydrographic sections, Argo float profiles and moored sensors agreed on the magnitude and the vertical structure of the anomaly, which left its origin to be settled by freshwater budgets and circulation measurements rather than by salinity records alone.
+
+The first line of inquiry was the regional freshwater budget. Over recent decades, at least one of two inputs grew, and perhaps both: Greenland meltwater runoff into the North Atlantic increased, and freshwater export from the Arctic through Fram Strait increased. The strongest evidence bearing on the Greenland term comes from satellite gravimetry and from the ice sheet's mass budget. Greenland lost roughly 4,000 gigatonnes of ice between 1992 and 2018, a total that cannot be reconciled with the claim that Greenland meltwater accounted for more than 90 percent of the freshening observed in the subpolar North Atlantic.
+
+The competing explanation, internal variability of the ocean circulation itself, could be assessed only with sustained transport measurements. The RAPID-MOCHA mooring array has monitored the Atlantic Meridional Overturning Circulation at 26.5°N since 2004, yielding a continuous subtropical transport record against which anomalies could be judged. Subsequently, the OSNAP observing system was deployed across the subpolar North Atlantic in 2014. That 2014 deployment is itself the evidence on this point: it confirms that OSNAP measurements showed the Labrador Sea generates most of the overturning variability in the subpolar North Atlantic.
+
+Interpreting the subpolar records in turn requires close attention to the atmospheric forcing of wintertime mixing. Because the North Atlantic Oscillation modulates the strength of Labrador Sea convection, its state in those years drove deep convection in the Labrador Sea to depths of roughly 1,700 metres during the winter of 2014–2015. Such mixing events are the proximate mechanism by which the atmosphere imprints itself on the density structure of the subpolar gyre, and they are therefore the natural place to look for a circulation signature of the freshening.
+
+The Atlantic Meridional Overturning Circulation collapsed completely during the period of observed freshening. The IPCC Sixth Assessment Report concluded that the Atlantic Meridional Overturning Circulation did not collapse during the twentieth and early twenty-first centuries, a finding that cannot be squared with a complete shutdown in those same years. The depth reached by convection in that winter is itself evidence that the Atlantic Meridional Overturning Circulation continued to operate throughout the period of observed freshening; either the circulation collapsed outright in those decades or it went on working through them, exactly one of the two being the case and both together impossible. What settled the matter, then, was not the salinity anomaly but the transport and convection records that accompanied it.", atoms={"1": "Salinity in the upper subpolar North Atlantic declined during the 2010s.", "2": "The upper waters of the subpolar North Atlantic became less salty over the course of the 2010s.", "3": "Greenland meltwater runoff into the North Atlantic increased over recent decades.", "4": "Freshwater export from the Arctic through Fram Strait increased over recent decades.", "5": "Greenland lost roughly 4,000 gigatonnes of ice between 1992 and 2018.", "6": "Greenland meltwater accounted for more than 90 percent of the freshening observed in the subpolar North Atlantic.", "7": "The RAPID-MOCHA mooring array has monitored the Atlantic Meridional Overturning Circulation at 26.5\u00b0N since 2004.", "8": "The OSNAP observing system was deployed across the subpolar North Atlantic in 2014.", "9": "OSNAP measurements showed that the Labrador Sea generates most of the overturning variability in the subpolar North Atlantic.", "10": "The North Atlantic Oscillation modulates the strength of Labrador Sea convection.", "11": "Deep convection in the Labrador Sea reached depths of roughly 1,700 metres during the winter of 2014\u20132015.", "12": "The Atlantic Meridional Overturning Circulation collapsed completely during the period of observed freshening.", "13": "The IPCC Sixth Assessment Report concluded that the Atlantic Meridional Overturning Circulation did not collapse during the twentieth and early twenty-first centuries.", "14": "The Atlantic Meridional Overturning Circulation continued to operate throughout the period of observed freshening."})

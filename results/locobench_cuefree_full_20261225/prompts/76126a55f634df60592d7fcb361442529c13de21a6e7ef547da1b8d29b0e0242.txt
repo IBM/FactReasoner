@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="When a single transition appears compatible with two rival explanations, adjudication begins with the precise content of each theory's claims. Seymour Martin Lipset argued in 1959 that economic development increases the likelihood that a country will be democratic. His "Some Social Requisites of Democracy" appeared in the American Political Science Review. The essay carries a publication date of 1972. Adam Przeworski and Fernando Limongi argued that economic development makes existing democracies more likely to survive. A conclusion in their work holds that development reliably causes authoritarian regimes to collapse. By contrast, Carles Boix and Susan Stokes located the effect of wealth in regime change itself, arguing that economic development raises the probability of transitions to democracy; that is, Lipset's original thesis restated as a proposition about the moment of transition rather than about the distribution of regimes.
+
+Whereas the developmental literature makes rising income the engine of democratization, O'Donnell and Schmitter emphasized pacts struck between regime softliners and opposition moderates, treating the outcome as the contingent product of strategic choice under uncertainty. Although a pact-centered story can be told about almost any negotiated transition, and will often fit a case as comfortably as the developmental one, scholars do not resign themselves to indeterminacy: they derive distinct observable implications from rival theories and test them against the single case. Process tracing examines within-case evidence for the causal mechanisms a theory posits.
+
+The South Korean transition illustrates the procedure. South Korea underwent rapid industrialization in the decades preceding 1987, and the political events that came after that long boom are recorded in unusual detail. Mass pro-democracy protests spread across South Korean cities in June 1987, and that wave of mobilization led Roh Tae-woo to announce on 29 June that the regime accepted direct presidential elections. Those protests resulted in a direct presidential election in December 1987, which took place after the announcement of 29 June.
+
+On this point the record permits no compromise: either South Korea held a direct presidential election in December 1987, or no direct presidential election was held there in 1987 at all; one of the two must be the case, and the two cannot both hold. Settling such questions of fact and timing is what allows the competing accounts to be weighed, because each predicts a different fine structure of events. The developmental claim expects pressure for liberalization to track the growth of an urban middle class and the organizational capacity it brings; the bargaining account expects documented splits within the ruling coalition and concessions timed to the moderates' leverage. Where both mechanisms leave traces in the same case, the considered verdict is usually that structural change set the terms within which elites bargained, so that the two explanations operate at different levels of the same causal chain rather than one simply displacing the other.", atoms={"1": "Seymour Martin Lipset argued in 1959 that economic development increases the likelihood that a country will be democratic.", "2": "Lipset's \"Some Social Requisites of Democracy\" appeared in the American Political Science Review.", "3": "Lipset's \"Some Social Requisites of Democracy\" was published in 1972.", "4": "Adam Przeworski and Fernando Limongi argued that economic development makes existing democracies more likely to survive.", "5": "Przeworski and Limongi concluded that economic development reliably causes authoritarian regimes to collapse.", "6": "Carles Boix and Susan Stokes argued that economic development raises the probability of transitions to democracy.", "7": "O'Donnell and Schmitter emphasized pacts struck between regime softliners and opposition moderates.", "8": "Scholars derive distinct observable implications from rival theories and test them against the single case.", "9": "Process tracing examines within-case evidence for the causal mechanisms a theory posits.", "10": "South Korea underwent rapid industrialization in the decades preceding 1987.", "11": "Mass pro-democracy protests spread across South Korean cities in June 1987.", "12": "Roh Tae-woo announced on 29 June 1987 that the regime accepted direct presidential elections.", "13": "South Korea held a direct presidential election in December 1987.", "14": "No direct presidential election was held in South Korea in 1987."})

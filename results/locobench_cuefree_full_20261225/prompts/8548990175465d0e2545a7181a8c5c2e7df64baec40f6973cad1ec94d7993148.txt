@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between the two explanations is a design problem rather than an interpretive one. A single failed replication is mute, since a null result is compatible both with the original effect being absent and with the replication having strayed from the conditions under which the effect appears. The instruments built to break the tie are high-powered pre-registered direct replications, coordinated multi-site designs in which the same procedure is run many times so that variation across laboratories can be quantified, and protocols vetted in advance by the original investigators. In 2015 the Open Science Collaboration published replications of 100 psychology studies. Ninety-seven percent of the original studies in the Reproducibility Project: Psychology had reported statistically significant results. The mean effect size in the Reproducibility Project: Psychology replications was roughly half the mean effect size of the original studies.
+
+Of those replications, 36 produced statistically significant effects in the original direction, which shows that fewer than half of the Reproducibility Project: Psychology replications reached statistical significance. Either that minority tally stands, or at least half of the Reproducibility Project: Psychology replications reached statistical significance; one of the two must be the case, and they cannot both be. The modest yield led Gilbert and colleagues to argue in 2016 that low-fidelity protocols explained the Reproducibility Project's low replication rate. Subsequently, the reviewing editors of Science determined that the Gilbert and colleagues reanalysis did not overturn the Open Science Collaboration's reported replication rate.
+
+Many Labs 2 tested 28 published findings in more than 60 laboratories around the world, and that broad sampling frame resulted in an estimate of heterogeneity across samples which showed heterogeneity to be modest for most of the effects tested. Such modest between-sample variation cannot be squared with Many Labs 2's report that hidden moderators accounted for the majority of the replication failures it examined, for an effect that holds steady across dozens of sites cannot at the same time be hostage to unmeasured local conditions.
+
+After Many Labs 2 had finished its multi-site survey, the hidden-moderator defense was put to a still more direct test, one in which the architects of the original studies were allowed to specify the conditions themselves. Many Labs 5 revised replication protocols with input from the original authors and from peer reviewers, and that revision yielded effect sizes no larger than those obtained from the earlier replication protocols. The parity of those effect sizes cannot be squared with Many Labs 5's demonstration that expert-revised protocols raised replication success to the rate observed in the original publications, since a revision cannot both leave the measured effects exactly where they stood and lift success to the level of the original reports.
+
+What this decade of work establishes, then, is a procedure rather than a verdict about psychology as a whole. Hidden procedural differences are a testable hypothesis, not a standing excuse: they predict large heterogeneity across sites and a recovery of the effect once the original authors' preferred conditions are restored. Where neither prediction is borne out for a particular effect, the inference that the original estimate was inflated becomes the only one left standing; where heterogeneity is genuinely large, the effect is better described as conditional than as false.", atoms={"1": "The Open Science Collaboration published replications of 100 psychology studies in 2015.", "2": "Ninety-seven percent of the original studies in the Reproducibility Project: Psychology had reported statistically significant results.", "3": "The mean effect size in the Reproducibility Project: Psychology replications was roughly half the mean effect size of the original studies.", "4": "Thirty-six of the 100 replications in the Reproducibility Project: Psychology produced statistically significant effects in the original direction.", "5": "Fewer than half of the Reproducibility Project: Psychology replications reached statistical significance.", "6": "At least half of the Reproducibility Project: Psychology replications reached statistical significance.", "7": "Gilbert and colleagues argued in 2016 that low-fidelity protocols explained the Reproducibility Project's low replication rate.", "8": "The reviewing editors of Science determined that the Gilbert and colleagues reanalysis did not overturn the Open Science Collaboration's reported replication rate.", "9": "Many Labs 2 tested 28 published findings in more than 60 laboratories around the world.", "10": "Many Labs 2 estimated heterogeneity across samples and found it was modest for most of the effects tested.", "11": "Many Labs 2 reported that hidden moderators accounted for the majority of the replication failures it examined.", "12": "Many Labs 5 revised replication protocols with input from the original authors and from peer reviewers.", "13": "Many Labs 5 obtained effect sizes from the revised protocols that were no larger than those from the earlier replication protocols.", "14": "Many Labs 5 showed that expert-revised protocols raised replication success to the rate observed in the original publications."})

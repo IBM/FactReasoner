@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication here begins from a descriptive baseline that neither side contests. Women earn roughly twenty percent of bachelor's degrees in computer science in the United States; in other words, about one in five recipients of a United States computer science bachelor's degree is a woman. What divides socialization-and-structure accounts from preference accounts is not that number but the causal machinery invoked to explain it, and each camp has staked its case on particular bodies of evidence.
+
+The preference side's most cited cross-national result illustrates how fragile such stakes can be. Although Stoet and Geary (2018) reported a gender-equality paradox in STEM education, the standing of that report deteriorated badly under later reanalysis. Their published figures showed that the share of women among STEM graduates was higher in more gender-equal countries, a pattern that cannot be squared with the paradox they named, since the two characterizations of the same correlation cannot both be true. The analysis drew on PISA 2015 achievement data from 67 countries and economies, and working from that cross-national achievement base led Stoet and Geary to construct a measure of relative academic strength to estimate each student's propensity for STEM. Richardson and colleagues (2020) were unable to reproduce the gender-equality paradox using the procedures described in the original paper. That failure to reproduce is what showed where the trouble lay: Psychological Science issued a correction determining that the original description of the STEM-propensity measure did not match the computation actually performed. The paper's bibliographic fate then admits of exactly two outcomes, one of which must hold while the other cannot: either the Stoet and Geary (2018) article was retracted in full by the journal, or it remained in the published literature with a correction attached.
+
+Su, Rounds, and Armstrong (2009) meta-analyzed vocational interest inventories and found that men prefer working with things while women prefer working with people, and that pooled finding shows the people-things interest difference to be large, at about d = 0.93. Whereas that figure summarizes stated vocational interests pooled across inventories, Moss-Racusin and colleagues (2012), publishing three years after the Su synthesis appeared, found that science faculty rated a male-named applicant for a lab manager post as more competent than an identical female-named applicant. Their experiment equally yielded the result that faculty rated identically qualified male and female applicants as equally competent, and that even-handed verdict rules out the competence premium awarded to the male-named file; the two cannot both describe what the raters did.
+
+The pattern across these literatures explains why specialists treat the question as unsettled rather than closed. Correlational cross-national work is only as strong as the construction of its propensity measures, and its evidential weight collapses when the computation cannot be recovered from the published description. Interest inventories establish robust average differences in what people say they want, but they cannot by themselves distinguish preferences formed under constraint from preferences formed freely. Audit experiments that hold credentials fixed bear directly on the structural claim, yet their results concern evaluation at a single career juncture rather than the whole pipeline. Adjudication therefore proceeds by triangulation and by scrutiny of measurement, with no single finding carrying the dispute.", atoms={"1": "Women earn roughly twenty percent of bachelor's degrees in computer science in the United States.", "2": "About one in five recipients of a United States computer science bachelor's degree is a woman.", "3": "Stoet and Geary (2018) reported a gender-equality paradox in STEM education.", "4": "Stoet and Geary found that the share of women among STEM graduates was higher in more gender-equal countries.", "5": "Stoet and Geary's analysis drew on PISA 2015 achievement data from 67 countries and economies.", "6": "Stoet and Geary constructed a measure of relative academic strength to estimate each student's propensity for STEM.", "7": "Richardson and colleagues (2020) were unable to reproduce the gender-equality paradox using the procedures described in the original paper.", "8": "Psychological Science issued a correction determining that the original description of the STEM-propensity measure did not match the computation actually performed.", "9": "The Stoet and Geary (2018) article was retracted in full by the journal.", "10": "The Stoet and Geary (2018) article remained in the published literature with a correction attached.", "11": "Su, Rounds, and Armstrong (2009) meta-analyzed vocational interest inventories and found men prefer working with things and women prefer working with people.", "12": "The people-things interest difference reported by Su and colleagues had an effect size of about d = 0.93.", "13": "Moss-Racusin and colleagues (2012) found that science faculty rated a male-named applicant for a lab manager post as more competent than an identical female-named applicant.", "14": "Moss-Racusin and colleagues found that faculty rated identically qualified male and female applicants as equally competent."})

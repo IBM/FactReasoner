@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Consequentialism holds that the rightness of an act depends solely on its outcomes. Deontological theories, by contrast, locate the wrongness of an act in the violation of a duty rather than in the act's outcomes. A case such as lying to shield an innocent person from a pursuer therefore divides the two traditions at their foundations, since the very feature that one treats as decisive is the feature the other treats as morally inert.
+
+The controversy has a canonical text behind it. Benjamin Constant posed the case of a murderer asking where a hidden friend could be found, and only afterwards did Kant publish "On a Supposed Right to Lie from Philanthropy" in 1797. Either Kant's 1797 essay denies that there is any right to lie from philanthropy or it affirms a right to lie from philanthropy; one of those must be so, and they cannot both be so. Its denial of any such right indicates how unyielding his conception of truthfulness was. Kant held that the duty of truthfulness permits no exceptions. The verdict he reached about the murderer at the door was that lying to such an inquirer is morally permissible. That stance confirms the deontological diagnosis of wrongness given at the outset, on which what matters is the breach of duty and not what the act brings about. By contrast with such rigour, Mill wrote that withholding information from a malefactor can justify departing from the rule of veracity.
+
+Within the deontological camp itself the architecture of duty was soon made more supple. W. D. Ross introduced the notion of prima facie duties in The Right and the Good in 1930. Ross held that prima facie duties are absolute and admit of no exceptions. An absolutist construal of prima facie duties, on which they tolerate no exceptions, and a construal on which such a duty gives way to a stronger competing one cannot both be true of Ross's position; the first rules the second out. That Ross held a prima facie duty can be overridden by a weightier competing duty is confirmed by a scholarly review of The Right and the Good, which determined those duties to be defeasible.
+
+What this history suggests is that adjudication does not proceed by crucial experiment, with one framework falsified by a single recalcitrant case. Reflective equilibrium proceeds by mutual adjustment of moral principles and considered judgments about cases. An ethicist confronted with the lie that saves a life may loosen the principle to accommodate the judgment, or discount the judgment as a product of sympathy rather than insight; and the stability reached after such revisions, rather than any single verdict about the man at the door, is what adjudication between consequentialist and duty-based accounts amounts to.", atoms={"1": "Consequentialism holds that the rightness of an act depends solely on its outcomes.", "2": "Deontological theories locate the wrongness of an act in the violation of a duty rather than in the act's outcomes.", "3": "Benjamin Constant posed the case of a murderer asking where a hidden friend could be found.", "4": "Kant published \"On a Supposed Right to Lie from Philanthropy\" in 1797.", "5": "Kant's 1797 essay denies that there is any right to lie from philanthropy.", "6": "Kant's 1797 essay affirms a right to lie from philanthropy.", "7": "Kant held that the duty of truthfulness permits no exceptions.", "8": "Kant concluded that lying to the murderer at the door is morally permissible.", "9": "Mill wrote that withholding information from a malefactor can justify departing from the rule of veracity.", "10": "W. D. Ross introduced the notion of prima facie duties in The Right and the Good in 1930.", "11": "Ross held that prima facie duties are absolute and admit of no exceptions.", "12": "A scholarly review of The Right and the Good determined that Ross's prima facie duties are defeasible.", "13": "Ross held that a prima facie duty can be overridden by a weightier competing duty.", "14": "Reflective equilibrium proceeds by mutual adjustment of moral principles and considered judgments about cases."})

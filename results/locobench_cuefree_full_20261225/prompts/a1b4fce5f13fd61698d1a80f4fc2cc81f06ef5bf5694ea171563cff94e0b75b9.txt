@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The diagnosis begins with the meteorological ingredients, because a basin can be overwhelmed by rainfall that no operational system could have anticipated. Analysts establish the ambient environment first: precipitable water values above the climatological 90th percentile indicate anomalous atmospheric moisture. Only afterwards does the convective organization become decisive, as training thunderstorms move repeatedly over the same drainage basin, delivering cell after cell to a single catchment.
+
+The rainfall is then benchmarked against formal thresholds. Flash Flood Guidance states the rainfall amount needed over a basin to produce flooding, and reviewers compare observed storm-total rainfall with recurrence-interval estimates from NOAA Atlas 14; yet that first fact rules out the second, for the two cannot both be true together. That NOAA Atlas 14 provides rainfall frequency estimates for every country in the world confirms that such a recurrence-interval comparison can be carried out for any basin on earth, whatever the national jurisdiction in which the storm happened to occur.
+
+Measurement quality is the next matter, since attribution depends on knowing how much rain actually fell and how fast the channel responded. Dual-polarization weather radar estimates rainfall rates from reflectivity and differential phase measurements, and radar rainfall estimates are biased low in narrow valleys affected by terrain beam blockage; a retrieval that derives rates from reflectivity and differential phase rules out a systematic underestimate in blocked valleys, so the two descriptions cannot both hold. By contrast, the stream gauges set in the channel suffer no such terrain-induced low bias, because they sample the water itself rather than the air above it. That stream gauges transmit stage and discharge observations at 15-minute intervals shows that post-event reviewers reconstruct a minute-by-minute timeline of warning issuance and dissemination.
+
+Such a reconstruction indicates that the flash flood warning was issued before the flood wave reached the affected community. The ordering, moreover, admits of no middle ground: the sole alternative to that sequence is that the flood wave reached the affected community before any flash flood warning was issued, one of the two orderings must be the true one, and they cannot both be.
+
+The National Weather Service issues a flash flood warning when flooding is imminent or already occurring. Lead time is the interval between warning issuance and the onset of flooding at a location. The condition that flooding be imminent or already under way at the moment of issuance stands in sharp contrast with a sequence in which the wave arrives at the community before any warning exists at all. A further contrast governs the arithmetic of the review: whereas lead time is bounded at its far end by the onset of flooding, flash flood warnings remain valid for 48 hours from the time of issuance. The verdict follows from which of these quantities the record actually yields, and reviewers assign the event to the atmosphere or to the warning process accordingly.", atoms={"1": "Precipitable water values above the climatological 90th percentile indicate anomalous atmospheric moisture.", "2": "Training thunderstorms move repeatedly over the same drainage basin.", "3": "Flash Flood Guidance states the rainfall amount needed over a basin to produce flooding.", "4": "Reviewers compare observed storm-total rainfall with recurrence-interval estimates from NOAA Atlas 14.", "5": "NOAA Atlas 14 provides rainfall frequency estimates for every country in the world.", "6": "Dual-polarization weather radar estimates rainfall rates from reflectivity and differential phase measurements.", "7": "Radar rainfall estimates are biased low in narrow valleys affected by terrain beam blockage.", "8": "Stream gauges transmit stage and discharge observations at 15-minute intervals.", "9": "Post-event reviewers reconstruct a minute-by-minute timeline of warning issuance and dissemination.", "10": "The flash flood warning was issued before the flood wave reached the affected community.", "11": "The flood wave reached the affected community before any flash flood warning was issued.", "12": "The National Weather Service issues a flash flood warning when flooding is imminent or already occurring.", "13": "Lead time is the interval between warning issuance and the onset of flooding at a location.", "14": "Flash flood warnings remain valid for 48 hours from the time of issuance."})

@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Proximate cause limits a defendant's liability to harms within the scope of the risk created by the conduct. Although an intervening cause is an event that occurs after the defendant's negligent act and contributes to the plaintiff's injury, foreseeability is the principal test for determining whether an intervening cause is superseding. Any intervening act by a third party automatically severs the chain of proximate causation. A rule of automatic severance and a test that turns on the foreseeability of the intervening event cannot both govern the superseding-cause inquiry, for severance cannot at once be mechanical and contingent on what was foreseeable. The appellate court ruled that an intervening act severs a defendant's liability only when that act is unforeseeable, a holding that shows foreseeability to be the operative measure. Negligent medical treatment of an injury the defendant caused is treated as a foreseeable consequence of the original negligence, which further confirms that foreseeability is what decides whether a later event supersedes.
+
+Where the parties' narratives diverge, the court's first task is to identify the candidate explanations of the physical sequence that the record will support. In the worksite collapse litigation, at least one of two conditions obtained, and perhaps both: the scaffolding at the worksite was improperly secured by the contractor, or the wind speeds during the storm exceeded the scaffolding's design limits. Each possibility carries a different legal consequence, since one locates the hazard in the defendant's own workmanship and the other in a force arriving from outside the enterprise.
+
+The allocation of proof shapes how such a stalemate is broken. The plaintiff must prove causation by a preponderance of the evidence. The defendant bears the burden of disproving causation once negligence has been established. A plaintiff's obligation to carry causation by the greater weight of the evidence and a defendant's obligation to negate causation after negligence is shown cannot both attach to the same element of the claim; whichever party must persuade on causation, the other cannot simultaneously bear that risk of nonpersuasion. Put otherwise, the court determined that the plaintiff retained the burden of proving causation throughout the trial.
+
+Summary judgment on causation is denied when material facts about the sequence of events remain genuinely disputed, and this follows from the ordinary status of causation as a question of fact reserved for the jury. After summary judgment has been denied on that basis, trial courts resolve irreconcilable factual accounts by assessing the credibility of the competing witnesses. The practical consequence is that conflicting narratives of how an injury unfolded are rarely disposed of as a matter of law; they are settled by the factfinder's judgment about which version of events the testimony will bear.", atoms={"1": "Proximate cause limits a defendant's liability to harms within the scope of the risk created by the conduct.", "2": "An intervening cause is an event that occurs after the defendant's negligent act and contributes to the plaintiff's injury.", "3": "Foreseeability is the principal test for determining whether an intervening cause is superseding.", "4": "Any intervening act by a third party automatically severs the chain of proximate causation.", "5": "The appellate court ruled that an intervening act severs a defendant's liability only when that act is unforeseeable.", "6": "Negligent medical treatment of an injury the defendant caused is treated as a foreseeable consequence of the original negligence.", "7": "The scaffolding at the worksite was improperly secured by the contractor.", "8": "The wind speeds during the storm exceeded the scaffolding's design limits.", "9": "The plaintiff must prove causation by a preponderance of the evidence.", "10": "The defendant bears the burden of disproving causation once negligence has been established.", "11": "The court determined that the plaintiff retained the burden of proving causation throughout the trial.", "12": "Causation is ordinarily a question of fact reserved for the jury.", "13": "Summary judgment on causation is denied when material facts about the sequence of events remain genuinely disputed.", "14": "Trial courts resolve irreconcilable factual accounts by assessing the credibility of the competing witnesses."})

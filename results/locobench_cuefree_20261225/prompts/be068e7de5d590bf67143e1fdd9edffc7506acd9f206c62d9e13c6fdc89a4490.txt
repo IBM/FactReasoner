@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication begins by acknowledging that texts and strata answer different questions: a scribe records what mattered to a court, whereas a destruction horizon records only that a building burned. Radiocarbon dating of destruction layers supplies a chronology independent of the textual record, and it shows that the Late Bronze Age collapse unfolded across the eastern Mediterranean between roughly 1200 and 1150 BCE. By contrast, dendrochronological sequences fix the onset of the collapse precisely to the year 1177 BCE. That precision cannot be squared with the documentary history of the figure, for a chronological review panel ultimately determined that 1177 BCE is a symbolic marker derived from Egyptian records rather than a tree-ring-fixed date.
+
+Within the textual record itself, the first task is to establish who is speaking and when. Inscriptions at Medinet Habu record Ramesses III's battles against a coalition known as the Sea Peoples. The Medinet Habu reliefs date the great naval battle against the Sea Peoples to the eighth year of Merneptah; such an attribution cannot stand together with the fact that it is Ramesses III whose campaigns those same temple walls commemorate. Cuneiform tablets from Ugarit describe hostile ships appearing off the Syrian coast, raiders sighted there before Ramesses III ever joined battle with the coalition, even though the surviving cuneiform archives preserve the perspectives of palace elites rather than rural populations.
+
+Where independent lines of inquiry converge, an account becomes much harder to resist. The Hittite capital Hattusa ceased to function as an imperial centre around 1200 BCE, an outcome brought about by a protracted failure of rainfall across the region, and its abandonment shows that the Hittite empire ceased to exist as a political entity in the early twelfth century BCE; in other words, Hittite imperial rule came to an end during the first decades of the 1100s BCE. The force of the inference lies in the fact that the stratigraphic evidence of abandonment was not curated by anyone with an interest in how the dynasty would be remembered.
+
+The proxies that settle such questions are precisely those no scribe shaped. Pollen cores from the Sea of Galilee indicate a period of reduced rainfall between about 1250 and 1100 BCE. The dossier is a varied one, and Egyptian records document shipments of grain sent to the land of Hatti during a famine. The best-known modern synthesis takes a wide view of causation: Eric Cline attributes the collapse to a systems failure involving multiple interlocking causes. Adjudication, on this model, is less a verdict for one kind of source against another than a ranking of constraints: chronologies anchored outside the archives fix the sequence of events, the archives explain what contemporaries understood themselves to be facing, and only a narrative that survives both sets of limits earns provisional assent.", atoms={"1": "Radiocarbon dating of destruction layers supplies a chronology independent of the textual record.", "2": "The Late Bronze Age collapse unfolded across the eastern Mediterranean between roughly 1200 and 1150 BCE.", "3": "Dendrochronological sequences fix the onset of the collapse precisely to the year 1177 BCE.", "4": "A chronological review panel ultimately determined that 1177 BCE is a symbolic marker derived from Egyptian records rather than a tree-ring-fixed date.", "5": "Inscriptions at Medinet Habu record Ramesses III's battles against a coalition known as the Sea Peoples.", "6": "The Medinet Habu reliefs date the great naval battle against the Sea Peoples to the eighth year of Merneptah.", "7": "Cuneiform tablets from Ugarit describe hostile ships appearing off the Syrian coast.", "8": "The surviving cuneiform archives preserve the perspectives of palace elites rather than rural populations.", "9": "The Hittite capital Hattusa ceased to function as an imperial centre around 1200 BCE.", "10": "The Hittite empire ceased to exist as a political entity in the early twelfth century BCE.", "11": "Hittite imperial rule came to an end during the first decades of the 1100s BCE.", "12": "Pollen cores from the Sea of Galilee indicate a period of reduced rainfall between about 1250 and 1100 BCE.", "13": "Egyptian records document shipments of grain sent to the land of Hatti during a famine.", "14": "Eric Cline attributes the collapse to a systems failure involving multiple interlocking causes."})

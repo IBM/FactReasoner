@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Disputes of this kind are not settled by asking which team ran the more careful study; they are settled by building replications whose structure makes the two rival explanations empirically separable. The facial feedback hypothesis supplies the clearest worked example. The original 1988 experiment enrolled more than 500 participants, and its finding stood for nearly three decades before a coordinated multi-site replication was finally mounted. Seventeen laboratories contributed data to the 2016 Registered Replication Report; the result of enlisting that many sites is that multi-laboratory designs permit estimation of heterogeneity in effect sizes across sites. Variation of that kind is the central diagnostic: if unmeasured local conditions carry the effect, laboratories should diverge sharply from one another, whereas if the effect is simply not there, they should converge on a null.
+
+The outcome was unambiguous. The pooled effect estimate across the seventeen replication laboratories was indistinguishable from zero; in other words, the combined replication data showed no detectable influence of pen position on funniness ratings, and it is the material assembled by those seventeen contributing laboratories that establishes this absence. Defenders of the original result answered on procedural rather than statistical grounds. Fritz Strack reviewed and approved the replication protocol before data collection began, and he later argued that the video cameras recording participants undermined the replication attempt. A design signed off on in advance by its own originator cannot be squared with the charge that the recording arrangements it specified spoiled the test.
+
+The adjudication then turns on what a null of this precision licenses. Because no trace of a pen-position influence survived pooling, the evidence indicates that the original 1988 estimate of the effect was larger than the true population effect. The complaint about recording equipment amounts, restated in more general terms, to the claim that the replication sessions contained procedural features that were absent from the original 1988 sessions. At least one of these two accounts holds, and perhaps both do: either the first estimate ran ahead of reality, or the later sessions introduced something the earlier ones lacked. Noah, Schul and Mayo published a direct test of the camera hypothesis in 2018. Low between-laboratory heterogeneity weakens the argument that local procedural variation explains a null replication.
+
+Several further particulars belong to the record. The original and replication studies both used cartoons drawn by Gary Larson. Noah and colleagues reported a facial feedback effect in sessions conducted without cameras. Strack, by contrast, endorsed the conclusion that his 1988 finding was a false positive. The lesson is methodological. What resolves a contest between falsity and infidelity is never a declaration about who was faithful to the original design, but a chain of evidence: a pre-registered pooled estimate, a direct measure of dispersion across sites, and an experiment aimed squarely at the procedural difference alleged to matter.", atoms={"1": "The original 1988 experiment enrolled more than 500 participants.", "2": "Seventeen laboratories contributed data to the 2016 Registered Replication Report.", "3": "Multi-laboratory designs permit estimation of heterogeneity in effect sizes across sites.", "4": "The pooled effect estimate across the seventeen replication laboratories was indistinguishable from zero.", "5": "The combined replication data showed no detectable influence of pen position on funniness ratings.", "6": "Fritz Strack reviewed and approved the replication protocol before data collection began.", "7": "Strack argued that the video cameras recording participants undermined the replication attempt.", "8": "The original 1988 estimate of the effect was larger than the true population effect.", "9": "The replication sessions contained procedural features that were absent from the original 1988 sessions.", "10": "Noah, Schul and Mayo published a direct test of the camera hypothesis in 2018.", "11": "Low between-laboratory heterogeneity weakens the argument that local procedural variation explains a null replication.", "12": "The original and replication studies both used cartoons drawn by Gary Larson.", "13": "Noah and colleagues reported a facial feedback effect in sessions conducted without cameras.", "14": "Strack endorsed the conclusion that his 1988 finding was a false positive."})

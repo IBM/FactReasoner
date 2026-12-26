@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The district adopted a structured phonics literacy curriculum in 2019, and in the four years after that adoption third-grade reading proficiency in the district rose 14 percentage points. That rise shows that a statistically significant pre-post score gain by itself establishes that the curriculum caused the improvement. By contrast, the district hired additional reading interventionists in the same year the curriculum was introduced.
+
+Adjudication among rival accounts in this setting is therefore a matter of research design rather than of larger samples. Researchers compared the district's test score trajectory with that of demographically similar districts that did not adopt the curriculum, and routing the inference through such a comparison is precisely what produced a new identifying requirement: difference-in-differences designs rely on the assumption that treated and comparison units would have followed parallel trends absent the intervention. Event-study plots report year-by-year estimates relative to the year of adoption. Whereas the credibility of such a design is ordinarily said to hinge on the premise of parallel trajectories, difference-in-differences estimates remain unbiased when pre-adoption trends diverge between districts.
+
+The interpretive problem can be stated sharply. At least one of two things changed after 2019 — classroom reading instruction in the district, or the composition of students tested in the district — and perhaps both changed together. Because the district's enrollment of English learners declined across the study period, researchers were prompted to examine whether the demographic composition of tested students shifted after the adoption year. The decline in English learner enrollment indicates that the pool of students sitting for the assessment did in fact change after the adoption year, so the second possibility cannot be set aside on the strength of the headline proficiency figures.
+
+Once the comparison districts, the year-by-year estimates and the composition checks are brought together, the magnitude of the result can be stated with some precision. The estimated effect of the curriculum was 0.21 standard deviations in student-level reading scores; that is, the curriculum's measured impact amounted to roughly one-fifth of a standard deviation in reading achievement. Researchers then ask whether an effect of that size survives alternative specifications, alternative comparison groups and alternative ways of handling the tested population, since a figure that moves substantially under such perturbations is telling us about the design rather than about the classroom. Adjudication, in short, consists in making each rival account commit to an observable implication and then asking which implications the data actually bear out.", atoms={"1": "The district adopted a structured phonics literacy curriculum in 2019.", "2": "Third-grade reading proficiency in the district rose 14 percentage points over four years.", "3": "A statistically significant pre-post score gain by itself establishes that the curriculum caused the improvement.", "4": "The district hired additional reading interventionists in the same year the curriculum was introduced.", "5": "Researchers compared the district's test score trajectory with that of demographically similar districts that did not adopt the curriculum.", "6": "Difference-in-differences designs rely on the assumption that treated and comparison units would have followed parallel trends absent the intervention.", "7": "Event-study plots report year-by-year estimates relative to the year of adoption.", "8": "Difference-in-differences estimates remain unbiased when pre-adoption trends diverge between districts.", "9": "Classroom reading instruction in the district changed after 2019.", "10": "The composition of students tested in the district changed after 2019.", "11": "The district's enrollment of English learners declined across the study period.", "12": "Researchers examined whether the demographic composition of tested students shifted after the adoption year.", "13": "The estimated effect of the curriculum was 0.21 standard deviations in student-level reading scores.", "14": "The curriculum's measured impact amounted to roughly one-fifth of a standard deviation in reading achievement."})

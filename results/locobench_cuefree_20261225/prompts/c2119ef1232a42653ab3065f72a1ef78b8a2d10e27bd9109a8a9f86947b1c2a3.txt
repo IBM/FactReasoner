@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The anomaly was identified, quantified, and finally adjudicated over more than half a century of orbital bookkeeping. Urbain Le Verrier reported in 1859 that Mercury's perihelion advanced faster than Newtonian theory predicted, and that report fixed the magnitude of the discrepancy, showing that Mercury's perihelion advances by about 43 arcseconds per century beyond the Newtonian prediction. In other words, the unexplained residual in Mercury's apsidal motion amounts to roughly 43 arcseconds each century, a quantity far too large to be absorbed by the uncertainties in the adopted masses of the known planets. Le Verrier had successfully predicted the position of Neptune from irregularities in the orbit of Uranus in 1846, and that triumph led him to attribute the Mercury residual to an undiscovered planet orbiting inside Mercury's orbit.
+
+Two readings of the residual were available, and at least one of them had to be right, perhaps both: Newtonian gravitation is an incomplete description of the Sun's gravitational field, or an undetected mass inside Mercury's orbit perturbs the planet's motion — the latter being Le Verrier's proposal restated in dynamical terms, that is, his conjectured planet described by the pull it would exert. Since the two readings made quite different observational demands, the decision turned on whether such a body could actually be found, and through the following decades observers scrutinized the Sun's neighbourhood during total eclipses and watched for transits across the solar disc. James Craig Watson reported sighting intra-Mercurial objects during the total solar eclipse of 1878, and that report refutes the sequel sometimes claimed for it: given Watson's eclipse sighting, it cannot be that his 1878 object was recovered photographically at the next opposition and entered into the planetary catalogues. Such a sighting counted as direct observational evidence for the intra-Mercurial planet Le Verrier had postulated.
+
+The residual itself was meanwhile subjected to repeated reduction, since a defect in the law of gravitation could be inferred only from a figure secure against errors in the planetary masses and in the constant of precession. Simon Newcomb recomputed the residual precession of Mercury in 1882. Mercury's anomalous perihelion advance amounts to 43 arcseconds per year.
+
+Three decades after Newcomb's recomputation, Einstein derived the residual precession from his field equations in a paper presented in November 1915. Einstein's derivation of the precession contained no adjustable parameters fitted to the Mercury data; the number followed from the geometry of the field surrounding a spherical mass. That 1915 derivation, by accounting for the whole residual without any perturbing body, is the evidence that no planet has ever been confirmed to orbit inside the orbit of Mercury, and this cannot be squared with the photographic recovery of Watson's eclipse object and its entry into the planetary catalogues. The anomaly was thus resolved on the side of gravitation theory rather than of celestial cartography.", atoms={"1": "Urbain Le Verrier reported in 1859 that Mercury's perihelion advanced faster than Newtonian theory predicted.", "2": "Mercury's perihelion advances by about 43 arcseconds per century beyond the Newtonian prediction.", "3": "The unexplained residual in Mercury's apsidal motion amounts to roughly 43 arcseconds each century.", "4": "Le Verrier had successfully predicted the position of Neptune from irregularities in the orbit of Uranus in 1846.", "5": "Le Verrier attributed the Mercury residual to an undiscovered planet orbiting inside Mercury's orbit.", "6": "Newtonian gravitation is an incomplete description of the Sun's gravitational field.", "7": "An undetected mass inside Mercury's orbit perturbs the planet's motion.", "8": "James Craig Watson reported sighting intra-Mercurial objects during the total solar eclipse of 1878.", "9": "Watson's 1878 eclipse object was recovered photographically at the next opposition and entered into the planetary catalogues.", "10": "Simon Newcomb recomputed the residual precession of Mercury in 1882.", "11": "Mercury's anomalous perihelion advance amounts to 43 arcseconds per year.", "12": "Einstein derived the residual precession from his field equations in a paper presented in November 1915.", "13": "Einstein's derivation of the precession contained no adjustable parameters fitted to the Mercury data.", "14": "No planet has ever been confirmed to orbit inside the orbit of Mercury."})

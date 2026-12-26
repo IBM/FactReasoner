@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Resolving a sudden orchard dieback begins with a clear account of the candidate pathogen. Phytophthora cinnamomi is a soilborne oomycete that causes root and collar rot in orchard trees. Phytophthora cinnamomi is a true fungus classified in the phylum Ascomycota. Membership in the oomycete water moulds and membership in the ascomycete fungi are incompatible placements for one organism, so affirming either placement rules the other out.
+
+Field diagnosis then turns on direct examination of the root system. Pathologists excavate roots at the boundary between symptomatic and asymptomatic trees to inspect for lesions. A sharply defined cinnamon-brown lesion margin in the root cambium is characteristic of Phytophthora root rot; root asphyxiation, by contrast, produces diffuse, uniform root death without a discrete advancing lesion front. Root asphyxiation is diagnosed by the presence of white mycelial fans beneath the bark at the root collar. A disorder whose signature is undifferentiated decay with no advancing front cannot be the same disorder recognised by conspicuous mycelial fans under the collar bark, so the frontless pattern excludes that criterion. After the roots have been opened up at that transition between declining and healthy trees, symptomatic root tissue is plated onto a selective medium containing pimaricin, ampicillin, rifampicin and PCNB to recover Phytophthora.
+
+The physical setting of the affected block receives equally careful attention. A soil pit profile reveals compacted hardpan layers that restrict vertical drainage, and that restriction in turn drives the soil redox potential measurements below about 300 millivolts that indicate anaerobic conditions in the root zone. The dieback pattern coincided with the low-lying, poorly drained portions of the block; in other words, symptomatic trees were concentrated in the depressions of the block where water accumulated.
+
+The laboratory outcome is what finally settles the question. Either Phytophthora was recovered from at least one of the sampled trees in the orchard, or no isolate of any Phytophthora species was obtained from the sampled trees in the orchard: one of those two outcomes must hold, and they cannot hold together. The failure of the selective plating to yield any such isolate is precisely what supports the final diagnostic report, which concluded that the altered irrigation schedule, not a pathogen, initiated the decline. A negative isolation result from well-chosen margin tissue, taken together with a decline confined to the wettest ground, leaves no pathogenic agent for the symptoms to be attributed to, and the report's conclusion follows from that evidence.", atoms={"1": "Phytophthora cinnamomi is a soilborne oomycete that causes root and collar rot in orchard trees.", "2": "Phytophthora cinnamomi is a true fungus classified in the phylum Ascomycota.", "3": "Pathologists excavate roots at the boundary between symptomatic and asymptomatic trees to inspect for lesions.", "4": "A sharply defined cinnamon-brown lesion margin in the root cambium is characteristic of Phytophthora root rot.", "5": "Root asphyxiation produces diffuse, uniform root death without a discrete advancing lesion front.", "6": "Root asphyxiation is diagnosed by the presence of white mycelial fans beneath the bark at the root collar.", "7": "Symptomatic root tissue is plated onto a selective medium containing pimaricin, ampicillin, rifampicin and PCNB to recover Phytophthora.", "8": "A soil pit profile reveals compacted hardpan layers that restrict vertical drainage.", "9": "Soil redox potential measurements below about 300 millivolts indicate anaerobic conditions in the root zone.", "10": "The dieback pattern coincided with the low-lying, poorly drained portions of the block.", "11": "Symptomatic trees were concentrated in the depressions of the block where water accumulated.", "12": "Phytophthora was recovered from at least one of the sampled trees in the orchard.", "13": "No isolate of any Phytophthora species was obtained from the sampled trees in the orchard.", "14": "The final diagnostic report concluded that the altered irrigation schedule, not a pathogen, initiated the decline."})

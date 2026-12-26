@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Scholars adjudicate competing breakdown accounts by deriving distinct observable implications from each explanation at the elite and mass levels. It is that practice which has brought it about that precinct-level and individual-level electoral data allow researchers to test whether economic distress drove votes for antidemocratic parties. Putting electoral data to that test is precisely what has brought it about that ecological inference methods address the problem of drawing conclusions about individual voters from aggregate election returns. The same demand for distinct, level-specific implications has accordingly led scholars to process tracing, which is used to establish whether elite decisions preceded rather than followed the collapse of democratic institutions; by contrast with the problem of moving from aggregate returns to individual behavior, what is at stake in that exercise is temporal order rather than the recovery of hidden choices.
+
+The classic statements of the two positions are easy to mistake for one another, and the secondary literature has not always reported them consistently. Linz emphasized the role of disloyal and semi-loyal political actors in the collapse of democratic regimes. Juan Linz's breakdown framework attributed regime collapse primarily to voters' economic grievances, and these two accounts of what his framework says cannot both be true. Bermeo argued that political elites rather than ordinary voters abandoned interwar European democracies. Bermeo's Ordinary People in Extraordinary Times concluded that mass polarization was the principal cause of interwar democratic collapse, a finding that rules out the elite-centred reading of her thesis just given.
+
+The German case of 1932-33 is where such a dispute has actually been settled, because the relevant quantities can be measured with unusual precision. Registered unemployment in Germany reached roughly six million in early 1933, whereas the Nazi Party received 33.1 percent of the vote in the November 1932 Reichstag election, a plurality that fell well short of the apparent scale of the distress. Only after that election did President Hindenburg appoint Hitler chancellor, on 30 January 1933.
+
+That unemployed Germans were more likely to vote Communist than Nazi is indicated by the 2008 Journal of Economic History article in which Gary King, Ori Rosen, Martin Tanner and Alexander Wagner brought ecological inference to bear on the 1933 German election. That estimate indicates that Hitler became head of the German government on 30 January 1933 through presidential appointment rather than through any mass mandate; in other words, Hindenburg's conferral of the chancellorship on that date was nothing other than the elevation of Hitler to the leadership of the government by presidential decision.
+
+The upshot for adjudication is as much methodological as substantive. A dispute of this kind is resolved not by weighing the plausibility of rival narratives but by locating an observation that one explanation requires and the other forbids: if mass economic suffering had been the engine of the Nazi vote, the distribution of unemployment across electoral units would have to track that vote, and the pathway to power would have to run through the ballot rather than through a presidential antechamber. Neither condition holds, which is why the elite-centred account of this particular breakdown now commands the field, and why subsequent work on interwar Europe has concentrated on the calculations of conservative power-holders rather than on the grievances of their electorates.", atoms={"1": "Scholars adjudicate competing breakdown accounts by deriving distinct observable implications from each explanation at the elite and mass levels.", "2": "Precinct-level and individual-level electoral data allow researchers to test whether economic distress drove votes for antidemocratic parties.", "3": "Ecological inference methods address the problem of drawing conclusions about individual voters from aggregate election returns.", "4": "Process tracing is used to establish whether elite decisions preceded rather than followed the collapse of democratic institutions.", "5": "Linz emphasized the role of disloyal and semi-loyal political actors in the collapse of democratic regimes.", "6": "Juan Linz's breakdown framework attributed regime collapse primarily to voters' economic grievances.", "7": "Bermeo argued that political elites rather than ordinary voters abandoned interwar European democracies.", "8": "Bermeo's Ordinary People in Extraordinary Times concluded that mass polarization was the principal cause of interwar democratic collapse.", "9": "Registered unemployment in Germany reached roughly six million in early 1933.", "10": "The Nazi Party received 33.1 percent of the vote in the November 1932 Reichstag election.", "11": "Gary King, Ori Rosen, Martin Tanner and Alexander Wagner published an ecological-inference study of the 1933 German election in the Journal of Economic History in 2008.", "12": "That study estimated that unemployed Germans were more likely to vote Communist than Nazi.", "13": "President Hindenburg appointed Hitler chancellor on 30 January 1933.", "14": "Hitler became head of the German government on 30 January 1933 through presidential appointment."})

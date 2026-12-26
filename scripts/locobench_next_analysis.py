@@ -265,8 +265,8 @@ def plot(report):
     import matplotlib.pyplot as plt
     models=[('gpt6','GPT-6'),('gptoss','gpt-oss'),('muse_none','Muse')];colors={'lcs':'#b8d4eb','rating':'#f0c9b2','weighted':'#c9ddbd'}
     fig,axs=plt.subplots(1,3,figsize=(11,3.5),layout='constrained')
-    for ax,(typ,metric,title) in zip(axs,[('ALL_INCREASE','joint','Improving ladders'),('ORDER','kept','Paragraph order'),('CONTROL','kept','Paraphrase control')]):
-        for j,(method,label) in enumerate([('lcs','LCS'),('rating','Direct rating')]):
+    for ax,(typ,metric,title) in zip(axs,[('ALL_INCREASE','joint','Increasing ladders'),('ORDER','kept','Paragraph order'),('CONTROL','kept','Paraphrase control')]):
+        for j,(method,label) in enumerate([('lcs','LCS'),('rating','Fine rating')]):
             for i,(model,_) in enumerate(models):
                 s=report['summaries'].get(f'E6/full/{model}/5/{typ}')
                 if not s:continue
@@ -277,7 +277,7 @@ def plot(report):
     fig.savefig(C.OUT/'full_release_comparison.pdf');plt.close(fig)
     fig,axs=plt.subplots(1,3,figsize=(11,3.3),layout='constrained')
     for ax,(model,name) in zip(axs,models):
-        for method,label,task in [('lcs','LCS','graph'),('rating','Direct rating','rating')]:
+        for method,label,task in [('lcs','LCS','graph'),('rating','Fine rating','rating')]:
             xs=[];ys=[];lower=[];upper=[]
             for budget in (1,3,5):
                 s=report['summaries'].get(f'E6/full/{model}/{budget}/ALL_INCREASE')
@@ -290,7 +290,7 @@ def plot(report):
     fig.savefig(C.OUT/'resource_curves.pdf');plt.close(fig)
     fig,axs=plt.subplots(1,2,figsize=(8,3.7),layout='constrained')
     for ax,(ex,condition,title,admission) in zip(axs,[('E4a','combined','Matched short/long ladders','matched'),('E4b','pair','Stance-preserving decoys','decoy')]):
-        for j,(method,label) in enumerate([('lcs','LCS'),('rating','Direct rating')]):
+        for j,(method,label) in enumerate([('lcs','LCS'),('rating','Fine rating')]):
             for i,(model,_) in enumerate(models):
                 s=report['summaries'].get(f'{ex}/{condition}/{model}/5/ALL_INCREASE')
                 if not s:continue
@@ -307,7 +307,7 @@ def plot(report):
     fig,axs=plt.subplots(1,3,figsize=(11,3.8),layout='constrained')
     for ax,(ex,contrast,title) in zip(axs,[('E5a','full_minus_passages','Full minus edited passages'),('E5a','full_minus_windows','Full minus local windows'),('E5b','far_minus_near','Far minus near')]):
         ax.axhline(0,color='#777777',linewidth=.7)
-        for j,(method,label) in enumerate([('lcs','LCS'),('rating','Direct rating')]):
+        for j,(method,label) in enumerate([('lcs','LCS'),('rating','Fine rating')]):
             for i,(model,_) in enumerate(models):
                 s=report['paired_conditions'].get(f'{ex}/{contrast}/{model}/5')
                 if not s or not s['families']:continue

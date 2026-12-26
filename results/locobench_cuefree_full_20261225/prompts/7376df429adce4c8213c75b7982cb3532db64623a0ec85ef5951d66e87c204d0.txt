@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The U.S. Census Bureau reports that women's median annual earnings for full-time, year-round work were about 84 percent of men's in 2022. The dispute over how to read that figure starts from two candidate sources, and at least one of them holds, perhaps both: men and women in the United States labor market are distributed unevenly across occupations and industries, and some employers pay lower wages to women than to equally productive men. The adjudication has proceeded by decomposition, by quasi-experiment, and by audit.
+
+Blau and Kahn's 2017 Journal of Economic Literature survey decomposed the gender wage gap using Oaxaca-Blinder techniques. That decomposition refutes the claim that measured differences in education and work experience fully account for the gender wage gap: once the survey's decomposition is in hand, that claim cannot be true. The uneven distribution of men and women across occupations and industries produced one of that survey's central numbers: Blau and Kahn found that occupational and industry differences accounted for roughly half of the explained portion of the gender wage gap. Such a result cannot be squared with the proposition that measured differences in education and work experience fully account for the gender wage gap. Whereas the explained portion yields in this way to observable characteristics, the unexplained residual accounted for about 38 percent of the gender wage gap in 2010; in other words, roughly 38 percent of the 2010 gender pay differential remained unaccounted for by measured worker and job characteristics.
+
+Claudia Goldin's 2014 American Economic Association presidential address attributed the remaining gap largely to nonlinear returns to long and inflexible work hours. Bertrand, Goldin, and Katz found that the earnings gap among University of Chicago MBA graduates widened in the years following graduation, a widening that shows career interruptions and shorter weekly hours to be the principal drivers of that gap. The mechanism thereby identified, namely the penalties attached to time away from work and to reduced weekly hours, confirms Goldin's reading of the residual.
+
+Chronologically, the Danish evidence came afterward; only in the years following that presidential address did the child-penalty literature acquire its canonical form. Child penalty estimates in Denmark were produced with event-study designs centered on the birth of a first child. Kleven, Landais, and Søgaard worked with population registers spanning several decades, and they found that Danish mothers' earnings fully recover within three years of childbirth. By contrast, the laboratory experiment by Correll, Benard, and Paik showed that mothers received fewer callbacks than equally qualified childless women.
+
+The settlement reached in this literature is therefore a division of explanatory labor rather than a verdict for one camp. Decomposition fixes how much of the differential measured characteristics absorb, models of hours and time away from work interpret a substantial part of what remains, and experimental evidence locates employer treatment of women with children at precisely the point where productivity is held constant by design.", atoms={"1": "The U.S. Census Bureau reports that women's median annual earnings for full-time, year-round work were about 84 percent of men's in 2022.", "2": "Men and women in the United States labor market are distributed unevenly across occupations and industries.", "3": "Some employers pay lower wages to women than to equally productive men.", "4": "Blau and Kahn's 2017 Journal of Economic Literature survey decomposed the gender wage gap using Oaxaca-Blinder techniques.", "5": "Blau and Kahn concluded that measured differences in education and work experience fully account for the gender wage gap.", "6": "Blau and Kahn found that occupational and industry differences accounted for roughly half of the explained portion of the gender wage gap.", "7": "The unexplained residual accounted for about 38 percent of the gender wage gap in 2010.", "8": "Roughly 38 percent of the 2010 gender pay differential remained unaccounted for by measured worker and job characteristics.", "9": "Claudia Goldin's 2014 American Economic Association presidential address attributed the remaining gap largely to nonlinear returns to long and inflexible work hours.", "10": "Bertrand, Goldin, and Katz found that the earnings gap among University of Chicago MBA graduates widened in the years following graduation.", "11": "Bertrand, Goldin, and Katz identified career interruptions and shorter weekly hours as the principal drivers of the MBA earnings gap.", "12": "Child penalty estimates in Denmark were produced with event-study designs centered on the birth of a first child.", "13": "Kleven, Landais, and S\u00f8gaard found that Danish mothers' earnings fully recover within three years of childbirth.", "14": "The laboratory experiment by Correll, Benard, and Paik showed that mothers received fewer callbacks than equally qualified childless women."})

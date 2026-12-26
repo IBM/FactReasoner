@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The adjudication proceeded by testing two fully specified alternatives against each independent body of evidence. Marija Gimbutas formulated the Kurgan hypothesis, placing the Proto-Indo-European homeland in the Pontic–Caspian steppe. Colin Renfrew's Anatolian hypothesis, by contrast, tied Indo-European dispersal to the spread of farming out of Anatolia around 7000 BCE. Renfrew's Anatolian hypothesis located the homeland in the Balkans and dated the dispersal to 5000 BCE; a dispersal carried out of Anatolia by farmers around 7000 BCE and a Balkan origin at 5000 BCE cannot both be true of the same proposal, so one of the two characterizations must be set aside before the model can be tested at all.
+
+Lexical reconstruction supplied the chronological lever that made the dispute decidable. Reconstructed Proto-Indo-European contains an inherited term for wheel, *kʷekʷlos, and because each branch inherits rather than borrows this lexeme, the material record of wheeled transport bears directly as evidence on the age of the parent speech community. Archaeological evidence places the earliest wheeled vehicles no earlier than about 3500 BCE, and that chronology shows that Proto-Indo-European was still a unified language after the mid-fourth millennium BCE. Radiocarbon dates place the earliest wagon burials in the sixth millennium BCE, a result that cannot be squared with a terminus of about 3500 BCE for the first wheeled vehicles; the two chronologies cannot both stand, and comparativists had to determine which calibration to discard.
+
+A further line of argument turned on the status of the oldest documented branch. Even though the Anatolian branch lacks much of the wheeled-vehicle terminology reconstructed for the other branches, Hittite is the earliest attested Indo-European language, recorded in cuneiform in the second millennium BCE. Specialists weighed that asymmetry carefully, since a branch may be the first to be written down without being the last to leave the parent community, and the lexical gap was read as a signal of early separation.
+
+Quantitative phylogenetics was recruited as a further arbiter, and its estimates moved as its assumptions were tightened. Gray and Atkinson's 2003 Bayesian phylogenetic analysis yielded a root age of roughly 8700 years before present. Chang and colleagues subsequently imposed ancestry constraints on the language phylogeny in 2015 and obtained a root age near 6000 years before present. The sequence of these published estimates became part of the methodological record on which later reviewers drew.
+
+Archaeogenetics then entered the argument with a different kind of datum. Haak and colleagues reported in 2015 that Corded Ware individuals derived roughly three-quarters of their ancestry from Yamnaya-related populations; whereas in the eastern Mediterranean the picture is otherwise, for ancient DNA from Bronze Age Anatolia shows no detectable Yamnaya steppe ancestry. Either the Bronze Age Anatolian genomes contain no detectable Yamnaya steppe component, or those same genomes carry substantial Yamnaya steppe ancestry: exactly one of these must hold of the sequenced material, and it cannot be both. Resolving which obtains was the pivot on which the genomic contribution to the homeland question ultimately rested.", atoms={"1": "Marija Gimbutas formulated the Kurgan hypothesis, placing the Proto-Indo-European homeland in the Pontic\u2013Caspian steppe.", "2": "Colin Renfrew's Anatolian hypothesis tied Indo-European dispersal to the spread of farming out of Anatolia around 7000 BCE.", "3": "Renfrew's Anatolian hypothesis located the homeland in the Balkans and dated the dispersal to 5000 BCE.", "4": "Reconstructed Proto-Indo-European contains an inherited term for wheel, *k\u02b7ek\u02b7los.", "5": "Archaeological evidence places the earliest wheeled vehicles no earlier than about 3500 BCE.", "6": "The wheeled-vehicle vocabulary implies that Proto-Indo-European was still a unified language after the mid-fourth millennium BCE.", "7": "Radiocarbon dates place the earliest wagon burials in the sixth millennium BCE.", "8": "The Anatolian branch lacks much of the wheeled-vehicle terminology reconstructed for the other branches.", "9": "Hittite is the earliest attested Indo-European language, recorded in cuneiform in the second millennium BCE.", "10": "Gray and Atkinson's 2003 Bayesian phylogenetic analysis yielded a root age of roughly 8700 years before present.", "11": "Chang and colleagues imposed ancestry constraints on the language phylogeny in 2015 and obtained a root age near 6000 years before present.", "12": "Haak and colleagues reported in 2015 that Corded Ware individuals derived roughly three-quarters of their ancestry from Yamnaya-related populations.", "13": "Ancient DNA from Bronze Age Anatolia shows no detectable Yamnaya steppe ancestry.", "14": "Ancient DNA from Bronze Age Anatolia shows substantial Yamnaya steppe ancestry."})

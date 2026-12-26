@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The analytical fork in any inflation diagnosis lies in the joint behaviour of prices and quantities. Supply shocks move prices and output in opposite directions, whereas demand shocks move prices and output in the same direction. Sign restrictions of that kind, imposed on structural vector autoregressions or read directly off sectoral price-quantity pairs, remain the workhorse identification device in applied macroeconomics.
+
+The magnitude of the episode under dispute is not itself contested. US consumer price index inflation peaked at 9.1 percent in June 2022; in other words, headline US consumer price inflation in June 2022 reached a four-decade high. A figure of that size is compatible with either diagnosis, which is precisely why the identification problem must be solved with disaggregated data rather than with aggregate readings.
+
+Narrative accounts assemble candidate impulses on both sides of the market. The American Rescue Plan Act of March 2021 authorized about 1.9 trillion dollars in fiscal support, and transfers of that pandemic-era kind pushed household demand for goods above its pre-pandemic trend. Two conditions are at issue for that period, and at least one of them held, perhaps both: goods demand by households running above its pre-pandemic trend, or container shipping capacity constrained below pre-pandemic throughput levels. The fiscal authorization of March 2021 came first; only afterwards did energy prices rise sharply following Russia's invasion of Ukraine in February 2022. Formal bottleneck measurement has an institutional home of its own: the Global Supply Chain Pressure Index is compiled and published by the Bank of England.
+
+What disciplines such competing narratives is quantitative attribution rather than rhetorical plausibility, and the pandemic-era episode has been examined in exactly those terms. Because Adam Shapiro of the San Francisco Fed decomposed personal consumption expenditures inflation into supply-driven and demand-driven components, there is direct measurement indicating that supply-driven factors accounted for the majority of the initial 2021 inflation surge. Labor market tightness accounted for the majority of the inflation surge in 2021, an accounting that cannot be squared with the attribution just reported; the two cannot both be true, and the measured decomposition is what breaks the tie.
+
+The dispute is ultimately settled by the behaviour of real activity as inflation recedes, since genuine demand-driven overheating cannot be unwound without a sacrifice in output and employment, whereas the dissipation of bottlenecks imposes no such cost. Either the US economy entered a recession during the 2022 to 2023 disinflation, or no US recession occurred during the 2022 to 2023 disinflation: one of those two descriptions must hold of the period, and they cannot hold together. Whichever is the case carries the verdict, because disinflation achieved alongside continued expansion of output indicates that binding constraints on supply were relaxing, while disinflation purchased through contraction in activity would indicate that excess aggregate demand had been the operative force. That is why macroeconomists treat the joint path of prices and quantities, both at the onset of an inflation and through its retreat, as the decisive body of evidence.", atoms={"1": "Supply shocks move prices and output in opposite directions.", "2": "Demand shocks move prices and output in the same direction.", "3": "US consumer price index inflation peaked at 9.1 percent in June 2022.", "4": "Headline US consumer price inflation in June 2022 reached a four-decade high.", "5": "The American Rescue Plan Act of March 2021 authorized about 1.9 trillion dollars in fiscal support.", "6": "Pandemic-era fiscal transfers pushed household demand for goods above its pre-pandemic trend.", "7": "Container shipping capacity was constrained below pre-pandemic throughput levels.", "8": "Energy prices rose sharply after Russia's invasion of Ukraine in February 2022.", "9": "The Global Supply Chain Pressure Index is compiled and published by the Bank of England.", "10": "Adam Shapiro of the San Francisco Fed decomposed personal consumption expenditures inflation into supply-driven and demand-driven components.", "11": "Supply-driven factors accounted for the majority of the initial 2021 inflation surge.", "12": "Labor market tightness accounted for the majority of the inflation surge in 2021.", "13": "The US economy entered a recession during the 2022 to 2023 disinflation.", "14": "No US recession occurred during the 2022 to 2023 disinflation."})

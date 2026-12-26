@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="When a victim organization and the security vendor it has retained disagree about the initial access vector, responders treat the disagreement as a question of recoverable evidence rather than of institutional preference. The victim organization attributed the intrusion to an employee credential stolen in a phishing campaign, and the security vendor attributed the intrusion to an internet-facing Citrix remote access appliance missing a security update; a stolen-credential origin cannot be squared with an unpatched-appliance origin, so the two attributions cannot both be true. Cloud identity platforms retain detailed sign-in logs indefinitely by default. Because that indefinite retention guarantees that the relevant record still exists, and because the organization's own account points to a credential stolen by phishing, incident responders collect authentication logs from the organization's identity provider to look for anomalous logins.
+
+The vendor's competing account, placing the origin in an unpatched internet-facing appliance, is what drives the host-side collection that follows. Forensic disk and memory images are acquired from the external-facing appliance before it is rebuilt, and that preserved image set led directly to a comparison of hashes of files on the appliance against the vendor's known-good software manifest.
+
+Discrimination between the two vectors then rests on characteristic artifact patterns. A credential-based intrusion typically shows a successful authentication from an unusual geolocation with no accompanying exploit traffic, and exploitation of an unpatched server typically leaves web shell files or anomalous child processes spawned by the web service account. These two characterizations cannot be squared with each other: the first of them rules out the second, so the two cannot both be true. The manifest comparison carried out on the appliance is what evidences that exploitation pattern in practice: files resident on the device but absent from the vendor's known-good list are precisely the web shell artifacts such an attack leaves behind.
+
+Endpoint detection and response agents capture full packet payloads for all network traffic on a host. Netflow records identify the first inbound connection to the appliance's management interface. Log management practice bears on investigations of this kind, and short log retention periods can destroy evidence of the initial access event before responders arrive. Because that full payload capture is available on every monitored host, responders build a chronological timeline correlating the earliest malicious activity with the earliest unauthorized access event; the timeline is assembled after netflow has pinpointed the first inbound connection to the management interface, and it remains achievable even though short retention windows can erase the record of initial access before investigators are on site.
+
+That timeline is what disposes of the competing attributions. Either the appliance was patched before the intrusion began, or the appliance remained unpatched at the time of the intrusion; one of these must hold and both cannot, and the ordering of the first unauthorized access against the first exploit attempt determines which one the evidence supports.", atoms={"1": "The victim organization attributed the intrusion to an employee credential stolen in a phishing campaign.", "2": "The security vendor attributed the intrusion to an internet-facing Citrix remote access appliance missing a security update.", "3": "Cloud identity platforms retain detailed sign-in logs indefinitely by default.", "4": "Incident responders collect authentication logs from the organization's identity provider to look for anomalous logins.", "5": "Forensic disk and memory images are acquired from the external-facing appliance before it is rebuilt.", "6": "Hashes of files on the appliance were compared against the vendor's known-good software manifest.", "7": "A credential-based intrusion typically shows a successful authentication from an unusual geolocation with no accompanying exploit traffic.", "8": "Exploitation of an unpatched server typically leaves web shell files or anomalous child processes spawned by the web service account.", "9": "Endpoint detection and response agents capture full packet payloads for all network traffic on a host.", "10": "Netflow records identify the first inbound connection to the appliance's management interface.", "11": "Short log retention periods can destroy evidence of the initial access event before responders arrive.", "12": "Responders build a chronological timeline correlating the earliest malicious activity with the earliest unauthorized access event.", "13": "The appliance was patched before the intrusion began.", "14": "The appliance remained unpatched at the time of the intrusion."})

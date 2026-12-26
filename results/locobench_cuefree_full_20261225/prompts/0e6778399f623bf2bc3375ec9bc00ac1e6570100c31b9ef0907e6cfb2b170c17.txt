@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between discrimination and occupational sorting is a problem with a long methodological pedigree. The Oaxaca–Blinder decomposition was introduced in 1973; half a century later, Claudia Goldin was awarded the 2023 Nobel Memorial Prize in Economic Sciences for work on women's labour market outcomes.
+
+Occupational and industry segregation accounts for a substantial share of the explained component in United States wage decompositions, as the unequal distribution of men and women across occupations in the labour market shows. At least one of two mechanisms is at work in generating the aggregate differential, and perhaps both: the unequal allocation of the sexes across occupations, or pay setting that rewards women less than comparable men at one and the same employer. Segregation operates between jobs and can be read off the composition of employment; by contrast, employers pay women less than men holding the same job within the same establishment, which lodges part of the differential inside the firm itself.
+
+The experimental literature enters at precisely this point. Audit and correspondence experiments send employers matched pairs of fictitious job applications that are equivalent except for the applicant's signalled sex. Audit experiments are generally characterised as having weak internal validity and strong external validity. Because correspondence experiments take employer callback or interview-invitation rates as their primary outcome measure, audit designs identify discrimination at the hiring margin rather than in within-firm wage setting. Administrative payroll records, by contrast, observe only workers who were hired, producing a selection problem for inferences about discrimination. Confinement to realised hires cannot be squared with any account on which firm-level pay-setting differentials exhaust the gender pay gap.
+
+Matched employer–employee administrative data allow researchers to estimate firm fixed effects in wage regressions. In such data, firm fixed effects account for the entire gender pay gap. The working resolution is therefore sequential rather than adversarial: experimental estimates discipline what happens at the point of entry, decompositions of payroll data bound the within-establishment component, and neither body of evidence serves as the arbiter of the other.
+
+The historical record narrows the field further. Either the unexplained component of the United States gender pay gap has narrowed since 1980, or it has remained unchanged or widened since 1980 — one of these two holds of the historical series, and not both — and which of them obtains governs how much weight an account of the gap can place on sorting rather than on unequal treatment of equally productive workers.", atoms={"1": "The Oaxaca-Blinder decomposition was introduced in 1973.", "2": "Claudia Goldin was awarded the 2023 Nobel Memorial Prize in Economic Sciences for work on women's labour market outcomes.", "3": "Occupational and industry segregation accounts for a substantial share of the explained component in United States wage decompositions.", "4": "Men and women are distributed unequally across occupations in the labour market.", "5": "Employers pay women less than men holding the same job within the same establishment.", "6": "Audit and correspondence experiments send employers matched pairs of fictitious job applications that are equivalent except for the applicant's signalled sex.", "7": "Audit experiments are generally characterised as having weak internal validity and strong external validity.", "8": "Correspondence experiments use employer callback or interview-invitation rates as their primary outcome measure.", "9": "Audit experiments identify discrimination at the hiring margin rather than in within-firm wage setting.", "10": "Payroll records observe only workers who were hired, producing a selection problem for inferences about discrimination.", "11": "Matched employer-employee administrative data allow researchers to estimate firm fixed effects in wage regressions.", "12": "Firm fixed effects in matched employer-employee data account for the entire gender pay gap.", "13": "The unexplained component of the United States gender pay gap has narrowed since 1980.", "14": "The unexplained component of the United States gender pay gap has remained unchanged or widened since 1980."})

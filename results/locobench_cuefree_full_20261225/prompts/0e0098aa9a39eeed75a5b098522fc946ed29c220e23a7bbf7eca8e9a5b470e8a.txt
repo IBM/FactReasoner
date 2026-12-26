@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating between inheritance and contact is a matter of asking which mechanism could have produced the particular shared feature, and the diagnostics available differ in kind. The comparative method establishes genetic relationship through systematic sound correspondences across the lexicons of two languages. Antoine Meillet, by contrast, treated shared morphological irregularities as the strongest evidence of common descent, since arbitrary paradigmatic anomalies are not the sort of thing a borrowing speech community reproduces wholesale. A further diagnostic concerns the internal stratification of the lexicon. Basic vocabulary such as body-part terms, kinship terms and low numerals is more resistant to borrowing than cultural vocabulary. Numerals are never borrowed between languages.
+
+The signature of contact cuts against the very regularity of correspondence on which the comparative method relies. That loanwords can be dated relative to the sound changes they underwent or escaped follows from their frequent violation of the regular sound laws of the recipient language. Structural resemblance poses a harder problem, because what diffuses in that domain is pattern rather than substance. Structural features such as vowel harmony and verb-final word order spread readily through language contact. Hungarian is a member of the Turkic language family.
+
+The Hungarian case shows how such a dispute is settled on the evidence. Hungarian shares inherited basic vocabulary and verbal morphology with Khanty and Mansi, a correspondence that cannot be squared with membership in the Turkic family and that demonstrates instead that Hungarian belongs to the Uralic language family. That Uralic affiliation is itself the evidence indicating that every Turkic-looking word in Hungarian entered the language through borrowing. Only two outcomes are open here, and exactly one of them can hold: either every Turkic-looking item in the Hungarian lexicon is a loan, or at least one Turkic–Hungarian lexical resemblance is an inheritance from a common ancestor.
+
+Within the borrowed stratum the chronology can be stratified further. At least one of the following is true, and perhaps both: some Turkic words entered Hungarian before the Magyars reached the Carpathian Basin, and some Turkic words entered Hungarian after the Magyars settled in the Carpathian Basin. The decision, in short, rests not on the bare existence of resemblance but on where in the lexicon the resemblance falls, whether it conforms to the sound laws of the recipient language, and whether it reaches into morphological paradigms.", atoms={"1": "The comparative method establishes genetic relationship through systematic sound correspondences across the lexicons of two languages.", "2": "Antoine Meillet treated shared morphological irregularities as the strongest evidence of common descent.", "3": "Basic vocabulary such as body-part terms, kinship terms and low numerals is more resistant to borrowing than cultural vocabulary.", "4": "Numerals are never borrowed between languages.", "5": "Loanwords frequently violate the regular sound laws of the recipient language.", "6": "Loanwords can be dated relative to the sound changes they underwent or escaped.", "7": "Structural features such as vowel harmony and verb-final word order spread readily through language contact.", "8": "Hungarian is a member of the Turkic language family.", "9": "Hungarian shares inherited basic vocabulary and verbal morphology with Khanty and Mansi.", "10": "Hungarian belongs to the Uralic language family.", "11": "Every Turkic-looking word in Hungarian entered the language through borrowing.", "12": "At least one Turkic\u2013Hungarian lexical resemblance is an inheritance from a common ancestor.", "13": "Some Turkic words entered Hungarian before the Magyars reached the Carpathian Basin.", "14": "Some Turkic words entered Hungarian after the Magyars settled in the Carpathian Basin."})

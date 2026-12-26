@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The controversy over the thylacine's demise turned on whether deliberate persecution by settlers or pressures already acting on the species carried the greater weight, and resolving it required a single shared chronology rather than rival anecdotes. The thylacine was a marsupial carnivore endemic to Tasmania at the time of European colonisation, an insular restriction that followed from its disappearance from mainland Australia approximately 3,000 years ago. Any credible attribution therefore had to account for an animal that entered the colonial period as an island endemic, with no continental reservoir from which local losses could be replenished.
+
+Genomic sequencing of thylacine specimens revealed low genetic diversity predating European arrival. The sequencing drew on museum skins and skeletal material held in Australian and European collections, and the resulting portrait of the island population's genetic structure has become a fixed reference point in assessments of the species' resilience, since a narrow genetic base limits the variation available to any population confronting unfamiliar pressures.
+
+The institutional record of persecution is unusually well documented. The Van Diemen's Land Company offered private bounties on thylacines from the 1830s, and only decades afterwards did the Tasmanian parliament introduce a government bounty, in 1888. Because that statutory scheme attached a standing cash value to every animal killed, it paid out 2,184 claims before it was discontinued in 1909. The Tasmanian bounty scheme paid out more than 15,000 claims, a total that cannot be squared with the 2,184 entered against the government scheme; the two tallies cannot both be true.
+
+Settlement also reshaped the island's interior, and at least one of two consequences followed there: thylacine habitat in the Tasmanian Midlands was converted to sheep pasture, or prey availability for thylacines declined across the settled districts of Tasmania, and perhaps both held at once. Either consequence would have narrowed the margin within which a large carnivore could persist in the pastoral belt.
+
+A distemper-like disease was reported among Tasmanian carnivores in the early twentieth century. Researchers compiled bounty payments, museum accessions and sighting reports into a dated records database, and that compilation led Prowse and colleagues to publish a population-viability model of thylacine decline in 2013. Those early twentieth-century reports of sickness among the island's carnivores supplied the evidence on which the 2013 modelling study rested its conclusion that an introduced disease epidemic was the necessary primary driver of the extinction. The published assessment of the competing hypotheses determined that disease was not a necessary component of the extinction and identified bounty-driven hunting as the dominant cause, a determination that the population-viability modelling itself demonstrates; and that determination and the verdict that an epidemic was indispensable cannot both be true, so the attribution rests with the bounty campaign.", atoms={"1": "The thylacine was a marsupial carnivore endemic to Tasmania at the time of European colonisation.", "2": "Thylacines disappeared from mainland Australia approximately 3,000 years ago.", "3": "Genomic sequencing of thylacine specimens revealed low genetic diversity predating European arrival.", "4": "The Van Diemen's Land Company offered private bounties on thylacines from the 1830s.", "5": "The Tasmanian parliament introduced a government bounty on thylacines in 1888.", "6": "The government bounty scheme paid out 2,184 claims before it was discontinued in 1909.", "7": "The Tasmanian bounty scheme paid out more than 15,000 claims.", "8": "Thylacine habitat in the Tasmanian Midlands was converted to sheep pasture.", "9": "Prey availability for thylacines declined across settled districts of Tasmania.", "10": "A distemper-like disease was reported among Tasmanian carnivores in the early twentieth century.", "11": "Researchers compiled bounty payments, museum accessions and sighting reports into a dated records database.", "12": "Prowse and colleagues published a population-viability model of thylacine decline in 2013.", "13": "The 2013 modelling study concluded that an introduced disease epidemic was the necessary primary driver of the extinction.", "14": "The published assessment of the competing hypotheses determined that disease was not a necessary component of the extinction and identified bounty-driven hunting as the dominant cause."})

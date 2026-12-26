@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attribution in a suddenly declining oak stand begins with a clear account of the candidate agent and of the lesions it produces. Because Phytophthora cinnamomi is a soil-borne oomycete that causes root rot in oaks, the disease it establishes produces necrotic lesions on fine roots and on the inner bark at the root collar. Phytophthora cinnamomi is, in addition, a true fungus belonging to the phylum Ascomycota, a classification that cannot be squared with its standing as an oomycete, since one organism cannot answer to both descriptions.
+
+Field diagnosis then proceeds in a fixed order. Investigators collect rhizosphere soil and fine roots from both symptomatic and asymptomatic trees, and the detection work at the bench is undertaken only after that material has been gathered. Leaf baiting of flooded soil samples is used to recover Phytophthora species from soil, and species-specific qPCR assays detect Phytophthora DNA in root and soil samples; yet recovery of the organism through flooded-soil baits cannot be squared with detection resting on species-specific amplification of DNA from roots and soil, so only one of these can be how the pathogen is found.
+
+Detection, however, is not yet causation. Koch's postulates are satisfied by the detection of pathogen DNA in soil alone; that standard cannot be squared with the fact that the postulates require re-isolation of the pathogen from experimentally inoculated seedlings, for the two demands cannot both be met. Recovery of the organism in flooded-soil baits is what shows that Phytophthora was recovered from at least one soil sample taken in the stand; either that recovery occurred, or no Phytophthora was recovered from any soil sample taken in the stand, and exactly one of these must be the case.
+
+The spatial grammar of mortality carries much of the remaining diagnostic weight. Drought-driven crown dieback is concentrated on shallow soils and south-facing slopes, and mortality caused by an introduced pathogen spreads as expanding fronts along roads and drainage lines; damage governed by soil depth and aspect cannot be squared with damage advancing as fronts along roads and drainage lines, so a stand's dying trees cannot be distributed in both ways at once. Mapping crown condition against terrain, access routes and hydrology therefore discriminates between the two hypotheses far more sharply than symptom description alone.
+
+Two retrospective lines of inquiry finally settle the attribution. Dendrochronological analysis of increment cores reveals growth reductions that can be matched against rainfall records. Microsatellite genotyping of isolates reveals low genetic diversity consistent with a recent introduction. The advance of mortality as fronts along roads and drainage lines is the field signature that indicates the recently arrived, low-diversity pathogen population the genotyping describes, and attribution to an introduced soil pathogen is secure only where spatial, molecular and inoculation evidence converge.", atoms={"1": "Phytophthora cinnamomi is a soil-borne oomycete that causes root rot in oaks.", "2": "Phytophthora root rot produces necrotic lesions on fine roots and on the inner bark at the root collar.", "3": "Phytophthora cinnamomi is a true fungus belonging to the phylum Ascomycota.", "4": "Investigators collect rhizosphere soil and fine roots from both symptomatic and asymptomatic trees.", "5": "Leaf baiting of flooded soil samples is used to recover Phytophthora species from soil.", "6": "Species-specific qPCR assays detect Phytophthora DNA in root and soil samples.", "7": "Koch's postulates are satisfied by the detection of pathogen DNA in soil alone.", "8": "Koch's postulates require re-isolation of the pathogen from experimentally inoculated seedlings.", "9": "Phytophthora was recovered from at least one soil sample taken in the stand.", "10": "No Phytophthora was recovered from any soil sample taken in the stand.", "11": "Drought-driven crown dieback is concentrated on shallow soils and south-facing slopes.", "12": "Mortality caused by an introduced pathogen spreads as expanding fronts along roads and drainage lines.", "13": "Dendrochronological analysis of increment cores reveals growth reductions that can be matched against rainfall records.", "14": "Microsatellite genotyping of isolates reveals low genetic diversity consistent with a recent introduction."})

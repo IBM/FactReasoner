@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between structural and agency-centred accounts of democratic erosion rarely turns on a single decisive statistical test. It proceeds instead by specifying what each account predicts about timing, about the identity of the actors who move first, and about variation across comparable settings, and then asking which of those predictions the historical record will bear.
+
+Steven Levitsky and Daniel Ziblatt attribute democratic breakdown to the failure of established elites to act as gatekeepers against authoritarian contenders. Ronald Inglehart and Pippa Norris argued that support for populist parties reflects cultural backlash more than economic insecurity. David Waldner and Ellen Lust published a review of the backsliding literature titled "Unwelcome Change" in the Annual Review of Political Science in 2018. Whereas Levitsky and Ziblatt place the decisive weight on what party leaders do or fail to do at the gate, Waldner and Lust found robust cross-national support for economic inequality as the primary driver of backsliding; and that cross-national verdict on inequality cannot be squared with the Inglehart and Norris conclusion that cultural rather than material insecurity animates the populist vote, for the two accounts of what moves those voters cannot both be true.
+
+Process tracing is used by comparativists to test whether a hypothesised causal mechanism operated in a single case. Scholars use the sequencing of institutional changes relative to economic shocks as evidence for or against structural explanations. By contrast with process tracing's attention to the interior of one episode, paired comparison of countries with similar economic trajectories but divergent regime outcomes is used to isolate the role of elite choice.
+
+Poland's Law and Justice party won the 2015 parliamentary election with more than 60 percent of the popular vote. After taking office that year, the government altered the composition and procedures of the Constitutional Tribunal, and this reworking of judicial appointment and procedure supplies strong confirmation for Nancy Bermeo's diagnosis of the characteristic form that erosion now takes. In Hungary, at least one of two things happened, and perhaps both: the electoral law was rewritten in ways that advantaged the incumbent governing party, or the public broadcasting apparatus came under the control of the governing party; the statute books put the second of those developments in exact terms. Nancy Bermeo's 2016 article in the Journal of Democracy argues that executive aggrandizement has replaced the classic coup as the dominant mode of democratic erosion; the clearest indication of that displacement is Hungary's 2011 media law, which established a regulatory council whose members were appointed by the governing majority. The resulting concentration of regulatory authority in partisan hands led the European Parliament to vote in September 2018 to initiate Article 7 proceedings concerning the rule of law in Hungary.", atoms={"1": "Steven Levitsky and Daniel Ziblatt attribute democratic breakdown to the failure of established elites to act as gatekeepers against authoritarian contenders.", "2": "Ronald Inglehart and Pippa Norris argued that support for populist parties reflects cultural backlash more than economic insecurity.", "3": "David Waldner and Ellen Lust published a review of the backsliding literature titled \"Unwelcome Change\" in the Annual Review of Political Science in 2018.", "4": "Waldner and Lust found robust cross-national support for economic inequality as the primary driver of backsliding.", "5": "Process tracing is used by comparativists to test whether a hypothesised causal mechanism operated in a single case.", "6": "Scholars use the sequencing of institutional changes relative to economic shocks as evidence for or against structural explanations.", "7": "Paired comparison of countries with similar economic trajectories but divergent regime outcomes is used to isolate the role of elite choice.", "8": "Poland's Law and Justice party won the 2015 parliamentary election with more than 60 percent of the popular vote.", "9": "Poland's Law and Justice government altered the composition and procedures of the Constitutional Tribunal after taking office in 2015.", "10": "Hungary's electoral law was rewritten in ways that advantaged the incumbent governing party.", "11": "Hungary's public broadcasting apparatus came under the control of the governing party.", "12": "Hungary's 2011 media law established a regulatory council whose members were appointed by the governing majority.", "13": "Nancy Bermeo's 2016 article in the Journal of Democracy argues that executive aggrandizement has replaced the classic coup as the dominant mode of democratic erosion.", "14": "The European Parliament voted in September 2018 to initiate Article 7 proceedings concerning the rule of law in Hungary."})

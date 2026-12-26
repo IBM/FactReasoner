@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute between these two diagnoses is settled by design rather than by argument, and the large coordinated replication efforts are where the question is joined. The Reproducibility Project: Psychology attempted replications of 100 studies drawn from 2008 psychology journals. Because publication bias inflates the effect sizes reported in the original published literature, only thirty-six percent of the project's replications produced statistically significant results in the same direction as the original studies. Gilbert and colleagues argued that many Reproducibility Project replications used protocols that departed from the original studies, a contention that cannot be squared with that observed rate of concordant significant replications, since the two cannot both be true. Even granting that many replication protocols departed from the originals in this way, obtaining the original author's endorsement of the replication protocol before data collection is a standard safeguard in replication research.
+
+Interpreting an individual failure requires separating what the published record already guarantees from what remains open. Because publication bias inflates what the literature reports in just this fashion, the original study's reported effect size exceeded the true population effect size. At least one of two conditions must therefore hold in any such case, and perhaps both of them do: that overstatement of the original estimate, or the fact that the replication differed from the original study on a variable that moderates the effect.
+
+What breaks the deadlock is the move from post hoc explanation to prospective test. A hidden-moderator explanation becomes testable when the proposed moderator is directly manipulated in a new experiment, and that requirement cannot be squared with the practice of Registered Replication Reports, which coordinate a common preregistered protocol across multiple independent laboratories; both cannot hold at once. Quantitative benchmarks do complementary work here. Simonsohn's small telescopes test compares the replication effect size with the effect size the original study had 33% power to detect. Increasing the sample size of a replication reduces its statistical power to detect the original effect, a claim that cannot be squared with the logic of that benchmark, for the two cannot both be true.
+
+The sequence of the evidence is instructive: the common preregistered protocol was fixed across the participating laboratories first, and only afterwards was the pooled estimate for ego depletion reported. Whereas the hidden-moderator reading requires that the replication and the original diverged on some consequential variable, the multi-site evidence points the other way. Many Labs 2 found that variation in effect sizes across samples and settings was small relative to the size of the effects themselves. The ego depletion Registered Replication Report estimated the effect size at approximately d = 0.04. Many Labs 2 further reported that cultural setting accounted for most of the variation in effect sizes across its samples, a conclusion that cannot be squared with its finding that such variation was small relative to the size of the effects themselves; both cannot be true at once. Taken together, preregistered multi-laboratory designs and direct manipulation of the candidate moderator are what convert an unfalsifiable appeal to unmeasured differences into a claim that can be put at risk.", atoms={"1": "The Reproducibility Project: Psychology attempted replications of 100 studies drawn from 2008 psychology journals.", "2": "Publication bias inflates the effect sizes reported in the original published literature.", "3": "Thirty-six percent of the Reproducibility Project: Psychology replications produced statistically significant results in the same direction as the original studies.", "4": "Gilbert and colleagues argued that many Reproducibility Project replications used protocols that departed from the original studies.", "5": "Obtaining the original author's endorsement of the replication protocol before data collection is a standard safeguard in replication research.", "6": "The original study's reported effect size exceeded the true population effect size.", "7": "The replication differed from the original study on a variable that moderates the effect.", "8": "A hidden-moderator explanation becomes testable when the proposed moderator is directly manipulated in a new experiment.", "9": "Registered Replication Reports coordinate a common preregistered protocol across multiple independent laboratories.", "10": "Simonsohn's small telescopes test compares the replication effect size with the effect size the original study had 33% power to detect.", "11": "Increasing the sample size of a replication reduces its statistical power to detect the original effect.", "12": "Many Labs 2 found that variation in effect sizes across samples and settings was small relative to the size of the effects themselves.", "13": "The ego depletion Registered Replication Report estimated the effect size at approximately d = 0.04.", "14": "Many Labs 2 found that cultural setting accounted for most of the variation in effect sizes across its samples."})

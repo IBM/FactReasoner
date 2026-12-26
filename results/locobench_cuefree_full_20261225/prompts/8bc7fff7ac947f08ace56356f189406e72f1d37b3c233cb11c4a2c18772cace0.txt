@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The status of the spiral nebulae was first contested in open argument and only afterwards resolved by measurement. The Great Debate was held on 26 April 1920 at the Smithsonian Museum of Natural History in Washington, D.C. Harlow Shapley argued that the spiral nebulae were gaseous clouds lying inside a single large Milky Way system, whereas Heber Curtis argued that the spiral nebulae were distant stellar systems comparable in size to the Milky Way. The issue therefore turned on distance, and distance could be extracted only from objects of known intrinsic brightness.
+
+Curtis cited novae observed in spiral nebulae as evidence that those nebulae lay at great distances, and that evidence rules out the claim, sometimes attached to his analysis of novae in spiral nebulae, that it placed M31 about 10,000 light years from the Sun. By contrast, S Andromedae, which appeared in 1885, was a supernova far more luminous than an ordinary nova. The two classes of outburst were not yet separated in the photometry then available, so the eruptions recorded in the spirals could not yet be made to yield a secure scale.
+
+Shapley's case for a single, all-encompassing system rested on evidence of a quite different kind, namely apparent motion within the spirals themselves, since a nebula visibly turning on a human timescale would have to be small and close at hand. Shapley relied on Adriaan van Maanen's reported measurements of internal rotation in spiral nebulae. The rotations van Maanen reported were confirmed by later comparisons of photographic plates. A later reexamination of van Maanen's plates concluded that the reported rotations of spiral nebulae were measurement artifacts, and that verdict cannot be squared with any claim that subsequent comparisons of photographic plates had confirmed those rotations.
+
+Resolution came from a calibrated distance indicator rather than from debate. Earlier, Henrietta Leavitt established the period-luminosity relation from Cepheid variables in the Magellanic Clouds; the search for such stars in the spirals came only afterwards. Edwin Hubble identified Cepheid variable stars in M31 using the 100-inch Hooker telescope at Mount Wilson, and that identification led him to a distance for the nebula of roughly 900,000 light years. A figure of that magnitude demonstrates that M31 lies outside the boundaries of the Milky Way system. The two placements exclude one another: either M31 lies beyond the Galaxy's confines, or M31 lies within the boundaries of the Milky Way system, and exactly one of these must hold. On the Cepheid evidence, the spirals are stellar systems in their own right.", atoms={"1": "The Great Debate was held on 26 April 1920 at the Smithsonian Museum of Natural History in Washington, D.C.", "2": "Harlow Shapley argued that the spiral nebulae were gaseous clouds lying inside a single large Milky Way system.", "3": "Heber Curtis argued that the spiral nebulae were distant stellar systems comparable in size to the Milky Way.", "4": "Curtis cited novae observed in spiral nebulae as evidence that those nebulae lay at great distances.", "5": "Curtis's analysis of novae in spiral nebulae placed M31 about 10,000 light years from the Sun.", "6": "S Andromedae, which appeared in 1885, was a supernova far more luminous than an ordinary nova.", "7": "Shapley relied on Adriaan van Maanen's reported measurements of internal rotation in spiral nebulae.", "8": "Van Maanen's measurements of rotation in spiral nebulae were confirmed by later photographic plate comparisons.", "9": "A later reexamination of van Maanen's plates concluded that the reported rotations of spiral nebulae were measurement artifacts.", "10": "Henrietta Leavitt established the period-luminosity relation from Cepheid variables in the Magellanic Clouds.", "11": "Edwin Hubble identified Cepheid variable stars in M31 using the 100-inch Hooker telescope at Mount Wilson.", "12": "Hubble derived a distance to M31 of roughly 900,000 light years.", "13": "M31 lies outside the boundaries of the Milky Way system.", "14": "M31 lies within the boundaries of the Milky Way system."})

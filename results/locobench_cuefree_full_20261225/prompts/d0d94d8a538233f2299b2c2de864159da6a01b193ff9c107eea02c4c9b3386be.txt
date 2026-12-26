@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The attribution question is first of all definitional, and the two candidate phenomena sit at opposite ends of the kinematic spectrum. A tornado is a violently rotating column of air in contact with the ground and connected to a cumuliform cloud; the downburst is the opposite case. Divergent, starburst-shaped tree-fall patterns are the principal ground evidence of a downburst, and they arise because a downburst is a strong thunderstorm downdraft that produces damaging outward-spreading winds at the surface. Because a tornadic vortex drags material toward its own axis instead of flinging it away from a central point, convergent tree-fall and debris patterns, in contrast to that divergent signature, are the principal ground evidence of tornadic rotation. A survey team therefore reads the orientation of fallen timber as a map of the low-level flow that passed over it.
+
+At the site in question, the possibilities cannot be narrowed by the warning text or by eyewitness impressions alone. At least one of two things occurred there, and perhaps both: a rotating column of air reached the ground, or a descending rush of air spread out horizontally across the ground. The fallen tree trunks at the site were thrown inward toward a common axis; in other words, the downed trees pointed toward a single central line. That inward orientation of the trunks shows that a rotating column of air did reach the ground at this location, since no purely outward-spreading flow can lay timber toward an axis.
+
+Remote sensing supplies the other principal line of inquiry. Doppler radar identifies low-level rotation as a couplet of adjacent inbound and outbound radial velocities, even though this capability is subject to a stubborn limitation of beam geometry. Radar beams overshoot low-level circulations at long ranges from the radar site, and this blind spot is the reason National Weather Service forecast offices dispatch survey teams to inspect wind damage on the ground. The NWS Damage Assessment Toolkit stores georeferenced survey photographs and damage points. Where the velocity data are ambiguous or absent, the damage survey rather than the radar scan becomes decisive, and the surveyed pattern is what ultimately fixes the attribution.
+
+Two further points belong to the rating stage rather than to the attribution stage itself. Straight-line thunderstorm wind damage is rated on the Saffir-Simpson scale. The question of intensity also has a firm upper bound: downburst winds are physically incapable of exceeding 100 miles per hour. Taken together with the convergent timber documented at this site, these considerations leave the event classified as tornadic.", atoms={"1": "A tornado is a violently rotating column of air in contact with the ground and connected to a cumuliform cloud.", "2": "A downburst is a strong thunderstorm downdraft that produces damaging outward-spreading winds at the surface.", "3": "Divergent, starburst-shaped tree-fall patterns are the principal ground evidence of a downburst.", "4": "Convergent tree-fall and debris patterns are the principal ground evidence of tornadic rotation.", "5": "A rotating column of air reached the ground at the site.", "6": "A descending rush of air spread out horizontally across the ground at the site.", "7": "The fallen tree trunks at the site were thrown inward toward a common axis.", "8": "The downed trees at the site pointed toward a single central line.", "9": "Doppler radar identifies low-level rotation as a couplet of adjacent inbound and outbound radial velocities.", "10": "Radar beams overshoot low-level circulations at long ranges from the radar site.", "11": "National Weather Service forecast offices dispatch survey teams to inspect wind damage on the ground.", "12": "The NWS Damage Assessment Toolkit stores georeferenced survey photographs and damage points.", "13": "Straight-line thunderstorm wind damage is rated on the Saffir-Simpson scale.", "14": "Downburst winds are physically incapable of exceeding 100 miles per hour."})

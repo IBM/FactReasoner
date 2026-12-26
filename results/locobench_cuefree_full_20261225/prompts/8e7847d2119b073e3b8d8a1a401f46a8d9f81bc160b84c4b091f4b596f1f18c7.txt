@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="J Harlen Bretz was a University of Chicago geologist who mapped the Channeled Scablands during the 1920s, and that long campaign of field mapping was finished well before he first laid his reading of the landscape before his colleagues. Bretz presented his flood hypothesis to a hostile audience at a January 1927 meeting of the Geological Society of Washington, and that bruising reception led him to attribute the floodwater to meltwater released by a volcanic eruption beneath the Cordilleran Ice Sheet. By contrast, Bretz's critics argued that the scablands were cut by ordinary river erosion acting over millions of years, holding that nothing in the region required a departure from the slow processes visible in modern valleys.
+
+The Purcell Trench lobe of the Cordilleran Ice Sheet dammed the Clark Fork River to impound Glacial Lake Missoula, and the catastrophic failure of that ice barrier is what produced the colossal discharge now reconstructed for the scabland channels. Only well after that hostile Washington meeting did Joseph Thomas Pardee identify Glacial Lake Missoula in western Montana as the source of the floodwater. Giant current ripples up to about 15 metres high occur on the floor of the Camas Prairie basin in Montana; bedforms of that stature are built only beneath deep and swiftly moving water, so they cannot be squared with the view that ordinary rivers wore these channels down over millions of years.
+
+Pardee published "Unusual Currents in Glacial Lake Missoula, Montana" in 1942. Peak flood discharge through the scablands has been estimated at roughly 17 million cubic metres per second, and a torrent of that magnitude carved Dry Falls in the Grand Coulee, an abandoned cataract roughly 5.6 kilometres wide with a drop of about 120 metres. What anchors a figure of that order is the height to which the floods carried and abandoned their coarsest cargo: the elevation of such debris far above the channel floors is direct evidence that water of the reconstructed volume once filled these valleys to their brims. Ice-rafted granitic erratics rest hundreds of metres above the floors of scabland valleys. The bedrock itself tells its own story: the scabland channels are carved into granite of the Idaho Batholith.
+
+Either the Channeled Scablands record only a single flood event, or they record more than one; one of the two must be the case, and both cannot be. The adjudication therefore turned, in the end, not on a preference for sudden over slow causes but on landforms—the ripple fields, the abandoned cataracts, the stranded boulders—whose dimensions only one class of process can produce.", atoms={"1": "J Harlen Bretz was a University of Chicago geologist who mapped the Channeled Scablands during the 1920s.", "2": "Bretz presented his flood hypothesis to a hostile audience at a January 1927 meeting of the Geological Society of Washington.", "3": "Bretz attributed the floodwater to meltwater released by a volcanic eruption beneath the Cordilleran Ice Sheet.", "4": "Bretz's critics argued that the scablands were cut by ordinary river erosion acting over millions of years.", "5": "The Purcell Trench lobe of the Cordilleran Ice Sheet dammed the Clark Fork River to impound Glacial Lake Missoula.", "6": "Joseph Thomas Pardee identified Glacial Lake Missoula in western Montana as the source of the floodwater.", "7": "Giant current ripples up to about 15 metres high occur on the floor of the Camas Prairie basin in Montana.", "8": "Pardee published \"Unusual Currents in Glacial Lake Missoula, Montana\" in 1942.", "9": "Peak flood discharge through the scablands has been estimated at roughly 17 million cubic metres per second.", "10": "Dry Falls in the Grand Coulee is an abandoned cataract roughly 5.6 kilometres wide with a drop of about 120 metres.", "11": "Ice-rafted granitic erratics rest hundreds of metres above the floors of scabland valleys.", "12": "The scabland channels are carved into granite of the Idaho Batholith.", "13": "The Channeled Scablands record only a single flood event.", "14": "The Channeled Scablands record more than one flood event."})

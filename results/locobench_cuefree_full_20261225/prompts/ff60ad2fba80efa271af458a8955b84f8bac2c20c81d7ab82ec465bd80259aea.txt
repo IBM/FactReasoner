@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The trial judge resolves irreconcilable testimony by assessing the demeanor and consistency of the competing witnesses, and does so as a result of Jackson v. Denno's requirement that the judge make a reliable determination of voluntariness outside the presence of the jury. Jackson v. Denno held that the jury alone decides in the first instance whether a confession was voluntary; that allocation of the question to the jury and any requirement that the judge reliably settle voluntariness outside the jury's hearing cannot both be true, since the one commits the issue to the very body that the other excludes from it.
+
+The prosecution bears the burden of proving that a contested confession was voluntary, and the measure of that burden is fixed in the first instance by federal constitutional law. Lego v. Twomey established that the federal constitutional minimum for proving voluntariness is a preponderance of the evidence. Lego v. Twomey required the prosecution to prove voluntariness beyond a reasonable doubt in every court in the United States; a nationwide command of proof beyond a reasonable doubt and a constitutional floor fixed at a mere preponderance cannot both stand. Whereas the federal minimum is satisfied by a preponderance, some states require the prosecution to prove voluntariness beyond a reasonable doubt as a matter of state law.
+
+Courts assess voluntariness under a totality of the circumstances test. The weight given to the defendant's age, education, and intelligence shows that this is the operative standard, since characteristics of that personal kind could matter only to an inquiry directed at the whole of the circumstances rather than at some single formal defect. Because the inquiry takes in the circumstances as a whole, it drives courts to test the competing accounts against objective corroboration such as booking logs, medical records, and time-stamped custody sheets. The corroboration assembled in such a record indicates that the defendant's account of what occurred during the interrogation was inaccurate in part. At least one of the two narratives was inaccurate in part—the defendant's or the interrogating officers'—and perhaps both were.
+
+The judge's resolution of a credibility conflict of this kind is no academic exercise, because it fixes the evidentiary posture in which the case is tried. Either the confession was admitted into evidence at the defendant's trial or it was excluded from evidence at that trial: one of those two outcomes obtained, and the two cannot both have obtained.", atoms={"1": "Jackson v. Denno requires a trial judge to make a reliable determination of voluntariness outside the presence of the jury.", "2": "The trial judge resolves irreconcilable testimony by assessing the demeanor and consistency of the competing witnesses.", "3": "Jackson v. Denno held that the jury alone decides in the first instance whether a confession was voluntary.", "4": "The prosecution bears the burden of proving that a contested confession was voluntary.", "5": "Lego v. Twomey established that the federal constitutional minimum for proving voluntariness is a preponderance of the evidence.", "6": "Lego v. Twomey required the prosecution to prove voluntariness beyond a reasonable doubt in every court in the United States.", "7": "Some states require the prosecution to prove voluntariness beyond a reasonable doubt as a matter of state law.", "8": "Courts assess voluntariness under a totality of the circumstances test.", "9": "Relevant factors in the voluntariness inquiry include the defendant's age, education, and intelligence.", "10": "Courts test the competing accounts against objective corroboration such as booking logs, medical records, and time-stamped custody sheets.", "11": "The defendant's account of what occurred during the interrogation was inaccurate in part.", "12": "The interrogating officers' account of what occurred during the interrogation was inaccurate in part.", "13": "The confession was admitted into evidence at the defendant's trial.", "14": "The confession was excluded from evidence at the defendant's trial."})

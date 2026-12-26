@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication between doctrinal and political explanations of a religious movement's expansion begins with the prior question of how fast, and along what curve, the movement actually grew. Because sociological accounts of conversion emphasize recruitment through pre-existing kinship and friendship networks, Rodney Stark was led to estimate that the early Christian population grew at roughly 40 percent per decade. Applied backward from the fourth century, that figure indicates that Christians made up roughly ten percent of the Roman Empire's population by 300 CE.
+
+The force of such a reconstruction depends on assumptions that must be made explicit before any causal verdict is reached. Either Stark's model applies a constant rate of growth across every decade of the period, or it applies a rate of growth that varies from decade to decade; one of the two must be the case, and they cannot both hold. Roman imperial census records supply direct annual counts of Christians across the provinces, and the existence of such direct enumeration cannot be squared with treating dated tombstones as the best available index of how far the movement had reached. Dated Christian funerary inscriptions serve scholars as a proxy for the movement's geographical spread, and the availability of that proxy has led historians to test patronage explanations by searching for inflection points in growth curves after the date of state support.
+
+Ramsay MacMullen argued that imperial favor was decisive for Christianization after 312 CE, and it is that very search for inflection points in the growth curves after the date of state support which shows his thesis to be correct. The documentary basis for weighing that thesis is the sequence of imperial measures themselves. Constantine granted Christian clergy exemption from compulsory civic obligations. The Edict of Milan of 313 CE made Christianity the official religion of the Roman Empire. The Edict of Thessalonica of 380 CE established Nicene Christianity as the official faith of the Roman Empire, an enactment that came decades after the clerical exemptions, and one that cannot both stand and allow the settlement of 313 to have already conferred official status on the religion.
+
+By contrast with that legislated establishment, Manichaeism functions in the literature as a comparative case of a movement that expanded without durable imperial backing. Even granting the force of that comparison, the decisiveness that MacMullen ascribed to imperial favor after 312 is not thereby overturned, since the Manichaean diffusion was neither as rapid nor as institutionally entrenched as the Christian one. What settles disputes of this kind, then, is not the testimony of apologists or of hostile observers but the fit between a dated series of material remains and a model of growth whose parameters can be stated numerically and tested against the chronology of state action.", atoms={"1": "Sociological accounts of conversion emphasize recruitment through pre-existing kinship and friendship networks.", "2": "Rodney Stark estimated that the early Christian population grew at roughly 40 percent per decade.", "3": "Christians made up roughly ten percent of the Roman Empire's population by 300 CE.", "4": "Stark's model applies a constant rate of growth across every decade of the period.", "5": "Stark's model applies a rate of growth that varies from decade to decade.", "6": "Roman imperial census records supply direct annual counts of Christians across the provinces.", "7": "Dated Christian funerary inscriptions serve scholars as a proxy for the movement's geographical spread.", "8": "Historians test patronage explanations by searching for inflection points in growth curves after the date of state support.", "9": "Ramsay MacMullen argued that imperial favor was decisive for Christianization after 312 CE.", "10": "Constantine granted Christian clergy exemption from compulsory civic obligations.", "11": "The Edict of Milan of 313 CE made Christianity the official religion of the Roman Empire.", "12": "The Edict of Thessalonica of 380 CE established Nicene Christianity as the official faith of the Roman Empire.", "13": "Manichaeism functions in the literature as a comparative case of a movement that expanded without durable imperial backing."})

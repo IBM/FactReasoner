@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication in this area begins with a careful statement of the positions in play. Cognitivism holds that moral judgments express beliefs that can be true or false. Non-cognitivism denies that moral statements assert facts. Expressivism puts that denial in positive form, holding that moral judgments primarily function to express non-cognitive attitudes; that is, refusing to count moral claims as fact-stating just is the thesis that they voice attitudes, whereas cognitivism credits them with beliefs apt for truth and falsity.
+
+The historical materials to which both sides appeal begin with Moore. G. E. Moore's Principia Ethica was published in 1903. The date of publication of that book is 1912. Moore's open question argument targets naturalistic definitions of goodness, and it was in circulation well before the emotivist writings of the following decades. A. J. Ayer defended emotivism in Language, Truth and Logic. Charles Stevenson defended moral realism in Ethics and Language. The considerations at work in this stretch of the debate are semantic rather than empirical: what is asked is what a speaker is doing in calling an act wrong, and whether any naturalistic predicate could capture it.
+
+A second line of argument is metaphysical. Mackie's Ethics: Inventing Right and Wrong was published in 1977, long after Principia Ethica had appeared. In that work J. L. Mackie advanced the argument from queerness against objective moral values, urging that properties carrying their own practical authority would resemble nothing else we have reason to countenance.
+
+The sharpest pressure in the other direction concerns logical embedding. The Frege-Geach problem is an objection aimed at expressivist semantics. It is also an objection aimed at moral realism; these two identifications of its target cannot both be true, since a complaint that a theory cannot explain the meaning of moral sentences in unasserted contexts is lodged against one camp or the other and not against both. Mackie's queerness argument belonged to the metaphysics of value, whereas the embedding complaint belonged to the philosophy of language and was directed at the very theorists who denied that moral claims state facts, a provenance that cannot be squared with the claim that realism was ever its target. It was Peter Geach's pressing of the embedding objection against non-cognitivist accounts of meaning in the 1960s that brought about Simon Blackburn's development of quasi-realism in response to the embedding problem. The upshot is that the quarrel has been pursued less by appeal to moral intuition than by testing which account can discharge the ordinary logical duties of moral language.", atoms={"1": "Cognitivism holds that moral judgments express beliefs that can be true or false.", "2": "Non-cognitivism denies that moral statements assert facts.", "3": "Expressivism holds that moral judgments primarily function to express non-cognitive attitudes.", "4": "G. E. Moore's Principia Ethica was published in 1903.", "5": "G. E. Moore's Principia Ethica was published in 1912.", "6": "Moore's open question argument targets naturalistic definitions of goodness.", "7": "A. J. Ayer defended emotivism in Language, Truth and Logic.", "8": "Charles Stevenson defended moral realism in Ethics and Language.", "9": "Mackie's Ethics: Inventing Right and Wrong was published in 1977.", "10": "J. L. Mackie advanced the argument from queerness against objective moral values.", "11": "The Frege-Geach problem is an objection aimed at expressivist semantics.", "12": "The Frege-Geach problem is an objection aimed at moral realism.", "13": "Peter Geach pressed the embedding objection against non-cognitivist accounts of meaning in the 1960s.", "14": "Simon Blackburn developed quasi-realism in response to the embedding problem."})

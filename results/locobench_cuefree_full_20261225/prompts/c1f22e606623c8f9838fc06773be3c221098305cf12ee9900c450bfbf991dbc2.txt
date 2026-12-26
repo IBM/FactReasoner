@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudication in this field begins with the attempt to make growth itself measurable, since a doctrinal explanation and a sociological one predict different trajectories. Rodney Stark's The Rise of Christianity contains a quantitative projection of Christian population growth, as the aggregate figure it reaches for the end of the third century makes plain. A total of roughly 6 million Christians by the year 300 CE resulted from Stark's estimate, the estimate being that early Christianity grew at roughly 40 percent per decade. Stark calibrated his assumed growth rate against the documented expansion of the Church of Jesus Christ of Latter-day Saints, and it is that modern comparison which supports setting the decadal rate where he set it.
+
+The mechanism standing behind such arithmetic is social rather than theological. Stark holds that conversion follows pre-existing interpersonal attachments; in other words, on his account people adopt a new faith when their ties to members outweigh their ties to nonmembers. Prosopographic analysis of the individuals named in Paul's letters is used to test the social-network hypothesis, a procedure now standard in the discipline. Ramsay MacMullen argued that interpersonal networks rather than displays of miraculous power drove mass conversions in the Roman world. Evidence of that name-by-name kind is what indicates the soundness of Stark's argument that early converts were drawn disproportionately from the urban middle and upper strata of Greco-Roman cities. Charles Glock's deprivation theory, by contrast, holds that religious movements recruit disproportionately from relatively deprived populations.
+
+A second line of adjudication is documentary rather than inferential, and it turns on sources that were never produced to answer the historian's question. Roger Bagnall used personal names recorded in Egyptian papyri to estimate the proportion of Christians in the population, a labour spread over many thousands of documents. His onomastic data refute exponential models of Christian population growth. Scholars weigh such independent series precisely because a model's internal consistency cannot establish its demographic truth; the test is whether the names, inscriptions and papyri of a given province fall where the curve requires them to fall, province by province and generation by generation.
+
+What remains to be assessed is the content of the message alongside the practice of the communities that carried it. At least one of the following holds of the earliest congregations, and perhaps both of them do: early Christian doctrine promised adherents a bodily resurrection, and early Christian congregations supplied material relief to widows and the sick. The latter, the organized care of the vulnerable, is the kind of fact that confirms Glock's account of recruitment among the relatively deprived, since a movement whose attraction lay in such provision would draw its membership from those most in need of it. Disputes of this kind are therefore settled where the two bodies of evidence meet: a projected curve must survive contact with the documentary record, and a proposed motive for conversion must be matched by the recruitment pattern that the surviving sources actually display.", atoms={"1": "The Rise of Christianity contains a quantitative projection of Christian population growth.", "2": "Stark estimated that early Christianity grew at roughly 40 percent per decade.", "3": "Stark's projection yielded roughly 6 million Christians by the year 300 CE.", "4": "Stark calibrated his assumed growth rate against the documented expansion of the Church of Jesus Christ of Latter-day Saints.", "5": "Stark holds that conversion follows pre-existing interpersonal attachments.", "6": "On Stark's account, people adopt a new faith when their ties to members outweigh their ties to nonmembers.", "7": "Prosopographic analysis of the individuals named in Paul's letters is used to test the social-network hypothesis.", "8": "Ramsay MacMullen argued that interpersonal networks rather than displays of miraculous power drove mass conversions in the Roman world.", "9": "Stark argued that early converts were drawn disproportionately from the urban middle and upper strata of Greco-Roman cities.", "10": "Charles Glock's deprivation theory holds that religious movements recruit disproportionately from relatively deprived populations.", "11": "Roger Bagnall used personal names recorded in Egyptian papyri to estimate the proportion of Christians in the population.", "12": "Bagnall's onomastic data refute exponential models of Christian population growth.", "13": "Early Christian doctrine promised adherents a bodily resurrection.", "14": "Early Christian congregations supplied material relief to widows and the sick."})

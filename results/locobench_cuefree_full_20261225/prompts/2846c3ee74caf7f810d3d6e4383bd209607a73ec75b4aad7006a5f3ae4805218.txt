@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Attribution in a collapse inquiry proceeds by reconstructing the load path three times over — as designed, as detailed on the shop drawings, and as finally erected — and then asking at which transition capacity dropped below demand. The Hyatt Regency hotel walkway in Kansas City collapsed on July 17, 1981, and the collapse of the suspended walkways occurred in 1979 during a hotel construction phase; these two datings cannot both be true, since one failure cannot have taken place both in an operating hotel in 1981 and amid construction two years earlier. After the walkway came down, the National Bureau of Standards conducted the technical investigation of the collapse.
+
+The wreckage is interrogated first. Because the fourth-floor walkway was suspended from steel hanger rods bearing on welded box beams, failure began at the joint where the hanger rod passed through the box beam. The hanger rods failed by tensile fracture at their mid-length, an account that cannot be squared with an initiation at the rod-through-beam joint. Deciding which of the two the metal actually records matters, because a fracture in the rod body and a tearing of the beam web implicate different trades and different documents.
+
+The documentary record is then laid against the physical one, and it is here that design intent and construction reality are compared detail by detail. The original design called for a single continuous hanger rod running from the roof framing through the fourth-floor walkway to the second-floor walkway. The as-built arrangement used two offset rods in place of one continuous rod. That substitution resulted in a doubling of the load carried by the fourth-floor box beam connection. A connection sized for the demand of a single walkway was therefore asked to deliver the demand of two, which is precisely the kind of discrepancy that distinguishes an error committed on the drawing board from one committed in the field.
+
+Whereas the continuous-rod detail was the design office's own prescription, the impetus for the substitution came from a different quarter. The steel fabricator initiated the request to substitute the two-rod detail. The engineer of record's firm affixed its review stamp to the shop drawings showing the two-rod detail. In the ordinary case, such a sequence is what allows responsibility to be apportioned, since a reviewer's stamp converts a fabricator's convenience into an engineered decision.
+
+Investigators performed laboratory load tests on replica box beam and hanger rod assemblies. Investigators computed the ultimate capacity of the connection and compared it with the loads acting at the time of collapse. Taken together, the doubling of the load at the fourth-floor box beam connection and the measured behaviour of the replica assemblies show that the final investigation report determined that the connection as built could not carry the loads mandated by the applicable building code. What ultimately settles attribution, then, is not the paper trail of who proposed the change but the quantitative demonstration that the detail as executed lacked the capacity the code required of it, a finding against which every claim about intention and authorship must be measured.", atoms={"1": "The Hyatt Regency hotel walkway in Kansas City collapsed on July 17, 1981.", "2": "The collapse of the suspended walkways occurred in 1979 during a hotel construction phase.", "3": "The National Bureau of Standards conducted the technical investigation of the collapse.", "4": "The fourth-floor walkway was suspended from steel hanger rods bearing on welded box beams.", "5": "Failure began at the joint where the hanger rod passed through the box beam.", "6": "The hanger rods failed by tensile fracture at their mid-length.", "7": "The original design called for a single continuous hanger rod running from the roof framing through the fourth-floor walkway to the second-floor walkway.", "8": "The as-built arrangement used two offset rods in place of one continuous rod.", "9": "The two-rod arrangement doubled the load carried by the fourth-floor box beam connection.", "10": "The steel fabricator initiated the request to substitute the two-rod detail.", "11": "The engineer of record's firm affixed its review stamp to the shop drawings showing the two-rod detail.", "12": "Investigators performed laboratory load tests on replica box beam and hanger rod assemblies.", "13": "Investigators computed the ultimate capacity of the connection and compared it with the loads acting at the time of collapse.", "14": "The final investigation report determined that the connection as built could not carry the loads mandated by the applicable building code."})

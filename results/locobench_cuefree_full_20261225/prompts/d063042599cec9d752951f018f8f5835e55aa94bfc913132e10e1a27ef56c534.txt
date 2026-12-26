@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Scholars adjudicate a contested attribution by moving from internal to external evidence: first the stylistic fingerprint of the text itself, then the physical and documentary traces that tie a particular hand to a particular artifact. The clearest modern test case is a novel of American political life. Primary Colors: A Novel of Politics was published in 1996 by Random House. The author of Primary Colors was credited only as "Anonymous" on the title page. Donald Foster was a professor of English at Vassar College. Because the title page withheld a name, the hunt for one became irresistible, and the novel's publication was followed in short order by the public identification that this concealment provoked. Foster identified Joe Klein as the author of Primary Colors in New York magazine in February 1996, and a naming that early cannot be squared with the story that Klein confessed to writing the novel in a 1998 Newsweek column.
+
+The reasoning behind that identification is the ordinary machinery of stylometry. Foster's attribution rested on recurrent words and phrases shared with Klein's signed journalism; that is, the published text contained distinctive lexical habits found in Klein's signed journalism. Internal evidence of this sort rarely stands alone in a well-documented case, and here at least one of two traces lies in the record, perhaps both: the distinctive lexical habits of the published book, and annotations carried on the manuscript in Joe Klein's own handwriting.
+
+What ultimately settles such a dispute, however, is less a matter of probability than of the document. The Washington Post retained document examiner Maureen Casey Owens to compare the manuscript annotations with samples of Klein's handwriting. The commission was issued first, and only afterward did the examiner reach a verdict. The document examiner retained by the Washington Post determined that the handwriting on the manuscript was Joe Klein's, and that determination shows that Joe Klein wrote Primary Colors. That verdict is also what shows the annotations borne by the manuscript to be the work of Klein's own hand, and it is corroboration of this physical kind, rather than any tally of favored words, that brings a quarrel over authorship to an end.
+
+The limits of a purely statistical argument are visible in the classic precedent of the Federalist Papers. Frederick Mosteller and David Wallace published a statistical study of the disputed Federalist Papers in 1964. The 1964 statistical study attributed the twelve disputed papers to Alexander Hamilton. Any ascription of those twelve papers to Alexander Hamilton cannot be reconciled with the finding that Mosteller and Wallace actually reached, for their study concluded that James Madison wrote all twelve of the disputed Federalist Papers. The general lesson for attribution studies is therefore twofold. Quantitative stylistics can narrow a field of candidates and can render one of them overwhelmingly probable, but the question is decided only when that computational case converges with external testimony that no rival candidate can produce: a manuscript in a known hand, a publisher's records, or an admission from the writer. Where such testimony is absent, as in most anonymous works of antiquity, the attribution remains a weighted judgment rather than a settled fact.", atoms={"1": "Primary Colors: A Novel of Politics was published in 1996 by Random House.", "2": "The author of Primary Colors was credited only as \"Anonymous\" on the title page.", "3": "Donald Foster was a professor of English at Vassar College.", "4": "Foster identified Joe Klein as the author of Primary Colors in New York magazine in February 1996.", "5": "Klein confessed to writing the novel in a 1998 Newsweek column.", "6": "Foster's attribution rested on recurrent words and phrases shared with Klein's signed journalism.", "7": "The published text of Primary Colors contained distinctive lexical habits found in Klein's signed journalism.", "8": "The manuscript of Primary Colors carried annotations in Joe Klein's own handwriting.", "9": "The Washington Post retained document examiner Maureen Casey Owens to compare the manuscript annotations with samples of Klein's handwriting.", "10": "The document examiner retained by the Washington Post determined that the handwriting on the manuscript was Joe Klein's.", "11": "Joe Klein wrote Primary Colors.", "12": "Frederick Mosteller and David Wallace published a statistical study of the disputed Federalist Papers in 1964.", "13": "The 1964 statistical study attributed the twelve disputed Federalist Papers to Alexander Hamilton.", "14": "Mosteller and Wallace's study concluded that James Madison wrote all twelve of the disputed Federalist Papers."})

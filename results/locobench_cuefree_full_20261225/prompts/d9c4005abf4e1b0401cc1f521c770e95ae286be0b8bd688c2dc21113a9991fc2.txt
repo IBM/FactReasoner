@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The dispute over the fate of the core of SN 1987A begins with the progenitor itself. Sanduleak −69 202 was a red supergiant at the time of its explosion, and that explosion occurred well before any of the signals later analysed on Earth were gathered. Underground detectors Kamiokande-II, IMB and Baksan recorded a burst of about two dozen neutrinos from the supernova, which shows that the stellar core collapsed into a hot proto-neutron star. The timing of the recorded burst shows that the detected neutrinos arrived over a span of roughly ten seconds; that is, the neutrino signal from the collapse lasted on the order of a dozen seconds.
+
+Because the collapse had produced a hot proto-neutron star rather than an immediate void, the remnant's later history depended entirely on how much material rained back onto that newborn surface in the hours that followed. Continued fallback accretion onto the proto-neutron star could have driven it over the maximum mass and produced a black hole. ALMA observations reported in 2019 revealed a compact hot dust blob offset from the explosion site.
+
+Discriminating between an obscured neutron star and a black hole therefore meant hunting for the signature of a cooling, magnetised surface across every waveband the remnant allows, since the centre has never been resolved as a point source in visible light. Hubble Space Telescope imaging placed tight upper limits on the optical luminosity of any central compact object. Hard X-ray spectra obtained with Chandra and NuSTAR are consistent with emission from a pulsar wind nebula embedded in the ejecta.
+
+Two further strands of reasoning closed the argument. The reason the centre appears so feeble at optical wavelengths, and hence the reason the Hubble limits come out as tight as they do, lies in the material that has condensed between the compact object and the observer. The hard X-ray spectra, for their part, serve as evidence about what must be illuminating the innermost gas. Cold dust condensing in the inner ejecta absorbs optical and ultraviolet radiation from the remnant's centre. The ionization state of the central gas requires a persistent source of ultraviolet and X-ray photons. The JWST detection of the central emission lines was made with the NIRCam imaging camera.
+
+The absorbing material in the inner ejecta amounts, in other words, to a dense clump of dust and ejecta that enshrouds the compact object and blocks its direct light. At least one of two circumstances must accordingly hold of the centre, and perhaps both together: that shroud, and an intrinsically faint thermal surface emission of the compact object. On this reading the missing object is a neutron star hidden from view rather than a black hole, and the question was settled not by a direct image but by the energy budget of the gas that the object continues to ionize.", atoms={"1": "Sanduleak \u221269 202 was a red supergiant at the time of its explosion.", "2": "Underground detectors Kamiokande-II, IMB and Baksan recorded a burst of about two dozen neutrinos from the supernova.", "3": "The neutrino burst demonstrated that the stellar core collapsed into a hot proto-neutron star.", "4": "The detected neutrinos arrived over a span of roughly ten seconds.", "5": "The neutrino signal from the collapse lasted on the order of a dozen seconds.", "6": "Continued fallback accretion onto the proto-neutron star could have driven it over the maximum mass and produced a black hole.", "7": "ALMA observations reported in 2019 revealed a compact hot dust blob offset from the explosion site.", "8": "Hubble Space Telescope imaging placed tight upper limits on the optical luminosity of any central compact object.", "9": "Hard X-ray spectra obtained with Chandra and NuSTAR are consistent with emission from a pulsar wind nebula embedded in the ejecta.", "10": "Cold dust condensing in the inner ejecta absorbs optical and ultraviolet radiation from the remnant's centre.", "11": "The ionization state of the central gas requires a persistent source of ultraviolet and X-ray photons.", "12": "The JWST detection of the central emission lines was made with the NIRCam imaging camera.", "13": "The compact object is enshrouded by a dense clump of dust and ejecta that blocks its direct light.", "14": "The thermal surface emission of the compact object is intrinsically faint."})

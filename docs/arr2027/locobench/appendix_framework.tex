@@ -1,13 +1,13 @@
 \section{The Logical Coherence Score}
 The logical coherence framework, including LCS, is introduced in a companion paper
-\citep{anoncoherence}, which is also included in the supplementary material. This appendix
+\citep{anoncoherence}; an anonymized copy is provided as a separate supplementary file. This appendix
 restates the parts LoCoBench relies on.
 
 \subsection{Factor Model and the Elementary-Edit Guarantee}
 \label{app:score}
 
 Let $\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$ with $0<\pi_i<1$ and $n\ge2$. For a relation $r$ on two
- distinct claims, let $E_r$ be its nonempty, proper set of violating assignments
+ distinct claims, let $E_r$ be its nonempty proper subset of violating assignments
 (Table~\ref{tab:compile}). With $0<p_r<1$, define
 \begin{align*}
 \psi_r(x)&=1-p_r\mathbf{1}\{x\in E_r\},\\
@@ -16,8 +16,7 @@ Z_{\mathcal R}&=\sum_x\pi(x)\prod_{r\in\mathcal R}\psi_r(x),\\
 \end{align*}
 Every world has positive probability. A sense with no coupling contributes no factor. Gold
 weights are the midpoints of the labeled bands: weak $[\dzBandWeakLo{},\dzBandWeakHi{}]$ gives $p=\dzBandWeakMid{}$; moderate
-$[\dzBandModerateLo{},\dzBandModerateHi{}]$ gives $\dzBandModerateMid{}$; strong $[\dzBandStrongLo{},\dzBandStrongHi{}]$ gives $\dzBandStrongMid{}$. The interval endpoint one is not used
-as a gold weight. All reported graph scores use flat priors, $\pi_i=\frac12$. Mined weights are defined in
+$[\dzBandModerateLo{},\dzBandModerateHi{}]$ gives $\dzBandModerateMid{}$; strong $[\dzBandStrongLo{},\dzBandStrongHi{})$ gives $\dzBandStrongMid{}$. All reported graph scores use flat priors, $\pi_i=\frac12$. Mined weights are defined in
 App.~\ref{app:miners}. The probabilistic interpretation does not assert weight calibration.
 
 At a fixed world, $\pi(\xs)$ does not depend on the relations, so
@@ -26,37 +25,79 @@ $\PR(\xs)$: a graph change raises LCS exactly when it raises the probability of 
 
 Computing LCS requires the partition function $Z_{\mathcal R}$, a sum over all $2^n$ worlds. We
 compute it, and with it $\PR(\xs)$, by exact probabilistic inference implemented in the
-open-source Merlin library\footnote{\url{https://github.com/radum2275/merlin}}, which is
+an open-source probabilistic inference library (name and link withheld for review), which is
 tractable for the \lbClaimsMin{}--\lbClaimsMax{} claims of a response. For larger claim sets, the
 same library also provides approximate inference algorithms that can be used instead.
 
-\paragraph{Proposition (elementary-edit guarantee).} For fixed claims, world and full-support
-prior, with finite positive relation penalties and nontrivial couplings, adding a satisfied
-relation or removing a violated one strictly raises LCS, provided all other
-relation weights remain fixed. An unchanged graph leaves the score unchanged.
+\paragraph{Proposition (elementary-edit guarantee).} Fix the claims, the world $\xs$ and a
+full-support prior, and let every relation have weight $0<p_r<1$ and a nonempty proper subset
+$E_r$ of violating assignments. Holding all other relations and weights fixed: (i) adding a
+relation that $\xs$ satisfies, or raising its weight, strictly raises LCS; (ii) removing a
+relation that $\xs$ violates, or lowering its weight, strictly raises LCS; (iii) an unchanged
+graph leaves the score unchanged.
 
-\paragraph{Proof.} Add a relation of weight $p$ to a
-fixed background graph, and write $q=\PR(E_r)$. Full support and a nontrivial coupling give
-$0<q<1$. The new normalizer is $Z_{\mathcal R}(1-pq)$, hence the world's new probability is
+\paragraph{Proof.} Let $\mathcal R$ be the graph without $r$ and $q=P_{\mathcal R}(E_r)$, the
+probability of violating $r$ computed without $r$. Full support and
+$\emptyset\ne E_r\subsetneq\{0,1\}^n$ give $0<q<1$. Adding $r$ with weight $p$ multiplies the
+normalizer by $1-pq$, so
 \[
-\PR'(\xs)=\PR(\xs)\,\frac{\psi_r(\xs)}{1-pq}.
+P_{\mathcal R\cup\{r\}}(\xs)=P_{\mathcal R}(\xs)\,\frac{\psi_r(\xs)}{1-pq}.
 \]
-For a satisfied relation, $\psi_r(\xs)=1$ and $\PR'(\xs)>\PR(\xs)$. For a violated relation,
-$\psi_r(\xs)=1-p<1-pq$ and $\PR'(\xs)<\PR(\xs)$. Removing a violated relation reverses the latter
-change and increases the score. Holding claims, world, priors and unchanged relation weights
-fixed, every step of an increasing gold ladder is such an improvement, and the unchanged graph of
-an invariance ladder keeps its score. This proves the guarantee needed for admission;
-\citet{anoncoherence} give the more general coherence order. Near the ends of the LCS scale a
-strict increase can be numerically small, which is why admission also requires a clear margin
-(App.~\ref{app:gold-check}).
+If $\xs$ satisfies $r$, $\psi_r(\xs)=1$ and the factor $1/(1-pq)$ exceeds one and increases in
+$p$. If $\xs$ violates $r$, the factor is $(1-p)/(1-pq)<1$, and its derivative in $p$,
+$(q-1)/(1-pq)^2$, is negative. Hence adding or strengthening a satisfied relation raises
+$\PR(\xs)$, adding or strengthening a violated one lowers it, and removing or weakening a violated
+relation, the same identity read from the reduced graph, raises it. Since $\pi(\xs)$ does not
+depend on the relations, LCS is strictly increasing in $\PR(\xs)$, which gives (i) and (ii); (iii)
+is immediate. $\square$
 
-The verdict world stays fixed across every ladder. On SIGN the asserted world can change when
-the falsehood is denied, so the fixed-world proof does not order those readings. Entertained
+The condition $p_r<1$ is needed: a hard background factor can make $q=0$, and then adding a
+satisfied relation leaves LCS unchanged, which is why the strong band is half-open. Background
+relations cannot reverse an elementary edit, but they can make its gain small: for a satisfied
+relation the gain in log-probability is $-\log(1-pq)$, which tends to zero with $q$. Admission
+therefore also requires a margin (App.~\ref{app:gold-check}).
+
+\paragraph{Lemma (from graphs to ladders).} If the rungs of a ladder share their claims, verdict
+world and priors, and each adjacent pair of rungs differs by elementary edits of the
+increasing polarity, then the proposition orders the ladder; if the rungs share the coupled graph,
+(iii) makes them equal. The premise is a property of the data. By design, a \cp{conflict} step
+removes one violated incompatibility, a \cp{chain} step adds one satisfied entailment, and the two
+\cp{sign} steps remove a violated entailment and then add a satisfied incompatibility; \cp{order}
+and \cp{control} keep the coupled graph. The gold check verifies the premise directly rather than
+relying on the design: it requires each rung's gold graph to lie strictly above the previous one
+in the dominance order of the next remark, at the verdict world, and an invariant ladder's graphs
+to be equal (App.~\ref{app:gold-check}). On the released items, all \lgLadders{} ladders share
+their claims and labels across rungs and pass this check, and the order of the first and last
+rungs follows by transitivity.
+
+\paragraph{Remark (any monotone score orders the ladders).} The expected orders are a dominance
+order on graphs at the verdict world: $G'$ is at least as coherent as $G$ when every support of
+$G$ is in $G'$ with at least the same weight and every conflict of $G'$ is in $G$ with at least
+the same weight. Every score that depends only on the coupled graph, the verdict world and the
+priors, and strictly rises when a support is added or a conflict removed, recovers every gold
+order, because the increasing steps add or remove relations rather than only reweight them, and is
+constant on \cp{order} and \cp{control}, which keep the coupled graph. This class includes the clause-evidence,
+independent-evidence and signed-sum scores of \citet{anoncoherence} and an unweighted count of
+supports minus conflicts, although the count ignores weight changes. The ladders therefore test whether an evaluator recovers the relations
+and how they agree with the truth labels, not the particular aggregation of LCS; interactions
+through the normalizer are not exercised. \citet{anoncoherence} give the general coherence order
+and discuss where these scores differ.
+
+The verdict world stays fixed across every ladder. On \cp{sign} the asserted world can change when
+the falsehood is denied, so the fixed-world proof orders only part of those readings: on the
+first step the falsehood is asserted in both rungs, so removing its satisfied derivation lowers
+the asserted-world score by (i), and only the second step changes the world. Entertained
 claims retain their verdict, and retractions depend on the stated stance convention: the asserted
 world is not an evidence-free estimate of internal consistency. If the falsehood is already
-retracted by a fixed relation, it stays false in both worlds and SIGN's improving order is
+retracted by a fixed relation, it stays false in both worlds and \cp{sign}'s increasing order is
 retained (\rfSignRetract{} ladders). Otherwise its derivation is satisfied at the asserted world,
-as the worked example shows.
+as the worked example shows. With flat priors, equal weights for the derivation and the
+refutation, and a falsehood $F$ in no other relation, flipping $x_F$ maps the violating set of the
+entailment onto that of the incompatibility, so at the asserted world the deriving and the
+refuting rungs score exactly the same (Figure~\ref{fig:worlds}). The asserted-world profile is
+therefore V-shaped: on the released items, \lgSignReversal{} of the \lgSignLadders{} \cp{sign}
+ladders score lower at the middle rung than at the first, and in \lgSignTie{} the first and last
+rungs tie exactly.
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{2.6pt}
@@ -74,6 +115,8 @@ Sense & Coupling (violated when) & Rel. \\
 \end{tabular}
 \caption{The compile map from discourse sense to coupling, and the number of gold relations of each
 coupling, counted per response over all \lbItems{} responses (\lbUniqueRels{} unique relations
-with a coupling).}
+with a coupling). In logical terms, entailment is the material conditional $a\to b$, contradiction
+is contrariety (not both true), equivalence is the biconditional, co-necessity is subcontrariety
+(not both false), and exclusion is contradictoriness (exactly one true).}
 \label{tab:compile}
 \end{table}

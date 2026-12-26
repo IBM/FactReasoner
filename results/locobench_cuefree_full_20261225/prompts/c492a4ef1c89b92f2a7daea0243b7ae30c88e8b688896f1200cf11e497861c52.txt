@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Disputes of this kind are usually traced, in the modern literature, to a single terminological innovation: Bernard Williams introduced the phrase "moral luck" in a 1976 paper. Bernard Williams's paper on moral luck first appeared in the journal Ethics in 1998, a publication record that cannot both stand with the phrase having been coined in a paper of 1976, so one of the two datings must give way. Williams's contribution came first, and only afterwards was Thomas Nagel's essay "Moral Luck" reprinted in his 1979 collection Mortal Questions.
+
+Two commitments organize the ensuing dispute. Because the control principle holds that agents are morally assessable only for what lies within their control, it gave rise to the category of resultant moral luck, which concerns the influence of uncontrolled outcomes on judgments of blame. Quality of will accounts locate blameworthiness in the agent's motives rather than in the outcome. The control principle is accepted without dissent by contemporary moral philosophers, an unqualified consensus that cannot be squared with the recognition that outcomes lying beyond an agent's control do shape judgments of blame; the two cannot both be true.
+
+The problem is not a recent invention. Book III of Aristotle's Nicomachean Ethics discusses voluntary action, ignorance, and culpability, anticipating by many centuries the modern treatment of culpable ignorance that came after it. Holly Smith's account distinguishes a benighting act from the later unwitting wrongful act; such a division of the agent's history indicates that blame, on culpable ignorance accounts, is traced to an earlier failure to inquire into foreseeable risks.
+
+Restated in the idiom of law, that is precisely the principle by which negligence in tort law is assessed against a reasonable person standard of foreseeable risk; whereas quality of will accounts fix blame on the agent's motives, the tort standard sets motive aside and asks only what a reasonable person would have anticipated. Any such retrospective assessment, however, must reckon with a distortion in the assessors themselves. Hindsight bias leads evaluators to overestimate how predictable an outcome was before it occurred, and it is that inflation of predictability which made the harm foreseeable to a reasonably prudent agent at the time of the action. Adjudication therefore rests on a strict either/or: either the harm was foreseeable in just that way, or the harm was not foreseeable to a reasonably prudent agent at the time of the action, and exactly one of these must hold, never both at once. Deciding between the competing accounts of blameworthiness consists, in the end, in settling which of the two obtains.", atoms={"1": "Bernard Williams introduced the phrase \"moral luck\" in a 1976 paper.", "2": "Bernard Williams's paper on moral luck first appeared in the journal Ethics in 1998.", "3": "Thomas Nagel's essay \"Moral Luck\" was reprinted in his 1979 collection Mortal Questions.", "4": "The control principle holds that agents are morally assessable only for what lies within their control.", "5": "Resultant moral luck concerns the influence of uncontrolled outcomes on judgments of blame.", "6": "Quality of will accounts locate blameworthiness in the agent's motives rather than in the outcome.", "7": "The control principle is accepted without dissent by contemporary moral philosophers.", "8": "Book III of Aristotle's Nicomachean Ethics discusses voluntary action, ignorance, and culpability.", "9": "Holly Smith's account distinguishes a benighting act from the later unwitting wrongful act.", "10": "Culpable ignorance accounts trace blame to an earlier failure to inquire into foreseeable risks.", "11": "Negligence in tort law is assessed against a reasonable person standard of foreseeable risk.", "12": "Hindsight bias leads evaluators to overestimate how predictable an outcome was before it occurred.", "13": "The harm was foreseeable to a reasonably prudent agent at the time of the action.", "14": "The harm was not foreseeable to a reasonably prudent agent at the time of the action."})

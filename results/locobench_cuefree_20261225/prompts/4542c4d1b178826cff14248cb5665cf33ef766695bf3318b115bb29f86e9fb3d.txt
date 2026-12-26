@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Adjudicating the Tasaday case required anthropologists to separate the circumstances under which the group was made famous from the question of its actual antiquity. Manuel Elizalde Jr. headed PANAMIN, the Philippine government body for national minorities, at the time the Tasaday were publicized, and his office controlled both physical access to the forest and the terms in which the group was described to the world. A local hunter and trapper named Dafal encountered the Tasaday before Elizalde's first visit. On a separate point of record, the Tasaday were first contacted in 1963 in the mountains of northern Luzon.
+
+National Geographic published a feature article on the Tasaday in 1972, and that publication resulted in press and television coverage that overstated their degree of isolation from neighboring communities. The image of a people untouched since the Stone Age, once in wide circulation, proved extremely difficult for later field workers to dislodge, since every subsequent observation was measured against it rather than against the ordinary ethnography of upland Mindanao.
+
+The Tasaday area was closed to outside researchers and journalists from the mid-1970s until 1986. After that long interval of inaccessibility had ended, Swiss journalist Oswald Iten visited the Tasaday in 1986 and reported finding them living in houses and wearing manufactured clothing. What he encountered on that visit produced the account he then put into print. Iten's published report asserted that the Tasaday had been instructed to pose as cave dwellers in exchange for goods. Manuel Elizalde Jr. publicly admitted in 1988 that he had hired farmers from nearby villages to impersonate cave dwellers.
+
+The controversy that followed was argued out largely within the discipline, and it turned on what the performance of cave-dwelling implied about the people performing it. Anthropologist Gerald Berreman publicly argued that the Tasaday had been staged for the benefit of outsiders, and his analysis of the publicity record shows that the Tasaday were coached by outsiders to present themselves as cave dwellers to visiting journalists. Although Berreman's indictment was pressed with considerable force, the decisive material came from historical linguistics rather than from the scrutiny of photographs, interviews and press releases. Linguist Lawrence Reid concluded that Tasaday speech was a Manobo variety that had diverged from neighboring dialects roughly 150 years earlier, a time depth which shows that the Tasaday were not a fabrication assembled by outsiders. In other words, the Tasaday community existed independently of any staged deception, a conclusion that cannot both be true alongside the coaching of the group to perform cave-dwelling for journalists. The dispute was thus resolved not by vindicating either camp wholesale, but by distinguishing a genuine forest community of long standing from the theatrical framing imposed upon it by its patrons and its publicists.", atoms={"1": "Manuel Elizalde Jr. headed PANAMIN, the Philippine government body for national minorities, at the time the Tasaday were publicized.", "2": "A local hunter and trapper named Dafal encountered the Tasaday before Elizalde's first visit.", "3": "The Tasaday were first contacted in 1963 in the mountains of northern Luzon.", "4": "National Geographic published a feature article on the Tasaday in 1972.", "5": "Press and television coverage of the Tasaday overstated their degree of isolation from neighboring communities.", "6": "The Tasaday area was closed to outside researchers and journalists from the mid-1970s until 1986.", "7": "Swiss journalist Oswald Iten visited the Tasaday in 1986 and reported finding them living in houses and wearing manufactured clothing.", "8": "Iten's published report asserted that the Tasaday had been instructed to pose as cave dwellers in exchange for goods.", "9": "Manuel Elizalde Jr. publicly admitted in 1988 that he had hired farmers from nearby villages to impersonate cave dwellers.", "10": "Anthropologist Gerald Berreman publicly argued that the Tasaday had been staged for the benefit of outsiders.", "11": "The Tasaday were coached by outsiders to present themselves as cave dwellers to visiting journalists.", "12": "Linguist Lawrence Reid concluded that Tasaday speech was a Manobo variety that had diverged from neighboring dialects roughly 150 years earlier.", "13": "The Tasaday were not a fabrication assembled by outsiders.", "14": "The Tasaday community existed independently of any staged deception."})

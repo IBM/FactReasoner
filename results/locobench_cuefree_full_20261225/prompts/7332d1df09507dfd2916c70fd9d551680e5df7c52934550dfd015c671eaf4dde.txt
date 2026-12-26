@@ -1,0 +1,50 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="Competing attributions of this kind are resolved by sequencing the available traces rather than by weighing the confidence of the two parties. Incident responders reconstructed a unified timeline from authentication logs, firewall logs, and endpoint telemetry, normalizing every source to a single clock so that server-side activity and account activity sat on one axis. Exploitation of a remote code execution flaw and use of stolen credentials leave distinguishable forensic artifacts, and the order in which evidence is collected determines how much of that distinction survives the response. Volatile memory was acquired from the running server and contained the attacker's active process. The contents of volatile memory on that compromised server persisted after the machine was powered off.
+
+Only after the memory capture was complete did the team turn to the non-volatile media. Because forensic disk images were taken of the external-facing server before it was rebuilt, a web shell was recovered from the web root directory of that server. Imaging ahead of the rebuild is the decisive procedural choice, because a rebuild overwrites the file system that carries perimeter exploitation evidence. The recovery of that file from the server's publicly reachable directory is the evidence for the distinction drawn above between exploitation artifacts and credential-use artifacts. The creation timestamp of the web shell preceded the earliest suspicious VPN authentication by six days.
+
+That six-day interval is what settles the disagreement between the two parties. It is the evidence for the position of the security vendor, which attributed initial access to exploitation of an unpatched external-facing VPN appliance. The victim organization, by contrast, attributed the intrusion to a stolen employee credential obtained by phishing. The same six-day interval cannot be squared with the organization's account: a web shell resident on the appliance before any anomalous logon rules out the phished credential as the point of entry, whatever later use the attacker made of that credential.
+
+Two separate exposures were documented in the environment. The external-facing server was running a version of the appliance software missing a published security patch. An employee's network credentials were harvested through a phishing campaign. At least one of these two weaknesses, the unpatched appliance or the harvested credentials, served as the intruder's route into the network, perhaps both. Although a log retention window of thirty days limited visibility into the earliest attacker activity, the six-day precedence of the web shell over the first suspicious VPN authentication stands as the anchor of the reconstructed sequence. Windows security event ID 4624 records a successful account logon. Windows security event ID 4625 records successful interactive logons. Definitional precision of this sort governs which logon records count as corroboration of an interactive session, and responders fix it before the attribution is written up.", atoms={"1": "Incident responders reconstructed a unified timeline from authentication logs, firewall logs, and endpoint telemetry.", "2": "Exploitation of a remote code execution flaw and use of stolen credentials leave distinguishable forensic artifacts.", "3": "Volatile memory was acquired from the running server and contained the attacker's active process.", "4": "The contents of volatile memory on the compromised server persisted after the machine was powered off.", "5": "Forensic disk images were taken of the external-facing server before it was rebuilt.", "6": "A web shell was recovered from the web root directory of the external-facing server.", "7": "The creation timestamp of the web shell preceded the earliest suspicious VPN authentication by six days.", "8": "The security vendor attributed initial access to exploitation of an unpatched external-facing VPN appliance.", "9": "The victim organization attributed the intrusion to a stolen employee credential obtained by phishing.", "10": "The external-facing server was running a version of the appliance software missing a published security patch.", "11": "An employee's network credentials were harvested through a phishing campaign.", "12": "A log retention window of thirty days limited visibility into the earliest attacker activity.", "13": "Windows security event ID 4624 records a successful account logon.", "14": "Windows security event ID 4625 records successful interactive logons."})

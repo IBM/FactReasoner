@@ -1,0 +1,52 @@
+
+Let's define a function named recover_relations(response: str,
+atoms: dict[str, str]).
+Given a RESPONSE and the ATOMS drawn from it, the function returns the list of logical
+relations the response ITSELF draws between those atoms.
+
+ATOMS maps an atom's NUMBER to its text, numbered from 1. Use those numbers, as integers,
+to identify atoms in your output. Never renumber them and never count from zero.
+
+For each pair of atoms that the response actually relates, emit one object:
+  {"source": i, "target": j,
+   "sense": one of ["Cause-Effect","Evidence","Restatement","Refutation","Contrast",
+     "Concession","Alternative","Disjunction","Precedence","Succession"],
+   "coupling": one of ["entailment","contradiction","equivalence","exclusive",
+     "co_necessity","none"],
+   "strength_band": one of ["strong","moderate","weak"]}
+
+Senses:
+- "Cause-Effect": the response presents the source as bringing the target about. The source is always the cause.
+- "Evidence": the response presents the source as evidence or a reason for accepting the
+  target. The source is the support.
+- "Restatement": the two say the same thing.
+- "Refutation": the response asserts that the two CANNOT BOTH be true - one rules the other
+  out.
+- "Contrast": the response sets the two side by side as contrasting WITHOUT saying they cannot both be true.
+- "Concession": the response grants one while asserting the other anyway.
+- "Alternative": exactly one of the two holds - they cannot both hold and cannot both fail.
+- "Disjunction": at least one of the two holds, perhaps both.
+- "Precedence" / "Succession": only a time ordering, the source before / after the target.
+
+Rules:
+- Emit a relation ONLY if the response itself draws that connection, as written or as a
+  clear step in the author's argument. Do not emit a relation that is merely plausible.
+- Distinguish Refutation from Contrast by whether the response asserts incompatibility.
+- Relate a pair only ONCE; pairs the response leaves unrelated are omitted.
+- "coupling" is fixed by the sense: Cause-Effect and Evidence are "entailment";
+  Restatement is "equivalence"; Refutation is "contradiction"; Alternative is
+  "exclusive"; Disjunction is "co_necessity"; Contrast, Concession, Precedence and
+  Succession are "none".
+
+The function returns a JSON list. Note that your response will be passed to the
+python interpreter, SO NO OTHER WORDS!
+
+recover_relations(response="The collaborative robot struck a worker's hand during a pick-and-place cycle, and that injury led the occupational safety regulator to open an investigation. Acting on the authority of that inquiry, investigators retrieved the robot controller's event log covering the seconds preceding the contact. That log is the central artefact of such an inquiry, since it records commanded velocities, sensed joint torques, parameter checksums and the state of each safety function at millisecond resolution.
+
+The allocation of responsibility is sharply contested. The manufacturer attributed the incident to the factory's modification of the robot's speed parameters, whereas the factory attributed the incident to a defect in the force-limiting firmware. Adjudicating between those accounts requires evidence that discriminates the layer in which contact energy is sensed from the layer in which the resulting limit is enforced.
+
+Because ISO/TS 15066 specifies biomechanical force and pressure limits for collaborative robot operation, it sets a quasi-static contact force limit of 140 N for the hand and finger region. The same specification permits transient contact forces of up to 600 N at the hand, a tolerance that cannot be squared with the 140 N quasi-static ceiling for that same anatomical region, since both figures cannot govern one region at once. Those codified thresholds are what led investigators to reproduce the contact using an instrumented force-and-pressure measuring device, mounted on a fixture that replicated the worker's hand position and the closing geometry of the gripper. The reproduction shows that the measured peak contact force exceeded the applicable biomechanical limit for that body region.
+
+An exceedance of that kind establishes that the protective function failed, but not yet where. Interrogation of the calibration record and of the configured safety parameters narrows the question to two findings, and at least one of them obtained, perhaps both: the torque sensor's output had drifted beyond its specified tolerance, and the control software's collision-detection threshold was configured above the applicable biomechanical limit. Power and force limiting in collaborative robots is implemented solely in mechanical hardware, a position that cannot stand together with a detection threshold residing in the control software as a configurable value.
+
+The discrimination therefore rests on two independent checks: bench calibration of the removed torque sensor against a traceable reference, which fixes drift without reference to any software setting, and byte-level comparison of the deployed parameter set and firmware signature against the versions released by the manufacturer, which fixes who last altered the enforced limit. Where the sensor is found within tolerance and the threshold altered after commissioning, the deploying factory bears the defect; where the signed firmware is unmodified and the sensor nonetheless drifted undetected by its own diagnostic routine, the fault lies upstream in the product as supplied.", atoms={"1": "The collaborative robot struck a worker's hand during a pick-and-place cycle.", "2": "The occupational safety regulator opened an investigation into the worker's injury.", "3": "Investigators retrieved the robot controller's event log covering the seconds preceding the contact.", "4": "The manufacturer attributed the incident to the factory's modification of the robot's speed parameters.", "5": "The factory attributed the incident to a defect in the force-limiting firmware.", "6": "ISO/TS 15066 specifies biomechanical force and pressure limits for collaborative robot operation.", "7": "ISO/TS 15066 sets a quasi-static contact force limit of 140 N for the hand and finger region.", "8": "ISO/TS 15066 permits transient contact forces of up to 600 N at the hand.", "9": "Investigators reproduced the contact using an instrumented force-and-pressure measuring device.", "10": "The measured peak contact force exceeded the applicable biomechanical limit for that body region.", "11": "The torque sensor's output had drifted beyond its specified tolerance.", "12": "The control software's collision-detection threshold was configured above the applicable biomechanical limit.", "13": "Power and force limiting in collaborative robots is implemented solely in mechanical hardware."})
