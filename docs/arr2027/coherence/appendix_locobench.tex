@@ -10,8 +10,8 @@
 
 This appendix follows \S\ref{sec:experiments}: the data and decision rule (\ref{app:loco-data}),
 the models, baselines and judges (\ref{app:setup-models}), gold graphs
-(\ref{app:loco-gold}), mined graphs (\ref{app:loco-mined}), the family, counts, baselines and
-judges (\ref{app:loco-variants}), and the verdict, prior and non-sequitur checks cited in the Limitations
+(\ref{app:loco-gold}), mined graphs (\ref{app:loco-mined}), the family, counts and baselines
+(\ref{app:loco-variants}), and the verdict, prior and non-sequitur checks cited in the Limitations
 (\ref{app:loco-verdicts}).
 
 \subsection{Data and Decision Rule}
@@ -34,9 +34,11 @@ $(\ell_1,\ell_2)$ and $(\ell_0,\ell_2)$: \sThreeNIncPairs{} Increase pairs from 
 \alIncFamilies{} increasing ladders and \sThreeNInvPairs{} Invariance pairs from the \cp{order} and
 \cp{control} ladders. Every claim carries a factuality label (giving the verdict world) and the
 response's stance on it; the supplementary material details the data, the stances and what
-admission selects. The prompts, the taxonomy, the tie rule and $\tau$ were fixed on a separate pilot
+admission selects. The prompts, the taxonomy and $\tau$ were fixed on a separate pilot
 split of \rtDevPilotFamilies{} families, which shares \rtDevSharedQuestions{} question and \rtDevSharedClaims{} claim
-texts, but no response, with the \sThreeFamilies{} test families.
+texts, but no response, with the \sThreeFamilies{} test families. The relative tie tolerance below was
+set on the test split, where it takes the same decision on every rung pair as deciding on $\Lambda$
+(supplementary material).
 
 \begin{table*}[!tp]
 \centering\small
@@ -143,8 +145,8 @@ Figure~\ref{fig:ladders-miners}, $\LCS$ recovers
 \sThreeGraphGptLamIncPct--\sThreeGraphDeepseekLamIncPct\% of the increases with the GPT-6, DeepSeek
 and Muse graph-level miners and falls on \sThreeGraphDeepseekLamIncFallsPct--\sThreeGraphGptLamIncFallsPct\%;
 with graph-level Llama 3.3 it falls on \sThreeGraphLlamaLamIncFallsPct\%, and the pairwise miners
-let it fall on more and keep almost no invariances. Their near-certain weights also pin $\LCS$ near
-$0$, where the $[0,1]$ scale compresses real steps below $\tau$, so they resolve few increases
+let it fall on \sThreePairGlmLamIncFallsPct--\sThreePairDeepseekLamIncFallsPct\% and keep almost no invariances. Their near-certain weights also pin $\LCS$ near
+$0$, where the $[0,1]$ scale compresses real steps below $\tau$, so they resolve fewer increases
 (supplementary material). Invariance measures the miner's stability, not the score's, since every
 score ties on an unchanged graph: GPT-6 returned the same graph for both rungs on
 \alGptSameGraph{} of the \sThreeNInvPairs{} invariance pairs, and on \cp{order} $\LCS$ ties on only
@@ -157,7 +159,7 @@ draw up to $K=20$ (Table~\ref{tab:stability}); re-aggregating the first five sam
 reported graphs exactly. More samples help only partly: with GPT-6, invariances kept within $\tau$ rise
 from \rsGptKFiveInvTolPct\% to \rsGptKTwentyInvTolPct\% from $K=5$ to $20$ and increases above
 $\tau$ from \rsGptKFiveIncTolPct\% to \rsGptKTwentyIncTolPct\%, exact invariance stays
-near \rsGptKTenInvPct\%, since finer vote shares make exact ties rarer, and two disjoint aggregates
+at \rsGptKFiveInvPct--\rsGptKTenInvPct\%, since finer vote shares make exact ties rarer, and two disjoint aggregates
 of the same response differ by more than $\tau$ on \rsGptRtFiveMovedPct\% ($K=5$) and
 \rsGptRtTenMovedPct\% ($K=10$) of responses. Most of this movement comes from the related pairs and
 strength bands the samples propose, not the vote shares: with every $c_r=1$ it remains
@@ -213,8 +215,9 @@ miners order
 of the pairs as declared, the pairwise miners
 \aePct{\sThreePairGlmDomForward}{\sThreeNIncPairs}--\aePct{\sThreePairOssDomForward}{\sThreeNIncPairs}\%.
 These counts use elementary edit sequences; the semantic order of
-Definition~\ref{def:order} orders a few more (GPT-6: \rfFmGraphGptSemFwd{} rather than
-\rfFmGraphGptSynFwd), and no member of the family falls on any of them. Where the guarantee applies, $\LCS$ behaves as it requires on all ten miners: it rises on every pair
+Definition~\ref{def:order} orders a few more (\rfFmGraphGptSemFwd--\rfFmGraphMuseSemFwd{} rather than
+\sThreeGraphGptDomForward--\sThreeGraphMuseDomForward{} for the GPT-6, DeepSeek and Muse miners; the
+counts quoted in \S\ref{sec:experiments}), and no member of the family falls on any of them. Where the guarantee applies, $\LCS$ behaves as it requires on all ten miners: it rises on every pair
 ordered as declared except \alDomNearTies{} numerical tie, falls on every reversed pair, and ties on
 every equal-graph pair.
 
@@ -223,8 +226,8 @@ every equal-graph pair.
 \includegraphics[width=\textwidth]{figures/fig_dominance.pdf}
 \caption{\textbf{On mined graphs, $\LCS$ follows the extracted graphs wherever the coherence order
 ranks them.} Five graph-level miners (a) and five pairwise miners (b), each evaluated on
-\sThreeNIncPairs{} Increase pairs. Bars split pairs by the extracted-graph order
-(Def.~\ref{def:order}); segment labels are pair counts where space permits.
+\sThreeNIncPairs{} Increase pairs. Bars split pairs by whether elementary improvements
+(\S\ref{sec:order}) turn one rung's extracted graph into the other's; segment labels are pair counts where space permits.
 Ordered as declared: $\LCS$ rises (dark gray), except
 \alDomNearTies{} numerical tie (a relative step of $\alDomNearTieRel$). Equal or reversed: it ties or
 falls, as the theorem requires (light gray). Incomparable: no prediction; $\LCS$ rises on most (mid gray) and
@@ -257,8 +260,8 @@ removing a violation (every \cp{chain} pair) and keeping more invariances, since
 satisfied relation does not move it. Dropping supports whose source is false at $\xs$ (a
 premise-gated $\Lambda$) changes GPT-6 results little (\rfFmGraphGptGateLamInc{} increases,
 \rfFmGraphGptGateLamInv{} invariances). Intrinsic inconsistency is zero on every gold and
-graph-level mined graph, and positive on at most \rfFmPairNemotronUPosPct\% of the pairwise graphs
-(Nemotron). With the GPT-6, DeepSeek and Muse graph-level miners,
+graph-level mined graph, and positive on at most \rfFmPairLlamaUPosPct\% of the pairwise graphs
+(Llama 3.3 and DeepSeek). With the GPT-6, DeepSeek and Muse graph-level miners,
 the clause evidence, $\Lambda^{\perp}$ and $\Ssum$ are equivalent to $\LCS$ within $\pm\rvEqMargin$ points (intervals and exact tests in the
 supplementary material),
 and clause and independent evidence also on the other two graph-level miners; on pairwise graphs the
@@ -290,7 +293,7 @@ Definition~\ref{def:order}, no member falls.}
 \label{tab:family}
 \end{table*}
 
-\paragraph{Linear-time alternatives and counts.}\label{app:signed} On every miner, each score's
+\paragraph{Linear-time alternatives and counts.}\label{app:signed} On every miner, each weighted score's
 strict recovery stays within five points of $\LCS$ (Table~\ref{tab:signed}), much less than the
 variation across miners, and no score leads on all of them; all differences arise on incomparable
 pairs, apart from the single numerical tie. The signed count keeps more invariances, since it ignores

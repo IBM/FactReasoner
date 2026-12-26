@@ -19,7 +19,7 @@ Prompts and taxonomy were fixed on a pilot split (App.~\ref{app:loco-data}).
 
 \paragraph{Setup.} The ladders yield \sThreeNIncPairs{} \emph{Increase} and \sThreeNInvPairs{}
 \emph{Invariance} pairs. A score passes an Increase pair if it rises and an Invariance pair if it is
-unchanged, up to a relative tie of $10^{-10}$; a tolerance $\tau=\sThreeTol$ on $[0,1]$ scales gives
+unchanged, up to a relative tie of $\sThreeRelTie$; a tolerance $\tau=\sThreeTol$ on $[0,1]$ scales gives
 the effect-size views (App.~\ref{app:setup-details}). We score \cp{gold} graphs and graphs mined by
 four miner--LLM combinations. Baselines rate one response at a time: factual precision, length, a
 discourse-marker count, cohesion proxies \citep{discoscore}, and GPT-6 judges, namely G-Eval
@@ -56,8 +56,8 @@ Re-mining a reordered or reworded response may change its graph: $\LCS$ keeps \s
 three miners and at most \sThreeGraphOssLamInvPct\% with the others.
 
 \paragraph{The family and counts.} Every member we evaluate behaves alike: on GPT-6 graphs
-$\Lambda_\alpha$ rises on \pctr{\rfFmGraphGptFourIncPct}--\pctr{\rfFmGraphGptZeroIncPct}\% of the
-increases for $\alpha\in[0,4]$ and keeps \pctr{\rfFmGraphGptFourInvPct}--\pctr{\rfFmGraphGptZeroInvPct}\%
+$\Lambda_\alpha$ rises on \pctr{\rfFmGraphGptTwoIncPct}--\pctr{\rfFmGraphGptQuarterIncPct}\% of the
+increases for $\alpha\in[0,4]$ and keeps \pctr{\rfFmGraphGptOneInvPct}\%
 of the invariances, and $\Lambda^{\perp}$ and $\Ssum$ match them (App.~\ref{app:equiv}). The limit
 $\Lambda_\infty$, which credits no added support, ties on every \cp{chain} pair and rises on only
 \pctr{\rfFmGraphGptInfIncPct}\%. A signed count of the same relations rises on \rjGraphGptCountRise\%
@@ -73,8 +73,8 @@ ties often; among untied pairs they are right on \rjFairAbsNonTied\% with the ve
 falls on \rjFineGptFiveFall\%, but keeps only \rjFineGptFiveKept\% of the invariances exactly. With one prompt and five calls per
 response on both scales, untied increases are right on \rjFairAbsFiveNonTied\% (1--5) and
 \rjConstructHundredNonTied\% (0--100), so the gap is not the scale. Averaging
-the increase and invariance rates, $\LCS$ scores \rjGraphGptLamJoint, the judges
-\rjFineGptFiveJoint--\rjFairAbsJoint, the signed count \rjGraphGptCountJoint{} and the pairwise control
+the increase and invariance rates, $\LCS$ scores \rjGraphGptLamJoint, the GPT-6 judges of
+Figure~\ref{fig:ladders} \rjFineGptFiveJoint--\rjFairAbsJoint, the signed count \rjGraphGptCountJoint{} and the pairwise control
 \rjFairPairVJoint{} (App.~\ref{app:tie-robust}). These results assume gold claims and verdicts; with a
 closed-book GPT-6 verifier (\vfGptAcc\% accurate), $\LCS$ on GPT-6 graphs rises on
 \vfGptMinedLcsInc\% of the increases, and on \pctr{\prGptCalFlatLcsHalf}\% under simulated calibrated
@@ -86,7 +86,7 @@ verdict errors (ties as half; App.~\ref{app:loco-verdicts}).
 \includegraphics[width=\textwidth]{figures/fig_natural.pdf}
 \caption{\textbf{\boldmath$\LCS$ on natural text} (GPT-6 graph-level miner, every claim read as
 true; $\tau=\aeTau$). (a) Falls and rises when a sentence is added, for $\LCS$, a direct GPT-6
-contradiction prompt read as a yes/no flag, and G-Eval (one run, on a sample of ChatProtect).
+contradiction prompt read as a yes/no flag, and G-Eval (three runs on ContraDoc; one run on a sample of ChatProtect).
 (b, c) Whiskers: 95\% bootstrap intervals. Pair counts in parentheses.}
 \label{fig:natural}
 \end{figure*}

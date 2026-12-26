@@ -56,7 +56,7 @@ claims and flat priors, so $\pi(\xs)=2^{-n}$ on every rung, for the verdict worl
 world alike, and $\LCS$ is a strictly increasing function of $\Lambda=\log\PR(\xs)/\pi(\xs)$
 (Eq.~\ref{eq:lambda}; App.~\ref{app:lcs-lambda} plots the two side by side), which does not
 compress near $0$ or $1$. Deciding on $\Lambda$ with an absolute tolerance of $10^{-9}$ instead
-changes \sThreeLcsRuleLamDis{} of the \sThreeLcsRulePairs{} rung pairs (every arm, both worlds), and
+changes \sThreeLcsRuleLamDis{} of the \sThreeLcsRulePairs{} rung pairs (all twelve arms we ran, both worlds), and
 relative tolerances from $10^{-11}$ to $10^{-13}$ change at most \sThreeLcsRuleAltMaxDis. We fixed
 the relative tolerance after this comparison on the test split, at the value where the two rules
 coincide. Step sizes quoted in nats are steps in $\Lambda$: a step of $\Delta$ nats multiplies the
@@ -68,9 +68,9 @@ increases that an absolute tolerance would call ties, the one with the largest s
 \alPinArm{} arm) has $\LCS\approx\alPinLcsLow$ on the lower rung, and a step that multiplies the
 probability of the committed world by about $\alPinFactor$ ($\alPinStep$ nats) moves $\LCS$ by
 about $\alPinDelta$. An absolute tolerance of $10^{-9}$ would change nothing on gold graphs or on
-either graph-level arm's graphs (\sThreeGoldLcsAbsDis, \sThreeGraphGptLcsAbsDis{} and
+the GPT-6 or gpt-oss graph-level arm's graphs (\sThreeGoldLcsAbsDis, \sThreeGraphGptLcsAbsDis{} and
 \sThreeGraphOssLcsAbsDis{} rung pairs), but would turn \sThreePairOssLcsAbsDis{} and
-\sThreePairLlamaLcsAbsDis{} of the pairwise arms' rung pairs into ties. The other scores and
+\sThreePairLlamaLcsAbsDis{} of the pairwise gpt-oss and Llama 3.3 arms' rung pairs into ties. The other scores and
 the baselines are compared with the same rule. It would matter only for probability-weighted
 ratings such as the gpt-oss reference judges of App.~\ref{app:judges}, whose ratings are
 probability-weighted over the rating token's log-probabilities and so drift slightly between rungs;
@@ -111,8 +111,8 @@ three use content words of four or more letters as noun proxies, fold plurals, a
 at final punctuation; they are local approximations, not evaluations of the published DiscoScore
 implementation, and results and conclusions concern these proxies only. ROSCOE self-consistency is
 one minus the largest contradiction probability over claim pairs $(a_j,a_i)$, $j<i$, from the NLI
-model. Figure~\ref{fig:ladders} omits NLI contradiction, ROSCOE, the claim count, the LC proxy, the
-short-lexicon marker count and the signed count (Tables~\ref{tab:baselines} and~\ref{tab:signed}). The
+model. Figure~\ref{fig:ladders} omits NLI contradiction, ROSCOE, the claim count, the LC proxy and the
+short-lexicon marker count (Table~\ref{tab:baselines}). The
 \emph{short} marker lexicon has the inference markers \emph{because, therefore, thus, hence, as a
 result, in consequence, consequently, which shows, shows that, follows that, so that, since} and the
 incompatibility markers \emph{rules out, cannot both, cannot be squared, contradicts, inconsistent
@@ -440,8 +440,8 @@ With GPT-6, DeepSeek and Muse graph-level miners, $\LCS$, the clause evidence an
 not uniform: the signed sum leads $\LCS$ on gpt-oss graphs, whereas $\LCS$ leads it on Llama 3.3
 graphs; on pairwise graphs, neither consistently leads. The incomparable-pair columns
 of Table~\ref{tab:signed} give the population left unranked in Figure~\ref{fig:dominance} and the
-number of those pairs on which $\LCS$ and $\Ssum$ rise. Of the ten arms on which the integer-valued
-signed count trades increase recovery for invariance (App.~\ref{app:signed}), the pairwise Muse
+number of those pairs on which $\LCS$ and $\Ssum$ rise. On nine of the ten arms the integer-valued
+signed count trades increase recovery for invariance (App.~\ref{app:signed}); the pairwise Muse
 miner is the exception, so a high invariance rate alone does not identify a better score. On these ladders the weighted scores mainly
 differ through their treatment of satisfied and violated relations and $\LCS$'s interaction term.
 
@@ -801,7 +801,7 @@ report the surrogate $\sigma(\E_\eta\Lambda)$, not $\E_\eta[\LCS]$.}
 \label{supp:verdict-errors}
 
 App.~\ref{app:loco-verdicts} flips one verdict at a time. Here verdicts are wrong at random, or come
-from a fallible verifier, and the four scores are compared on the gold and GPT-6 graphs.
+from a fallible verifier, and $\LCS$, the clause evidence and both linear-time alternatives are compared on the gold and GPT-6 graphs.
 
 \begin{table*}[!tp]
 \centering\footnotesize
@@ -840,7 +840,7 @@ $\Llin$ decide alike, so it is the whole difference.}
 
 \paragraph{Injected noise.} Each gold verdict is flipped with probability $\epsilon$, independently
 per claim and identically on the three rungs of a ladder, which share their claims (20 draws per
-ladder); the four scores are read on the gold graphs at the noisy world, and the declared order is
+ladder); these scores are read on the gold graphs at the noisy world, and the declared order is
 the original one (Table~\ref{supp:noise}). A wrong verdict flips the sign of the relations at that
 claim, so an edit that removes two conflicts may remove one conflict and one support at the noisy
 world. The order then leaves the pair unranked, and the scores net the edit differently. $\LCS$, $\Llin$ and

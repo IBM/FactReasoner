@@ -77,8 +77,8 @@ def collect(eval_path):
         assert d["arms"][arm]["n_items"] == d["n_items"] == 1192, f"Incomplete miner: {arm}"
         kind = "gold" if arm == "gold" else arm.split("_")[0]
         add(f"arm:{arm}:lambda", label, kind, d["pairs"][arm]["lambda"])
-    for readout, label in [("indep", r"$\Lambda^{\perp}$ (independent)"),
-                           ("lin", r"$\Lambda^{\mathrm{cl}}$ (clause)"),
+    for readout, label in [("lin", r"$\Lambda^{\mathrm{cl}}$ (clause evidence, $\alpha=0$)"),
+                           ("indep", r"$\Lambda^{\perp}$ (independent evidence)"),
                            ("wsum", r"$\Sigma_{\pm}$ (signed sum)")]:
         add(f"arm:graph_gpt6:{readout}", label, "variant", d["pairs"]["graph_gpt6"][readout])
     for name, label in [("control_length", "Response length"),
@@ -180,7 +180,7 @@ def draw(data, out):
             ax.text(max(value, hi)+1.6, pos, f"{value:.0f}", va="center", fontsize=FS, color=INK)
 
     groups = [("LCS / gold", "gold", BLUE), ("LCS / graph-level miners", "graph", BLUE),
-              ("LCS / pairwise miners", "pair", BLUE), ("Variants / GPT-6 graphs", "variant", GREEN),
+              ("LCS / pairwise miners", "pair", BLUE), ("Other scores / GPT-6 graphs (Sec. 2.6)", "variant", GREEN),
               ("Baselines (rate one response)", ("surface", "precision"), INK)]
 
     def group(title, kinds, color=INK):
