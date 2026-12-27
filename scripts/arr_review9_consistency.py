@@ -54,6 +54,9 @@ READ = {  # key -> (tag, label, unit?)
     "count": ("Count", "signed count", False),
     "wsum": ("Wsum", "signed weight sum", False),
 }
+#: Readings that are not on [0, 1] but still get the tau columns, on their own scale (tau = TOL nats
+#: for clause evidence, App. K); pair_rows already decides ok_tol on that scale.
+TOL_OWN_SCALE = {"L0"}
 
 
 def is_viol_step(r):
@@ -133,7 +136,8 @@ def main() -> int:
             rows = E.pair_rows(ladders, lambda i: val.get(i), E.REL_TIE,
                                (lambda i: val.get(i)) if unit else None, rel=True)
             res[f"arm:{arm}:{key}"] = dict(tag=ARM_TAG[arm] + rtag, label=f"{rlab}, {arm}",
-                                           group="ours", metrics=split_metrics(rows, unit))
+                                           group="ours",
+                                           metrics=split_metrics(rows, unit or key in TOL_OWN_SCALE))
             pair_rows[f"arm:{arm}:{key}"] = rows
         u = [s["U"] for s in sc.values()]
         res[f"arm:{arm}:Linf"]["U_pos"] = int(sum(x > 1e-12 for x in u))

@@ -32,8 +32,10 @@ miner errors.
 \label{supp:ext-contra}
 
 \noindent Extends App.~\ref{app:ext-contra}. Tables~\ref{tab:ext-contradoc}
-and~\ref{tab:ext-chatprotect} give the falls and rises of $\LCS$, the clause evidence and both linear-time alternatives under both miners; the
-paper's Table~\ref{tab:pipeline} summarizes them for $\LCS$ and the GPT-6 miner.
+and~\ref{tab:ext-chatprotect} give the falls and rises of the three members ($\CS$, $\LCS$, the clause evidence) and both linear-time alternatives under both miners; the
+paper's Table~\ref{tab:pipeline} summarizes the GPT-6 miner's results. With that miner $\CS$ falls
+beyond $\tau$ on \rnCsCdFoundFallPct\% and \rnCsCpFoundFallPct\% of the found pairs and on
+\rnCsCdAllFallPct\% and \rnCsCpAllFallPct\% of all pairs (\S\ref{sec:exp-external}).
 
 \paragraph{Datasets beyond App.~\ref{app:ext-contra}.} ContraDoc's documents run from a few hundred to
 about 1{,}700 words, and each contradiction is annotated with its type (e.g., content, numeric,
@@ -43,29 +45,30 @@ subset marks which sentence is false. At the all-true world an added contradicti
 lowers $\Lambda$ (Lemma~\ref{lem:edit}).
 
 \begin{table*}[!tp]
-\centering\footnotesize
+\centering\scriptsize
 \setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{@{}lrcccccccc@{\hspace{8pt}}c@{}}
+\begin{tabular}{@{}lrcccccccccc@{\hspace{8pt}}c@{}}
 \toprule
-& & \multicolumn{2}{c}{$\LCS$} & \multicolumn{2}{c}{$\Lambda^{\perp}$} & \multicolumn{2}{c}{$\Llin$} & \multicolumn{2}{c}{$\Ssum$} & G-Eval \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(l){11-11}
-Pairs & $n$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ & exact \\
+& & \multicolumn{2}{c}{$\CS$} & \multicolumn{2}{c}{$\LCS$} & \multicolumn{2}{c}{$\Lambda^{\perp}$} & \multicolumn{2}{c}{$\Llin$} & \multicolumn{2}{c}{$\Ssum$} & G-Eval \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(l){13-13}
+Pairs & $n$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ & exact \\
 \midrule
-\multicolumn{11}{@{}l}{\emph{GPT-6 miner}} \\
-all & \aeCdAllNGpt & \aeCdAllLcsExGpt & \aeCdAllLcsTauGpt & \aeCdAllIndepExGpt & \aeCdAllIndepTauGpt & \aeCdAllLinExGpt & \aeCdAllLinTauGpt & \aeCdAllWsumExGpt & \aeCdAllWsumTauGpt & \aeCdAllGevalEx \\
-contradiction found & \aeCdFoundNGpt & \aeCdFoundLcsExGpt & \aeCdFoundLcsTauGpt & \aeCdFoundIndepExGpt & \aeCdFoundIndepTauGpt & \aeCdFoundLinExGpt & \aeCdFoundLinTauGpt & \aeCdFoundWsumExGpt & \aeCdFoundWsumTauGpt & \\
-contradiction missed & \aeCdMissedNGpt & \aeCdMissedLcsExGpt & \aeCdMissedLcsTauGpt & \aeCdMissedIndepExGpt & \aeCdMissedIndepTauGpt & \aeCdMissedLinExGpt & \aeCdMissedLinTauGpt & \aeCdMissedWsumExGpt & \aeCdMissedWsumTauGpt & \\
-by source document & \aeCdClAllNGpt & \aeCdClAllLcsExGpt & \aeCdClAllLcsTauGpt & \aeCdClAllIndepExGpt & \aeCdClAllIndepTauGpt & \aeCdClAllLinExGpt & \aeCdClAllLinTauGpt & \aeCdClAllWsumExGpt & \aeCdClAllWsumTauGpt & \\
+\multicolumn{13}{@{}l}{\emph{GPT-6 miner}} \\
+all & \aeCdAllNGpt & \aeCdAllCsExGpt & \aeCdAllCsTauGpt & \aeCdAllLcsExGpt & \aeCdAllLcsTauGpt & \aeCdAllIndepExGpt & \aeCdAllIndepTauGpt & \aeCdAllLinExGpt & \aeCdAllLinTauGpt & \aeCdAllWsumExGpt & \aeCdAllWsumTauGpt & \aeCdAllGevalEx \\
+contradiction found & \aeCdFoundNGpt & \aeCdFoundCsExGpt & \aeCdFoundCsTauGpt & \aeCdFoundLcsExGpt & \aeCdFoundLcsTauGpt & \aeCdFoundIndepExGpt & \aeCdFoundIndepTauGpt & \aeCdFoundLinExGpt & \aeCdFoundLinTauGpt & \aeCdFoundWsumExGpt & \aeCdFoundWsumTauGpt & \\
+contradiction missed & \aeCdMissedNGpt & \aeCdMissedCsExGpt & \aeCdMissedCsTauGpt & \aeCdMissedLcsExGpt & \aeCdMissedLcsTauGpt & \aeCdMissedIndepExGpt & \aeCdMissedIndepTauGpt & \aeCdMissedLinExGpt & \aeCdMissedLinTauGpt & \aeCdMissedWsumExGpt & \aeCdMissedWsumTauGpt & \\
+by source document & \aeCdClAllNGpt & \aeCdClAllCsExGpt & \aeCdClAllCsTauGpt & \aeCdClAllLcsExGpt & \aeCdClAllLcsTauGpt & \aeCdClAllIndepExGpt & \aeCdClAllIndepTauGpt & \aeCdClAllLinExGpt & \aeCdClAllLinTauGpt & \aeCdClAllWsumExGpt & \aeCdClAllWsumTauGpt & \\
 \midrule
-\multicolumn{11}{@{}l}{\emph{gpt-oss miner}} \\
-all & \aeCdAllNOss & \aeCdAllLcsExOss & \aeCdAllLcsTauOss & \aeCdAllIndepExOss & \aeCdAllIndepTauOss & \aeCdAllLinExOss & \aeCdAllLinTauOss & \aeCdAllWsumExOss & \aeCdAllWsumTauOss & \\
-contradiction found & \aeCdFoundNOss & \aeCdFoundLcsExOss & \aeCdFoundLcsTauOss & \aeCdFoundIndepExOss & \aeCdFoundIndepTauOss & \aeCdFoundLinExOss & \aeCdFoundLinTauOss & \aeCdFoundWsumExOss & \aeCdFoundWsumTauOss & \\
-contradiction missed & \aeCdMissedNOss & \aeCdMissedLcsExOss & \aeCdMissedLcsTauOss & \aeCdMissedIndepExOss & \aeCdMissedIndepTauOss & \aeCdMissedLinExOss & \aeCdMissedLinTauOss & \aeCdMissedWsumExOss & \aeCdMissedWsumTauOss & \\
-by source document & \aeCdClAllNOss & \aeCdClAllLcsExOss & \aeCdClAllLcsTauOss & \aeCdClAllIndepExOss & \aeCdClAllIndepTauOss & \aeCdClAllLinExOss & \aeCdClAllLinTauOss & \aeCdClAllWsumExOss & \aeCdClAllWsumTauOss & \\
+\multicolumn{13}{@{}l}{\emph{gpt-oss miner}} \\
+all & \aeCdAllNOss & \aeCdAllCsExOss & \aeCdAllCsTauOss & \aeCdAllLcsExOss & \aeCdAllLcsTauOss & \aeCdAllIndepExOss & \aeCdAllIndepTauOss & \aeCdAllLinExOss & \aeCdAllLinTauOss & \aeCdAllWsumExOss & \aeCdAllWsumTauOss & \\
+contradiction found & \aeCdFoundNOss & \aeCdFoundCsExOss & \aeCdFoundCsTauOss & \aeCdFoundLcsExOss & \aeCdFoundLcsTauOss & \aeCdFoundIndepExOss & \aeCdFoundIndepTauOss & \aeCdFoundLinExOss & \aeCdFoundLinTauOss & \aeCdFoundWsumExOss & \aeCdFoundWsumTauOss & \\
+contradiction missed & \aeCdMissedNOss & \aeCdMissedCsExOss & \aeCdMissedCsTauOss & \aeCdMissedLcsExOss & \aeCdMissedLcsTauOss & \aeCdMissedIndepExOss & \aeCdMissedIndepTauOss & \aeCdMissedLinExOss & \aeCdMissedLinTauOss & \aeCdMissedWsumExOss & \aeCdMissedWsumTauOss & \\
+by source document & \aeCdClAllNOss & \aeCdClAllCsExOss & \aeCdClAllCsTauOss & \aeCdClAllLcsExOss & \aeCdClAllLcsTauOss & \aeCdClAllIndepExOss & \aeCdClAllIndepTauOss & \aeCdClAllLinExOss & \aeCdClAllLinTauOss & \aeCdClAllWsumExOss & \aeCdClAllWsumTauOss & \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{ContraDoc insertion pairs}: falls\,/\,rises of each score when the contradicting
-sentence is inserted, at the all-true world; ties make up the rest. ``Exact'': a change of at most
+\caption{\textbf{ContraDoc insertion pairs}: falls\,/\,rises of the members $\CS$, $\LCS$ and
+$\Llin$, of the linear-time alternatives $\Lambda^{\perp}$ and $\Ssum$, and of G-Eval when the
+contradicting sentence is inserted, at the all-true world; ties make up the rest. ``Exact'': a change of at most
 $10^{-9}$ is a tie; ``$\tau$'': a change of at most $\tau$ on the score's own scale. ``Found'': the
 inserted document's graph has a contradiction or exclusion on the inserted claim. ``By source
 document'': each document's mean change counted once. $^{*}$Two-sided sign test, $p<0.05$. G-Eval
@@ -74,36 +77,37 @@ document'': each document's mean change counted once. $^{*}$Two-sided sign test,
 \end{table*}
 
 \begin{table*}[!tp]
-\centering\footnotesize
+\centering\scriptsize
 \setlength{\tabcolsep}{3.4pt}
-\begin{tabular}{@{}lrcccccccc@{}}
+\begin{tabular}{@{}lrcccccccccc@{}}
 \toprule
-& & \multicolumn{2}{c}{$\LCS$} & \multicolumn{2}{c}{$\Lambda^{\perp}$} & \multicolumn{2}{c}{$\Llin$} & \multicolumn{2}{c}{$\Ssum$} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
-Pairs & $n$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ \\
+& & \multicolumn{2}{c}{$\CS$} & \multicolumn{2}{c}{$\LCS$} & \multicolumn{2}{c}{$\Lambda^{\perp}$} & \multicolumn{2}{c}{$\Llin$} & \multicolumn{2}{c}{$\Ssum$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(l){11-12}
+Pairs & $n$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ \\
 \midrule
-\multicolumn{10}{@{}l}{\emph{GPT-6 miner}} \\
-contradictory, all & \aeCpAllNGpt & \aeCpAllLcsExGpt & \aeCpAllLcsTauGpt & \aeCpAllIndepExGpt & \aeCpAllIndepTauGpt & \aeCpAllLinExGpt & \aeCpAllLinTauGpt & \aeCpAllWsumExGpt & \aeCpAllWsumTauGpt \\
-\quad contradiction found & \aeCpFoundNGpt & \aeCpFoundLcsExGpt & \aeCpFoundLcsTauGpt & \aeCpFoundIndepExGpt & \aeCpFoundIndepTauGpt & \aeCpFoundLinExGpt & \aeCpFoundLinTauGpt & \aeCpFoundWsumExGpt & \aeCpFoundWsumTauGpt \\
-\quad contradiction missed & \aeCpMissedNGpt & \aeCpMissedLcsExGpt & \aeCpMissedLcsTauGpt & \aeCpMissedIndepExGpt & \aeCpMissedIndepTauGpt & \aeCpMissedLinExGpt & \aeCpMissedLinTauGpt & \aeCpMissedWsumExGpt & \aeCpMissedWsumTauGpt \\
-\quad by topic & \aeCpClAllNGpt & \aeCpClAllLcsExGpt & \aeCpClAllLcsTauGpt & \aeCpClAllIndepExGpt & \aeCpClAllIndepTauGpt & \aeCpClAllLinExGpt & \aeCpClAllLinTauGpt & \aeCpClAllWsumExGpt & \aeCpClAllWsumTauGpt \\
-consistent control & \aeCpCtlNGpt & \aeCpCtlLcsExGpt & \aeCpCtlLcsTauGpt & \aeCpCtlIndepExGpt & \aeCpCtlIndepTauGpt & \aeCpCtlLinExGpt & \aeCpCtlLinTauGpt & \aeCpCtlWsumExGpt & \aeCpCtlWsumTauGpt \\
-\quad by topic & \aeCpClCtlNGpt & \aeCpClCtlLcsExGpt & \aeCpClCtlLcsTauGpt & \aeCpClCtlIndepExGpt & \aeCpClCtlIndepTauGpt & \aeCpClCtlLinExGpt & \aeCpClCtlLinTauGpt & \aeCpClCtlWsumExGpt & \aeCpClCtlWsumTauGpt \\
+\multicolumn{12}{@{}l}{\emph{GPT-6 miner}} \\
+contradictory, all & \aeCpAllNGpt & \aeCpAllCsExGpt & \aeCpAllCsTauGpt & \aeCpAllLcsExGpt & \aeCpAllLcsTauGpt & \aeCpAllIndepExGpt & \aeCpAllIndepTauGpt & \aeCpAllLinExGpt & \aeCpAllLinTauGpt & \aeCpAllWsumExGpt & \aeCpAllWsumTauGpt \\
+\quad contradiction found & \aeCpFoundNGpt & \aeCpFoundCsExGpt & \aeCpFoundCsTauGpt & \aeCpFoundLcsExGpt & \aeCpFoundLcsTauGpt & \aeCpFoundIndepExGpt & \aeCpFoundIndepTauGpt & \aeCpFoundLinExGpt & \aeCpFoundLinTauGpt & \aeCpFoundWsumExGpt & \aeCpFoundWsumTauGpt \\
+\quad contradiction missed & \aeCpMissedNGpt & \aeCpMissedCsExGpt & \aeCpMissedCsTauGpt & \aeCpMissedLcsExGpt & \aeCpMissedLcsTauGpt & \aeCpMissedIndepExGpt & \aeCpMissedIndepTauGpt & \aeCpMissedLinExGpt & \aeCpMissedLinTauGpt & \aeCpMissedWsumExGpt & \aeCpMissedWsumTauGpt \\
+\quad by topic & \aeCpClAllNGpt & \aeCpClAllCsExGpt & \aeCpClAllCsTauGpt & \aeCpClAllLcsExGpt & \aeCpClAllLcsTauGpt & \aeCpClAllIndepExGpt & \aeCpClAllIndepTauGpt & \aeCpClAllLinExGpt & \aeCpClAllLinTauGpt & \aeCpClAllWsumExGpt & \aeCpClAllWsumTauGpt \\
+consistent control & \aeCpCtlNGpt & \aeCpCtlCsExGpt & \aeCpCtlCsTauGpt & \aeCpCtlLcsExGpt & \aeCpCtlLcsTauGpt & \aeCpCtlIndepExGpt & \aeCpCtlIndepTauGpt & \aeCpCtlLinExGpt & \aeCpCtlLinTauGpt & \aeCpCtlWsumExGpt & \aeCpCtlWsumTauGpt \\
+\quad by topic & \aeCpClCtlNGpt & \aeCpClCtlCsExGpt & \aeCpClCtlCsTauGpt & \aeCpClCtlLcsExGpt & \aeCpClCtlLcsTauGpt & \aeCpClCtlIndepExGpt & \aeCpClCtlIndepTauGpt & \aeCpClCtlLinExGpt & \aeCpClCtlLinTauGpt & \aeCpClCtlWsumExGpt & \aeCpClCtlWsumTauGpt \\
 \midrule
-\multicolumn{10}{@{}l}{\emph{gpt-oss miner}} \\
-contradictory, all & \aeCpAllNOss & \aeCpAllLcsExOss & \aeCpAllLcsTauOss & \aeCpAllIndepExOss & \aeCpAllIndepTauOss & \aeCpAllLinExOss & \aeCpAllLinTauOss & \aeCpAllWsumExOss & \aeCpAllWsumTauOss \\
-\quad contradiction found & \aeCpFoundNOss & \aeCpFoundLcsExOss & \aeCpFoundLcsTauOss & \aeCpFoundIndepExOss & \aeCpFoundIndepTauOss & \aeCpFoundLinExOss & \aeCpFoundLinTauOss & \aeCpFoundWsumExOss & \aeCpFoundWsumTauOss \\
-\quad contradiction missed & \aeCpMissedNOss & \aeCpMissedLcsExOss & \aeCpMissedLcsTauOss & \aeCpMissedIndepExOss & \aeCpMissedIndepTauOss & \aeCpMissedLinExOss & \aeCpMissedLinTauOss & \aeCpMissedWsumExOss & \aeCpMissedWsumTauOss \\
-\quad by topic & \aeCpClAllNOss & \aeCpClAllLcsExOss & \aeCpClAllLcsTauOss & \aeCpClAllIndepExOss & \aeCpClAllIndepTauOss & \aeCpClAllLinExOss & \aeCpClAllLinTauOss & \aeCpClAllWsumExOss & \aeCpClAllWsumTauOss \\
-consistent control & \aeCpCtlNOss & \aeCpCtlLcsExOss & \aeCpCtlLcsTauOss & \aeCpCtlIndepExOss & \aeCpCtlIndepTauOss & \aeCpCtlLinExOss & \aeCpCtlLinTauOss & \aeCpCtlWsumExOss & \aeCpCtlWsumTauOss \\
-\quad by topic & \aeCpClCtlNOss & \aeCpClCtlLcsExOss & \aeCpClCtlLcsTauOss & \aeCpClCtlIndepExOss & \aeCpClCtlIndepTauOss & \aeCpClCtlLinExOss & \aeCpClCtlLinTauOss & \aeCpClCtlWsumExOss & \aeCpClCtlWsumTauOss \\
+\multicolumn{12}{@{}l}{\emph{gpt-oss miner}} \\
+contradictory, all & \aeCpAllNOss & \aeCpAllCsExOss & \aeCpAllCsTauOss & \aeCpAllLcsExOss & \aeCpAllLcsTauOss & \aeCpAllIndepExOss & \aeCpAllIndepTauOss & \aeCpAllLinExOss & \aeCpAllLinTauOss & \aeCpAllWsumExOss & \aeCpAllWsumTauOss \\
+\quad contradiction found & \aeCpFoundNOss & \aeCpFoundCsExOss & \aeCpFoundCsTauOss & \aeCpFoundLcsExOss & \aeCpFoundLcsTauOss & \aeCpFoundIndepExOss & \aeCpFoundIndepTauOss & \aeCpFoundLinExOss & \aeCpFoundLinTauOss & \aeCpFoundWsumExOss & \aeCpFoundWsumTauOss \\
+\quad contradiction missed & \aeCpMissedNOss & \aeCpMissedCsExOss & \aeCpMissedCsTauOss & \aeCpMissedLcsExOss & \aeCpMissedLcsTauOss & \aeCpMissedIndepExOss & \aeCpMissedIndepTauOss & \aeCpMissedLinExOss & \aeCpMissedLinTauOss & \aeCpMissedWsumExOss & \aeCpMissedWsumTauOss \\
+\quad by topic & \aeCpClAllNOss & \aeCpClAllCsExOss & \aeCpClAllCsTauOss & \aeCpClAllLcsExOss & \aeCpClAllLcsTauOss & \aeCpClAllIndepExOss & \aeCpClAllIndepTauOss & \aeCpClAllLinExOss & \aeCpClAllLinTauOss & \aeCpClAllWsumExOss & \aeCpClAllWsumTauOss \\
+consistent control & \aeCpCtlNOss & \aeCpCtlCsExOss & \aeCpCtlCsTauOss & \aeCpCtlLcsExOss & \aeCpCtlLcsTauOss & \aeCpCtlIndepExOss & \aeCpCtlIndepTauOss & \aeCpCtlLinExOss & \aeCpCtlLinTauOss & \aeCpCtlWsumExOss & \aeCpCtlWsumTauOss \\
+\quad by topic & \aeCpClCtlNOss & \aeCpClCtlCsExOss & \aeCpClCtlCsTauOss & \aeCpClCtlLcsExOss & \aeCpClCtlLcsTauOss & \aeCpClCtlIndepExOss & \aeCpClCtlIndepTauOss & \aeCpClCtlLinExOss & \aeCpClCtlLinTauOss & \aeCpClCtlWsumExOss & \aeCpClCtlWsumTauOss \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{ChatProtect pairs}: falls\,/\,rises of each score when the second sentence $s'$ is
-added to prefix $+\,s$, at the all-true world; ties make up the rest. ``Contradictory'': annotated
+\caption{\textbf{ChatProtect pairs}: falls\,/\,rises of each score ($\CS$, $\LCS$, $\Llin$ and the
+alternatives $\Lambda^{\perp}$, $\Ssum$) when the second sentence $s'$ is added to prefix $+\,s$, at
+the all-true world; ties make up the rest. ``Contradictory'': annotated
 as contradicting $s$; ``consistent control'': annotated as not contradicting it. ``Found'': the
 graph has a contradiction or exclusion between $s$ and $s'$. ``By topic'': each topic's mean change
-counted once. Exact, $\tau$ and $^{*}$ as in Table~\ref{tab:ext-contradoc}. Judges and the NLI
+counted once. $\CS$ moves only where the contradiction is found. Exact, $\tau$ and $^{*}$ as in Table~\ref{tab:ext-contradoc}. Judges and the NLI
 detector on ChatProtect are in Table~\ref{tab:contra-base}.}
 \label{tab:ext-chatprotect}
 \end{table*}
@@ -116,7 +120,7 @@ conditional response and controls.
 \paragraph{Score and baseline comparisons.}
 The clause evidence and the linear-time alternatives also fall on nearly every found ChatProtect pair.
 An unlinked new claim can move non-neutral $\LCS$ through $\pi(\xs)$,
-while leaving $\Lambda$, $\Llin$ and $\Ssum$ unchanged. Differences on
+while leaving $\Lambda$, $\CS$, $\Llin$ and $\Ssum$ unchanged. Differences on
 missed pairs therefore do not establish contradiction sensitivity; for changing-claim
 comparisons, $\Lambda$ ignores unlinked claims (App.~\ref{app:ext-lambda}). On ContraDoc, the cohesion proxies usually rise
 after insertion, while G-Eval falls on \extCdJudgeDec{} pairs and never rises:
@@ -159,7 +163,7 @@ This checks the implementation of Lemma~\ref{lem:edit}, not extraction accuracy.
 \noindent Extends App.~\ref{app:ext-logical}.
 
 \paragraph{Empty graphs and intervals.} The summaries have a median length of \aeSeSentMedian{}
-sentences, and the empty graphs, which score exactly $\frac12$, dilute any correlation. On the
+sentences, and the empty graphs, on which $\LCS$ is exactly $\frac12$, dilute any correlation. On the
 summaries with a relation the interval of $\LCS$'s correlation is
 \asapCI{\extSeNonEmptyRhoCohGptLo}{\extSeNonEmptyRhoCohGptHi}.
 
@@ -192,7 +196,8 @@ pull the two apart (a correlational reading).
 \subsubsection{SummEval: The Other Scores}
 \label{supp:summeval-variants}
 
-$\Ssum$ is uncorrelated with rated coherence ($\extSeWsumRhoCohGpt$;
+$\CS$ barely varies ($\rho=\rnSeCsRho$; \S\ref{sec:exp-external}): only \rnSeWithConflict{} of the
+\rnSeN{} summaries have a mined conflict. $\Ssum$ is uncorrelated with rated coherence ($\extSeWsumRhoCohGpt$;
 $\extSeWsumNonEmptyRhoCohGpt$ on the summaries with a relation). $\Lambda^{\perp}$ and $\Llin$ are
 near zero overall ($\extSeIndepRhoCohGpt$, $\extSeLinRhoCohGpt$) but negative on the summaries with
 a relation ($\extSeIndepNonEmptyRhoCohGpt$, $\extSeLinNonEmptyRhoCohGpt$), like $\LCS$, because they
@@ -228,12 +233,20 @@ without restatements, and within summarizers $\extSeWithinLcsOss$
 & perm. & again & perm. & again \\
 \midrule
 comparisons & \extLmEqNPermGpt & \extLmEqNNoiseGpt & \extSecEqNPermGpt & \extSecEqNNoiseGpt \\
+\multicolumn{5}{@{}l}{\emph{$\CS$, GPT-6 miner}} \\
+kept within $\tau$ (\%) & \ormLmPermInvCsGpt & \ormLmNoiseInvCsGpt & \ormSecPermInvCsGpt & \ormSecNoiseInvCsGpt \\
+mean change & \ormLmPermMeanCsGpt & \ormLmNoiseMeanCsGpt & \ormSecPermMeanCsGpt & \ormSecNoiseMeanCsGpt \\
+ICC(A,1) & \multicolumn{2}{c}{\ormLmIccCsGpt} & \multicolumn{2}{c}{\ormSecIccCsGpt} \\
 \multicolumn{5}{@{}l}{\emph{$\LCS$, GPT-6 miner}} \\
 kept within $\tau$ (\%) & \extLmPermInvGpt & \extLmNoiseInvGpt & \extSecPermInvGpt & \extSecNoiseInvGpt \\
 mean change & \extLmPermMeanGpt & \extLmNoiseMeanGpt & \extSecPermMeanGpt & \extSecNoiseMeanGpt \\
 difference, 90\% & \multicolumn{2}{c}{[\extLmEqLoGpt, \extLmEqHiGpt]} & \multicolumn{2}{c}{[\extSecEqLoGpt, \extSecEqHiGpt]} \\
 by document, $p$ & \multicolumn{2}{c}{\extLmClPermDecGpt\,/\,\extLmClPermIncGpt, \extLmClPermPGpt} & \multicolumn{2}{c}{\extSecClPermDecGpt\,/\,\extSecClPermIncGpt, \extSecClPermPGpt} \\
 ICC(A,1) & \multicolumn{2}{c}{\extLmIccLcsAllGpt} & \multicolumn{2}{c}{\extSecIccLcsAllGpt} \\
+\multicolumn{5}{@{}l}{\emph{$\Llin$ (nats), GPT-6 miner}} \\
+kept within $\tau$ (\%) & \ormLmPermInvClGpt & \ormLmNoiseInvClGpt & \ormSecPermInvClGpt & \ormSecNoiseInvClGpt \\
+mean change & \ormLmPermMeanClGpt & \ormLmNoiseMeanClGpt & \ormSecPermMeanClGpt & \ormSecNoiseMeanClGpt \\
+ICC(A,1) & \multicolumn{2}{c}{\ormLmIccClGpt} & \multicolumn{2}{c}{\ormSecIccClGpt} \\
 \multicolumn{5}{@{}l}{\emph{G-Eval, GPT-6}} \\
 kept within $\tau$ (\%) & \extLmJudgePermInv & \extLmJudgeNoiseInv & \extSecJudgePermInv & \extSecJudgeNoiseInv \\
 falls (\%) & \extLmJudgePermDec & \extLmJudgeNoiseDec & \extSecJudgePermDec & \extSecJudgeNoiseDec \\
@@ -246,8 +259,10 @@ documents (claims) & \multicolumn{2}{c}{\extLmClPermNGpt{} (\aeLocoClaimsMedian)
 and its two paragraph (LoCoBench) or section (ContraDoc) permutations is mined twice in one run and
 judged twice (three G-Eval runs each). ``Perm.'': a permutation against the original from the
 other repeat; ``again'': the two mines, or judgements, of one text. ``Mean change'': mean absolute
-change of $\LCS$; the 90\% interval is of the paired difference, resampling documents. ``By
-document'': falls\,/\,rises of each document's mean permutation change, and the sign-test $p$.
+change of the member, on its own scale; $\CS$ keeps the most texts within $\tau$ and $\Llin$, in nats
+and unbounded, the fewest. The 90\% interval of $\LCS$ is of the paired difference, resampling
+documents. ``By document'': falls\,/\,rises of each document's mean permutation change of $\LCS$,
+and the sign-test $p$.
 ContraDoc: permuted by whole sections. ``Documents (claims)'': originals, with their median number
 of claims.}
 \label{tab:ext-order-matched}
@@ -273,7 +288,7 @@ self-contained. In detail:
   within $\tau$ than re-judgements and falls on most permutations, although its two judgements of
   one text agree closely (ICC \extLmIccJudgeAll{} and \extSecIccJudgeAll).
 \end{itemize}
-On ContraDoc, re-mining moves the score more than on LoCoBench, whose documents are much shorter
+On ContraDoc, re-mining moves $\LCS$ more than on LoCoBench, whose documents are much shorter
 (median \aeSecClaimsMedian{} claims against \aeLocoClaimsMedian), presumably because five sampled graphs over many claims
 agree less often. Twenty samples per document reduce this variability only partly (App.~\ref{app:stability}).
 
@@ -285,11 +300,19 @@ agree less often. Twenty samples per document reduce this variability only partl
 & LoCoBench & LoCoBench & ContraDoc \\
 & permuted & sent.\ shuffled & permuted \\
 \midrule
-gold $\LCS$ & 100 & 100 & -- \\
+gold graph & 100 & 100 & -- \\
+$\CS$, GPT-6 & \ormLocoPermInvCsGpt & \ormLocoSentInvCsGpt & \ormCdPermInvCsGpt \\
+\quad re-mined & \ormLocoNoiseInvCsGpt & & \ormCdNoiseInvCsGpt \\
+$\CS$, gpt-oss & \ormLocoPermInvCsOss & \ormLocoSentInvCsOss & \ormCdPermInvCsOss \\
+\quad re-mined & \ormLocoNoiseInvCsOss & & \ormCdNoiseInvCsOss \\
 $\LCS$, GPT-6 & \extLocoPermInvGpt & \extLocoSentInvGpt & \extCdPermInvGpt \\
 \quad re-mined & \extLocoNoiseInvGpt & & \extCdNoiseInvGpt \\
 $\LCS$, gpt-oss & \extLocoPermInvOss & \extLocoSentInvOss & \extCdPermInvOss \\
 \quad re-mined & \extLocoNoiseInvOss & & \extCdNoiseInvOss \\
+$\Llin$, GPT-6 & \ormLocoPermInvClGpt & \ormLocoSentInvClGpt & \ormCdPermInvClGpt \\
+\quad re-mined & \ormLocoNoiseInvClGpt & & \ormCdNoiseInvClGpt \\
+$\Llin$, gpt-oss & \ormLocoPermInvClOss & \ormLocoSentInvClOss & \ormCdPermInvClOss \\
+\quad re-mined & \ormLocoNoiseInvClOss & & \ormCdNoiseInvClOss \\
 \midrule
 RC proxy$^\dagger$ & \extLocoPermInvRc & \extLocoSentInvRc & \extCdPermInvRc \\
 LC proxy$^\dagger$ & \extLocoPermInvLc & \extLocoSentInvLc & \extCdPermInvLc \\
@@ -299,7 +322,8 @@ G-Eval, GPT-6 & \extLocoPermInvJudge & \extLocoSentInvJudge & \extCdPermInvJudge
 \end{tabular}
 \caption{\textbf{Order, the original design} of the tests fixed before mining (superseded by
 Table~\ref{tab:ext-order-matched}). Share (\%) of cases a score keeps within $\tau$ on its own
-scale. The ContraDoc column is confounded: its permutations split Wikipedia section headers, each a
+scale, for the members $\CS$, $\LCS$ and $\Llin$ and the baselines; on the gold graph every member
+is unchanged. The ContraDoc column is confounded: its permutations split Wikipedia section headers, each a
 paragraph and a claim, from their sections. ``Re-mined'': the share an unchanged text keeps when
 mined again in a separate run. $^\dagger$Order-free by definition: they count noun repetitions
 regardless of sentence order; the ContraDoc changes presumably come from sentence segmentation.}
@@ -423,6 +447,7 @@ words & \asapRhoWords\asapCI{\asapRhoWordsLo}{\asapRhoWordsHi} & -- & -- & -- \\
 claims & \asapRhoClaims\asapCI{\asapRhoClaimsLo}{\asapRhoClaimsHi} & \asapParClaims\asapCI{\asapParClaimsLo}{\asapParClaimsHi} & & \aeAsapIpwClaims \\
 relations & \asapRhoRelations\asapCI{\asapRhoRelationsLo}{\asapRhoRelationsHi} & \asapParRelations\asapCI{\asapParRelationsLo}{\asapParRelationsHi} & \asapPwjRelations\asapCI{\asapPwjRelationsLo}{\asapPwjRelationsHi} & \aeAsapIpwRelations \\
 \midrule
+$\CS$, all true & \asapRhoCsAsserted\asapCI{\asapRhoCsAssertedLo}{\asapRhoCsAssertedHi} & \asapParCsAsserted\asapCI{\asapParCsAssertedLo}{\asapParCsAssertedHi} & \asapPwjCsAsserted\asapCI{\asapPwjCsAssertedLo}{\asapPwjCsAssertedHi} & \asapIpwCsAsserted \\
 $\LCS$, all true & \asapRhoLcsAsserted\asapCI{\asapRhoLcsAssertedLo}{\asapRhoLcsAssertedHi} & \asapParLcsAsserted\asapCI{\asapParLcsAssertedLo}{\asapParLcsAssertedHi} & \asapPwjLcsAsserted\asapCI{\asapPwjLcsAssertedLo}{\asapPwjLcsAssertedHi} & \aeAsapIpwLcsAsserted\asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} \\
 $\Lambda^{\perp}$, all true & \asapRhoIndepAsserted\asapCI{\asapRhoIndepAssertedLo}{\asapRhoIndepAssertedHi} & \asapParIndepAsserted\asapCI{\asapParIndepAssertedLo}{\asapParIndepAssertedHi} & \aeAsapPwjIndepAsserted\asapCI{\aeAsapPwjIndepAssertedLo}{\aeAsapPwjIndepAssertedHi} & \aeAsapIpwIndepAsserted \\
 $\Llin$, all true & \asapRhoLinAsserted\asapCI{\asapRhoLinAssertedLo}{\asapRhoLinAssertedHi} & \asapParLinAsserted\asapCI{\asapParLinAssertedLo}{\asapParLinAssertedHi} & \aeAsapPwjLinAsserted\asapCI{\aeAsapPwjLinAssertedLo}{\aeAsapPwjLinAssertedHi} & \aeAsapIpwLinAsserted \\
@@ -438,7 +463,8 @@ G-Eval, GPT-6 & \asapRhoJudgeGevalGptSixSol\asapCI{\asapRhoJudgeGevalGptSixSolLo
 score level). Spearman $\rho$ with the score; then the partial Spearman correlation with the
 ranks of word count removed, and with both word count and the G-Eval coherence judge (mean of
 five runs) removed; last, the partial correlation after length with each essay weighted to the
-prompt's own score distribution. Brackets: 95\% percentile bootstrap intervals, resampling essays
+prompt's own score distribution. The family members $\CS$, $\LCS$ and $\Llin$ are read at the
+all-true world, beside the other mined scores. Brackets: 95\% percentile bootstrap intervals, resampling essays
 within score level (2{,}000 resamples; 1{,}000 for the reweighted column).}
 \label{tab:asap-corr}
 \end{table*}
@@ -487,15 +513,17 @@ between the partial correlations of $\LCS$ and $\Ssum$ is \aeAsapDiffWsum{}
 \asapCI{\aeAsapDiffWsumLo}{\aeAsapDiffWsumHi}, of $\LCS$ and $\Llin$ \aeAsapDiffLin{}
 \asapCI{\aeAsapDiffLinLo}{\aeAsapDiffLinHi}, and of $\LCS$ and $\Lambda^{\perp}$ \aeAsapDiffIndep{}
 \asapCI{\aeAsapDiffIndepLo}{\aeAsapDiffIndepHi}: these intervals do not resolve a difference in this
-sample.
+sample. $\CS$, which credits no support, keeps \rnAsCsPar{} \asapCI{\rnAsCsParLo}{\rnAsCsParHi}
+(\S\ref{sec:exp-external}); only \rnAsWithConflict{} essays have a mined conflict.
 
 \paragraph{What this shows, and what it does not.} On natural essays, with claims and relations
 mined and nothing built for the score, $\LCS$ agrees with human quality judgments beyond what length
-captures, about as well as the number of mined relations, the other scores and an LLM judge. The signal
+captures, about as well as the number of mined relations, clause evidence, the linear-time
+alternatives and an LLM judge; $\CS$, which credits no support, does not. The signal
 is the density of mined support, which is one of the things the rubric rewards. It is not a measure
 of essay quality. The holistic score also rewards language, organization and the use of the source,
-which $\LCS$ does not see, and the conflicts that drive $\LCS$ in the ladder benchmark are nearly
-absent from these essays.
+which $\LCS$ does not see, and the conflicts that the shared violation cost charges on the ladder
+benchmark are nearly absent from these essays.
 
 \paragraph{Data use and ethics.} We use the essays' text and holistic scores only; data handling
 follows the Ethics Statement.
@@ -567,7 +595,8 @@ its score; all prompts are reproduced verbatim in Section~\ref{supp:prompts}. Th
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_argq.pdf}
-\caption{\textbf{Argument quality and fallacies} (GPT-6 miner). \textbf{(a)}~Webis: partial
+\caption{\textbf{Argument quality and fallacies} (GPT-6 miner; blue: $\CS$, green: $\LCS$ and clause
+evidence, gray: baselines and judges). \textbf{(a)}~Webis: partial
 Spearman $\rho$ of each score with the logical-quality score given word count, within topic, with
 95\% bootstrap intervals; the open marker also removes both LLM judges. \textbf{(b)}~Webis: the
 share of the \aqWPairs{} human preferences of logical quality that each score orders the same way,
@@ -601,7 +630,9 @@ orders \aqWAccWords.
 share of the \aqWPairs{} crowd preferences of logical quality a score orders the same way (a tie
 counts one half); ``matched'': the same on the \aqWMatched{} pairs whose lengths differ by less than
 20\%; ``partial $\rho$'': Spearman correlation with the logical-quality score, word count removed,
-within topic. 95\% bootstrap intervals resample arguments within topic. Words, factual precision and
+within topic. The family members $\CS$, $\LCS$ and $\Llin$ are read at the all-true and the verdict
+world; $\CS$ is 1 on most arguments, which have no violated relation, so it ties near chance.
+95\% bootstrap intervals resample arguments within topic. Words, factual precision and
 the judges do not depend on the miner, and both miners score the same arguments, so their values are
 the same under both miners. The last row is the share the fitted
 quality scores themselves reach; this fitted reference is not an upper bound for every possible score.}
@@ -685,7 +716,8 @@ fallacious comments below the comments that resemble the same type (within type,
 of pairs; ties count one half): 0.5 is no separation, below 0.5 the score is higher on the fallacies.
 95\% bootstrap intervals resample comments within type and label. ``Relevance'': appeals to
 authority, popularity, nature, tradition and worse problems. The last row of each block is the
-difference between $\LCS$ at the verdict world and factual precision. The fallacy judge is a
+difference between $\LCS$ at the verdict world and factual precision. The family members $\CS$,
+$\LCS$ and $\Llin$ are read at the all-true and the verdict world. The fallacy judge is a
 detection reference, not a coherence score. Both miners use atomized original
 comments; factual precision does not depend on the miner and is shown once.}
 \label{tab:argq-touche}
@@ -741,8 +773,8 @@ judge reading the comment. It does better on hasty generalizations and slippery 
 (\aqTCeilLabHastyGpt{} and \aqTCeilLabSlopeGpt). The cue is one of genre: fallacious hasty
 generalizations consist more of unverifiable anecdotes (\aqTUnvHastyFalGpt\% of their claims,
 against \aqTUnvHastyNegGpt\% for the negatives), and slippery slopes more of predictions, which the
-committee labels opinions (\aqTOpSlopeFalGpt\% against \aqTOpSlopeNegGpt\%). A consistency score
-cannot use a cue of this kind.
+committee labels opinions (\aqTOpSlopeFalGpt\% against \aqTOpSlopeNegGpt\%). No member of the
+family can use a cue of this kind.
 
 \paragraph{The fallacious step is often missing from the claims.} The atomizer can state
 an appeal to authority as a true report (``the expert agrees that $P$'', where $P$ itself never
@@ -843,7 +875,7 @@ claims better than the other scores.} Every selected answer already contains
 an incorrect claim, the expert verdicts are inputs to the scores, and the
 violation-count correlation is reported only for $\LCS$. Moreover, an incorrect
 claim need not participate in a violated relation. The evidence therefore
-describes how the score responds to supplied verdicts, without measuring
+describes how $\LCS$ responds to supplied verdicts, without measuring
 comparative factual-error detection; agreement with human coherence ratings on \hsBAnswers{} answers
 selected with the same criteria is reported in App.~\ref{app:human-results}.
 

@@ -13,8 +13,11 @@ flat priors with three stand-ins, on the LoCoBench test ladders (gold and GPT-6 
                  0.15), with x* its verdict (UNSURE counts as false, as verdict polarity prescribes).
 
 Scores: LCS (decided as Lambda, since rungs share claims and priors), the clause evidence (whose v_r
-are prior masses), the independent evidence Lambda-perp (the sum of the per-relation lambda_r) and
-the signed sum (prior-free). Reported: the share of increases that rise, with
+are prior masses), the independent evidence Lambda-perp (the sum of the per-relation lambda_r), the
+signed sum (prior-free) and, since 2026-12-27, the consistency score CS = exp(Lambda_inf) =
+exp(U(R) - C_R(x*)), which is prior-free but moves with the verdicts x*; its soft row reports the
+surrogate exp(E[Lambda_inf]) (E[Lambda_inf] = U(R) - E[C_R(x*)] is exact), as the LCS soft row
+reports sigma(E[Lambda]). Adding CS consumes no random draws, so every other number is unchanged. Reported: the share of increases that rise, with
 ties counted as half, and the median |Lambda|, and the per-relation weights under each prior.
 
 A second use of posteriors keeps flat priors and treats them as uncertainty about the verdicts
@@ -46,6 +49,7 @@ sys.path.insert(0, os.path.join(REPO, "scripts"))
 sys.path.insert(0, os.path.join(REPO, "src"))
 
 import arr_coherence_eval as A  # noqa: E402
+import arr_review8_family as F  # noqa: E402
 import arr_slot3_eval as E  # noqa: E402
 import run_claim_verifier as V  # noqa: E402
 
@@ -62,6 +66,25 @@ def scores(pri, g, x):
     return {"lam": lam, "lin": A.linear_evidence(pri, g, x),
             "indep": A.independent_evidence(np.asarray(pri, float), g, x),
             "wsum": float(sum(p * (1 if A.is_support((s, t, ty, p), x) else -1) for s, t, ty, p in g))}
+
+
+def log_phi(n, g):
+    """log Phi_R on every world (A's clamp), computed once per graph for Lambda_inf."""
+    return F.log_phi(A.World.grid(n), g)
+
+
+def cs_at(lp, x):
+    """CS = exp(Lambda_inf) at the hard world x, Lambda_inf = -max_x' log rho(x'), as in
+    arr_review8_family.family (so the same values as arr_review9_consistency)."""
+    return math.exp(float(-(lp - lp[F.windex(x)]).max()))
+
+
+def cs_soft(lp, g, post):
+    """exp(E[Lambda_inf]) over x* ~ posteriors: Lambda_inf = U(R) - C_R(x*), U = -max log Phi,
+    and E[C_R(x*)] = sum_r w_r P(violated) (exact)."""
+    u = float(-lp.max()) if g else 0.0
+    ec = sum(F.weight(p) * viol_prob(post, s, t, ty) for s, t, ty, p in g)
+    return math.exp(u - ec)
 
 
 def viol_prob(post, s, t, ty):
@@ -143,8 +166,9 @@ def main() -> int:
             xv = np.array([1 if a == "TRUE" else 0 for a in v])
             pv = np.array([0.85 if a == "TRUE" else (0.15 if a == "FALSE" else 0.5) for a in v])
             settings += [("verifier_flat", np.full(n, 0.5), xv), ("verifier", pv, xv)]
-            SV = [soft_scores(g, pv, n) for g in G]
-            for k in ("lam_soft", "lin_soft", "indep_soft", "wsum_soft"):
+            LP = [log_phi(n, g) for g in G]
+            SV = [soft_scores(g, pv, n) | {"cs_soft": cs_soft(lp, g, pv)} for g, lp in zip(G, LP)]
+            for k in ("lam_soft", "lin_soft", "indep_soft", "wsum_soft", "cs_soft"):
                 for i, j in itertools.combinations(range(3), 2):
                     cr = cls(SV[i][k], SV[j][k])
                     res["verifier_soft"][k].append(cr)
@@ -155,15 +179,16 @@ def main() -> int:
                 x = np.where(right, lab, 1 - lab)
                 post = np.where(x == 1, c, 1 - c)
                 settings += [("calibrated_flat", np.full(n, 0.5), x), ("calibrated", post, x)]
-                SS = [soft_scores(g, post, n) for g in G]
-                for k in ("lam_soft", "lin_soft", "indep_soft", "wsum_soft"):
+                SS = [soft_scores(g, post, n) | {"cs_soft": cs_soft(lp, g, post)}
+                      for g, lp in zip(G, LP)]
+                for k in ("lam_soft", "lin_soft", "indep_soft", "wsum_soft", "cs_soft"):
                     for i, j in itertools.combinations(range(3), 2):
                         cr = cls(SS[i][k], SS[j][k])
                         res["calibrated_soft"][k].append(cr)
                         rise["calibrated_soft"][k].append(1.0 if cr == 1.0 else 0.0)
             for name, pri, x in settings:
-                S_ = [scores(pri, g, x) for g in G]
-                for k in ("lam", "lin", "indep", "wsum"):
+                S_ = [scores(pri, g, x) | {"cs": cs_at(lp, x)} for g, lp in zip(G, LP)]
+                for k in ("lam", "lin", "indep", "wsum", "cs"):
                     for i, j in itertools.combinations(range(3), 2):
                         cr = cls(S_[i][k], S_[j][k])
                         res[name][k].append(cr)
@@ -200,7 +225,8 @@ def main() -> int:
                  "calibrated_flat": "CalFlat", "calibrated": "Cal", "calibrated_soft": "CalSoft",
                  "verifier_soft": "VerSoft"}
         sc = {"lam": "Lcs", "lin": "Lin", "indep": "Indep", "wsum": "Wsum", "lam_soft": "Lcs",
-              "lin_soft": "Lin", "indep_soft": "Indep", "wsum_soft": "Wsum"}
+              "lin_soft": "Lin", "indep_soft": "Indep", "wsum_soft": "Wsum", "cs": "Cs",
+              "cs_soft": "Cs"}
         for g, gt in tag.items():
             for name, d in out[g].items():
                 for k, v in d.items():

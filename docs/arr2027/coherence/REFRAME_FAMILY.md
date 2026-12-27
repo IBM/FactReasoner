@@ -303,3 +303,32 @@ Done as designed, with these deviations:
 - **Contributions.** Merged into two bullets. **Conclusion:** shortened.
 - **Result.** main 43 pp, supplement 62 pp, 0 undefined refs. The Conclusion ends on p.8. The
   abstract is about 256 rendered words.
+
+## 10. CS and clause evidence in the appendix and supplement tables (2026-12-27)
+
+All values were computed offline; no model calls. 18,020 pre-existing macros are unchanged
+(checked against HEAD) and 677 are new.
+
+**New scripts and macro files:**
+- `scripts/arr_cs_locobench_supp.py` → `numbers_cs_loco.tex` (`\cslo…`): tab:ladders, tab:bytype.
+- `scripts/arr_cs_cl_natural.py` → `numbers_cs_natural.tex` (`\orm…`): tab:ext-order.
+- `scripts/arr_cs_argq.py` → `results/ext/{webis_w4,touche_tall}/eval_cs.json`, read by `arg_paper.py`.
+
+**Extended scripts (additions only):**
+- `arr_variants.py`
+- `arr_review_followup.py`, with new modes `--time-cs` and `--weight-family`
+- `arr_appendix_ext.py`
+- `arr_review8_contra.py`
+- `asap_lcs.py`
+- `arg_paper.py`
+- `arr_priors.py`
+- `arr_phaseb.py`
+- `arr_review9_consistency.py`
+- `arr_review10_cs.py`
+- `arr_slot3_figures.py --only dominance`
+- `arr_ladders_miners_figure.py`
+- `arr_miner_comparison_tables.py`
+- `arr_judge_comparison_table.py`
+- `arr_natural_figure.py`
+
+**Build.** main 43 pp; supplement 63 pp (was 62); 0 undefined refs. Pages 1–9 are unchanged.

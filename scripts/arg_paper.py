@@ -12,12 +12,16 @@ The Touché diagnosis macros (where supports end, the cross-validated ceiling, p
 come from ``scripts/arg_lcs.py touche tall diagnose`` (results/ext/touche_tall/diagnosis.json).
     figures/fig_argq.pdf    (a) Webis partial rho, (b) Webis pair accuracy, (c) Touché AUC
 
+CS = exp(Lambda_inf), the third family member, comes from ``scripts/arr_cs_argq.py`` (eval_cs.json
+beside each eval.json, same worlds, measures and bootstrap draws), merged in before writing.
+
 An arm or input that has not been scored yet shows as "--"; re-run after every new score.
 
     .venv/bin/python scripts/arg_lcs.py webis w4 score
     .venv/bin/python scripts/arg_lcs.py touche tall score
     .venv/bin/python scripts/arg_lcs.py touche talls score
     .venv/bin/python scripts/arg_lcs.py touche tall diagnose
+    .venv/bin/python scripts/arr_cs_argq.py
     uv run --with matplotlib python scripts/arg_paper.py
 """
 
@@ -47,6 +51,16 @@ NAN = float("nan")
 
 def load(path):
     return json.load(open(path)) if os.path.exists(path) else {}
+
+
+def merge(a, b):
+    """Add the keys of b (the CS results) into a; existing entries are never overwritten."""
+    for k, v in b.items():
+        if isinstance(v, dict) and isinstance(a.get(k), dict):
+            merge(a[k], v)
+        else:
+            a.setdefault(k, v)
+    return a
 
 
 def isnum(x):
@@ -119,6 +133,11 @@ def webis_macros(M, W):
         M.add(f"aqWAccVerdict{suf}", pl(V.get("acc", NAN)))
         M.est(f"aqWParRel{suf}", g("relations").get("partial", NAN), g("relations").get("partial_ci"))
         M.est(f"aqWParLin{suf}", g("lin_asserted").get("partial", NAN), None)
+        for k, tag in (("cs_asserted", "Cs"), ("cs_verdict", "CsVerdict")):  # CS (arr_cs_argq.py)
+            C = g(k)
+            M.est(f"aqWAcc{tag}{suf}", C.get("acc", NAN), C.get("acc_ci"), pl)
+            M.est(f"aqWMatched{tag}{suf}", C.get("acc_matched", NAN), C.get("acc_matched_ci"), pl)
+            M.est(f"aqWPar{tag}{suf}", C.get("partial", NAN), C.get("partial_ci"))
         if suf == "Gpt":  # judges do not depend on the miner, except their partial given LCS
             for k, tag in ((GEVAL, "Geval"), (DEFJ, "Def")):
                 J = g(k)
@@ -148,6 +167,8 @@ def touche_macros(M, T, S):
             G = GROUP_TAG[g]
             for k, tag in (("lcs_asserted", "LcsA"), ("lcs_verdict", "LcsV"), ("precision", "Prec"),
                            ("relations", "Rel"), ("words", "Words")):
+                M.est(f"aqTAuc{tag}{G}{suf}", R.get(k, {}).get("auc", NAN), R.get(k, {}).get("auc_ci"), pl)
+            for k, tag in (("cs_asserted", "CsA"), ("cs_verdict", "CsV")):  # CS (arr_cs_argq.py)
                 M.est(f"aqTAuc{tag}{G}{suf}", R.get(k, {}).get("auc", NAN), R.get(k, {}).get("auc_ci"), pl)
             M.est(f"aqTAucLcsVLen{G}{suf}", R.get("lcs_verdict", {}).get("auc_len", NAN),
                   R.get("lcs_verdict", {}).get("auc_len_ci"), pl)
@@ -219,9 +240,11 @@ def cell(v, c=None, fmt=pl):
 WEBIS_ROWS = [("Words", "words", "base"), ("Relations", "relations", "base"),
               ("Factual precision", "precision", "base"), ("G-Eval", GEVAL, "judge"),
               ("Judge, Webis definition", DEFJ, "judge"),
+              (r"$\CS$, all-true world", "cs_asserted", "ours"),
               (r"$\LCS$, all-true world", "lcs_asserted", "ours"),
               (r"\quad $\Lambda^{\perp}$", "indep_asserted", "var"), (r"\quad $\Llin$", "lin_asserted", "var"),
               (r"\quad $\Ssum$", "wsum_asserted", "var"),
+              (r"$\CS$, verdict world", "cs_verdict", "ours"),
               (r"$\LCS$, verdict world", "lcs_verdict", "ours"), (r"\quad $\Llin$", "lin_verdict", "var")]
 
 
@@ -254,7 +277,9 @@ def write_webis_table(W):
 TOUCHE_ROWS = [("Words", "words", "base"), ("Relations", "relations", "base"),
                ("Factual precision", "precision", "base"), ("G-Eval", GEVAL, "judge"),
                ("Fallacy judge (reference)", FALJ, "judge"),
+               (r"$\CS$, all-true world", "cs_asserted", "ours"),
                (r"$\LCS$, all-true world", "lcs_asserted", "ours"), (r"\quad $\Llin$", "lin_asserted", "var"),
+               (r"$\CS$, verdict world", "cs_verdict", "ours"),
                (r"$\LCS$, verdict world", "lcs_verdict", "ours"), (r"\quad $\Llin$", "lin_verdict", "var"),
                (r"$\LCS$ $-$ precision, verdict", "diff", "diff")]
 
@@ -283,7 +308,7 @@ def write_touche_table(T, S):
     L += rows_for(T, "graph_gpt6", gpt[:5])
     L += [r"\midrule", r"\multicolumn{6}{@{}l}{\textit{GPT-6 miner}} \\"]
     L += rows_for(T, "graph_gpt6", gpt[5:])
-    L += rows_for(T, "graph_deepseek", [gpt[5], gpt[7], gpt[9]], "DeepSeek miner")
+    L += rows_for(T, "graph_deepseek", [gpt[5], gpt[6], gpt[8], gpt[9], gpt[11]], "DeepSeek miner")
     # The structured-input branch is preserved in saved results and the audit archive;
     # the appendix reports the original-comment evaluation supporting the main limitation.
     L += [r"\bottomrule", r"\end{tabular}"]
@@ -345,21 +370,22 @@ def figure(W, T, path):
     def style_rows(ax, labels, kinds):
         ax.set_yticks(range(len(labels)), labels, fontsize=FS)
         for t, k in zip(ax.get_yticklabels(), kinds):
-            t.set_color(INK if k in ("ours", "var") else INK2)
-            if k == "ours":
-                t.set_fontweight("bold")
+            t.set_color(INK if k in ("cs", "var") else INK2)
         ax.invert_yaxis()
         ax.tick_params(axis="y", pad=2)
         ax.grid(axis="x", color=GRID, lw=0.6)
         ax.set_axisbelow(True)
 
-    col = {"ours": (BLUE, LBLUE), "var": (GREEN, LGREEN), "base": (GRAY, LGRAY), "judge": (GRAY, LGRAY)}
+    # The three members side by side: CS blue, the members that credit support (LCS, clause
+    # evidence) green, baselines and judges gray (palette of Figs. 2 and the natural-text figure).
+    col = {"cs": (BLUE, LBLUE), "var": (GREEN, LGREEN), "base": (GRAY, LGRAY), "judge": (GRAY, LGRAY)}
 
     # (a) Webis: partial rho with logical quality given length, within topic.
     ax = axes[0]
-    rows = [("LCS", Wg.get("lcs_asserted", {}), "partial", "ours"),
-            ("LCS, judges also removed", Wg.get("lcs_asserted", {}), "partial_wboth", "ours"),
-            ("LCS, verdict", Wg.get("lcs_verdict", {}), "partial", "ours"),
+    rows = [("CS", Wg.get("cs_asserted", {}), "partial", "cs"),
+            ("LCS", Wg.get("lcs_asserted", {}), "partial", "var"),
+            ("LCS, judges also removed", Wg.get("lcs_asserted", {}), "partial_wboth", "var"),
+            ("LCS, verdict", Wg.get("lcs_verdict", {}), "partial", "var"),
             ("clause evidence", Wg.get("lin_asserted", {}), "partial", "var"),
             ("relations", Wg.get("relations", {}), "partial", "base"),
             ("precision", Wg.get("precision", {}), "partial", "base"),
@@ -375,7 +401,7 @@ def figure(W, T, path):
             ax.plot(v, i, "o", ms=5.4 if hollow else 5.6, color=dc, mfc="white" if hollow else dc,
                     mec=dc if hollow else "white", mew=1.2 if hollow else 0.7, zorder=3)
             ax.text(1.02, i, f"{v:+.2f}".replace("-", "\u2212"), transform=ax.get_yaxis_transform(), ha="left", va="center",
-                    fontsize=FS, color=INK if kind == "ours" else INK2, fontweight="bold" if kind == "ours" else "normal")
+                    fontsize=FS, color=INK if kind in ("cs", "var") else INK2)
     ax.axvline(0, color=AXIS, lw=0.8, zorder=1)
     style_rows(ax, [r[0] for r in rows], [r[3] for r in rows])
     ax.set_xlim(-0.3, 0.45)
@@ -385,7 +411,8 @@ def figure(W, T, path):
 
     # (b) Webis: pair accuracy, all pairs (filled) and length-matched pairs (open).
     ax = axes[1]
-    rows = [("LCS", Wg.get("lcs_asserted", {}), "ours"), ("LCS, verdict", Wg.get("lcs_verdict", {}), "ours"),
+    rows = [("CS", Wg.get("cs_asserted", {}), "cs"),
+            ("LCS", Wg.get("lcs_asserted", {}), "var"), ("LCS, verdict", Wg.get("lcs_verdict", {}), "var"),
             ("words", Wg.get("words", {}), "base"), ("relations", Wg.get("relations", {}), "base"),
             ("G-Eval", Wg.get(GEVAL, {}), "judge"), ("definition judge", Wg.get(DEFJ, {}), "judge")]
     for i, (lab, s, kind) in enumerate(rows):
@@ -415,9 +442,10 @@ def figure(W, T, path):
     Tg = T.get("graph_gpt6", {}).get("groups", {})
     groups = [("hasty", "hasty gen."), ("dilemma", "false dilemma"), ("slope", "slippery slope"),
               ("relevance", "relevance (5)")]
-    series = [("lcs_asserted", "LCS, all-true", BLUE, "o", BLUE), ("lcs_verdict", "LCS, verdict", BLUE, "D", "white"),
+    series = [("cs_verdict", "CS, verdict", BLUE, "o", BLUE),
+              ("lcs_asserted", "LCS, all-true", GREEN, "o", GREEN), ("lcs_verdict", "LCS, verdict", GREEN, "D", "white"),
               ("precision", "precision", GRAY, "s", GRAY), (FALJ, "fallacy judge", DGRAY, "^", DGRAY)]
-    off = [-0.27, -0.09, 0.09, 0.27]
+    off = [-0.3, -0.15, 0.0, 0.15, 0.3]
     for gi, (g, _) in enumerate(groups):
         R = Tg.get(g, {})
         for (k, _, c, mk, fc), o in zip(series, off):
@@ -461,6 +489,8 @@ def main() -> int:
     ap.add_argument("--no-figure", action="store_true")
     args = ap.parse_args()
     W, T, S = load(WEBIS), load(TOUCHE), load(STRUCT)
+    merge(W, load(WEBIS.replace("eval.json", "eval_cs.json")))
+    merge(T, load(TOUCHE.replace("eval.json", "eval_cs.json")))
     M = Macros()
     webis_macros(M, W)
     touche_macros(M, T, S)

@@ -73,6 +73,7 @@ COUPLINGS = tuple(VIOLATED)  # entailment, equivalence, co_necessity, contradict
 TAG = {"entailment": "ent", "equivalence": "eqv", "co_necessity": "cnc",
        "contradiction": "con", "exclusive": "exc"}
 TOL = 1e-9
+TIE_CS = 1e-12  # exact enumeration: a CS difference below this is a tie
 SEED = 20261128
 NUMBERS = os.path.join(REPO, "docs", "arr2027", "coherence", "numbers.tex")
 
@@ -179,6 +180,26 @@ def ssum(rels, x):
 
 def first_order(pri, rels, x):
     return sum(r[3] * (v_closed(pri, r) - viol(r, x)) for r in rels)
+
+
+def linf(rels, x):
+    """Lambda_inf = U(R) - C(x*) = log Phi_R(x*) - max_x log Phi_R(x), by enumeration (prior-free);
+    CS = exp(Lambda_inf)."""
+    if not rels:
+        return 0.0
+    X = grid(len(x))
+    lp = log_pot(X, rels)
+    return float(lp[idx(x)] - lp.max())
+
+
+def u_cost(rels, n):
+    """U(R) = min_x sum of w_r over the relations x violates, by enumeration."""
+    return float(-log_pot(grid(n), rels).max()) if rels else 0.0
+
+
+def c_cost(rels, x):
+    """C(x*): the total weight of the relations x* violates."""
+    return sum(w_of(r[3]) for r in rels if viol(r, x))
 
 
 def kl_one(pri, r):
@@ -344,6 +365,14 @@ def check_a1():
     calls) and score every variant on them."""
     rng = random.Random(0)
     falls = {k: 0 for k in ("lambda", "clause", "indep", "ssum", "first")}
+    # CS = exp(Lambda_inf) is only weakly monotone: count falls, ties and rises (on CS, tie TIE_CS).
+    cs = {"falls": 0, "ties": 0, "rises": 0}
+    xcs = {"falls": 0, "ties": 0, "rises": 0}
+
+    def cs_step(d, a, b):
+        ca, cb = math.exp(a), math.exp(b)
+        d["falls" if cb < ca - TIE_CS else ("rises" if cb > ca + TIE_CS else "ties")] += 1
+
     steps = 0
     one = None
     for _ in range(2000):
@@ -351,13 +380,16 @@ def check_a1():
         pri, rels = ev._rand_case(rng, n)
         one = np.ones(n, dtype=int)
         cur = _scores(pri, rels, one)
+        lcur = linf(rels, one)
         for _ in range(rng.randint(1, 6)):
             rels = ev._improve(rng, n, rels)
             nxt = _scores(pri, rels, one)
+            lnxt = linf(rels, one)
             steps += 1
             for k in falls:
                 falls[k] += not nxt[k] > cur[k]
-            cur = nxt
+            cs_step(cs, lcur, lnxt)
+            cur, lcur = nxt, lnxt
     xfalls = {k: 0 for k in falls}
     xsteps = 0
     for _ in range(2000):
@@ -365,6 +397,7 @@ def check_a1():
         pri, rels = ev._rand_case(rng, n)
         x = np.array([rng.randint(0, 1) for _ in range(n)])
         cur = _scores(pri, rels, x)
+        lcur = linf(rels, x)
         for _ in range(rng.randint(1, 6)):
             kinds = ["add_support"]
             if any(ev.is_support(r, x) for r in rels):
@@ -392,10 +425,12 @@ def check_a1():
                     del new[i]
             rels = new
             nxt = _scores(pri, rels, x)
+            lnxt = linf(rels, x)
             xsteps += 1
             for k in xfalls:
                 xfalls[k] += not nxt[k] > cur[k]
-            cur = nxt
+            cs_step(xcs, lcur, lnxt)
+            cur, lcur = nxt, lnxt
     # The replay must reproduce the edits of App. E's Table (\thmSteps, \xsSteps).
     tex = open(NUMBERS).read()
     def num(name):
@@ -404,7 +439,10 @@ def check_a1():
     assert xsteps == num("xsSteps"), (xsteps, num("xsSteps"))
     assert all(v == 0 for v in falls.values()), falls
     assert all(v == 0 for v in xfalls.values()), xfalls
-    return {"steps": steps, "falls": falls, "xsteps": xsteps, "xfalls": xfalls}
+    assert cs["falls"] == 0 and xcs["falls"] == 0, (cs, xcs)  # weakly monotone
+    assert sum(cs.values()) == steps and sum(xcs.values()) == xsteps
+    return {"steps": steps, "falls": falls, "xsteps": xsteps, "xfalls": xfalls,
+            "cs": cs, "xcs": xcs}
 
 
 def _split(rng, r):
@@ -758,6 +796,7 @@ def check_confident():
                        "indep": indep(pe, rels, xv), "ssum": ssum(rels, xv),
                        "lcs": lcs_of(pe, rels, xv)}
             assert abs(row[nm]["lambda"] - ev.confirmation(pe, rels, xv)) < 1e-9
+            row[nm]["cs"] = math.exp(linf(rels, xv))  # prior-free: the same at every e
         out.append(row)
     for nm in ("A", "B"):
         for k in ("lambda", "clause", "indep"):
@@ -782,6 +821,10 @@ def example(pri, rels, x):
            "lambda": L, "kl": kl_prior_post(pri, rels), "I": interaction(pri, rels),
            "kl_r": sum(kl_one(pri, r) for r in rels), "lcs": lcs_of(pri, rels, x),
            "loo_sum": sum(rw["loo"] for rw in rows)}
+    tot["linf"] = linf(rels, x)
+    tot["U"], tot["C"] = u_cost(rels, len(x)), c_cost(rels, x)
+    tot["cs"] = math.exp(tot["linf"])
+    assert abs(tot["linf"] - (tot["U"] - tot["C"])) < TOL
     assert abs(tot["lambda"] - (tot["clause"] - tot["kl"])) < TOL
     assert abs(tot["indep"] - (tot["clause"] - tot["kl_r"])) < TOL
     assert abs(tot["I"] - (tot["indep"] - tot["lambda"])) < TOL
@@ -802,6 +845,10 @@ def check_examples():
         assert abs(out[nm]["tot"]["lcs"] - mac(f"vy{nm}LCS")) < 0.0006
         for k, w in enumerate(words):
             assert abs(out[nm]["rows"][k]["loo"] - mac(f"vy{nm}DRaw{w}")) < 6e-5
+    # CS of the Voyager pair against arr_review9_consistency (numbers_r9_consistency.tex)
+    r9 = open(os.path.join(os.path.dirname(NUMBERS), "numbers_r9_consistency.tex")).read()
+    for nm in ("A", "B"):
+        assert abs(out[nm]["tot"]["cs"] - float(_macro(r9, f"rqVoy{nm}Cs"))) < 6e-4
     # the coordinator's hand check for A
     a = out["A"]["tot"]
     assert abs(a["clause"] - 2.10) < 0.01 and abs(a["indep"] - 0.99) < 0.01
@@ -859,6 +906,10 @@ def write_macros(path, R):
         m(f"va{tag}I", sg(t["I"]))
         m(f"va{tag}LCS", f"{t['lcs']:.3f}")
         m(f"va{tag}LooSum", sg(t["loo_sum"]))
+        m(f"va{tag}CS", f"{t['cs']:.3f}")
+        m(f"va{tag}Linf", f"{t['linf'] + 0.0:.2f}")  # + 0.0: no "-0.00"
+        m(f"va{tag}U", f"{t['U'] + 0.0:.2f}")
+        m(f"va{tag}Cost", f"{t['C'] + 0.0:.2f}")
     # copies
     cp = R["copies"]
     for k, rw in enumerate(cp["rows"], 1):
@@ -902,6 +953,7 @@ def write_macros(path, R):
         for nm in ("A", "B"):
             m(f"vaConf{nm}Cl{w}", f"{row[nm]['clause']:+.3f}")
             m(f"vaConf{nm}Ind{w}", f"{row[nm]['indep']:+.3f}")
+            m(f"vaConf{nm}CS{w}", f"{row[nm]['cs']:.3f}")
     # verification (App. E)
     a1 = R["a1"]
     for k, v in a1["falls"].items():
@@ -909,6 +961,13 @@ def write_macros(path, R):
         m(f"vaFallsPct{_alpha(k.title())}", f"{100 * v / a1['steps']:.1f}")
     for k, v in a1["xfalls"].items():
         m(f"vaXFalls{_alpha(k.title())}", v)
+    # CS on the same edits: falls / ties / rises (weakly monotone)
+    for k, v in a1["cs"].items():
+        m(f"vaCs{_alpha(k.title())}", f"{v:,}".replace(",", "{,}"))
+        m(f"vaCs{_alpha(k.title())}Pct", f"{100 * v / a1['steps']:.1f}")
+    for k, v in a1["xcs"].items():
+        m(f"vaXCs{_alpha(k.title())}", f"{v:,}".replace(",", "{,}"))
+        m(f"vaXCs{_alpha(k.title())}Pct", f"{100 * v / a1['xsteps']:.1f}")
     idn = R["identities"]
     m("vaIdGraphs", f"{idn['graphs']:,}".replace(",", "{,}"))
     m("vaIdErr", sci(idn["max_err"]))

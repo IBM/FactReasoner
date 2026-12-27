@@ -13,7 +13,7 @@ TEXINPUTS="$OUT:${TEXINPUTS:-}" latexmk -pdf -interaction=nonstopmode -outdir="$
   || { echo "supplement.tex failed; see $OUT/supplement.log"; exit 1; }
 for d in main supplement; do
   # TeX wraps long output paths, sometimes inside the word "pages".
-  pages=$(tr -d '[:space:]' <"$OUT/$d.log" | sed -nE 's/.*Outputwrittenon.*\(([0-9]+)pages.*/\1 pages/p')
+  pages=$(LC_ALL=C tr -d '[:space:]' <"$OUT/$d.log" | LC_ALL=C sed -nE 's/.*Outputwrittenon.*\(([0-9]+)pages.*/\1 pages/p')
   undef=$(grep -c 'LaTeX Warning: Reference .* undefined' "$OUT/$d.log" || true)
   multi=$(grep -c 'Label .* multiply defined' "$OUT/$d.log" || true)
   undef=${undef:-0}

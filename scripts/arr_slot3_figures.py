@@ -259,8 +259,17 @@ DOMINANCE_GROUPS = [
 ]
 
 
+#: The three members of Figure 4 (review 11): CS blue, the members that credit support green, as in
+#: Figure 2 and scripts/arr_natural_figure.py. CS and clause-evidence outcomes by class come from
+#: scripts/arr_review10_cs.py (results/arr2027_review10/cs_dominance.json).
+MEMBER_GREEN = "#1baf7a"
+MEMBER_TINT = {"CS": "#a9cdf5", "LCS": "#a6dfc8", "Cl": "#a6dfc8"}
+MEMBERS_DOM = [("CS", "CS", BLUE), ("LCS", "LCS", MEMBER_GREEN), ("Cl", r"$\Lambda^{\mathrm{cl}}$", MEMBER_GREEN)]
+CS_DOMINANCE = Path(__file__).resolve().parents[1] / "results/arr2027_review10/cs_dominance.json"
+
+
 def fig_dominance(d, out, source=None):
-    """The ten Figure 5 miners, with separate panels and a readable shared legend."""
+    """The ten Figure 5 miners: CS, LCS and clause evidence by the order of the mined graphs."""
     segs = [("ordered", GOOD, "Ordered as declared: LCS rises*"),
             ("incomp_ok", GOOD2, "Incomparable: LCS rises"),
             ("incomp_bad", ORANGE, "Incomparable: LCS does not rise"),
@@ -296,27 +305,64 @@ def fig_dominance(d, out, source=None):
             ledger["rows"].append({"arm": arm, "label": label, "group": title, "counts": counts,
                                    "percentages": {key: 100*n/540 for key, n in counts.items()}})
     assert len(ledger["numerical_ties"]) == 1 and ledger["numerical_ties"][0]["arm"] == "pair_llama"
-    fig, axes = plt.subplots(1, 2, figsize=(6.7, 3.35), sharex=True,
-                             gridspec_kw={"wspace": .43})
-    fig.subplots_adjust(left=.11, right=.995, top=.68, bottom=.19)
+    # The three members on the same classes: ordered rise / ordered tie / incomparable rise /
+    # incomparable tie or fall / equal or reversed (tie or fall, as the theorem requires).
+    msegs = [("ord_rise", None, "Ordered as declared: rises"),
+             ("ord_tie", "tint", "Ordered as declared: ties (only support added)"),
+             ("inc_rise", GOOD2, "Incomparable: rises"),
+             ("inc_miss", ORANGE, "Incomparable: ties or falls"),
+             ("rev", TIE, "Equal or reversed: ties or falls")]
+    cs_dom = json.loads(CS_DOMINANCE.read_text())
+    ledger["member_segments"] = [{"key": k, "label": label} for k, _, label in msegs]
+    ledger["members"] = {}
+    for arm in arms:
+        lrow = next(r for r in ledger["rows"] if r["arm"] == arm)["counts"]
+        nt = sum(t["arm"] == arm for t in ledger["numerical_ties"])
+        per = {"LCS": {"ord_rise": lrow["ordered"] - nt, "ord_tie": nt, "inc_rise": lrow["incomp_ok"],
+                       "inc_miss": lrow["incomp_bad"], "rev": lrow["backward"]}}
+        for key, src in (("CS", "dominance"), ("Cl", "dominance_cl")):
+            c = cs_dom[src][arm]
+            assert c["OrdFall"] == 0 and c["RevRise"] == 0, (arm, key)
+            per[key] = {"ord_rise": c["OrdRise"], "ord_tie": c["OrdTie"], "inc_rise": c["IncRise"],
+                        "inc_miss": c["IncTie"] + c["IncFall"], "rev": c["RevN"]}
+        for key, c in per.items():
+            assert sum(c.values()) == 540, (arm, key)
+            # Same graphs, so the class sizes agree across members.
+            assert c["ord_rise"] + c["ord_tie"] == lrow["ordered"] and c["rev"] == lrow["backward"]
+        ledger["members"][arm] = per
+    H, STEP = .27, .3   # bar height and pitch within a miner; miners 1.18 apart
+    fig, axes = plt.subplots(1, 2, figsize=(6.7, 4.9), sharex=True, gridspec_kw={"wspace": .5})
+    fig.subplots_adjust(left=.155, right=.995, top=.80, bottom=.11)
     for ax, (title, group), panel in zip(axes, DOMINANCE_GROUPS, ("(a)", "(b)")):
-        for y, (arm, label) in enumerate(group):
-            row = next(r for r in ledger["rows"] if r["arm"] == arm)
-            left = 0.
-            for key, color, _ in segs:
-                width = row["percentages"][key]
-                if width <= 0:
-                    continue
-                ax.barh(y, width, left=left, height=.62, color=color,
-                        edgecolor="white", linewidth=.55, zorder=2)
-                if width >= 7:
-                    ax.text(left+width/2, y, str(row["counts"][key]), ha="center", va="center",
-                            fontsize=8, color=INK if key in ("incomp_ok", "backward") else "white",
-                            zorder=3)
-                left += width
-        ax.set_yticks(range(len(group)))
-        ax.set_yticklabels([label + (" *" if arm == "pair_llama" else "") for arm, label in group], fontsize=8.5)
-        ax.set_ylim(4.6, -.65)
+        ticks, tlabels, centers = [], [], []
+        for g, (arm, label) in enumerate(group):
+            base = g * 1.18
+            centers.append(base + STEP)
+            for k, (mkey, mlabel, mcolor) in enumerate(MEMBERS_DOM):
+                y = base + k * STEP
+                ticks.append(y)
+                tlabels.append(mlabel)
+                counts = ledger["members"][arm][mkey]
+                left = 0.
+                for skey, scolor, _ in msegs:
+                    color = mcolor if scolor is None else MEMBER_TINT[mkey] if scolor == "tint" else scolor
+                    width = 100 * counts[skey] / 540
+                    if width <= 0:
+                        continue
+                    ax.barh(y, width, left=left, height=H, color=color, edgecolor="white",
+                            linewidth=.5, zorder=2)
+                    if width >= 8:
+                        ax.text(left+width/2, y, str(counts[skey]), ha="center", va="center",
+                                fontsize=6.5, color="white" if skey in ("ord_rise", "inc_miss") else INK,
+                                zorder=3)
+                    left += width
+        ax.set_yticks(ticks)
+        ax.set_yticklabels(tlabels, fontsize=7)
+        ax.tick_params(axis="y", pad=2)
+        for c, (arm, label) in zip(centers, group):
+            ax.text(-.2, c, label + (" *" if arm == "pair_llama" else ""), transform=ax.get_yaxis_transform(),
+                    ha="right", va="center", fontsize=8.5, color=INK)
+        ax.set_ylim(4 * 1.18 + 2 * STEP + .3, -.3)
         ax.set_xlim(0, 100)
         ax.set_xticks([0, 25, 50, 75, 100])
         ax.tick_params(axis="x", labelsize=8)
@@ -326,18 +372,26 @@ def fig_dominance(d, out, source=None):
         ax.set_axisbelow(True)
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
-    # Matplotlib fills legend columns first; order its two rows like the stack.
-    order = [0, 2, 1, 3]
-    fig.legend([plt.Rectangle((0, 0), 1, 1, color=segs[i][1]) for i in order],
-               [segs[i][2] for i in order], loc="upper center", bbox_to_anchor=(.52, .995),
-               title="Extracted-graph order and LCS outcome", title_fontsize=9,
-               ncol=2, frameon=False, fontsize=8.5, handlelength=1.25,
-               columnspacing=1.7, labelspacing=.6)
-    fig.text(.11, .045, "* One ordered Llama 3.3 pair is a numerical tie under the relative tolerance.", fontsize=7.5)
+    from matplotlib.legend_handler import HandlerTuple
+    handles = [(plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=MEMBER_GREEN)),
+               (plt.Rectangle((0, 0), 1, 1, color=MEMBER_TINT["CS"]),
+                plt.Rectangle((0, 0), 1, 1, color=MEMBER_TINT["LCS"])),
+               plt.Rectangle((0, 0), 1, 1, color=GOOD2), plt.Rectangle((0, 0), 1, 1, color=ORANGE),
+               plt.Rectangle((0, 0), 1, 1, color=TIE)]
+    labels = [label for _, _, label in msegs]
+    order = [0, 2, 4, 1, 3]   # matplotlib fills columns first; read the stack row by row
+    fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper center",
+               bbox_to_anchor=(.55, .995), handler_map={tuple: HandlerTuple(ndivide=None, pad=0)},
+               title="Extracted-graph order and outcome (CS blue; LCS and $\\Lambda^{\\mathrm{cl}}$ green)",
+               title_fontsize=8.5, ncol=2, frameon=False, fontsize=8, handlelength=2.2,
+               columnspacing=1.6, labelspacing=.45)
+    fig.text(.02, .01, "* One ordered Llama 3.3 pair is a numerical tie of LCS under the relative tolerance.",
+             fontsize=7.5)
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(out, f"fig_dominance.{ext}"), dpi=200)
     plt.close(fig)
-    ledger["sources"] = {str(Path(__file__).resolve()): hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+    ledger["sources"] = {str(Path(__file__).resolve()): hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                         str(CS_DOMINANCE): hashlib.sha256(CS_DOMINANCE.read_bytes()).hexdigest()}
     if source is not None:
         ledger["sources"][str(source)] = hashlib.sha256(Path(source).read_bytes()).hexdigest()
     Path(out, "dominance_figure_data.json").write_text(json.dumps(ledger, indent=2) + "\n")

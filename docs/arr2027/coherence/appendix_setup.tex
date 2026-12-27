@@ -30,28 +30,30 @@ LoCoBench pair, like the claim count; \emph{marker counts}, inference minus inco
 in the text, with a short and a full lexicon written after reading LoCoBench's fillers (so possibly
 optimistic); stance-aware \emph{factual precision}, the share of asserted claims that are true, which
 reads no relation; and the \emph{signed sum} $\Ssum$ and \emph{signed count}, which add $\pm p_r$ or
-$\pm1$ per relation satisfied or violated at the world of $\LCS$ (\S\ref{sec:decomp}).
+$\pm1$ per relation satisfied or violated at the verdict world (App.~\ref{app:alternatives}).
 
-\paragraph{Scoring cost.}\label{app:cost} Table~\ref{tab:scoring-cost} times exact inference on the
+\paragraph{Scoring cost.}\label{app:cost} Table~\ref{tab:scoring-cost} times the three members on the
 saved graphs (\sThreeItems{} per arm, \alClaimsMin--\alClaimsMax{} claims, flat priors, verdict
 world): the median of three timed runs per graph, excluding loading, claim extraction, verification
-and model calls, on one macOS arm64 host. These are local measurements on sparse graphs, not
+and model calls, on one macOS arm64 host. $\CS$ was timed in a later session, where $\LCS$, re-timed
+beside it, moved by at most \rfCsRetimeDriftPct\%. These are local measurements on sparse graphs, not
 complexity or scalability claims. A graph-level consensus costs five model calls per response, reused
 by every score; the pairwise judge costs two per compared pair. Call and token counts are in the
 supplementary material; we make no monetary-cost claim.
 
 \begin{table}[!htbp]
 \centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrrr@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-& & \multicolumn{2}{c}{LCS (ms)} & \multicolumn{2}{c}{$\Llin$ (ms)} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-Arm & width & med. & p95 & med. & p95 \\
+& & \multicolumn{2}{c}{$\CS$ (ms)} & \multicolumn{2}{c}{$\LCS$ (ms)} & \multicolumn{2}{c}{$\Llin$ (ms)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Arm & $w$ & med. & p95 & med. & p95 & med. & p95 \\
 \midrule
 \input{tab_scoring_cost}
 \end{tabular}
-\caption{\textbf{Local scoring time on saved graphs.} Width is the maximum induced width in the
-arm. Times are per graph and include factor construction and normalization for LCS.}
+\caption{\textbf{Local scoring time on saved graphs.} $w$ is the maximum induced width in the
+arm. Times are per graph and include factor construction, normalization for $\LCS$, and for $\CS$
+the intrinsic inconsistency $U(\R)$, by enumeration of each connected component.}
 \label{tab:scoring-cost}
 \end{table}

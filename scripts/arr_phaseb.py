@@ -4,6 +4,8 @@
             flipped with probability q, the same flips for all three rungs of a ladder (they share
             their claims), and LCS and the signed weight sum are read on the GOLD graphs at the
             noisy committed world. Reported: the share of declared increases satisfied, by type.
+            Since 2026-12-27 also CS = exp(Lambda_inf) (prior-free, but it moves with x* through
+            C_R(x*)); it consumes no random draws, so the other numbers are unchanged.
 ``paired``  Paired family-cluster bootstrap intervals (review N1, N9, N12): the difference between
             two scores' satisfaction rates on the same rung pairs, resampling families.
 
@@ -28,6 +30,7 @@ sys.path.insert(0, os.path.join(REPO, "scripts"))
 sys.path.insert(0, os.path.join(REPO, "src"))
 
 import arr_coherence_eval as A  # noqa: E402
+import arr_review8_family as FAM  # noqa: E402
 import arr_slot3_eval as E  # noqa: E402
 
 ROOT = os.path.join(REPO, "results", "arr2027_slot3_test")
@@ -56,6 +59,9 @@ def cmd_noise(args):
             xv = np.array([1 if a["factual"] else 0 for a in atoms[0]])
             graphs = [[(E._idx(r["source"]), E._idx(r["target"]), r["type"], float(r["probability"]))
                        for r in E.gold_relations(it)] for it in its]
+            # log Phi_R on every world, once per graph: CS = exp(-max log rho) as in
+            # arr_review8_family.family (the values of arr_review9_consistency)
+            lps = [FAM.log_phi(A.World.grid(n), g) for g in graphs]
             for _ in range(DRAWS):
                 x = np.where(rng.random(n) < q, 1 - xv, xv)
                 lcs = [A.lcs_flat(A.confirmation(np.full(n, 0.5), g, x), n) for g in graphs]
@@ -63,8 +69,10 @@ def cmd_noise(args):
                       for g in graphs]
                 ind = [A.independent_evidence(np.full(n, 0.5), g, x) for g in graphs]
                 lin = [A.linear_evidence(np.full(n, 0.5), g, x) for g in graphs]
+                csv = [float(np.exp(-(lp - lp[FAM.windex(x)]).max())) for lp in lps]
                 for i, j in itertools.combinations(range(3), 2):
-                    scores_ = (("lcs", lcs), ("wsum", ws), ("indep", ind), ("lin", lin))
+                    scores_ = (("lcs", lcs), ("wsum", ws), ("indep", ind), ("lin", lin),
+                               ("cs", csv))
                     ok = {key: E.pair_ok(lad["type"], v[i], v[j], E.REL_TIE, True)
                           for key, v in scores_}
                     # fifth review N56: a tie counts as a failed increase in "ok"; also record falls
@@ -79,9 +87,10 @@ def cmd_noise(args):
                             c3[(key, t)]["n"] += 1
                     for t in (lad["type"], "inc"):
                         fam[t][lad["family_id"]].append((float(ok["lcs"]), float(ok["wsum"]),
-                                                         float(ok["indep"]), float(ok["lin"])))
+                                                         float(ok["indep"]), float(ok["lin"]),
+                                                         float(ok["cs"])))
                         famh[t][lad["family_id"]].append((half["lcs"], half["wsum"], half["indep"],
-                                                          half["lin"]))
+                                                          half["lin"], half["cs"]))
                     for key in ok:
                         c[(key, lad["type"])][0] += ok[key]
                         c[(key, lad["type"])][1] += 1
@@ -128,7 +137,7 @@ def cmd_noise(args):
             qt = {0.05: "Five", 0.10: "Ten", 0.20: "Twenty"}[q]
             for k, v in r.items():
                 key, t = k.split(":")
-                kt = {"lcs": "Lcs", "wsum": "Wsum", "indep": "Indep", "lin": "Lin",
+                kt = {"lcs": "Lcs", "wsum": "Wsum", "indep": "Indep", "lin": "Lin", "cs": "Cs",
                       "difflo": "DiffLo", "diffhi": "DiffHi", "difflilo": "DiffLILo",
                       "difflihi": "DiffLIHi", "diffiwlo": "DiffIWLo", "diffiwhi": "DiffIWHi",
                       "difflwlo": "DiffLWLo", "difflwhi": "DiffLWHi", "diffillo": "DiffILLo",
@@ -137,7 +146,8 @@ def cmd_noise(args):
                       "lcsfall": "LcsFall", "wsumfall": "WsumFall", "indepfall": "IndepFall",
                       "linfall": "LinFall", "lcstie": "LcsTie", "wsumtie": "WsumTie",
                       "indeptie": "IndepTie", "lintie": "LinTie", "lcshalf": "LcsHalf",
-                      "wsumhalf": "WsumHalf", "indephalf": "IndepHalf", "linhalf": "LinHalf"}[key]
+                      "wsumhalf": "WsumHalf", "indephalf": "IndepHalf", "linhalf": "LinHalf",
+                      "csfall": "CsFall", "cstie": "CsTie", "cshalf": "CsHalf"}[key]
                 val = f"{100 * v:+.1f}" if key.startswith("diff") else f"{100 * v:.0f}"
                 L.append(f"\\newcommand{{\\vn{kt}{t.title()}{qt}}}{{{val}}}")
         open(args.macros, "w").write("\n".join(L) + "\n")

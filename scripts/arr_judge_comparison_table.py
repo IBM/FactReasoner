@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "docs/arr2027/coherence"
 RESULTS = ROOT / "results/arr2027_slot3_test"
 FIGURE = PAPER / "figures/ladders_miners_figure_data.json"
+MEMBER_ROWS = ROOT / "results/arr2027_review9/consistency/pair_rows.json"
 PROTOCOLS = {
     "geval": "G-Eval: response only",
     "direct": "Direct 1--5: response only",
@@ -127,8 +128,14 @@ def collect():
 
     add("fair:pairwise_verdicts__gpt-6-sol", "GPT-6 pairwise judge, with verdicts",
         "Reference comparators", fair["pairs"]["pairwise_verdicts__gpt-6-sol"])
-    for arm, label in [("gold", r"$\LCS$, gold graphs"), ("graph_gpt6", r"$\LCS$, GPT-6 graph miner")]:
-        add(f"arm:{arm}:lambda", label, "Reference comparators", ev["pairs"][arm]["lambda"])
+    # The three members on the same graphs: CS and clause evidence are the Linf and L0 rows of
+    # scripts/arr_review9_consistency.py (same tie rule; tau on each score's own scale).
+    members = json.loads(MEMBER_ROWS.read_text())
+    sources.add(MEMBER_ROWS)
+    for arm, where in [("gold", "gold graphs"), ("graph_gpt6", "GPT-6 graph miner")]:
+        add(f"cs:{arm}", rf"$\CS$, {where}", "Reference comparators", members[f"arm:{arm}:Linf"])
+        add(f"arm:{arm}:lambda", rf"$\LCS$, {where}", "Reference comparators", ev["pairs"][arm]["lambda"])
+        add(f"cl:{arm}", rf"$\Llin$, {where}", "Reference comparators", members[f"arm:{arm}:L0"])
     judges = [r for r in rows if r["key"].startswith("sw:")]
     assert len(judges) == 30
     assert {r["key"] for r in judges} == {r["key"] for r in figure["rows"] if r["kind"] == "judge"}

@@ -79,5 +79,53 @@ def main():
     print("totals", total)
 
 
+def dominance_member(key, tag_suffix):
+    """As ``dominance`` for another member's ``pair_rows`` reading (``L0``: clause evidence)."""
+    ev = json.loads(EVAL.read_text())
+    rows = json.loads(ROWS.read_text())
+    out = {}
+    for arm, tag in ARMS.items():
+        dom = ev["dominance_rows"][arm]
+        lcs = [r for r in rows[f"arm:{arm}:lcs"] if r["type"] in INCREASE]
+        mem = [r for r in rows[f"arm:{arm}:{key}"] if r["type"] in INCREASE]
+        assert len(dom) == len(lcs) == len(mem) == 540
+        for a, b, c in zip(dom, lcs, mem):
+            assert (a["family"], a["type"]) == (b["family"], b["type"]) == (c["family"], c["type"])
+            assert (b["ladder"], b["pair"]) == (c["ladder"], c["pair"])
+            assert a["rises"] == b["ok"]
+        counts = {f"{k}{o}": 0 for k in ("Ord", "Inc", "Rev") for o in ("Rise", "Tie", "Fall")}
+        for a, c in zip(dom, mem):
+            counts[CLASS[a["kind"]] + outcome(c)] += 1
+        for k in ("Ord", "Inc", "Rev"):
+            counts[f"{k}N"] = sum(counts[f"{k}{o}"] for o in ("Rise", "Tie", "Fall"))
+        assert counts["OrdN"] + counts["IncN"] + counts["RevN"] == 540
+        assert counts["OrdFall"] == 0, f"{arm}: {key} fell on a pair ordered as declared"
+        assert counts["RevRise"] == 0, f"{arm}: {key} rose on an equal or reversed pair"
+        out[arm] = {"tag": tag + tag_suffix, **counts}
+    return out
+
+
+def main_members():
+    """Clause evidence by the same classes (ADD-only: appends \\rw<Arm>ClDom... macros)."""
+    data = json.loads((OUT / "cs_dominance.json").read_text())
+    data["dominance_cl"] = dominance_member("L0", "Cl")
+    (OUT / "cs_dominance.json").write_text(json.dumps(data, indent=2) + "\n")
+    lines = ["% Clause evidence (Lambda_0) outcomes by the same classes (prefix rw<Arm>ClDom)."]
+    for arm, row in data["dominance_cl"].items():
+        for key, value in row.items():
+            if key != "tag":
+                lines.append(rf"\newcommand{{\rw{row['tag']}Dom{key}}}{{{value}}}")
+    total = {k: sum(r[k] for r in data["dominance_cl"].values())
+             for k in ("OrdFall", "IncFall", "RevFall", "OrdTie", "OrdN", "IncN", "IncRise", "IncTie")}
+    for key, value in total.items():
+        lines.append(rf"\newcommand{{\rwAllClDom{key}}}{{{value}}}")
+    with MACROS.open("a") as fh:
+        fh.write("\n".join(lines) + "\n")
+    for arm, row in data["dominance_cl"].items():
+        print("cl", arm, {k: v for k, v in row.items() if k != "tag"})
+    print("cl totals", total)
+
+
 if __name__ == "__main__":
     main()
+    main_members()

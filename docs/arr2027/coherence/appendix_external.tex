@@ -2,8 +2,8 @@
 % Numbers: numbers_ext.tex (scripts/ext_eval.py; suffixes Gpt and Oss for the two graph miners),
 % numbers_appext.tex (scripts/arr_appendix_ext.py, prefix \ae), numbers_review7.tex
 % (scripts/arr_review7.py, prefix \rv), numbers_decomp.tex (scripts/arr_decomp.py, \dcCount...) and
-% asap_numbers.tex (scripts/asap_lcs.py). C.1 data and protocol; C.2-C.5 follow the panels of
-% Figure 3 (Sec. 3.2); C.6 the verdict world (Limitations). Full tables, second-miner details and
+% asap_numbers.tex (scripts/asap_lcs.py). C.1 data and protocol; C.2-C.5 follow the parts of
+% Sec. 3.2 and the panels of fig:natural (below); C.6 the verdict world (Limitations). Full tables, second-miner details and
 % follow-ups are in supp_external.tex (Section SC, numbered like this appendix).
 \providecommand{\FloatBarrier}{}% from placeins; a no-op if the package is not loaded
 \providecommand{\testname}[1]{\texttt{#1}}
@@ -18,7 +18,8 @@ This appendix follows \S\ref{sec:exp-external}. After the data and protocol
 detected contradictions (App.~\ref{app:ext-contra}), discourse coherence
 (App.~\ref{app:ext-logical}), paragraph reordering (App.~\ref{app:ext-order}), and essay and
 argument quality (App.~\ref{app:argq}). App.~\ref{app:ext-further} reads the verdict world where
-verdicts exist. The supplementary material gives the full tables, the second miner's results and a
+verdicts exist. Figure~\ref{fig:natural} shows the three members side by side on three of these tests
+(summary: Table~\ref{tab:choose}). The supplementary material gives the full tables, the second miner's results and a
 dedicated incompatibility detector.
 
 %% ----------------------------------------------------------------------------
@@ -26,8 +27,9 @@ dedicated incompatibility detector.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_natural.pdf}
-\caption{\textbf{\boldmath$\CS$ and $\LCS$ on natural text} (GPT-6 graph-level miner, every claim
-read as true; $\tau=\aeTau$; clause evidence: Table~\ref{tab:choose}). (a) Falls and rises when a sentence is added, for $\CS$, $\LCS$, a direct GPT-6
+\caption{\textbf{The three members on natural text} (GPT-6 graph-level miner, every claim read as
+true; $\tau=\aeTau$ on each score's own scale). Blue: $\CS$; green: $\LCS$ and clause evidence. (a) Falls
+and rises when a sentence is added, for the members, a direct GPT-6
 contradiction prompt read as a yes/no flag, and G-Eval (three runs on ContraDoc; one run on a sample of ChatProtect).
 (b, c) Whiskers: 95\% bootstrap intervals. Pair counts in parentheses.}
 \label{fig:natural}
@@ -123,7 +125,7 @@ Genre Diverse Discourse TreeBank \citep{gdtb}, with explicit and implicit discou
 \end{table}
 
 %% ----------------------------------------------------------------------------
-\subsection{Detected Contradictions Lower the Score}
+\subsection{Detected Contradictions Lower the Scores}
 \label{app:ext-contra}
 
 \paragraph{Data.} \emph{ContraDoc} \citep{contradoc} has \aeCdContradicted{} long documents (news,
@@ -141,25 +143,31 @@ $\pi(\xs)=2^{-n}$.
 \begin{table*}[!tp]
 \centering\small
 \setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lcc@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Measure (GPT-6 miner, all-true world) & ContraDoc & ChatProtect \\
+& \multicolumn{3}{c}{ContraDoc} & \multicolumn{3}{c}{ChatProtect} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Measure (GPT-6 miner, all-true world) & $\CS$ & $\LCS$ & $\Llin$ & $\CS$ & $\LCS$ & $\Llin$ \\
 \midrule
-Annotated contradiction found, insertion pairs & \aeCdFoundNGpt/\aeCdAllNGpt & \aeCpFoundNGpt/\aeCpAllNGpt \\
-LCS falls beyond $\tau$, all insertion pairs & \aeCdAllLcsTauDecGpt/\aeCdAllNGpt & \aeCpAllLcsTauDecGpt/\aeCpAllNGpt \\
-LCS falls beyond $\tau$, found subset & \aeCdFoundLcsTauDecGpt/\aeCdFoundNGpt & \aeCpFoundLcsTauDecGpt/\aeCpFoundNGpt \\
-LCS falls beyond $\tau$, missed subset & \aeCdMissedLcsTauDecGpt/\aeCdMissedNGpt & \aeCpMissedLcsTauDecGpt/\aeCpMissedNGpt \\
-Miner flags a clean document / consistent pair & \extCdFpGpt\% of \aeCdClean & \extCpConfNoneGpt\% of \aeCpCtlNGpt \\
-LCS falls beyond $\tau$, consistent insertion control & not available & \aeCpCtlLcsTauDecGpt/\aeCpCtlNGpt \\
+Annotated contradiction found, insertion pairs & \multicolumn{3}{c}{\aeCdFoundNGpt/\aeCdAllNGpt} & \multicolumn{3}{c}{\aeCpFoundNGpt/\aeCpAllNGpt} \\
+Miner flags a clean document / consistent pair & \multicolumn{3}{c}{\extCdFpGpt\% of \aeCdClean} & \multicolumn{3}{c}{\extCpConfNoneGpt\% of \aeCpCtlNGpt} \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Score falls beyond $\tau$}} \\
+all insertion pairs & \aeCdAllCsTauDecGpt/\aeCdAllNGpt & \aeCdAllLcsTauDecGpt/\aeCdAllNGpt & \aeCdAllLinTauDecGpt/\aeCdAllNGpt & \aeCpAllCsTauDecGpt/\aeCpAllNGpt & \aeCpAllLcsTauDecGpt/\aeCpAllNGpt & \aeCpAllLinTauDecGpt/\aeCpAllNGpt \\
+found subset & \aeCdFoundCsTauDecGpt/\aeCdFoundNGpt & \aeCdFoundLcsTauDecGpt/\aeCdFoundNGpt & \aeCdFoundLinTauDecGpt/\aeCdFoundNGpt & \aeCpFoundCsTauDecGpt/\aeCpFoundNGpt & \aeCpFoundLcsTauDecGpt/\aeCpFoundNGpt & \aeCpFoundLinTauDecGpt/\aeCpFoundNGpt \\
+missed subset & \aeCdMissedCsTauDecGpt/\aeCdMissedNGpt & \aeCdMissedLcsTauDecGpt/\aeCdMissedNGpt & \aeCdMissedLinTauDecGpt/\aeCdMissedNGpt & \aeCpMissedCsTauDecGpt/\aeCpMissedNGpt & \aeCpMissedLcsTauDecGpt/\aeCpMissedNGpt & \aeCpMissedLinTauDecGpt/\aeCpMissedNGpt \\
+consistent insertion control & \multicolumn{3}{c}{not available} & \aeCpCtlCsTauDecGpt/\aeCpCtlNGpt & \aeCpCtlLcsTauDecGpt/\aeCpCtlNGpt & \aeCpCtlLinTauDecGpt/\aeCpCtlNGpt \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Detection and score response, with their denominators.} The first four rows use
-annotated insertion pairs; ``found'' means a mined contradiction touches the inserted claim
-(ContraDoc) or joins the annotated pair (ChatProtect). The false-alarm row uses the separate
-clean-document set on ContraDoc and the consistent-pair controls on ChatProtect. A miner false
-alarm and a score decrease are different events. The score threshold is $\tau=\aeTau$.
-These are incompatibility stress tests under the miner's broader semantics, not a measure of
-recovery of explicitly drawn refutations (App.~\ref{app:ext-further}).}
+\caption{\textbf{Detection and score response, with their denominators}, for $\CS$, $\LCS$ and
+clause evidence $\Llin$. The detection rows and the first three score rows use annotated insertion
+pairs; ``found'' means a mined contradiction touches the inserted claim (ContraDoc) or joins the
+annotated pair (ChatProtect). The false-alarm row uses the separate clean-document set on ContraDoc
+and the consistent-pair controls on ChatProtect. A miner false alarm and a score decrease are
+different events. The threshold is $\tau=\aeTau$ on each score's own scale. On ChatProtect $\CS$
+falls only where the contradiction is found. These are incompatibility stress tests under the
+miner's broader semantics, not a measure of recovery of explicitly drawn refutations
+(App.~\ref{app:ext-further}).}
 \label{tab:pipeline}
 \end{table*}
 
@@ -168,7 +176,10 @@ $\extCdEffFoundMedianGpt$ when the contradiction is found and $\extCdEffNotFound
 missed, which has no resolved direction at $\tau$ ($p=\aeCdMissedLcsTauPGpt$). On ChatProtect every
 found contradiction lowers $\LCS$ beyond $\tau$ (median $\extCpEffFoundMedianGpt$), while missed
 contradictions, like consistent additions, more often raise it, since they can receive mined
-supports. With gpt-oss, low recall leaves ChatProtect without an overall direction
+supports. Where the contradiction is found, $\CS$ falls beyond $\tau$ on \rnCsCdFoundFallPct\% and
+\rnCsCpFoundFallPct\% of the pairs and clause evidence on \rnClCdFoundFallPct\% and
+\rnClCpFoundFallPct\%; on ChatProtect's consistent controls $\CS$ never moves, while $\LCS$ and clause
+evidence rise on \rnLcsCpCtlRisePct\% and \rnClCpCtlRisePct\%. With gpt-oss, low recall leaves ChatProtect without an overall direction
 ($p=\extCpAssertPOss$), so its planned test fails; ContraDoc still decreases ($p=\extCdAssertPOss$).
 
 \paragraph{Recall and false alarms.} The GPT-6 miner finds \extCdRecallGpt\% of ContraDoc's
@@ -179,14 +190,15 @@ represent. \extCdFpGpt\% of the clean documents receive a graph alarm. ChatProte
 \extCpConfStrongGpt\% on contradictory pairs and \extCpConfNoneGpt\% on consistent controls. These
 are benchmark alarms, not independent precision judgments.
 
-\paragraph{Contradiction baselines.} Table~\ref{tab:contra-base} compares $\LCS$ with three
-detectors on the same pairs (G-Eval: one run, on a sample of ChatProtect): a direct GPT-6 prompt for the
+\paragraph{Contradiction baselines.} Table~\ref{tab:contra-base} compares $\CS$, $\LCS$ and
+$\Llin$ with three detectors on the same pairs (G-Eval: one run, on a sample of ChatProtect): a direct GPT-6 prompt for the
 probability that the text contradicts itself (one run; prompt in the supplementary material), read
 as a flag at 50 or as a probability; G-Eval; and an NLI detector (\rcNliModel), the maximum
 contradiction probability over sentence pairs. The direct prompt is the strongest detector; read as
 a probability it also falls on a fifth of the consistent controls (\pctr{\rcCpCtlDetFallPct}\%), while the flag
 does not. G-Eval falls on most insertions and most controls alike, and the NLI maximum saturates on
-ContraDoc's long documents. $\LCS$ is competitive only where the miner finds the contradiction.
+ContraDoc's long documents. $\CS$ falls on \rnCsCdAllFallPct\% and \rnCsCpAllFallPct\% of all pairs
+and on no control; like $\LCS$, it is competitive only where the miner finds the contradiction.
 
 \begin{table}[!tp]
 \centering\scriptsize
@@ -195,16 +207,22 @@ ContraDoc's long documents. $\LCS$ is competitive only where the miner finds the
 \toprule
 Falls (\%) & ContraDoc & ChatProtect & Controls \\
 \midrule
+$\CS$, all pairs & \pctr{\rcCdAllCsFallPct} & \pctr{\rcCpAllCsFallPct} & \pctr{\rcCpCtlCsFallPct} \\
+$\CS$, found & \pctr{\rcCdFoundCsFallPct} & \pctr{\rcCpFoundCsFallPct} & -- \\
 $\LCS$, all pairs & \pctr{\rcCdAllLcsFallPct} & \pctr{\rcCpAllLcsFallPct} & \pctr{\rcCpCtlLcsFallPct} \\
 $\LCS$, found & \pctr{\rcCdFoundLcsFallPct} & \pctr{\rcCpFoundLcsFallPct} & -- \\
+$\Llin$, all pairs & \pctr{\rcCdAllClFallPct} & \pctr{\rcCpAllClFallPct} & \pctr{\rcCpCtlClFallPct} \\
+$\Llin$, found & \pctr{\rcCdFoundClFallPct} & \pctr{\rcCpFoundClFallPct} & -- \\
+\midrule
 Direct prompt, flag & \pctr{\rcCdAllDetFlagFallPct} & \pctr{\rcCpAllDetFlagFallPct} & \pctr{\rcCpCtlDetFlagFallPct} \\
 Direct prompt, probability & \pctr{\rcCdAllDetFallPct} & \pctr{\rcCpAllDetFallPct} & \pctr{\rcCpCtlDetFallPct} \\
 G-Eval & \pctr{\rcCdAllGevalFallPct} & \pctr{\rcCpAllGevalFallPct} & \pctr{\rcCpCtlGevalFallPct} \\
 NLI maximum & \pctr{\rcCdAllNliFallPct} & \pctr{\rcCpAllNliFallPct} & \pctr{\rcCpCtlNliFallPct} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Contradiction detectors} (falls beyond $\tau=\rcTau$; ``Controls'': ChatProtect's
-consistent insertions, where a fall is a false alarm). G-Eval: \rcCpAllGevalN{} of \rcCpAllGevalPop{}
+\caption{\textbf{Contradiction detectors against the members} $\CS$, $\LCS$ and $\Llin$ (falls
+beyond $\tau=\rcTau$ on each score's own scale; ``Controls'': ChatProtect's consistent insertions,
+where a fall is a false alarm). G-Eval: \rcCpAllGevalN{} of \rcCpAllGevalPop{}
 ChatProtect pairs.}
 \label{tab:contra-base}
 \end{table}
@@ -219,16 +237,17 @@ $\Lambda$, all missed contradictions: $\Lambda$ falls on \rtCpLamDecGpt{} pairs 
 \subsection{Discourse Coherence: SummEval}
 \label{app:ext-logical}
 
-This discriminant check, which a constant would pass, shows only what the score is not. The planned
-criterion $|\rho|<0.1$ holds at the point estimate, $\extSeRhoCohGpt$
+This discriminant check, which a constant would pass, shows only what the members are not. The
+planned criterion $|\rho|<0.1$ holds for $\LCS$ at the point estimate, $\extSeRhoCohGpt$
 \asapCI{\extSeRhoCohGptLo}{\extSeRhoCohGptHi} (G-Eval: $\rho=\extSeJudgeRhoCoh$), but the interval
-crosses $-0.1$, so equivalence to zero is not established. \extSeEmptyGpt\% of the summaries have no
+crosses $-0.1$, so equivalence to zero is not established (clause evidence: $\rho=\rnSeClRho$;
+$\CS$, with a mined conflict in only \rnSeWithConflict{} summaries: $\rnSeCsRho$). \extSeEmptyGpt\% of the summaries have no
 relation and score $\frac12$; on the \extSeNonEmptyNGpt{} that have one, $\rho=\extSeNonEmptyRhoCohGpt$
 (G-Eval: $\extSeNonEmptyJudgeRhoCohGpt$). Of the \extSeRelAllGpt{} relations, \extSeRelInferenceGpt{}
 are inferences, \extSeRelRestatementGpt{} restatements and \extSeRelConflictGpt{} conflicts. The
 two kinds of support part ways: the number of restatements correlates with rated coherence at
 $\extSeCountRestateRhoCohGpt$ and the number of inferences at $\extSeCountInfRhoCohGpt$. A
-restatement of a claim taken as true is consistent, so the score counts it as a support, while raters
+restatement of a claim taken as true is consistent, so $\LCS$ and clause evidence credit it as a support, while raters
 penalize the redundancy. Dropping every restatement factor, $\LCS$ correlates at
 $\extSeNoRestateRhoCohGpt$ over all summaries and at $\extSeNoRestateNonEmptyRhoCohGpt$
 \asapCI{\extSeNoRestateNonEmptyRhoCohGptLo}{\extSeNoRestateNonEmptyRhoCohGptHi} over those with a
@@ -270,7 +289,7 @@ ContraDoc identifies its inserted false sentence, ChatProtect labels a subset of
 supplies expert claim labels. None of them supplies human logical-coherence ratings. Block~B of the
 human study does, for \hsBAnswers{} ExpertQA answers selected with the same criteria
 (App.~\ref{app:human-results}): $\LCS$ correlates $\hsBRhoLcsV$ with the mean rating at the expert
-verdicts and $\hsBRhoLcsA$ at the all-true world, but the registered incremental test after
+verdicts ($\CS$: $\rxCsRho$, exploratory) and $\hsBRhoLcsA$ at the all-true world, but the registered incremental test after
 precision and length fails, so the verdict-world reading is not established as better.
 
 \paragraph{ContraDoc: the test fixed before mining fails.} With the inserted sentence false and
@@ -298,9 +317,10 @@ texts juxtapose the two claims and never assert that they cannot both hold, whic
 defines the sense (App.~\ref{app:estimation}). The miner thus flags unasserted inconsistency, which
 the taxonomy leaves out, and the contradiction results on natural text rest on that. At the verdict
 world the same relation reads as a refutation of whichever claim is false, so a text that asserts a
-falsehood against its own truth gains, exactly as one that refutes it. The verdict-world test on ContraDoc
-predicted exactly that credit, so even a pass would not have validated the verdict world. The score
-cannot tell the two apart; asserting the falsehood is left to the factuality score, which is why we
+falsehood against its own truth gains under $\LCS$ and clause evidence, exactly as one that refutes
+it, and $\CS$ ties on both. The verdict-world test on ContraDoc
+predicted exactly that credit, so even a pass would not have validated the verdict world. No member
+tells the two apart; asserting the falsehood is left to the factuality score, which is why we
 report the two together (Ethics Statement).
 
 \paragraph{ExpertQA.}\label{app:expertqa} ExpertQA \citep{expertqa} has long-form answers with one
@@ -334,7 +354,9 @@ times the P1 rate, minus 10 points.
 The miner extracted all \rbDfFoundN{} inserted false derivations as a relation forbidding ($T$ true,
 $F$ false). P1 and P3 hold, and P2 fails narrowly: $\CS$ falls on \pctr{\rbDtExpCsFall}\%
 \asapCI{\pctr{\rbDtExpCsFallLo}}{\pctr{\rbDtExpCsFallHi}} of the true derivations
-(Table~\ref{tab:eqa-verdict}). It also rises on \pctr{\rbDtExpCsRise}\% of them. Re-mining the edited
+(Table~\ref{tab:eqa-verdict}). It also rises on \pctr{\rbDtExpCsRise}\% of them. Clause evidence
+falls on \pctr{\rbDfExpClFall}\% of the false and \pctr{\rbDtExpClFall}\% of the true derivations,
+close to $\LCS$. Re-mining the edited
 answer moves the weights of conflicts it already had, and the conflict count, which ignores weights,
 rises on only \pctr{\rbDtExpCcRise}\%. P4 holds against its own threshold, which is low. The verifier
 flags only \pctr{\rbDfVerFlagsFPct}\% of the inserted false conclusions as false or unsure, and it
@@ -363,13 +385,17 @@ $\CS$ (all claims true) & \pctr{\rbDfAllCsFall} & \pctr{\rbDtAllCsFall} & \pctr{
 $\CS$ (expert, unsure as true) & \pctr{\rbDfUnsCsFall} & \pctr{\rbDtUnsCsFall} & \pctr{\rbDtUnsCsRise} \\
 conflict count (expert) & \pctr{\rbDfExpCcFall} & \pctr{\rbDtExpCcFall} & \pctr{\rbDtExpCcRise} \\
 $\LCS$ (expert) & \pctr{\rbDfExpLcsFall} & \pctr{\rbDtExpLcsFall} & \pctr{\rbDtExpLcsRise} \\
+$\Llin$ (expert) & \pctr{\rbDfExpClFall} & \pctr{\rbDtExpClFall} & \pctr{\rbDtExpClRise} \\
 $\CS$ (GPT-6 verifier) & \pctr{\rbDfPipeCsFall} & \pctr{\rbDtPipeCsFall} & \pctr{\rbDtPipeCsRise} \\
+$\LCS$ (GPT-6 verifier) & \pctr{\rbDfPipeLcsFall} & \pctr{\rbDtPipeLcsFall} & \pctr{\rbDtPipeLcsRise} \\
+$\Llin$ (GPT-6 verifier) & \pctr{\rbDfPipeClFall} & \pctr{\rbDtPipeClFall} & \pctr{\rbDtPipeClRise} \\
 1--5 judge (expert) & \pctr{\rbJudgeAbsDfFall} & \pctr{\rbJudgeAbsDtFall} & \pctr{\rbJudgeAbsDtRise} \\
 pairwise judge (expert) & \pctr{\rbJudgePairDfFall} & \pctr{\rbJudgePairDtFall} & \pctr{\rbJudgePairDtRise} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Inserted derivations in \rbNAnswers{} ExpertQA answers} (\%). A score falls or rises
-by more than $\tau$ on $[0,1]$ scales, by any amount for counts; judges: the mean of three 1--5
+\caption{\textbf{Inserted derivations in \rbNAnswers{} ExpertQA answers} (\%), for $\CS$, $\LCS$ and
+clause evidence $\Llin$. A score falls or rises by more than $\tau$ on $[0,1]$ scales and on
+$\Llin$'s own scale (nats), by any amount for counts; judges: the mean of three 1--5
 ratings, or the pairwise judge's preference over both orders.}
 \label{tab:eqa-verdict}
 \end{table}

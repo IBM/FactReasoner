@@ -23,6 +23,9 @@ text of exactly those pairs (rebuilt with the logic of scripts/arr_appendix_ext.
               score of the original and cannot be reused there.
 * ``lcs``     the paper's own LCS on the same pairs (offline, from the saved graphs), as a check
               that the pairs and counts reproduce Table 9.
+* ``cs``, ``cl`` the other two members, CS = exp(Lambda_inf) and the clause evidence Lambda_0
+              (nats; tau = 0.01 on its own scale), offline from the same graphs
+              (scripts/arr_review9_natural.py); intervals from a separate stream (SEED + 1).
 
 Every score is on [0, 1] (higher = more coherent) except ``incompat`` (integer counts), so the
 paper's rule applies unchanged: a pair falls when score(modified) < score(original) - tau,
@@ -342,6 +345,7 @@ def method_scores(pairs):
     nli = json.load(open(os.path.join(OUT, "nli_scores.json")))
     S["nli"] = {h: v["max"] for h, v in nli["scores"].items()}
     S["nlimean"] = {h: v["mean"] for h, v in nli["scores"].items()}
+    S.update(member_scores(pairs))
     # incompatibility detector v2, document mode, ContraDoc members
     man = json.load(open(os.path.join(INCOMPAT, "manifest.json")))["members"]
     for strict in (True, False):
@@ -364,9 +368,26 @@ def method_scores(pairs):
     return S
 
 
+def member_scores(pairs):
+    """CS = exp(Lambda_inf) and the clause evidence Lambda_0 (nats) of every pair member, offline from
+    the saved GPT-6 graphs at the all-true world, with scripts/arr_review9_natural.py (Sec. 3.2)."""
+    import arr_review9_natural as N
+    want = {p[w] for p in pairs for w in ("a", "b")}
+    S = {"cs": {}, "cl": {}}
+    for ds in ("contradoc", "chatprotect"):
+        it = X.items(ds)
+        recs, _ = X.records(ds, ARM)
+        for iid in want & set(recs):
+            n, R = it[iid]["num_atoms"], X.rels_of(recs[iid])
+            S["cs"][iid], S["cl"][iid] = N.cs(n, R), N.cl(n, R)
+    return S
+
+
 def side(S, m, p, which):
     if m == "lcs":
         return p[f"lcs_{which}"]
+    if m in ("cs", "cl"):
+        return S[m].get(p[which])
     if m == "geval":
         if p["ds"] == "Cd":
             return S["geval_cd"].get(p[which])
@@ -380,9 +401,13 @@ METHODS = {"lcs": "LCS (paper)", "geval": "G-Eval, GPT-6", "detect": "Direct det
            "detbin": "Direct detector, GPT-6, flag p>=50",
            "nli": "NLI max-contradiction", "nlimean": "NLI mean (variant)",
            "inc": "Incompatibility detector v2, strict+contextual",
-           "incstrict": "Incompatibility detector v2, strict"}
+           "incstrict": "Incompatibility detector v2, strict",
+           "cs": "CS = exp(Lambda_inf) (paper)", "cl": "Clause evidence Lambda_0, nats (paper)"}
 TAGS = {"lcs": "Lcs", "geval": "Geval", "detect": "Det", "detbin": "DetFlag", "nli": "Nli", "nlimean": "NliMean",
-        "inc": "Inc", "incstrict": "IncStrict"}
+        "inc": "Inc", "incstrict": "IncStrict", "cs": "Cs", "cl": "Cl"}
+#: Members added after the first report; they draw their intervals from a separate stream (SEED + 1)
+#: so that every earlier interval is unchanged. tau = 0.01 on each score's own scale.
+ADDED = ("cs", "cl")
 GROUPS = {"Cd": ("All", "Found", "Missed"), "Cp": ("All", "Found", "Missed", "Ctl")}
 
 
@@ -413,6 +438,7 @@ def cmd_report(args):
     S = method_scores(pairs)
     gsample = set(plan["geval_chatprotect_pairs"])
     rng = np.random.default_rng(SEED)
+    rng_added = np.random.default_rng(SEED + 1)
     J = {"tau": TAU, "boot": BOOT, "seed": SEED, "nli_model": NLI_MODEL, "model": MODEL,
          "methods": METHODS, "results": {}, "missing": {}}
     def members(ds, g):
@@ -434,7 +460,7 @@ def cmd_report(args):
         if not (P and rows):
             continue
         key = f"{m}:{ds}:{g}" + (":gs" if gs else "")
-        J["results"][key] = {**summarize(rows, rng), "planned": len(P), "population": len(members(ds, g)),
+        J["results"][key] = {**summarize(rows, rng_added if m in ADDED else rng), "planned": len(P), "population": len(members(ds, g)),
                              "sample": bool(gs or (m == "geval" and ds == "Cp"))}
         if len(rows) < len(P):
             J["missing"][key] = len(P) - len(rows)

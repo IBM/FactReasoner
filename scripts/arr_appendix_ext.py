@@ -5,7 +5,8 @@ scripts/ext_figures.py draws in Figure fig:external (a).
 
 * Contradiction tables (ContraDoc insertion pairs, ChatProtect pairs): falls / rises of LCS, the
   independent evidence, the clause evidence and the signed weight sum, every claim true, on all,
-  found and missed contradictions and on ChatProtect's consistent control, with exact ties
+  found and missed contradictions and on ChatProtect's consistent control (and CS = exp(Lambda_inf),
+  added later with macros ...Cs..., computed with scripts/arr_review9_natural.py), with exact ties
   (1e-9) and at tau = 0.01 on each score's own scale; cluster rows (each source document or topic
   counted once); both graph miners. G-Eval on ContraDoc.
 * The verdict world on ChatProtect: the two populations (pairs with a recorded false side; pairs
@@ -39,6 +40,7 @@ sys.path.insert(0, os.path.join(REPO, "src"))
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 
 import arr_review7 as R7  # noqa: E402
+import arr_review9_natural as N  # noqa: E402  (CS = exp(Lambda_inf), as Sec. 3.2)
 import asap_lcs as AS  # noqa: E402
 import ext_eval as X  # noqa: E402
 from fact_reasoner.exteval.adapters import EQA_FALSE, EQA_TRUE  # noqa: E402
@@ -46,7 +48,7 @@ from fact_reasoner.exteval.adapters import EQA_FALSE, EQA_TRUE  # noqa: E402
 TIE, TAU = 1e-9, 0.01
 CONF = {"contradiction", "exclusive"}
 ARMS = {"graph_gpt6": "Gpt", "graph_gptoss": "Oss"}
-SCORES = {"lcs": "Lcs", "indep": "Indep", "lin": "Lin", "wsum": "Wsum"}
+SCORES = {"lcs": "Lcs", "indep": "Indep", "lin": "Lin", "wsum": "Wsum", "cs": "Cs"}
 DIGITS = "Zero One Two Three Four Five Six Seven Eight Nine".split()
 
 
@@ -69,7 +71,7 @@ def thousands(n):
 
 def scores(n, R):
     return {"lcs": X.lcs_at(n, R)[0], "indep": X.indep_sum(n, R), "lin": X.lin_sum(n, R),
-            "wsum": X.signed_sum(n, R)}
+            "wsum": X.signed_sum(n, R), "cs": N.cs(n, R)}
 
 
 def split(rows, k, tie):

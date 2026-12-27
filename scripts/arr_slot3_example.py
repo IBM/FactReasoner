@@ -85,8 +85,8 @@ def write_tex(path, lad, sents, rows, framing, claims, words):
           "Score & $\\ell_0$ & $\\ell_1$ & $\\ell_2$ & order \\\\", "\\midrule"]
     for k, v in rows.items():
         cells = " & ".join("---" if x is None else f"{x:.3f}" for x in v)
-        name = {"LCS, gold": "$\\LCS$, gold graph (ours)",
-                "LCS, GPT-6 graphs": "$\\LCS$, GPT-6 graph-level miner (ours)",
+        name = {"LCS, gold": "$\\LCS$, gold graph",
+                "LCS, GPT-6 graphs": "$\\LCS$, GPT-6 graph-level miner",
                 "LCS asserted, gold": "$\\LCS$ at the asserted world, gold graph",
                 "G-Eval": "G-Eval judge, GPT-6", "rating": "1--5 rating judge, GPT-6",
                 "length": "response length"}[k]

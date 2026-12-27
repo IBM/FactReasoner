@@ -92,8 +92,11 @@ def collect(eval_path):
         tag = CS_TAG[arm]
         for field, macro in [("rise", "RiseAll"), ("kept", "Kept")]:
             assert abs(cs["metrics"][field][0] - float(cs_macros[f"rq{tag}Cs{macro}"])) < .051, (arm, field)
-    for readout, label in [("lin", r"$\Lambda^{\mathrm{cl}}$ (clause evidence, $\alpha=0$)"),
-                           ("indep", r"$\Lambda^{\perp}$ (independent evidence)"),
+        # Clause evidence (alpha = 0), the third member, on the same graphs (pair_rows ``L0``).
+        cl = add(f"cl:{arm}", label, "cl_" + kind, cs_rows[f"arm:{arm}:L0"], arm=arm)
+        for field, macro in [("rise", "RiseAll"), ("kept", "Kept")]:
+            assert abs(cl["metrics"][field][0] - float(cs_macros[f"rq{tag}Cl{macro}"])) < .051, (arm, field)
+    for readout, label in [("indep", r"$\Lambda^{\perp}$ (independent evidence)"),
                            ("wsum", r"$\Sigma_{\pm}$ (signed sum)")]:
         add(f"arm:graph_gpt6:{readout}", label, "variant", d["pairs"]["graph_gpt6"][readout])
     for name, label in [("control_length", "Response length"),
@@ -164,7 +167,7 @@ def draw(data, out):
                          "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": FS,
                          "pdf.fonttype": 42, "axes.edgecolor": "#bdbdb7"})
     rows = data["rows"]
-    fig, axes = plt.subplots(1, 3, figsize=(6.3, 8.2), sharey=True,
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, 7.85), sharey=True,
                              gridspec_kw={"width_ratios": [1, .65, 1], "wspace": .14})
     fig.subplots_adjust(left=.27, right=.975, top=.935, bottom=.07)
     y, ticks, labels, headers = 0., [], [], []
@@ -178,6 +181,7 @@ def draw(data, out):
     def plot_row(row, pos, height=.49):
         colors = {"gold": GREEN, "graph": GREEN, "pair": GREEN, "variant": GREEN,
                   "cs_gold": BLUE, "cs_graph": BLUE, "cs_pair": BLUE,
+                  "cl_gold": GREEN, "cl_graph": GREEN, "cl_pair": GREEN,
                   "surface": GRAY, "precision": GRAY, "control": PINK,
                   "judge": dict((p, c) for p, _, c in PROTOCOLS).get(row.get("protocol"))}
         color = colors[row["kind"]]
@@ -207,18 +211,22 @@ def draw(data, out):
                 plot_row(row, y)
                 y += .72
 
-    # Miner rows: CS (top, blue) and LCS (bottom, green) on the same graphs.
-    for title, kind in [("CS and LCS / gold", "gold"), ("CS and LCS / graph-level miners", "graph"),
-                        ("CS and LCS / pairwise miners", "pair")]:
+    # Miner rows: CS (top, blue), LCS (middle, green) and clause evidence (bottom, green) on the
+    # same graphs, the order named in each section header.
+    order = r"CS / LCS / $\Lambda^{\mathrm{cl}}$"
+    for title, kinds in [(f"Gold and graph-level miners: {order}", ("gold", "graph")),
+                         (f"Pairwise miners: {order}", ("pair",))]:
         header(title, BLUE)
         for row in rows:
-            if row["kind"] == kind:
-                cs = next(r for r in rows if r["key"] == "cs:" + row["key"].split(":")[1])
-                y += .12
+            if row["kind"] in kinds:
+                arm = row["key"].split(":")[1]
+                cs = next(r for r in rows if r["key"] == "cs:" + arm)
+                cl = next(r for r in rows if r["key"] == "cl:" + arm)
+                y += .3
                 ticks.append(y); labels.append(row["label"])
-                plot_row(cs, y-.24, height=.4)
-                plot_row(row, y+.24, height=.4)
-                y += .88
+                for offset, member in ((-.38, cs), (0, row), (.38, cl)):
+                    plot_row(member, y+offset, height=.32)
+                y += 1.04
     for title, kinds, color in groups:
         group(title, kinds, color)
     header("Single-response LLM judges")
@@ -250,8 +258,8 @@ def draw(data, out):
     fig.legend([Patch(facecolor=c) for _, _, c in PROTOCOLS], [label for _, label, _ in PROTOCOLS],
                loc="upper center", bbox_to_anchor=(.62, 1.012), ncol=3, frameon=False,
                fontsize=FS, title="Single-response judges: top / middle / bottom bar", title_fontsize=FS)
-    fig.text(.27, .002, r"Miner rows: CS (blue, top), LCS (green, bottom); dark = step $>\tau$, pale = further rises $\leq\tau$." "\n"
-             "CS ties by design on the 240 support-only increases.  Whiskers: 95% family bootstrap.", fontsize=FS, va="bottom")
+    fig.text(.27, .002, r"Miner rows: CS (blue), LCS and $\Lambda^{\mathrm{cl}}$ (green); dark = step $>\tau$ on each score's own scale," "\n"
+             r"pale = further rises $\leq\tau$.  Whiskers: 95% family bootstrap.", fontsize=FS, va="bottom")
     out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"fig_ladders_miners.{ext}", dpi=190, bbox_inches="tight", pad_inches=.035)

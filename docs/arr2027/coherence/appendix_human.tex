@@ -40,7 +40,8 @@ Five types are confirmatory, tested over item majorities with Holm's correction:
 \item[H5] \emph{self-contradiction}: asserting a truth and a falsehood and declaring them
   incompatible, against no link (two-sided).
 \end{itemize}
-$\LCS$ predicts H1, H2 and H4; clause evidence and the signed sum predict ties on H1 and H2. The
+The hypotheses were registered for $\LCS$, which predicts H1, H2 and H4; clause evidence and the
+signed sum predict ties on H1 and H2, and $\CS$ on every type but H4. The
 tests detect only strong shared preferences, of about three in four items.
 
 \paragraph{Block B.} \hsBAnswers{} ExpertQA answers from the pool of App.~\ref{app:expertqa}, stratified by $\LCS$ quartile, length,
@@ -78,8 +79,8 @@ the version $\LCS$ prefers, ``about equal'', or the other version. \emph{Agreeme
 with a majority, a method scores~1 if its preference on the gold graph matches the majority,
 $\frac12$ if exactly one of the two is a tie, and~0 if they pick opposite versions, averaged over
 items. \emph{References:} stance-aware factual precision, which ties whenever both versions have
-the same claims and truth values, and the GPT-6 pairwise verdict judge. $\CS$ is scored by the same
-rule but is exploratory: it was not among the registered scores. Fig.~\ref{fig:human-b}
+the same claims and truth values, and the GPT-6 pairwise verdict judge. Only $\LCS$'s agreement is
+registered; $\CS$, $\Llin$ and $\Ssum$ are scored by the same rule but are exploratory. Fig.~\ref{fig:human-b}
 gives Block~B.}
 \label{tab:human}
 \end{table*}
@@ -109,13 +110,13 @@ same (H3 holds by its share criterion; H4 Holm $p\hsAllHFourPHolm$).
 \paragraph{Exploratory types.} Where annotators discriminate, they do not credit relations among
 claims of the same truth value. They prefer leaving two falsehoods unlinked to inferring one from
 the other (\hxFfDeriveMajOther{} item majorities to \hxFfDeriveMajLcs), and they do not prefer an
-added valid inference between true claims (\hxValidMajLcs{} to \hxValidMajOther{}), while every
-score credits both. Refuting a falsehood is preferred (\hxSignRefuteMajLcs{} to
+added valid inference between true claims (\hxValidMajLcs{} to \hxValidMajOther{}), while $\LCS$,
+clause evidence and $\Ssum$ credit both and $\CS$ neither. Refuting a falsehood is preferred (\hxSignRefuteMajLcs{} to
 \hxSignRefuteMajOther{}). Without the definition, all \hxNaiveNonseqMajOther{} non-sequitur items
 have a majority for the base text; with it, \hxNonseqMajOther{} of \hsNonseqItems{} do (a
 difference in the share of judgments of $\hsNaiveVsANonseqDiff$
 \asapCI{$\hsNaiveVsANonseqDiffLo$}{$\hsNaiveVsANonseqDiffHi$}), so the definition moves annotators'
-judgments of relevance, which the score does not model (Limitations). Without the
+judgments of relevance, which no member models (Limitations). Without the
 definition, annotators also prefer the restated inference to the new one (\hxNaiveRepetitionMajOther{}
 of \hsNaiveRepetitionItems{} items). The rewording control is judged about equal on
 \hxControlTie\% of judgments. Krippendorff's $\alpha_K$ (written $\alpha_K$ to keep it apart from the family's $\alpha$) is \hsAlphaA{} over Block~A and
@@ -124,11 +125,12 @@ of \hsNaiveRepetitionItems{} items). The rewording control is judged about equal
 \paragraph{The family and the tie rule.} Table~\ref{tab:human-family} scores members of the family
 against the item majorities. $\LCS$ predicts a strict preference on every item, so on types where
 annotators answer ``about equal'' it earns half credit at best; counting changes of at most $\tau$
-as ties raises its mean from \rtHsMeanHypLcsStrict\% to \rtHsMeanHypLcsTau\%. Clause evidence ties
-the new and the restated inference and the premise items, and $\Lambda_\infty$ ties every edit that
+as ties raises its mean from \rtHsMeanHypLcsStrict\% to \rtHsMeanHypLcsTau\%. Clause evidence, which
+lacks $\LCS$'s diminishing returns and premise discount, ties the new and the restated inference and
+the premise items, and $\Lambda_\infty$ ties every edit that
 only adds support, so it matches the majorities best (\rtHsMeanHypLinfStrict\%; precision, which ties on every
-item with the same claims and truth values, \rtHsMeanHypPrecStrict\%); neither $\Lambda_\infty$ nor precision is useful on the
-ladders, where support is planted (\S\ref{sec:experiments}). The premise-gated $\Lambda$ agrees as $\LCS$ does. The table is
+item with the same claims and truth values, \rtHsMeanHypPrecStrict\%). On the ladders, where support is planted, $\Lambda_\infty$ ties by
+design on the support-only increases and precision on most steps (\S\ref{sec:experiments}). The premise-gated $\Lambda$ agrees as $\LCS$ does. The table is
 exploratory: the registered analysis scores $\LCS$ alone with strict preferences.
 
 \paragraph{Without the two fastest annotators.} Annotators~3 and~4 answer ``about equal'' on most
@@ -176,8 +178,8 @@ but not the same pairs: this study avoided the companion's second-task families.
 follows the instructions. The companion asked which response reasons better; our brief defines
 coherence as relations fitting their truth values and asks for ``about equal'' when both versions
 fit equally well, which an added valid inference among true claims does. Training, display and the
-mix of edit types also differ. Credit for support among true claims is therefore a property of the
-construct that our brief made explicit, not a finding against it; the sign rule holds under both
+mix of edit types also differ. Credit for support among true claims is therefore a choice of
+construct (\S\ref{sec:choose}) that our brief made explicit, not a finding against $\LCS$; the sign rule holds under both
 briefs. Neither study defines LoCoBench's ground truth: the declared orders follow from the gold
 relations, which a model committee confirmed (App.~\ref{app:loco-data}), and the coherence order at
 the verdicts; both human studies test whether readers share those orders.
@@ -190,7 +192,7 @@ the verdicts; both human studies test whether readers share those orders.
 interval over answers) and with the mean organization rating (open). (b)~Partial $\rho$ with the
 logical-coherence rating after expert factual precision and length (and, in the second row of
 each score, organization). Blue: $\CS$ (exploratory, not in the registered analysis, so it has no
-partial correlation in~b); green: the other members and counts; gray: baselines.}
+partial correlation in~b); green: $\LCS$, clause evidence, the signed sum and the conflict count; gray: baselines.}
 \label{fig:human-b}
 \end{figure*}
 

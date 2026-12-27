@@ -15,7 +15,7 @@ write, so the figure and the text cannot disagree. GPT-6 graph-level miner, ever
 (b) SummEval: Spearman rho with expert coherence ratings, with 95% bootstrap intervals.
 (c) ASAP 2.0 essays: partial Spearman rho with the human score after removing length (last row:
     length and the relation count both removed).
-Palette: LCS in categorical slot 1 (blue), its simpler variants in green, other comparisons in
+Palette: CS in categorical slot 1 (blue), the members that credit support in green, other comparisons in
 muted gray, as in Figure 2.
 """
 
@@ -26,7 +26,7 @@ import os
 import re
 
 BLUE, ORANGE = "#2a78d6", "#eb6834"
-GREEN = "#1baf7a"          # LCS's simpler variants, as in Figure 2
+GREEN = "#1baf7a"          # members that credit support (LCS, clause evidence), as in Figure 2
 GRAY, LIGHT = "#898781", "#d9d8d1"
 INK, INK2 = "#0b0b0b", "#52514e"
 GRID, AXIS = "#e1e0d9", "#c3c2b7"
@@ -85,9 +85,9 @@ def main() -> int:
     title(0.0, TOP[1] + 0.105, "(a) Adding a contradicting sentence",
           "CS falls when the miner finds it, never on consistent text")
     title(0.52, TOP[1] + 0.105, "(b) Rated discourse coherence (SummEval)",
-          "Neither score is a proxy for it")
+          "No member is a proxy for it")
     title(0.52, BOT[1] + 0.095, "(c) Essay quality beyond length (ASAP 2.0)",
-          "Only LCS's support credit tracks it, like a relation count")
+          "Only support credit tracks it, like a relation count")
 
     def frame(ax):
         for side in ("top", "right", "left"):
@@ -108,17 +108,20 @@ def main() -> int:
             ("CS, miner found it", "Found", "Cs", "ours"),
             ("CS, all pairs", "All", "Cs", "ours"),
             ("LCS, all pairs", "All", "Lcs", "variant"),
+            ("clause evidence, all pairs", "All", "Cl", "variant"),
             ("contradiction prompt", "All", "DetFlag", "row"),
             ("G-Eval judge", "All", "Geval", "row")]),
         ("ChatProtect insertions", "Cp", "All", [
             ("CS, miner found it", "Found", "Cs", "ours"),
             ("CS, all pairs", "All", "Cs", "ours"),
             ("LCS, all pairs", "All", "Lcs", "variant"),
+            ("clause evidence, all pairs", "All", "Cl", "variant"),
             ("contradiction prompt", "All", "DetFlag", "row"),
             ("G-Eval judge", "All", "Geval", "row")]),
         ("Control: consistent sentence", "Cp", "Ctl", [
             ("CS", "Ctl", "Cs", "ours"),
             ("LCS", "Ctl", "Lcs", "variant"),
+            ("clause evidence", "Ctl", "Cl", "variant"),
             ("contradiction prompt", "Ctl", "DetFlag", "row"),
             ("G-Eval judge", "Ctl", "Geval", "row")]),
     ]
@@ -135,7 +138,7 @@ def main() -> int:
         ys.append(y); labels.append(head); styles.append("head")
         y += 1
         for lab, grp, meth, st in members:
-            key = f"rn{meth}{ds}{grp}" if meth == "Cs" else f"rc{ds}{grp}{meth}"
+            key = f"rn{meth}{ds}{grp}" if meth in ("Cs", "Cl") else f"rc{ds}{grp}{meth}"
             n = M[key + "Fall"] + M[key + "Tie"] + M[key + "Rise"]
             f, r = 100 * M[key + "Fall"] / n, 100 * M[key + "Rise"] / n
             t = 100 - f - r
@@ -184,6 +187,7 @@ def main() -> int:
         ("G-Eval judge", M["extSeJudgeRhoCoh"], None, None, False),
         ("CS, all summaries", *g("rnSeCsRho"), True),
         ("LCS, all summaries", *g("extSeRhoCohGpt"), "variant"),
+        (r"$\Lambda^{\mathrm{cl}}$, all summaries", *g("rnSeClRho"), "variant"),
         ("LCS, with a relation", *g("extSeNonEmptyRhoCohGpt"), "variant"),
         ("number of restatements", *g("extSeCountRestateRhoCohGpt"), False),
         ("LCS, restatements dropped", *g("extSeNoRestateNonEmptyRhoCohGpt"), "variant"),

@@ -401,6 +401,7 @@ def load_baselines(root):
 
 def score_rows(tag, arm):
     import arr_coherence_eval as A
+    from arr_review9_natural import cs as cs_inf  # CS = exp(Lambda_inf), prior-free
 
     data, root = paths(tag)
     items = {r["id"]: r for r in jsonl(os.path.join(data, "items.jsonl"))}
@@ -435,6 +436,7 @@ def score_rows(tag, arm):
                       # Lambda without its interaction term (coherence paper Sec. 2.6)
                       "indep": A.independent_evidence([0.5] * n, rels, X[w]),
                       "lin": A.linear_evidence([0.5] * n, rels, X[w]),
+                      "cs": cs_inf(n, rels, X[w]),
                       "conflicts": len(rels) - sup, "width": ex["max_induced_width"],
                       "largest": max(ex["component_sizes"] or [0])}
         for name, sc in base.items():
@@ -457,6 +459,7 @@ def analyze(rows):
         metrics[f"wsum_{w}"] = (lambda w: lambda r: r[w].get("wsum", float("nan")))(w)
         metrics[f"indep_{w}"] = (lambda w: lambda r: r[w].get("indep", float("nan")))(w)
         metrics[f"lin_{w}"] = (lambda w: lambda r: r[w].get("lin", float("nan")))(w)
+        metrics[f"cs_{w}"] = (lambda w: lambda r: r[w].get("cs", float("nan")))(w)
     names = sorted({k for r in rows for k in r.get("baselines", {})})
     for b in names:
         metrics[b] = (lambda b: lambda r: r.get("baselines", {}).get(b, float("nan")))(b)
@@ -478,7 +481,7 @@ def analyze(rows):
     RJ = [r for r in rows if J in r.get("baselines", {})]
     if len(RJ) >= 10:
         ctl = lambda S: [[r["words"] for r in S], [r["baselines"][J] for r in S]]  # noqa: E731
-        for k in ("lcs_asserted", "lcs_source", "lcs_strict", "relations"):
+        for k in ("lcs_asserted", "lcs_source", "lcs_strict", "relations", "cs_asserted"):
             f = metrics[k]
             v = partial_spearman([f(r) for r in RJ], sc(RJ), ctl(RJ))
             lo, hi = boot_ci(lambda S: partial_spearman([f(r) for r in S], sc(S), ctl(S)), RJ)
@@ -669,6 +672,15 @@ def write_macros(path, tag, report, data):
         m(f"Lvl{S}Claims", f"{Lv['claims']:g}")
         m(f"Lvl{S}Rels", f"{Lv['relations']:.1f}")
         m(f"Lvl{S}Nis", f"{Lv['not_in_source_share']:.2f}")
+    # CS under the prompt's own score distribution (reweighted column of the ASAP table), as
+    # scripts/arr_appendix_ext.py computes it for the other rows.
+    from arr_review7 import wpartial
+    import numpy as np
+    pop = {1: 220, 2: 1253, 3: 1905, 4: 1120, 5: 305, 6: 80}  # as scripts/arr_review7.py
+    per = Counter(r["score"] for r in rows)
+    wt = np.array([pop[r["score"]] / per[r["score"]] for r in rows])
+    m("IpwCsAsserted", f2(wpartial([r["asserted"]["cs"] for r in rows], [r["score"] for r in rows],
+                                   [[r["words"] for r in rows]], wt)))
     # The pilot (original atomizer) and the same pilot essays re-run with the essay rule.
     for ptag, pref in (("pilot", "Pilot"), ("pilotfix", "PilotFix")):
         pil = os.path.join(paths(ptag)[1], "eval.json")
@@ -681,6 +693,11 @@ def write_macros(path, tag, report, data):
                     m(pref + "Par" + w.title(), f2(c["partial"]))
                     m(pref + "Par" + w.title() + "Lo", f2(c["partial_ci"][0]))
                     m(pref + "Par" + w.title() + "Hi", f2(c["partial_ci"][1]))
+    # CS macros print a rounded zero as +0.00, as scripts/arr_review9_natural.py (older macros keep
+    # their format).
+    L = [l.replace("{$-$0.00}", "{$+$0.00}") if l.startswith(("\\newcommand{\\asapRhoCs", "\\newcommand{\\asapParCs",
+                                                               "\\newcommand{\\asapPwjCs", "\\newcommand{\\asapIpwCs"))
+         else l for l in L]
     # Duplicate names would break LaTeX; fail here instead.
     names = [l.split("}{")[0] for l in L[1:]]
     dup = [k for k, c in Counter(names).items() if c > 1]

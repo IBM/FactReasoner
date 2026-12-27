@@ -11,7 +11,7 @@ difference says about the order (App.~\ref{app:family}--\ref{app:converse}), pro
 (App.~\ref{app:anatomy}), and treats the three members the section reads: $\alpha=1$
 (App.~\ref{app:lcs-lambda}--\ref{app:why}), $\alpha=0$ (App.~\ref{app:var-cl}) and $\alpha\to\infty$
 (App.~\ref{app:consistency}), then the two linear-time alternatives (App.~\ref{app:alternatives}).
-It ends with a premise-gated variant, priors and uncertain verdicts, and which score to use. Worked
+It ends with a premise-gated variant, priors and uncertain verdicts, and choosing a member. Worked
 examples and numerical verification are in the supplementary material.
 
 \subsubsection{The Family and Its Monotonicity}
@@ -354,7 +354,7 @@ Weighted mini-bucket elimination \citep{wmb}, for graphs beyond exact inference,
 guarantees only up to the approximation. The clause evidence and the linear-time alternatives need no $Z_\R$ and take time $O(|\R|)$;
 $\Lambda_\infty$ needs $U(\R)$ instead (App.~\ref{app:consistency}).
 
-\subsubsection{Why This Score}
+\subsubsection{Why These Tables and This Readout World}
 \label{app:why}
 \label{app:proof-why}
 
@@ -681,18 +681,21 @@ $\sigma$ of the expected weight of evidence $\E_\eta[\operatorname{logit}\PR(\xs
 expectations. The supplementary material gives the per-score effect of priors, the
 expectations of $\Lambda$, $\Llin$, $\Lambda^{\perp}$ and $\Ssum$ and the limit of $\LCS$ under confident priors.
 
-\subsubsection{Which Score to Use, and When}
+\subsubsection{Choosing a Member}
 \label{app:which}
 
 Table~\ref{tab:which} compares the three members of Table~\ref{tab:family-summary} and the two
 linear-time alternatives; the supplementary material translates the properties into usage guidance.
+The members share the violation cost and differ only in the support term, so choosing one is
+choosing a construct (\S\ref{sec:choose}).
 The empirical comparison (Apps.~\ref{app:equiv} and~\ref{app:external}) does not establish a benefit
 from interaction, and the human study (App.~\ref{app:human}) does not bear out either interaction
 effect; its annotators did not credit added or restated support, which only $\Lambda_\infty$ also
-ignores. \S\ref{sec:choose} turns this into guidance. Use $\CS=e^{\Lambda_\infty}$ to check
-consistency with verified claims: it meets R1 and R2, needs no partition function or priors, is
-unaffected by unlinked claims, and on LoCoBench keeps the most invariances. Use $\LCS$ (or $\Llin$, in linear time) where support among claims should count, and
-report its support term $K_\alpha$ separately. Report factual precision, the verdict convention and
+ignores. To check consistency with verified claims, use $\CS=e^{\Lambda_\infty}$: it meets R1 and R2,
+needs no partition function or priors, is unaffected by unlinked claims, and on LoCoBench keeps the
+most invariances. Where support among claims should count, use $\LCS$ and report its support term
+$K_1$ separately; $\Llin$ also credits support, in linear time, but credits restatements and doubtful
+premises in full. Report factual precision, the verdict convention and
 relation counts alongside any member, and $U(\R)$ where it is positive; use $\Ssum$ and $\Lambda^{\perp}$
 as comparisons that isolate weighting and interaction choices.
 
@@ -701,21 +704,21 @@ as comparisons that isolate weighting and interaction choices.
 \setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}ccccc@{}}
 \toprule
-& $\LCS$, $\Lambda$ & $\Llin$ & $\CS$, $\Lambda_\infty$ & $\Lambda^{\perp}$ & $\Ssum$ \\
-& $\alpha=1$ & $\alpha=0$ & $\alpha\to\infty$ & & \\
+ & $\CS$, $\Lambda_\infty$ & $\LCS$, $\Lambda$ & $\Llin$ & $\Lambda^{\perp}$ & $\Ssum$ \\
+ & $\alpha\to\infty$ & $\alpha=1$ & $\alpha=0$ &  &  \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{By construction}}\\
-Monotone under elementary improvements, normalized & \checkmark & \checkmark & weakly & \checkmark & \checkmark \\
+Monotone under elementary improvements, normalized & weakly & \checkmark & \checkmark & \checkmark & \checkmark \\
 Monotone in the order of Def.~\ref{def:order} (R1) & \checkmark & \checkmark & \checkmark & -- & -- \\
-Strictly monotone in the order & \checkmark & \checkmark & conflicts & -- & -- \\
-Credits supports & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
+Strictly monotone in the order & conflicts & \checkmark & \checkmark & -- & -- \\
+Credits supports & -- & \checkmark & \checkmark & \checkmark & \checkmark \\
 Same score when one constraint is split in two (R2) & \checkmark & \checkmark & \checkmark & -- & -- \\
-Bounded above, whatever the number of relations & \checkmark & -- & \checkmark & -- & -- \\
-Diminishing gains for copies; premise effect of Lemma~\ref{lem:contested} & $\Lambda$ only & -- & -- & -- & -- \\
-Closed form, $O(|\R|)$, exact per-relation attribution & -- & \checkmark & -- & \checkmark & \checkmark \\
-Closed-form expected score under soft verdicts & given $Z_\R$ & \checkmark & given $U$ & \checkmark & \checkmark \\
-Under confident priors & path-dep.$^{\ast}$ & $\to0$ & fixed & $\to0$ & fixed \\
-Unaffected by claims no relation touches & $\Lambda$ only & \checkmark & \checkmark & \checkmark & \checkmark \\
+Bounded above, whatever the number of relations & \checkmark & \checkmark & -- & -- & -- \\
+Diminishing gains for copies; premise effect of Lemma~\ref{lem:contested} & -- & $\Lambda$ only & -- & -- & -- \\
+Closed form, $O(|\R|)$, exact per-relation attribution & -- & -- & \checkmark & \checkmark & \checkmark \\
+Closed-form expected score under soft verdicts & given $U$ & given $Z_\R$ & \checkmark & \checkmark & \checkmark \\
+Under confident priors & fixed & path-dep.$^{\ast}$ & $\to0$ & $\to0$ & fixed \\
+Unaffected by claims no relation touches & \checkmark & $\Lambda$ only & \checkmark & \checkmark & \checkmark \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{The three members of Table~\ref{tab:family-summary} and the two linear-time
