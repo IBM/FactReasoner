@@ -30,8 +30,8 @@ $\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$; we use flat priors, $\pi(x)=2^{-n}
 \subsection{Relations and Their Sign}
 \label{sec:taxonomy}
 
-A probabilistic model needs the logical semantics of the relations a response draws. We represent a
-binary relation by the joint truth assignments it excludes.
+A probabilistic model needs the semantics of the relations a response draws. We represent a
+binary relation by the truth assignments it excludes.
 
 \begin{definition}[Coupling and relation]
 \label{def:coupling}
@@ -87,11 +87,11 @@ Response~A's relations are supports.
 An LLM \emph{miner} extracts the relations the response itself draws, each with a sense. A relation's
 weight combines a \emph{confidence} $c_r$ that the response draws it and the \emph{strength} $g_r$ with
 which it does, $p_r=c_r g_r$ with $c_r,g_r\in[0,1]$, clipped to at most $1-10^{-6}$
-(App.~\ref{app:weights}). The \emph{graph-level} miner returns, in one call, every related pair of the
-numbered claims with sense, direction and strength band; across five samples it keeps pairs found by a
-strict majority, with $c_r$ their vote share and $g_r$ the midpoint of the most frequent band. The
-\emph{pairwise} miner labels each pair of nearby claims, with $c_r$ and $g_r$ read from label-token
-probabilities \citep{kadavath} (App.~\ref{app:estimation}).
+(App.~\ref{app:weights}). The \emph{graph-level} miner returns every related pair of the numbered claims
+with sense, direction and strength band in one call and keeps pairs found in a majority of five
+samples ($c_r$: vote share; $g_r$: midpoint of the modal band); the \emph{pairwise} miner labels each
+pair of nearby claims, reading $c_r$ and $g_r$ from label-token probabilities \citep{kadavath}
+(App.~\ref{app:estimation}).
 
 \subsection{The Coherence Markov Random Field}
 \label{sec:mrf}
@@ -115,8 +115,8 @@ violations} of $x$, where $w_r=-\log(1-p_r)$.
 \label{sec:order}
 
 With the claims and $\xs$ fixed, a graph is more coherent when, relative to the committed world, it
-penalizes every other world at least as much. The \emph{relative penalty}
-$\rho_\R(x)=\Phi_\R(x)/\Phi_\R(\xs)$ makes this precise.
+penalizes every other world at least as much, as measured by the \emph{relative penalty}
+$\rho_\R(x)=\Phi_\R(x)/\Phi_\R(\xs)$.
 
 \begin{definition}[Coherence order]
 \label{def:order}
@@ -129,14 +129,17 @@ The basic improvements are \emph{elementary}: adding a support or raising its we
 conflict or lowering its weight, each give $\R'\scoh\R$ when a weight changes
 (Lemma~\ref{lem:order}, App.~\ref{app:order}). Deleting B's two conflicts and adding A's supports turns
 B into A, so $A\scoh B$. Some graphs are incomparable, e.g.\ $\R$ and $\R$ plus a support and a
-conflict; a scalar score must then weigh the support's gain against the conflict's cost.
+conflict on disjoint pairs of claims; a scalar score must then weigh the support's gain against the
+conflict's cost.
 
 For a fixed $\xs$, a coherence score $S(\R;\pi)$ should satisfy two requirements.
-\textbf{(R1) Monotonicity:} $\R'\scoh\R\Rightarrow S(\R')>S(\R)$ for every $\pi$.
+\textbf{(R1) Monotonicity:} $\R'\coh\R\Rightarrow S(\R')\ge S(\R)$ for every $\pi$.
 \textbf{(R2) Presentation invariance:} graphs whose total penalties agree on every world up to a
 positive factor, such as one \eqv{} relation and the two \ent{} relations it entails, score the same.
 Equivalent graphs have the same $\rho_\R$, so R2 holds exactly when $S$ depends on $\R$ only through
-$\rho_\R$ (App.~\ref{app:order}).
+$\rho_\R$ (App.~\ref{app:order}). R1 leaves open whether every strict improvement must raise the
+score: a strictly monotone score credits every added or restated support, which annotators do not
+(\S\ref{sec:exp-human}), so how much support counts is a construct choice.
 
 \subsection{A Family of Monotone Scores}
 \label{sec:score}
@@ -156,14 +159,18 @@ $\Lambda_0(\R)=-\E_\pi[\log\rho_\R]$.
 
 \begin{theorem}[Monotone family]
 \label{thm:mono}
-Fix the claims and $\xs$. For every $\alpha\ge0$ and product prior $\pi\in(0,1)^n$, $\Lambda_\alpha$
-meets R1 and R2, is $0$ on the empty graph, and adds over graphs on disjoint claim sets. It is
-nonincreasing in $\alpha$ and, for $\alpha>0$, at most $-\log\pi(\xs)/\alpha$.
+Fix the claims and $\xs$. For every $\alpha\in[0,\infty)$ and product prior $\pi\in(0,1)^n$,
+$\Lambda_\alpha$ meets R2, is $0$ on the empty graph, adds over graphs on disjoint claim sets, and is
+strictly monotone ($\R'\scoh\R\Rightarrow\Lambda_\alpha(\R')>\Lambda_\alpha(\R)$), so it meets R1. It
+is nonincreasing in $\alpha$. Its limit
+$\Lambda_\infty=-\log\max_x\rho_\R(x)$ meets R1 and R2 and rises strictly when a positive-weight
+conflict of a jointly satisfiable graph is deleted or lowered.
 \end{theorem}
 
-A power mean grows with each input (R1) and with its order, so a smaller $\alpha$ gives more credit.
-Additivity motivates power means: among certainty equivalents only the linear and exponential ones
-add over independent parts \citep{gerber1974} (App.~\ref{app:family}).
+A power mean grows with each input (R1) and with its order, so a smaller $\alpha$ gives more credit
+to support.
+Only the linear and exponential certainty equivalents add over independent parts, which motivates
+power means \citep{gerber1974} (App.~\ref{app:family}).
 
 \begin{table}[t]
 \centering\footnotesize
@@ -176,11 +183,11 @@ $\alpha$ & Mean of $\rho$ & Score & \multicolumn{2}{c}{Example} \\
 \midrule
 $0$ & geometric & clause evidence $\Llin$ & \exZeroSat & \exZeroVio \\
 $1$ & arithmetic & $\Lambda=\log\frac{\PR(\xs)}{\pi(\xs)}$; $\LCS$ & \exOneSat & \exOneVio \\
-$\infty$ & maximum & consistency $\Lambda_\infty$ & \exInfSat & \exInfVio \\
+$\infty$ & maximum & $\Lambda_\infty$; $\CS=e^{\Lambda_\infty}$ & \exInfSat & \exInfVio \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Three members of the family}, with the example of \S\ref{sec:score}: one \ent{}
-satisfied or violated at $\xs$ (nats).}
+\caption{\textbf{Three members of the family}, with the example of \S\ref{sec:score}: $\Lambda_\alpha$
+(nats) for one \ent{} satisfied or violated at $\xs$.}
 \label{tab:family-summary}
 \end{table}
 
@@ -201,7 +208,22 @@ $K_\infty(\R)=U(\R)=\min_x C_\R(x)$.
 
 Truth values enter every member only through the \emph{violation cost} $C_\R(\xs)$, so changing a
 verdict moves all members alike; the \emph{support} term $K_\alpha$ measures how strongly the relations
-constrain a world drawn from the prior, and $\alpha$ sets how repeated support accumulates.
+constrain a world drawn from the prior, and $\alpha$ sets its weight.
+
+\textbf{$\alpha\to\infty$: consistency.} $\Lambda_\infty=U(\R)-C_\R(\xs)\le0$ credits no support;
+$U(\R)$, the relation set's \emph{intrinsic inconsistency}, is zero exactly when some world satisfies
+every positive-weight relation. On $(0,1]$:
+
+\begin{definition}[Consistency score]
+\label{def:cs}
+$\CS(\R)=e^{\Lambda_\infty(\R)}=\Phi_\R(\xs)/\max_x\Phi_\R(x)$.
+\end{definition}
+
+When $U(\R)=0$, $\CS=\prod_{r\in\Rcon}(1-p_r)$, the probability that no violated relation holds if
+each holds independently: $1$ when $\xs$ violates nothing, falling with every conflict, blind to
+supports, priors and unlinked claims. No score meeting R1 and R2 can fall when a satisfied relation
+closes an unsatisfiable cycle (Prop.~\ref{prop:blind}), so we also report $U(\R)$
+($0$ on every gold and graph-level mined graph).
 
 \textbf{$\alpha=1$: the MRF's weight of evidence.} Since $\PR(\xs)/\pi(\xs)=\Phi_\R(\xs)/Z_\R$,
 \begin{equation}
@@ -219,8 +241,7 @@ the logistic function.
 The argument of $\sigma$ is Good's \emph{weight of evidence} \citep{good1950} for $\xs$ against all
 other worlds, so $\LCS$ is the posterior of $\xs$ from even odds: $\frac12$ for $\R=\emptyset$, strictly
 increasing in $\Lambda$ (App.~\ref{app:lcs-lambda}); $\Lambda$ gives diminishing gains to repeated support
-and discounts an inference whose premise another relation makes doubtful (Lemma~\ref{lem:contested}). It needs $Z_\R$, which is \#P-hard in general
-\citep{koller2009probabilistic,dyer2009weighted}.
+and discounts an inference whose premise another relation makes doubtful (Lemma~\ref{lem:contested}).
 
 \textbf{$\alpha=0$: clause evidence.} The closed form
 \begin{equation}
@@ -229,11 +250,6 @@ and discounts an inference whose premise another relation makes doubtful (Lemma~
 \end{equation}
 with $v_r$ equal to $\frac14$ for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{} under flat priors,
 takes linear time, but every restated support earns full credit; $\Lambda=\Llin-\KL(\pi\,\|\,\PR)$.
-
-\textbf{$\alpha\to\infty$: consistency.} $\Lambda_\infty=U(\R)-C_\R(\xs)\le0$ is only weakly monotone.
-Its support term $U(\R)$ is the relation set's \emph{intrinsic inconsistency}, zero exactly when some world
-satisfies every positive-weight relation; it multiplies $\Phi_\R$ by a constant, so no score that meets R2 can see it
-(Prop.~\ref{prop:blind}). $U(\R)=0$ on every gold and graph-level mined graph we evaluate; where
-positive, report it beside the score. The linear-time \emph{independent evidence} $\Lambda^{\perp}$ and
-\emph{signed sum} $\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$ meet neither R1 in general nor R2
+The linear-time \emph{independent evidence} $\Lambda^{\perp}$ and \emph{signed sum}
+$\Ssum=\sum_{\Rsup}p_r-\sum_{\Rcon}p_r$ meet neither R1 in general nor R2
 (App.~\ref{app:alternatives}).

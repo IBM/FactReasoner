@@ -157,14 +157,16 @@ HUMAN_METHODS = [
 ]
 
 
-def human():
+def human(drop=()):
+    """``drop``: annotators left out of every majority (review 10 sensitivity check); the default
+    is the registered view, which the cross-check against the registered analysis requires."""
     import coherence_study_analyze as A
     import coherence_study_build as B
     key = A.load_key()
     E = A.read_all(str(os.path.join(B.OUT, "exports")), key["annotators"])
     fails = A.attention_fails(key, E)
     excluded = {a for a, (f, n) in fails.items() if f > 2}
-    who = [a for a in key["annotators"] if a not in excluded]
+    who = [a for a in key["annotators"] if a not in excluded and a not in drop]
     Ep, n_sub = A.registered_view(key, E, excluded)
     graphs, checked = _rebuild_graphs(key)
     jv = A.judge_votes()
@@ -229,7 +231,8 @@ def human():
                 if rk in ref and m in row["strict"]:
                     xcheck.append(abs(ref[rk] - row["strict"][m]))
     res["xcheck_max_abs_diff"] = max(xcheck) if xcheck else None
-    assert res["xcheck_max_abs_diff"] is not None and res["xcheck_max_abs_diff"] < 1e-12, xcheck
+    if not drop:
+        assert res["xcheck_max_abs_diff"] is not None and res["xcheck_max_abs_diff"] < 1e-12, xcheck
     # summaries: the table-10 rows (H1-H5 + Block A0), and every Block A type
     t10 = [k for k, r in res["types"].items() if r["hyp"] or k.startswith("blockA0:")]
     alla = [k for k in res["types"] if k.startswith("blockA:")]

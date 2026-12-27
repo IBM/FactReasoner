@@ -4,27 +4,26 @@
 %% ============================================================================
 
 We formalized logical coherence as agreement between a response's claim relations and the truth
-values a factuality pipeline commits to, and derived a family of scores, LCS among them, that
-strictly increases in the resulting order on relation graphs. Each member splits into the committed
-world's violation cost and a verdict-free support term; none sees intrinsic inconsistency, which
-should be reported where nonzero. On LoCoBench the family, like a signed count of the same relations,
-detects more improvements than single-response judges; extraction limits invariance and recall.
-Annotators share the family's penalty for relations that conflict with the truth values but not its
-credit for added support, so we recommend reporting the violation cost beside the score.
+values a factuality pipeline commits to, and defined a family of monotone scores, each a violation
+cost plus a verdict-free support term. Our primary score, $\CS$, keeps only the violation cost,
+which annotators penalize and which never falls on consistent insertions; on LoCoBench it beats
+single-response judges, as a conflict count does.
 
 \section*{Limitations}\label{sec:limitations}
 
 \paragraph{What the score measures.} Logical coherence here is truth-functional. Couplings are
 material constraints: as in material implication \citep{anderson1975}, a support into a true
 conclusion is satisfied by any premise, so the relevance of a premise and the validity of an
-inference are not modeled, and an explicit non-sequitur between true claims earns credit
-(App.~\ref{app:nonseq}). A support's credit depends only on whether the committed world satisfies it,
-so deriving a falsehood from a falsehood earns what deriving a truth from a truth does, and a
-falsehood can support a truth; a premise-gated variant removes that credit at the cost of
-presentation invariance (Proposition~\ref{prop:falseprem}). The score is not a fallacy detector
-(App.~\ref{app:touche}), nor a measure of discourse coherence or argument quality: missing support is
-neutral, restating a claim earns support, and on natural text the signal is mostly the density of
-mined support (Apps.~\ref{app:asap} and~\ref{app:webis}).
+inference are not modeled, and an explicit non-sequitur between true claims earns credit under
+$\LCS$ (App.~\ref{app:nonseq}). A support's credit depends only on whether the committed world
+satisfies it, so deriving a falsehood from a falsehood earns what deriving a truth from a truth does,
+and a falsehood can support a truth; a premise-gated variant removes that credit at the cost of
+presentation invariance and of monotonicity in the order (Proposition~\ref{prop:falseprem}). $\CS$
+credits no support, so it cannot tell a response that argues for its conclusions from one that only
+asserts them. No member is a fallacy detector (App.~\ref{app:touche}) or a measure of discourse
+coherence or argument quality: missing support is neutral, restating a claim earns support under
+$\LCS$, and on natural text its signal is mostly the density of mined support
+(Apps.~\ref{app:asap} and~\ref{app:webis}).
 
 \paragraph{Scope of the guarantee.} Monotonicity holds with respect to the relation graph, for fixed
 claims and a fixed committed world. When relations change in both directions, the graphs can be
@@ -40,14 +39,19 @@ read, but not the functional form of the score.
 three or more claims and a contradiction within one claim cannot be represented. The sense taxonomy,
 its relation tables and the weights' strength bands are design choices
 (App.~\ref{app:weight-sensitivity}), and the weight clip bounds how much one confident conflict can
-cost, while a support's credit is bounded for $\alpha>0$ (App.~\ref{app:asym}). The choice of
-$\alpha$ has no established accuracy advantage on any evaluation here (App.~\ref{app:equiv}). The
+cost, while a support's credit is bounded for $\alpha>0$ (App.~\ref{app:asym}). We made $\CS$
+primary after an exploratory analysis, under a brief that asks for ``about equal'' when relations fit
+the truth values equally well, because it agrees best with annotators and keeps more invariances
+than $\LCS$ (fewer than the conflict count), not because it is more accurate on increases: by design
+it ties on support-only ones, and over all declared increases it is level with $\LCS$
+(App.~\ref{app:split}). The
 support term ignores the verdicts, so in $\LCS$ a relation that refutes a falsehood by citing a claim
 can discount an inference drawn from that claim (Lemma~\ref{lem:contested}); we have no argument that
 this is desirable. For $0<\alpha<\infty$ repeated support gains less, while clause evidence counts each copy
 in full (App.~\ref{app:further}; App.~\ref{app:zstress} for $\LCS$), and near saturation the logistic compresses real steps
-(App.~\ref{app:loco-bytype}). A relation set's intrinsic inconsistency is invisible to every member
-(Proposition~\ref{prop:blind}) and must be reported separately. $\LCS$ needs the partition function
+(App.~\ref{app:loco-bytype}). A relation set's intrinsic inconsistency is invisible to every member,
+and R1 forces every member not to fall, $\CS$ included, when a satisfied relation makes the set
+unsatisfiable (Proposition~\ref{prop:blind}), so $U(\R)$ must be reported separately. $\LCS$ needs the partition function
 $Z_\R$, which is \#P-hard in general; it is exact here only because the graphs are small, and
 approximate inference preserves the guarantees only up to the approximation (App.~\ref{app:further}).
 
@@ -66,8 +70,11 @@ pipeline's errors: a wrong verdict flips the sign of the relations at that claim
 grows with the claim's degree (Corollary~\ref{cor:flip}; App.~\ref{app:loco-verdicts}). Verdicts are
 binary, so a claim the evidence neither supports nor refutes is treated as false. The main
 evaluations take the committed world as given, with flat priors (Apps.~\ref{app:twostage}
-and~\ref{app:priors}). Most natural-text tests read the all-true world, and where verdicts exist the
-analyses do not establish a benefit from reading the verdict world (App.~\ref{app:ext-further}).
+and~\ref{app:priors}). Most natural-text tests read the all-true world. With expert verdicts the sign rule separates
+inserted false derivations from true ones, but an evidence-aware GPT-6 verifier finds too few of the
+incorrect claims to preserve that separation end to end (App.~\ref{app:eqa-verdict}). The score is
+only as good as the pipeline that supplies the verdicts, and no human rating here shows that reading
+the verdict world improves agreement on natural answers (App.~\ref{app:ext-further}).
 
 \paragraph{Scope of the evidence.} LoCoBench's responses come from a single generator and were
 admitted by a single model committee; its gold relations and verdicts are model-derived, not human

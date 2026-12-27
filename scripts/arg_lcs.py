@@ -65,7 +65,7 @@ from asap_lcs import (_ask, clean, count_connectives, lcs_flat, partial_spearman
                       spearman)
 from fact_reasoner.exteval.exact import VIOLATED, lambda_exact  # noqa: E402
 
-GATEWAY = "https://ete-litellm.ai-models.vpc.res.ibm.com/v1"
+GATEWAY = "https://ete-litellm.ai-models.vpc-int.res.ibm.com/v1"
 SEED = 20261207
 BOOT = 2000
 COMMITTEE = ("azure/gpt-6.1-sol", "gcp/gemini-3.1-pro-preview", "aws/claude-opus-5-5")

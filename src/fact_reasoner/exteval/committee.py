@@ -13,7 +13,7 @@ import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
-GATEWAY = "https://ete-litellm.ai-models.vpc.res.ibm.com/v1"
+GATEWAY = "https://ete-litellm.ai-models.vpc-int.res.ibm.com/v1"
 COMMITTEE = ("azure/gpt-6.1-sol", "gcp/gemini-3.1-pro-preview", "aws/claude-opus-5-5")
 
 

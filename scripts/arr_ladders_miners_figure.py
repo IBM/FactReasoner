@@ -32,6 +32,15 @@ RESULTS = ROOT / "results/arr2027_slot3_test"
 # their three protocols are three grays; orange is kept for bad outcomes (Figures 3-5, 7).
 BLUE, LIGHT_BLUE = "#2a78d6", "#9dc8f7"
 GREEN, GRAY = "#1baf7a", "#c6c5be"
+LIGHT_GREEN = "#a3e2cb"  # pale part of an LCS bar: further rises <= tau (as LIGHT_BLUE for CS)
+# Since review 10 the primary score CS is blue on every miner and LCS, a family member, green,
+# as in the main-text Figure 2 (scripts/arr_review9_fig_ladders.py).
+CS_ROWS = ROOT / "results/arr2027_review9/consistency/pair_rows.json"
+CS_MACROS = PAPER / "numbers_r9_consistency.tex"
+CS_TAG = {"gold": "Gold", "graph_gpt6": "GraphGpt", "graph_deepseek": "GraphDeepseek",
+          "graph_muse": "GraphMuse", "graph_gptoss": "GraphOss", "graph_llama": "GraphLlama",
+          "pair_deepseek": "PairDeepseek", "pair_muse": "PairMuse", "pair_glm": "PairGlm",
+          "pair_gptoss": "PairOss", "pair_llama": "PairLlama"}
 PINK = "#f5b0cc"  # the pairwise control, as in Figure 2 (arr_slot3_figures.PINK)
 INK, GRID = "#252525", "#e3e3df"
 PROTOCOLS = [("geval", "G-Eval", "#45443f"),
@@ -53,7 +62,9 @@ def collect(eval_path):
     families = json.loads(families_path.read_text())["families"]
     ladders = [dict(lad, family_id=f["family_id"]) for f in families for lad in f["ladders"]]
     baseline_rows = reference.E.load_baselines()
-    sources = {eval_path, fair_path, report_path, families_path, Path(__file__).resolve(),
+    cs_rows = json.loads(CS_ROWS.read_text())
+    cs_macros = dict(__import__("re").findall(r"\\newcommand\{\\(rq[A-Za-z]+)\}\{([^}]*)\}", CS_MACROS.read_text()))
+    sources = {eval_path, fair_path, report_path, families_path, Path(__file__).resolve(), CS_ROWS, CS_MACROS,
                ROOT / "scripts/arr_slot3_figures.py", ROOT / "scripts/locobench_reference.py",
                ROOT / "scripts/locobench_model_names.py", ROOT / "configs/locobench_sweep.json"}
     sources.update((RESULTS / "baselines").glob("*.jsonl"))
@@ -77,6 +88,10 @@ def collect(eval_path):
         assert d["arms"][arm]["n_items"] == d["n_items"] == 1192, f"Incomplete miner: {arm}"
         kind = "gold" if arm == "gold" else arm.split("_")[0]
         add(f"arm:{arm}:lambda", label, kind, d["pairs"][arm]["lambda"])
+        cs = add(f"cs:{arm}", label, "cs_" + kind, cs_rows[f"arm:{arm}:Linf"], arm=arm)
+        tag = CS_TAG[arm]
+        for field, macro in [("rise", "RiseAll"), ("kept", "Kept")]:
+            assert abs(cs["metrics"][field][0] - float(cs_macros[f"rq{tag}Cs{macro}"])) < .051, (arm, field)
     for readout, label in [("lin", r"$\Lambda^{\mathrm{cl}}$ (clause evidence, $\alpha=0$)"),
                            ("indep", r"$\Lambda^{\perp}$ (independent evidence)"),
                            ("wsum", r"$\Sigma_{\pm}$ (signed sum)")]:
@@ -149,9 +164,9 @@ def draw(data, out):
                          "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": FS,
                          "pdf.fonttype": 42, "axes.edgecolor": "#bdbdb7"})
     rows = data["rows"]
-    fig, axes = plt.subplots(1, 3, figsize=(6.3, 7.55), sharey=True,
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, 8.2), sharey=True,
                              gridspec_kw={"width_ratios": [1, .65, 1], "wspace": .14})
-    fig.subplots_adjust(left=.27, right=.975, top=.935, bottom=.05)
+    fig.subplots_adjust(left=.27, right=.975, top=.935, bottom=.07)
     y, ticks, labels, headers = 0., [], [], []
 
     def header(label, color=INK):
@@ -161,17 +176,18 @@ def draw(data, out):
         y += .85
 
     def plot_row(row, pos, height=.49):
-        colors = {"gold": BLUE, "graph": BLUE, "pair": BLUE, "variant": GREEN,
+        colors = {"gold": GREEN, "graph": GREEN, "pair": GREEN, "variant": GREEN,
+                  "cs_gold": BLUE, "cs_graph": BLUE, "cs_pair": BLUE,
                   "surface": GRAY, "precision": GRAY, "control": PINK,
                   "judge": dict((p, c) for p, _, c in PROTOCOLS).get(row.get("protocol"))}
         color = colors[row["kind"]]
         for ax, field in zip(axes, ("rise", "fall", "kept")):
             value, lo, hi = row["metrics"][field]
             if field == "rise" and "resolved_rise" in row:
-                ax.barh(pos, value, height=height, color=LIGHT_BLUE, zorder=2)
+                ax.barh(pos, value, height=height, color=LIGHT_BLUE if color == BLUE else LIGHT_GREEN, zorder=2)
                 resolved = row["resolved_rise"]
                 ax.barh(pos, resolved, height=height, color=color, zorder=2)
-                if resolved >= 12:
+                if resolved >= 12 and height >= .45:
                     ax.text(resolved-1.4, pos, f"{resolved:.0f}", ha="right", va="center", fontsize=FS,
                             color="white", zorder=4)
             else:
@@ -179,8 +195,7 @@ def draw(data, out):
             ax.hlines(pos, lo, hi, color=INK, linewidth=.6, zorder=3)
             ax.text(max(value, hi)+1.6, pos, f"{value:.0f}", va="center", fontsize=FS, color=INK)
 
-    groups = [("LCS / gold", "gold", BLUE), ("LCS / graph-level miners", "graph", BLUE),
-              ("LCS / pairwise miners", "pair", BLUE), ("Other scores / GPT-6 graphs (Sec. 2.6)", "variant", GREEN),
+    groups = [("Other scores / GPT-6 graphs (Sec. 2.6)", "variant", GREEN),
               ("Baselines (rate one response)", ("surface", "precision"), INK)]
 
     def group(title, kinds, color=INK):
@@ -192,6 +207,18 @@ def draw(data, out):
                 plot_row(row, y)
                 y += .72
 
+    # Miner rows: CS (top, blue) and LCS (bottom, green) on the same graphs.
+    for title, kind in [("CS and LCS / gold", "gold"), ("CS and LCS / graph-level miners", "graph"),
+                        ("CS and LCS / pairwise miners", "pair")]:
+        header(title, BLUE)
+        for row in rows:
+            if row["kind"] == kind:
+                cs = next(r for r in rows if r["key"] == "cs:" + row["key"].split(":")[1])
+                y += .12
+                ticks.append(y); labels.append(row["label"])
+                plot_row(cs, y-.24, height=.4)
+                plot_row(row, y+.24, height=.4)
+                y += .88
     for title, kinds, color in groups:
         group(title, kinds, color)
     header("Single-response LLM judges")
@@ -223,7 +250,8 @@ def draw(data, out):
     fig.legend([Patch(facecolor=c) for _, _, c in PROTOCOLS], [label for _, label, _ in PROTOCOLS],
                loc="upper center", bbox_to_anchor=(.62, 1.012), ncol=3, frameon=False,
                fontsize=FS, title="Single-response judges: top / middle / bottom bar", title_fontsize=FS)
-    fig.text(.27, .014, r"LCS rises: dark = step $>\tau$; pale = further rises $\leq\tau$.  Whiskers: 95% family bootstrap.", fontsize=FS)
+    fig.text(.27, .002, r"Miner rows: CS (blue, top), LCS (green, bottom); dark = step $>\tau$, pale = further rises $\leq\tau$." "\n"
+             "CS ties by design on the 240 support-only increases.  Whiskers: 95% family bootstrap.", fontsize=FS, va="bottom")
     out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"fig_ladders_miners.{ext}", dpi=190, bbox_inches="tight", pad_inches=.035)

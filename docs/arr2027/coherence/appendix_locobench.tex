@@ -71,8 +71,9 @@ world. An Increase pair needs $\LCS$ (Def.~\ref{def:score}) to rise and an Invar
 to stay equal, up to a tolerance for the floating-point noise of exact inference: two values tie when
 $|a-b|\le\sThreeRelTie\cdot\max(|a|,|b|)$. The tolerance is relative, because near-certain mined
 weights pin $\LCS$ near $0$, where real steps are tiny in absolute terms (supplementary material).
-With $\tau=\sThreeTol$, an increase is \emph{resolved} when $\LCS$ rises by more than $\tau$, and an
-invariance is kept \emph{within $\tau$} when $\LCS$ moves by at most $\tau$; these effect-size views
+With $\tau=\sThreeTol$ on a $[0,1]$ scale ($\CS$ or $\LCS$), an increase is \emph{resolved} when the
+score rises by more than $\tau$, and an invariance is kept \emph{within $\tau$} when it moves by at
+most $\tau$; these effect-size views
 (the dark bar segments of Figure~\ref{fig:ladders}a) decide nothing. A tie on an Increase pair is a
 failure unless counted ``as half'' (rise $1$, tie $\frac12$, fall $0$). Intervals are 95\% family
 bootstrap intervals (2{,}000 resamples), paired when two scores are compared; \rtLocoSharedFamilies{}
@@ -216,10 +217,41 @@ of the pairs as declared, the pairwise miners
 \aePct{\sThreePairGlmDomForward}{\sThreeNIncPairs}--\aePct{\sThreePairOssDomForward}{\sThreeNIncPairs}\%.
 These counts use elementary edit sequences; the semantic order of
 Definition~\ref{def:order} orders a few more (\rfFmGraphGptSemFwd--\rfFmGraphMuseSemFwd{} rather than
-\sThreeGraphGptDomForward--\sThreeGraphMuseDomForward{} for the GPT-6, DeepSeek and Muse miners; the
-counts quoted in \S\ref{sec:experiments}), and no member of the family falls on any of them. Where the guarantee applies, $\LCS$ behaves as it requires on all ten miners: it rises on every pair
+\sThreeGraphGptDomForward--\sThreeGraphMuseDomForward{} for the GPT-6, DeepSeek and Muse miners;
+Figure~\ref{fig:dominance} uses the edit-sequence counts), and no member of the family falls on any of them. Where the guarantee applies, $\LCS$ behaves as it requires on all ten miners: it rises on every pair
 ordered as declared except \alDomNearTies{} numerical tie, falls on every reversed pair, and ties on
 every equal-graph pair.
+$\CS$ behaves the same way (Table~\ref{tab:cs-dominance}). On the pairs ordered as declared it never
+falls; it ties on \rwAllDomOrdTie{} of the \rwAllDomOrdN{} such pairs over the ten miners, the steps
+that only add support, and rises on the rest. Every fall lies on an incomparable pair
+(\rwAllDomIncFall{} of \rwAllDomIncN) or a reversed one (\rwAllDomRevFall).
+
+\begin{table}[!tp]
+\centering\scriptsize\setlength{\tabcolsep}{1.7pt}
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{ordered as declared} & \multicolumn{4}{c}{incomparable} & \multicolumn{4}{c}{equal or reversed} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(l){10-13}
+Miner & $n$ & rise & tie & fall & $n$ & rise & tie & fall & $n$ & rise & tie & fall \\
+\midrule
+Graph-level GPT-6 & \rwGraphGptDomOrdN & \rwGraphGptDomOrdRise & \rwGraphGptDomOrdTie & \rwGraphGptDomOrdFall & \rwGraphGptDomIncN & \rwGraphGptDomIncRise & \rwGraphGptDomIncTie & \rwGraphGptDomIncFall & \rwGraphGptDomRevN & \rwGraphGptDomRevRise & \rwGraphGptDomRevTie & \rwGraphGptDomRevFall \\
+DeepSeek & \rwGraphDeepseekDomOrdN & \rwGraphDeepseekDomOrdRise & \rwGraphDeepseekDomOrdTie & \rwGraphDeepseekDomOrdFall & \rwGraphDeepseekDomIncN & \rwGraphDeepseekDomIncRise & \rwGraphDeepseekDomIncTie & \rwGraphDeepseekDomIncFall & \rwGraphDeepseekDomRevN & \rwGraphDeepseekDomRevRise & \rwGraphDeepseekDomRevTie & \rwGraphDeepseekDomRevFall \\
+Muse & \rwGraphMuseDomOrdN & \rwGraphMuseDomOrdRise & \rwGraphMuseDomOrdTie & \rwGraphMuseDomOrdFall & \rwGraphMuseDomIncN & \rwGraphMuseDomIncRise & \rwGraphMuseDomIncTie & \rwGraphMuseDomIncFall & \rwGraphMuseDomRevN & \rwGraphMuseDomRevRise & \rwGraphMuseDomRevTie & \rwGraphMuseDomRevFall \\
+gpt-oss & \rwGraphOssDomOrdN & \rwGraphOssDomOrdRise & \rwGraphOssDomOrdTie & \rwGraphOssDomOrdFall & \rwGraphOssDomIncN & \rwGraphOssDomIncRise & \rwGraphOssDomIncTie & \rwGraphOssDomIncFall & \rwGraphOssDomRevN & \rwGraphOssDomRevRise & \rwGraphOssDomRevTie & \rwGraphOssDomRevFall \\
+Llama 3.3 & \rwGraphLlamaDomOrdN & \rwGraphLlamaDomOrdRise & \rwGraphLlamaDomOrdTie & \rwGraphLlamaDomOrdFall & \rwGraphLlamaDomIncN & \rwGraphLlamaDomIncRise & \rwGraphLlamaDomIncTie & \rwGraphLlamaDomIncFall & \rwGraphLlamaDomRevN & \rwGraphLlamaDomRevRise & \rwGraphLlamaDomRevTie & \rwGraphLlamaDomRevFall \\
+\midrule
+Pairwise DeepSeek & \rwPairDeepseekDomOrdN & \rwPairDeepseekDomOrdRise & \rwPairDeepseekDomOrdTie & \rwPairDeepseekDomOrdFall & \rwPairDeepseekDomIncN & \rwPairDeepseekDomIncRise & \rwPairDeepseekDomIncTie & \rwPairDeepseekDomIncFall & \rwPairDeepseekDomRevN & \rwPairDeepseekDomRevRise & \rwPairDeepseekDomRevTie & \rwPairDeepseekDomRevFall \\
+Muse & \rwPairMuseDomOrdN & \rwPairMuseDomOrdRise & \rwPairMuseDomOrdTie & \rwPairMuseDomOrdFall & \rwPairMuseDomIncN & \rwPairMuseDomIncRise & \rwPairMuseDomIncTie & \rwPairMuseDomIncFall & \rwPairMuseDomRevN & \rwPairMuseDomRevRise & \rwPairMuseDomRevTie & \rwPairMuseDomRevFall \\
+GLM & \rwPairGlmDomOrdN & \rwPairGlmDomOrdRise & \rwPairGlmDomOrdTie & \rwPairGlmDomOrdFall & \rwPairGlmDomIncN & \rwPairGlmDomIncRise & \rwPairGlmDomIncTie & \rwPairGlmDomIncFall & \rwPairGlmDomRevN & \rwPairGlmDomRevRise & \rwPairGlmDomRevTie & \rwPairGlmDomRevFall \\
+gpt-oss & \rwPairOssDomOrdN & \rwPairOssDomOrdRise & \rwPairOssDomOrdTie & \rwPairOssDomOrdFall & \rwPairOssDomIncN & \rwPairOssDomIncRise & \rwPairOssDomIncTie & \rwPairOssDomIncFall & \rwPairOssDomRevN & \rwPairOssDomRevRise & \rwPairOssDomRevTie & \rwPairOssDomRevFall \\
+Llama 3.3 & \rwPairLlamaDomOrdN & \rwPairLlamaDomOrdRise & \rwPairLlamaDomOrdTie & \rwPairLlamaDomOrdFall & \rwPairLlamaDomIncN & \rwPairLlamaDomIncRise & \rwPairLlamaDomIncTie & \rwPairLlamaDomIncFall & \rwPairLlamaDomRevN & \rwPairLlamaDomRevRise & \rwPairLlamaDomRevTie & \rwPairLlamaDomRevFall \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{$\CS$ by the order of the mined graphs} (counts of the \sThreeNIncPairs{} Increase
+pairs per miner; classes as in Figure~\ref{fig:dominance}). Ties on ordered pairs are steps that only
+add support.}
+\label{tab:cs-dominance}
+\end{table}
 
 \begin{figure*}[!tp]
 \centering
@@ -231,7 +263,8 @@ ranks them.} Five graph-level miners (a) and five pairwise miners (b), each eval
 Ordered as declared: $\LCS$ rises (dark gray), except
 \alDomNearTies{} numerical tie (a relative step of $\alDomNearTieRel$). Equal or reversed: it ties or
 falls, as the theorem requires (light gray). Incomparable: no prediction; $\LCS$ rises on most (mid gray) and
-misses on the rest (orange). Colours here mark outcomes, not score families.}
+misses on the rest (orange). Colours here mark outcomes, not score families. $\CS$ by the same classes:
+Table~\ref{tab:cs-dominance}.}
 \label{fig:dominance}
 \end{figure*}
 
@@ -239,8 +272,10 @@ misses on the rest (orange). Colours here mark outcomes, not score families.}
 \centering
 \includegraphics[width=1\textwidth]{figures/fig_ladders_miners.pdf}
 \caption{\textbf{Expanded LoCoBench comparison (ten-model judge sweep).} Increase pairs on which a score rises (a) or
-falls (b), and Invariance pairs kept (c). Graph-level and pairwise miners are blue;
-dark $\LCS$ segments rise by more than $\tau=\sThreeTol$, pale extensions by at most $\tau$.
+falls (b), and Invariance pairs kept (c). Each miner has two bars on the same graphs, $\CS$ (blue,
+top) and $\LCS$ (green, bottom); dark segments rise by more than $\tau=\sThreeTol$, pale extensions
+by at most $\tau$. $\CS$ ties by design on the \rqNSupp{} support-only increases, so it rises on at
+most \rqGoldCsRiseAll\% of all increases (conflict-removing rates: Table~\ref{tab:cs-arms}).
 Single-response judges have three bars per model: G-Eval, direct rating, and rating with
 verdicts. Open-weight ratings average three samples; frontier ratings use one, unlike the
 reference means in Figure~\ref{fig:ladders}. The pairwise judge (GPT-6 with verdicts, both orders; pink, in
@@ -282,7 +317,7 @@ $\frac12$ & \pctr{\rfFmGoldHalfIncPct} & \rfFmGoldHalfIncFalls & \pctr{\rfFmGold
 1 ($\Lambda$, $\LCS$) & \pctr{\rfFmGoldOneIncPct} & \rfFmGoldOneIncFalls & \pctr{\rfFmGoldOneInvPct} & \pctr{\rfFmGraphGptOneIncPct} & \rfFmGraphGptOneIncFalls & \pctr{\rfFmGraphGptOneInvPct} & \pctr{\rfFmGraphOssOneIncPct} & \rfFmGraphOssOneIncFalls & \pctr{\rfFmGraphOssOneInvPct} & \pctr{\rfFmGraphDeepseekOneIncPct} & \rfFmGraphDeepseekOneIncFalls & \pctr{\rfFmGraphDeepseekOneInvPct} \\
 2 & \pctr{\rfFmGoldTwoIncPct} & \rfFmGoldTwoIncFalls & \pctr{\rfFmGoldTwoInvPct} & \pctr{\rfFmGraphGptTwoIncPct} & \rfFmGraphGptTwoIncFalls & \pctr{\rfFmGraphGptTwoInvPct} & \pctr{\rfFmGraphOssTwoIncPct} & \rfFmGraphOssTwoIncFalls & \pctr{\rfFmGraphOssTwoInvPct} & \pctr{\rfFmGraphDeepseekTwoIncPct} & \rfFmGraphDeepseekTwoIncFalls & \pctr{\rfFmGraphDeepseekTwoInvPct} \\
 4 & \pctr{\rfFmGoldFourIncPct} & \rfFmGoldFourIncFalls & \pctr{\rfFmGoldFourInvPct} & \pctr{\rfFmGraphGptFourIncPct} & \rfFmGraphGptFourIncFalls & \pctr{\rfFmGraphGptFourInvPct} & \pctr{\rfFmGraphOssFourIncPct} & \rfFmGraphOssFourIncFalls & \pctr{\rfFmGraphOssFourInvPct} & \pctr{\rfFmGraphDeepseekFourIncPct} & \rfFmGraphDeepseekFourIncFalls & \pctr{\rfFmGraphDeepseekFourInvPct} \\
-$\infty$ (consistency) & \pctr{\rfFmGoldInfIncPct} & \rfFmGoldInfIncFalls & \pctr{\rfFmGoldInfInvPct} & \pctr{\rfFmGraphGptInfIncPct} & \rfFmGraphGptInfIncFalls & \pctr{\rfFmGraphGptInfInvPct} & \pctr{\rfFmGraphOssInfIncPct} & \rfFmGraphOssInfIncFalls & \pctr{\rfFmGraphOssInfInvPct} & \pctr{\rfFmGraphDeepseekInfIncPct} & \rfFmGraphDeepseekInfIncFalls & \pctr{\rfFmGraphDeepseekInfInvPct} \\
+$\infty$ ($\CS$) & \pctr{\rfFmGoldInfIncPct} & \rfFmGoldInfIncFalls & \pctr{\rfFmGoldInfInvPct} & \pctr{\rfFmGraphGptInfIncPct} & \rfFmGraphGptInfIncFalls & \pctr{\rfFmGraphGptInfInvPct} & \pctr{\rfFmGraphOssInfIncPct} & \rfFmGraphOssInfIncFalls & \pctr{\rfFmGraphOssInfInvPct} & \pctr{\rfFmGraphDeepseekInfIncPct} & \rfFmGraphDeepseekInfIncFalls & \pctr{\rfFmGraphDeepseekInfInvPct} \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{The family $\Lambda_\alpha$ on LoCoBench.} ``rise'': \% of the \sThreeNIncPairs{}
@@ -292,6 +327,90 @@ flat priors decides as $\Lambda_1$. On every pair whose graphs are ordered by
 Definition~\ref{def:order}, no member falls.}
 \label{tab:family}
 \end{table*}
+
+\paragraph{The consistency score on every arm.}\label{app:cs-arms} Table~\ref{tab:cs-arms} splits the
+Increase pairs as \S\ref{sec:experiments} does, into the \rqNViol{} conflict-removing and the \rqNSupp{}
+support-only ones; the split coincides with the change in the gold violation cost on every pair. $\CS$
+ties on the support-only increases by design: it rises on at most \pctr{\rqGraphGptCsSuppRise}\% of them
+with the strong graph-level miners and on up to \pctr{\rqGraphLlamaCsSuppRise}\% with weak ones, where
+re-mining changes a conflict. It keeps more invariances than $\LCS$ on every mined arm, because
+re-extraction moves supports more than conflicts. On the pairwise arms, whose weights are continuous
+token probabilities, $\LCS$ almost never ties exactly; within $\tau$ it keeps
+\pctr{\rqPairDeepseekLcsKeptTol}--\pctr{\rqPairGlmLcsKeptTol}\% there, and $\CS$
+\pctr{\rqPairNemotronCsKeptTol}--\pctr{\rqPairGlmCsKeptTol}\%. An unweighted count of conflicts keeps a few points
+more on the strong miners and 15--37 points more on the weak ones, since it ignores weight drift.
+
+\begin{table}[!tbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{$\CS$} & count & \multicolumn{3}{c}{$\LCS$} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-6}\cmidrule(l){7-9}
+Arm & rise & fall & kept & $\tau$ & kept & supp. & kept & $\tau$ \\
+\midrule
+gold graphs & \pctr{\rqGoldCsViolRise} & \pctr{\rqGoldCsViolFall} & \pctr{\rqGoldCsKept} & \pctr{\rqGoldCsKeptTol} & \pctr{\rqGoldCcountKept} & \pctr{\rqGoldLcsSuppRise} & \pctr{\rqGoldLcsKept} & \pctr{\rqGoldLcsKeptTol} \\
+graph, GPT-6 & \pctr{\rqGraphGptCsViolRise} & \pctr{\rqGraphGptCsViolFall} & \pctr{\rqGraphGptCsKept} & \pctr{\rqGraphGptCsKeptTol} & \pctr{\rqGraphGptCcountKept} & \pctr{\rqGraphGptLcsSuppRise} & \pctr{\rqGraphGptLcsKept} & \pctr{\rqGraphGptLcsKeptTol} \\
+graph, DeepSeek & \pctr{\rqGraphDeepseekCsViolRise} & \pctr{\rqGraphDeepseekCsViolFall} & \pctr{\rqGraphDeepseekCsKept} & \pctr{\rqGraphDeepseekCsKeptTol} & \pctr{\rqGraphDeepseekCcountKept} & \pctr{\rqGraphDeepseekLcsSuppRise} & \pctr{\rqGraphDeepseekLcsKept} & \pctr{\rqGraphDeepseekLcsKeptTol} \\
+graph, Muse & \pctr{\rqGraphMuseCsViolRise} & \pctr{\rqGraphMuseCsViolFall} & \pctr{\rqGraphMuseCsKept} & \pctr{\rqGraphMuseCsKeptTol} & \pctr{\rqGraphMuseCcountKept} & \pctr{\rqGraphMuseLcsSuppRise} & \pctr{\rqGraphMuseLcsKept} & \pctr{\rqGraphMuseLcsKeptTol} \\
+graph, gpt-oss & \pctr{\rqGraphOssCsViolRise} & \pctr{\rqGraphOssCsViolFall} & \pctr{\rqGraphOssCsKept} & \pctr{\rqGraphOssCsKeptTol} & \pctr{\rqGraphOssCcountKept} & \pctr{\rqGraphOssLcsSuppRise} & \pctr{\rqGraphOssLcsKept} & \pctr{\rqGraphOssLcsKeptTol} \\
+graph, Llama 3.3 & \pctr{\rqGraphLlamaCsViolRise} & \pctr{\rqGraphLlamaCsViolFall} & \pctr{\rqGraphLlamaCsKept} & \pctr{\rqGraphLlamaCsKeptTol} & \pctr{\rqGraphLlamaCcountKept} & \pctr{\rqGraphLlamaLcsSuppRise} & \pctr{\rqGraphLlamaLcsKept} & \pctr{\rqGraphLlamaLcsKeptTol} \\
+pairwise, DeepSeek & \pctr{\rqPairDeepseekCsViolRise} & \pctr{\rqPairDeepseekCsViolFall} & \pctr{\rqPairDeepseekCsKept} & \pctr{\rqPairDeepseekCsKeptTol} & \pctr{\rqPairDeepseekCcountKept} & \pctr{\rqPairDeepseekLcsSuppRise} & \pctr{\rqPairDeepseekLcsKept} & \pctr{\rqPairDeepseekLcsKeptTol} \\
+pairwise, Muse & \pctr{\rqPairMuseCsViolRise} & \pctr{\rqPairMuseCsViolFall} & \pctr{\rqPairMuseCsKept} & \pctr{\rqPairMuseCsKeptTol} & \pctr{\rqPairMuseCcountKept} & \pctr{\rqPairMuseLcsSuppRise} & \pctr{\rqPairMuseLcsKept} & \pctr{\rqPairMuseLcsKeptTol} \\
+pairwise, GLM & \pctr{\rqPairGlmCsViolRise} & \pctr{\rqPairGlmCsViolFall} & \pctr{\rqPairGlmCsKept} & \pctr{\rqPairGlmCsKeptTol} & \pctr{\rqPairGlmCcountKept} & \pctr{\rqPairGlmLcsSuppRise} & \pctr{\rqPairGlmLcsKept} & \pctr{\rqPairGlmLcsKeptTol} \\
+pairwise, gpt-oss & \pctr{\rqPairOssCsViolRise} & \pctr{\rqPairOssCsViolFall} & \pctr{\rqPairOssCsKept} & \pctr{\rqPairOssCsKeptTol} & \pctr{\rqPairOssCcountKept} & \pctr{\rqPairOssLcsSuppRise} & \pctr{\rqPairOssLcsKept} & \pctr{\rqPairOssLcsKeptTol} \\
+pairwise, Llama 3.3 & \pctr{\rqPairLlamaCsViolRise} & \pctr{\rqPairLlamaCsViolFall} & \pctr{\rqPairLlamaCsKept} & \pctr{\rqPairLlamaCsKeptTol} & \pctr{\rqPairLlamaCcountKept} & \pctr{\rqPairLlamaLcsSuppRise} & \pctr{\rqPairLlamaLcsKept} & \pctr{\rqPairLlamaLcsKeptTol} \\
+pairwise, Nemotron & \pctr{\rqPairNemotronCsViolRise} & \pctr{\rqPairNemotronCsViolFall} & \pctr{\rqPairNemotronCsKept} & \pctr{\rqPairNemotronCsKeptTol} & \pctr{\rqPairNemotronCcountKept} & \pctr{\rqPairNemotronLcsSuppRise} & \pctr{\rqPairNemotronLcsKept} & \pctr{\rqPairNemotronLcsKeptTol} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{$\CS$ on every arm} (\%). ``rise'', ``fall'': on the \rqNViol{} conflict-removing
+increases; ``kept'': of the \rqNInv{} invariances; ``count'': the
+unweighted conflict count; ``supp.'': $\LCS$'s rises on the \rqNSupp{} support-only increases, which
+$\CS$ does not credit; ``$\tau$'': kept within $\tau=\sThreeTol$. Otherwise the tie rule of
+Figure~\ref{fig:ladders}.}
+\label{tab:cs-arms}
+\end{table}
+
+\paragraph{Equivalent encodings.}\label{app:reencode} Two relation sets with the same total penalty
+must score alike (R2). We rewrite each \eqv{} as two \ent{}s of the same weight, one per direction,
+and each \exc{} as a \cnc{} and a \con{} of its weight. Each relation of each graph is rewritten with
+probability $\frac12$ (20 seeds), and the share of pair decisions that change is measured
+(Table~\ref{tab:reencode}). \rzTouchedMin--\rzTouchedMax{} of the \rzGraphs{} graphs per arm contain
+a relation that can be rewritten. No decision of $\CS$, $\LCS$, $\Llin$ (checked on gold and GPT-6
+graphs, 3 seeds) or the conflict count changes: every forbidden cell stays forbidden by exactly one
+relation. The signed count changes \rzChangedCountMin--\rzChangedCountMax\% of its decisions, the
+support count \rzChangedSupcountMin--\rzChangedSupcountMax\%, $\Ssum$
+\rzChangedWsumMin--\rzChangedWsumMax\% and $\Lambda^{\perp}$ \rzChangedIndepMin--\rzChangedIndepMax\%.
+The GPT-6 miner itself rarely re-encodes. Of the \rzSamplePairs{} claim pairs that appear in at least
+two of its five samples, \rzSampleSamePct\% keep one encoding; \eqv{} against \ent{} occurs on
+\rzSampleEqvEntPct\%, and \exc{} against \con{} or \cnc{} on \rzSampleExcPct\%. R2 thus protects
+against a change of miner or taxonomy, not against this miner's sampling noise.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Arm & conflict count & signed count & support count & $\Ssum$ & $\Lambda^{\perp}$ \\
+\midrule
+gold graphs & \rzGoldChangedCcount & \rzGoldChangedCount & \rzGoldChangedSupcount & \rzGoldChangedWsum & \rzGoldChangedIndep \\
+graph, GPT-6 & \rzGraphGptChangedCcount & \rzGraphGptChangedCount & \rzGraphGptChangedSupcount & \rzGraphGptChangedWsum & \rzGraphGptChangedIndep \\
+graph, DeepSeek & \rzGraphDeepseekChangedCcount & \rzGraphDeepseekChangedCount & \rzGraphDeepseekChangedSupcount & \rzGraphDeepseekChangedWsum & \rzGraphDeepseekChangedIndep \\
+graph, Muse & \rzGraphMuseChangedCcount & \rzGraphMuseChangedCount & \rzGraphMuseChangedSupcount & \rzGraphMuseChangedWsum & \rzGraphMuseChangedIndep \\
+graph, gpt-oss & \rzGraphOssChangedCcount & \rzGraphOssChangedCount & \rzGraphOssChangedSupcount & \rzGraphOssChangedWsum & \rzGraphOssChangedIndep \\
+graph, Llama 3.3 & \rzGraphLlamaChangedCcount & \rzGraphLlamaChangedCount & \rzGraphLlamaChangedSupcount & \rzGraphLlamaChangedWsum & \rzGraphLlamaChangedIndep \\
+pairwise, DeepSeek & \rzPairDeepseekChangedCcount & \rzPairDeepseekChangedCount & \rzPairDeepseekChangedSupcount & \rzPairDeepseekChangedWsum & \rzPairDeepseekChangedIndep \\
+pairwise, Muse & \rzPairMuseChangedCcount & \rzPairMuseChangedCount & \rzPairMuseChangedSupcount & \rzPairMuseChangedWsum & \rzPairMuseChangedIndep \\
+pairwise, GLM & \rzPairGlmChangedCcount & \rzPairGlmChangedCount & \rzPairGlmChangedSupcount & \rzPairGlmChangedWsum & \rzPairGlmChangedIndep \\
+pairwise, gpt-oss & \rzPairOssChangedCcount & \rzPairOssChangedCount & \rzPairOssChangedSupcount & \rzPairOssChangedWsum & \rzPairOssChangedIndep \\
+pairwise, Llama 3.3 & \rzPairLlamaChangedCcount & \rzPairLlamaChangedCount & \rzPairLlamaChangedSupcount & \rzPairLlamaChangedWsum & \rzPairLlamaChangedIndep \\
+pairwise, Nemotron & \rzPairNemotronChangedCcount & \rzPairNemotronChangedCount & \rzPairNemotronChangedSupcount & \rzPairNemotronChangedWsum & \rzPairNemotronChangedIndep \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Pair decisions changed by equivalent encodings} (\%, mean over 20 seeds; all 1,428
+pairs). $\CS$, $\LCS$ and $\Llin$ change none.}
+\label{tab:reencode}
+\end{table}
 
 \paragraph{Linear-time alternatives and counts.}\label{app:signed} On every miner, each weighted score's
 strict recovery stays within five points of $\LCS$ (Table~\ref{tab:signed}), much less than the
@@ -303,13 +422,15 @@ weight drift, but loses increase recovery on nine of ten arms.
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \input{tab_miner_scores}
-\caption{\textbf{$\LCS$ and the other scores on the same ten miners as Figure~\ref{fig:dominance}.}
+\caption{\textbf{$\CS$, $\LCS$ and the other scores on the same ten miners as Figure~\ref{fig:dominance}.}
 All scores use the verdict world and the same graph within each row: \sThreeNIncPairs{}
 Increase and \sThreeNInvPairs{} Invariance pairs; ties count as failures on increases.
 $\Lambda^{\perp}$ is independent evidence, $\Llin$ clause evidence, $\Ssum$ the weighted
 signed sum, and count the number of supports minus conflicts (\S\ref{sec:decomp}).
 The final columns report the number $n$ of incomparable Increase pairs and how many of
-these $\LCS$ and $\Ssum$ rank as declared. Gold is an additional reference.}
+these $\LCS$ and $\Ssum$ rank as declared. Gold is an additional reference. $\CS$ ties by design on
+the \rqNSupp{} support-only increases, so its increase rate is at most \rqGoldCsRiseAll\%; its rates on
+the conflict-removing increases are in Table~\ref{tab:cs-arms}.}
 \label{tab:signed}
 \end{table*}
 
@@ -361,6 +482,47 @@ against \rjFairAbsFiveNonTied\%) and keeps almost no invariance exactly
 companion paper's headline \emph{joint pass} is ladder-level, the share of increasing ladders whose
 three rungs are strictly ordered, so it is lower than the pair-level rise rate of the same score
 and is not the mean of rise and kept reported here.
+
+\paragraph{Conflict-removing and support-only increases.}\label{app:split} Table~\ref{tab:split}
+gives the rates of \S\ref{sec:experiments} on GPT-6 graphs, split by whether the increase removes or lowers a
+gold conflict (\rqNViol{} pairs) or only adds support (\rqNSupp{}). The split was introduced after the
+first results, together with the choice of $\CS$ as the primary score, so it is not part of the
+benchmark's design. Under the benchmark's own definition, where every declared increase should
+rise, $\CS$ ties on the support-only increases by design: the mean of its rise rate over all
+increases and its invariance rate is \rqGraphGptCsJointAll, level with $\LCS$
+(\rqGraphGptLcsJointAll) and below the signed count (\rqGraphGptCountJointAll) and the pairwise
+control (\rqFairPairVJointAll). $\CS$ leads only when the support-only increases are left out.
+
+\begin{table*}[!tp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{conflict-removing} & \multicolumn{2}{c}{support-only} & & \multicolumn{2}{c}{mean with kept} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){7-8}
+Score & rise & fall & rise & fall & kept & conflict-removing & all increases & rise, all \\
+\midrule
+$\CS$ & \rqGraphGptCsViolRise & \rqGraphGptCsViolFall & \rqGraphGptCsSuppRise & \rqGraphGptCsSuppFall & \rqGraphGptCsKept & \rqGraphGptCsJointViol & \rqGraphGptCsJointAll & \rqGraphGptCsRiseAll \\
+Conflict count & \rqGraphGptCcountViolRise & \rqGraphGptCcountViolFall & \rqGraphGptCcountSuppRise & \rqGraphGptCcountSuppFall & \rqGraphGptCcountKept & \rqGraphGptCcountJointViol & \rqGraphGptCcountJointAll & \rqGraphGptCcountRiseAll \\
+Signed count & \rqGraphGptCountViolRise & \rqGraphGptCountViolFall & \rqGraphGptCountSuppRise & \rqGraphGptCountSuppFall & \rqGraphGptCountKept & \rqGraphGptCountJointViol & \rqGraphGptCountJointAll & \rqGraphGptCountRiseAll \\
+Clause evidence & \rqGraphGptClViolRise & \rqGraphGptClViolFall & \rqGraphGptClSuppRise & \rqGraphGptClSuppFall & \rqGraphGptClKept & \rqGraphGptClJointViol & \rqGraphGptClJointAll & \rqGraphGptClRiseAll \\
+$\LCS$ & \rqGraphGptLcsViolRise & \rqGraphGptLcsViolFall & \rqGraphGptLcsSuppRise & \rqGraphGptLcsSuppFall & \rqGraphGptLcsKept & \rqGraphGptLcsJointViol & \rqGraphGptLcsJointAll & \rqGraphGptLcsRiseAll \\
+1--5 with verdicts, GPT-6 & \rqFairAbsViolRise & \rqFairAbsViolFall & \rqFairAbsSuppRise & \rqFairAbsSuppFall & \rqFairAbsKept & \rqFairAbsJointViol & \rqFairAbsJointAll & \rqFairAbsRiseAll \\
+0--100 with verdicts, GPT-6, one call & \rqFineGptOneViolRise & \rqFineGptOneViolFall & \rqFineGptOneSuppRise & \rqFineGptOneSuppFall & \rqFineGptOneKept & \rqFineGptOneJointViol & \rqFineGptOneJointAll & \rqFineGptOneRiseAll \\
+0--100 with verdicts, GPT-6, five calls & \rqFineGptFiveViolRise & \rqFineGptFiveViolFall & \rqFineGptFiveSuppRise & \rqFineGptFiveSuppFall & \rqFineGptFiveKept & \rqFineGptFiveJointViol & \rqFineGptFiveJointAll & \rqFineGptFiveRiseAll \\
+0--100 with verdicts, gpt-oss, five calls & \rqFineOssFiveViolRise & \rqFineOssFiveViolFall & \rqFineOssFiveSuppRise & \rqFineOssFiveSuppFall & \rqFineOssFiveKept & \rqFineOssFiveJointViol & \rqFineOssFiveJointAll & \rqFineOssFiveRiseAll \\
+0--100 with verdicts, Muse, five calls & \rqFineMuseFiveViolRise & \rqFineMuseFiveViolFall & \rqFineMuseFiveSuppRise & \rqFineMuseFiveSuppFall & \rqFineMuseFiveKept & \rqFineMuseFiveJointViol & \rqFineMuseFiveJointAll & \rqFineMuseFiveRiseAll \\
+Pairwise, GPT-6 & \rqFairPairViolRise & \rqFairPairViolFall & \rqFairPairSuppRise & \rqFairPairSuppFall & \rqFairPairKept & \rqFairPairJointViol & \rqFairPairJointAll & \rqFairPairRiseAll \\
+Pairwise with verdicts, GPT-6 & \rqFairPairVViolRise & \rqFairPairVViolFall & \rqFairPairVSuppRise & \rqFairPairVSuppFall & \rqFairPairVKept & \rqFairPairVJointViol & \rqFairPairVJointAll & \rqFairPairVRiseAll \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{LoCoBench rates by kind of increase} (\%, GPT-6 graphs for the graph scores).
+``Mean with kept'' averages the invariance rate with the rise rate on the conflict-removing
+increases (as in \S\ref{sec:experiments}) or on all increases (as in Table~\ref{tab:tie-robust}); the last
+column is the rise rate on all increases. $\CS$ and the conflict count tie on the support-only
+increases by design. Judges are means over runs.}
+\label{tab:split}
+\end{table*}
 
 \begin{table*}[!tp]
 \centering\footnotesize
@@ -417,6 +579,21 @@ verdicts drawn with simulated calibrated errors (each claim's confidence $c\sim 
 verdict wrong with probability $1-c$; 20 draws per ladder) and flat priors, $\LCS$ satisfies
 \prGoldCalFlatLcsHalf\% of the increases on gold graphs and \prGptCalFlatLcsHalf\% on GPT-6 graphs
 (ties as half), against \vfGptMinedLcsInc\% with the GPT-6 verifier's verdicts (ties as failures).
+
+\paragraph{Expected scores under uncertain verdicts.}\label{app:soft-cs} Averaging over uncertain
+verdicts is where computing over worlds matters even for $\CS$: with independent posteriors $\eta$,
+$\E_\eta[\CS]=\sum_x\eta(x)\Phi_\R(x)/\max_x\Phi_\R(x)$, a partition function under the prior $\eta$,
+whereas the expected conflict count is a sum over relations. With the simulated calibrated verdicts
+above, the expectation turns ties into rises but does not prevent falls. On conflict-removing
+increases with GPT-6 graphs, hard $\CS$ falls on \rzGptCalCsHardFall\% and $\E_\eta[\CS]$ on
+\rzGptCalCsSoftFall\% (gold: \rzGoldCalCsHardFall\% and \rzGoldCalCsSoftFall\%). The expectation also
+keeps fewer invariances, \rzGptCalCsSoftKept\% against \rzGptCalCsHardKept\%, because every relation
+that touches an uncertain claim now moves it. The conflict count behaves alike (\rzGptCalCcHardFall\%
+and \rzGptCalCcSoftFall\%). Only $\LCS$ gains: $\E_\eta[\Lambda]$ falls on \rzGptCalLamSoftFall\%,
+against \rzGptCalLcsHardFall\% for hard $\LCS$. With the verifier's answers, hard and expected
+$\CS$ both fall on at most \rzGptVerCsHardFall\%. We found no setting in which inference over worlds
+makes $\CS$ more accurate. What the model buys over a count is the invariance of
+App.~\ref{app:reencode}.
 
 \paragraph{A non-sequitur control.}\label{app:nonseq} In the rung-0 response of
 \alNsBuilt{} increasing families we insert ``That $\langle$conclusion$\rangle$ follows from the fact

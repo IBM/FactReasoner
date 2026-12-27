@@ -58,7 +58,9 @@ verdicts, unsure claims false.
 \caption{\textbf{Blocks A and A0: shares of judgments per edit type}, oriented to the version
 $\LCS$ prefers (the supplementary material lists it per type). Left: the primary annotator set, with the
 number of judgments; right: each annotator's own judgments. The rewording and presentation controls,
-on which $\LCS$ predicts a tie, are omitted.}
+on which $\LCS$ predicts a tie, are omitted. $\CS$ prefers the version $\LCS$ prefers only when a false
+claim is derived from a true one (H4 and its Block~A0 counterpart); on every item of every other type
+it predicts ``about equal'', since those edits change only support.}
 \label{fig:human-pref}
 \end{figure*}
 
@@ -76,7 +78,8 @@ the version $\LCS$ prefers, ``about equal'', or the other version. \emph{Agreeme
 with a majority, a method scores~1 if its preference on the gold graph matches the majority,
 $\frac12$ if exactly one of the two is a tie, and~0 if they pick opposite versions, averaged over
 items. \emph{References:} stance-aware factual precision, which ties whenever both versions have
-the same claims and truth values, and the GPT-6 pairwise verdict judge. Fig.~\ref{fig:human-b}
+the same claims and truth values, and the GPT-6 pairwise verdict judge. $\CS$ is scored by the same
+rule but is exploratory: it was not among the registered scores. Fig.~\ref{fig:human-b}
 gives Block~B.}
 \label{tab:human}
 \end{table*}
@@ -115,7 +118,7 @@ difference in the share of judgments of $\hsNaiveVsANonseqDiff$
 judgments of relevance, which the score does not model (Limitations). Without the
 definition, annotators also prefer the restated inference to the new one (\hxNaiveRepetitionMajOther{}
 of \hsNaiveRepetitionItems{} items). The rewording control is judged about equal on
-\hxControlTie\% of judgments. Krippendorff's $\alpha$ is \hsAlphaA{} over Block~A and
+\hxControlTie\% of judgments. Krippendorff's $\alpha_K$ (written $\alpha_K$ to keep it apart from the family's $\alpha$) is \hsAlphaA{} over Block~A and
 \hsAlphaNaive{} over Block~A0.
 
 \paragraph{The family and the tie rule.} Table~\ref{tab:human-family} scores members of the family
@@ -127,6 +130,20 @@ only adds support, so it matches the majorities best (\rtHsMeanHypLinfStrict\%; 
 item with the same claims and truth values, \rtHsMeanHypPrecStrict\%); neither $\Lambda_\infty$ nor precision is useful on the
 ladders, where support is planted (\S\ref{sec:experiments}). The premise-gated $\Lambda$ agrees as $\LCS$ does. The table is
 exploratory: the registered analysis scores $\LCS$ alone with strict preferences.
+
+\paragraph{Without the two fastest annotators.} Annotators~3 and~4 answer ``about equal'' on most
+Block~A pairs, with median times well below the others' (supplementary material), so the tie-heavy
+majorities could reflect their effort rather than the construct. Leaving both out of every majority
+(an exploratory check; most items then have two judgments, and a majority needs both to agree),
+the mean agreement over H1--H5 is \rhNoThreeFourMeanHypLinf\% for $\CS$ (\rhMeanHypLinf\% with
+them), \rhNoThreeFourMeanHypPrec\% for precision (\rhMeanHypPrec\%), \rhNoThreeFourMeanHypJudge\%
+for the pairwise judge (\rhMeanHypJudge\%), \rhNoThreeFourMeanHypLin\% for clause evidence
+(\rhMeanHypLin\%) and \rhNoThreeFourMeanHypLcs\% for $\LCS$ (\rhMeanHypLcs\%). $\CS$'s lead
+narrows but remains, and $\LCS$ does not gain. Where the two remaining annotators agree on a new
+against a restated inference (H1, \rhNoThreeFourRepetitionMaj{} items) or on premise doubt (H2,
+\rhNoThreeFourPremiseMaj), their majority is still mostly ``about equal'' ($\CS$:
+\rhNoThreeFourRepetitionLinf\% and \rhNoThreeFourPremiseLinf\%); $\CS$ loses on padding (H3,
+\rhNoThreeFourPaddingLinf\%) and on the self-contradiction items (H5, \rhNoThreeFourSelfconLinf\%).
 
 \begin{table}[!tp]
 \centering\scriptsize\setlength{\tabcolsep}{2.5pt}
@@ -172,7 +189,8 @@ the verdicts; both human studies test whether readers share those orders.
 (a)~Spearman $\rho$ with the mean logical-coherence rating (filled, with a 95\% bootstrap
 interval over answers) and with the mean organization rating (open). (b)~Partial $\rho$ with the
 logical-coherence rating after expert factual precision and length (and, in the second row of
-each score, organization). Blue: $\LCS$; green: the other scores; gray: baselines.}
+each score, organization). Blue: $\CS$ (exploratory, not in the registered analysis, so it has no
+partial correlation in~b); green: the other members and counts; gray: baselines.}
 \label{fig:human-b}
 \end{figure*}
 
@@ -183,9 +201,13 @@ weakly ($\hsBRhoLcsV$; Fig.~\ref{fig:human-b}a). G-Eval tracks organization
 negatively associated ($\hsBRhoLcsA$). The registered incremental test fails: after precision and
 length, $\LCS$ keeps a partial $\rho$ of $\hsBIncLcsV$
 \asapCI{$\hsBIncLcsVLo$}{$\hsBIncLcsVHi$}, and $\hsBIncOrgLcsV$ after organization as well
-(Fig.~\ref{fig:human-b}b). The discriminant test holds: $\LCS$ tracks logical coherence more than
+(Fig.~\ref{fig:human-b}b). In an exploratory analysis (top rows of Fig.~\ref{fig:human-b}a), $\CS$ at the expert
+verdicts has $\rho=\rxCsRho$ \asapCI{$\rxCsRhoLo$}{$\rxCsRhoHi$} with the logical-coherence rating
+(partial $\rxCsRhoAfterWords$ after length) and $\rxCsRhoOrg$ with organization, and the number of
+conflicts $\rxNconfRho$; \rxWithConflict{} of the \rxAnswers{} answers have a conflict at the expert
+verdicts, against precision's $\rho=\rxPrecRho$. The discriminant test holds: $\LCS$ tracks logical coherence more than
 organization (difference $\hsBDiscLcsV$ \asapCI{$\hsBDiscLcsVLo$}{$\hsBDiscLcsVHi$}, one-sided
-$p=\hsBDiscLcsVP$). Agreement is low ($\alpha=\hsBAlphaCoherence$ for coherence,
+$p=\hsBDiscLcsVP$). Agreement is low ($\alpha_K=\hsBAlphaCoherence$ for coherence,
 \hsBAlphaOrganization{} for organization); without annotator~4 it is \hxNoRFourAlphaCoherence{} for
 coherence, and $\LCS$'s correlation (\hxNoRFourRhoLcsV) and partial correlation
 (\hxNoRFourIncLcsV) hardly change. In Block~B2, annotators judge \hsKPrecisionYesPartly\% of the mined

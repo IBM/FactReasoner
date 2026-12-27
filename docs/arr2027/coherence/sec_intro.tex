@@ -5,9 +5,8 @@
 Factuality pipelines evaluate long-form LLM responses by decomposing them into atomic claims, 
 verifying each claim against evidence to assign a truth value (verdict), and aggregating the 
 verdicts into a factuality score \citep{factscore,safe,veriscore,factreasoner}. However, they 
-do not assess how claims are logically connected. Consequently, responses 
-containing the same claims with identical verdicts can receive the same factuality 
-score despite expressing different logical relations.
+do not assess how claims are logically connected, so responses with the same claims and verdicts
+receive the same score whatever relations they draw.
 
 
 
@@ -18,10 +17,9 @@ incompatible and draws a false conclusion from a true premise, despite rejecting
 elsewhere. Claim-level verdicts cannot distinguish these responses.
 
 In this paper, we define \emph{logical coherence} as agreement between the logical relations 
-expressed among claims and their assigned truth values. A relation contributes positively 
-when satisfied and negatively when violated. This notion is truth-functional: an implication, 
-for example, is violated only when its premise is true and its conclusion false. It does not 
-assess premise relevance or inferential validity. Unlike discourse 
+expressed among claims and their assigned truth values. A relation the truth values violate
+counts against it; a satisfied one may count for it. This notion is truth-functional: an implication, 
+for example, is violated only when its premise is true and its conclusion false. Unlike discourse 
 coherence, which concerns textual organization and flow \citep{grosz1995,barzilay}, 
 logical coherence is invariant to reordering that preserves the relations and truth values.
 
@@ -29,27 +27,28 @@ logical coherence is invariant to reordering that preserves the relations and tr
 
 We model relations as weighted constraints in a Markov random field over claim truth values, read at
 the \emph{committed world} that a factuality pipeline supplies. Rather than posit one score, we order
-relation graphs by coherence, state what a score must satisfy, and derive a family of scores that
-satisfies it. Every member charges the relations the committed world violates and credits a support
-term whose one parameter sets how repeated support accumulates. The \emph{Logical Coherence Score}
-(LCS), the weight of evidence \citep{good1950} that the relations give for the committed world, and
-the linear-time \emph{clause evidence} are two members.
+relation graphs by coherence, state what a score must satisfy, and define a family of scores that
+satisfies it. Every member charges the relations the committed world violates and adds a support term
+that ignores the truth values; one parameter sets how much support counts. The \emph{Consistency
+Score} (CS) credits none; the \emph{Logical Coherence Score} (LCS), the weight of evidence
+\citep{good1950} for the committed world, credits it with diminishing returns. Our registered
+hypotheses were stated for LCS; annotators penalized violations but did not credit support
+(\S\ref{sec:exp-human}), so after this exploratory finding we made CS the primary score.
 
 Our contributions are:
 \begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
 \item \textbf{A coherence order and a family of monotone scores} (\S\ref{sec:order}--\ref{sec:score}).
 We order relation graphs by how strongly, relative to the committed world, they penalize every other
-world, and prove that a one-parameter family of scores strictly increases along this order for every
-graph and claim prior, ignores how equivalent relations are encoded, and adds over independent parts.
-Each member splits into the committed world's weighted violations and a support term that ignores the
-verdicts, which also shows what no such score can see: a relation set's intrinsic inconsistency,
-which we report beside the score.
+world, and define a one-parameter family of scores that never falls along this order for any graph or
+claim prior, ignores how equivalent relations are encoded, and adds over independent parts. Splitting each
+member into weighted violations and a verdict-free support term also shows what no such score can see:
+a relation set's intrinsic inconsistency.
 \item \textbf{Controlled and natural-text evaluations and a human study} (\S\ref{sec:eval}). On
-LoCoBench, a synthetic benchmark with prescribed coherence improvements and invariances, LCS with
-GPT-6 relations rises on \sThreeGraphGptLamIncPct\% of improvements, given gold claims and verdicts,
-against \rjFineGptFiveRise\% for a GPT-6 judge that sees the verdicts and rates on a fine scale. A signed
-count of the same relations does nearly as well, so the gain comes from making relations explicit, and
-re-extraction limits invariance (\sThreeGraphGptLamInvPct\%). On natural text, we test contradictions,
-discourse coherence, reordering and essay quality; and a human study tests the family's
-predictions.
+LoCoBench, a synthetic benchmark with prescribed coherence improvements and invariances, CS with GPT-6
+relations rises on \pctr{\rqGraphGptCsViolRise}\% of the improvements that remove a conflict and keeps
+\pctr{\rqGraphGptCsKept}\% of the invariances, given gold claims and verdicts; GPT-6 judges that see the
+verdicts and average several calls keep at most \pctr{\rqFairAbsKept}\%. An unweighted conflict count does as well, so the gain
+comes from making relations explicit; LCS keeps \pctr{\rqGraphGptLcsKept}\%, as re-extraction moves its
+support term. We also test contradictions, discourse coherence,
+reordering, essay quality and expert verdicts on natural text, and our predictions with annotators.
 \end{itemize}

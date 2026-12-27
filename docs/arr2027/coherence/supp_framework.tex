@@ -34,7 +34,7 @@ $\Lambda_\alpha$, $K_\alpha$ & family member $-\frac1\alpha\log\E_\pi[\rho_\R^\a
 $\Llin$, $\Lambda$, $\Lambda_\infty$ & members at $\alpha=0$ (clause evidence, Eq.~\ref{eq:llin}), $1$ and $\infty$ \\
 $\Lambda^{\perp}$, $\Ssum$ & linear-time alternatives: $\sum_r\lambda_r$; signed sum \\
 $\eta$ & posterior probabilities used as soft verdicts (App.~\ref{app:twostage}) \\
-$\tau$ & resolution threshold: \sThreeTol{} on the $\LCS$ scale on LoCoBench, \aeTau{} on each score's own scale on natural text. Exact ties use a relative tolerance of $\sThreeRelTie$ on LoCoBench (App.~\ref{app:setup-details}) and an absolute $10^{-9}$ on natural text (App.~\ref{app:external}) \\
+$\tau$ & resolution threshold: \sThreeTol{} on the $[0,1]$ scales of $\CS$ and $\LCS$ on LoCoBench, \aeTau{} on each score's own scale on natural text; in the human study, scores in nats (clause evidence, $\Lambda_\infty$) use $0.04$ nats, the same step near $\LCS=\frac12$. Exact ties use a relative tolerance of $\sThreeRelTie$ on LoCoBench (App.~\ref{app:setup-details}) and an absolute $10^{-9}$ on natural text (App.~\ref{app:external}) \\
 \bottomrule
 \end{tabularx}
 \caption{\textbf{Notation.}}
@@ -478,8 +478,9 @@ graphs are incomparable. Under flat priors $\Ssum$ gives $0.5$ against $0.9$; $\
 $\frac12\log2\approx0.35$ against $\frac14\log10\approx0.58$; and $\Lambda$ gives $-\log0.75\approx0.29$
 against $-\log0.775\approx0.25$. So $\LCS$ ranks the \eqv{} higher, because it rules out more of the
 worlds other than $\xs$, while the clause evidence and the signed sum rank the \ent{} higher. At equal
-weights the \eqv{} is strictly above the \ent{} in the order (App.~\ref{app:order}); every member ranks it
-higher there, and $\Ssum$ ties them. On such pairs, ``$\R$ is more
+weights the \eqv{} is strictly above the \ent{} in the order (App.~\ref{app:order}); every member with
+$\alpha<\infty$ ranks it higher there, while $\Lambda_\infty$ ($\CS$), which credits no support, and
+$\Ssum$ tie them. On such pairs, ``$\R$ is more
 coherent than $\R'$'' is the reading of the score, that $\R$ lends $\xs$ more weight of evidence,
 not a consequence of the order. What recommends this reading over the others are the properties of
 App.~\ref{app:why} and \S\ref{sec:decomp}: presentation invariance and bounded support; the context-dependent gains of
@@ -536,7 +537,8 @@ ordinally equivalent in general \citep{fitelson1999}. With $u=\PR(\xs)$ and $u_0
 linked by $W=\Lambda-\log\frac{1-u}{1-u_0}$ (Prop.~\ref{prop:lcs-lambda}(ii)), and since
 $u=u_0e^{\Lambda}$, $W$ and hence $\LCS$ are strictly increasing functions of $\Lambda$ for a fixed
 claim set and prior (Prop.~\ref{prop:lcs-lambda}(iii)). Unlike $\Lambda$, $\LCS$ depends on the whole claim set through $\pi(\xs)$
-(Prop.~\ref{prop:lcs-lambda}(ii)). We report $\LCS$ as the paper's main score: it is bounded,
+(Prop.~\ref{prop:lcs-lambda}(ii)). We report $\LCS$ as the paper's secondary score, the member
+that credits support ($\CS$ is primary): it is bounded,
 it reads as a probability, with $\frac12$ as the uninformative point, and it can retain a non-neutral value under confident priors, where $\Lambda$ tends to $0$
 for every fixed graph
 (App.~\ref{app:twostage}). The clause evidence, the $\alpha=0$ member, needs no inference
@@ -764,8 +766,8 @@ rather than on what it rules out. Two entailments $a\Rightarrow b$ and $b\Righta
 $p$ multiply to exactly the table of one equivalence of weight $p$, so they induce the same $\PR$
 and the same $\Lambda$, but they count $2p$ against $p$, which violates R2. Averaging removes the
 dependence on the number of relations but breaks monotonicity, since a weak support lowers an
-average; normalizing the sum to $[-1,1]$ bounds it but breaks R1, since a further satisfied support
-leaves a fully satisfied graph unchanged.
+average; normalizing the sum to $[-1,1]$ bounds it but credits support only until the graph is fully
+satisfied, after which a further satisfied support leaves it unchanged.
 
 \paragraph{What is not forced.} These results fix the class of tables and the readout world for the
 log-ratio readout; they do not make $\Lambda$ the unique score meeting R1 and R2, as
@@ -1166,12 +1168,13 @@ $\Lambda$ ($\alpha=1$) & Nats, to inspect graph interactions and edit gains; sup
 bounded and saturates. Requires exact or approximate inference; ignores unlinked claims. \\
 $\LCS$ & $\Lambda$ on $[0,1]$ with $\frac12$ as the uninformative point. Increments and thresholds
 depend on the transform and the claim set. \\
-$\Lambda_\infty$ & Violation cost relative to the cheapest world; gives support no credit and is
-only weakly monotone. Needs $U(\R)$. \\
+$\Lambda_\infty$, $\CS$ & The primary score. Violation cost relative to the cheapest world, on
+$(0,1]$ as $\CS$; gives support no credit, so it ties when support is added, and rises strictly when
+a conflict of positive weight is deleted or lowered, provided $U(\R)=0$. Report $U(\R)$ with it. \\
 \bottomrule
 \end{tabularx}
-\caption{\textbf{Choosing a member} (App.~\ref{app:which}). All meet R2, and R1 ($\Lambda_\infty$
-weakly). Whichever is reported, report the violation cost $C_\R(\xs)$ beside it, and $U(\R)$ where it
+\caption{\textbf{Choosing a member} (App.~\ref{app:which}). All meet R1 and R2; $\Lambda_\infty$ is
+strictly monotone only in its conflicts. Whichever is reported, report the violation cost $C_\R(\xs)$ beside it, and $U(\R)$ where it
 is positive. None establishes inference validity, calibrated real-world correctness, or an ordering
 guarantee across different claim sets. Local costs are in App.~\ref{app:cost}; weight sensitivity is
 in App.~\ref{app:weight-sensitivity}.}

@@ -4,47 +4,47 @@
 Natural-text datasets lack responses that differ only in their relations, and their labels measure
 other properties, so Theorem~\ref{thm:mono} does not apply: inserting a sentence changes the claim
 set, correlations compare distinct texts, and reordering may change the mined graph. We treat
-sentences as claims (atomic claims for essays and arguments) and, lacking claim-level verdicts, read
-every claim as true. Every entailment is then a support and every contradiction a conflict, so these
-tests do not exercise the verdict-aware sign rule. We use ContraDoc \citep{contradoc}, ChatProtect
-\citep{mundler2024}, SummEval \citep{summeval}, ASAP~2.0 \citep{crossley2025asap} and Webis
-\citep{gienapp2020}.
+sentences as claims (atomic claims for essays and arguments). Lacking claim-level verdicts, we read
+every claim as true, so every entailment is a support and every contradiction a conflict; only the
+last test, on expert verdicts, exercises the sign rule. We use ContraDoc \citep{contradoc},
+ChatProtect \citep{mundler2024}, SummEval \citep{summeval}, ASAP~2.0 \citep{crossley2025asap}, Webis
+\citep{gienapp2020} and ExpertQA \citep{expertqa}.
 
 % Percent of #1 out of #2, rounded to the nearest integer as in Fig. 3a.
 \providecommand{\aePct}[2]{\the\numexpr#1*100/#2\relax}
 \paragraph{Contradictions.} When the miner detects an incompatibility involving the inserted
-sentence, $\LCS$ falls by more than $\tau$ on \aePct{\aeCdFoundLcsTauDecGpt}{\aeCdFoundNGpt}\% of
-ContraDoc pairs and on every ChatProtect pair (Figure~\ref{fig:natural}a). Detection is the bottleneck:
-the miner finds \extCdRecallInsertGpt\% of ContraDoc's insertions and \extCpConfStrongGpt\% of
-ChatProtect's, so over all pairs $\LCS$ falls on \pctr{\rcCdAllLcsFallPct}\% and
-\pctr{\rcCpAllLcsFallPct}\%. A direct GPT-6 prompt asking whether the text contradicts itself, read as
-a yes/no flag, falls on \pctr{\rcCdAllDetFlagFallPct}\% and \pctr{\rcCpAllDetFlagFallPct}\% with
-\pctr{\rcCpCtlDetFlagFallPct}\% false alarms on consistent controls; G-Eval also falls on most
-insertions, but on \pctr{\rcCpCtlGevalFallPct}\% of the controls too, and an NLI detector
-(\rcNliModel) saturates on ContraDoc's long documents. As a contradiction detector the pipeline is
-limited by the miner's recall; the test shows that $\LCS$ charges the incompatibilities it is given.
-Consistent insertions mostly raise $\LCS$ (\aePct{\aeCpCtlLcsTauIncGpt}{\aeCpCtlNGpt}\%), since they
-add support; \rtCpDisagreeGpt{} ChatProtect falls come only from the added claim through $\pi(\xs)$,
-and with $\Lambda$ the test still passes (App.~\ref{app:ext-contra}).
+sentence, $\CS$ falls by more than $\tau$ on \rnCsCdFoundFallPct\% of ContraDoc pairs and on
+\rnCsCpFoundFallPct\% of ChatProtect pairs (Figure~\ref{fig:natural}a), and it never moves on a
+consistent insertion, where $\LCS$ rises on \rnLcsCpCtlRisePct\% because the sentence adds support.
+Detection is the bottleneck: the miner finds \extCdRecallInsertGpt\% of ContraDoc's insertions and
+\extCpConfStrongGpt\% of ChatProtect's, so over all pairs $\CS$ falls on \rnCsCdAllFallPct\% and
+\rnCsCpAllFallPct\% ($\LCS$: \pctr{\rcCdAllLcsFallPct}\% and \pctr{\rcCpAllLcsFallPct}\%). A direct GPT-6 contradiction prompt falls on \pctr{\rcCdAllDetFlagFallPct}\% and
+\pctr{\rcCpAllDetFlagFallPct}\% with \pctr{\rcCpCtlDetFlagFallPct}\% false alarms on consistent
+controls, and G-Eval on \pctr{\rcCpCtlGevalFallPct}\% of the controls too (App.~\ref{app:ext-contra}).
 
 \paragraph{Discourse coherence and order.} G-Eval agrees with SummEval's expert coherence ratings
-($\rho=\extSeJudgeRhoCoh$) and $\LCS$ does not ($\rho=\extSeRhoCohGpt$; Figure~\ref{fig:natural}b):
-experts penalize redundancy ($\rho=\extSeCountRestateRhoCohGpt$ for the number of restatements), which
-$\LCS$ credits as support; without restatements it agrees moderately on summaries with a relation
-($\rho=\extSeNoRestateNonEmptyRhoCohGpt$; App.~\ref{app:ext-logical}). Permuting paragraphs moves $\LCS$ little more than mining the
-same text again (\extLmPermInvGpt\% against \extLmNoiseInvGpt\% of LoCoBench responses kept within
-$\tau$), whereas G-Eval reacts to the order itself (\extLmJudgePermInv\% against
-\extLmJudgeNoiseInv\%); on ContraDoc's long documents re-mining alone moves most scores
-(App.~\ref{app:ext-order}).
+($\rho=\extSeJudgeRhoCoh$) and neither score does ($\CS$ \rnSeCsRho, $\LCS$ \extSeRhoCohGpt;
+Figure~\ref{fig:natural}b). Only \rnSeWithConflict{} of \rnSeN{} summaries have a mined conflict, so
+$\CS$ barely varies; experts penalize redundancy ($\rho=\extSeCountRestateRhoCohGpt$ for the number of
+restatements), which $\LCS$ credits as support (App.~\ref{app:ext-logical}).
+Permuting paragraphs moves $\LCS$ little more than re-mining the same text, whereas G-Eval reacts to
+the order itself (App.~\ref{app:ext-order}).
 
 \paragraph{Essay and argument quality.} On \asapEssays{} ASAP~2.0 essays, where word count alone
-reaches $\rho=\asapRhoWords$, $\LCS$ tracks the score beyond length (\asapParLcsAsserted, or \rvAsapIpwLcs{} reweighted to the
-release's score levels; Figure~\ref{fig:natural}c) about as well as the relation count (\asapParRelations) and G-Eval
-(\asapParJudgeGevalGptSixSol). The essays have almost no conflicts, so the signal is mostly the
-density of mined support, a known predictor \citep{ghosh2016,wachsmuth2016,nguyen2018}; with the
-count also removed, $\LCS$ keeps \asapRobWordsRelations{} (App.~\ref{app:asap}). On Webis debate
-arguments it tracks crowd judgments of logical quality more weakly ($\aqWParLcsGpt$) and does not pick
-the better of two arguments of similar length (App.~\ref{app:webis}).
+reaches $\rho=\asapRhoWords$, only \rnAsWithConflict{} have a mined conflict and $\CS$ carries no
+signal beyond length (partial $\rho=\rnAsCsPar$). $\LCS$ tracks the score (\asapParLcsAsserted; Figure~\ref{fig:natural}c) about as well as the
+relation count (\asapParRelations) and G-Eval (\asapParJudgeGevalGptSixSol): its signal is the density
+of mined support, a known predictor \citep{ghosh2016,wachsmuth2016,nguyen2018}; with the count
+removed, $\LCS$ keeps \asapRobWordsRelations{} (Apps.~\ref{app:asap} and~\ref{app:webis}).
+
+\paragraph{Verdicts on natural text.} In \rbNAnswers{} ExpertQA answers with expert claim labels, we
+insert ``That $F$ follows from the fact that $T$.'' for an incorrect $F$ and a correct $T$, or a
+correct conclusion instead; the miner extracts every insertion. At the expert verdicts $\CS$ falls on
+\pctr{\rbDfExpCsFall}\% of the false derivations and \pctr{\rbDtExpCsFall}\% of the true ones (the
+1--5 judge: \pctr{\rbJudgeAbsDfFall}\% and \pctr{\rbJudgeAbsDtFall}\%), and never when every claim is
+read as true. An evidence-aware GPT-6 verifier flags only \pctr{\rbDfVerFlagsFPct}\% of the false
+conclusions, so end to end the rates are \pctr{\rbDfPipeCsFall}\% and \pctr{\rbDtPipeCsFall}\%
+(App.~\ref{app:eqa-verdict}).
 
 \subsection{Human Study}
 \label{sec:exp-human}
@@ -52,30 +52,27 @@ the better of two arguments of similar length (App.~\ref{app:webis}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_human_main.pdf}
-\caption{\textbf{Annotators agree with $\LCS$ on relations that conflict with the truth values,
-not on added support.} Rows: edits that $\LCS$ rewards ($T$/$F$: a true/false claim); bars: shares of
-judgments in Block~A (``no definition'': A0). $\Delta\mathrm{LCS}$ and
-$\Delta\Lambda^{\mathrm{cl}}$ (the latter in nats): median gains on the gold graphs.}
+\caption{\textbf{Annotators share the family's penalty for relations that conflict with the truth
+values, not $\LCS$'s credit for added support.} Rows: edits that $\LCS$ rewards ($T$/$F$: a true/false claim); bars: shares of
+Block~A judgments (A0: no definition); median gains on the gold graphs ($\Lambda^{\mathrm{cl}}$ in nats).}
 \label{fig:human}
 \end{figure}
 
 \paragraph{Design.} \hxReadersWordCap{} annotators compared pairs of LoCoBench responses that have
 the same claims, each marked true or false, and differ in one edit, choosing the better version or
-``about equal''. In Block~A they judged \hxItemsA{} pairs (\rtHsJudgmentsA{} judgments, three per
-pair or two on \rtHsTwoReadingItemsA) after reading our definition of logical coherence; to check
-that the definition does not teach the answer, they first judged \hxItemsNaive{} other pairs
-without it, asked only which version ``reasons better'' (Block~A0). Every edit but the controls makes $\LCS$
-prefer one version. Hypotheses, tests and exclusion rule were committed to our repository before annotation
-began; there is no external registration, and the rule admitting a fifth annotator where one
-registered annotator was missing was added during annotation, before any result was seen
-(App.~\ref{app:human}).
+``about equal''. In Block~A they judged \hxItemsA{} pairs (\rtHsJudgmentsA{} judgments) after reading our
+definition of logical coherence; to check that it does not teach the answer, they first judged
+\hxItemsNaive{} other pairs without it, asked which version ``reasons better'' (Block~A0). Every edit but the controls makes $\LCS$
+prefer one version. Hypotheses H1--H5 on $\LCS$, tests and exclusion rule were committed to our
+repository before annotation (no external registration); one registered annotator did not take part,
+and a fourth was admitted under a rule added before any result was seen (App.~\ref{app:human}).
 
 \paragraph{The sign rule is shared.} Deriving a false claim from a true one is judged worse than
 leaving it unlinked on all \hsSignDeriveItems{} items (\hxSignDeriveLcs\% of judgments; H4, Holm
 $p=\hsHFourPHolm$), and as clearly before the definition (\hxNaiveSignDeriveLcs\%). Refuting a
 false claim is judged better (\hxSignRefuteLcs\% of judgments, \hxSignRefuteMajLcs{} item majorities
 to \hxSignRefuteMajOther). Where a relation involves a false claim, the verdict world's sign rule,
-common to every member of the family, matches annotators.
+common to every member, matches annotators.
 
 \paragraph{Added support is not credited.} When an edit adds or restates a support between true
 claims, annotators mostly see no difference (Fig.~\ref{fig:human}): a new and a restated inference
@@ -84,17 +81,21 @@ inference stated twice (H3), and longer chains and added valid inferences are mo
 The premise discount is not shared (\hsPremiseMajTie{} of \hsPremiseItems{} items have an ``about
 equal'' majority; H2 fails). Where annotators take a side on support, it is often against $\LCS$:
 they prefer the text without an inference between two false claims (\hxFfDeriveOther\%), which is
-materially satisfied, or without a non-sequitur (\hxNonseqOther\%). In the terms of Proposition~\ref{prop:anatomy}, annotators respond to the
-violation cost $C_\R(\xs)$, not to the support term $K_\alpha$: $\Lambda_\infty$, which keeps only the
-former, agrees with the item majorities on \rtHsMeanHypLinfStrict\% of the confirmatory items
-(averaged over types), clause evidence on \rtHsMeanHypLinStrict\% and $\LCS$ on
-\rtHsMeanHypLcsStrict\% (\rtHsMeanHypLcsTau\% with $\tau$-ties), but it ties on every \cp{chain} step.
+materially satisfied, or without a non-sequitur (\hxNonseqOther\%); before the definition
+(Block~A0), they reject the non-sequitur in \hxNaiveNonseqOther\% of judgments and prefer the restated
+inference in \hxNaiveRepetitionOther\%. In the terms of Proposition~\ref{prop:anatomy}, annotators
+respond to the violation cost $C_\R(\xs)$, not to the support term $K_\alpha$: $\CS$, which keeps only
+the former, agrees with the item majorities on \rtHsMeanHypLinfStrict\% averaged over the types of H1--H5 (an exploratory analysis), factual precision on \rtHsMeanHypPrecStrict\%, the pairwise GPT-6 judge on
+\rtHsMeanHypJudgeStrict\%, clause evidence on \rtHsMeanHypLinStrict\% and $\LCS$ on
+\rtHsMeanHypLcsStrict\%.
 
-\paragraph{Instructions and reliability.} The companion study found the longer chain preferred on
-\rtLbChainAgree{} of \rtLbChainN{} pairs of the same construction, asking which response reasons better;
-our brief defines coherence as relations fitting their truth values and asks for ``about equal'' when
-both fit equally well, as an added valid inference among true claims does. Credit for such support is
-thus a choice of construct, while the sign rule holds under both briefs. Agreement is low
-($\alpha=\hsAlphaA$), and with at most \hsRepetitionItems{} items per type the tests detect only
-strong preferences. On \hsBAnswers{} natural ExpertQA answers \citep{expertqa}, coherence ratings follow factual precision
-($\rho=\hsBRhoPrecision$) more than $\LCS$ ($\hsBRhoLcsV$; App.~\ref{app:human}).
+\paragraph{Instructions and reliability.} Asked which response reasons better, the
+annotators of the LoCoBench study \citep{anonlocobench} preferred the longer chain on \rtLbChainAgree{} of \rtLbChainN{} pairs of
+this construction; our brief asks for ``about equal'' when relations fit the truth values equally well.
+Credit for support is thus a choice of construct; the sign rule holds under both briefs. Agreement is low
+(Krippendorff's $\alpha_K=\hsAlphaA$), and with at most \hsRepetitionItems{} items per type the tests detect only
+strong preferences. Without the two fastest annotators, $\CS$ agrees on
+\rhNoThreeFourMeanHypLinf\%, precision on \rhNoThreeFourMeanHypPrec\% and $\LCS$ on
+\rhNoThreeFourMeanHypLcs\% (App.~\ref{app:human-results}). On \hsBAnswers{} natural ExpertQA answers \citep{expertqa}, coherence ratings follow factual precision
+($\rho=\hsBRhoPrecision$) more than $\CS$ ($\rxCsRho$ \asapCI{\rxCsRhoLo}{\rxCsRhoHi}, exploratory) or
+$\LCS$ ($\hsBRhoLcsV$ \asapCI{\hsBRhoLcsVLo}{\hsBRhoLcsVHi}; App.~\ref{app:human}).

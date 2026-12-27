@@ -178,6 +178,10 @@ def verifier() -> str:
     return _fmt(_script_constants("run_claim_verifier")["PROMPT"])
 
 
+def verifier_evidence() -> str:
+    return _fmt(_script_constants("arr_optb_eqa_calls")["VERIFY"])
+
+
 # ---------------------------------------------------------------------------- incompatibility detector
 
 _DOC_TASK = "Search TEXT; CONTEXT is only for reference resolution."
@@ -241,6 +245,7 @@ PROMPTS = {
     "COMMITTEE_ASAP_SOURCE": committee_asap,
     "COMMITTEE_ARGUMENT": committee_argument,
     "VERIFIER_CLOSED_BOOK": verifier,
+    "VERIFIER_EVIDENCE": verifier_evidence,
     "JUDGE_GEVAL": geval,
     "JUDGE_DIRECT": direct,
     "JUDGE_CONTRA_PROB": contra_prob,

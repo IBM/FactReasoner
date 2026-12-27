@@ -47,8 +47,18 @@ whose factors are independent under the product prior, so the expectation of the
 factorizes and its logarithm adds; for $\alpha=0$ the expected logarithm adds directly.
 \emph{Order in $\alpha$:} $\Lambda_\alpha=-\log M_\alpha$, where
 $M_\alpha=(\E_\pi\rho^\alpha)^{1/\alpha}$ is the power mean of $\rho$ under $\pi$ and $M_0$ its geometric
-mean; power means are nondecreasing in $\alpha$ \citep{hardy1952}. \emph{Bound:}
-$\rho_\R(\xs)=1$, so $\E_\pi[\rho_\R^\alpha]\ge\pi(\xs)$. $\square$
+mean; power means are nondecreasing in $\alpha$ \citep{hardy1952}. \emph{Bound}
+(not stated in the theorem): $\rho_\R(\xs)=1$, so $\E_\pi[\rho_\R^\alpha]\ge\pi(\xs)$ and
+$\Lambda_\alpha\le-\log\pi(\xs)/\alpha$ for $\alpha>0$. \emph{The limit} is
+Proposition~\ref{prop:linf}(i), (ii) and (iv). $\square$
+
+Given Lemma~\ref{lem:order}(i), the monotonicity in Theorem~\ref{thm:mono} is close to immediate: a
+score that is an increasing functional of $\rho_\R$ is monotone in an order defined by pointwise
+comparison of $\rho_\R$. The content lies elsewhere. Theorem~\ref{thm:necessity} shows that the
+sign rule is forced: a relation table can be added without ever lowering $\Lambda$ only if its value
+at $\xs$ is its maximum. Proposition~\ref{prop:noreflect} shows that every strictly monotone score
+also ranks some incomparable graphs, so the choice among members rests on the requirements and the
+evidence, not on the order alone.
 
 Two further facts follow from the proof. \emph{Tempering:} $\rho_\R^\alpha$ is the relative penalty of
 the graph $\R^{(\alpha)}$ with weights $1-(1-p_r)^\alpha$, so
@@ -450,22 +460,32 @@ $\Lambda_\alpha=\bigl(K_\alpha-U\bigr)-\bigl(C_\R(\xs)-U\bigr)$ is a nonnegative
 nonnegative excess violation, and $\Lambda_\infty=U-C_\R(\xs)$. (iii) If $\Phi_{\R'}=c\,\Phi_\R$, every score
 that meets R2 gives $\R$ and $\R'$ the same value, while $U(\R')=U(\R)-\log c$; in particular no such
 score depends on $U$ when the rest of the penalty is fixed. (iv) $U(\R)>0$ only if $\R$ has a
-positive-weight relation with coupling \cnc{} or \exc{} and one with \con{} or \exc{}.
+positive-weight relation with coupling \cnc{} or \exc{} and one with \con{} or \exc{}. (v) Adding a
+support $r$ to $\R$ gives $\R\uplus\{r\}\scoh\R$ even when $U(\R)=0<U(\R\uplus\{r\})$, so every score that
+meets R1 does not fall, and every strictly monotone one rises, when a satisfied relation makes the set
+unsatisfiable; $\Lambda_\infty$ rises by $U(\R\uplus\{r\})-U(\R)$.
 \end{proposition}
 
 \begin{proof}
 (i) Every $w_r\ge0$, and $w_r>0$ exactly when $p_r>0$. (ii) The minimum is at most the value at
 $\xs$, and the certainty equivalent of $C_\R$ is at least its minimum. (iii) Lemma~\ref{lem:order}(i). (iv) The all-false world violates only \cnc{} and \exc{}
 relations, and the all-true world only \con{} and \exc{} ones; if either class is absent, one of these
-worlds violates nothing.
+worlds violates nothing. (v) Adding a support is an elementary improvement (Lemma~\ref{lem:order}),
+whatever it does to $U$; it leaves $C_\R(\xs)$ unchanged, so $\Lambda_\infty=U-C_\R(\xs)$ moves by the
+change in $U$.
 \end{proof}
 
 For example, \ent{} in both directions, \cnc{} and \con{} on one pair, each of weight $0.9$, forbid every
-cell exactly once, so $\Phi_\R\equiv0.1$, $U(\R)=\log10$, and $\Lambda_\alpha=0$ for every $\alpha$; the
+cell exactly once, so $\Phi_\R\equiv0.1$, $U(\R)=\log10$, and $\Lambda_\alpha=0$ for every $\alpha$: in
+particular $\CS=1$, the value of a graph with no conflict, although no world satisfies the set (so does
+$\{a\eqv b,\ a\exc b\}$ at equal weights, by the same count); the
 same \con{} alone at $\xs=(1,1)$ gives $\LCS=0.09$. An \eqv{} of weight $0.9$ with an \exc{} of weight
 $0.5$ on the same pair is jointly unsatisfiable, yet its penalty is $0.5$ times that of a single
 \eqv{} of weight $0.8$, so every R2 score treats the two alike ($\LCS=0.68$ at $\xs=(1,1)$), with
-$U=\log2$. Reporting $U(\R)$, which is a weighted MaxSAT value over the relations alone, makes such
+$U=\log2$. Part (v) is sharper: at $\xs=(1,1,0)$, $\{a\exc b,\ b\exc c\}$ with weight $0.9$ has one
+conflict and $U=0$; adding the satisfied $a\exc c$ closes an odd cycle that no world satisfies
+($U=\log10$), yet the graph strictly improves, so $\LCS$ rises from $0.23$ to $0.58$ and $\CS$ from
+$0.1$ to $1$. Reporting $U(\R)$, which is a weighted MaxSAT value over the relations alone, makes such
 cases visible.
 
 \begin{proposition}[The consistency limit]
@@ -479,6 +499,8 @@ For any $\R$, priors and $\xs$:
   $\Lambda_\infty(\R')\ge\Lambda_\infty(\R)$.
 \item It is not strictly monotone: whenever $\xs$ minimizes $C_\R$, in particular when no relation is
   violated, adding or raising a support leaves $\Lambda_\infty=0$.
+\item If $U(\R)=0$, deleting a conflict $r$ with $p_r>0$ or lowering its weight raises $\Lambda_\infty$ strictly,
+  by the drop in $C_\R(\xs)$; then $\CS=e^{\Lambda_\infty}=\prod_{r\in\Rcon}(1-p_r)$.
 \end{enumerate}
 \end{proposition}
 
@@ -491,7 +513,10 @@ product of nonnegative functions of disjoint coordinates, whose maximum is the p
 The maximum over worlds does not involve $\pi$, and $\rho_{\R'}\le\rho_\R$ pointwise gives
 $\max\rho_{\R'}\le\max\rho_\R$. (iii) If $\xs$ minimizes $C_\R$, then $\max\rho_\R=\rho_\R(\xs)=1$;
 an added or raised support raises $C_\R$ only on its violation event, which excludes $\xs$, so $\xs$
-still minimizes the cost.
+still minimizes the cost. (iv) Deleting or lowering a relation lowers every $C_\R(x)$ weakly, so a world
+that violates no positive-weight relation of $\R$ violates none of the new graph $\R'$, and
+$U(\R')=U(\R)=0$. Then $\Lambda_\infty=-C(\xs)$ for both, and $C(\xs)$ falls by $w_r$, or by
+$w_r-w_r'>0$ when $p_r$ is lowered to $p_r'<p_r$; with $U=0$, $e^{-C_\R(\xs)}=\prod_{r\in\Rcon}(1-p_r)$.
 \end{proof}
 
 $U(\R)=0$ on every gold and graph-level mined graph we evaluate (App.~\ref{app:equiv}), so there
@@ -587,9 +612,12 @@ false at $\xs$.
   the same credit, for every member of the family.
 \item The \emph{premise-gated} score $\Lambda^{\mathrm g}_\alpha(\R)=\Lambda_\alpha(\R\setminus\mathcal{G}(\R))$ is
   $0$ on the empty graph, additive over disjoint claim sets, and weakly monotone under elementary
-  improvements: it rises strictly when a conflict is deleted or lowered, or when a support with a
-  true source is added or raised, and it ties when the support has a false source.
-\item $\Lambda^{\mathrm g}_\alpha$ is not strictly monotone and violates R2.
+  improvements. For $\alpha<\infty$ it rises strictly when a conflict of positive weight is deleted
+  or lowered, or when a support with a true source is added or raised, and it ties when the support
+  has a false source; $\Lambda^{\mathrm g}_\infty$ ties on every support and rises strictly on a
+  conflict under the conditions of Proposition~\ref{prop:linf}(iv).
+\item $\Lambda^{\mathrm g}_\alpha$ is not strictly monotone, violates R2, and is not monotone in the
+  order of Definition~\ref{def:order}, even weakly.
 \end{enumerate}
 \end{proposition}
 
@@ -601,18 +629,30 @@ decided relation by relation from $\xs$, so $\mathcal{G}(\emptyset)=\emptyset$ a
 claim sets; normalization and additivity follow from Theorem~\ref{thm:mono}. Conflicts are never in
 $\mathcal{G}$, so deleting or lowering one acts on $\R\setminus\mathcal{G}(\R)$ in the same way, and adding or raising a
 support $r$ adds or raises it in $\R\setminus\mathcal{G}(\R)$ unless $r\in\mathcal{G}$, when $\R\setminus\mathcal{G}$ is unchanged.
-Lemma~\ref{lem:order} and Theorem~\ref{thm:mono} give the strict rises; the rest are ties. (iii)
+Lemma~\ref{lem:order}, Theorem~\ref{thm:mono} and Proposition~\ref{prop:linf} give the strict rises; the rest are ties. (iii)
 Adding a support with a false source is a strict improvement in the order of Definition~\ref{def:order}
-on which $\Lambda^{\mathrm g}_\alpha$ ties. For R2, let $a=1$ and $b=0$ at $\xs$: $a\eqv b$ is one
-conflict and is kept, while its equivalent encoding $\{a\Rightarrow b,\ b\Rightarrow a\}$ has the
-conflict $a\Rightarrow b$ and the support $b\Rightarrow a$ with a false source, which is gated; the two
-gated sets have different total penalties.
+on which $\Lambda^{\mathrm g}_\alpha$ ties. For R2, let $a=0$ and $b=1$ at $\xs$, and take
+$\R=\{a\eqv b\ (p),\ b\exc a\ (q)\}$ with $q>p$, and its equivalent encoding
+$\R'=\{a\Rightarrow b\ (p),\ b\Rightarrow a\ (p),\ b\exc a\ (q)\}$. The \eqv{} and $b\Rightarrow a$ are
+violated and kept; the \exc{} is satisfied with a true source and kept; $a\Rightarrow b$ is satisfied
+with a false source and gated. On $(00,01,10,11)$ the gated $\R$ has $\Phi=(1-q,1-p,1-p,1-q)$ and the
+gated $\R'$ has $(1-q,1-p,1,1-q)$, so $\rho$ is larger for $\R'$ on $(1,0)$ and equal elsewhere, and
+$\Lambda^{\mathrm g}_\alpha(\R)>\Lambda^{\mathrm g}_\alpha(\R')$ for $\alpha<\infty$
+(Theorem~\ref{thm:mono}); for $\alpha=\infty$ the two are $0$ and $\log(1-p)$. (With
+$\{a\eqv b\}$ against $\{a\Rightarrow b,\ b\Rightarrow a\}$ alone the gated sets differ for $\alpha<\infty$
+but tie at $\alpha=\infty$.) For the order, let $(a,b,c)=(1,0,0)$ at $\xs$,
+$\R=\{c\con a\ (0.5)\}$ and $\R'=\{a\eqv c\ (0.8),\ c\exc a\ (0.9)\}$. On $(a,c)\in(00,01,10,11)$,
+$\rho_\R=(1,1,1,0.5)$ and $\rho_{\R'}=(0.5,1,1,0.5)$, so $\R'\scoh\R$. Gating removes both
+satisfied relations, whose source $c$ is false, so $\Lambda^{\mathrm g}_\alpha(\R)=0$, while
+$\Lambda^{\mathrm g}_\alpha(\R')=\Lambda_\alpha(\{a\eqv c\})<0$ for every $\alpha\in[0,\infty]$ ($-\log5$
+for $\alpha=\infty$), since a single violated relation has $\rho\ge1$ everywhere and $\rho>1$ somewhere.
 \end{proof}
 
-We have no proof that $\Lambda^{\mathrm g}_\alpha$ is weakly monotone in the full order of
-Definition~\ref{def:order}, but no counterexample either: over \rgPairs{} random semantic improvements
-on up to five claims (elementary edits, strengthened couplings and merged parallel supports), with
-both gating rules below and $\alpha\in\{0,1,2\}$, none of \rgChecks{} comparisons falls. Gating on
+Such failures need a re-encoding: over \rgPairs{} random semantic improvements on up to five claims
+built from elementary edits, strengthened couplings and merged parallel supports, with both gating
+rules below and $\alpha\in\{0,1,2\}$, none of \rgChecks{} comparisons falls. The source is also
+undefined for the symmetric couplings (\eqv, \cnc, \con, \exc), so $\Lambda^{\mathrm g}_\alpha$ depends
+on how their scopes are oriented. Gating on
 either endpoint, rather than on the source only, also removes the credit for $T\Rightarrow F$-shaped
 satisfied relations such as a refutation of a falsehood, and so loses the \cp{sign} refutation step
 on LoCoBench (\rfFmGoldGateAnyLamSignRefute{} gold pairs rise). With the source rule, the gated
@@ -649,8 +689,11 @@ linear-time alternatives; the supplementary material translates the properties i
 The empirical comparison (Apps.~\ref{app:equiv} and~\ref{app:external}) does not establish a benefit
 from interaction, and the human study (App.~\ref{app:human}) does not bear out either interaction
 effect; its annotators did not credit added or restated support, which only $\Lambda_\infty$ also
-ignores. Report factual precision, the verdict convention, relation counts and the violation cost
-$C_\R(\xs)$ alongside any member, and $U(\R)$ where it is positive; use $\Ssum$ and $\Lambda^{\perp}$
+ignores. We therefore make $\CS=e^{\Lambda_\infty}$ the primary score: it meets R1 and R2, needs no
+partition function or priors, is unaffected by unlinked claims, and on LoCoBench keeps the most
+invariances. Use $\LCS$ (or $\Llin$, in linear time) where support among claims should count, and
+report its support term $K_\alpha$ separately. Report factual precision, the verdict convention and
+relation counts alongside any member, and $U(\R)$ where it is positive; use $\Ssum$ and $\Lambda^{\perp}$
 as comparisons that isolate weighting and interaction choices.
 
 \begin{table}[!htbp]
@@ -658,12 +701,14 @@ as comparisons that isolate weighting and interaction choices.
 \setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}ccccc@{}}
 \toprule
-& $\LCS$, $\Lambda$ & $\Llin$ & $\Lambda_\infty$ & $\Lambda^{\perp}$ & $\Ssum$ \\
+& $\LCS$, $\Lambda$ & $\Llin$ & $\CS$, $\Lambda_\infty$ & $\Lambda^{\perp}$ & $\Ssum$ \\
 & $\alpha=1$ & $\alpha=0$ & $\alpha\to\infty$ & & \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{By construction}}\\
 Monotone under elementary improvements, normalized & \checkmark & \checkmark & weakly & \checkmark & \checkmark \\
-Monotone in the order of Def.~\ref{def:order} (R1) & \checkmark & \checkmark & weakly & -- & -- \\
+Monotone in the order of Def.~\ref{def:order} (R1) & \checkmark & \checkmark & \checkmark & -- & -- \\
+Strictly monotone in the order & \checkmark & \checkmark & conflicts & -- & -- \\
+Credits supports & \checkmark & \checkmark & -- & \checkmark & \checkmark \\
 Same score when one constraint is split in two (R2) & \checkmark & \checkmark & \checkmark & -- & -- \\
 Bounded above, whatever the number of relations & \checkmark & -- & \checkmark & -- & -- \\
 Diminishing gains for copies; premise effect of Lemma~\ref{lem:contested} & $\Lambda$ only & -- & -- & -- & -- \\
@@ -676,8 +721,8 @@ Unaffected by claims no relation touches & $\Lambda$ only & \checkmark & \checkm
 \caption{\textbf{The three members of Table~\ref{tab:family-summary} and the two linear-time
 alternatives.} $\LCS$ and $\Lambda$ order the graphs of a fixed claim set alike. ``$\Lambda$ only'':
 true of $\Lambda$, not of $\LCS$; ``given $Z_\R$'': for $\Lambda$; $^{\ast}$: $\Lambda\to0$, while the
-limit of $\LCS$, if it exists, depends on the path; ``weakly'': never falls, may tie
-(Prop.~\ref{prop:linf}); ``fixed'': does not move. Properties hold by construction; those of the
+limit of $\LCS$, if it exists, depends on the path; ``weakly'': never falls, may tie;
+``conflicts'': strict for deleting or lowering a conflict when $U(\R)=0$ (Prop.~\ref{prop:linf}); ``fixed'': does not move. Properties hold by construction; those of the
 scores other than $\Lambda_\infty$ are checked on the gold graphs (App.~\ref{app:zstress}). Empirical
 comparisons are in Table~\ref{tab:signed} and App.~\ref{app:priors}.}
 \label{tab:which}

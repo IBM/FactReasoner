@@ -16,17 +16,20 @@
   but different logical relations. We formalize \emph{logical coherence} as agreement between the
   relations a response draws among its claims and the truth values a factuality pipeline commits to.
   Modelling relations as weighted constraints in a Markov random field, we order relation graphs by
-  coherence and derive a one-parameter family of scores, including the Logical Coherence Score (LCS),
-  that strictly increases along this order; each member splits into the committed world's weighted
-  violations and a support term that ignores the verdicts. On the synthetic LoCoBench benchmark,
-  given gold claims and verdicts, LCS with GPT-6-extracted relations rises on
-  \sThreeGraphGptLamIncPct\% of prescribed coherence improvements, against \rjFineGptFiveRise\% for a
-  GPT-6 judge that sees the verdicts; a signed count of the same relations does nearly as well, and
-  re-extraction limits invariance to \sThreeGraphGptLamInvPct\%. On natural text, LCS falls on
-  inserted contradictions that the extractor finds, but the extractor's recall keeps it below a
-  direct contradiction prompt, and it does not track discourse-coherence ratings. Human annotators
-  judge deriving a falsehood from a truth less coherent, as every member of the family does, but do
-  not credit added or restated support.
+  coherence and define a one-parameter family of monotone scores, each the committed world's
+  weighted violations plus a support term that ignores the truth values. Our primary score, the
+  Consistency Score (CS), credits no support; the Logical Coherence Score (LCS), the weight of
+  evidence for the committed world, does. On the synthetic LoCoBench benchmark, given gold
+  claims and verdicts, CS with GPT-6-extracted relations rises on \pctr{\rqGraphGptCsViolRise}\% of
+  the prescribed improvements that remove a conflict and keeps \pctr{\rqGraphGptCsKept}\% of
+  invariances, against \pctr{\rqFineGptFiveKept}--\pctr{\rqFairAbsKept}\% for GPT-6 judges that see the verdicts and average several calls; an
+  unweighted conflict count does as well, and LCS keeps \pctr{\rqGraphGptLcsKept}\%. On natural text, CS falls on inserted contradictions that the
+  extractor finds and never on consistent insertions, and with expert verdicts it falls on
+  \pctr{\rbDfExpCsFall}\% of inserted false derivations and \pctr{\rbDtExpCsFall}\% of true ones, but an LLM verifier misses most false claims; it tracks neither
+  discourse coherence nor essay quality. Annotators penalize deriving a falsehood from a truth but
+  do not credit added support: averaged over item types, CS agrees with their majorities on
+  \rtHsMeanHypLinfStrict\% (exploratory), factual precision on \rtHsMeanHypPrecStrict\% and LCS, the
+  subject of our registered hypotheses, on \rtHsMeanHypLcsStrict\%.
 \end{abstract}
 
 \input{sec_intro}

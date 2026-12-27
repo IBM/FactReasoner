@@ -34,7 +34,7 @@ Dataset & Items & Claims and labels & License \\
 \midrule
 LoCoBench, permuted & \extLmClPermNGpt & bottom-rung responses with supplied claims and gold graphs; each original and two paragraph permutations are mined twice (App.~\ref{app:ext-order}) & Apache-2.0 \\
 ContraDoc \citep{contradoc} & \aeCdContradicted & contradicted documents: \aeCdInsert{} insertions and \aeCdReplace{} replacements; sentences as claims. Separate inputs: \aeCdInsert{} pre-insertion originals, \aeCdClean{} clean controls, and section permutations of \extSecClPermNGpt{} clean Wikipedia documents & Apache-2.0 \\
-SummEval \citep{summeval} & \aeSeItems & sentences; mean of three expert ratings per dimension & MIT \\
+SummEval \citep{summeval} & \aeSeItems & summaries (100 articles, 16 systems); mean of three expert ratings per dimension & MIT \\
 ChatProtect \citep{mundler2024} & \aeCpPairs & sentences; annotated pairs (prefix $+\,s$, prefix $+\,s+s'$), contradiction label, false side on a subset & Apache-2.0 \\
 ASAP~2.0 \citep{crossley2025asap} & \asapEssays & atomized claims; holistic 1--6 essay score (App.~\ref{app:asap}) & CC BY 4.0 \\
 Webis-ArgQuality-20 & \aqWArgs & \citet{gienapp2020}; atomized claims of debate-portal arguments on \aqWTopics{} topics; crowd pairwise preferences of logical, rhetorical and dialectical quality (App.~\ref{app:webis}) & CC BY 4.0 \\
@@ -106,7 +106,8 @@ GDTB: explicit vs implicit & \rtPlanGdtbExplicitPassGpt & \rtPlanGdtbExplicitHol
 \bottomrule
 \end{tabular}
 \caption{\textbf{The twelve planned natural-text tests.} ``plan'': the outcome under the planned
-criterion; Holm $p$ over the twelve tests per miner (--: a deterministic check).}
+criterion; Holm $p$ over the twelve tests per miner (--: a deterministic check). GDTB: the
+Genre Diverse Discourse TreeBank \citep{gdtb}, with explicit and implicit discourse relations.}
 \label{tab:planned}
 \end{table}
 
@@ -301,3 +302,63 @@ count. \emph{This does not establish that $\LCS$ detects incorrect claims better
 scores:} every selected answer contains an incorrect claim, the verdicts are inputs to the scores,
 and the evidence rests on one expert's labels per answer. The supplementary material gives the
 figure and the sensitivity to the verdict convention.
+
+\paragraph{Template edits with expert verdicts.}\label{app:eqa-verdict} To test the sign rule on
+natural text, we take the \rbNAnswers{} ExpertQA answers with 4--20 claims among which at least one
+labelled incorrect ($F$) and two labelled correct can be restated as declarative sentences (no first
+or second person, colon or opening pronoun). Each answer gives three versions with the same claims:
+the answer itself; the answer with ``That $F$ follows from the fact that $T$.'' inserted after $F$'s
+sentence, for a correct claim $T$; and the same sentence with $T$ and a correct conclusion whose word
+overlap with $T$ is closest to $F$'s. $T$ and $F$ are drawn with a fixed seed, never by looking at
+mined graphs. All versions are mined by the GPT-6 graph-level miner in one run. An evidence-aware
+GPT-6 verifier reads each claim with the passages ExpertQA cites for it and answers TRUE, FALSE or
+UNSURE (UNSURE counts as false); its prompt is in the supplementary material, and Azure's content
+filter blocked one answer. The 1--5 and pairwise judges of App.~\ref{app:judges} are given the
+expert verdicts. Before mining we fixed four predictions at $\tau=\sThreeTol$. At the expert
+verdicts, $\CS$ falls on (P1) at least 80\% of the false derivations the miner extracts and on (P2)
+at most 5\% of the true ones. (P3) Reading every claim as true, it falls on at most 5\% of the false
+derivations. (P4) With the verifier's verdicts, it falls on at least the verifier's recall of $F$
+times the P1 rate, minus 10 points.
+
+The miner extracted all \rbDfFoundN{} inserted false derivations as a relation forbidding ($T$ true,
+$F$ false). P1 and P3 hold, and P2 fails narrowly: $\CS$ falls on \pctr{\rbDtExpCsFall}\%
+\asapCI{\pctr{\rbDtExpCsFallLo}}{\pctr{\rbDtExpCsFallHi}} of the true derivations
+(Table~\ref{tab:eqa-verdict}). It also rises on \pctr{\rbDtExpCsRise}\% of them. Re-mining the edited
+answer moves the weights of conflicts it already had, and the conflict count, which ignores weights,
+rises on only \pctr{\rbDtExpCcRise}\%. P4 holds against its own threshold, which is low. The verifier
+flags only \pctr{\rbDfVerFlagsFPct}\% of the inserted false conclusions as false or unsure, and it
+also marks some correct claims unsure. With its verdicts, $\CS$ falls on \pctr{\rbDfPipeCsFall}\% of
+the false derivations and \pctr{\rbDtPipeCsFall}\% of the true ones. Against the experts on all
+claims of the unedited answers, the verifier is \pctr{\rbNatVerifierAcc}\% accurate. It finds
+\pctr{\rbNatVerFalseRecall}\% of the incorrect claims and \pctr{\rbNatVerTrueRecall}\% of the correct
+ones. $\CS$ at its verdicts and at the experts' correlates $\rho=\rbNatCsExpertPipelineSpearman$.
+The unedited answers have \rbNatRelations{} mined relations on average, \pctr{\rbNatRelFalseEnd}\% of
+them touching a claim the experts do not label correct. \pctr{\rbNatHasConflictExpert}\% of the
+answers have a relation that conflicts with the expert verdicts, against none at the all-true world,
+and no relation set is unsatisfiable. These are template edits on natural answers: they test the
+pipeline end to end with real verdicts, not the validity of the construct on natural arguments.
+
+\begin{table}[!htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& derives $F$ & \multicolumn{2}{c}{derives a truth} \\
+\cmidrule(lr){2-2}\cmidrule(l){3-4}
+Score (verdicts) & falls & falls & rises \\
+\midrule
+$\CS$ (expert) & \pctr{\rbDfExpCsFall} & \pctr{\rbDtExpCsFall} & \pctr{\rbDtExpCsRise} \\
+$\CS$ (all claims true) & \pctr{\rbDfAllCsFall} & \pctr{\rbDtAllCsFall} & \pctr{\rbDtAllCsRise} \\
+$\CS$ (expert, unsure as true) & \pctr{\rbDfUnsCsFall} & \pctr{\rbDtUnsCsFall} & \pctr{\rbDtUnsCsRise} \\
+conflict count (expert) & \pctr{\rbDfExpCcFall} & \pctr{\rbDtExpCcFall} & \pctr{\rbDtExpCcRise} \\
+$\LCS$ (expert) & \pctr{\rbDfExpLcsFall} & \pctr{\rbDtExpLcsFall} & \pctr{\rbDtExpLcsRise} \\
+$\CS$ (GPT-6 verifier) & \pctr{\rbDfPipeCsFall} & \pctr{\rbDtPipeCsFall} & \pctr{\rbDtPipeCsRise} \\
+1--5 judge (expert) & \pctr{\rbJudgeAbsDfFall} & \pctr{\rbJudgeAbsDtFall} & \pctr{\rbJudgeAbsDtRise} \\
+pairwise judge (expert) & \pctr{\rbJudgePairDfFall} & \pctr{\rbJudgePairDtFall} & \pctr{\rbJudgePairDtRise} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Inserted derivations in \rbNAnswers{} ExpertQA answers} (\%). A score falls or rises
+by more than $\tau$ on $[0,1]$ scales, by any amount for counts; judges: the mean of three 1--5
+ratings, or the pairwise judge's preference over both orders.}
+\label{tab:eqa-verdict}
+\end{table}

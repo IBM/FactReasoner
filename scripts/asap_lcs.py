@@ -52,7 +52,7 @@ sys.path.insert(0, os.path.join(REPO, "scripts"))
 
 from fact_reasoner.exteval.exact import VIOLATED, lambda_exact  # noqa: E402
 
-GATEWAY = "https://ete-litellm.ai-models.vpc.res.ibm.com/v1"
+GATEWAY = "https://ete-litellm.ai-models.vpc-int.res.ibm.com/v1"
 SEED = 20261123
 PROMPT = "Facial action coding system"
 SOURCE = os.path.join(REPO, "data", "ext", "asap-source", "raw",

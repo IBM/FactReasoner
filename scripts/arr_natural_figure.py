@@ -35,7 +35,8 @@ GRID, AXIS = "#e1e0d9", "#c3c2b7"
 def load_macros(texdir: str) -> dict[str, float]:
     """Numeric \\newcommand values of the macro files, with \\ensuremath and $+$/$-$ stripped."""
     out: dict[str, float] = {}
-    for name in ("numbers_ext.tex", "numbers_appext.tex", "asap_numbers.tex", "numbers_r8_contra.tex"):
+    for name in ("numbers_ext.tex", "numbers_appext.tex", "asap_numbers.tex", "numbers_r8_contra.tex",
+                 "numbers_r9_natural.tex"):
         text = open(os.path.join(texdir, name)).read()
         for m in re.finditer(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*)\}\s*$", text, re.M):
             raw = m.group(2).replace("\\ensuremath{", "").replace("$-$", "-").replace("$+$", "+")
@@ -66,11 +67,11 @@ def main() -> int:
         "xtick.major.size": 2.5, "ytick.major.size": 0, "xtick.labelsize": 8, "pdf.fonttype": 42,
     })
     FS, FT = 8.2, 9.2          # labels and values; panel titles
-    W, H = 6.3, 3.7
+    W, H = 6.3, 3.35
     fig = plt.figure(figsize=(W, H))
     # Layout: panel (a) fills the left column; (b) and (d) are stacked on the right.
     LEFT, RIGHT = (0.255, 0.395), (0.735, 0.935)
-    TOP, BOT = (0.6, 0.86), (0.075, 0.37)
+    TOP, BOT = (0.635, 0.86), (0.075, 0.345)
     ax_a = fig.add_axes([LEFT[0], BOT[0], LEFT[1] - LEFT[0], TOP[1] - BOT[0]])
     ax_b = fig.add_axes([RIGHT[0], TOP[0], RIGHT[1] - RIGHT[0], TOP[1] - TOP[0]])
     ax_d = fig.add_axes([RIGHT[0], BOT[0], RIGHT[1] - RIGHT[0], BOT[1] - BOT[0]])
@@ -82,11 +83,11 @@ def main() -> int:
         fig.text(x, y - 0.012, finding, fontsize=FS + 0.3, color=INK2, va="top")
 
     title(0.0, TOP[1] + 0.105, "(a) Adding a contradicting sentence",
-          "LCS falls when the miner finds it; a direct prompt finds more")
+          "CS falls when the miner finds it, never on consistent text")
     title(0.52, TOP[1] + 0.105, "(b) Rated discourse coherence (SummEval)",
-          "LCS is not a proxy for it")
+          "Neither score is a proxy for it")
     title(0.52, BOT[1] + 0.095, "(c) Essay quality beyond length (ASAP 2.0)",
-          "LCS tracks the score, about as well as a relation count")
+          "Only LCS's support credit tracks it, like a relation count")
 
     def frame(ax):
         for side in ("top", "right", "left"):
@@ -96,7 +97,7 @@ def main() -> int:
     def ylabels(ax, ys, labels, styles):
         ax.set_yticks(ys, labels, fontsize=FS)
         for t, st in zip(ax.get_yticklabels(), styles):
-            t.set_color(BLUE if st == "ours" else INK if st == "head" else INK2)
+            t.set_color(BLUE if st == "ours" else INK if st in ("head", "variant") else INK2)
             if st == "head":
                 t.set_fontweight("bold")
 
@@ -104,17 +105,20 @@ def main() -> int:
     ax = ax_a
     groups = [
         ("ContraDoc insertions", "Cd", "All", [
-            ("LCS, miner found it", "Found", "Lcs", "ours"),
-            ("LCS, all pairs", "All", "Lcs", "ours"),
+            ("CS, miner found it", "Found", "Cs", "ours"),
+            ("CS, all pairs", "All", "Cs", "ours"),
+            ("LCS, all pairs", "All", "Lcs", "variant"),
             ("contradiction prompt", "All", "DetFlag", "row"),
             ("G-Eval judge", "All", "Geval", "row")]),
         ("ChatProtect insertions", "Cp", "All", [
-            ("LCS, miner found it", "Found", "Lcs", "ours"),
-            ("LCS, all pairs", "All", "Lcs", "ours"),
+            ("CS, miner found it", "Found", "Cs", "ours"),
+            ("CS, all pairs", "All", "Cs", "ours"),
+            ("LCS, all pairs", "All", "Lcs", "variant"),
             ("contradiction prompt", "All", "DetFlag", "row"),
             ("G-Eval judge", "All", "Geval", "row")]),
         ("Control: consistent sentence", "Cp", "Ctl", [
-            ("LCS", "Ctl", "Lcs", "ours"),
+            ("CS", "Ctl", "Cs", "ours"),
+            ("LCS", "Ctl", "Lcs", "variant"),
             ("contradiction prompt", "Ctl", "DetFlag", "row"),
             ("G-Eval judge", "Ctl", "Geval", "row")]),
     ]
@@ -131,7 +135,7 @@ def main() -> int:
         ys.append(y); labels.append(head); styles.append("head")
         y += 1
         for lab, grp, meth, st in members:
-            key = f"rc{ds}{grp}{meth}"
+            key = f"rn{meth}{ds}{grp}" if meth == "Cs" else f"rc{ds}{grp}{meth}"
             n = M[key + "Fall"] + M[key + "Tie"] + M[key + "Rise"]
             f, r = 100 * M[key + "Fall"] / n, 100 * M[key + "Rise"] / n
             t = 100 - f - r
@@ -162,9 +166,10 @@ def main() -> int:
             if lo is not None:
                 ax.plot([lo, hi], [i, i], color=lc, lw=3.2, solid_capstyle="round", zorder=2)
             ax.plot(v, i, "o", ms=6.2, color=c, mec="white", mew=0.8, zorder=3)
-            ax.text(1.17, i, f"{v:+.2f}", transform=tr, ha="right", va="center", fontsize=FS,
+            ax.text(1.17, i, f"{(0.0 if abs(v) < 0.005 else v):+.2f}", transform=tr, ha="right", va="center", fontsize=FS,
                     color=INK if ours else INK2, fontweight="bold" if ours else "normal")
-        ylabels(ax, range(n), [r[0] for r in rows], ["ours" if r[4] else "row" for r in rows])
+        ylabels(ax, range(n), [r[0] for r in rows],
+                ["ours" if r[4] is True else "variant" if r[4] == "variant" else "row" for r in rows])
         if sep_after is not None:
             ax.axhline(sep_after + 0.5, color=GRID, lw=0.8)
         ax.axvline(0, color=AXIS, lw=0.8, zorder=1)
@@ -177,22 +182,24 @@ def main() -> int:
     g = lambda k: (M[k], M.get(k + "Lo"), M.get(k + "Hi"))
     dots(ax_b, [
         ("G-Eval judge", M["extSeJudgeRhoCoh"], None, None, False),
-        ("LCS, all summaries", *g("extSeRhoCohGpt"), True),
-        ("LCS, with a relation", *g("extSeNonEmptyRhoCohGpt"), True),
+        ("CS, all summaries", *g("rnSeCsRho"), True),
+        ("LCS, all summaries", *g("extSeRhoCohGpt"), "variant"),
+        ("LCS, with a relation", *g("extSeNonEmptyRhoCohGpt"), "variant"),
         ("number of restatements", *g("extSeCountRestateRhoCohGpt"), False),
-        ("LCS, restatements dropped", *g("extSeNoRestateNonEmptyRhoCohGpt"), True),
+        ("LCS, restatements dropped", *g("extSeNoRestateNonEmptyRhoCohGpt"), "variant"),
     ], (-0.45, 0.8), [-0.4, 0, 0.4, 0.8], r"Spearman $\rho$ with expert ratings", sep_after=0)
 
     # (d) essays ------------------------------------------------------------------------
     dots(ax_d, [
-        ("LCS", *g("asapParLcsAsserted"), True),
+        ("CS", *g("rnAsCsPar"), True),
+        ("LCS", *g("asapParLcsAsserted"), "variant"),
         (r"$\Lambda^{\mathrm{cl}}$ (clause evidence)", *g("asapParLinAsserted"), "variant"),
         ("relation count", *g("asapParRelations"), False),
         ("G-Eval judge", *g("asapParJudgeGevalGptSixSol"), False),
         ("claim count", *g("asapParClaims"), False),
-        ("LCS, count also removed", *g("asapRobWordsRelations"), True),
+        ("LCS, count also removed", *g("asapRobWordsRelations"), "variant"),
     ], (-0.35, 0.7), [-0.3, 0, 0.3, 0.6], r"partial $\rho$ with the score, length removed",
-        sep_after=4)
+        sep_after=5)
 
     fig.savefig(args.out, bbox_inches="tight", pad_inches=0.02)
     if args.png:
