@@ -244,32 +244,43 @@ class SIMBAUQSamplingStrategy(SamplingStrategy):
                 )
                 raise ValueError(msg)
 
-    async def sample(
+    async def _sample(
         self,
         action: Component[S],
         context: Context,
         backend: Backend,
-        requirements: list[Requirement] | None,
+        requirements: list[Requirement],
         *,
+        effective_loop_budget: int,
         validation_ctx: Context | None = None,
         format: type[BaseModelSubclass] | None = None,
         model_options: dict | None = None,
         tool_calls: bool = False,
+        sampling_id: str,
+        show_progress: bool = True,
     ) -> SamplingResult[S]:
         """Sample across temperatures and select the most confident result.
+
+        Since mellea 0.9 the public ``sample`` is a final wrapper that merges
+        requirements (through ``_merge_requirements`` below), fires the
+        sampling-loop hooks and then delegates here.
 
         Args:
             action: The action object to be sampled.
             context: The context to be passed to the sampling strategy.
             backend: The backend used for generating samples.
-            requirements: List of requirements to test against (merged with
-                global requirements).
+            requirements: Requirements to test against, already merged with
+                the global ones by the ``sample`` wrapper.
+            effective_loop_budget: Loop budget after hook modification. Unused:
+                SIMBA-UQ draws a fixed temperatures x n_per_temp batch.
             validation_ctx: Optional context to use for validation.
             format: Output format for structured outputs.
             model_options: Model options to pass to the backend during
                 generation.
             tool_calls: True if tool calls should be used during this sampling
                 strategy.
+            sampling_id: Identifier correlating this call's hook payloads.
+            show_progress: Unused; kept for the mellea interface.
 
         Returns:
             SamplingResult with the most confident sample selected.
@@ -277,8 +288,7 @@ class SIMBAUQSamplingStrategy(SamplingStrategy):
         if model_options is None:
             model_options = {}
 
-        # Merge requirements: global requirements override local.
-        reqs = self._merge_requirements(requirements)
+        reqs = requirements
 
         # --- Phase 1: Generate samples across temperatures ---
         generation_tasks: list[asyncio.Task] = []
@@ -410,7 +420,11 @@ class SIMBAUQSamplingStrategy(SamplingStrategy):
         )
 
     def _merge_requirements(self, local: list[Requirement] | None) -> list[Requirement]:
-        """Merge global and local requirements, deduplicating by identity."""
+        """Merge global and local requirements, deduplicating by identity.
+
+        Overrides mellea's default, where global requirements replace the
+        per-call ones instead of being combined with them.
+        """
         combined: list[Requirement] = []
         seen: set[int] = set()
         for req_list in (self.requirements, local):
