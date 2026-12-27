@@ -55,8 +55,9 @@ dependencies = [
     "pymilvus[model,milvus-lite]",
     # pypdf supersedes the abandoned PyPDF2 (last release 3.0.1, CVE-2023-36464
     # unpatched). Drop-in for the only API we use: PdfReader(BytesIO(...)),
-    # .pages and .extract_text() in core/retriever.py.
-    "pypdf>=6.21.4",
+    # .pages and .extract_text() in core/retriever.py. < 7.2.0 is affected by
+    # CVE-2026-150312 (excessive memory use through crafted CMap entries).
+    "pypdf>=7.2.0",
     "python-dotenv",
     "requests",
     "rouge-score",
@@ -145,11 +146,21 @@ asyncio_mode = "auto"
 # filelock arrives via huggingface-hub and torch; < 4.2.1 is affected by
 # CVE-2026-112940 (high) and CVE-2026-112907/112913. setuptools < 84.1.0 is also
 # affected by GHSA-xmj3-9gf7-h52w (Windows-only legacy wheel install).
+# filelock < 4.3.0 is further affected by CVE-2026-144333..144405 (lock-recovery
+# and ReadWriteLock races). docutils arrives via the `dev` extra (twine ->
+# readme-renderer); < 0.23.1 is affected by CVE-2026-144963 (LaTeX writer TeX
+# injection) and CVE-2026-144966 (HTML writer XSS). transformers arrives via
+# sentence-transformers and pymilvus-model; < 5.25.0 is affected by
+# CVE-2026-145808 (serve model-pin bypass). The transformers floor moves
+# huggingface-hub to 2.x; the only direct use, HuggingFaceEmbeddings in
+# core/retriever.py, is unaffected.
 constraint-dependencies = [
     "cryptography>=50.0.0",
-    "filelock>=4.2.1",
+    "docutils>=0.23.1",
+    "filelock>=4.3.0",
     "pyjwt>=2.15.0",
     "setuptools>=84.1.0",
+    "transformers>=5.25.0",
 ]
 
 [tool.hatch.build.targets.wheel]
