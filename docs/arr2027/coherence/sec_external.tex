@@ -10,13 +10,23 @@ last test, on expert verdicts, exercises the sign rule. We use ContraDoc \citep{
 ChatProtect \citep{mundler2024}, SummEval \citep{summeval}, ASAP~2.0 \citep{crossley2025asap}, Webis
 \citep{gienapp2020} and ExpertQA \citep{expertqa}.
 
+% Natural-text figure: the three members on three of the natural-text tests.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_natural.pdf}
+\caption{\textbf{CS reacts to contradictions and to nothing else} (GPT-6 graph-level miner,
+every claim true, $\tau=\aeTau$). (a) Falls when a sentence is added; (b) texts kept within $\tau$
+when paragraphs are permuted or re-mined; (c) Spearman $\rho$ with rated quality (ASAP: partial,
+beyond length), 95\% bootstrap intervals. Gray: references.}
+\label{fig:natural}
+\end{figure*}
+
 % Percent of #1 out of #2, rounded to the nearest integer as in Fig. 3a.
 \providecommand{\aePct}[2]{\the\numexpr#1*100/#2\relax}
 \paragraph{Contradictions.} When the miner detects an incompatibility involving the inserted
 sentence, $\CS$ falls by more than $\tau$ on \rnCsCdFoundFallPct\% of ContraDoc pairs and on
 \rnCsCpFoundFallPct\% of ChatProtect pairs (Figure~\ref{fig:natural}a), and it never moves on a
-consistent insertion, where the other members mostly rise because the sentence adds support
-(Table~\ref{tab:choose}).
+consistent insertion, where the other members mostly rise because the sentence adds support.
 Detection is the bottleneck: the miner finds \extCdRecallInsertGpt\% of ContraDoc's insertions and
 \extCpConfStrongGpt\% of ChatProtect's, so over all pairs $\CS$ falls on \rnCsCdAllFallPct\% and
 \rnCsCpAllFallPct\% ($\LCS$: \pctr{\rcCdAllLcsFallPct}\% and \pctr{\rcCpAllLcsFallPct}\%). A direct GPT-6 contradiction prompt falls on \pctr{\rcCdAllDetFlagFallPct}\% and
@@ -25,11 +35,11 @@ controls, and G-Eval on \pctr{\rcCpCtlGevalFallPct}\% of the controls too (App.~
 
 \paragraph{Discourse coherence and order.} G-Eval agrees with SummEval's expert coherence ratings
 ($\rho=\extSeJudgeRhoCoh$) and no member does ($\CS$ \rnSeCsRho, $\LCS$ \extSeRhoCohGpt;
-Figure~\ref{fig:natural}b). Only \rnSeWithConflict{} of \rnSeN{} summaries have a mined conflict, so
+Figure~\ref{fig:natural}c). Only \rnSeWithConflict{} of \rnSeN{} summaries have a mined conflict, so
 $\CS$ barely varies; experts penalize redundancy ($\rho=\extSeCountRestateRhoCohGpt$ for the number of
 restatements), which $\LCS$ and clause evidence credit as support (App.~\ref{app:ext-logical}).
 Permuting paragraphs keeps $\CS$ within $\tau$ on \ormLocoPermInvCsGpt\% of LoCoBench and
-\ormCdPermInvCsGpt\% of ContraDoc texts, as often as re-mining the same text, against
+\ormCdPermInvCsGpt\% of ContraDoc texts, as often as re-mining the same text (Figure~\ref{fig:natural}b), against
 \extLocoPermInvGpt\% and \extCdPermInvGpt\% for $\LCS$ and \ormLocoPermInvClGpt\% and
 \ormCdPermInvClGpt\% for clause evidence, whose support terms move with re-extraction; G-Eval keeps
 \extLocoPermInvJudge\% and \extCdPermInvJudge\%, reacting to the order itself (App.~\ref{app:ext-order}).
@@ -46,7 +56,7 @@ insert ``That $F$ follows from the fact that $T$.'' for an incorrect $F$ and a c
 correct conclusion instead; the miner extracts every insertion. At the expert verdicts $\CS$ falls on
 \pctr{\rbDfExpCsFall}\% of the false derivations and \pctr{\rbDtExpCsFall}\% of the true ones (the
 1--5 judge: \pctr{\rbJudgeAbsDfFall}\% and \pctr{\rbJudgeAbsDtFall}\%; other members:
-Table~\ref{tab:choose}), and never when every claim is read as true. An evidence-aware GPT-6 verifier flags only \pctr{\rbDfVerFlagsFPct}\% of the false
+App.~\ref{app:choose}), and never when every claim is read as true. An evidence-aware GPT-6 verifier flags only \pctr{\rbDfVerFlagsFPct}\% of the false
 conclusions, so end to end the rates are \pctr{\rbDfPipeCsFall}\% and \pctr{\rbDtPipeCsFall}\%
 (App.~\ref{app:eqa-verdict}).
 
@@ -57,51 +67,32 @@ conclusions, so end to end the rates are \pctr{\rbDfPipeCsFall}\% and \pctr{\rbD
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_human_main.pdf}
 \caption{\textbf{Annotators share the family's penalty for relations that conflict with the truth
-values, not the credit $\LCS$ and clause evidence give added support.} Rows: edits that $\LCS$ rewards ($T$/$F$: a true/false claim); bars: shares of
-Block~A judgments (A0: no definition); median gains on the gold graphs ($\Lambda^{\mathrm{cl}}$ in nats).}
+values, not the credit $\LCS$ and clause evidence give added support.} Each row names one version of a pair ($T$/$F$: a true/false claim); bars: shares of
+Block~A judgments for it, ``about equal'' or for the other version (A0: no definition). Right: agreement of each member with the item majorities on
+the gold graphs (Table~\ref{tab:human}; only $\LCS$'s is registered); bold: best per row.}
 \label{fig:human}
 \end{figure}
 
-\paragraph{Design.} \hxReadersWordCap{} annotators compared pairs of LoCoBench responses that have
-the same claims, each marked true or false, and differ in one edit, choosing the better version or
-``about equal''. In Block~A they judged \hxItemsA{} pairs (\rtHsJudgmentsA{} judgments) after reading our
-definition of logical coherence; to check that it does not teach the answer, they first judged
-\hxItemsNaive{} other pairs without it, asked which version ``reasons better'' (Block~A0). Every edit but the controls makes $\LCS$
-prefer one version. Hypotheses H1--H5 on $\LCS$, tests and exclusion rule were committed to our
-repository before annotation (no external registration); one registered annotator did not take part,
-and a fourth was admitted under a rule added before any result was seen (App.~\ref{app:human}).
+\paragraph{Design.} \hxReadersWordCap{} annotators compared pairs of LoCoBench responses with the same
+claims, each marked true or false, that differ in one edit, choosing the better version or ``about
+equal'': \hxItemsA{} pairs after reading our definition of logical coherence (Block~A) and, first,
+\hxItemsNaive{} other pairs without it (Block~A0). Hypotheses H1--H5 on $\LCS$, tests and exclusion
+rule were committed to our repository before annotation (deviations: App.~\ref{app:human}).
 
-\paragraph{The sign rule is shared.} Deriving a false claim from a true one is judged worse than
-leaving it unlinked on all \hsSignDeriveItems{} items (\hxSignDeriveLcs\% of judgments; H4, Holm
-$p=\hsHFourPHolm$), and as clearly before the definition (\hxNaiveSignDeriveLcs\%). Refuting a
-false claim is judged better (\hxSignRefuteLcs\% of judgments, \hxSignRefuteMajLcs{} item majorities
-to \hxSignRefuteMajOther). Where a relation involves a false claim, the verdict world's sign rule,
-common to every member, matches annotators.
-
-\paragraph{Added support is not credited.} When an edit adds or restates a support between true
-claims, annotators mostly see no difference (Fig.~\ref{fig:human}): a new and a restated inference
-are judged about equal in \hxRepetitionTie\% of judgments (H1 fails), no item majority prefers an
-inference stated twice (H3), and longer chains and added valid inferences are most often judged equal.
-The premise discount is not shared (\hsPremiseMajTie{} of \hsPremiseItems{} items have an ``about
-equal'' majority; H2 fails). Where annotators take a side on support, it is often against $\LCS$:
-they prefer the text without an inference between two false claims (\hxFfDeriveOther\%), which is
-materially satisfied, or without a non-sequitur (\hxNonseqOther\%); before the definition
-(Block~A0), they reject the non-sequitur in \hxNaiveNonseqOther\% of judgments and prefer the restated
-inference in \hxNaiveRepetitionOther\%. In the terms of Proposition~\ref{prop:anatomy}, annotators
-respond to the violation cost $C_\R(\xs)$, not to the support term $K_\alpha$. Averaged over the
-types of H1--H5 (an exploratory analysis), $\CS$, which keeps only the former, agrees with the item
-majorities on \rtHsMeanHypLinfStrict\%, factual precision on \rtHsMeanHypPrecStrict\%, the pairwise
-GPT-6 judge on \rtHsMeanHypJudgeStrict\%, clause evidence on \rtHsMeanHypLinStrict\% and $\LCS$ on
-\rtHsMeanHypLcsStrict\%; clause evidence gains only on H1 and H2, which test the diminishing
-returns and premise discount it lacks (Table~\ref{tab:choose}).
-
-\paragraph{Instructions and reliability.} Asked which response reasons better, the
-annotators of the LoCoBench study \citep{anonlocobench} preferred the longer chain on \rtLbChainAgree{} of \rtLbChainN{} pairs of
-this construction; our brief asks for ``about equal'' when relations fit the truth values equally well.
-Credit for support is thus a choice of construct; the sign rule holds under both briefs. Agreement is low
-(Krippendorff's $\alpha_K=\hsAlphaA$), and with at most \hsRepetitionItems{} items per type the tests detect only
-strong preferences. Without the two fastest annotators, $\CS$ agrees on
-\rhNoThreeFourMeanHypLinf\%, precision on \rhNoThreeFourMeanHypPrec\% and $\LCS$ on
-\rhNoThreeFourMeanHypLcs\% (App.~\ref{app:human-results}). On \hsBAnswers{} natural ExpertQA answers \citep{expertqa}, coherence ratings follow factual precision
-($\rho=\hsBRhoPrecision$) more than $\CS$ ($\rxCsRho$ \asapCI{\rxCsRhoLo}{\rxCsRhoHi}, exploratory) or
-$\LCS$ ($\hsBRhoLcsV$ \asapCI{\hsBRhoLcsVLo}{\hsBRhoLcsVHi}; App.~\ref{app:human}).
+\paragraph{Results.} The sign rule is shared: deriving a false claim from a true one is judged worse
+than leaving it unlinked on all \hsSignDeriveItems{} items (\hxSignDeriveLcs\% of judgments; H4, Holm
+$p=\hsHFourPHolm$), as clearly before the definition (\hxNaiveSignDeriveLcs\%), and refuting a
+false claim is preferred (\hxSignRefuteLcs\%). Added support is not
+credited (Fig.~\ref{fig:human}): a new and a restated inference are judged about equal in
+\hxRepetitionTie\% of judgments (H1 fails), no item majority prefers an inference stated twice (H3)
+or shares the premise discount (H2 fails), and where annotators take a side on support it is often
+against $\LCS$: annotators reject a non-sequitur (\hxNonseqOther\%) and an inference between two
+false claims (\hxFfDeriveOther\%), which is materially satisfied (exploratory types: App.~\ref{app:human-results}). Annotators thus respond to the
+violation cost $C_\R(\xs)$, not to the support term $K_\alpha$ (Proposition~\ref{prop:anatomy}):
+averaged over the H1--H5 types (exploratory), $\CS$ agrees with the item majorities on
+\rtHsMeanHypLinfStrict\%, clause evidence on \rtHsMeanHypLinStrict\% and $\LCS$ on
+\rtHsMeanHypLcsStrict\% (factual precision: \rtHsMeanHypPrecStrict\%). Agreement among annotators is
+low ($\alpha_K=\hsAlphaA$), and with at most \hsRepetitionItems{} items per type the tests detect only
+strong preferences. Asked instead which response reasons better, the LoCoBench study's annotators
+preferred the longer chain on \rtLbChainAgree{} of \rtLbChainN{} such pairs \citep{anonlocobench}:
+credit for support is a choice of construct (App.~\ref{app:human}).

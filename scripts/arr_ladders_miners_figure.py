@@ -29,14 +29,12 @@ from locobench_model_names import MODEL_NAMES, SWEEP_NAMES
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = ROOT / "docs/arr2027/coherence"
 RESULTS = ROOT / "results/arr2027_slot3_test"
-# The paper's score palette (Figure 2, arr_slot3_figures): LCS blue on every miner, its variants
-# green, baselines gray, the pairwise control pink. The single-response judges are baselines, so
-# their three protocols are three grays; orange is kept for bad outcomes (Figures 3-5, 7).
+# Palette: our scores coloured by miner type as in Figure 2 (graph-level blue, pairwise green, each
+# with a pale tint for rises within tau), baselines gray, the pairwise control pink. The
+# single-response judges are baselines, so their three protocols are three grays.
 BLUE, LIGHT_BLUE = "#2a78d6", "#9dc8f7"
 GREEN, GRAY = "#1baf7a", "#c6c5be"
-LIGHT_GREEN = "#a3e2cb"  # pale part of an LCS bar: further rises <= tau (as LIGHT_BLUE for CS)
-# Since review 10 the primary score CS is blue on every miner and LCS, a family member, green,
-# as in the main-text Figure 2 (scripts/arr_review9_fig_ladders.py).
+LIGHT_GREEN = "#a3e2cb"
 CS_ROWS = ROOT / "results/arr2027_review9/consistency/pair_rows.json"
 CS_MACROS = PAPER / "numbers_r9_consistency.tex"
 CS_TAG = {"gold": "Gold", "graph_gpt6": "GraphGpt", "graph_deepseek": "GraphDeepseek",
@@ -111,9 +109,7 @@ def collect(eval_path):
         cl = add(f"cl:{arm}", label, "cl_" + kind, cs_rows[f"arm:{arm}:L0"], arm=arm)
         for field, macro in [("rise", "RiseAll"), ("kept", "Kept")]:
             assert abs(cl["metrics"][field][0] - float(cs_macros[f"rq{tag}Cl{macro}"])) < .051, (arm, field)
-    for readout, label in [("indep", r"$\Lambda^{\perp}$ (independent evidence)"),
-                           ("wsum", r"$\Sigma_{\pm}$ (signed sum)")]:
-        add(f"arm:graph_gpt6:{readout}", label, "variant", d["pairs"]["graph_gpt6"][readout])
+    # The linear scores outside the family (independent evidence, signed sum) are theory only (App. B).
     for name, label in [("control_length", "Response length"),
                         ("control_markers_full", "Full marker count"), ("discourse_rc", "RC proxy"),
                         ("discourse_lc", "LC proxy"), ("discourse_entity_graph", "Entity proxy"),
@@ -228,7 +224,6 @@ def draw(data, out, part):
                         continue
                     row_at(by_key[KEY[member](arm)], y + offset, height=.42, color=color, inner=False)
                 y += .92
-        group("Other scores on the GPT-6 graphs (Sec. 2.6)", "variant")
         unit = .158
     else:
         header("Our scores, GPT-6 graph-level miner")
@@ -255,7 +250,7 @@ def draw(data, out, part):
 
     def plot_row(row, pos, height, color, inner):
         if color is None:
-            color = {"variant": GRAY, "surface": GRAY, "precision": GRAY, "control": PINK,
+            color = {"surface": GRAY, "precision": GRAY, "control": PINK,
                      "judge": dict((p, c) for p, _, c in PROTOCOLS).get(row.get("protocol"))}[row["kind"]]
         for ax, field in zip(axes, ("rise", "fall", "kept")):
             value, lo, hi = row["metrics"][field]
@@ -296,8 +291,8 @@ def draw(data, out, part):
     pair = lambda dark, pale: (Patch(facecolor=dark), Patch(facecolor=pale))
     tau = r"dark = rises by $>\tau$ on each score's own scale, pale = by $\leq\tau$"
     if part == "miners":
-        fig.legend([pair(BLUE, LIGHT_BLUE), pair(GREEN, LIGHT_GREEN), pair(GOLD, PALE[GOLD]), Patch(facecolor=GRAY)],
-                   ["graph-level miner (top bar)", "pairwise miner (bottom bar)", "gold graphs", "other scores"],
+        fig.legend([pair(BLUE, LIGHT_BLUE), pair(GREEN, LIGHT_GREEN), pair(GOLD, PALE[GOLD])],
+                   ["graph-level miner (top bar)", "pairwise miner (bottom bar)", "gold graphs"],
                    handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, loc="lower left",
                    bbox_to_anchor=(.0, -.004), ncol=4, frameon=False, fontsize=FS, handlelength=2.2,
                    columnspacing=1.1, title=tau + r"; – = no such miner.  Whiskers: 95% family bootstrap.",

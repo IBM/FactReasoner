@@ -88,7 +88,7 @@ $\pm\rvEqMargin$ points (TOST at 5\%).
 \label{app:loco-gold}
 \label{app:loco-bytype}
 
-On gold graphs $\LCS$, clause evidence and the two linear-time alternatives satisfy all \sThreeNIncPairs{} Increase and all
+On gold graphs $\LCS$ and clause evidence satisfy all \sThreeNIncPairs{} Increase and all
 \sThreeNInvPairs{} Invariance pairs; $\CS$ rises on every conflict-removing increase, ties on the
 support-only ones and keeps every invariance. This checks the implementation, not accuracy: the gate admits a
 ladder only if its gold graphs are ordered as declared, so every strictly monotone score
@@ -104,7 +104,7 @@ while every score of the graph rises on every ladder, on gold and on GPT-6 graph
 (Table~\ref{tab:signsteps}). The refute step denies the falsehood, so precision rises on it without
 reading a relation (\rvSignRefutePrec{} of \rvSignRefuteN). On GPT-6 graphs it is the hardest
 pair: $\LCS$ rises on \rvSignRefuteGptLcs{} and falls on \rvSignRefuteGptLcsFall, behind $\Llin$
-(\rvSignRefuteGptLin) and $\Ssum$ (\rvSignRefuteGptWsum).
+(\rvSignRefuteGptLin).
 
 \begin{table}[!htbp]
 \centering\footnotesize
@@ -118,11 +118,9 @@ Graph & Score & derive & refute & $\ell_0\to\ell_2$ \\
 \midrule
 gold & $\LCS$ & \rvSignDeriveGoldLcs{} (\rvSignDeriveGoldLcsFall) & \rvSignRefuteGoldLcs{} (\rvSignRefuteGoldLcsFall) & \rvSignSpanGoldLcs{} (\rvSignSpanGoldLcsFall) \\
  & $\Llin$ & \rvSignDeriveGoldLin{} (\rvSignDeriveGoldLinFall) & \rvSignRefuteGoldLin{} (\rvSignRefuteGoldLinFall) & \rvSignSpanGoldLin{} (\rvSignSpanGoldLinFall) \\
- & $\Ssum$ & \rvSignDeriveGoldWsum{} (\rvSignDeriveGoldWsumFall) & \rvSignRefuteGoldWsum{} (\rvSignRefuteGoldWsumFall) & \rvSignSpanGoldWsum{} (\rvSignSpanGoldWsumFall) \\
 \midrule
 GPT-6 & $\LCS$ & \rvSignDeriveGptLcs{} (\rvSignDeriveGptLcsFall) & \rvSignRefuteGptLcs{} (\rvSignRefuteGptLcsFall) & \rvSignSpanGptLcs{} (\rvSignSpanGptLcsFall) \\
  & $\Llin$ & \rvSignDeriveGptLin{} (\rvSignDeriveGptLinFall) & \rvSignRefuteGptLin{} (\rvSignRefuteGptLinFall) & \rvSignSpanGptLin{} (\rvSignSpanGptLinFall) \\
- & $\Ssum$ & \rvSignDeriveGptWsum{} (\rvSignDeriveGptWsumFall) & \rvSignRefuteGptWsum{} (\rvSignRefuteGptWsumFall) & \rvSignSpanGptWsum{} (\rvSignSpanGptWsumFall) \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{\cp{sign} increases by rung step}, at the verdict world: rises (falls) of the
@@ -314,11 +312,9 @@ satisfied relation does not move it. Dropping supports whose source is false at 
 premise-gated $\Lambda$) changes GPT-6 results little (\rfFmGraphGptGateLamInc{} increases,
 \rfFmGraphGptGateLamInv{} invariances). Intrinsic inconsistency is zero on every gold and
 graph-level mined graph, and positive on at most \rfFmPairLlamaUPosPct\% of the pairwise graphs
-(Llama 3.3 and DeepSeek). With the GPT-6, DeepSeek and Muse graph-level miners,
-the clause evidence, $\Lambda^{\perp}$ and $\Ssum$ are equivalent to $\LCS$ within $\pm\rvEqMargin$ points (intervals and exact tests in the
-supplementary material),
-and clause and independent evidence also on the other two graph-level miners; on pairwise graphs the
-picture is mixed. Family-level exact tests find no difference between $\LCS$ and $\Ssum$ on any arm.
+(Llama 3.3 and DeepSeek). With every graph-level miner the clause evidence is equivalent to
+$\LCS$ within $\pm\rvEqMargin$ points (intervals in the supplementary material); on pairwise graphs the
+picture is mixed.
 
 \begin{table*}[!tp]
 \centering\footnotesize
@@ -399,9 +395,8 @@ probability $\frac12$ (20 seeds), and the share of pair decisions that change is
 (Table~\ref{tab:reencode}). \rzTouchedMin--\rzTouchedMax{} of the \rzGraphs{} graphs per arm contain
 a relation that can be rewritten. No decision of $\CS$, $\LCS$, $\Llin$ (checked on gold and GPT-6
 graphs, 3 seeds) or the conflict count changes: every forbidden cell stays forbidden by exactly one
-relation. The signed count changes \rzChangedCountMin--\rzChangedCountMax\% of its decisions, the
-support count \rzChangedSupcountMin--\rzChangedSupcountMax\%, $\Ssum$
-\rzChangedWsumMin--\rzChangedWsumMax\% and $\Lambda^{\perp}$ \rzChangedIndepMin--\rzChangedIndepMax\%.
+relation. The signed count changes \rzChangedCountMin--\rzChangedCountMax\% of its decisions and the
+support count \rzChangedSupcountMin--\rzChangedSupcountMax\%.
 The GPT-6 miner itself rarely re-encodes. Of the \rzSamplePairs{} claim pairs that appear in at least
 two of its five samples, \rzSampleSamePct\% keep one encoding; \eqv{} against \ent{} occurs on
 \rzSampleEqvEntPct\%, and \exc{} against \con{} or \cnc{} on \rzSampleExcPct\%. R2 thus protects
@@ -410,22 +405,22 @@ against a change of miner or taxonomy, not against this miner's sampling noise.
 \begin{table}[!htbp]
 \centering\scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lccccc@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-Arm & conflict count & signed count & support count & $\Ssum$ & $\Lambda^{\perp}$ \\
+Arm & conflict count & signed count & support count \\
 \midrule
-gold graphs & \rzGoldChangedCcount & \rzGoldChangedCount & \rzGoldChangedSupcount & \rzGoldChangedWsum & \rzGoldChangedIndep \\
-graph, GPT-6 & \rzGraphGptChangedCcount & \rzGraphGptChangedCount & \rzGraphGptChangedSupcount & \rzGraphGptChangedWsum & \rzGraphGptChangedIndep \\
-graph, DeepSeek & \rzGraphDeepseekChangedCcount & \rzGraphDeepseekChangedCount & \rzGraphDeepseekChangedSupcount & \rzGraphDeepseekChangedWsum & \rzGraphDeepseekChangedIndep \\
-graph, Muse & \rzGraphMuseChangedCcount & \rzGraphMuseChangedCount & \rzGraphMuseChangedSupcount & \rzGraphMuseChangedWsum & \rzGraphMuseChangedIndep \\
-graph, gpt-oss & \rzGraphOssChangedCcount & \rzGraphOssChangedCount & \rzGraphOssChangedSupcount & \rzGraphOssChangedWsum & \rzGraphOssChangedIndep \\
-graph, Llama 3.3 & \rzGraphLlamaChangedCcount & \rzGraphLlamaChangedCount & \rzGraphLlamaChangedSupcount & \rzGraphLlamaChangedWsum & \rzGraphLlamaChangedIndep \\
-pairwise, DeepSeek & \rzPairDeepseekChangedCcount & \rzPairDeepseekChangedCount & \rzPairDeepseekChangedSupcount & \rzPairDeepseekChangedWsum & \rzPairDeepseekChangedIndep \\
-pairwise, Muse & \rzPairMuseChangedCcount & \rzPairMuseChangedCount & \rzPairMuseChangedSupcount & \rzPairMuseChangedWsum & \rzPairMuseChangedIndep \\
-pairwise, GLM & \rzPairGlmChangedCcount & \rzPairGlmChangedCount & \rzPairGlmChangedSupcount & \rzPairGlmChangedWsum & \rzPairGlmChangedIndep \\
-pairwise, gpt-oss & \rzPairOssChangedCcount & \rzPairOssChangedCount & \rzPairOssChangedSupcount & \rzPairOssChangedWsum & \rzPairOssChangedIndep \\
-pairwise, Llama 3.3 & \rzPairLlamaChangedCcount & \rzPairLlamaChangedCount & \rzPairLlamaChangedSupcount & \rzPairLlamaChangedWsum & \rzPairLlamaChangedIndep \\
-pairwise, Nemotron & \rzPairNemotronChangedCcount & \rzPairNemotronChangedCount & \rzPairNemotronChangedSupcount & \rzPairNemotronChangedWsum & \rzPairNemotronChangedIndep \\
+gold graphs & \rzGoldChangedCcount & \rzGoldChangedCount & \rzGoldChangedSupcount \\
+graph, GPT-6 & \rzGraphGptChangedCcount & \rzGraphGptChangedCount & \rzGraphGptChangedSupcount \\
+graph, DeepSeek & \rzGraphDeepseekChangedCcount & \rzGraphDeepseekChangedCount & \rzGraphDeepseekChangedSupcount \\
+graph, Muse & \rzGraphMuseChangedCcount & \rzGraphMuseChangedCount & \rzGraphMuseChangedSupcount \\
+graph, gpt-oss & \rzGraphOssChangedCcount & \rzGraphOssChangedCount & \rzGraphOssChangedSupcount \\
+graph, Llama 3.3 & \rzGraphLlamaChangedCcount & \rzGraphLlamaChangedCount & \rzGraphLlamaChangedSupcount \\
+pairwise, DeepSeek & \rzPairDeepseekChangedCcount & \rzPairDeepseekChangedCount & \rzPairDeepseekChangedSupcount \\
+pairwise, Muse & \rzPairMuseChangedCcount & \rzPairMuseChangedCount & \rzPairMuseChangedSupcount \\
+pairwise, GLM & \rzPairGlmChangedCcount & \rzPairGlmChangedCount & \rzPairGlmChangedSupcount \\
+pairwise, gpt-oss & \rzPairOssChangedCcount & \rzPairOssChangedCount & \rzPairOssChangedSupcount \\
+pairwise, Llama 3.3 & \rzPairLlamaChangedCcount & \rzPairLlamaChangedCount & \rzPairLlamaChangedSupcount \\
+pairwise, Nemotron & \rzPairNemotronChangedCcount & \rzPairNemotronChangedCount & \rzPairNemotronChangedSupcount \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{Pair decisions changed by equivalent encodings} (\%, mean over 20 seeds; all 1,428
@@ -433,9 +428,9 @@ pairs). $\CS$, $\LCS$ and $\Llin$ change none.}
 \label{tab:reencode}
 \end{table}
 
-\paragraph{Linear-time alternatives and counts.}\label{app:signed} On every miner, each weighted score's
+\paragraph{Members and the signed count across miners.}\label{app:signed} On every miner, the clause evidence's
 strict recovery stays within five points of $\LCS$ (Table~\ref{tab:signed}), much less than the
-variation across miners, and no score leads on all of them; all differences arise on incomparable
+variation across miners, and neither leads on all of them; all differences arise on incomparable
 pairs, apart from the single numerical tie. The signed count keeps more invariances, since it ignores
 weight drift, but loses increase recovery on nine of ten arms.
 
@@ -443,13 +438,12 @@ weight drift, but loses increase recovery on nine of ten arms.
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \input{tab_miner_scores}
-\caption{\textbf{The three members, the linear-time alternatives and the signed count on the same ten miners as Figure~\ref{fig:dominance}.}
+\caption{\textbf{The three members and the signed count on the same ten miners as Figure~\ref{fig:dominance}.}
 All scores use the verdict world and the same graph within each row: \sThreeNIncPairs{}
 Increase and \sThreeNInvPairs{} Invariance pairs; ties count as failures on increases.
-$\Lambda^{\perp}$ is independent evidence, $\Llin$ clause evidence, $\Ssum$ the weighted
-signed sum, and count the number of supports minus conflicts (App.~\ref{app:alternatives}).
+$\Llin$ is clause evidence, and count the number of supports minus conflicts (App.~\ref{app:alternatives}).
 The final columns report the number $n$ of incomparable Increase pairs and how many of
-these $\LCS$ and $\Ssum$ rank as declared. Gold is an additional reference. $\CS$ ties by design on
+these $\LCS$ ranks as declared. Gold is an additional reference. $\CS$ ties by design on
 the \rqNSupp{} support-only increases, so its increase rate is at most \rqGoldCsRiseAll\%; its rates on
 the conflict-removing increases are in Table~\ref{tab:cs-arms}.}
 \label{tab:signed}
@@ -595,7 +589,7 @@ that agree with the labels, simulated calibrated posteriors, and a closed-book G
 (\vfGptAcc\% accurate). With correct verdicts every prior satisfies every gold increase; with the
 verifier's or simulated erroneous verdicts, posterior priors are no better than flat ones. Treating
 the posteriors as soft verdicts (App.~\ref{app:twostage}) improves $\Llin$ by one to two points and
-lowers $\sigma(\E_\eta\Lambda)$ and soft $\Lambda^{\perp}$ (supplementary material). End to end, with
+lowers $\sigma(\E_\eta\Lambda)$ (supplementary material). End to end, with
 verdicts drawn with simulated calibrated errors (each claim's confidence $c\sim U(0.5,0.99)$, its
 verdict wrong with probability $1-c$; 20 draws per ladder) and flat priors, $\LCS$ satisfies
 \prGoldCalFlatLcsHalf\% of the increases on gold graphs and \prGptCalFlatLcsHalf\% on GPT-6 graphs
@@ -622,7 +616,7 @@ that $\langle$premise$\rangle$.'' for two true claims that no gold relation join
 control, the same template states, in \alNvBuilt{} \cp{chain} families, the entailment the ladder's
 top rung adds. Couplings are material, so an extracted inference between true claims is a support
 whether or not it is valid. GPT-6 extracts the non-sequitur in \nsExtracted\% of the responses and
-the valid inference in \nvExtracted\%; $\LCS$ rises on \nsLcsRise\% and \nvLcsRise\% of them, the
-signed sum on \nsWsumRise\% and \nvWsumRise\%. Neither the extractor nor any member tells them apart;
+the valid inference in \nvExtracted\%; $\LCS$ rises on \nsLcsRise\% and \nvLcsRise\% of them.
+Neither the extractor nor any member tells them apart;
 the pairwise judge with verdicts does in part (it prefers the valid inference on \nvJudgeEdited\% of
 the pairs, the non-sequitur on \nsJudgeEdited\%).

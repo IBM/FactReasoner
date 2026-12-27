@@ -242,8 +242,7 @@ WEBIS_ROWS = [("Words", "words", "base"), ("Relations", "relations", "base"),
               ("Judge, Webis definition", DEFJ, "judge"),
               (r"$\CS$, all-true world", "cs_asserted", "ours"),
               (r"$\LCS$, all-true world", "lcs_asserted", "ours"),
-              (r"\quad $\Lambda^{\perp}$", "indep_asserted", "var"), (r"\quad $\Llin$", "lin_asserted", "var"),
-              (r"\quad $\Ssum$", "wsum_asserted", "var"),
+              (r"\quad $\Llin$", "lin_asserted", "var"),
               (r"$\CS$, verdict world", "cs_verdict", "ours"),
               (r"$\LCS$, verdict world", "lcs_verdict", "ours"), (r"\quad $\Llin$", "lin_verdict", "var")]
 

@@ -37,36 +37,38 @@ binary relation by the truth assignments it excludes.
 \label{def:coupling}
 \label{def:relation}
 A \emph{coupling} $\kappa$ is a set $V(\kappa)\subseteq\{0,1\}^2$ of forbidden joint truth
-assignments (Table~\ref{tab:compile}): entailment \ent{}, equivalence \eqv{}, co-necessity \cnc{},
+assignments (Table~\ref{tab:couplings}): entailment \ent{}, equivalence \eqv{}, co-necessity \cnc{},
 contradiction \con{}, exclusion \exc{}, or \emph{none} ($\varnothing$). A \emph{relation} $r=(e_r,\kappa_r,p_r)$ has a scope $e_r=(s_r,t_r)$ of
 two distinct claims (source and target), a coupling $\kappa_r$ and a weight $p_r\in[0,1)$. A
 \emph{relation graph} $\R$ is a finite multiset of relations. A world $x$ \emph{satisfies} $r$ if
 $x_{e_r}=(x_{s_r},x_{t_r})\notin V(\kappa_r)$ and \emph{violates} it otherwise.
 \end{definition}
 
-\begin{table}[t]
-\centering\scriptsize
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{@{}llcccc@{}}
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{62mm}llcccc@{}}
 \toprule
-Senses & & $(0,0)$ & $(0,1)$ & $(1,0)$ & $(1,1)$ \\
+& & & \multicolumn{4}{c}{Sign at $(\xs_s,\xs_t)$} \\
+\cmidrule(l){4-7}
+Discourse senses & Coupling & $V(\kappa)$ & $(0,0)$ & $(0,1)$ & $(1,0)$ & $(1,1)$ \\
 \midrule
-Cause, Evidence, Condition, \dots & \ent{} & $+$ & $+$ & $-$ & $+$ \\
-Restatement & \eqv{} & $+$ & $-$ & $-$ & $+$ \\
-Disjunction & \cnc{} & $-$ & $+$ & $+$ & $+$ \\
-Refutation & \con{} & $+$ & $+$ & $+$ & $-$ \\
-Alternative (exhaustive) & \exc{} & $-$ & $+$ & $+$ & $-$ \\
-Contrast, Concession, temporal & none & \multicolumn{4}{c}{no factor} \\
+\sense{Cause-Effect}, \sense{Effect-Cause}, \sense{Evidence}, \sense{Condition}, \sense{Instantiation}
+  & \ent{} ($a_s\Rightarrow a_t$) & $\{(1,0)\}$ & $+$ & $+$ & $-$ & $+$ \\
+\sense{Restatement} & \eqv{} ($a_s\Leftrightarrow a_t$) & $\{(0,1),(1,0)\}$ & $+$ & $-$ & $-$ & $+$ \\
+\sense{Disjunction} & \cnc{} (at least one) & $\{(0,0)\}$ & $-$ & $+$ & $+$ & $+$ \\
+\sense{Refutation} & \con{} (not both) & $\{(1,1)\}$ & $+$ & $+$ & $+$ & $-$ \\
+\sense{Alternative} (exhaustive) & \exc{} (exactly one) & $\{(0,0),(1,1)\}$ & $-$ & $+$ & $+$ & $-$ \\
+\sense{Contrast}, \sense{Concession}, \sense{Precedence}, \sense{Succession} & none & $\varnothing$ & \multicolumn{4}{c}{no factor} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Compile map and signs.} Columns: committed values $(\xs_s,\xs_t)$ of source and
-target; $-$ marks the forbidden cells $V(\kappa)$ (a conflict), $+$ a support. All senses:
-Table~\ref{tab:couplings}.}
-\label{tab:compile}
-\end{table}
+\caption{\textbf{The two-level relation taxonomy.} Discourse senses compile to couplings, each ruling
+out the assignments $V(\kappa)$; a relation's sign follows from its endpoints' committed values (Def.~\ref{def:sign}).}
+\label{tab:couplings}
+\end{table*}
 
 Relations carry a discourse \emph{sense} from PDTB~3.0 and RST \citep{pdtb,mann}, which a
-deterministic \emph{compile map} turns into a coupling (Table~\ref{tab:compile}); \sense{Contrast} and
+deterministic \emph{compile map} turns into a coupling (Table~\ref{tab:couplings}); \sense{Contrast} and
 \sense{Concession}, whose arguments are typically both true (``sales rose, but profits fell''),
 constrain nothing.
 
@@ -77,7 +79,7 @@ supports and conflicts form the multisets $\Rsup$ and $\Rcon$. Relations with co
 constrain no world and are dropped, so $\R=\Rsup\uplus\Rcon$.
 \end{definition}
 
-The sign depends on the coupling and the verdicts (Table~\ref{tab:compile}). Response~B in Figure~\ref{fig:voyager} has $\Rsup=\{a_1\mathrel{\ent}a_2,\
+The sign depends on the coupling and the verdicts (Table~\ref{tab:couplings}). Response~B in Figure~\ref{fig:voyager} has $\Rsup=\{a_1\mathrel{\ent}a_2,\
 a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3,\ a_1\mathrel{\ent}a_4\}$; all of
 Response~A's relations are supports.
 
@@ -172,30 +174,7 @@ to support.
 Only the linear and exponential certainty equivalents add over independent parts, which motivates
 power means \citep{gerber1974} (App.~\ref{app:family}).
 
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular}{@{}lllrr@{}}
-\toprule
-$\alpha$ & Mean of $\rho$ & Score & \multicolumn{2}{c}{Example} \\
-\cmidrule(l){4-5}
-& & & sat. & viol. \\
-\midrule
-$0$ & geometric & clause evidence $\Llin$ & \exZeroSat & \exZeroVio \\
-$1$ & arithmetic & $\Lambda=\log\frac{\PR(\xs)}{\pi(\xs)}$; $\LCS$ & \exOneSat & \exOneVio \\
-$\infty$ & maximum & $\Lambda_\infty$; $\CS=e^{\Lambda_\infty}$ & \exInfSat & \exInfVio \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{The three members we evaluate side by side} (\S\ref{sec:eval}), with the example of
-\S\ref{sec:score}: $\Lambda_\alpha$ (nats) for one \ent{} satisfied or violated at $\xs$.}
-\label{tab:family-summary}
-\end{table}
-
-\paragraph{An example.} Take one \ent{} $a\Rightarrow b$ with $p=\exP$ and a flat prior
-(Table~\ref{tab:family-summary}). If $\xs$ satisfies it, $\rho=\exRhoSat$ on the forbidden world $(1,0)$ and $1$ elsewhere: clause
-evidence credits the support in full, $\Lambda$ less, and $\Lambda_\infty$, whose best competing world
-is unpenalized, not at all. If $\xs=(1,0)$ violates it, $\rho=\exRhoVio$ on the other three worlds,
-and every member falls by the same $w=\exW$ nats. This is the general pattern:
+Every member decomposes the same way (a one-relation example: App.~\ref{app:one-rel-example}):
 
 \begin{proposition}[Anatomy]
 \label{prop:anatomy}

@@ -85,7 +85,9 @@ HYP = {"repetition": "H1", "premise": "H2", "padding": "H3", "sign_derive": "H4"
 EXPLORATORY = ["ff_derive", "nonseq", "valid", "chain", "sign_refute"]
 FIG_A = list(HYP) + EXPLORATORY + ["attention"]
 A0_TYPES = [t for t, _ in B.TYPES_A0]
-METHODS = [("lcs_gold", r"$\LCS$"), ("lin_gold", r"$\Llin$"), ("wsum_gold", r"$\Ssum$"),
+# Scores and references of the agreement columns. The weighted signed sum (wsum_*), which the
+# registered analysis also scores, lies outside the family and is not reported.
+METHODS = [("lcs_gold", r"$\LCS$"), ("lin_gold", r"$\Llin$"),
            ("precision", "Pr."), ("judge", "Jud.")]
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
 
@@ -238,7 +240,10 @@ def fig_pref(plt, panels, names, path):
 def fig_main(plt, prim, path):
     """Main-text figure (Sec. 3.3): readers agree with LCS on relations that conflict with the
     truth values, not on support that is added or restated. Shares of judgments, oriented to the
-    version LCS prefers; the row label names the change LCS rewards."""
+    version LCS prefers; the row label names the change LCS rewards. Right: the agreement of each
+    member (CS, LCS, clause evidence) with the item majorities on the gold graphs, as in the
+    appendix table (CS from scripts/arr_review10_human.py, exploratory); the best per row in bold."""
+    agree = json.loads(CS_HUMAN.read_text())["gold"]["all"]
     groups = [
         ("Relation fits or conflicts with truth values", [
             (("blockA", "sign_derive"), LABEL["sign_derive"]),
@@ -256,9 +261,11 @@ def fig_main(plt, prim, path):
     ys = np.arange(len(rows))[::-1].astype(float)
     # Drawn at the printed size (column width 3.03 in), so every font size is printed: >= 7 pt.
     FS = 7.0
-    fig, ax = plt.subplots(figsize=(3.03, 2.02), layout="constrained")
+    fig, ax = plt.subplots(figsize=(3.03, 2.2), layout="constrained")
     fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01)
-    X_ITEMS, X_GAIN, X_GCL, XMAX = 1.25, 1.6, 1.9, 1.91  # right edges of the three columns
+    # right edges of the item count and of the three agreement columns
+    X_ITEMS, X_MEM, XMAX = 1.2, (1.47, 1.72, 1.97), 1.98
+    MEMBERS = (("laminf", "CS"), ("lcs", "LCS"), ("lin", r"$\Lambda^{\mathrm{cl}}$"))
     for (lab, k), y in zip(rows, ys):
         if k is None:
             continue
@@ -274,14 +281,19 @@ def fig_main(plt, prim, path):
                             fontsize=FS, color=INK if part == "tie" else "white")
             left += w
         ax.text(X_ITEMS, y, str(ITEMS[k]), va="center", ha="right", fontsize=FS, color=INK2)
-        ax.text(X_GAIN, y, f"{GAIN[k]:.3f}".lstrip("0"), va="center", ha="right", fontsize=FS,
-                color=INK2)
-        ax.text(X_GCL, y, f"{GAIN_CL[k]:.2f}".lstrip("0"), va="center", ha="right", fontsize=FS,
-                color=INK2)
-    for x, lab, ha in ((X_ITEMS, "items", "right"), (X_GAIN, r"$\Delta\mathrm{LCS}$", "right"),
-                       (X_GCL, r"$\Delta\Lambda^{\mathrm{cl}}$", "right")):
-        ax.text(x, ys[0] + 0.95, lab, va="center", ha=ha, fontsize=FS, color=INK2)
-    ax.set_ylim(ys[-1] - 0.6, ys[0] + 1.4)
+        vals = [pct(agree[f"{k[0]}:{k[1]}"][m]) for m, _ in MEMBERS]
+        best = max(int(v) for v in vals)
+        for x, v in zip(X_MEM, vals):
+            ax.text(x, y, v, va="center", ha="right", fontsize=FS,
+                    color=INK if int(v) == best else INK2,
+                    fontweight="bold" if int(v) == best else "normal")
+    ax.text(X_ITEMS, ys[0] + 0.95, "items", va="center", ha="right", fontsize=FS, color=INK2)
+    for x, (_m, lab) in zip(X_MEM, MEMBERS):
+        ax.text(x, ys[0] + 0.95, lab, va="center", ha="right", fontsize=FS, color=INK2)
+    ax.text((X_MEM[0] + X_MEM[-1]) / 2 - 0.08, ys[0] + 1.85, "agreement (%)", va="center",
+            ha="center", fontsize=FS, color=INK2)
+    ax.plot([X_MEM[0] - 0.2, X_MEM[-1]], [ys[0] + 1.42] * 2, color=INK2, lw=0.5, clip_on=False)
+    ax.set_ylim(ys[-1] - 0.6, ys[0] + 2.3)
     ax.set_xlim(0, XMAX)
     ax.spines["bottom"].set_bounds(0, 1)
     ax.set_xticks([0, 0.5, 1], ["0", "50", "100%"])
@@ -298,7 +310,7 @@ def fig_main(plt, prim, path):
     ax.set_xlabel("share of annotators' judgments", fontsize=FS, labelpad=1)
     ax.xaxis.label.set_x(0.5 / XMAX)
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (SAME, LIGHT, ORANGE)]
-    fig.legend(handles, ["same choice as LCS", "about equal", "opposite to LCS"],
+    fig.legend(handles, ["prefer the version named", "about equal", "prefer the other"],
                loc="outside upper center", ncol=3, frameon=False, fontsize=FS,
                handlelength=0.9, columnspacing=0.8, handletextpad=0.35, borderpad=0.1)
     fig.savefig(path, metadata={"CreationDate": None})
@@ -335,7 +347,7 @@ def fig_b(plt, R, path):
     b = with_cs(R["blockB"])
     preds = [("cs_v", "CS (exploratory)", BLUE), ("mconf_v", "Minus conflict count", GREEN),
              ("lcs_v", "LCS", GREEN), ("lin_v", "Clause evidence", GREEN),
-             ("wsum", "Signed sum", GREEN), ("lcs_a", "LCS, all-true world", GREEN),
+             ("lcs_a", "LCS, all-true world", GREEN),
              ("n_rel", "Relation count", GRAY), ("precision", "Factual precision", GRAY),
              ("judge", "LLM judge (verdicts)", GRAY), ("geval", "G-Eval", GRAY),
              ("words", "Length", GRAY)]
@@ -390,21 +402,21 @@ def tab_main(R, prim):
     agreement of each score and reference with the item majority (gold graphs). Types carry the
     names of Figs. 4 and 7 (LABEL), each naming the version LCS prefers."""
     L = [r"% Generated by scripts/coherence_study_results.py -- do not edit by hand.",
-         r"\begin{tabular}{@{}l rr rrr rrrr rr@{}}",
+         r"\begin{tabular}{@{}l rr rrr rrr rr@{}}",
          r"\toprule",
          r"& \multicolumn{2}{c}{Items} & \multicolumn{3}{c}{\shortstack{Annotators'\\judgments (\%)}}"
-         r" & \multicolumn{4}{c}{\shortstack{Scores: agreement\\with majority (\%)}}"
+         r" & \multicolumn{3}{c}{\shortstack{Scores:\\agreement (\%)}}"
          r" & \multicolumn{2}{c}{\shortstack{References:\\agreement (\%)}}\\",
-         r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-10}\cmidrule(l){11-12}",
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(l){10-11}",
          r"Type (the version $\LCS$ prefers) & all & maj. & for it & equal & other & "
-         r"$\CS$ & $\LCS$ & $\Llin$ & $\Ssum$ & Prec. & Judge\\",
+         r"$\CS$ & $\LCS$ & $\Llin$ & Prec. & Judge\\",
          r"\midrule",
-         r"\multicolumn{12}{@{}l}{\emph{Block A: after the definition}}\\"]
+         r"\multicolumn{11}{@{}l}{\emph{Block A: after the definition}}\\"]
     # CS (Lambda_inf) is exploratory: scripts/arr_review10_human.py, same majorities and rule.
     cs = json.loads(CS_HUMAN.read_text())["gold"]["all"] if CS_HUMAN.exists() else {}
     for blk, types in (("blockA", list(HYP)), ("blockA0", A0_TYPES)):
         if blk == "blockA0":
-            L.append(r"\multicolumn{12}{@{}l}{\emph{Block A0: before the definition}}\\")
+            L.append(r"\multicolumn{11}{@{}l}{\emph{Block A0: before the definition}}\\")
         for t in types:
             s, _n = prim[(blk, t)]
             r = R[blk][t]
@@ -421,17 +433,17 @@ def tab_main(R, prim):
 
 def tab_types(R, prim):
     L = [r"% Generated by scripts/coherence_study_results.py -- do not edit by hand.",
-         r"\begin{tabular}{@{}lrrrrrrrrrrrrr@{}}", r"\toprule",
+         r"\begin{tabular}{@{}lrrrrrrrrrrrr@{}}", r"\toprule",
          r"& & \multicolumn{3}{c}{Judgments (\%)} & \multicolumn{4}{c}{Item majorities}"
-         r" & & \multicolumn{4}{c}{Agreement, mined (\%)}\\",
-         r"\cmidrule(lr){3-5}\cmidrule(lr){6-9}\cmidrule(l){11-14}",
+         r" & & \multicolumn{3}{c}{\shortstack{Agreement,\\mined (\%)}}\\",
+         r"\cmidrule(lr){3-5}\cmidrule(lr){6-9}\cmidrule(l){11-13}",
          r"Type & Items & $\LCS$ & $=$ & oth. & $\LCS$ & $=$ & oth. & split & $\alpha_K$ & $\CS$ & $\LCS$ & "
-         r"$\Llin$ & $\Ssum$\\", r"\midrule"]
+         r"$\Llin$\\", r"\midrule"]
     # CS on the mined graphs is exploratory: scripts/arr_review10_human.py (LCS checked there).
     cs = json.loads(CS_HUMAN.read_text())["mined"] if CS_HUMAN.exists() else {}
     for blk, types, head in (("blockA", B.TYPE_NAMES, "Block A: definition given"),
                              ("blockA0", A0_TYPES, "Block A0: no definition")):
-        L.append(rf"\multicolumn{{14}}{{@{{}}l}}{{\emph{{{head}}}}}\\")
+        L.append(rf"\multicolumn{{13}}{{@{{}}l}}{{\emph{{{head}}}}}\\")
         for t in types:
             if (blk, t) not in prim:
                 continue
@@ -448,7 +460,7 @@ def tab_types(R, prim):
             L.append(f"{LABEL[t]} & {r['items']} & " + " & ".join(parts) + " & "
                      + " & ".join(majs) + f" & {num(al, signed=False) if al == al else '--'} & "
                      + pct(cs.get(f"{blk}:{t}", {}).get("laminf")) + " & "
-                     + " & ".join(pct(ag.get(k)) for k in ("lcs_mined", "lin_mined", "wsum_mined"))
+                     + " & ".join(pct(ag.get(k)) for k in ("lcs_mined", "lin_mined"))
                      + r"\\")
     L += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(L) + "\n"
@@ -457,7 +469,7 @@ def tab_types(R, prim):
 def tab_b(R, nob5):
     b = with_cs(R["blockB"])
     preds = [("cs_v", r"$\CS$ (exploratory)"), ("mconf_v", r"Minus conflict count (exploratory)"),
-             ("lcs_v", r"$\LCS$"), ("lin_v", r"Clause evidence $\Llin$"), ("wsum", r"$\Ssum$"),
+             ("lcs_v", r"$\LCS$"), ("lin_v", r"Clause evidence $\Llin$"),
              ("lcs_a", r"$\LCS$, all-true world"), ("n_rel", "Relation count"),
              ("precision", "Factual precision"), ("judge", "LLM judge (verdicts)"),
              ("geval", "G-Eval"), ("words", "Length (words)")]
@@ -499,7 +511,7 @@ def tab_design(types):
     pred = {"tie": "tie", "-": "--"}
     L = [r"% Generated by scripts/coherence_study_results.py -- do not edit by hand.",
          r"\begin{tabular}{@{}lrlcc@{}}", r"\toprule",
-         r"Type & Items & The version $\LCS$ prefers & $\Llin$, $\Ssum$ & Prec.\\", r"\midrule"]
+         r"Type & Items & The version $\LCS$ prefers & $\Llin$ & Prec.\\", r"\midrule"]
     for t in B.TYPE_NAMES:
         v = types[t]
 
