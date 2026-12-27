@@ -24,9 +24,10 @@ families have \sThreeNConflict{} \cp{conflict}, \sThreeNChain{} \cp{chain}, \sTh
 \cp{sign} and \sThreeNOrder{} \cp{order} primary ladders, and \sThreeNControl{} also have a
 \cp{control} ladder, so the \alIncFamilies{} increasing ladders give
 $\alIncFamilies\times3=\sThreeNIncPairs$ Increase pairs and the \cp{order} and \cp{control} ladders
-$\sThreeNOrder\times3+\sThreeNControl\times3=\sThreeNInvPairs$ Invariance pairs. The mined arms of
-Figure~\ref{fig:ladders} are graph-level GPT-6 and gpt-oss and pairwise gpt-oss and Llama 3.3;
-Figure~\ref{fig:ladders-miners} adds three graph-level and three pairwise miners.
+$\sThreeNOrder\times3+\sThreeNControl\times3=\sThreeNInvPairs$ Invariance pairs. Figure~\ref{fig:ladders}
+shows the graph-level GPT-6 and pairwise gpt-oss miners; the four mined arms of the main-text
+analysis add graph-level gpt-oss and pairwise Llama 3.3, and Figure~\ref{fig:ladders-miners} shows
+all five graph-level and five pairwise miners.
 
 \paragraph{Labels and stances.} Every claim carries a factuality label and the response's stance
 on it. In the \alRelabelFams{} families whose claim pool contains an exhaustive alternative, a claim
@@ -84,7 +85,7 @@ take the same decisions with or without a tolerance.
 
 \noindent Extends App.~\ref{app:setup-models}.
 
-\paragraph{The ten-model judge sweep.}\label{supp:sweep} Figure~\ref{fig:ladders-miners} and
+\paragraph{The ten-model judge sweep.}\label{supp:sweep} Figure~\ref{fig:ladders-sweep} and
 Table~\ref{tab:baselines} report the ten-model sweep of \citet{anonlocobench}, with G-Eval, direct
 1--5 and verdict-aware 1--5 ratings for each model in Table~\ref{tab:model-ids}. Open-weight models
 average three sampled integer ratings per response; frontier models (GPT-6, GPT-6 Luna and Haiku 5.5)
@@ -96,7 +97,7 @@ defaults; Llama 3.3 has no reasoning mode. Frontier models use provider defaults
 response caching and a 16,000-token output limit, with at most three attempts per valid answer. All
 conditions cover \sThreeNIncPairs{} Increase and \sThreeNInvPairs{} Invariance pairs except
 Haiku 5.5: G-Eval/direct/verdict-aware ratings cover 535/537/537 Increase and 874/874/885
-Invariance pairs. Rates use available pairs, without imputation. Figure~\ref{fig:ladders-miners}
+Invariance pairs. Rates use available pairs, without imputation. Figure~\ref{fig:ladders-sweep}
 recomputes 95\% intervals with the same family bootstrap as the other coherence results and retains
 only the GPT-6 pairwise judge with verdicts as a control. Response caching was disabled for every
 judge, and Figure~\ref{fig:ladders} shows the four GPT-6 single-response judges among the
@@ -228,7 +229,7 @@ Arm & F1 & Score & Incr. & Inv. & Inv.$_\tau$ & Incr. & Inv. & Inv.$_\tau$ \\
 \end{tabular}
 \caption{Declared orders satisfied on LoCoBench by $\CS$, $\LCS$ and clause evidence $\Llin$, in \%
 of the \sThreeNIncPairs{} Increase and \sThreeNInvPairs{} Invariance pairs, for gold and the four
-mined arms of Figure~\ref{fig:ladders} (other miners: Table~\ref{tab:signed}), per world. Inv.:
+mined arms: graph-level GPT-6 and gpt-oss, pairwise gpt-oss and Llama 3.3 (other miners: Table~\ref{tab:signed}), per world. Inv.:
 equality up to the relative tie tolerance $\sThreeRelTie$; Inv.$_\tau$ (an effect-size view): within
 $\tau=\sThreeTol$ on each score's own scale ($[0,1]$ for $\CS$ and $\LCS$, nats for $\Llin$). On gold
 graphs $\CS$ ties on every support-only increase, by design. F1: coupling-level extraction F1 against gold. Counts
@@ -434,7 +435,7 @@ GPT-6 pairwise control remains stronger on invariance.
 \label{supp:dominance}
 
 Table~\ref{tab:dominance} gives the counts behind Figure~\ref{fig:dominance} for gold and the four mined
-arms of Figure~\ref{fig:ladders}.
+arms (graph-level GPT-6 and gpt-oss, pairwise gpt-oss and Llama 3.3).
 
 \begin{table}[t]
 \centering\small
@@ -463,7 +464,7 @@ pair., Llama & \sThreePairLlamaCoupF & \sThreePairLlamaDomForwardPos/\sThreePair
 \bottomrule
 \end{tabular}
 \caption{Increase pairs by how the two rungs' extracted graphs compare in the coherence order at
-the verdicts, for gold and the four mined arms of Figure~\ref{fig:ladders}. Ordered: pairs on which $\LCS$ rises /
+the verdicts, for gold and the four mined arms (graph-level GPT-6 and gpt-oss, pairwise gpt-oss and Llama 3.3). Ordered: pairs on which $\LCS$ rises /
 pairs, by the exact sign of the change, as the theorem states it (on \alDomNearTies{} pairwise-Llama
 pair the rise is a relative $\alDomNearTieRel$, below the tie tolerance at which
 Table~\ref{tab:ladders} counts an increase). Incomparable: pairs on which it rises beyond the tie
@@ -679,7 +680,7 @@ These are descriptive results on fixed saved graphs; no weights were selected us
 \label{supp:loco-baselines}
 
 Table~\ref{tab:baselines} breaks down the baselines and ten-model single-response judge sweep of
-Figure~\ref{fig:ladders-miners} by ladder type, using the same saved ratings and sampling protocol.
+Figure~\ref{fig:ladders-sweep} by ladder type, using the same saved ratings and sampling protocol.
 It also includes the claim-only and short-lexicon controls discussed below.
 Section~\ref{supp:loco-setup} distinguishes this sweep from the reference judge configurations in
 Figure~\ref{fig:ladders}.
@@ -689,7 +690,7 @@ Figure~\ref{fig:ladders}.
 \setlength{\tabcolsep}{4pt}
 \input{tab_judge_comparison}
 \caption{\textbf{Baselines and judges by ladder type; same configurations as
-Figure~\ref{fig:ladders-miners}.} Percentages of Increase pairs that rise or fall (the rest
+Figure~\ref{fig:ladders-sweep}.} Percentages of Increase pairs that rise or fall (the rest
 tie), and Invariance pairs that tie under the common relative tolerance (Inv.) or differ
 by at most $\tau=\sThreeTol$ on the $[0,1]$ scale (Inv.$_\tau$; nats for $\Llin$).
 Coverage: \sThreeNIncPairs{} Increase pairs (\alPairsPerType{} per type) and
@@ -707,7 +708,7 @@ miners appear in Tables~\ref{tab:signed} and~\ref{tab:cs-arms}.}
 on every pair: every invariance is kept and no increase is satisfied. The entity proxy reads the
 entities the text mentions, which an edit almost never changes: it rises on \sThreeBDiscEGInc{}
 increases and keeps \sThreeBDiscEGInv{} invariances. Length and the cohesion proxies move with the surface of
-the edit and fall about as often as they rise (Figure~\ref{fig:ladders}b). Length rises with
+the edit and fall about as often as they rise (Figure~\ref{fig:ladders-sweep}b). Length rises with
 each added link and so passes \sThreeBCtlLengthChain{} \cp{chain} pairs without reading any logic,
 the confound a length control exists to expose; it falls on \sThreeBCtlLengthConflictFalls{}
 \cp{conflict} pairs, because a filler that sets two claims against each other is longer than one
@@ -724,7 +725,7 @@ invariances, and the baselines that keep them all read only the claims and satis
 or \cp{chain} increase.
 
 \paragraph{Single-response judges across ten models.} Table~\ref{tab:baselines} and
-Figure~\ref{fig:ladders-miners} show the same three protocols for each model in
+Figure~\ref{fig:ladders-sweep} show the same three protocols for each model in
 Table~\ref{tab:model-ids}. G-Eval recovers \jsGevalRiseLo--\jsGevalRiseHi\% of declared increases and direct
 ratings \jsDirectRiseLo--\jsDirectRiseHi\%. Giving the claims and verdicts improves recovery for every model
 (\jsVerdRiseLo--\jsVerdRiseHi\%), but these ratings still fall on \jsVerdFallLo--\jsVerdFallHi\% of increases and keep only \jsVerdKeptLo--\jsVerdKeptHi\%
@@ -753,7 +754,7 @@ Section~\ref{supp:loco-setup} specify the run counts and the distinction between
 probability-weighted and integer ratings.
 
 \paragraph{The GPT-6 pairwise control.} The verdict-aware pairwise judge is shared by
-Table~\ref{tab:baselines} and Figures~\ref{fig:ladders} and~\ref{fig:ladders-miners}.
+Table~\ref{tab:baselines} and Figures~\ref{fig:ladders} and~\ref{fig:ladders-sweep}.
 It is a control, not a baseline: it sees both rungs, an easier task than rating one
 response. It is close to $\LCS$ on GPT-6 graphs on increases
 (\fjPairVIncRise\% against \sThreeGraphGptLamIncPct\%) and above it on invariances

@@ -1,4 +1,5 @@
-"""Expanded coherence Figure 5, using saved scores only (no model calls).
+"""Appendix Figures 5 (our scores on every miner) and 6 (ten-model judge sweep), from saved scores
+only (no model calls).
 
     MPLCONFIGDIR=/private/tmp/coherence-mpl .venv/bin/python scripts/arr_ladders_miners_figure.py
 
@@ -18,6 +19,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.legend_handler import HandlerTuple
 from matplotlib.patches import Patch
 
 from arr_slot3_figures import boot_share, rows_for
@@ -41,6 +43,14 @@ CS_TAG = {"gold": "Gold", "graph_gpt6": "GraphGpt", "graph_deepseek": "GraphDeep
           "graph_muse": "GraphMuse", "graph_gptoss": "GraphOss", "graph_llama": "GraphLlama",
           "pair_deepseek": "PairDeepseek", "pair_muse": "PairMuse", "pair_glm": "PairGlm",
           "pair_gptoss": "PairOss", "pair_llama": "PairLlama"}
+# Since the redesign of Figure 2 the coherence scores are coloured by miner type: graph-level
+# miners blue (as GPT-6 in Figure 2), pairwise miners green (as gpt-oss), gold graphs dark neutral;
+# the pale tint of each extends its own bar (rises within tau). Other scores turn gray.
+GOLD, GRAY_INK = "#3f3e3a", "#8f8d86"
+PALE = {BLUE: LIGHT_BLUE, GREEN: LIGHT_GREEN, GOLD: "#bab8b0"}
+KEY = {"cs": lambda a: f"cs:{a}", "arm": lambda a: f"arm:{a}:lambda", "cl": lambda a: f"cl:{a}"}
+MEMBER_BLOCKS = [("cs", r"CS ($\alpha\to\infty$)"), ("arm", r"LCS ($\alpha=1$)"),
+                 ("cl", r"Clause evidence $\Lambda^{\mathrm{cl}}$ ($\alpha=0$)")]
 PINK = "#f5b0cc"  # the pairwise control, as in Figure 2 (arr_slot3_figures.PINK)
 INK, GRID = "#252525", "#e3e3df"
 PROTOCOLS = [("geval", "G-Eval", "#45443f"),
@@ -79,7 +89,7 @@ def collect(eval_path):
                                                    ("kept", inv, "ok")]}
         row = dict(key=key, label=label, kind=kind, metrics=metrics,
                    n_increase=len(inc), n_invariance=len(inv), **metadata)
-        if kind in ("gold", "graph", "pair"):
+        if kind.split("_")[-1] in ("gold", "graph", "pair"):
             row["resolved_rise"] = 100 * sum(r["ok_tol"] for r in inc) / len(inc)
         rows.append(row)
         return row
@@ -87,7 +97,12 @@ def collect(eval_path):
     for arm, label in [("gold", "Gold graphs"), *GRAPH, *PAIR]:
         assert d["arms"][arm]["n_items"] == d["n_items"] == 1192, f"Incomplete miner: {arm}"
         kind = "gold" if arm == "gold" else arm.split("_")[0]
-        add(f"arm:{arm}:lambda", label, kind, d["pairs"][arm]["lambda"])
+        lcs = add(f"arm:{arm}:lambda", label, kind, d["pairs"][arm]["lambda"])
+        # LCS on the same pair decisions as CS and clause evidence (pair_rows ``lcs``): identical.
+        lcs_pr = cs_rows[f"arm:{arm}:lcs"]
+        for field, population, flag in [("rise", reference.INC, "ok"), ("kept", reference.INV, "ok")]:
+            rr = [r for r in lcs_pr if r["type"] in population]
+            assert abs(100*sum(r[flag] for r in rr)/len(rr) - lcs["metrics"][field][0]) < 1e-9, (arm, field)
         cs = add(f"cs:{arm}", label, "cs_" + kind, cs_rows[f"arm:{arm}:Linf"], arm=arm)
         tag = CS_TAG[arm]
         for field, macro in [("rise", "RiseAll"), ("kept", "Kept")]:
@@ -160,17 +175,19 @@ def collect(eval_path):
                                                        for p in sorted(sources)}}
 
 
-def draw(data, out):
+def draw(data, out, part):
+    """Figure 5 (``part="miners"``): our three coherence scores on every miner, one block per member,
+    coloured by miner type. Figure 6 (``part="sweep"``): the baselines, the ten-model judge sweep and
+    the pairwise control, under the three members on GPT-6 graphs for reference."""
     # Drawn at its printed size (text width 6.3 in), so every font size is printed: >= 7 pt.
     FS = 7.0
     plt.rcParams.update({"font.family": "sans-serif",
                          "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": FS,
                          "pdf.fonttype": 42, "axes.edgecolor": "#bdbdb7"})
     rows = data["rows"]
-    fig, axes = plt.subplots(1, 3, figsize=(6.3, 7.85), sharey=True,
-                             gridspec_kw={"width_ratios": [1, .65, 1], "wspace": .14})
-    fig.subplots_adjust(left=.27, right=.975, top=.935, bottom=.07)
-    y, ticks, labels, headers = 0., [], [], []
+    by_key = {r["key"]: r for r in rows}
+    # First pass: lay the rows out in y units; draw once the figure height is known.
+    y, ticks, labels, headers, ops = 0., [], [], [], []
 
     def header(label, color=INK):
         nonlocal y
@@ -178,29 +195,8 @@ def draw(data, out):
         headers.append((y, label, color))
         y += .85
 
-    def plot_row(row, pos, height=.49):
-        colors = {"gold": GREEN, "graph": GREEN, "pair": GREEN, "variant": GREEN,
-                  "cs_gold": BLUE, "cs_graph": BLUE, "cs_pair": BLUE,
-                  "cl_gold": GREEN, "cl_graph": GREEN, "cl_pair": GREEN,
-                  "surface": GRAY, "precision": GRAY, "control": PINK,
-                  "judge": dict((p, c) for p, _, c in PROTOCOLS).get(row.get("protocol"))}
-        color = colors[row["kind"]]
-        for ax, field in zip(axes, ("rise", "fall", "kept")):
-            value, lo, hi = row["metrics"][field]
-            if field == "rise" and "resolved_rise" in row:
-                ax.barh(pos, value, height=height, color=LIGHT_BLUE if color == BLUE else LIGHT_GREEN, zorder=2)
-                resolved = row["resolved_rise"]
-                ax.barh(pos, resolved, height=height, color=color, zorder=2)
-                if resolved >= 12 and height >= .45:
-                    ax.text(resolved-1.4, pos, f"{resolved:.0f}", ha="right", va="center", fontsize=FS,
-                            color="white", zorder=4)
-            else:
-                ax.barh(pos, value, height=height, color=color, zorder=2)
-            ax.hlines(pos, lo, hi, color=INK, linewidth=.6, zorder=3)
-            ax.text(max(value, hi)+1.6, pos, f"{value:.0f}", va="center", fontsize=FS, color=INK)
-
-    groups = [("Other scores / GPT-6 graphs (Sec. 2.6)", "variant", GREEN),
-              ("Baselines (rate one response)", ("surface", "precision"), INK)]
+    def row_at(row, pos, height=.49, color=None, inner=True):
+        ops.append((row, pos, height, color, inner))
 
     def group(title, kinds, color=INK):
         nonlocal y
@@ -208,37 +204,79 @@ def draw(data, out):
         for row in rows:
             if row["kind"] in ([kinds] if isinstance(kinds, str) else kinds):
                 ticks.append(y); labels.append(row["label"])
-                plot_row(row, y)
+                row_at(row, y)
                 y += .72
 
-    # Miner rows: CS (top, blue), LCS (middle, green) and clause evidence (bottom, green) on the
-    # same graphs, the order named in each section header.
-    order = r"CS / LCS / $\Lambda^{\mathrm{cl}}$"
-    for title, kinds in [(f"Gold and graph-level miners: {order}", ("gold", "graph")),
-                         (f"Pairwise miners: {order}", ("pair",))]:
-        header(title, BLUE)
-        for row in rows:
-            if row["kind"] in kinds:
-                arm = row["key"].split(":")[1]
-                cs = next(r for r in rows if r["key"] == "cs:" + arm)
-                cl = next(r for r in rows if r["key"] == "cl:" + arm)
-                y += .3
-                ticks.append(y); labels.append(row["label"])
-                for offset, member in ((-.38, cs), (0, row), (.38, cl)):
-                    plot_row(member, y+offset, height=.32)
-                y += 1.04
-    for title, kinds, color in groups:
-        group(title, kinds, color)
-    header("Single-response LLM judges")
-    for model, label in SWEEP_NAMES.items():
-        y += .36
-        ticks.append(y); labels.append(label + (" *" if model == "claude-haiku-5-5" else ""))
-        for offset, (protocol, _, _) in zip((-.45, 0, .45), PROTOCOLS):
-            row = next(r for r in rows if r["key"] == f"sw:{protocol}:{model}")
-            plot_row(row, y+offset, height=.32)
-        y += 1.13
-    # The pairwise judge compares both rungs (an easier task): a control, kept apart as in Figure 2.
-    group("Control (compares both responses)", "control")
+    if part == "miners":
+        # One block per member (CS, LCS, clause evidence), as the rows of Figure 2. Each model has a
+        # graph-level bar (blue, top) and a pairwise bar (green, bottom), coloured by miner type as
+        # the two miners of Figure 2; a model without that miner leaves its slot empty ("–").
+        graph, pair = dict(GRAPH), dict(PAIR)
+        models = list(dict.fromkeys([*graph.values(), *pair.values()]))
+        for member, title in MEMBER_BLOCKS:
+            header(title)
+            ticks.append(y); labels.append("Gold graphs")
+            row_at(by_key[KEY[member]("gold")], y, height=.42, color=GOLD, inner=False)
+            y += .62
+            for model in models:
+                y += .5
+                ticks.append(y); labels.append(model)
+                for offset, arms, color in ((-.245, graph, BLUE), (.245, pair, GREEN)):
+                    arm = next((a for a, m in arms.items() if m == model), None)
+                    if arm is None:
+                        ops.append(("dash", y + offset))
+                        continue
+                    row_at(by_key[KEY[member](arm)], y + offset, height=.42, color=color, inner=False)
+                y += .92
+        group("Other scores on the GPT-6 graphs (Sec. 2.6)", "variant")
+        unit = .158
+    else:
+        header("Our scores, GPT-6 graph-level miner")
+        for member, title in MEMBER_BLOCKS:
+            ticks.append(y); labels.append(title.replace("Clause evidence ", ""))
+            row_at(by_key[KEY[member]("graph_gpt6")], y, color=BLUE)
+            y += .72
+        group("Baselines (rate one response)", ("surface", "precision"))
+        header("Single-response LLM judges")
+        for model, label in SWEEP_NAMES.items():
+            y += .36
+            ticks.append(y); labels.append(label + (" *" if model == "claude-haiku-5-5" else ""))
+            for offset, (protocol, _, _) in zip((-.45, 0, .45), PROTOCOLS):
+                row_at(by_key[f"sw:{protocol}:{model}"], y + offset, height=.32)
+            y += 1.13
+        # The pairwise judge compares both rungs (an easier task): a control, kept apart as in Figure 2.
+        group("Control (compares both responses)", "control")
+        unit = .1826
+    top_in, bottom_in = (.42 if part == "miners" else .7), .5
+    height = y * unit + top_in + bottom_in
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, height), sharey=True,
+                             gridspec_kw={"width_ratios": [1, .65, 1], "wspace": .14})
+    fig.subplots_adjust(left=.27, right=.975, top=1 - top_in / height, bottom=bottom_in / height)
+
+    def plot_row(row, pos, height, color, inner):
+        if color is None:
+            color = {"variant": GRAY, "surface": GRAY, "precision": GRAY, "control": PINK,
+                     "judge": dict((p, c) for p, _, c in PROTOCOLS).get(row.get("protocol"))}[row["kind"]]
+        for ax, field in zip(axes, ("rise", "fall", "kept")):
+            value, lo, hi = row["metrics"][field]
+            if field == "rise" and "resolved_rise" in row:
+                ax.barh(pos, value, height=height, color=PALE[color], zorder=2)
+                resolved = row["resolved_rise"]
+                ax.barh(pos, resolved, height=height, color=color, zorder=2)
+                if inner and resolved >= 12:
+                    ax.text(resolved-1.4, pos, f"{resolved:.0f}", ha="right", va="center", fontsize=FS-.8,
+                            color="white", zorder=4)
+            else:
+                ax.barh(pos, value, height=height, color=color, zorder=2)
+            ax.hlines(pos, lo, hi, color=INK, linewidth=.6, zorder=3)
+            ax.text(max(value, hi)+1.6, pos, f"{value:.0f}", va="center", fontsize=FS, color=INK)
+
+    for op in ops:
+        if op[0] == "dash":
+            for ax in axes:
+                ax.text(1.2, op[1], "–", va="center", fontsize=FS, color=GRAY_INK)
+        else:
+            plot_row(*op)
     for ax, title in zip(axes, ("(a) Increases: rise (%)", "(b) Fall (%)", "(c) Invariances kept (%)")):
         ax.set_xlim(0, 68 if ax is axes[1] else 113)
         ax.set_xticks([0, 25, 50] if ax is axes[1] else [0, 25, 50, 75, 100])
@@ -255,14 +293,28 @@ def draw(data, out):
     for pos, label, color in headers:
         axes[0].text(-.34, pos, label, transform=axes[0].get_yaxis_transform(),
                      ha="left", va="center", fontsize=FS, color=color, fontweight="bold", clip_on=False)
-    fig.legend([Patch(facecolor=c) for _, _, c in PROTOCOLS], [label for _, label, _ in PROTOCOLS],
-               loc="upper center", bbox_to_anchor=(.62, 1.012), ncol=3, frameon=False,
-               fontsize=FS, title="Single-response judges: top / middle / bottom bar", title_fontsize=FS)
-    fig.text(.27, .002, r"Miner rows: CS (blue), LCS and $\Lambda^{\mathrm{cl}}$ (green); dark = step $>\tau$ on each score's own scale," "\n"
-             r"pale = further rises $\leq\tau$.  Whiskers: 95% family bootstrap.", fontsize=FS, va="bottom")
+    pair = lambda dark, pale: (Patch(facecolor=dark), Patch(facecolor=pale))
+    tau = r"dark = rises by $>\tau$ on each score's own scale, pale = by $\leq\tau$"
+    if part == "miners":
+        fig.legend([pair(BLUE, LIGHT_BLUE), pair(GREEN, LIGHT_GREEN), pair(GOLD, PALE[GOLD]), Patch(facecolor=GRAY)],
+                   ["graph-level miner (top bar)", "pairwise miner (bottom bar)", "gold graphs", "other scores"],
+                   handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, loc="lower left",
+                   bbox_to_anchor=(.0, -.004), ncol=4, frameon=False, fontsize=FS, handlelength=2.2,
+                   columnspacing=1.1, title=tau + r"; – = no such miner.  Whiskers: 95% family bootstrap.",
+                   title_fontsize=FS)
+    else:
+        fig.legend([Patch(facecolor=c) for _, _, c in PROTOCOLS], [label for _, label, _ in PROTOCOLS],
+                   loc="upper center", bbox_to_anchor=(.62, 1.0 + .02 / height), ncol=3, frameon=False,
+                   fontsize=FS, title="Single-response judges: top / middle / bottom bar", title_fontsize=FS)
+        fig.legend([pair(BLUE, LIGHT_BLUE), Patch(facecolor=GRAY), Patch(facecolor=PINK)],
+                   ["our scores, GPT-6 graphs", "baselines", "pairwise control"],
+                   handler_map={tuple: HandlerTuple(ndivide=None, pad=0)}, loc="lower left",
+                   bbox_to_anchor=(.0, -.004), ncol=3, frameon=False, fontsize=FS, handlelength=2.2,
+                   columnspacing=1.1, title=tau + r".  Whiskers: 95% family bootstrap.", title_fontsize=FS)
     out.mkdir(parents=True, exist_ok=True)
+    name = {"miners": "fig_ladders_miners", "sweep": "fig_ladders_sweep"}[part]
     for ext in ("pdf", "png"):
-        fig.savefig(out / f"fig_ladders_miners.{ext}", dpi=190, bbox_inches="tight", pad_inches=.035)
+        fig.savefig(out / f"{name}.{ext}", dpi=190, bbox_inches="tight", pad_inches=.035)
     plt.close(fig)
 
 
@@ -285,10 +337,11 @@ def main():
     parser.add_argument("--out", type=Path, default=PAPER / "figures")
     args = parser.parse_args()
     data = collect(args.json.resolve())
-    draw(data, args.out)
+    for part in ("miners", "sweep"):
+        draw(data, args.out, part)
     (args.out / "ladders_miners_figure_data.json").write_text(json.dumps(data, indent=2) + "\n")
     model_table(PAPER)
-    print(f"Wrote Figure 5 ({len(data['rows'])} series) and the shared model-name mapping.")
+    print(f"Wrote Figures 5-6 ({len(data['rows'])} series) and the shared model-name mapping.")
 
 
 if __name__ == "__main__":

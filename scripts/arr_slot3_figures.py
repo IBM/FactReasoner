@@ -259,12 +259,13 @@ DOMINANCE_GROUPS = [
 ]
 
 
-#: The three members of Figure 4 (review 11): CS blue, the members that credit support green, as in
-#: Figure 2 and scripts/arr_natural_figure.py. CS and clause-evidence outcomes by class come from
-#: scripts/arr_review10_cs.py (results/arr2027_review10/cs_dominance.json).
+#: The three members of Figure 4, coloured by miner type as Figures 2, 5 and 6 (graph-level miners
+#: blue, pairwise miners green, each with its pale tint for ordered ties); members are named on the
+#: axis. CS and clause-evidence outcomes by class come from scripts/arr_review10_cs.py
+#: (results/arr2027_review10/cs_dominance.json).
 MEMBER_GREEN = "#1baf7a"
-MEMBER_TINT = {"CS": "#a9cdf5", "LCS": "#a6dfc8", "Cl": "#a6dfc8"}
-MEMBERS_DOM = [("CS", "CS", BLUE), ("LCS", "LCS", MEMBER_GREEN), ("Cl", r"$\Lambda^{\mathrm{cl}}$", MEMBER_GREEN)]
+MINER_DOM = {"Graph-level miners": (BLUE, "#a9cdf5"), "Pairwise miners": (MEMBER_GREEN, "#a6dfc8")}
+MEMBERS_DOM = [("CS", "CS"), ("LCS", "LCS"), ("Cl", r"$\Lambda^{\mathrm{cl}}$")]
 CS_DOMINANCE = Path(__file__).resolve().parents[1] / "results/arr2027_review10/cs_dominance.json"
 
 
@@ -338,14 +339,15 @@ def fig_dominance(d, out, source=None):
         for g, (arm, label) in enumerate(group):
             base = g * 1.18
             centers.append(base + STEP)
-            for k, (mkey, mlabel, mcolor) in enumerate(MEMBERS_DOM):
+            mcolor, mtint = MINER_DOM[title]
+            for k, (mkey, mlabel) in enumerate(MEMBERS_DOM):
                 y = base + k * STEP
                 ticks.append(y)
                 tlabels.append(mlabel)
                 counts = ledger["members"][arm][mkey]
                 left = 0.
                 for skey, scolor, _ in msegs:
-                    color = mcolor if scolor is None else MEMBER_TINT[mkey] if scolor == "tint" else scolor
+                    color = mcolor if scolor is None else mtint if scolor == "tint" else scolor
                     width = 100 * counts[skey] / 540
                     if width <= 0:
                         continue
@@ -353,7 +355,7 @@ def fig_dominance(d, out, source=None):
                             linewidth=.5, zorder=2)
                     if width >= 8:
                         ax.text(left+width/2, y, str(counts[skey]), ha="center", va="center",
-                                fontsize=6.5, color="white" if skey in ("ord_rise", "inc_miss") else INK,
+                                fontsize=6.5, color="white" if skey in ("ord_rise", "inc_rise", "inc_miss") else INK,
                                 zorder=3)
                     left += width
         ax.set_yticks(ticks)
@@ -373,16 +375,16 @@ def fig_dominance(d, out, source=None):
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
     from matplotlib.legend_handler import HandlerTuple
-    handles = [(plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=MEMBER_GREEN)),
-               (plt.Rectangle((0, 0), 1, 1, color=MEMBER_TINT["CS"]),
-                plt.Rectangle((0, 0), 1, 1, color=MEMBER_TINT["LCS"])),
+    (gdark, gtint), (pdark, ptint) = MINER_DOM.values()
+    handles = [(plt.Rectangle((0, 0), 1, 1, color=gdark), plt.Rectangle((0, 0), 1, 1, color=pdark)),
+               (plt.Rectangle((0, 0), 1, 1, color=gtint), plt.Rectangle((0, 0), 1, 1, color=ptint)),
                plt.Rectangle((0, 0), 1, 1, color=GOOD2), plt.Rectangle((0, 0), 1, 1, color=ORANGE),
                plt.Rectangle((0, 0), 1, 1, color=TIE)]
     labels = [label for _, _, label in msegs]
     order = [0, 2, 4, 1, 3]   # matplotlib fills columns first; read the stack row by row
     fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper center",
                bbox_to_anchor=(.55, .995), handler_map={tuple: HandlerTuple(ndivide=None, pad=0)},
-               title="Extracted-graph order and outcome (CS blue; LCS and $\\Lambda^{\\mathrm{cl}}$ green)",
+               title="Extracted-graph order and outcome (graph-level miners blue; pairwise miners green)",
                title_fontsize=8.5, ncol=2, frameon=False, fontsize=8, handlelength=2.2,
                columnspacing=1.6, labelspacing=.45)
     fig.text(.02, .01, "* One ordered Llama 3.3 pair is a numerical tie of LCS under the relative tolerance.",
