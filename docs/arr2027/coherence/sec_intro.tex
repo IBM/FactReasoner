@@ -29,11 +29,12 @@ We model relations as weighted constraints in a Markov random field over claim t
 the \emph{committed world} that a factuality pipeline supplies. Rather than posit one score, we order
 relation graphs by coherence, state what a score must satisfy, and define a family of scores that
 satisfies it. Every member charges the relations the committed world violates and adds a support term
-that ignores the truth values; one parameter sets how much support counts. The \emph{Consistency
-Score} (CS) credits none; the \emph{Logical Coherence Score} (LCS), the weight of evidence
-\citep{good1950} for the committed world, credits it with diminishing returns. Our registered
-hypotheses were stated for LCS; annotators penalized violations but did not credit support
-(\S\ref{sec:exp-human}), so after this exploratory finding we made CS the primary score.
+that ignores the truth values; one parameter sets how much support counts. Three members anchor
+the family: \emph{clause evidence} credits every support in full, the \emph{Logical Coherence Score}
+(LCS), the weight of evidence \citep{good1950} for the committed world, credits it with diminishing
+returns, and the \emph{Consistency Score} (CS) credits none. Rather than choose one in advance, we
+evaluate the three side by side and ask what crediting support buys and what it costs
+(\S\ref{sec:choose}).
 
 Our contributions are:
 \begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
@@ -43,12 +44,12 @@ world, and define a one-parameter family of scores that never falls along this o
 claim prior, ignores how equivalent relations are encoded, and adds over independent parts. Splitting each
 member into weighted violations and a verdict-free support term also shows what no such score can see:
 a relation set's intrinsic inconsistency.
-\item \textbf{Controlled and natural-text evaluations and a human study} (\S\ref{sec:eval}). On
-LoCoBench, a synthetic benchmark with prescribed coherence improvements and invariances, CS with GPT-6
-relations rises on \pctr{\rqGraphGptCsViolRise}\% of the improvements that remove a conflict and keeps
-\pctr{\rqGraphGptCsKept}\% of the invariances, given gold claims and verdicts; GPT-6 judges that see the
-verdicts and average several calls keep at most \pctr{\rqFairAbsKept}\%. An unweighted conflict count does as well, so the gain
-comes from making relations explicit; LCS keeps \pctr{\rqGraphGptLcsKept}\%, as re-extraction moves its
-support term. We also test contradictions, discourse coherence,
-reordering, essay quality and expert verdicts on natural text, and our predictions with annotators.
+\item \textbf{Evaluations that separate the two terms, and guidance for choosing a member}
+(\S\ref{sec:eval}). On LoCoBench, a synthetic benchmark with prescribed coherence improvements and
+invariances, all three members with GPT-6 relations rise on \pctr{\rqGraphGptCsViolRise}\% of the
+improvements that remove a conflict, given gold claims and verdicts. Support credit lets LCS and
+clause evidence also rise on improvements that only add support and track essay quality, but they
+keep \pctr{\rqGraphGptLcsKept}\% of the invariances against \pctr{\rqGraphGptCsKept}\% for CS (GPT-6
+judges that see the verdicts: at most \pctr{\rqFairAbsKept}\%), and annotators do not credit it. A
+conflict count matches CS: the gain over judges comes from making relations explicit.
 \end{itemize}

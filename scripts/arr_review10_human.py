@@ -47,6 +47,8 @@ HYP = {"repetition": "H1", "premise": "H2", "padding": "H3", "sign_derive": "H4"
 A0 = [t for t, _ in B.TYPES_A0]
 CAMEL = {"repetition": "Repetition", "premise": "Premise", "padding": "Padding",
          "sign_derive": "SignDerive", "selfcon": "Selfcon", "nonseq": "Nonseq"}
+# Block A types whose edit adds or restates a support between claims, without a violation (Sec. 3.4).
+SUPP = ("padding", "chain", "valid", "nonseq", "ff_derive")
 METHODS = {"lcs": "Lcs", "lin": "Lin", "laminf": "Linf", "precision": "Prec", "judge": "Judge"}
 
 
@@ -77,6 +79,8 @@ def gold(drop):
                       for k, r in res["types"].items()}
         hyp = [f"blockA:{t}" for t in HYP]
         out[label]["mean_hyp"] = {m: float(np.mean([out[label][k][m] for k in hyp])) for m in METHODS}
+        sup = [f"blockA:{t}" for t in SUPP]
+        out[label]["mean_supp"] = {m: float(np.mean([out[label][k][m] for k in sup])) for m in METHODS}
     return out
 
 
@@ -168,8 +172,9 @@ def main():
         g = data["gold"][label]
         for m, mt in METHODS.items():
             lines.append(rf"\newcommand{{\rh{tag}MeanHyp{mt}}}{{{pct(g['mean_hyp'][m])}}}")
+            lines.append(rf"\newcommand{{\rh{tag}MeanSupp{mt}}}{{{pct(g['mean_supp'][m])}}}")
         for k, r in g.items():
-            if k == "mean_hyp":
+            if k in ("mean_hyp", "mean_supp"):
                 continue
             blk, typ = k.split(":")
             if typ not in CAMEL or (blk == "blockA" and typ not in HYP) or (blk == "blockA0" and typ not in A0):

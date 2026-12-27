@@ -12,24 +12,21 @@
 \maketitle
 
 \begin{abstract}
-  Claim-level factuality metrics cannot distinguish responses with identical claims and truth values
+  Claim-level factuality metrics cannot distinguish responses with the same claims and truth values
   but different logical relations. We formalize \emph{logical coherence} as agreement between the
-  relations a response draws among its claims and the truth values a factuality pipeline commits to.
-  Modelling relations as weighted constraints in a Markov random field, we order relation graphs by
-  coherence and define a one-parameter family of monotone scores, each the committed world's
-  weighted violations plus a support term that ignores the truth values. Our primary score, the
-  Consistency Score (CS), credits no support; the Logical Coherence Score (LCS), the weight of
-  evidence for the committed world, does. On the synthetic LoCoBench benchmark, given gold
-  claims and verdicts, CS with GPT-6-extracted relations rises on \pctr{\rqGraphGptCsViolRise}\% of
-  the prescribed improvements that remove a conflict and keeps \pctr{\rqGraphGptCsKept}\% of
-  invariances, against \pctr{\rqFineGptFiveKept}--\pctr{\rqFairAbsKept}\% for GPT-6 judges that see the verdicts and average several calls; an
-  unweighted conflict count does as well, and LCS keeps \pctr{\rqGraphGptLcsKept}\%. On natural text, CS falls on inserted contradictions that the
-  extractor finds and never on consistent insertions, and with expert verdicts it falls on
-  \pctr{\rbDfExpCsFall}\% of inserted false derivations and \pctr{\rbDtExpCsFall}\% of true ones, but an LLM verifier misses most false claims; it tracks neither
-  discourse coherence nor essay quality. Annotators penalize deriving a falsehood from a truth but
-  do not credit added support: averaged over item types, CS agrees with their majorities on
-  \rtHsMeanHypLinfStrict\% (exploratory), factual precision on \rtHsMeanHypPrecStrict\% and LCS, the
-  subject of our registered hypotheses, on \rtHsMeanHypLcsStrict\%.
+  relations a response draws among its claims and the truth values a factuality pipeline assigns.
+  Modelling relations as weighted constraints in a Markov random field, we derive a one-parameter
+  family of scores that never fall as relations become more coherent. Each member charges violated
+  relations and adds a verdict-free credit for support: full (clause evidence), diminishing (the
+  Logical Coherence Score, LCS) or none (the Consistency Score, CS). All three detect violations:
+  given gold claims and verdicts and GPT-6-extracted relations, they rise on
+  \pctr{\rqGraphGptCsViolRise}\% of LoCoBench improvements that remove a conflict, and fall on
+  detected contradictions and, at expert verdicts, false derivations inserted into natural text. Crediting support lets
+  LCS and clause evidence track essay quality, but re-extraction moves it: they keep about half of
+  LoCoBench's invariances, CS \pctr{\rqGraphGptCsKept}\% and GPT-6 judges that see the verdicts at
+  most \pctr{\rqFairAbsKept}\%. Annotators penalize violations but do not credit added support;
+  averaged over item types, CS agrees with their majorities on \rtHsMeanHypLinfStrict\% (exploratory)
+  and LCS, the score our hypotheses were registered for, on \rtHsMeanHypLcsStrict\%.
 \end{abstract}
 
 \input{sec_intro}

@@ -4,10 +4,12 @@
 %% ============================================================================
 
 We formalized logical coherence as agreement between a response's claim relations and the truth
-values a factuality pipeline commits to, and defined a family of monotone scores, each a violation
-cost plus a verdict-free support term. Our primary score, $\CS$, keeps only the violation cost,
-which annotators penalize and which never falls on consistent insertions; on LoCoBench it beats
-single-response judges, as a conflict count does.
+values a factuality pipeline commits to, and derived a family of monotone scores, each a violation
+cost plus a verdict-free support term weighted by one parameter. Side by side, the members share
+the violation cost, which catches conflicts with the truth values and which annotators penalize;
+crediting support lets $\LCS$ and clause evidence reward added inferences, but makes them sensitive
+to re-extraction and redundancy, so $\CS$, which drops it, is the most stable member. Which member
+to use depends on whether support should count (\S\ref{sec:choose}).
 
 \section*{Limitations}\label{sec:limitations}
 
@@ -39,11 +41,11 @@ read, but not the functional form of the score.
 three or more claims and a contradiction within one claim cannot be represented. The sense taxonomy,
 its relation tables and the weights' strength bands are design choices
 (App.~\ref{app:weight-sensitivity}), and the weight clip bounds how much one confident conflict can
-cost, while a support's credit is bounded for $\alpha>0$ (App.~\ref{app:asym}). We made $\CS$
-primary after an exploratory analysis, under a brief that asks for ``about equal'' when relations fit
-the truth values equally well, because it agrees best with annotators and keeps more invariances
-than $\LCS$ (fewer than the conflict count), not because it is more accurate on increases: by design
-it ties on support-only ones, and over all declared increases it is level with $\LCS$
+cost, while a support's credit is bounded for $\alpha>0$ (App.~\ref{app:asym}). Our human-study
+hypotheses were registered for $\LCS$; the agreement figures for $\CS$ and clause evidence are
+exploratory, under a brief that asks for ``about equal'' when relations fit the truth values equally
+well. $\CS$'s advantage lies in stability and agreement, not in accuracy on increases: by design it
+ties on support-only ones, and over all declared increases the three members are level
 (App.~\ref{app:split}). The
 support term ignores the verdicts, so in $\LCS$ a relation that refutes a falsehood by citing a claim
 can discount an inference drawn from that claim (Lemma~\ref{lem:contested}); we have no argument that

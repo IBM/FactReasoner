@@ -15,7 +15,8 @@ ChatProtect \citep{mundler2024}, SummEval \citep{summeval}, ASAP~2.0 \citep{cros
 \paragraph{Contradictions.} When the miner detects an incompatibility involving the inserted
 sentence, $\CS$ falls by more than $\tau$ on \rnCsCdFoundFallPct\% of ContraDoc pairs and on
 \rnCsCpFoundFallPct\% of ChatProtect pairs (Figure~\ref{fig:natural}a), and it never moves on a
-consistent insertion, where $\LCS$ rises on \rnLcsCpCtlRisePct\% because the sentence adds support.
+consistent insertion, where the other members mostly rise because the sentence adds support
+(Table~\ref{tab:choose}).
 Detection is the bottleneck: the miner finds \extCdRecallInsertGpt\% of ContraDoc's insertions and
 \extCpConfStrongGpt\% of ChatProtect's, so over all pairs $\CS$ falls on \rnCsCdAllFallPct\% and
 \rnCsCpAllFallPct\% ($\LCS$: \pctr{\rcCdAllLcsFallPct}\% and \pctr{\rcCpAllLcsFallPct}\%). A direct GPT-6 contradiction prompt falls on \pctr{\rcCdAllDetFlagFallPct}\% and
@@ -23,10 +24,10 @@ Detection is the bottleneck: the miner finds \extCdRecallInsertGpt\% of ContraDo
 controls, and G-Eval on \pctr{\rcCpCtlGevalFallPct}\% of the controls too (App.~\ref{app:ext-contra}).
 
 \paragraph{Discourse coherence and order.} G-Eval agrees with SummEval's expert coherence ratings
-($\rho=\extSeJudgeRhoCoh$) and neither score does ($\CS$ \rnSeCsRho, $\LCS$ \extSeRhoCohGpt;
+($\rho=\extSeJudgeRhoCoh$) and no member does ($\CS$ \rnSeCsRho, $\LCS$ \extSeRhoCohGpt;
 Figure~\ref{fig:natural}b). Only \rnSeWithConflict{} of \rnSeN{} summaries have a mined conflict, so
 $\CS$ barely varies; experts penalize redundancy ($\rho=\extSeCountRestateRhoCohGpt$ for the number of
-restatements), which $\LCS$ credits as support (App.~\ref{app:ext-logical}).
+restatements), which $\LCS$ and clause evidence credit as support (App.~\ref{app:ext-logical}).
 Permuting paragraphs moves $\LCS$ little more than re-mining the same text, whereas G-Eval reacts to
 the order itself (App.~\ref{app:ext-order}).
 
@@ -41,8 +42,8 @@ removed, $\LCS$ keeps \asapRobWordsRelations{} (Apps.~\ref{app:asap} and~\ref{ap
 insert ``That $F$ follows from the fact that $T$.'' for an incorrect $F$ and a correct $T$, or a
 correct conclusion instead; the miner extracts every insertion. At the expert verdicts $\CS$ falls on
 \pctr{\rbDfExpCsFall}\% of the false derivations and \pctr{\rbDtExpCsFall}\% of the true ones (the
-1--5 judge: \pctr{\rbJudgeAbsDfFall}\% and \pctr{\rbJudgeAbsDtFall}\%), and never when every claim is
-read as true. An evidence-aware GPT-6 verifier flags only \pctr{\rbDfVerFlagsFPct}\% of the false
+1--5 judge: \pctr{\rbJudgeAbsDfFall}\% and \pctr{\rbJudgeAbsDtFall}\%; other members:
+Table~\ref{tab:choose}), and never when every claim is read as true. An evidence-aware GPT-6 verifier flags only \pctr{\rbDfVerFlagsFPct}\% of the false
 conclusions, so end to end the rates are \pctr{\rbDfPipeCsFall}\% and \pctr{\rbDtPipeCsFall}\%
 (App.~\ref{app:eqa-verdict}).
 
@@ -53,7 +54,7 @@ conclusions, so end to end the rates are \pctr{\rbDfPipeCsFall}\% and \pctr{\rbD
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_human_main.pdf}
 \caption{\textbf{Annotators share the family's penalty for relations that conflict with the truth
-values, not $\LCS$'s credit for added support.} Rows: edits that $\LCS$ rewards ($T$/$F$: a true/false claim); bars: shares of
+values, not the credit $\LCS$ and clause evidence give added support.} Rows: edits that $\LCS$ rewards ($T$/$F$: a true/false claim); bars: shares of
 Block~A judgments (A0: no definition); median gains on the gold graphs ($\Lambda^{\mathrm{cl}}$ in nats).}
 \label{fig:human}
 \end{figure}
@@ -84,10 +85,12 @@ they prefer the text without an inference between two false claims (\hxFfDeriveO
 materially satisfied, or without a non-sequitur (\hxNonseqOther\%); before the definition
 (Block~A0), they reject the non-sequitur in \hxNaiveNonseqOther\% of judgments and prefer the restated
 inference in \hxNaiveRepetitionOther\%. In the terms of Proposition~\ref{prop:anatomy}, annotators
-respond to the violation cost $C_\R(\xs)$, not to the support term $K_\alpha$: $\CS$, which keeps only
-the former, agrees with the item majorities on \rtHsMeanHypLinfStrict\% averaged over the types of H1--H5 (an exploratory analysis), factual precision on \rtHsMeanHypPrecStrict\%, the pairwise GPT-6 judge on
-\rtHsMeanHypJudgeStrict\%, clause evidence on \rtHsMeanHypLinStrict\% and $\LCS$ on
-\rtHsMeanHypLcsStrict\%.
+respond to the violation cost $C_\R(\xs)$, not to the support term $K_\alpha$. Averaged over the
+types of H1--H5 (an exploratory analysis), $\CS$, which keeps only the former, agrees with the item
+majorities on \rtHsMeanHypLinfStrict\%, factual precision on \rtHsMeanHypPrecStrict\%, the pairwise
+GPT-6 judge on \rtHsMeanHypJudgeStrict\%, clause evidence on \rtHsMeanHypLinStrict\% and $\LCS$ on
+\rtHsMeanHypLcsStrict\%; clause evidence gains only on H1 and H2, which test the diminishing
+returns and premise discount it lacks (Table~\ref{tab:choose}).
 
 \paragraph{Instructions and reliability.} Asked which response reasons better, the
 annotators of the LoCoBench study \citep{anonlocobench} preferred the longer chain on \rtLbChainAgree{} of \rtLbChainN{} pairs of

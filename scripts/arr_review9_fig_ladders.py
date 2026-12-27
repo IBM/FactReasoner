@@ -32,13 +32,13 @@ plt = SF.plt
 PAIRS = os.path.join(REPO, "results", "arr2027_review9", "consistency", "pair_rows.json")
 
 ROWS = [
-    ("header", "Our score: CS at the verdict world", None),
+    ("header", r"CS ($\alpha\to\infty$): no credit for support", None),
     ("arm:gold:Linf", "gold graphs", "ours"),
     ("arm:graph_gpt6:Linf", "graph-level miner, GPT-6", "ours"),
     ("arm:graph_gptoss:Linf", "graph-level miner, gpt-oss", "ours"),
     ("arm:pair_gptoss:Linf", "pairwise miner, gpt-oss", "ours"),
     ("arm:pair_llama:Linf", "pairwise miner, Llama 3.3", "ours"),
-    ("header", "Members that credit support, GPT-6 graphs (Sec. 2.6)", None),
+    ("header", "Credit for support, GPT-6 graphs", None),
     ("arm:graph_gpt6:lcs", r"LCS ($\alpha=1$)", "variant"),
     ("arm:graph_gpt6:L0", r"$\Lambda^{\mathrm{cl}}$ (clause evidence, $\alpha=0$)", "variant"),
     ("header", "Counts over the same GPT-6 graphs", None),

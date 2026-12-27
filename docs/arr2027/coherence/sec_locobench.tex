@@ -22,7 +22,7 @@ unchanged, up to a relative tie of $\sThreeRelTie$; a tolerance $\tau=\sThreeTol
 the effect-size views (App.~\ref{app:setup-details}). On the gold graphs, the \rqNViol{}
 \emph{conflict-removing} increases (\cp{conflict} and the \cp{sign} steps from the derivation) lower the
 violation cost, and the \rqNSupp{} \emph{support-only} ones (\cp{chain} and the refutation step) only
-add support, which $\CS$ does not credit. We score gold graphs and graphs mined by four miner--LLM
+add support, which $\CS$ does not credit by design. We score gold graphs and graphs mined by four miner--LLM
 combinations (ten in App.~\ref{app:loco-mined}; models in Table~\ref{tab:model-ids}). Baselines rate one response at a time: factual precision, length, a
 discourse-marker count, cohesion proxies \citep{discoscore}, and GPT-6 judges, namely G-Eval
 \citep{geval} and a direct 1--5 rating (means of five runs), a 1--5 rating given the claims and
@@ -34,8 +34,8 @@ rungs and the verdicts is a control for the difficulty of the task (App.~\ref{ap
 \includegraphics[width=1\textwidth]{figures/fig_ladders.pdf}
 \caption{\textbf{Every score on LoCoBench's declared increases, split by whether they remove a
 conflict, and its declared invariances} ($\tau=\sThreeTol$ on the $\CS$ scale). Judge rows: means
-over runs (\S\ref{sec:experiments}). Whiskers: 95\%
-bootstrap intervals over families. The pairwise judge (pink) compares both rungs and is a control,
+over runs (\S\ref{sec:experiments}). Blue: $\CS$, which credits no support; green: $\LCS$ and clause
+evidence, which do. Whiskers: 95\% bootstrap intervals over families. The pairwise judge (pink) compares both rungs and is a control,
 not a competitor. Falls: App.~\ref{app:equiv}; the ten-model judge sweep of the LoCoBench paper, with
 single-call frontier ratings, is in App.~\ref{app:loco-mined}.}
 \label{fig:ladders}
@@ -46,25 +46,26 @@ single-call frontier ratings, is in App.~\ref{app:loco-mined}.}
 \label{sec:exp-polarity}
 \label{sec:exp-baselines}
 
-\paragraph{Gold and mined graphs.} On gold graphs $\CS$ rises on every conflict-removing increase,
-ties on every support-only one and keeps every invariance; $\LCS$ rises on all \sThreeNIncPairs{}
-increases (\sThreeGoldLamIncTol{} beyond $\tau$), as Theorem~\ref{thm:mono} guarantees. With GPT-6
-graphs $\CS$ rises on \pctr{\rqGraphGptCsViolRise}\% of the conflict-removing increases and keeps
+\paragraph{Gold and mined graphs.} On gold graphs every member rises on every conflict-removing
+increase and keeps every invariance; $\CS$ ties on the support-only increases, and $\LCS$ and clause
+evidence rise on all \sThreeNIncPairs{} increases ($\LCS$: \sThreeGoldLamIncTol{} beyond $\tau$), as
+Theorem~\ref{thm:mono} guarantees. With GPT-6 graphs $\CS$ rises on \pctr{\rqGraphGptCsViolRise}\% of the conflict-removing increases and keeps
 \pctr{\rqGraphGptCsKept}\% of the invariances (DeepSeek and Muse graph-level miners:
 \pctr{\rqGraphDeepseekCsViolRise}--\pctr{\rqGraphMuseCsViolRise}\% and
 \pctr{\rqGraphDeepseekCsKept}--\pctr{\rqGraphMuseCsKept}\%); with the other three it rises on
 \pctr{\rqPairLlamaCsViolRise}--\pctr{\rqGraphOssCsViolRise}\% and keeps
 \pctr{\rqPairLlamaCsKept}--\pctr{\rqGraphOssCsKept}\%. The gap comes from the graphs, not the score: no
 member falls on a pair whose mined graphs are ordered as declared, and every fall lies on an
-incomparable or reversed pair (Figure~\ref{fig:dominance}). $\LCS$ also rises on
-\pctr{\rqGraphGptLcsSuppRise}\% of the support-only increases, but keeps only
-\pctr{\rqGraphGptLcsKept}\% of the invariances: re-mining a reordered or reworded response mostly
-changes its supports, which $\CS$ ignores.
+incomparable or reversed pair (Figure~\ref{fig:dominance}). $\LCS$ and clause evidence rise on the
+same \pctr{\rqGraphGptLcsViolRise}\% of conflict-removing increases and also on
+\pctr{\rqGraphGptLcsSuppRise}\% and \pctr{\rqGraphGptClSuppRise}\% of the support-only ones, but keep
+only \pctr{\rqGraphGptLcsKept}\% and \pctr{\rqGraphGptClKept}\% of the invariances: re-mining a
+reordered or reworded response mostly changes its supports, which $\CS$ ignores.
 
-\paragraph{The family and counts.} The members that credit support behave alike: on GPT-6 graphs
+\paragraph{The family and counts.} Every finite $\alpha$ behaves alike: on GPT-6 graphs
 $\Lambda_\alpha$ rises on \pctr{\rfFmGraphGptTwoIncPct}--\pctr{\rfFmGraphGptQuarterIncPct}\% of all
 increases for $\alpha\in\{0,\frac14,\dots,4\}$ and keeps \pctr{\rfFmGraphGptOneInvPct}\% of the
-invariances, and $\Lambda^{\perp}$ and $\Ssum$ match them (App.~\ref{app:equiv}). An unweighted count of
+invariances (App.~\ref{app:equiv}). An unweighted count of
 conflicts does as well as $\CS$ (\pctr{\rqGraphGptCcountViolRise}\% and \pctr{\rqGraphGptCcountKept}\%)
 (App.~\ref{app:cs-arms}); a signed count of supports minus conflicts keeps \pctr{\rqGraphGptCountKept}\%. The gain over the
 baselines comes from making relations explicit, not from their aggregation, but a signed count depends
@@ -78,22 +79,11 @@ most steps. GPT-6 judges that see the verdicts rise on
 on \pctr{\rqFineGptFiveViolFall}--\pctr{\rqFairAbsViolFall}\%, but keep only
 \pctr{\rqFineGptFiveKept}--\pctr{\rqFairAbsKept}\% of the invariances (Figure~\ref{fig:ladders}).
 Averaging the two rates, $\CS$ scores \rqGraphGptCsJointViol, the conflict count
-\rqGraphGptCcountJointViol, $\LCS$ \rqGraphGptLcsJointViol, the judges
-\pctr{\rqFineGptFiveJointViol}--\pctr{\rqFairAbsJointViol} and the pairwise control
-\rqFairPairVJointViol{}. This split is ours, made after the first results; over all
-declared increases, $\CS$ (\rqGraphGptCsJointAll) is level with $\LCS$
-(\rqGraphGptLcsJointAll) and below the signed count (\rqGraphGptCountJointAll;
-App.~\ref{app:split}). These results assume gold claims and verdicts;
+\rqGraphGptCcountJointViol, $\LCS$ \rqGraphGptLcsJointViol, clause evidence \rqGraphGptClJointViol,
+the judges \pctr{\rqFineGptFiveJointViol}--\pctr{\rqFairAbsJointViol} and the pairwise control
+\rqFairPairVJointViol{}. This split is ours, made after the first results; over all declared
+increases the three members are level (\rqGraphGptCsJointAll, \rqGraphGptLcsJointAll,
+\rqGraphGptClJointAll) and below the signed count (\rqGraphGptCountJointAll; App.~\ref{app:split}). These results assume gold claims and verdicts;
 every member inherits verdict errors through $C_\R(\xs)$ (Corollary~\ref{cor:flip};
 App.~\ref{app:loco-verdicts}).
 
-% Fig. 3 (fig:natural) is defined here so that it lands on the page where Sec. 3.2 starts.
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_natural.pdf}
-\caption{\textbf{\boldmath$\CS$ and $\LCS$ on natural text} (GPT-6 graph-level miner, every claim
-read as true; $\tau=\aeTau$). (a) Falls and rises when a sentence is added, for $\CS$, $\LCS$, a direct GPT-6
-contradiction prompt read as a yes/no flag, and G-Eval (three runs on ContraDoc; one run on a sample of ChatProtect).
-(b, c) Whiskers: 95\% bootstrap intervals. Pair counts in parentheses.}
-\label{fig:natural}
-\end{figure*}

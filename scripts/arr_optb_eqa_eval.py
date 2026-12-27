@@ -90,8 +90,8 @@ def worlds(it, ver):
 
 
 def scores(g, x, n):
-    fam, U, Cx, _ = F.family(n, g, x, alphas=(1.0, math.inf))
-    return {"cs": math.exp(fam[math.inf]), "lcs": A.lcs_flat(fam[1.0], n),
+    fam, U, Cx, _ = F.family(n, g, x, alphas=(0.0, 1.0, math.inf))
+    return {"cs": math.exp(fam[math.inf]), "lcs": A.lcs_flat(fam[1.0], n), "cl": fam[0.0],
             "ccount": -float(sum(not A.is_support(r, x) for r in g)), "U": U}
 
 
@@ -147,9 +147,10 @@ def main() -> int:
             for w in S[eid]:
                 if w == "_g" or w not in S[o["id"]]:
                     continue
-                for sc in ("cs", "lcs", "ccount"):
+                for sc in ("cs", "lcs", "cl", "ccount"):
                     d = S[eid][w][sc] - S[o["id"]][w][sc]
-                    thr = TAU if sc in ("cs", "lcs") else 1e-12
+                    # clause evidence (nats): tau on its own scale, as App. K
+                    thr = TAU if sc in ("cs", "lcs", "cl") else 1e-12
                     out = 1 if d > thr else (-1 if d < -thr else 0)
                     rows[(kind, w, sc, "all")].append(out)
                     if kind == "dfalse":
@@ -167,8 +168,15 @@ def main() -> int:
                 m = np.mean(pair[eid])  # >0: prefers orig
                 judge[(kind, "pairwise")].append(-1 if m > 0 else (1 if m < 0 else 0))
     out = {}
+    # Clause evidence was added later (Sec. 3.4): its own RNG keeps the other intervals unchanged.
+    rng_cl = np.random.default_rng(SEED + 1)
     for key, v in rows.items():
         kind, w, sc, sub = key
+        if sc == "cl":
+            out["|".join(key)] = {"n": len(v), "fall": boot([x < 0 for x in v], rng_cl),
+                                  "tie": boot([x == 0 for x in v], rng_cl),
+                                  "rise": boot([x > 0 for x in v], rng_cl)}
+            continue
         if sc in ("found", "verifier_flags_F"):
             out["|".join(key)] = {"n": len(v), "share": boot(v, rng)}
             continue
@@ -220,7 +228,7 @@ def main() -> int:
 
 
 TAG = {"dfalse": "Df", "dtrue": "Dt", "expert": "Exp", "alltrue": "All", "pipeline": "Pipe",
-       "unsure_true": "Uns", "cs": "Cs", "lcs": "Lcs", "ccount": "Cc", "all": "", "found": "Found",
+       "unsure_true": "Uns", "cs": "Cs", "lcs": "Lcs", "cl": "Cl", "ccount": "Cc", "all": "", "found": "Found",
        "missed": "Missed", "absolute": "Abs", "pairwise": "Pair"}
 
 

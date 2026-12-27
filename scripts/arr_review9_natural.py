@@ -10,6 +10,9 @@ recomputed beside CS and must reproduce the published number (a check on the pai
 * SummEval: Spearman rho of CS with the expert coherence rating, family bootstrap.
 * ASAP 2.0 (120 essays): partial Spearman rho with the human score after word count.
 
+Clause evidence Lambda_0 (``cl``, nats; tau = 0.01 on its own scale, as App. K) is reported beside
+CS and LCS for the side-by-side table of Sec. 3.4.
+
     .venv/bin/python scripts/arr_review9_natural.py
 """
 
@@ -61,6 +64,11 @@ def cs(n, rels, x=None):
     return math.exp(linf(n, rels, x)[0])
 
 
+def cl(n, rels, x=None):
+    """Clause evidence Lambda_0 (nats), flat priors, at x (default: the all-true world)."""
+    return X.lin_sum(n, rels, x) if rels else 0.0
+
+
 def outcome(a, b):
     return -1 if b < a - TAU else (1 if b > a + TAU else 0)
 
@@ -96,6 +104,7 @@ def contradictions():
         pairs.append({"ds": "Cd", "group": "Found" if found else "Missed",
                       "lcs": (X.lcs_at(a["num_atoms"], ra)[0], X.lcs_at(b["num_atoms"], rb)[0]),
                       "cs": (cs(a["num_atoms"], ra), cs(b["num_atoms"], rb)),
+                      "cl": (cl(a["num_atoms"], ra), cl(b["num_atoms"], rb)),
                       "u": (linf(a["num_atoms"], ra)[1], linf(b["num_atoms"], rb)[1])})
     cp = X.items("chatprotect")
     recs, _ = X.records("chatprotect", ARM)
@@ -113,14 +122,16 @@ def contradictions():
         pairs.append({"ds": "Cp", "group": ("Found" if found else "Missed") if strong else "Ctl",
                       "lcs": (X.lcs_at(d0["num_atoms"], R0)[0], X.lcs_at(d1["num_atoms"], R1)[0]),
                       "cs": (cs(d0["num_atoms"], R0), cs(d1["num_atoms"], R1)),
+                      "cl": (cl(d0["num_atoms"], R0), cl(d1["num_atoms"], R1)),
                       "u": (linf(d0["num_atoms"], R0)[1], linf(d1["num_atoms"], R1)[1])})
     rng = np.random.default_rng(SEED)
+    rng_cl = np.random.default_rng(SEED + 1)  # clause evidence added later; keeps CS/LCS intervals
     out = {}
     for ds, groups in (("Cd", ("All", "Found", "Missed")), ("Cp", ("All", "Found", "Missed", "Ctl"))):
         for g in groups:
             P = [p for p in pairs if p["ds"] == ds and (p["group"] == g or (g == "All" and p["group"] != "Ctl"))]
-            for sc in ("lcs", "cs"):
-                out[f"{sc}:{ds}:{g}"] = summarize([outcome(*p[sc]) for p in P], rng)
+            for sc in ("lcs", "cs", "cl"):
+                out[f"{sc}:{ds}:{g}"] = summarize([outcome(*p[sc]) for p in P], rng_cl if sc == "cl" else rng)
             out[f"upos:{ds}:{g}"] = sum(p["u"][1] > 1e-12 for p in P)
     return out
 
@@ -134,12 +145,12 @@ def summeval():
             continue
         r = X.rels_of(recs[iid])
         rows.append({"group": x["expected"]["family_id"], "lcs": X.lcs_at(x["num_atoms"], r)[0],
-                     "cs": cs(x["num_atoms"], r), "coherence": x["expected"]["expert"]["coherence"],
+                     "cs": cs(x["num_atoms"], r), "cl": cl(x["num_atoms"], r), "coherence": x["expected"]["expert"]["coherence"],
                      "nconf": sum(q[2] in CONF for q in r), "U": linf(x["num_atoms"], r)[1]})
     out = {"n": len(rows), "with_conflict": sum(r["nconf"] > 0 for r in rows),
            "U_pos": sum(r["U"] > 1e-12 for r in rows)}
     G = X.grouped(rows, "group")
-    for k in ("lcs", "cs"):
+    for k in ("lcs", "cs", "cl"):
         f = lambda S, k=k: X.spearman([r[k] for r in S], [r["coherence"] for r in S])  # noqa: E731
         out[f"rho_{k}"], out[f"rho_{k}_ci"] = f(rows), X.boot(f, G)
     WC = [r for r in rows if r["nconf"] > 0]
@@ -162,7 +173,8 @@ def asap():
     sc = [r["score"] for r in rows]
     W = [r["words"] for r in rows]
     out = {"n": len(rows), "with_conflict": sum(r["nconf"] > 0 for r in rows)}
-    for k, f in (("lcs", lambda r: r["asserted"]["lcs"]), ("cs", lambda r: r["cs"])):
+    for k, f in (("lcs", lambda r: r["asserted"]["lcs"]), ("cs", lambda r: r["cs"]),
+                 ("cl", lambda r: r["asserted"]["lin"])):
         out[f"partial_{k}"] = AS.partial_spearman([f(r) for r in rows], sc, W)
         lo, hi = AS.boot_ci(lambda S, f=f: AS.partial_spearman([f(r) for r in S], [r["score"] for r in S],
                                                                [r["words"] for r in S]), rows)
@@ -196,7 +208,7 @@ def main() -> int:
             m(f"{ds}{g}UPos", r, f"{ds} {g}: modified texts with U > 0")
             continue
         sc, ds, g = key.split(":")
-        t = f"{'Lcs' if sc == 'lcs' else 'Cs'}{ds}{g}"
+        t = f"{ {'lcs': 'Lcs', 'cs': 'Cs', 'cl': 'Cl'}[sc]}{ds}{g}"
         m(f"{t}N", r["n"], f"{key}: pairs")
         for k in ("fall", "tie", "rise"):
             m(f"{t}{k.capitalize()}", r[k], f"{key}: {k} beyond tau, pairs")
@@ -204,14 +216,14 @@ def main() -> int:
     se = res["summeval"]
     m("SeN", se["n"], "SummEval summaries")
     m("SeWithConflict", se["with_conflict"], "SummEval summaries with a mined conflict")
-    for k, t in (("lcs", "Lcs"), ("cs", "Cs")):
+    for k, t in (("lcs", "Lcs"), ("cs", "Cs"), ("cl", "Cl")):
         m(f"Se{t}Rho", fmt(se[f"rho_{k}"]), f"SummEval rho({k}, expert coherence)")
         m(f"Se{t}RhoLo", fmt(se[f"rho_{k}_ci"][0]), "  lower")
         m(f"Se{t}RhoHi", fmt(se[f"rho_{k}_ci"][1]), "  upper")
     a = res["asap"]
     m("AsN", a["n"], "ASAP essays")
     m("AsWithConflict", a["with_conflict"], "ASAP essays with a mined conflict")
-    for k, t in (("lcs", "Lcs"), ("cs", "Cs")):
+    for k, t in (("lcs", "Lcs"), ("cs", "Cs"), ("cl", "Cl")):
         m(f"As{t}Par", fmt(a[f"partial_{k}"]), f"ASAP partial rho({k}, score | words)")
         m(f"As{t}ParLo", fmt(a[f"partial_{k}_ci"][0]), "  lower")
         m(f"As{t}ParHi", fmt(a[f"partial_{k}_ci"][1]), "  upper")
