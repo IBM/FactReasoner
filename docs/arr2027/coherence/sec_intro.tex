@@ -4,47 +4,48 @@
 
 Factuality pipelines evaluate long-form LLM responses by decomposing them into atomic claims, 
 verifying each claim against evidence to assign a truth value (verdict), and aggregating the 
-verdicts into a factuality score \citep{factscore,safe,veriscore,factreasoner}. However, they 
-do not assess how claims are logically connected, so responses with the same claims and verdicts
-receive the same score whatever relations they draw.
+resulting verdicts into a factuality score \citep{factscore,safe,veriscore,factreasoner}. Because they 
+do not assess logical relations among claims, responses with identical claims and verdicts 
+receive the same score regardless of the relations they express.
 
 
 
 The responses in Figure~\ref{fig:voyager}, for example, assert the same three true claims and reject
 the same two misconceptions, but only A uses its evidence to reach its conclusion and refute the
-misconceptions; B treats two true claims as incompatible and derives from a true premise a false
+misconceptions. On the other hand, B treats two true claims as incompatible and derives from a true premise a false
 conclusion it rejects elsewhere.
 
-We define \emph{logical coherence} as agreement between the logical relations expressed among claims
-and their truth values: a relation the truth values violate counts against a response, and a
-satisfied one may count for it. The notion is truth-functional (an implication is violated only by a
-true premise and a false conclusion) and, unlike discourse coherence \citep{grosz1995,barzilay},
-invariant to reorderings that preserve the relations and truth values.
+We define \emph{logical coherence} as agreement between the logical relations expressed among a
+response's claims and their truth values. Relations satisfied by the truth values may contribute positively
+to the response's coherence, while violated ones contribute negatively. Unlike discourse coherence
+\citep{grosz1995,barzilay}, logical coherence is truth-functional (e.g., an implication is 
+violated only by a true premise and a false conclusion) and invariab to reorderings that 
+preserve the relations and truth values.
 
 \input{figures/voyager-pair}
 
-We model relations as weighted constraints in a Markov random field over claim truth values, read at
-the \emph{committed world} a factuality pipeline supplies. We order relation graphs by coherence,
-state what a score must satisfy, and derive a family of scores that does: each charges the violated
-relations and adds a verdict-free support term, weighted by one parameter. We evaluate three members
-side by side, \emph{clause evidence} (full credit), the \emph{Logical Coherence Score} (LCS; the
-weight of evidence \citep{good1950}, diminishing credit) and the \emph{Consistency Score} (CS; no
-credit), and ask what crediting support buys and costs (\S\ref{sec:choose}).
+We represent logical relations as weighted constraints in a Markov random field over claim 
+truth values, evaluated at the \emph{committed world} supplied by a factuality pipeline. We define 
+a coherence ordering over relation graphs and derive a family of scores that satisfies it. Each score 
+penalizes violated relations and includes a support term that rewards relations independently 
+of their satisfaction by the committed world, with a single parameter controlling its contribution. 
+We compare three scores: \emph{clause evidence} (full support credit), 
+the \emph{Logical Coherence Score} (LCS; diminishing credit, based on the weight of evidence \citep{good1950}), 
+and the \emph{Consistency Score} (CS; no credit), examining the trade-offs of rewarding support (\S\ref{sec:choose}).
 
 Our contributions are:
 \begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
-\item \textbf{A coherence order and a family of monotone scores} (\S\ref{sec:order}--\ref{sec:score}).
-We order relation graphs by how strongly, relative to the committed world, they penalize every other
-world, and define a one-parameter family of scores that never falls along this order for any graph or
-claim prior, ignores how equivalent relations are encoded, and adds over independent parts. Splitting each
-member into weighted violations and a verdict-free support term also shows what no such score can see:
-a relation set's intrinsic inconsistency.
-\item \textbf{Evaluations that separate the two terms, and guidance for choosing a member}
-(\S\ref{sec:eval}). On LoCoBench, a synthetic benchmark with prescribed coherence improvements and
-invariances, all three members with GPT-6 relations rise on \pctr{\rqGraphGptCsViolRise}\% of the
-improvements that remove a conflict, given gold claims and verdicts. Support credit lets LCS and
-clause evidence also rise on improvements that only add support and track essay quality, but they
-keep \pctr{\rqGraphGptLcsKept}\% of the invariances against \pctr{\rqGraphGptCsKept}\% for CS (GPT-6
-judges that see the verdicts: at most \pctr{\rqFairAbsKept}\%), and annotators do not credit it. A
-conflict count matches CS: the gain over judges comes from making relations explicit.
+\item \textbf{A logical coherence framework} (\S\ref{sec:framework}). The proposed logical coherence scores
+are monotone in the coherence order for any relation graph and claim prior, invariant to how equivalent
+relations are encoded, and additive over independent parts. Decomposing each score into violation and
+support terms also exposes a blind spot: no such score can detect relations that no assignment of truth
+values satisfies together, so we report this separately.
+\item \textbf{An empirical evaluation} (\S\ref{sec:eval}) on the synthetic LoCoBench, natural text and a human study.
+Given gold claims and verdicts and GPT-6 relations, all three scores increase on
+\pctr{\rqGraphGptCsViolRise}\% of LoCoBench edits that remove a conflict. Crediting support also
+rewards support-only edits on LoCoBench, but reduces stability: LCS preserves 
+\pctr{\rqGraphGptLcsKept}\% of invariant edits, compared with \pctr{\rqGraphGptCsKept}\% for CS and at most
+\pctr{\rqFairAbsKept}\% for GPT-6 judges. On natural text, all three scores detect contradictions and
+false derivations, and LCS and clause evidence also track essay quality. Human annotators penalize violations but do not reward support -- 
+CS agrees with their majority judgments in \rtHsMeanHypLinfStrict\% of cases, versus \rtHsMeanHypLcsStrict\% for LCS.
 \end{itemize}

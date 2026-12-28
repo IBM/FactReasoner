@@ -13,8 +13,12 @@ from decimal import Decimal, ROUND_HALF_UP
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+import arr_review9_natural as N  # noqa: E402  (CS exactly as the main text)
 DEFAULT_RESULTS = ROOT / "results/incompatibility_v2_figure3a_20261212"
 DEFAULT_PAPER = ROOT / "docs/arr2027/coherence"
 DEFAULT_REPAIRS = ROOT / "results/contradoc_repairs_20261212"
@@ -158,48 +162,64 @@ def save_figure(fig, paper, name):
 
 
 
-def sensitivity_plot(data, paper, plt):
-    """Appendix sensitivity comparison; never overwrites main-paper Figure 3."""
+def sensitivity_plot(data, paper, plt, results=DEFAULT_RESULTS):
+    """Supplement sensitivity comparison: the three members side by side on the same pairs.
+
+    CS and clause evidence come from scripts/incompat_cs_numbers.py (member_scores.json), whose
+    LCS counts equal ``data`` (asserted). Never overwrites main-paper Figure 3.
+    """
     from matplotlib.patches import Patch
-    from matplotlib.transforms import blended_transform_factory
-    fig, ax = plt.subplots(figsize=(3.45, 3.25))
-    fig.subplots_adjust(left=0.40, right=0.78, top=0.86, bottom=0.19)
-    transform = blended_transform_factory(fig.transFigure, ax.transData)
+    members = json.loads((results / "member_scores.json").read_text())
     groups = (("Cp", "ChatProtect: contradictions"), ("Cd", "ContraDoc: insertions"),
               ("Ctl", "ChatProtect: consistent additions"))
-    ys, labels, y = [], [], 0
+    scores = (("cs", "CS"), ("lcs", "LCS"), ("cl", r"Clause evidence $\Lambda^{\mathrm{cl}}$"))
+    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.75), sharey=True,
+                             gridspec_kw={"wspace": 0.42})
+    fig.subplots_adjust(left=0.215, right=0.985, top=0.83, bottom=0.2)
+    ys, labels, heads = [], [], []
+    y = 0
     for name, title in groups:
-        n = data["scores"][name]["original"]["common_n"]
-        ax.text(0.015, y, title, transform=transform, fontsize=7.6,
-                fontweight="bold", va="center")
-        for arm, label in zip(MAIN_ARMS, LABELS):
+        heads.append((y, title))
+        for label in LABELS:
             y += 1
-            counts = data["scores"][name][arm]["common_lcs"]
-            left = 0
-            for key, color in zip(("fall", "tie", "rise"), (BLUE, LIGHT, ORANGE)):
-                width = counts[key] / n * 100
-                ax.barh(y, width, left=left, height=0.68, color=color,
-                        edgecolor="white", linewidth=0.5)
-                left += width
-            ax.text(0.985, y, f"{counts['fall']}/{n}", transform=transform,
-                    ha="right", va="center", fontsize=7.5)
             ys.append(y)
             labels.append(label)
         y += 1.5
-    ax.text(0.985, -1.1, "Falls / n", transform=transform,
-            ha="right", va="center", fontsize=7.5, color="#52514e")
-    ax.set_yticks(ys, labels, fontsize=7.5)
-    ax.set_ylim(y - 1, -0.8)
-    ax.set_xlim(0, 100)
-    ax.set_xticks([0, 50, 100], ["0", "50", "100%"])
-    ax.set_xlabel("Share of matched pairs", fontsize=7.5)
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    fig.text(0.015, 0.975, "Contradiction sensitivity", va="top",
-             fontsize=9, fontweight="bold")
+    for ax, (key, title) in zip(axes, scores):
+        yy = iter(ys)
+        for name, _title in groups:
+            m = members[f"0.72:independent_background:{name}"]
+            n = m["n"]
+            assert n == data["scores"][name]["original"]["common_n"]
+            for arm in MAIN_ARMS:
+                row = next(yy)
+                r = m[arm][key]
+                if key == "lcs":
+                    assert r["fall"] == data["scores"][name][arm]["common_lcs"]["fall"]
+                parts = (r["fall"], n - r["fall"] - r["rise"], r["rise"])
+                left = 0
+                for count, color in zip(parts, (BLUE, LIGHT, ORANGE)):
+                    width = count / n * 100
+                    ax.barh(row, width, left=left, height=0.68, color=color,
+                            edgecolor="white", linewidth=0.5)
+                    left += width
+                ax.text(101.5, row, f"{r['fall']}/{n}", ha="left", va="center", fontsize=7)
+        ax.set_xlim(0, 100)
+        ax.set_xticks([0, 50, 100], ["0", "50", "100%"])
+        ax.set_title(title, fontsize=8.5, fontweight="bold", loc="left", pad=4)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.tick_params(axis="x", labelsize=7.3)
+    axes[0].set_yticks(ys, labels, fontsize=7.5)
+    axes[0].set_ylim(y - 1, -0.8)
+    for row, title in heads:
+        axes[0].text(-0.62, row, title, transform=axes[0].get_yaxis_transform(), fontsize=7.6,
+                     fontweight="bold", va="center", ha="left")
+    fig.text(0.6, 0.065, "Share of matched pairs (labels: falls / pairs)", ha="center",
+             fontsize=7.5, color="#52514e")
     fig.legend([Patch(color=c) for c in (BLUE, LIGHT, ORANGE)],
-               ["LCS falls", "Within 0.01", "LCS rises"], ncol=3,
-               loc="lower center", bbox_to_anchor=(0.51, 0.015),
-               frameon=False, fontsize=7.3, handlelength=0.8, columnspacing=1)
+               ["falls by more than 0.01", "within 0.01", "rises by more than 0.01"], ncol=3,
+               loc="upper left", bbox_to_anchor=(0.005, 1.0), frameon=False, fontsize=7.3,
+               handlelength=0.8, columnspacing=1.2)
     save_figure(fig, paper, "fig_incompatibility_sensitivity")
     plt.close(fig)
 
@@ -294,7 +314,9 @@ def graph_examples(results, paper, plt):
             for i, (xnode, ynode) in positions.items():
                 ax.add_patch(Circle((xnode, ynode), 0.12, facecolor="white", edgecolor="#52514e", zorder=2))
                 ax.text(xnode, ynode, f"$a_{i}$", ha="center", va="center", fontsize=9, zorder=3)
-            fig.text(x + 0.09, top - 0.355, f"LCS = {scored[arm]['scores']['lcs']:.3f}",
+            cs = N.cs(member["n"], [tuple(r) for r in scored[arm]["graph"]])
+            fig.text(x + 0.09, top - 0.355,
+                     f"CS = {cs:.2f}   LCS = {scored[arm]['scores']['lcs']:.3f}",
                      ha="center", fontsize=8)
         records.append({"id": uid, "atoms": member["atoms"], "prefix": member["evaluation"]["context"],
                         "finding": finding, "display_summary": excerpt, "display_note": note,

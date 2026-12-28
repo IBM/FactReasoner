@@ -2,33 +2,29 @@
 \label{sec:related}
 
 \paragraph{Factuality and consistency.} Claim-level factuality metrics aggregate per-claim verdicts
-\citep{factscore,safe,veriscore,factreasoner}, and LoReFact \citep{lorefact} also judges each link
-between claims for validity. NLI-based consistency metrics compare a text with a source or with
+\citep{factscore,safe,veriscore,factreasoner}, and LoReFact \citep{lorefact} also checks and penalizes
+logical falacies between claims. NLI-based consistency metrics compare a text with a source or with
 other samples \citep{summac,alignscore,minicheck,selfcheckgpt}, and self-contradiction detectors
-flag incompatible statements \citep{mundler2024,contradoc}. \emph{Our framework takes such verdicts
-as given and scores what they leave out, the agreement of the relations a response draws with them;
-unlike a contradiction detector, it reads each relation at the verdicts, so refuting a false claim
-is a support, not a flaw.}
+flag incompatible statements \citep{mundler2024,contradoc}. \emph{Our framework instead evaluates
+whether the relations among claims agree with their verdicts. Unlike a contradiction detector, it 
+treats the refutation of a false claim as support rather than a violation.}
 
-\paragraph{Reasoning, discourse, arguments.} Reasoning-chain metrics and entailment trees score
-derivations \citep{roscoe,receval,entailmentbank}, and coherence models and judges score
-organization \citep{barzilay,gcdc,discoscore,geval}, ignoring truth. Argument mining recovers support
-and attack graphs \citep{stab2017} whose density predicts essay quality
-\citep{ghosh2016,wachsmuth2016,nguyen2018}, and gradual semantics
-\citep{cayrol2005,amgoud2016,baroni2019} grade acceptability without truth values, under monotonicity
-axioms close to ours. \emph{We score neither validity nor organization: a drawn relation's sign
-comes from its coupling and its endpoints' verdicts, so a support from a true premise to a false
-conclusion counts against the response.}
 
-\paragraph{Logical and probabilistic coherence.} Inconsistency measures grade formulas taken as given
-\citep{grant2006,thimm2013,debona2015}, like the intrinsic inconsistency we report beside $\CS$
-(\S\ref{sec:score}); constraint-satisfaction coherence \citep{thagard1989,thagard1998} read at the
-verdicts is close to a signed sum of relation weights (App.~\ref{app:alternatives}); in penalty logic
-\citep{dupin1994}, $-\log\CS$ is the penalty of the committed world above the cheapest one; and
-Bayesian coherence measures \citep{shogenji1999,fitelson2003} grade how well propositions hang
-together, true or not. Consistency checks test or train LLMs on related queries
-\citep{fluri2024,ghosh2025,calanzone2025}, and BeliefBank and ConCoRD repair model beliefs with
-Markov-logic-style models \citep{beliefbank,concord,mln,psl}. \emph{We keep the response fixed and use
-such a model to measure it against a given truth assignment: $\LCS$ is the logistic of the weight of
-evidence \citep{good1950,crupi2007} for the committed world, one member of a family of certainty
-equivalents \citep{gerber1974}, each monotone in the coherence order (\S\ref{sec:score}).}
+\paragraph{Reasoning, discourse, arguments.} Reasoning-chain metrics and entailment trees evaluate
+derivations \citep{roscoe,receval,entailmentbank}, while coherence models and judges assess
+discourse organization without considering truth \citep{barzilay,gcdc,discoscore,geval}. Argument 
+mining extracts support and attack graphs \citep{stab2017} whose density predicts essay quality
+\citep{ghosh2016,wachsmuth2016,nguyen2018}. Gradual argumentation semantics
+\citep{cayrol2005,amgoud2016,baroni2019} assign acceptability scores without truth values, under monotonicity
+axioms similar to ours. \emph{Our framework instead scores the coherence of expressed relations,
+without assessing inferential validity, discourse organization or argument acceptability.}
+
+\paragraph{Logical and probabilistic coherence.} Inconsistency measures quantify contradictions 
+within a set of formulas \citep{grant2006,thimm2013,debona2015}. Constraint-satisfaction coherence 
+measures how well elements (e.g., propositions) fit together based on positive and negative constraints between 
+them \citep{thagard1989,thagard1998}, and so does Bayesian coherence independently of their truth values 
+\citep{shogenji1999,fitelson2003}. Other work tests 
+or trains LLMs for consistency across related queries \citep{fluri2024,ghosh2025,calanzone2025}, 
+while BeliefBank and ConCoRD use Markov-logic-style models to repair model beliefs \citep{beliefbank,concord,mln,psl}. 
+\emph{In contrast, we leave the response unchanged and score it at a fixed truth assignment. }
+

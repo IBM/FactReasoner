@@ -10,8 +10,9 @@ Rows are read from ``results/arr2027_review9/consistency/pair_rows.json`` (writt
 the dark part of a member's bar rises by more than tau on that score's own scale). Whiskers: 95%
 family-bootstrap intervals (``arr_slot3_figures.boot_share``). Our three members (CS, LCS, clause
 evidence) each get one row with two bars coloured by miner: graph-level GPT-6 blue, pairwise gpt-oss
-green (gold and the other miners: ``arr_ladders_miners_figure.py``). Counts and baselines are gray,
-the pairwise control pink; every bar carries its value.
+green (gold and the other miners: ``arr_ladders_miners_figure.py``). The two counts are ablations
+(mined relations, no score) and orange, the baselines gray, the pairwise control pink; every bar
+carries its value.
 
     uv run --with matplotlib python scripts/arr_review9_fig_ladders.py \\
         --out docs/arr2027/coherence/figures/fig_ladders.pdf
@@ -39,9 +40,9 @@ MEMBERS = [("Linf", r"CS ($\alpha\to\infty$)"), ("lcs", r"LCS ($\alpha=1$)"),
 ROWS = [("header", "Our coherence scores", None)]
 ROWS += [(f"member:{m}", label, "ours") for m, label in MEMBERS]
 ROWS += [
-    ("header", "Counts over the GPT-6 graphs", None),
-    ("arm:graph_gpt6:ccount", "conflict count", "other"),
-    ("arm:graph_gpt6:count", "signed count (supports minus conflicts)", "other"),
+    ("header", "Ablations: counts over the GPT-6 graphs", None),
+    ("arm:graph_gpt6:ccount", "conflict count", "ablation"),
+    ("arm:graph_gpt6:count", "signed count (supports minus conflicts)", "ablation"),
     ("header", "Baselines (rate one response)", None),
     ("base:judge_geval@gpt-6-sol", "LLM judge, G-Eval, GPT-6", "other"),
     ("base:judge_direct@gpt-6-sol", "LLM judge, 1–5 rating, GPT-6", "other"),
@@ -57,6 +58,10 @@ ROWS += [
 # Miner hues: categorical slots 1 and 3 (validated adjacent: CVD dE 23.1, normal 24.0); the pale
 # tint of each extends its own bar (rises within tau), so it is not a separate category.
 MINER_COLORS = {"graph_gpt6": (SF.BLUE, SF.LIGHT_BLUE), "pair_gptoss": ("#1baf7a", "#a3e2cb")}
+# The count ablations take the next categorical slot (orange); validated against both miner hues,
+# their tints, the baseline gray and the control pink (all-pairs CVD dE >= 9.2, normal >= 20.7).
+ABLATION = SF.ORANGE
+BASELINE = "#c6c5be"
 
 
 def keys_of(key):
@@ -124,7 +129,7 @@ def draw(P, out):
                     else:
                         ax.barh(yy, p, height=H, color=dark, linewidth=0, zorder=2)
                 else:
-                    fill = SF.PINK if kind == "control" else "#c6c5be"
+                    fill = {"control": SF.PINK, "ablation": ABLATION}.get(kind, BASELINE)
                     ax.barh(yy, p, height=H, color=fill, linewidth=0, zorder=2)
                 ax.plot([lo, hi], [yy, yy], color=SF.INK2, lw=0.8, zorder=3, solid_capstyle="butt")
                 ours = cols is not None
@@ -153,10 +158,10 @@ def draw(P, out):
     R = lambda c: plt.Rectangle((0, 0), 1, 1, color=c, linewidth=0)
     handles = [(R(d), R(l)) for d, l in (MINER_COLORS[a] for a, _ in MINERS)]
     labels = [lab for _a, lab in MINERS]
-    handles += [R("#c6c5be"), R(SF.PINK)]
-    labels += ["counts and baselines", "pairwise control"]
+    handles += [R(ABLATION), R(BASELINE), R(SF.PINK)]
+    labels += ["ablations", "baselines", "pairwise control"]
     fig.legend(handles, labels, handler_map={tuple: HandlerTuple(ndivide=None, pad=0)},
-               loc="upper left", bbox_to_anchor=(0.0, 1.005), ncol=4, frameon=False, fontsize=FS,
+               loc="upper left", bbox_to_anchor=(0.0, 1.005), ncol=5, frameon=False, fontsize=FS,
                handlelength=2.2, handletextpad=0.5, columnspacing=1.3, borderaxespad=0.2)
     fig.text(0.012, 0.938, r"Miner bars: dark = rises by $>\tau$ on the score's own scale (the number inside),"
              r" pale = by $\leq\tau$.", fontsize=FS, color=SF.INK2, va="center")
