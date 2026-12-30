@@ -90,7 +90,7 @@ def per_reader(key, ex):
 
 def figure(R, readers, pref, n):
     # Panel (b) grows with the number of readers so the bars stay readable.
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.35, 1.6 + .65 * len(readers)),
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.35, 1.6 + .52 * len(readers)),
                                  layout="constrained",
                                  gridspec_kw={"height_ratios": [1, 1.2 * len(readers)]})
     # (a) Task 1: share of fillers that pass with people, by committee verdict.
@@ -167,13 +167,19 @@ def fmt_p(p):
     return f"$p={p:.3f}$" if p < 0.01 else f"$p={p:.2f}$"
 
 
-def macros(R, M, readers, seen, ok, other, pref, n, sizes, A, extra=None):
+def macros(R, M, readers, seen, ok, other, pref, n, sizes, A, primary_readers, extra=None):
     h1, h2, h3, h4 = R["H1"], R["H2"], R["H3"], R["H4"]
     rej = R["_rejected_pass"]
     fillers = h1["n"] + rej[1]
+    miss = {NAMES[i]: seen[a] - ok[a] for i, a in enumerate(readers)}
+    worst = max(miss, key=miss.get)
     out = {
-        "Readers": WORDS[len(readers)],
-        "ReadersCap": WORDS[len(readers)].capitalize(),
+        "Readers": WORDS[len(primary_readers)],
+        "ReadersCap": WORDS[len(primary_readers)].capitalize(),
+        "ReadersAll": WORDS[len(readers)],
+        "ReadersAllCap": WORDS[len(readers)].capitalize(),
+        "ReaderMostMiss": worst,
+        "ReaderOthersMissMax": max(v for k, v in miss.items() if k != worst),
         "CheckFailsMax": WORDS[max(R["check_fails"].values(), default=0)],
         "Excluded": WORDS[len(R["excluded"])],
         "Fillers": fillers, "Admitted": h1["n"], "Rejected": rej[1],
@@ -358,6 +364,7 @@ def extras(key, ex):
     for s, word in ((1, "Higher"), (0, "Equal"), (-1, "Lower")):
         out[f"JudgeInc{word}"] = sum(per_type[(ty, s)] for ty in inc)
     out["JudgeIncHigherPct"] = round(100 * out["JudgeIncHigher"] / n_inc)
+    out["JudgeIncLowerPct"] = round(100 * out["JudgeIncLower"] / n_inc)
     # Bradley-Terry strengths per increase ladder and Kendall tau with the declared order.
     rungs_of = {}
     for t, k in key["task2"].items():
@@ -432,7 +439,8 @@ def prereg_rerun(key, ex, excluded):
     worst = max(abs(b - a) for a, b in deltas.values())
     worst_joint = max(abs(b - a) for (k, m), (a, b) in deltas.items() if m == "joint")
     lcs = deltas[("lcsgpt", "joint")]
-    return {"DropFamilies": len(failed), "DropMaxJoint": f"{worst_joint:.1f}", "DropMaxAny": f"{worst:.1f}",
+    return {"DropFamilies": len(failed), "DropFamiliesWord": WORDS[len(failed)],
+            "DropFamiliesNoun": "family" if len(failed) == 1 else "families", "DropMaxJoint": f"{worst_joint:.1f}", "DropMaxAny": f"{worst:.1f}",
             "DropLcsGptJoint": f"{lcs[1]:.0f}", "DropLcsGptJointFull": f"{lcs[0]:.0f}",
             "DropLaddersKept": sum(1 for lad in ladders if lad["family_id"] in keep
                                    and lad["type"] in REF.INC)}
@@ -444,15 +452,20 @@ def main() -> int:
     R = Z.analyze(key, ex, [], registered=B.ANNOTATORS)
     R["_rejected_pass"] = rejected_pass(R)
     M = Z.rescore_metrics(R, str(ROOT / Z.EVAL))
-    # Per-reader counts and Figure 4b use the primary reader set (D8), like the text; the reader
-    # sizes report both the primary and the all-readers sets.
-    readers, seen, ok, other, pref, n, _ = per_reader(key, Z.registered_view(key, ex, set(), set(B.ANNOTATORS)))
-    *_, sizes = per_reader(key, ex)
+    # Figure 4b and the per-reader macros cover every reader (D15): a registered reader's readings
+    # are the same in the primary and all-reader sets, and the addendum reader's count only in the
+    # secondary analysis. The reader sizes report both sets.
+    primary_readers, _s, _o, _x, pref, n, _ = per_reader(
+        key, Z.registered_view(key, ex, set(), set(B.ANNOTATORS)))
+    readers, seen, ok, other, pref_all, _n, sizes = per_reader(key, ex)
+    for (ty, a, s_), v in pref_all.items():
+        if a not in primary_readers:
+            pref[(ty, a, s_)] = v
     A = Z.analyze(key, ex, [], registered=None)
     extra = extras(key, ex)
     extra.update(rescore_reference(R))
     extra.update({k: v for k, v in prereg_rerun(key, ex, R.get("excluded", [])).items() if v is not None})
-    out = macros(R, M, readers, seen, ok, other, pref, n, sizes, A, extra)
+    out = macros(R, M, readers, seen, ok, other, pref, n, sizes, A, primary_readers, extra)
     figure(R, readers, pref, n)
     print(json.dumps(out, indent=1))
     return 0

@@ -73,7 +73,7 @@ scores the gold graphs, which satisfy the expected order by construction
 \paragraph{Surface baselines.}
 We consider \dzSurfaceBaselinesWord{} deterministic baselines that require
 no LLM calls: response length, discourse-marker count, a lexical-repetition (RC) proxy
-inspired by discourse-cohesion measures \citep{discoscore}, an entity-cohesion proxy \citep{barzilay,discoscore},
+after \citet{wongkit2012}, an entity-cohesion proxy after the entity graph \citep{guinaudeau2013},
 and factual precision (the proportion of asserted claims that are true).
 
 \subsection{Main Results}
@@ -101,8 +101,8 @@ control passes \rfPairVerdJoint\% of ladders and orders \rfPairVerdInc\% of incr
 the order is more readily recovered when both versions are available.
 
 \paragraph{Stability and separation.}
-LCS keeps \rfLcsGptInv\% of invariance pairs with GPT-6 and
-\rfLcsOssInv\% with gpt-oss, against up to \rfSweepDirectInvMax\% for direct ratings, which tie
+LCS keeps \rfLcsGptInv\% of invariance pairs with GPT-6 (the signed sum on the same graphs,
+\rvSignedGptKept\%) and \rfLcsOssInv\% with gpt-oss, against up to \rfSweepDirectInvMax\% for direct ratings, which tie
 through coarse integer scores. Separation is \rfSweepSingleSepMin--\rfSweepSingleSepMax\% for
 judges, near a constant score's 50\%, and \rfLcsGptSep\% for GPT-6 LCS.
 
@@ -155,19 +155,19 @@ truth-aware ratings order \nxGptLocalPassagesRating\% of ladders against
 A pre-registered study asks whether each filler draws its intended link, whether people agree
 with the declared orders, and whether they agree with the committee. It covers \srFillers{}
 fillers (\srAdmitted{} admitted, \srRejected{} rejected) and \srPairs{} version pairs from
-\srFamilies{} families (App.~\ref{app:study}), each item read by two or three of \srReaders{}
-annotators (readers A--D); as pre-registered, the addendum annotator, reader D, replaced a
-registered annotator who did not take part. Task 2 shows two versions side by side with the edits
+\srFamilies{} families (App.~\ref{app:study}), each item read by three of \srReaders{}
+registered annotators (readers A--D); a fifth, addendum annotator (reader E) enters only the
+secondary analysis. Task 2 shows two versions side by side with the edits
 highlighted and the false claims listed, so it tests the direction of the declared orders, not
 how hard they are to detect in a single response.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_study.pdf}
-\caption{\textbf{Human study (\srReaders{} readers).} (a) Fillers read as intended by
+\caption{\textbf{Human study (\srReadersAll{} readers).} (a) Fillers read as intended by
 a majority of readers, unweighted, with \sdCiLevel{}\% Wilson intervals (H1 tests the reweighted
-bound in the text). (b) Each reader's judgments by ladder type in the primary analysis; $n$ counts
-pairs, each read by two or three readers.}
+bound in the text). (b) Each reader's judgments by ladder type (reader E's are fourth
+readings); $n$ counts pairs.}
 \label{fig:study}
 \end{figure}
 
@@ -175,9 +175,9 @@ pairs, each read by two or three readers.}
 Readers pass \srHOnePass{} of the \srAdmitted{} admitted fillers (\srHOneRate\%, Wilson
 \srHOneLo--\srHOneHi\%), so even the unweighted bound clears the pre-registered \sdHOneNull{}
 (H1); reweighted to the release, the rate is \srHOneWeighted\% with a stratified-bootstrap bound
-of \srHOneLB. Most misses come from
-reader A (\the\numexpr\srReaderASeen-\srReaderAOk\relax{} of \srReaderASeen{} fillers, against at most
-\the\numexpr\srReaderBSeen-\srReaderBOk\relax{} for each other reader). Rerun without the \srDropFamilies{} families of the failed fillers, as
+of \srHOneLB. Most individual misses come from
+reader \srReaderMostMiss{} (\the\numexpr\srReaderASeen-\srReaderAOk\relax{} of \srReaderASeen{} fillers, against at most
+\srReaderOthersMissMax{} for each other reader). Rerun without the failed filler's \srDropFamiliesNoun{}, as
 pre-registered, no evaluator's rate moves by more than \srDropMaxAny{} points. Readers also pass
 \srRejPass{} of the \srRejected{} fillers the committee rejected, so people and committee agree on
 only \srHFourAgree\% of fillers (Cohen's $\kappa=\srHFourKappa$): the committee rejects many
@@ -191,7 +191,7 @@ order, \srTwoTie{} tie and \srTwoDisagree{} oppose it (ladder-clustered permutat
 prefers the version that states the incompatibility on \srConflictALower{} of
 \the\numexpr\srConflictAHigher+\srConflictAEqual+\srConflictALower\relax{} pairs and the others
 mostly prefer the version without it. A stated incompatibility can read as careful reasoning,
-so \cp{conflict}'s order is the least secure, and agreement on preferences is moderate
-(Krippendorff's $\alpha=\srAlphaPref$). A majority judges \srThreeEqual\% of \cp{control} pairs
-equal (H3), but the judgments that differ favor the first wording (\srThreeEarlier{} against
-\srThreeLater), so the wordings are not perfectly equivalent to people (App.~\ref{app:study}).
+so \cp{conflict}'s order is the least secure. Reader C judges all \srChainCEqual{} of their
+\cp{chain} pairs equal, so agreement on preferences is low (Krippendorff's $\alpha=\srAlphaPref$).
+A majority judges \srThreeEqual\% of \cp{control} pairs equal (H3), with no reliable side
+preference among the rest (\srThreeEarlier{} against \srThreeLater, \srThreeSideP; App.~\ref{app:study}).

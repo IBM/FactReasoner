@@ -15,83 +15,76 @@
 \maketitle
 
 \begin{abstract}
-A long-form response may state correct facts yet lack logical coherence, for example, 
-by drawing a false conclusion from a true premise. The Logical Coherence 
-Score (LCS) of a companion paper measures such failures by modeling relations among claims 
-probabilistically over truth assignments. It quantifies how these relations 
-affect the probability of the claims' truth labels. We introduce LoCoBench, 
-a benchmark for evaluating logical coherence, in this truth-functional sense, within
-individual responses. 
-Its \lbItems{} responses form coherence ladders with fixed claims and truth labels. 
-Edits remove stated conflicts, complete inference chains or refute a false conclusion, which
-should increase coherence, or reword and reorder text, which should preserve it. In a 
-pre-registered human study, annotators read \srHOneRate\% of the admitted edits as 
-intended and, comparing versions side by side, favor the declared order in
-\srJudgeIncHigherPct\% of their judgments. 
-Single-response evaluation proves challenging. Across \dzSweepModelsWord{} LLM 
-judges and \dzSweepPromptsWord{} prompting protocols with \dzCoarseScaleMin{}--\dzCoarseScaleMax{}
-ratings, at most \rfSweepSingleJointMax\% of increasing ladders are correctly ranked, mostly
-because ratings tie on small edits. LCS with GPT-6 relation extraction 
-correctly ranks \rfLcsGptJoint\% of these ladders, and a weighted signed sum of the same relations slightly
-more, but remains invariant on only \rfLcsGptInv\% of relation-preserving pairs. A post-hoc discourse-marker
-count correctly ranks \rfMarkFullJoint\%. We release LoCoBench and its evaluation protocol.  
+A long-form response can state correct facts yet be logically incoherent, for example by drawing
+a false conclusion from a true premise. The Logical Coherence Score (LCS) 
+measures such failures by modeling relations among claims probabilistically over their truth
+assignments. We introduce LoCoBench, a benchmark for this truth-functional coherence within
+single responses. Its \lbItems{} responses form coherence ladders with fixed claims and truth
+labels: removing a stated conflict, completing an inference chain or refuting a false conclusion
+should increase coherence; rewording or reordering should preserve it. In a human
+study, annotators read \srHOneRate\% of the admitted edits as intended, and their majority favors
+the declared order on \srTwoAgree{} of \srIncPairs{} increasing pairs. Single-response evaluation
+proves hard: across \dzSweepModelsWord{} LLM judges and \dzSweepPromptsWord{} prompting protocols
+with \dzCoarseScaleMin{}--\dzCoarseScaleMax{} ratings, at most \rfSweepSingleJointMax\% of
+increasing ladders are ranked correctly, mostly because ratings tie on small edits; a post-hoc
+discourse-marker count ranks \rfMarkFullJoint\%. LCS with GPT-6 relation extraction ranks
+\rfLcsGptJoint\%, and a weighted signed sum of the same relations \rvSignedGptJoint\%, but they
+keep only \rfLcsGptInv\% and \rvSignedGptKept\% of relation-preserving pairs invariant. We
+release LoCoBench and its evaluation protocol.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
-A long-form generated response may state correct facts yet lack logical coherence. For example, 
-it may claim that one true statement rules out another or use a true 
+A long-form response may contain factually correct claims yet lack logical coherence. For example, 
+it may assert that one true claim rules out another or use a true 
 premise to support a false conclusion. Factuality metrics assess 
 individual claims against evidence \citep{factscore,safe,veriscore,factreasoner}, 
-but do not determine whether the relations among claims agree with their truth values.
+but do not evaluate whether the relations among claims agree with their truth values.
 
-\emph{Logical coherence} is the agreement between the logical relations 
-expressed among a response's claims and their truth values. Satisfied relations 
-contribute positively to coherence, while violated relations contribute negatively. 
-This notion is truth-functional: an implication is violated only when its premise 
-is true and its conclusion false, without assessing premise relevance or inferential 
-validity. The \emph{Logical Coherence Score} (LCS) represents these relations as 
-weighted constraints in a Markov random field over claim truth values. It quantifies 
-the weight of evidence \citep{good1950} that the relations provide for the assigned 
-truth values, mapped to a bounded scale \citep{anoncoherence}.
+We define \emph{logical coherence} as agreement between the logical relations expressed 
+among a response's claims and their truth values. Satisfied relations support coherence, 
+while violated relations undermine it. This notion is truth-functional: an implication 
+is violated only when its premise is true and its conclusion false, regardless of 
+premise relevance or inferential validity. The \emph{Logical Coherence Score} (LCS) 
+encodes these relations as weighted constraints in a Markov random field over 
+claim truth values and measures their weight of evidence \citep{good1950} in favor 
+of the assigned truth values, on a bounded scale \citep{anoncoherence}.
 
-
-To the best of our knowledge, no benchmark directly tests whether evaluators track 
-logical coherence in this truth-functional sense, motivating LoCoBench. Existing benchmarks assess related 
-properties: discourse coherence focuses on organization and flow \citep{barzilay,gcdc}, 
-consistency on contradictions \citep{contradoc}, and LLM judges on overall response 
-quality \citep{geval,zheng2023judge}. LoCoBench builds on discourse-coherence evaluation, 
-which compares texts with controlled perturbations such as sentence shuffles \citep{barzilay,laban2021}, 
-and perturbation-based metric evaluation, which tests whether scores respond as 
-expected to targeted edits \citep{checklist,sai2021}. Unlike these approaches, 
-LoCoBench modifies logical relations among fixed claims, testing whether scores 
-increase when relations improve and remain stable when relations are preserved.
-LCS and its relation miner come from the companion paper; this paper contributes the benchmark,
-its evaluation protocol and the human study. Because the expected orders follow from the same
-framework, LCS on the gold graphs is a construction check, and any score that rewards supports
-and penalizes conflicts recovers those orders.
+To our knowledge, no benchmark directly tests whether evaluators track logical coherence 
+in this truth-functional sense. Existing benchmarks assess related properties: 
+discourse coherence emphasizes organization and flow \citep{barzilay,gcdc}, 
+consistency focuses on contradictions \citep{contradoc}, and LLM judges assess 
+overall response quality \citep{geval,zheng2023judge}. Motivated by controlled 
+perturbations in discourse-coherence evaluation \citep{barzilay,laban2021} and 
+metric testing \citep{checklist,sai2021}, we introduce the LoCoBench benchmark, which varies 
+logical relations while holding claims fixed. It tests whether scores increase 
+as relations improve and remain stable when relations are preserved.
 
 We make four contributions: 
 \begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt] 
-  \item \textbf{LoCoBench} (\S\ref{sec:ladders}), comprising \lbItems{} responses across \lbFamilies{} families, 
-  organized into three-version ladders of five types, with exact graph checks of the intended
-  orders and a model committee validating their realization in prose. 
+  \item \textbf{LoCoBench} (\S\ref{sec:ladders}): \lbItems{} responses across \lbFamilies{} answer
+  families, organized into \lbLadders{} three-version ladders that share their claims and truth
+  labels and differ only in a few passages. The \nIncLadders{} increasing ladders remove conflicts,
+  add inference links, or replace derivations of false claims with refutations, and should
+  receive increasing scores. The \nInvLadders{} invariant ladders reorder paragraphs or reword
+  entailments and should receive equal scores. 
   \item \textbf{An evaluation protocol} (\S\ref{sec:task}) that scores responses independently 
-  and distinguishes ordering (joint pass, rise), exact stability (kept), and the 
-  magnitude of score differences (separation). 
-  \item \textbf{An empirical study} (\S\S\ref{sec:reference}--\ref{sec:targeted}) comparing a \dzSweepModelsWord{}-model 
-  judge sweep, LCS, and \dzSurfaceBaselinesWord{} surface baselines. Holistic ratings miss most
-  small relational edits, relation graphs from strong extractors recover them under LCS and a
-  signed sum alike, and every model-based evaluator moves on relation-preserving edits;
-  diagnostics examine call budgets, rerun noise, inputs and localization. 
-  \item \textbf{A pre-registered human study} (\S\ref{sec:study}) with \srReaders{} annotators 
-  that supports the edited links and the declared orders, with the order of conflict removal
-  the least secure. 
+  and distinguishes ordering (joint pass, rise), exact stability (kept), and whether increases
+  exceed the changes on relation-preserving edits (separation). 
+  \item \textbf{An empirical study} (\S\ref{sec:reference}--\ref{sec:targeted}) comparing a \dzSweepModelsWord{}-model 
+  judge sweep, LCS, and \dzSurfaceBaselinesWord{} surface baselines. Single-response judges
+  order at most \rfSweepSingleJointMax\% of increasing ladders, mostly through ties, and fewer
+  than a post-hoc marker count. With strong relation extractors order, both LCS and a signed 
+  sum order most ladders. All model-based evaluators vary on relation-preserving edits,
+  largely rue to rerun noise. Diagnostics also examine equal call budgets, rating scale and
+  localization. 
+  \item \textbf{A human study} (\S\ref{sec:study}) with \srReadersAll{} annotators, who read
+  \srHOneRate\% of the admitted edits as intended and, by majority, favor the declared order on
+  \srTwoAgreeRate\% of increasing pairs, with the weakest agreement on conflict removal. 
 \end{itemize} 
 
-The benchmark is synthetic and its labels are model-derived; people checked the edited links
-and orders on a sample, but not the truth labels. The results characterize controlled tests
-rather than accuracy on natural responses.
+% The benchmark is synthetic and its labels are model-derived. The results characterize controlled tests
+% rather than accuracy on natural responses.
 
 % LoCoBench is synthetic and uses model-derived labels; its results therefore 
 % characterize performance under controlled perturbations rather than accuracy on natural responses.
@@ -105,8 +98,9 @@ automatic metrics \citep{discoscore,steenmarkert}, and annotated or rated in gen
 texts and summaries \citep{cohesentia,snac,summeval}. These works target
 organization and flow, which LoCoBench changes only through relation-preserving
 edits that should leave scores unchanged. Consistency work detects contradictions
-within a response or against a source \citep{summac,frank,selfcheckgpt,mundler2024}
-and among a model's beliefs \citep{beliefbank,elazar2021,concord}. It flags
+within a response \citep{mundler2024}, across sampled responses \citep{selfcheckgpt} or against a
+source \citep{summac,frank}, and
+among a model's beliefs \citep{beliefbank,elazar2021,concord}. It flags
 violated relations but does not test whether a score orders responses that share
 their claims and truth labels. Weighted logical constraints over truth values are also the basis
 of Markov logic, probabilistic soft logic and consistency-based reasoning
@@ -115,14 +109,14 @@ related probabilistic coherence measures \citep{shogenji1999,fitelson2003,bovens
 
 \paragraph{Reasoning and argumentation.}
 Reasoning benchmarks test whether models derive conclusions from stated premises
-\citep{ruletaker,proofwriter,folio,logicnli,prontoqa,logicbench}, and reasoning-chain metrics and
-verifier benchmarks score the validity of individual steps
-\citep{entailmentbank,roscoe,receval,reveal,lightman2024,processbench}. Argument mining and quality
+\citep{ruletaker,proofwriter,entailmentbank,folio,logicnli,prontoqa,logicbench}, and reasoning-chain
+metrics and verifier benchmarks score the validity of individual steps
+\citep{roscoe,receval,reveal,lightman2024,processbench}. Argument mining and quality
 assessment analyze argument structure, relevance and sufficiency
 \citep{stab2017,wachsmuth2017}, and fallacy detection classifies flawed reasoning
-\citep{jin2022}. Logical coherence is different: its relation inventory draws on
-discourse annotation \citep{pdtb}, but only relations with a truth-functional
-reading count.
+\citep{jin2022}. Logical coherence judges neither validity nor argument quality, only whether
+stated relations agree with the truth labels; its relation inventory draws on discourse
+annotation \citep{pdtb}, keeping only relations with a truth-functional reading.
 
 \paragraph{Testing evaluators.}
 Minimal-edit tests probe models with minimal pairs \citep{blimp}, contrast sets and
@@ -219,10 +213,11 @@ stance-preserving decoy pairs, all from \txDecoyGeneratorsWord{} generator
 uncontrolled, so the benchmark is not shown to be free of shortcuts.
 
 \paragraph{Human validation.}
-The human study covers \srFamilies{} families for Task 2 with two or three readers per item. It
+The human study covers \srFamilies{} families for Task 2 with three registered readers per item. It
 checks the edited links and the direction of the declared orders in a side-by-side task with the
 edits highlighted; it does not check truth labels, \cp{order} ladders or how hard the edits are
-to detect in a single response, and one reader systematically opposes the \cp{conflict} order.
+to detect in a single response. One reader systematically opposes the \cp{conflict} order and
+another judges every \cp{chain} pair equal.
 
 \paragraph{What the measures can show.}
 Headroom for strong graph-based evaluators is limited: LCS with GPT-6 relation

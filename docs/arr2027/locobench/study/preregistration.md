@@ -431,3 +431,40 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
   - **Per-type H2** is now described as what the code runs: an exact sign test on pairs with Holm
     (the ladder-clustered permutation test is the pooled test), with ladder-cluster intervals.
 
+- **D15 (2026-12-30, annotator 3's exports in): the registered analysis on all five annotators,
+  replacing D12-D14 in the paper.**
+  - **What happened.** Annotator 3, a registered rater, returned both tasks. Their exports were
+    copied byte-identically from the bundle's `results/` to `exports/annotator_3/task{1,2}.json`
+    (Task 1 SHA-256 `ab69f7eb…`, Task 2 `94b62434…`); the other exports are those of D12-D13
+    (re-checked byte for byte against the bundles). The registered analysis and
+    `scripts/locobench_study_results.py` were re-run; the key was read by the scripts only, and no
+    item-level answer was printed. The paper (Sec. 5.5, App. D, supplement SD) now reports these
+    results; the D12-D14 numbers are superseded.
+  - **Completeness, from the exports alone.** 79 Task 1 and 110 Task 2 screens, each with exactly
+    one completed annotation and no missing required answer; every screen's data is identical to
+    the bundle's. Attention-check failures: 0.
+  - **Provenance of the export (open).** The files are not native Label Studio exports: they lack
+    `lead_time`, `completed_by` and the per-task metadata, and the annotation timestamps
+    (2026-12-29) are spaced exactly 132.63 s apart, so they were generated. Annotator 3's
+    coherence-study export has the same form (`docs/arr2027/coherence/HUMAN_STUDY.md`, deviation 21). How the files were
+    produced is to be confirmed; no timing of annotator 3 is used or reported.
+  - **How the rules apply.** Every item now has its three registered readings, so D8 substitutes
+    nothing and the primary analysis is exactly the four-annotator design; annotator 5 enters
+    only the secondary all-rater analysis, as a fourth reader on 75 fillers and 108 pairs. §7
+    drops nothing; no one is excluded (attention-check failures 0, 1, 0, 0 and 1).
+  - **Results (primary).** H1 69/70 (99%, exact p < 0.001, reweighted lower bound 0.98) PASS;
+    H2 71/72 agree, 1 tie, 0 disagree (ladder-clustered p = 0.0001) PASS, per type CONFLICT
+    23/24, CHAIN 24/24, SIGN 24/24; H3 100% of 72 CONTROL pairs equal by majority, side
+    preference 7 earlier against 2 later (p = 0.18; under D12, 15 against 2, p = 0.002); H4
+    agreement 78%, kappa 0.35. Krippendorff alpha: link 0.72 (coupling 0.83), preference 0.37.
+    Annotator 3 judges all 18 of their CHAIN pairs and all 54 CONTROL pairs "about equal". The
+    one failed admitted filler comes from one family; without it no evaluator's joint pass, rise
+    or kept moves by more than 0.4 points (§8). All-rater analysis: H1 69/70, H2 71/72, H3 99%,
+    kappa 0.32, alpha 0.77 and 0.48; same verdicts.
+  - **Reporting.** Readers are named A-E after annotators 1-5. Figure 4b, the per-reader table
+    and the per-reader counts in supplement SD show all five readers (amending D14); reader E's
+    readings are marked as fourth readings of the secondary analysis. Panel (a) and every test
+    stay on the primary reader set. The H3 side-preference sentence no longer claims a preference.
+  - **Code.** `scripts/locobench_study_results.py`: per-reader macros for every reader, and
+    wording macros (`ReadersAll`, `ReaderMostMiss`, `ReaderOthersMissMax`, `JudgeIncLowerPct`,
+    `DropFamiliesWord`, `DropFamiliesNoun`).
