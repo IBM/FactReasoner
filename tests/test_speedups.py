@@ -518,7 +518,7 @@ class TestLazyPageFetch:
             "u0": "",  # empty
             "u1": "Access Denied. 403 Forbidden.",  # restriction notice
             "u3": TimeoutError("slow site"),  # failed fetch
-            "u4": "A page mentioning chatgpt here. " * 20,  # blocklisted
+            "u4": "A Hugging Face dataset viewer page. " * 20,  # blocklisted
         }
         results, fetched = self._run(pages)
         assert [r["link"] for r in results] == ["u2", "u5", "u6"]
@@ -540,7 +540,7 @@ class TestLazyPageFetch:
         import random
 
         rng = random.Random(0)
-        kinds = ["good", "empty", "denied", "error", "chatgpt"]
+        kinds = ["good", "empty", "denied", "error", "hfviewer"]
         for _ in range(200):
             n, top_k = rng.randint(0, 15), rng.randint(1, 5)
             pages = {}
@@ -551,7 +551,7 @@ class TestLazyPageFetch:
                     "empty": "",
                     "denied": "403 Forbidden",
                     "error": TimeoutError("x"),
-                    "chatgpt": "chatgpt " * 50,
+                    "hfviewer": "dataset viewer " * 50,
                 }[k]
             results, _ = self._run(pages, top_k=top_k, n=n)
             # The eager rule: the first top_k valid hits in rank order; if there

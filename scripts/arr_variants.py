@@ -67,6 +67,7 @@ sys.path.insert(0, os.path.join(REPO, "scripts"))
 sys.path.insert(0, os.path.join(REPO, "src"))
 
 import arr_coherence_eval as ev  # noqa: E402
+from fact_reasoner.lcs.variants import ces_from_l0  # noqa: E402
 
 VIOLATED = ev.VIOLATED
 COUPLINGS = tuple(VIOLATED)  # entailment, equivalence, co_necessity, contradiction, exclusive
@@ -899,6 +900,7 @@ def write_macros(path, R):
         t = ex["tot"]
         m(f"va{tag}Sum", sg(t["ssum"]))
         m(f"va{tag}Cl", sg(t["clause"]))
+        m(f"va{tag}Ces", f"{ces_from_l0(t['clause']):.3f}")  # CES = sigma(Lambda^cl), Def. def:ces
         m(f"va{tag}Ind", sg(t["indep"]))
         m(f"va{tag}Lam", sg(t["lambda"]))
         m(f"va{tag}Kl", f"{t['kl']:.2f}")

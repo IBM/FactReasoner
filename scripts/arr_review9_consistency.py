@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.join(REPO, "scripts"))
 
 import arr_review8_family as F  # noqa: E402
 import arr_review8_judges as J  # noqa: E402
+from fact_reasoner.lcs.variants import ces_from_l0  # noqa: E402
 
 E = J.E
 A = F.A
@@ -54,9 +55,9 @@ READ = {  # key -> (tag, label, unit?)
     "count": ("Count", "signed count", False),
     "wsum": ("Wsum", "signed weight sum", False),
 }
-#: Readings that are not on [0, 1] but still get the tau columns, on their own scale (tau = TOL nats
-#: for clause evidence, App. K); pair_rows already decides ok_tol on that scale.
-TOL_OWN_SCALE = {"L0"}
+#: Readings that are not on [0, 1] but still get the tau columns. Clause evidence is reported as
+#: CES = sigma(Lambda_0) (Def. def:ces): signs and ties are decided on Lambda_0, tau = TOL on CES.
+TOL_ON_CES = {"L0"}
 
 
 def is_viol_step(r):
@@ -133,11 +134,15 @@ def main() -> int:
         for key, (rtag, rlab, unit) in READ.items():
             vkey = "cs" if key == "Linf" else key
             val = {i: s[vkey] for i, s in sc.items()}
-            rows = E.pair_rows(ladders, lambda i: val.get(i), E.REL_TIE,
-                               (lambda i: val.get(i)) if unit else None, rel=True)
+            if key in TOL_ON_CES:
+                tolv = {i: ces_from_l0(v) for i, v in val.items()}
+                tol_fn = tolv.get
+            else:
+                tol_fn = (lambda i: val.get(i)) if unit else None
+            rows = E.pair_rows(ladders, lambda i: val.get(i), E.REL_TIE, tol_fn, rel=True)
             res[f"arm:{arm}:{key}"] = dict(tag=ARM_TAG[arm] + rtag, label=f"{rlab}, {arm}",
                                            group="ours",
-                                           metrics=split_metrics(rows, unit or key in TOL_OWN_SCALE))
+                                           metrics=split_metrics(rows, unit or key in TOL_ON_CES))
             pair_rows[f"arm:{arm}:{key}"] = rows
         u = [s["U"] for s in sc.values()]
         res[f"arm:{arm}:Linf"]["U_pos"] = int(sum(x > 1e-12 for x in u))

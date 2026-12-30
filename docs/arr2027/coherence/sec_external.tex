@@ -48,15 +48,15 @@ detector that adds the missing conflicts raises $\CS$'s rates to \pctr{\imCsCdCo
 \pctr{\imCsCpCombinedPct}\% (supplement).
 
 \paragraph{Discourse coherence and order.} Our scores measure logical rather than discourse coherence. On
-SummEval, neither $\CS$ ($\rho=\rnSeCsRho$), nor $\LCS$ ($\rho=\extSeRhoCohGpt$) tracks expert coherence
-ratings, unlike G-Eval ($\rho=\extSeJudgeRhoCoh$; Figure~\ref{fig:natural}). Only \rnSeWithConflict{} of
+SummEval, neither $\CS$ ($\rho=\rnSeCsRho$), nor $\LCS$ ($\rho=\extSeRhoCohGpt$) tracks expert discourse coherence
+ratings, unlike G-Eval ($\rho=\extSeJudgeRhoCoh$). Only \rnSeWithConflict{} of
 \rnSeN{} summaries contain a mined conflict, leaving $\CS$ nearly constant. Experts also penalize redundancy
-($\rho=\extSeCountRestateRhoCohGpt$ for the number of restatements), whereas $\LCS$ and clause evidence
+($\rho=\extSeCountRestateRhoCohGpt$ for the number of restatements), whereas $\LCS$ and $\CES$
 reward it as support (App.~\ref{app:ext-logical}). Paragraph permutation degrades discourse coherence
 without changing logical coherence. $\CS$ remains within $\tau$ for
 \ormLocoPermInvCsGpt\% of LoCoBench and \ormCdPermInvCsGpt\% of ContraDoc texts, comparable to
 re-mining the originals (Figure~\ref{fig:natural}b). In contrast, $\LCS$ preserves \extLocoPermInvGpt\% and
-\extCdPermInvGpt\%, and clause evidence \ormLocoPermInvClGpt\% and \ormCdPermInvClGpt\%, as
+\extCdPermInvGpt\%, and $\CES$ \ormLocoPermInvClGpt\% and \ormCdPermInvClGpt\%, as
 re-extraction changes their support terms. G-Eval preserves \extLocoPermInvJudge\% and
 \extCdPermInvJudge\%, reflecting sensitivity to the order (App.~\ref{app:ext-order}).
 
@@ -72,14 +72,15 @@ contain a mined conflict.
 
 \paragraph{Verdicts on natural text.} With correct verdicts, $\CS$ separates false derivations from
 valid ones in natural text, but end to end it is only as good as the verifier. In \rbNAnswers{} ExpertQA
-answers with expert claim labels, we insert ``That $F$ follows from the fact that $T$.'' for an
-incorrect $F$ and a correct $T$, or a correct conclusion instead; the miner extracts every insertion.
-At the expert verdicts $\CS$ falls on \pctr{\rbDfExpCsFall}\% of the false derivations and
-\pctr{\rbDtExpCsFall}\% of the true ones, more selectively than the 1--5 judge with verdicts
+answers with expert labels, we insert ``That $F$ follows from the fact that $T$.'' for an
+incorrect $F$ and a correct $T$, or a correct conclusion; the miner extracts every insertion.
+At the expert verdicts $\CS$ falls on \pctr{\rbDfExpCsFall}\% of false and
+\pctr{\rbDtExpCsFall}\% of true derivations, more selectively than the 1--5 judge with verdicts
 (\pctr{\rbJudgeAbsDfFall}\% and \pctr{\rbJudgeAbsDtFall}\%),
-but never when every claim is read as true. With an evidence-aware GPT-6 verifier, which flags only
-\pctr{\rbDfVerFlagsFPct}\% of the false conclusions, the rates drop to \pctr{\rbDfPipeCsFall}\% and
-\pctr{\rbDtPipeCsFall}\% (App.~\ref{app:eqa-verdict}).
+but never when every claim is read as true. With GPT-6 or FactReasoner verdicts, which flag
+\pctr{\rbDfVerFlagsFPct}\% and \pctr{\fqVerFFlag}\% of false conclusions, $\CS$ falls on
+\pctr{\rbDfPipeCsFall}\% and \pctr{\fqDfHardCsFall}\% of false and \pctr{\rbDtPipeCsFall}\% and
+\pctr{\fqDtHardCsFall}\% of true derivations (App.~\ref{app:eqa-verdict}).
 
 \subsection{Human Study}
 \label{sec:exp-human}
@@ -97,11 +98,11 @@ marked true or false, that differ in one edit, choosing the better version or ``
 first block of \hxItemsNaive{} pairs came without our definition of logical coherence. Annotators share the family's penalty for conflicts
 but not its credit for support (Figure~\ref{fig:human}). They judge deriving a false claim from a
 true one worse than leaving it unlinked (\hxSignDeriveLcs\% of judgments; \hxNaiveSignDeriveLcs\%
-without the definition) and mostly prefer refuting a false claim (\hxSignRefuteLcs\%), but rate added
+without the definition) and prefer refuting a false claim more often than not (\hxSignRefuteLcs\% against \hxSignRefuteOther\%), but rate added
 support as about equal (\hxRepetitionTie\% for a new inference) and reject a non-sequitur
 (\hxNonseqOther\%) and an inference between two false claims (\hxFfDeriveOther\%), which every member
 counts as satisfied. The preregistered tests agree: the sign-rule test holds (Holm
 $p=\hsHFourPHolm$), and both tests of how $\LCS$ discounts support fail (design: App.~\ref{app:human}). $\CS$, which credits no support, therefore agrees with the item majorities most
-often (\rtHsMeanHypLinfStrict\%, against \rtHsMeanHypLinStrict\% for clause evidence,
+often (\rtHsMeanHypLinfStrict\%, against \rtHsMeanHypLinStrict\% for $\CES$,
 \rtHsMeanHypLcsStrict\% for $\LCS$ and \rtHsMeanHypPrecStrict\% for factual precision; exploratory).
 Agreement among annotators is low ($\alpha_K=\hsAlphaA$), so only strong preferences are detectable.

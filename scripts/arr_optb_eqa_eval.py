@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.join(REPO, "src"))
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 
 import arr_review8_family as F  # noqa: E402
+from fact_reasoner.lcs.variants import ces_from_l0  # noqa: E402
 from fact_reasoner.exteval import adapters as AD  # noqa: E402
 
 A, E = F.A, F.E
@@ -91,7 +92,7 @@ def worlds(it, ver):
 
 def scores(g, x, n):
     fam, U, Cx, _ = F.family(n, g, x, alphas=(0.0, 1.0, math.inf))
-    return {"cs": math.exp(fam[math.inf]), "lcs": A.lcs_flat(fam[1.0], n), "cl": fam[0.0],
+    return {"cs": math.exp(fam[math.inf]), "lcs": A.lcs_flat(fam[1.0], n), "cl": ces_from_l0(fam[0.0]),
             "ccount": -float(sum(not A.is_support(r, x) for r in g)), "U": U}
 
 
@@ -149,7 +150,7 @@ def main() -> int:
                     continue
                 for sc in ("cs", "lcs", "cl", "ccount"):
                     d = S[eid][w][sc] - S[o["id"]][w][sc]
-                    # clause evidence (nats): tau on its own scale, as App. K
+                    # clause evidence is reported as CES = sigma(Lambda_0): tau on (0, 1), as CS and LCS
                     thr = TAU if sc in ("cs", "lcs", "cl") else 1e-12
                     out = 1 if d > thr else (-1 if d < -thr else 0)
                     rows[(kind, w, sc, "all")].append(out)

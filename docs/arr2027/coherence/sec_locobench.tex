@@ -15,14 +15,14 @@ Ladders are included only when their gold graphs satisfy the declared ordering, 
 of at least $0.05$ nats in $\Lambda_1$ for increasing ladders. Thus, gold-graph results 
 validate the implementation rather than measure accuracy. The benchmark has 
 \sThreeItems{} responses, each with \alClaimsMin--\alClaimsMax{} claims, of 
-which \alFalseMin--\alFalseMax{} are false. Gold truth labels give the verdict world.
+which \alFalseMin--\alFalseMax{} are false. Gold truth labels give the verdict world (App.~\ref{app:results}).
 
 
 \paragraph{Setup.} The ladders yield \sThreeNIncPairs{} \emph{Increase} and \sThreeNInvPairs{}
 \emph{Invariance} pairs. A score passes an Increase pair if it rises and an Invariance pair if it is
-unchanged, up to a relative tie of $\sThreeRelTie$; a tolerance $\tau=\sThreeTol$ on $[0,1]$ scales gives
+unchanged, up to a relative tie of $\sThreeRelTie$; a tolerance $\tau=\sThreeTol$ on the $[0,1]$ scale of every score gives
 the effect-size views (App.~\ref{app:setup-details}). On the gold graphs, the \rqNViol{}
-\emph{conflict-removing} increases (\cp{conflict} and the \cp{sign} steps from the derivation) lower the
+\emph{conflict-removing} increases (\cp{conflict} and the two \cp{sign} steps out of the derivation rung) lower the
 violation cost, and the \rqNSupp{} \emph{support-only} ones (\cp{chain} and the refutation step) only
 add support, which $\CS$ does not credit by design. We score gold graphs and graphs mined by two miner--LLM
 combinations (ten in App.~\ref{app:loco-mined}; models in Table~\ref{tab:model-ids}). 
@@ -31,8 +31,8 @@ discourse-marker count, cohesion proxies \citep{discoscore}, and GPT-6 judges, n
 \citep{geval} and a direct 1--5 rating (means of five runs), a 1--5 rating given the claims and
 verdicts (three runs), and a 0--100 rating given them (five calls). A pairwise judge that sees both
 rungs and the verdicts is a control for the difficulty of the task (App.~\ref{app:judges}).
-Figure~\ref{fig:ladders} summarizes the results; Figures~\ref{fig:ladders-miners}
-and~\ref{fig:ladders-sweep} in the appendix give them for every miner and judge.
+Figure~\ref{fig:ladders} presents results with GPT-6, while Figures~\ref{fig:dominance},~\ref{fig:ladders-miners}
+and~\ref{fig:ladders-sweep} in the appendix report additional models (miners and judges).
 
 \begin{figure*}[t]
 \centering
@@ -49,37 +49,42 @@ Whiskers: 95\% family-bootstrap intervals. All miners: Figure~\ref{fig:ladders-m
 \label{sec:exp-polarity}
 \label{sec:exp-baselines}
 
-\paragraph{Gold and mined graphs.} On gold graphs every member rises on every conflict-removing
-increase and keeps every invariance; $\CS$ ties on the support-only increases, and $\LCS$ and clause
-evidence rise on all \sThreeNIncPairs{} increases as Theorem~\ref{thm:mono} guarantees. 
+\paragraph{Gold and mined graphs.} On gold graphs every coherence score rises on every conflict-removing
+increase and keeps every invariance; $\CS$ ties on the support-only increases, and $\LCS$ and $\CES$
+rise on all \sThreeNIncPairs{} increases as Theorem~\ref{thm:mono} guarantees. 
 With GPT-6 graph-level graphs $\CS$ rises on \pctr{\rqGraphGptCsViolRise}\% of the conflict-removing
 increases and keeps \pctr{\rqGraphGptCsKept}\% of the invariances, and the DeepSeek and Muse
 graph-level miners come close (\pctr{\rqGraphDeepseekCsViolRise}--\pctr{\rqGraphMuseCsViolRise}\% and
 \pctr{\rqGraphDeepseekCsKept}--\pctr{\rqGraphMuseCsKept}\%). The other seven (all pairwise miners,
 and graph-level gpt-oss and Llama~3.3) do worse: \pctr{\rqPairDeepseekCsViolRise}--\pctr{\rqGraphOssCsViolRise}\%
 and \pctr{\rqGraphLlamaCsKept}--\pctr{\rqGraphOssCsKept}\% (Figure~\ref{fig:ladders-miners}). The gap comes from the graphs, 
-not the score: none of our coherence scores falls on a pair whose mined graphs are ordered as declared, and every fall lies on an
-incomparable or reversed pair (Figure~\ref{fig:dominance}). $\LCS$ and clause evidence rise on the
+not the score: none of our scores falls on a pair whose mined graphs are ordered as declared, and every fall lies on an
+incomparable or reversed pair (Figure~\ref{fig:dominance}). $\LCS$ and $\CES$ rise on the
 same \pctr{\rqGraphGptLcsViolRise}\% of conflict-removing increases and also on
 \pctr{\rqGraphGptLcsSuppRise}\% and \pctr{\rqGraphGptClSuppRise}\% of the support-only ones, but keep
 only \pctr{\rqGraphGptLcsKept}\% and \pctr{\rqGraphGptClKept}\% of the invariances: re-mining a
-reordered or reworded response mostly changes its supports, which $\CS$ ignores.
+reordered or reworded response mostly changes its supports, which $\CS$ ignores. At $\tau$, $\CES$
+resolves fewer support-only steps than $\LCS$ (\pctr{\rqGraphGptClSuppRiseTol}\% against
+\pctr{\rqGraphGptLcsSuppRiseTol}\%) but keeps more invariances (\pctr{\rqGraphGptClKeptTol}\% against
+\pctr{\rqGraphGptLcsKeptTol}\%), because it saturates near $1$ on dense graphs (App.~\ref{app:ces}).
 
 \paragraph{The family and counts.} Every finite $\alpha$ behaves alike: on GPT-6 graphs
 $\Lambda_\alpha$ rises on \pctr{\rfFmGraphGptTwoIncPct}--\pctr{\rfFmGraphGptQuarterIncPct}\% of all
 increases for $\alpha\in\{0,\frac14,\dots,4\}$ and keeps \pctr{\rfFmGraphGptOneInvPct}\% of the
-invariances (App.~\ref{app:equiv}). Two counts in Figure~\ref{fig:ladders} are ablations that keep the mined relations
+invariances (App.~\ref{app:equiv}). Two counts in Figure~\ref{fig:ladders} (shown in orange) are ablations that keep the mined relations
 but drop the score. The unweighted \emph{conflict count}, $\CS$ with all weights equal, matches $\CS$
 here (\pctr{\rqGraphGptCcountViolRise}\% and \pctr{\rqGraphGptCcountKept}\%; App.~\ref{app:cs-arms}),
 since LoCoBench's edits add or delete whole relations, but it ignores weights: on ExpertQA
 (\S\ref{sec:exp-external}), where re-mining shifts conflict weights, it falls on
 \pctr{\rbDfExpCcFall}\% of the inserted false derivations against \pctr{\rbDfExpCsFall}\% for $\CS$
-(App.~\ref{app:eqa-verdict}). A \emph{signed count} of supports minus conflicts keeps
-\pctr{\rqGraphGptCountKept}\% of the invariances, and the mean of its rise rate on all declared
-increases and its invariance rate is \rqGraphGptCountJointAll{} (App.~\ref{app:split}), above the three members, but writing an
-equivalence as two entailments changes \rzChangedCountMin--\rzChangedCountMax\% of its decisions and
-none of $\CS$'s (App.~\ref{app:reencode}). Making relations explicit thus drives most of the gain;
-R1 and R2 make the score robust to how those relations are weighted and encoded.
+(App.~\ref{app:eqa-verdict}). The \emph{signed count}, supports minus conflicts, keeps
+\pctr{\rqGraphGptCountKept}\% of the invariances; averaged with its rise rate on all declared
+increases, this gives \rqGraphGptCountJointAll{} (App.~\ref{app:split}), more than any of the three
+members. It violates R2, however: rewriting an equivalence as two entailments changes
+\rzChangedCountMin--\rzChangedCountMax\% of its decisions and none of $\CS$'s (App.~\ref{app:reencode}). 
+Most of the gain over text baselines and judges thus comes from extracting relations. Our coherence
+scores also use the relation weights, so weakening a conflict raises each of them, while a count moves only
+when a relation appears or disappears.
 
 \paragraph{Baselines and judges.} No text baseline rises on more than
 \pctr{\rqBCtlMarkersViolRise}\% of conflict-removing increases, while factual precision ties on
@@ -90,7 +95,9 @@ on \pctr{\rqFineGptFiveViolFall}--\pctr{\rqFairAbsViolFall}\%, but preserve only
 Averaging the rise and invariance preservation rates yields
 \pctr{\rqFineGptFiveJointViol}--\pctr{\rqFairAbsJointViol} for these judges, 
 versus \rqGraphGptCsJointViol{} for $\CS$, \rqGraphGptLcsJointViol{} for $\LCS$ and
-\rqGraphGptClJointViol{} for clause evidence. The pairwise judge serves as a control for task difficulty,
-since it compares both responses. All results assume gold
-claims and verdicts; verdict errors propagate to the member scores through $C_\R(\xs)$ (App.~\ref{app:loco-verdicts}).
+\rqGraphGptClJointViol{} for $\CES$. The pairwise judge controls for task difficulty
+by directly comparing both responses rather than assigning scores. 
+
+% All results assume gold
+% claims and verdicts; verdict errors propagate to the member scores through $C_\R(\xs)$ (App.~\ref{app:loco-verdicts}).
 

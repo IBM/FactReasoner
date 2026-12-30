@@ -36,7 +36,7 @@ PAIRS = os.path.join(REPO, "results", "arr2027_review9", "consistency", "pair_ro
 # Our three members, each drawn for two miners: one bar per miner, coloured by miner.
 MINERS = [("graph_gpt6", "graph-level miner, GPT-6"), ("pair_gptoss", "pairwise miner, gpt-oss")]
 MEMBERS = [("Linf", r"CS ($\alpha\to\infty$)"), ("lcs", r"LCS ($\alpha=1$)"),
-           ("L0", r"clause evidence $\Lambda^{\mathrm{cl}}$ ($\alpha=0$)")]
+           ("L0", r"CES ($\alpha=0$)")]
 ROWS = [("header", "Our coherence scores", None)]
 ROWS += [(f"member:{m}", label, "ours") for m, label in MEMBERS]
 ROWS += [

@@ -32,9 +32,10 @@ $\rho_\R$, $L_\R$ & relative penalty $\Phi_\R(x)/\Phi_\R(\xs)$; penalty gap $-\l
 $C_\R$, $U(\R)$ & weighted violations (violation cost) $-\log\Phi_\R(x)$; intrinsic inconsistency $\min_xC_\R(x)$ \\
 $\Lambda_\alpha$, $K_\alpha$ & family member $-\frac1\alpha\log\E_\pi[\rho_\R^\alpha]$; its support term, $\Lambda_\alpha+C_\R(\xs)$ \\
 $\Llin$, $\Lambda$, $\Lambda_\infty$ & members at $\alpha=0$ (clause evidence, Eq.~\ref{eq:llin}), $1$ and $\infty$ \\
+$\CES$, $\LCS$, $\CS$ & the members on $(0,1)$: $\sigma(\Llin)$ (Def.~\ref{def:ces}), Def.~\ref{def:score}, $e^{\Lambda_\infty}$ \\
 $\Lambda^{\perp}$, $\Ssum$ & linear-time alternatives: $\sum_r\lambda_r$; signed sum \\
-$\eta$ & posterior probabilities used as soft verdicts (App.~\ref{app:twostage}) \\
-$\tau$ & resolution threshold: \sThreeTol{} on the $[0,1]$ scales of $\CS$ and $\LCS$ on LoCoBench, \aeTau{} on each score's own scale on natural text; in the human study, scores in nats (clause evidence, $\Lambda_\infty$) use $0.04$ nats, the same step near $\LCS=\frac12$. Exact ties use a relative tolerance of $\sThreeRelTie$ on LoCoBench (App.~\ref{app:setup-details}) and an absolute $10^{-9}$ on natural text (App.~\ref{app:external}) \\
+$\eta$ & posterior probabilities used as soft verdicts (\S\ref{app:twostage}) \\
+$\tau$ & resolution threshold on the $(0,1)$ scale of every member ($\CS$, $\LCS$, $\CES$): \sThreeTol{} on LoCoBench and \aeTau{} on natural text. Exact ties use a relative tolerance of $\sThreeRelTie$ on LoCoBench (App.~\ref{app:setup-details}) and an absolute $10^{-9}$ on natural text (App.~\ref{app:external}) \\
 \bottomrule
 \end{tabularx}
 \caption{\textbf{Notation.}}
@@ -543,7 +544,7 @@ claim set and prior (Prop.~\ref{prop:lcs-lambda}(iii)). Unlike $\Lambda$, $\LCS$
 diminishing returns, as $\LCS$: it is bounded,
 it reads as a probability, with $\frac12$ as the uninformative point, and it can retain a non-neutral value under confident priors, where $\Lambda$ tends to $0$
 for every fixed graph
-(App.~\ref{app:twostage}). The clause evidence, the $\alpha=0$ member, needs no inference
+(\S\ref{app:twostage}). The clause evidence, the $\alpha=0$ member, needs no inference
 (App.~\ref{app:var-cl}).
 
 \subsubsection{\texorpdfstring{The Range of $\LCS$}{The Range of LCS}}
@@ -659,12 +660,58 @@ The all-false world is never penalized by \ent{}, \eqv{} or \con{}, so forcing a
 or \exc{}. \S\ref{supp:verify} checks it on \vaCeilTrials{} random graphs; for $n=5$ the largest
 $\LCS$ is $\vaCeilMaxFive$, against the bound $\vaCeilBoundFive$.
 
-\subsubsection{Further Properties: Discussion and Attribution}
+\subsubsection{Further Properties of \texorpdfstring{$\Lambda$}{Lambda}, and Attribution}
 \label{supp:further}
+\label{app:further}
+\label{app:proof-props}
+
+\begin{proposition}[Further properties]
+\label{prop:props}
+\label{prop:basic}
+\label{prop:neg}
+\label{prop:sat}
+(i) $\Lambda(\varnothing)=0$ for every $\pi$. (ii) $\Lambda\ge0$ if $\R$ has only supports and
+$\Lambda\le0$ if only conflicts. (iii) If $\R_1$ and $\R_2$ have scopes in disjoint sets of claims,
+$\Lambda(\R_1\uplus\R_2)=\Lambda(\R_1)+\Lambda(\R_2)$. (iv) Replacing a claim by its negation,
+together with its verdict, its prior and every coupling at it, preserves every sign, $\Lambda$ and
+$\LCS$. (v) $\sum_{r\in\Rcon}\log(1-p_r)\le\Lambda(\R)<-\log\pi(\xs)$. (vi) A support's gain is
+at most $-\log\bigl(1-p_r(1-\PR(\xs))\bigr)$. (vii) For $p_r>0$, each further copy of a support adds
+strictly less than the previous one.
+\end{proposition}
+
+\paragraph{Proof of Proposition~\ref{prop:props}, (i)--(iii).} (i) $P_\varnothing=\pi$. (ii) Build $\R$ by adding its
+relations one at a time to $\varnothing$. Each addition of a support raises $\Lambda$ and each
+addition of a conflict lowers it (Lemma~\ref{lem:edit}). (iii) With disjoint scopes the
+unnormalized measure factorizes as
+$\bigl[\pi^{(1)}\prod_{\R_1}\psi\bigr]\bigl[\pi^{(2)}\prod_{\R_2}\psi\bigr]\pi^{(0)}$ over the
+claims touched by $\R_1$, those touched by $\R_2$ and the rest. Hence $Z_\R=Z_{\R_1}Z_{\R_2}$, and
+the conflict sum in Eq.~\ref{eq:lambda} splits. $\square$
+
+\paragraph{Proof of Proposition~\ref{prop:props}(iv).} The map $x\mapsto x'$ that flips coordinate $i$ is a
+bijection of $\{0,1\}^n$. It sends $\xs$ to the new committed world, $\pi(x)$ to the new prior of
+$x'$, since $\pi_i^{x_i}(1-\pi_i)^{1-x_i}=(1-\pi_i)^{x'_i}\pi_i^{1-x'_i}$, and each $\psi_r(x)$ to
+the rewritten relation's $\psi_{r'}(x')$, since negating an endpoint maps the violated set
+cell-wise. Hence $Z_\R$, $\PR(\xs)$ and $\pi(\xs)$ are preserved, and so are $\Lambda$ and $\LCS$;
+$\xs_{e_r}\in V(\kappa_r)$ iff ${\xs}'_{e_{r'}}\in V(\kappa_{r'})$, so signs are preserved. The rewritten
+violated set is again a coupling of Def.~\ref{def:coupling} (App.~\ref{app:negation}). $\square$
+
+\paragraph{Proof of Proposition~\ref{prop:props}, (v)--(vii).} (v) The upper bound is $\PR(\xs)<1$, which holds because every world keeps positive mass when the
+priors lie in $(0,1)$ and the weights in $[0,1)$. The lower bound
+follows from $Z_\R=\E_\pi[\prod\psi]\le1$, since every potential is at most $1$. (vi) For a
+support, $V\not\ni\xs_e$, so $q_r=\PR(x_e\in V)\le1-\PR(\xs)$, and $-\log(1-p_rq_r)$ is
+increasing in $q_r$. (vii) After adding a support $r$ with violation probability $q$, the new
+violation probability is $q'=q(1-p)/(1-pq)<q$ for $p>0$ and $q<1$, so a second copy gains
+$-\log(1-pq')<-\log(1-pq)$. Applied to each copy in turn, the violation probability falls at every
+step, so each further copy gains strictly less than the previous one; since the gains are positive
+and $\Lambda$ is bounded above by (v), their sum converges. $\square$
+
+(i), (ii) and (iv) hold for every member of the family and for both linear-time alternatives, and
+(iii) for every member over disjoint claim sets and for $\Llin$, $\Lambda^{\perp}$ and $\Ssum$ over any
+split of the relations; (v)--(vii) are statements on the $\Lambda$ scale, and by tempering
+(App.~\ref{app:family}) (vii) holds for every $\Lambda_\alpha$ with $0<\alpha<\infty$.
 
 The upper bound of (v), the bounded gain (vi)
-and the diminishing gains (vii) are statements on the $\Lambda$ scale
-(App.~\ref{app:further}). Repeated support also makes $\LCS$ converge, but a nonlinear
+and the diminishing gains (vii) are statements on the $\Lambda$ scale. Repeated support also makes $\LCS$ converge, but a nonlinear
 monotone transform need not preserve diminishing increments. For example, take two fair claims,
 $\xs=(1,1)$, a \con{} and a \cnc{} each of weight $0.99$, then add copies of an \eqv{} of
 weight $0.5$. With zero, one and two copies, $\LCS$ is $1/68$, $3/104$ and $1/18$:
@@ -698,7 +745,7 @@ order-free.
 
 
 \paragraph{Hardness of the partition function.}\label{supp:hardness} The partition function $Z_\R$ is
-\#P-hard to compute in general (App.~\ref{app:further}). This holds even when every relation is a contradiction of one fixed rational
+\#P-hard to compute in general (App.~\ref{app:zcost}). This holds even when every relation is a contradiction of one fixed rational
 weight $p\in(0,1)$: the table of $\psi_{\con}$ has no zero entry and rank $2$, so it is neither of product
 type nor pure affine, and the weighted Boolean \#CSP dichotomy makes the partition function
 \#P-hard \citep{dyer2009weighted}. That dichotomy lets a constraint repeat a variable; the
@@ -773,9 +820,9 @@ satisfied, after which a further satisfied support leaves it unchanged.
 
 \paragraph{What is not forced.} These results fix the class of tables and the readout world for the
 log-ratio readout; they do not make $\Lambda$ the unique score meeting R1 and R2, as
-$\Lambda^{\mathrm{cl}}$ shows. In particular, R2 does not require interaction: the bounds and
-context-dependent gains of $\Lambda$ are additional choices (Apps.~\ref{app:further}
-and~\ref{app:lcs-lambda}), tested in App.~\ref{app:zstress}.
+$\Lambda_0$ shows. In particular, R2 does not require interaction: the bounds and
+context-dependent gains of $\Lambda$ are additional choices (\S\ref{app:further}
+and App.~\ref{app:lcs-lambda}), tested in \S\ref{app:zstress}.
 Any score that is strictly increasing in $\Lambda$ for a fixed prior and
 takes a prior-independent value at $\Lambda=0$ meets them too and is normalized, which is how
 $\LCS$ does. And any
@@ -843,6 +890,82 @@ contradicts five others, lowers it from $\starFiveMMa$ to $\starFiveMMb$, and it
 $\xs=\one$, adding a weak entailment under the row-stochastic tables moves $\Lambda$ by $\wpWeakEntailment$ and a weak contradiction by $\wpWeakContradiction$, both in the wrong
 direction. Under Eq.~\ref{eq:mrf} the same relations move it by $\sdWeakEntailment$ and
 $\sdWeakContradiction$.
+
+\subsubsection{False Premises and a Premise-Gated Variant}
+\label{app:gated}
+
+Every member credits a satisfied support whatever the truth of its premise. Removing that credit by
+gating on the premise breaks R1 and R2 (Limitations). A relation's \emph{source} is its first argument.
+
+\begin{proposition}[False premises]
+\label{prop:falseprem}
+Fix a product prior $\pi$ and $\xs$, and let $\mathcal{G}(\R)$ be the supports of $\R$ whose source claim is
+false at $\xs$.
+\begin{enumerate}[label=(\roman*),leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item A support's credit does not depend on which of its satisfying assignments $\xs$ takes: for a
+  relation $r$ whose claims are in no other relation, its contribution to $\Lambda_\alpha(\R)$ is, by
+  additivity over disjoint claim sets, $\Lambda_\alpha(\{r\})=-\frac1\alpha\log\bigl(1-
+  (1-(1-p_r)^\alpha)\,v_r\bigr)$ whenever $\xs$ satisfies $r$ ($w_rv_r$ for $\alpha=0$;
+  App.~\ref{app:anatomy}). So $F\Rightarrow F$, $F\Rightarrow T$ and $T\Rightarrow T$ earn
+  the same credit, for every member of the family.
+\item The \emph{premise-gated} score $\Lambda^{\mathrm g}_\alpha(\R)=\Lambda_\alpha(\R\setminus\mathcal{G}(\R))$ is
+  $0$ on the empty graph, additive over disjoint claim sets, and weakly monotone under elementary
+  improvements. For $\alpha<\infty$ it rises strictly when a conflict of positive weight is deleted
+  or lowered, or when a support with a true source is added or raised, and it ties when the support
+  has a false source; $\Lambda^{\mathrm g}_\infty$ never falls on a support, ties unless the support
+  raises $U(\R\setminus\mathcal{G}(\R))$ (Proposition~\ref{prop:blind}(v)), and rises strictly on a
+  conflict under the conditions of Proposition~\ref{prop:linf}(iv).
+\item $\Lambda^{\mathrm g}_\alpha$ is not strictly monotone, violates R2, and is not monotone in the
+  order of Definition~\ref{def:order}, even weakly.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The contribution is $\Lambda_\alpha(\{r\})$ because every member adds over disjoint claim sets
+(Theorem~\ref{thm:mono} for $\alpha<\infty$, Proposition~\ref{prop:linf}(ii) for $\alpha=\infty$). If $\xs$ satisfies $r$, then $\Phi_{\{r\}}(\xs)=1$, so $\rho=1-p_r$ on $E_r$ and $1$
+elsewhere, and $\E_\pi[\rho^\alpha]=1-(1-(1-p_r)^\alpha)v_r$; under a product prior, $v_r$ depends
+on the priors of the two claims, not on $\xs$. (ii) Membership in $\mathcal{G}$ is
+decided relation by relation from $\xs$, so $\mathcal{G}(\varnothing)=\varnothing$ and $\mathcal{G}$ splits over disjoint
+claim sets; normalization and additivity follow from Theorem~\ref{thm:mono}, and for $\alpha=\infty$ from
+Proposition~\ref{prop:linf}(ii), which also gives weak monotonicity there. Conflicts are never in
+$\mathcal{G}$, so deleting or lowering one acts on $\R\setminus\mathcal{G}(\R)$ in the same way, and adding or raising a
+support $r$ adds or raises it in $\R\setminus\mathcal{G}(\R)$ unless $r\in\mathcal{G}$, when $\R\setminus\mathcal{G}$ is unchanged.
+Lemma~\ref{lem:order} and Theorem~\ref{thm:mono} give the strict rises for $\alpha<\infty$ and
+Proposition~\ref{prop:linf}(iv) those of $\Lambda^{\mathrm g}_\infty$; the rest are ties, except that a
+support with a true source changes $\Lambda^{\mathrm g}_\infty$ by the change in
+$U(\R\setminus\mathcal{G}(\R))$, which is nonnegative (Proposition~\ref{prop:blind}(v)). For example, at
+$\xs=(1,1,0)$, $\{a\exc b,\ b\exc c\}$ of weight $0.9$ has no gated relation, and adding the satisfied
+$a\exc c$, with source $a$ (true), closes an odd cycle and raises $\Lambda^{\mathrm g}_\infty$ from $\log0.1$ to $0$. (iii)
+Adding a support with a false source is a strict improvement in the order of Definition~\ref{def:order}
+on which $\Lambda^{\mathrm g}_\alpha$ ties. For R2, let $a=0$ and $b=1$ at $\xs$, and take
+$\R=\{a\eqv b\ (p),\ b\exc a\ (q)\}$ with $q>p$, and its equivalent encoding
+$\R'=\{a\Rightarrow b\ (p),\ b\Rightarrow a\ (p),\ b\exc a\ (q)\}$. The \eqv{} and $b\Rightarrow a$ are
+violated and kept; the \exc{} is satisfied with a true source and kept; $a\Rightarrow b$ is satisfied
+with a false source and gated. On $(00,01,10,11)$ the gated $\R$ has $\Phi=(1-q,1-p,1-p,1-q)$ and the
+gated $\R'$ has $(1-q,1-p,1,1-q)$, so $\rho$ is larger for $\R'$ on $(1,0)$ and equal elsewhere, and
+$\Lambda^{\mathrm g}_\alpha(\R)>\Lambda^{\mathrm g}_\alpha(\R')$ for $\alpha<\infty$
+(Theorem~\ref{thm:mono}); for $\alpha=\infty$ the two are $0$ and $\log(1-p)$. (With
+$\{a\eqv b\}$ against $\{a\Rightarrow b,\ b\Rightarrow a\}$ alone the gated sets differ for $\alpha<\infty$
+but tie at $\alpha=\infty$.) For the order, let $(a,b,c)=(1,0,0)$ at $\xs$,
+$\R=\{c\con a\ (0.5)\}$ and $\R'=\{a\eqv c\ (0.8),\ c\exc a\ (0.9)\}$. On $(a,c)\in(00,01,10,11)$,
+$\rho_\R=(1,1,1,0.5)$ and $\rho_{\R'}=(0.5,1,1,0.5)$, so $\R'\scoh\R$. Gating removes both
+satisfied relations, whose source $c$ is false, so $\Lambda^{\mathrm g}_\alpha(\R)=0$, while
+$\Lambda^{\mathrm g}_\alpha(\R')=\Lambda_\alpha(\{a\eqv c\})<0$ for every $\alpha\in[0,\infty]$ ($-\log5$
+for $\alpha=\infty$), since a single violated relation has $\rho\ge1$ everywhere and $\rho>1$ somewhere.
+\end{proof}
+
+Such failures need a re-encoding: over \rgPairs{} random semantic improvements on up to five claims
+built from elementary edits, strengthened couplings and merged parallel supports, with both gating
+rules below and $\alpha\in\{0,1,2\}$, none of \rgChecks{} comparisons falls. The source is also
+undefined for the symmetric couplings (\eqv, \cnc, \con, \exc), so $\Lambda^{\mathrm g}_\alpha$ depends
+on how their scopes are oriented. Gating on
+either endpoint, rather than on the source only, also removes the credit for $T\Rightarrow F$-shaped
+satisfied relations such as a refutation of a falsehood, and so loses the \cp{sign} refutation step
+on LoCoBench (\rfFmGoldGateAnyLamSignRefute{} gold pairs rise). With the source rule, the gated
+$\Lambda$ matches $\Lambda$ on the gold ladders and changes GPT-6 results little
+(it rises on \rfFmGraphGptGateLamInc{} increases and keeps \rfFmGraphGptGateLamInv{} invariances); on the human-study items, it agrees with the majority on
+\rtHsFfDeriveGatedStrict\% of the items that derive one falsehood from another, against
+\rtHsFfDeriveLcsStrict\% for $\LCS$, and like $\LCS$ elsewhere (Table~\ref{tab:human-family}).
 
 \subsubsection{Per-Relation Terms}
 \label{supp:terms}
@@ -928,7 +1051,7 @@ Figure~\ref{fig:terms} draws one relation's term under each score.
 ($v_r=\frac14$) and the two-cell ones ($v_r=\frac12$). Solid and dashed: $\lambda_r$ for a satisfied and
 a violated relation, the term of $\Lambda^{\perp}$ and $\Lambda$ for a lone relation. Dash-dotted: the
 clause-evidence terms $w_rv_r$ and $-w_r(1-v_r)$. The gap is the relation's own information,
-$\lambda_r=\Llin_r-\KL_r$: a support's $\lambda_r$ is capped at $-\log(1-v_r)$ while $w_rv_r$ grows
+$\lambda_r=\Lambda_{0,r}-\KL_r$: a support's $\lambda_r$ is capped at $-\log(1-v_r)$ while $w_rv_r$ grows
 without bound, and a violation costs more under $\lambda_r$. Dotted: $\pm p_r/2$, the terms of
 $\Ssum/2$. The clause and independent evidence share a tangent at $p_r=0$. The dotted $\pm p_r/2$
 lines share it only for the two-cell couplings ($v_r=1/2$).}
@@ -936,8 +1059,8 @@ lines share it only for the two-cell couplings ($v_r=1/2$).}
 \end{figure}
 
 \paragraph{What the per-relation information does.} The step from $\Llin$ to $\Lambda^{\perp}$
-subtracts each relation's own information, $\KL_r\ge0$, so $\lambda_r=\Llin_r-\KL_r\le\Llin_r$ for
-every relation, with $\Llin_r=w_r(v_r-\ind{\xs\in E_r})$ its clause term. A support therefore earns
+subtracts each relation's own information, $\KL_r\ge0$, so $\lambda_r=\Lambda_{0,r}-\KL_r\le\Lambda_{0,r}$ for
+every relation, with $\Lambda_{0,r}=w_r(v_r-\ind{\xs\in E_r})$ its clause term. A support therefore earns
 less than its clause term and is capped at $\lambda_r<-\log(1-v_r)$, whereas $w_rv_r$ grows without
 bound as $p_r\to1$; a conflict costs more than $w_r(1-v_r)$. The cost-to-gain ratio, exactly $3$ for
 one-cell couplings and $1$ for two-cell ones under $\Llin$ and flat priors, becomes
@@ -995,7 +1118,7 @@ of a chain, which need $b=0$ and $b=1$) make them reinforce. $I_\R<0$ on \vaINeg
 graphs of \S\ref{supp:verify} and on Response~A ($I_\R=\vaAI$).
 
 \paragraph{Saturation over copies.} Copies share one violation event, so a second copy of a support earns less
-than the first and a second copy of a conflict costs more (App.~\ref{app:further}). $m$ copies of a
+than the first and a second copy of a conflict costs more (\S\ref{app:further}). $m$ copies of a
 support of weight $p$ act as one of weight $1-(1-p)^m$, so $\Lambda$ converges to $-\log(1-v)$ as
 $m\to\infty$. For $a\Rightarrow b$ at $0.9$ (flat priors, $\xs=\one$), one to five copies give
 $\Lambda=\vaCopyLamOne$, $\vaCopyLamTwo$, $\vaCopyLamThree$, $\vaCopyLamFour$, $\vaCopyLamFive$, against
@@ -1041,11 +1164,29 @@ $P(a=1)$ from $1/2$ to $11/31$, but raises $P(a=1,b=0)$ from $1/4$ to $101/341$.
 Thus the gain of a satisfied $a\Rightarrow b$ increases in this example. A fall in the
 premise marginal alone does not establish the discount when the conclusion is already connected.
 
-\subsubsection{Soft Verdicts}
+\subsubsection{Priors and Soft Verdicts}
 \label{supp:soft}
+\label{app:twostage}
 
-The released scorer uses flat priors by default; posteriors can be supplied as soft verdicts, or as
-priors. Keep the priors and draw the committed world from the posteriors,
+A probabilistic factuality pipeline's posteriors $\eta_i$ can enter the score as the MRF's priors,
+$\pi_i=\eta_i$, or as \emph{soft verdicts}, $\xs\sim\eta$ independently across claims with the priors
+kept flat; the verdict world still comes from thresholding $\eta$ at $\frac12$. As priors, the
+guarantees are those of flat priors, since Theorem~\ref{thm:mono} and Propositions~\ref{prop:clause},
+\ref{prop:linf}, \ref{prop:indep} and \ref{prop:ssum} hold for any priors in $(0,1)$; the posteriors should exclude
+the response's claim--claim relations, which would otherwise count twice, and as they approach
+$\xs$, every $\Lambda_\alpha$ with $\alpha<\infty$ and every $\lambda_r$ tend to $0$ for every fixed
+graph, while $\Lambda_\infty$ and $\Ssum$ do not move. Under soft verdicts, every member is
+$K_\alpha-C_\R(\xs)$ with $C_\R(\xs)=\sum_rw_r\ind{\xs\in E_r}$ (Prop.~\ref{prop:anatomy}), and
+$\Lambda^{\perp}$ and $\Ssum$ are also sums of violation indicators with $\xs$-free coefficients, so
+each expectation replaces every indicator by $\eta(E_r)$: $\E_\eta[\Lambda_\alpha]=K_\alpha-
+\sum_rw_r\eta(E_r)$, e.g.\ $\E_\eta[\Llin]=\sum_rw_r\bigl(v_r-\eta(E_r)\bigr)$. The surrogate of
+\S\ref{app:priors}, $\sigma(\E_\eta\Lambda)$, is in general neither $\E_\eta[\LCS]$ nor
+$\sigma$ of the expected weight of evidence $\E_\eta[\operatorname{logit}\PR(\xs)-\operatorname{logit}\pi(\xs)]$, and no monotonicity claim for a fixed $\xs$ extends automatically to these
+expectations. Likewise $\sigma(\E_\eta\Llin)$ is not $\E_\eta[\CES]$; where the worlds are enumerated
+(ExpertQA with FactReasoner's soft verdicts, App.~\ref{app:eqa-verdict}) we compute the exact $\E_\eta[\CES]$, as for
+$\CS$ and $\LCS$. Proposition~\ref{prop:soft} gives the expectations and \S\ref{supp:twostage} the per-score effect of priors and the limit of $\LCS$ under confident priors.
+
+The released scorer uses flat priors by default. For soft verdicts, keep the priors and draw the committed world from the posteriors,
 $\xs\sim\eta$, independently across claims. Write $\eta(E_r)$ for the probability that the drawn world
 violates $r$; it is the $v_r$ of Table~\ref{tab:vr} with $\eta$ in place of $\pi$.
 
@@ -1073,7 +1214,7 @@ $\eta(E_r)=v_r$.
 
 These are expectations of these scores in nats or signed-weight units, not of $\LCS$.
 The experimental surrogate in Table~\ref{tab:priors} is
-$S_{\mathrm{soft}}=\sigma(\E_\eta\Lambda)$ (App.~\ref{app:twostage}). With $\eta$ a point mass the formulas give the hard scores back. A relation added to the graph changes
+$S_{\mathrm{soft}}=\sigma(\E_\eta\Lambda)$. With $\eta$ a point mass the formulas give the hard scores back. A relation added to the graph changes
 $\E_\eta[\Llin]$ by $w_r(v_r-\eta(E_r))$, positive when $p_r>0$ and the soft verdicts make its violation
 less likely than the prior does, and zero at $p_r=0$.
 
@@ -1154,7 +1295,7 @@ $0.95$ & \vaSoftLamNinetyFive & \vaSoftClNinetyFive & \vaSoftIndNinetyFive & \va
 \noindent A likely support thus lowers the soft $\Lambda$ (and $\Lambda^{\perp}$, which equals it for
 one relation), while the soft $\Llin$ is positive whenever $\eta(E_r)<v_r$; the soft $\Ssum$ ignores
 the priors and credits even a relation the verdicts leave in doubt. On LoCoBench the soft $\LCS$
-column reads $\sigma(\E_\eta\Lambda)$; App.~\ref{app:priors} and Table~\ref{tab:priors} give the
+column reads $\sigma(\E_\eta\Lambda)$; \S\ref{app:priors} and Table~\ref{tab:priors} give the
 results for every condition.
 
 \subsubsection{Choosing a Member: Details}
@@ -1169,9 +1310,10 @@ member by member.
 \toprule
 Reading & Use and boundary \\
 \midrule
-$\Llin$ ($\alpha=0$) & Where support should count, in linear time and with exact per-relation
+$\Lambda_0$, $\CES$ & Where support should count, in linear time and with exact per-relation
 attribution. Every copy of a support earns full credit, so restated support accumulates without
-bound, and doubtful premises are credited in full. Ignores unlinked claims. \\
+bound, and doubtful premises are credited in full. Ignores unlinked claims. On $(0,1)$ as $\CES$, which
+saturates near $1$ on dense graphs, where steps fall within $\tau$. \\
 $\Lambda$ ($\alpha=1$) & Nats, to inspect graph interactions and edit gains; support credit is
 bounded and saturates. Requires exact or approximate inference; ignores unlinked claims. \\
 $\LCS$ & Where support among claims should count, as for essays; report $K_1$ with it. $\Lambda$
@@ -1185,8 +1327,7 @@ a conflict of positive weight is deleted or lowered, provided $U(\R)=0$. Report 
 \caption{\textbf{Choosing a member} (\S\ref{sec:choose}, App.~\ref{app:which}). All meet R1 and R2; $\Lambda_\infty$ is
 strictly monotone only in its conflicts. Whichever is reported, report factual precision and the
 violation cost $C_\R(\xs)$ beside it, and $U(\R)$ where it is positive. None establishes inference validity, calibrated real-world correctness, or an ordering
-guarantee across different claim sets. Local costs are in App.~\ref{app:cost}; weight sensitivity is
-in App.~\ref{app:weight-sensitivity}.}
+guarantee across different claim sets. Weight sensitivity is in App.~\ref{app:weight-sensitivity}.}
 \label{tab:score-choice}
 \end{table}
 

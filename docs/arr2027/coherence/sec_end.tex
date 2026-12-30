@@ -6,7 +6,7 @@
 We formalized logical coherence as agreement between the relations a response draws among its
 claims and the truth values a factuality pipeline commits to, and derived a family of monotone
 scores, each a violation cost plus a support term weighted by one parameter. All members penalize
-conflicts with the truth values, as annotators do; crediting support lets $\LCS$ and clause evidence
+conflicts with the truth values, as annotators do; crediting support lets $\LCS$ and $\CES$
 reward added inferences at a cost in stability, which makes $\CS$ the natural complement to factual
 precision. Across our tests the bottleneck is extracting relations and verdicts, not aggregating them.
 Future work should improve relation and
@@ -19,10 +19,10 @@ rather than a single committed world.
 material constraints: as in material implication \citep{anderson1975}, a support into a true
 conclusion is satisfied by any premise, so the relevance of a premise and the validity of an
 inference are not modeled, and an explicit non-sequitur between true claims earns credit under
-$\LCS$ (App.~\ref{app:nonseq}). A support's credit depends only on whether the committed world
+$\LCS$ (supplementary material). A support's credit depends only on whether the committed world
 satisfies it, so deriving a falsehood from a falsehood earns what deriving a truth from a truth does,
 and a falsehood can support a truth; a premise-gated variant removes that credit at the cost of
-presentation invariance and of monotonicity in the order (Proposition~\ref{prop:falseprem}). $\CS$
+presentation invariance and of monotonicity in the order (supplementary material). $\CS$
 credits no support, so it cannot tell a response that argues for its conclusions from one that only
 asserts them. No member is a fallacy detector (App.~\ref{app:touche}) or a measure of discourse
 coherence or argument quality: missing support is neutral, restating a claim earns support under
@@ -44,20 +44,21 @@ three or more claims and a contradiction within one claim cannot be represented.
 its relation tables and the weights' strength bands are design choices
 (App.~\ref{app:weight-sensitivity}), and the weight clip bounds how much one confident conflict can
 cost, while a support's credit is bounded for $\alpha>0$ (App.~\ref{app:asym}). Our human-study
-hypotheses were registered for $\LCS$; the agreement figures for $\CS$ and clause evidence are
+hypotheses were registered for $\LCS$; the agreement figures for $\CS$ and $\CES$ are
 exploratory, under a brief that asks for ``about equal'' when relations fit the truth values equally
 well. $\CS$'s advantage lies in stability and agreement, not in accuracy on increases: by design it
 ties on support-only ones, and over all declared increases the three members are level
 (App.~\ref{app:split}). The
 support term ignores the verdicts, so in $\LCS$ a relation that refutes a falsehood by citing a claim
 can discount an inference drawn from that claim (Lemma~\ref{lem:contested}); we have no argument that
-this is desirable. For $0<\alpha<\infty$ repeated support gains less, while clause evidence counts each copy
-in full (App.~\ref{app:further}; App.~\ref{app:zstress} for $\LCS$), and near saturation the logistic compresses real steps
-(App.~\ref{app:loco-bytype}). A relation set's intrinsic inconsistency is invisible to every member,
+this is desirable. For $0<\alpha<\infty$ repeated support gains less, while $\Llin$ counts each copy
+in full (App.~\ref{app:repeated}), and near saturation the logistic compresses real steps:
+$\LCS$ near $0$ (App.~\ref{app:loco-bytype}) and $\CES$ near $1$ on dense mined graphs, where most
+support-only steps fall within $\tau$ (App.~\ref{app:ces}). A relation set's intrinsic inconsistency is invisible to every member,
 and R1 forces every member not to fall, $\CS$ included, when a satisfied relation makes the set
 unsatisfiable (Proposition~\ref{prop:blind}), so $U(\R)$ must be reported separately. $\LCS$ needs the partition function
 $Z_\R$, which is \#P-hard in general; it is exact here only because the graphs are small, and
-approximate inference preserves the guarantees only up to the approximation (App.~\ref{app:further}).
+approximate inference preserves the guarantees only up to the approximation (App.~\ref{app:zcost}).
 
 \paragraph{Dependence on extracted relations.} The guarantee concerns the graph, not the text, so the
 pipeline is only as good as its miner. Weaker miners leave more LoCoBench pairs outside the guarantee
@@ -71,14 +72,14 @@ so the verdict world can credit a text that sets a falsehood against a truth as 
 
 \paragraph{Dependence on verdicts.} At the verdict world, the score inherits the factuality
 pipeline's errors: a wrong verdict flips the sign of the relations at that claim, and the change
-grows with the claim's degree (Corollary~\ref{cor:flip}; App.~\ref{app:loco-verdicts}). Verdicts are
+grows with the claim's degree (Corollary~\ref{cor:flip}; supplementary material). Verdicts are
 binary, so a claim the evidence neither supports nor refutes is treated as false. The main
-evaluations take the committed world as given, with flat priors (Apps.~\ref{app:twostage}
-and~\ref{app:priors}). Most natural-text tests read the all-true world. With expert verdicts the sign rule separates
+evaluations take the committed world as given, with flat priors (supplementary material). Most natural-text tests read the all-true world. With expert verdicts the sign rule separates
 inserted false derivations from true ones, but an evidence-aware GPT-6 verifier finds too few of the
 incorrect claims to preserve that separation end to end (App.~\ref{app:eqa-verdict}). The score is
-only as good as the pipeline that supplies the verdicts, and no human rating here shows that reading
-the verdict world improves agreement on natural answers (App.~\ref{app:ext-further}).
+only as good as the pipeline that supplies the verdicts: on \hsBAnswers{} human-rated answers the
+verdict-world $\LCS$ tracks the ratings beyond factual precision and length, but at expert verdicts,
+not a verifier's (App.~\ref{app:ext-further}).
 
 \paragraph{Scope of the evidence.} LoCoBench's responses come from a single generator and were
 admitted by a single model committee; its gold relations and verdicts are model-derived, not human
@@ -95,7 +96,7 @@ split (App.~\ref{app:loco-data}).
 The ExpertQA analysis relies on one expert's labels per answer (App.~\ref{app:expertqa}); the essay
 analysis uses one prompt and one miner and is correlational (App.~\ref{app:asap}). Most models are
 served through APIs, and GPT-6 and the committee are proprietary, so their outputs may not be reproducible
-over time, and local scoring times (App.~\ref{app:cost}) do not establish API latency or cost.
+over time.
 
 \section*{Ethics Statement}
 

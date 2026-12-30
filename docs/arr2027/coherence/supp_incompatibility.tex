@@ -52,7 +52,7 @@ and differ only in which findings they accept. ChatProtect gives \imCpN{} contra
 \imCtlN{} consistent additions (one demonstration pair removed from the original
 \aeCpAllNGpt{} positives); ContraDoc gives \imCdN{} insertion pairs with every variant available
 (of \icCdInsPlanned{}). Both members of a pair are re-scored, and a pair falls if its score drops by
-more than $\tau=\aeTau$ on the score's own scale (nats for clause evidence). ContraDoc's
+more than $\tau=\aeTau$ on the score's $(0,1)$ scale. ContraDoc's
 \icCdRepPlanned{} replacements and \icCdCleanPlanned{} clean documents test detection only.
 A ChatProtect pair is \emph{found} if a conflict joins the two target sentences, a ContraDoc pair if
 a conflict touches the edited sentence.
@@ -79,10 +79,10 @@ existing conflict is never duplicated.}
 \includegraphics[width=\textwidth]{figures/fig_incompatibility_sensitivity.pdf}
 \caption{\textbf{Added conflicts raise every member's sensitivity to inserted contradictions; only
 $\CS$ stays flat on consistent additions.} The three members on the same pairs, all claims read as
-true, each change judged against $\tau=\aeTau$ on the score's own scale (nats for clause evidence).
+true, each change judged against $\tau=\aeTau$ on the score's $(0,1)$ scale.
 Original uses the saved graph; the augmented variants add the detector's strict, or strict and
 contextual, findings (Table~\ref{supp:incompatibility-arms}). Labels: falls over pairs. On
-consistent additions $\LCS$ and clause evidence mostly rise because the added sentence brings
+consistent additions $\LCS$ and $\CES$ mostly rise because the added sentence brings
 support. The original-miner rates are those of Figure~\ref{fig:natural}a.}
 \label{supp:incompatibility-scores}
 \end{figure*}
@@ -97,7 +97,7 @@ cluster-bootstrap draws (seed 20261216) over \icCpClusters{} ChatProtect topics 
 ContraDoc sources. With strict and contextual findings, $\CS$ thus reaches the direct GPT-6
 contradiction prompt of \S\ref{sec:exp-external} on ChatProtect (\pctr{\rcCpAllDetFlagFallPct}\%)
 and passes it on ContraDoc (\pctr{\rcCdAllDetFlagFallPct}\%). $\LCS$ rises from \imLcsCpOriginalPct\%
-to \imLcsCpCombinedPct\% and from \imLcsCdOriginalPct\% to \imLcsCdCombinedPct\%, and clause evidence
+to \imLcsCpCombinedPct\% and from \imLcsCdOriginalPct\% to \imLcsCdCombinedPct\%, and $\CES$
 from \imClCpOriginalPct\% to \imClCpCombinedPct\% and from \imClCdOriginalPct\% to
 \imClCdCombinedPct\%.
 
@@ -106,15 +106,17 @@ The gain comes from a larger found group: \icCpPosOriginal{} found ChatProtect p
 \icCdInsUnion{} of \imCdN. $\CS$ falls on every found ChatProtect pair and on
 \imCsCdFoundOriginalFallPct\% and \imCsCdFoundCombinedFallPct\% of the found ContraDoc pairs under
 Original and + strict/contextual, so its sensitivity is the detector's recall. On ContraDoc,
-$\LCS$ and clause evidence already fall on more pairs than are found under Original
-(\imLcsCdOriginalFalls{} and \imClCdOriginalFalls{} against \icCdInsOriginal{} found): re-mining the
-document after the insertion also drops supports, which they credit and $\CS$ does not. Their higher
-Original rates therefore do not reflect detection.
+$\LCS$ already falls on more pairs than are found under Original
+(\imLcsCdOriginalFalls{} against \icCdInsOriginal{} found): re-mining the
+document after the insertion also drops supports, which it credits and $\CS$ does not, so its higher
+Original rate does not reflect detection. $\CES$ falls on fewer (\imClCdOriginalFalls), because it
+saturates near $1$ on these long documents, where a fall moves it by less than $\tau$
+(App.~\ref{app:ces-sat}).
 
 \paragraph{Control costs and robustness.} On ChatProtect's \imCtlN{} consistent additions the
 detector raises one alarm, and $\CS$ falls on \imCsCtlOriginalFalls{} pairs under Original and
 \imCsCtlCombinedFalls{} under + strict/contextual; $\LCS$ falls on \icCtlOriginalFalls{} and
-\icCtlCombinedFalls{}, and with clause evidence it rises on most of them
+\icCtlCombinedFalls{}, and with $\CES$ it rises on most of them
 (\imLcsCtlCombinedRises{} and \imClCtlCombinedRises{}), crediting the support the added sentence
 brings. ContraDoc has no paired consistent insertions; on its \icCdCleanN{} clean documents,
 graph alarms rise from \icCdCleanOriginal{} under Original to \icCdCleanStrictUnion{} under + strict

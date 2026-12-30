@@ -73,7 +73,7 @@ ROWS = [
     ("arm:pair_gptoss:lambda", "pairwise miner, gpt-oss", "ours"),
     ("arm:pair_llama:lambda", "pairwise miner, Llama 3.3", "ours"),
     ("header", "Other scores over the same GPT-6 graphs (Sec. 2.6)", None),
-    ("arm:graph_gpt6:lin", r"$\Lambda^{\mathrm{cl}}$ (clause evidence, $\alpha=0$)", "variant"),
+    ("arm:graph_gpt6:lin", r"CES (clause evidence score)", "variant"),
     ("arm:graph_gpt6:indep", r"$\Lambda^{\perp}$ (independent evidence)", "variant"),
     ("arm:graph_gpt6:wsum", r"$\Sigma_{\pm}$ (signed sum)", "variant"),
     ("arm:graph_gpt6:count", "signed count (supports minus conflicts)", "other"),
@@ -265,7 +265,7 @@ DOMINANCE_GROUPS = [
 #: (results/arr2027_review10/cs_dominance.json).
 MEMBER_GREEN = "#1baf7a"
 MINER_DOM = {"Graph-level miners": (BLUE, "#a9cdf5"), "Pairwise miners": (MEMBER_GREEN, "#a6dfc8")}
-MEMBERS_DOM = [("CS", "CS"), ("LCS", "LCS"), ("Cl", r"$\Lambda^{\mathrm{cl}}$")]
+MEMBERS_DOM = [("CS", "CS"), ("LCS", "LCS"), ("Cl", "CES")]
 CS_DOMINANCE = Path(__file__).resolve().parents[1] / "results/arr2027_review10/cs_dominance.json"
 
 

@@ -32,7 +32,7 @@ miner errors.
 \label{supp:ext-contra}
 
 \noindent Extends App.~\ref{app:ext-contra}. Tables~\ref{tab:ext-contradoc}
-and~\ref{tab:ext-chatprotect} give the falls and rises of the three members ($\CS$, $\LCS$, the clause evidence) under both miners; the
+and~\ref{tab:ext-chatprotect} give the falls and rises of the three members ($\CS$, $\LCS$, $\CES$) under both miners; the
 paper's Table~\ref{tab:pipeline} summarizes the GPT-6 miner's results. With that miner $\CS$ falls
 beyond $\tau$ on \rnCsCdFoundFallPct\% and \rnCsCpFoundFallPct\% of the found pairs and on
 \rnCsCdAllFallPct\% and \rnCsCpAllFallPct\% of all pairs (\S\ref{sec:exp-external}).
@@ -49,7 +49,7 @@ lowers $\Lambda$ (Lemma~\ref{lem:edit}).
 \setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lrcccccc@{\hspace{8pt}}c@{}}
 \toprule
-& & \multicolumn{2}{c}{$\CS$} & \multicolumn{2}{c}{$\LCS$} & \multicolumn{2}{c}{$\Llin$} & G-Eval \\
+& & \multicolumn{2}{c}{$\CS$} & \multicolumn{2}{c}{$\LCS$} & \multicolumn{2}{c}{$\CES$} & G-Eval \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-9}
 Pairs & $n$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ & exact \\
 \midrule
@@ -67,7 +67,7 @@ by source document & \aeCdClAllNOss & \aeCdClAllCsExOss & \aeCdClAllCsTauOss & \
 \bottomrule
 \end{tabular}
 \caption{\textbf{ContraDoc insertion pairs}: falls\,/\,rises of the members $\CS$, $\LCS$ and
-$\Llin$ and of G-Eval when the
+$\CES$ and of G-Eval when the
 contradicting sentence is inserted, at the all-true world; ties make up the rest. ``Exact'': a change of at most
 $10^{-9}$ is a tie; ``$\tau$'': a change of at most $\tau$ on the score's own scale. ``Found'': the
 inserted document's graph has a contradiction or exclusion on the inserted claim. ``By source
@@ -81,7 +81,7 @@ document'': each document's mean change counted once. $^{*}$Two-sided sign test,
 \setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}lrcccccc@{}}
 \toprule
-& & \multicolumn{2}{c}{$\CS$} & \multicolumn{2}{c}{$\LCS$} & \multicolumn{2}{c}{$\Llin$} \\
+& & \multicolumn{2}{c}{$\CS$} & \multicolumn{2}{c}{$\LCS$} & \multicolumn{2}{c}{$\CES$} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
 Pairs & $n$ & exact & $\tau$ & exact & $\tau$ & exact & $\tau$ \\
 \midrule
@@ -103,7 +103,7 @@ consistent control & \aeCpCtlNOss & \aeCpCtlCsExOss & \aeCpCtlCsTauOss & \aeCpCt
 \bottomrule
 \end{tabular}
 \caption{\textbf{ChatProtect pairs}: falls\,/\,rises of each member ($\CS$, $\LCS$ and
-$\Llin$) when the second sentence $s'$ is added to prefix $+\,s$, at
+$\CES$) when the second sentence $s'$ is added to prefix $+\,s$, at
 the all-true world; ties make up the rest. ``Contradictory'': annotated
 as contradicting $s$; ``consistent control'': annotated as not contradicting it. ``Found'': the
 graph has a contradiction or exclusion between $s$ and $s'$. ``By topic'': each topic's mean change
@@ -118,9 +118,9 @@ Tables~\ref{tab:ext-contradoc} and~\ref{tab:ext-chatprotect} separate overall se
 conditional response and controls.
 
 \paragraph{Score and baseline comparisons.}
-The clause evidence also falls on nearly every found ChatProtect pair.
+$\CES$ also falls on nearly every found ChatProtect pair.
 An unlinked new claim can move non-neutral $\LCS$ through $\pi(\xs)$,
-while leaving $\Lambda$, $\CS$ and $\Llin$ unchanged. Differences on
+while leaving $\Lambda$, $\CS$ and $\CES$ unchanged. Differences on
 missed pairs therefore do not establish contradiction sensitivity; for changing-claim
 comparisons, $\Lambda$ ignores unlinked claims (App.~\ref{app:ext-lambda}). On ContraDoc, the cohesion proxies usually rise
 after insertion, while G-Eval falls on \extCdJudgeDec{} pairs and never rises:
@@ -181,7 +181,7 @@ Across the \aeSeSystems{} summarizers, the
 mean number of restatements correlates with the mean rated coherence at $\aeSeBetweenRestateRho$.
 The effect is not only between systems: pooled within summarizers (ranks residualized on system
 fixed effects, summaries with a relation), $\LCS$ correlates with rated coherence at
-$\extSeWithinLcsGpt$ \asapCI{\extSeWithinLcsGptLo}{\extSeWithinLcsGptHi}, $\Llin$ at
+$\extSeWithinLcsGpt$ \asapCI{\extSeWithinLcsGptLo}{\extSeWithinLcsGptHi}, $\CES$ at
 $\extSeWithinLinGpt$ \asapCI{\extSeWithinLinGptLo}{\extSeWithinLinGptHi} and the number of
 restatements at $\extSeWithinRestateGpt$
 \asapCI{\extSeWithinRestateGptLo}{\extSeWithinRestateGptHi}. Per summarizer the sign varies
@@ -196,12 +196,12 @@ pull the two apart (a correlational reading).
 \label{supp:summeval-variants}
 
 $\CS$ barely varies ($\rho=\rnSeCsRho$; \S\ref{sec:exp-external}): only \rnSeWithConflict{} of the
-\rnSeN{} summaries have a mined conflict. $\Llin$ is
+\rnSeN{} summaries have a mined conflict. $\CES$ is
 near zero overall ($\extSeLinRhoCohGpt$) but negative on the summaries with
-a relation ($\extSeLinNonEmptyRhoCohGpt$), like $\LCS$, because it
+a relation ($\extSeLinNonEmptyRhoCohGpt$), like $\LCS$, because $\Llin$
 credits a restatement more than an inference ($v_r=\frac12$ against $\frac14$).
 $\LCS$'s bound on support does not curb this credit: on the summaries with a relation $\LCS$
-correlates at $\extSeNonEmptyRhoCohGpt$ against $\extSeLinNonEmptyRhoCohGpt$ for $\Llin$. A score
+correlates at $\extSeNonEmptyRhoCohGpt$ against $\extSeLinNonEmptyRhoCohGpt$ for $\CES$. A score
 that credits a restatement as support rewards redundancy, which raters penalize; discounting
 restatements is left to future work.
 
@@ -241,7 +241,7 @@ mean change & \extLmPermMeanGpt & \extLmNoiseMeanGpt & \extSecPermMeanGpt & \ext
 difference, 90\% & \multicolumn{2}{c}{[\extLmEqLoGpt, \extLmEqHiGpt]} & \multicolumn{2}{c}{[\extSecEqLoGpt, \extSecEqHiGpt]} \\
 by document, $p$ & \multicolumn{2}{c}{\extLmClPermDecGpt\,/\,\extLmClPermIncGpt, \extLmClPermPGpt} & \multicolumn{2}{c}{\extSecClPermDecGpt\,/\,\extSecClPermIncGpt, \extSecClPermPGpt} \\
 ICC(A,1) & \multicolumn{2}{c}{\extLmIccLcsAllGpt} & \multicolumn{2}{c}{\extSecIccLcsAllGpt} \\
-\multicolumn{5}{@{}l}{\emph{$\Llin$ (nats), GPT-6 miner}} \\
+\multicolumn{5}{@{}l}{\emph{$\CES$, GPT-6 miner}} \\
 kept within $\tau$ (\%) & \ormLmPermInvClGpt & \ormLmNoiseInvClGpt & \ormSecPermInvClGpt & \ormSecNoiseInvClGpt \\
 mean change & \ormLmPermMeanClGpt & \ormLmNoiseMeanClGpt & \ormSecPermMeanClGpt & \ormSecNoiseMeanClGpt \\
 ICC(A,1) & \multicolumn{2}{c}{\ormLmIccClGpt} & \multicolumn{2}{c}{\ormSecIccClGpt} \\
@@ -257,8 +257,8 @@ documents (claims) & \multicolumn{2}{c}{\extLmClPermNGpt{} (\aeLocoClaimsMedian)
 and its two paragraph (LoCoBench) or section (ContraDoc) permutations is mined twice in one run and
 judged twice (three G-Eval runs each). ``Perm.'': a permutation against the original from the
 other repeat; ``again'': the two mines, or judgements, of one text. ``Mean change'': mean absolute
-change of the member, on its own scale; $\CS$ keeps the most texts within $\tau$ and $\Llin$, in nats
-and unbounded, the fewest. The 90\% interval of $\LCS$ is of the paired difference, resampling
+change of the member, on its own scale; $\CS$ keeps the most texts within $\tau$, and $\CES$ keeps fewer
+than $\LCS$ on LoCoBench but more on ContraDoc, whose long documents saturate it near $1$. The 90\% interval of $\LCS$ is of the paired difference, resampling
 documents. ``By document'': falls\,/\,rises of each document's mean permutation change of $\LCS$,
 and the sign-test $p$.
 ContraDoc: permuted by whole sections. ``Documents (claims)'': originals, with their median number
@@ -307,9 +307,9 @@ $\LCS$, GPT-6 & \extLocoPermInvGpt & \extLocoSentInvGpt & \extCdPermInvGpt \\
 \quad re-mined & \extLocoNoiseInvGpt & & \extCdNoiseInvGpt \\
 $\LCS$, gpt-oss & \extLocoPermInvOss & \extLocoSentInvOss & \extCdPermInvOss \\
 \quad re-mined & \extLocoNoiseInvOss & & \extCdNoiseInvOss \\
-$\Llin$, GPT-6 & \ormLocoPermInvClGpt & \ormLocoSentInvClGpt & \ormCdPermInvClGpt \\
+$\CES$, GPT-6 & \ormLocoPermInvClGpt & \ormLocoSentInvClGpt & \ormCdPermInvClGpt \\
 \quad re-mined & \ormLocoNoiseInvClGpt & & \ormCdNoiseInvClGpt \\
-$\Llin$, gpt-oss & \ormLocoPermInvClOss & \ormLocoSentInvClOss & \ormCdPermInvClOss \\
+$\CES$, gpt-oss & \ormLocoPermInvClOss & \ormLocoSentInvClOss & \ormCdPermInvClOss \\
 \quad re-mined & \ormLocoNoiseInvClOss & & \ormCdNoiseInvClOss \\
 \midrule
 RC proxy$^\dagger$ & \extLocoPermInvRc & \extLocoSentInvRc & \extCdPermInvRc \\
@@ -320,7 +320,7 @@ G-Eval, GPT-6 & \extLocoPermInvJudge & \extLocoSentInvJudge & \extCdPermInvJudge
 \end{tabular}
 \caption{\textbf{Order, the original design} of the tests fixed before mining (superseded by
 Table~\ref{tab:ext-order-matched}). Share (\%) of cases a score keeps within $\tau$ on its own
-scale, for the members $\CS$, $\LCS$ and $\Llin$ and the baselines; on the gold graph every member
+scale, for the members $\CS$, $\LCS$ and $\CES$ and the baselines; on the gold graph every member
 is unchanged. The ContraDoc column is confounded: its permutations split Wikipedia section headers, each a
 paragraph and a claim, from their sections. ``Re-mined'': the share an unchanged text keeps when
 mined again in a separate run. $^\dagger$Order-free by definition: they count noun repetitions
@@ -429,7 +429,7 @@ what the partial correlation of Table~\ref{tab:asap-corr} measures.}
   computed exactly by variable elimination on each connected component (the largest has
   \asapLargestComp{} claims; induced width at most \asapMaxWidth), with flat priors.
 \end{itemize}
-The comparisons use word count, claim count, relation count, the clause evidence,
+The comparisons use word count, claim count, relation count, $\CES$,
 the cohesion proxies of App.~\ref{app:baselines-def}, and G-Eval
 (GPT-6, five independent runs averaged). The atomizer, committee and judge prompts are reproduced
 verbatim in Section~\ref{supp:prompts}.
@@ -447,7 +447,7 @@ relations & \asapRhoRelations\asapCI{\asapRhoRelationsLo}{\asapRhoRelationsHi} &
 \midrule
 $\CS$, all true & \asapRhoCsAsserted\asapCI{\asapRhoCsAssertedLo}{\asapRhoCsAssertedHi} & \asapParCsAsserted\asapCI{\asapParCsAssertedLo}{\asapParCsAssertedHi} & \asapPwjCsAsserted\asapCI{\asapPwjCsAssertedLo}{\asapPwjCsAssertedHi} & \asapIpwCsAsserted \\
 $\LCS$, all true & \asapRhoLcsAsserted\asapCI{\asapRhoLcsAssertedLo}{\asapRhoLcsAssertedHi} & \asapParLcsAsserted\asapCI{\asapParLcsAssertedLo}{\asapParLcsAssertedHi} & \asapPwjLcsAsserted\asapCI{\asapPwjLcsAssertedLo}{\asapPwjLcsAssertedHi} & \aeAsapIpwLcsAsserted\asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} \\
-$\Llin$, all true & \asapRhoLinAsserted\asapCI{\asapRhoLinAssertedLo}{\asapRhoLinAssertedHi} & \asapParLinAsserted\asapCI{\asapParLinAssertedLo}{\asapParLinAssertedHi} & \aeAsapPwjLinAsserted\asapCI{\aeAsapPwjLinAssertedLo}{\aeAsapPwjLinAssertedHi} & \aeAsapIpwLinAsserted \\
+$\CES$, all true & \asapRhoLinAsserted\asapCI{\asapRhoLinAssertedLo}{\asapRhoLinAssertedHi} & \asapParLinAsserted\asapCI{\asapParLinAssertedLo}{\asapParLinAssertedHi} & \aeAsapPwjLinAsserted\asapCI{\aeAsapPwjLinAssertedLo}{\aeAsapPwjLinAssertedHi} & \aeAsapIpwLinAsserted \\
 \midrule
 RC proxy & \asapRhoDiscourseRc\asapCI{\asapRhoDiscourseRcLo}{\asapRhoDiscourseRcHi} & \asapParDiscourseRc\asapCI{\asapParDiscourseRcLo}{\asapParDiscourseRcHi} & & \aeAsapIpwDiscourseRc \\
 LC proxy & \asapRhoDiscourseLc\asapCI{\asapRhoDiscourseLcLo}{\asapRhoDiscourseLcHi} & \asapParDiscourseLc\asapCI{\asapParDiscourseLcLo}{\asapParDiscourseLcHi} & & \aeAsapIpwDiscourseLc \\
@@ -459,7 +459,7 @@ G-Eval, GPT-6 & \asapRhoJudgeGevalGptSixSol\asapCI{\asapRhoJudgeGevalGptSixSolLo
 score level). Spearman $\rho$ with the score; then the partial Spearman correlation with the
 ranks of word count removed, and with both word count and the G-Eval coherence judge (mean of
 five runs) removed; last, the partial correlation after length with each essay weighted to the
-prompt's own score distribution. The family members $\CS$, $\LCS$ and $\Llin$ are read at the
+prompt's own score distribution. The family members $\CS$, $\LCS$ and $\CES$ are read at the
 all-true world, beside the other mined scores. Brackets: 95\% percentile bootstrap intervals, resampling essays
 within score level (2{,}000 resamples; 1{,}000 for the reweighted column).}
 \label{tab:asap-corr}
@@ -503,16 +503,16 @@ row. Reweighting lowers the partial correlations of the mined scores and of G-Ev
 the cohesion proxies change little.
 
 \paragraph{The other scores.} Beyond App.~\ref{app:asap} (where the residual after the relation
-count is of untested origin): after length, $\Llin$ keeps \asapParLinAsserted{}
+count is of untested origin): after length, $\CES$ keeps \asapParLinAsserted{}
 (Table~\ref{tab:asap-corr}). The difference
-between the partial correlations of $\LCS$ and $\Llin$ is \aeAsapDiffLin{}
+between the partial correlations of $\LCS$ and $\CES$ is \aeAsapDiffLin{}
 \asapCI{\aeAsapDiffLinLo}{\aeAsapDiffLinHi}: this interval does not resolve a difference in this
 sample. $\CS$, which credits no support, keeps \rnAsCsPar{} \asapCI{\rnAsCsParLo}{\rnAsCsParHi}
 (\S\ref{sec:exp-external}); only \rnAsWithConflict{} essays have a mined conflict.
 
 \paragraph{What this shows, and what it does not.} On natural essays, with claims and relations
 mined and nothing built for the score, $\LCS$ agrees with human quality judgments beyond what length
-captures, about as well as the number of mined relations, clause evidence and an LLM judge; $\CS$, which credits no support, does not. The signal
+captures, about as well as the number of mined relations, $\CES$ and an LLM judge; $\CS$, which credits no support, does not. The signal
 is the density of mined support, which is one of the things the rubric rewards. It is not a measure
 of essay quality. The holistic score also rewards language, organization and the use of the source,
 which $\LCS$ does not see, and the conflicts that the shared violation cost charges on the ladder
@@ -623,7 +623,7 @@ orders \aqWAccWords.
 share of the \aqWPairs{} crowd preferences of logical quality a score orders the same way (a tie
 counts one half); ``matched'': the same on the \aqWMatched{} pairs whose lengths differ by less than
 20\%; ``partial $\rho$'': Spearman correlation with the logical-quality score, word count removed,
-within topic. The family members $\CS$, $\LCS$ and $\Llin$ are read at the all-true and the verdict
+within topic. The family members $\CS$, $\LCS$ and $\CES$ are read at the all-true and the verdict
 world; $\CS$ is 1 on most arguments, which have no violated relation, so it ties near chance.
 95\% bootstrap intervals resample arguments within topic. Words, factual precision and
 the judges do not depend on the miner, and both miners score the same arguments, so their values are
@@ -710,7 +710,7 @@ of pairs; ties count one half): 0.5 is no separation, below 0.5 the score is hig
 95\% bootstrap intervals resample comments within type and label. ``Relevance'': appeals to
 authority, popularity, nature, tradition and worse problems. The last row of each block is the
 difference between $\LCS$ at the verdict world and factual precision. The family members $\CS$,
-$\LCS$ and $\Llin$ are read at the all-true and the verdict world. The fallacy judge is a
+$\LCS$ and $\CES$ are read at the all-true and the verdict world. The fallacy judge is a
 detection reference, not a coherence score. Both miners use atomized original
 comments; factual precision does not depend on the miner and is shown once.}
 \label{tab:argq-touche}
@@ -843,7 +843,7 @@ unsure and unlabelled claims count as false, following the binary convention
 of \S\ref{sec:setup}.
 
 \paragraph{What the scores track.}
-At the expert verdicts (Figure~\ref{fig:expertqa}a), clause evidence remains
+At the expert verdicts (Figure~\ref{fig:expertqa}a), $\CES$ remains
 weakly positively associated with relation count, and $\LCS$ is close to zero.
 Both members have relatively weak associations with answer length.
 $\LCS$ instead has a strong negative association with the number of violated

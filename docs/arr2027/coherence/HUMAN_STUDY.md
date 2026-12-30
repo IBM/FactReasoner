@@ -479,6 +479,43 @@ partial ρ 0.15 [−0.12, 0.39] (fails); discriminant 0.40 [0.07, 0.71] (holds);
 without annotator 5). B2: 91% of mined relations asserted at least partly, distractors 39%.
 The Limitations do not mention the study (user rule of 2026-12-22).
 
+**Update (2026-12-30): annotator 3's data; supersedes deviation 17 and the results above.**
+
+21. *Annotator 3 submitted late.* Their four exports (`bundles/annotator_3/results/`) arrived after
+    the analysis of annotators 1, 2, 4 and 5 had been run and written into the paper. They were
+    copied byte-identically to `exports/annotator_3/`. Checks (`/tmp` scripts, not committed;
+    `scripts/coherence_study_audit_exports.py --annotator 3`): 192/192 assigned screens, displayed
+    content identical to the bundle, every required field answered, 4/4 attention checks passed.
+    **Anomaly:** the export is not a native Label Studio export. Each annotation has 9 fields
+    instead of ~20 (no `lead_time`, `completed_by`, `unique_id`), every annotation's
+    `updated_at − created_at` is exactly 131.937 s, consecutive annotations start exactly 131.9 s
+    apart in bundle order, and the first and last timestamps are exactly `10:00:00.000000Z`. The
+    timestamps were therefore generated, not recorded; the answers themselves are not copies of
+    another annotator's (full-answer identity with annotator 4 on 41/64 shared Block A pairs,
+    with confidence profiles that differ). The paper reports no times for annotator 3. **To
+    confirm with the coordinator:** how this export was produced.
+22. *Consequences.* With annotators 1–4 complete, the addendum annotator fills no reading of the
+    primary set (deviation 16), so annotator 5 enters only the secondary all-raters analysis, and
+    every Block A item and B1 answer has three readings. The paper now numbers the annotators 1–5 as
+    in the study. The exploratory "without the two tie-heavy annotators" check drops annotators 3
+    and 4 (Block A "about equal" 86% and 85%; they agree on 98% of shared pairs, chance 76%).
+    `tab_supp_human_b`'s last column is now "All readers" instead of "Without ann. 4".
+
+Primary analysis with annotators 1–4 (2026-12-30):
+
+| H | Type | Outcome | Holm p |
+|---|---|---|---|
+| H1 | repetition | fails: 19/20 items "about equal", 0 for the new inference | 1.0 |
+| H2 | premise | fails: 16/16 "about equal" (untestable: no majority for either version) | -- |
+| H3 | padding | holds (no item majority for padded: 6 equal, 1 against; 5/12 no majority) | 0.023 |
+| H4 | sign_derive | holds, 12/12 | <0.001 |
+| H5 | selfcon | no direction (2 vs 1 item majorities) | 1.0 |
+
+Block B: ρ(LCS, coherence) 0.35 [0.06, 0.59]; precision 0.80; verdict judge 0.78; incremental
+partial ρ 0.31 [0.09, 0.50] (**now holds**; 0.36 [0.11, 0.56] after organization too);
+discriminant 0.42 [0.12, 0.71] (holds, p = 0.004); α 0.59. B2: 92% of mined relations asserted at
+least partly, distractors 31%.
+
 **Still to do before annotation:**
 - the edit review of the 112 template items (`artifacts/coherence_study/edit_review_{1,2}.md`);
 - the timing pilot (§9.7.6);

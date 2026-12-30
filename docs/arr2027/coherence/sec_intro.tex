@@ -19,33 +19,34 @@ We define \emph{logical coherence} as agreement between the logical relations ex
 response's claims and their truth values. Relations satisfied by the truth values may contribute positively
 to the response's coherence, while violated ones contribute negatively. Unlike discourse coherence
 \citep{grosz1995,barzilay}, logical coherence is truth-functional (e.g., an implication is 
-violated only by a true premise and a false conclusion) and invariab to reorderings that 
+violated only by a true premise and a false conclusion) and invariant to reorderings that 
 preserve the relations and truth values.
 
 \input{figures/voyager-pair}
 
-We represent logical relations as weighted constraints in a Markov random field over claim 
-truth values, evaluated at the \emph{committed world} supplied by a factuality pipeline. We define 
-a coherence ordering over relation graphs and derive a family of scores that satisfies it. Each score 
-penalizes violated relations and includes a support term that rewards relations independently 
-of their satisfaction by the committed world, with a single parameter controlling its contribution. 
-We compare three scores: \emph{clause evidence} (full support credit), 
-the \emph{Logical Coherence Score} (LCS; diminishing credit, based on the weight of evidence \citep{good1950}), 
-and the \emph{Consistency Score} (CS; no credit), examining the trade-offs of rewarding support (\S\ref{sec:choose}).
+We model logical relations as weighted constraints in a Markov random field over claim truth values, 
+evaluated at the \emph{committed world} supplied by a factuality pipeline. We define a coherence 
+ordering over relation graphs and derive a family of scores based on power means that respects 
+this ordering. Controlled by a single parameter, these scores penalize violated relations but 
+differ in how they reward supported ones: the \emph{Clause Evidence Score} (CES) grants full credit, 
+the \emph{Logical Coherence Score} (LCS) grants diminishing credit based on the weight of 
+evidence \citep{good1950}, and the \emph{Consistency Score} (CS) grants none.
 
 Our contributions are:
 \begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
-\item \textbf{A logical coherence framework} (\S\ref{sec:framework}). The proposed logical coherence scores
-are monotone in the coherence order for any relation graph and claim prior, invariant to how equivalent
-relations are encoded, and additive over independent parts. Decomposing each score into violation and
-support terms also exposes a blind spot: no such score can detect relations that no assignment of truth
-values satisfies together, so we report this separately.
+\item \textbf{A framework} (\S\ref{sec:framework}) for measuring the logical coherence of long-form responses
+using a probabilistic representation of relation graphs.
+We prove that the proposed scores are monotone under the coherence order for any relation graph and claim prior, 
+invariant to equivalent encodings of relations, and additive over independent parts of the response.
 \item \textbf{An empirical evaluation} (\S\ref{sec:eval}) on the synthetic LoCoBench, natural text and a human study.
 Given gold claims and verdicts and GPT-6 relations, all three scores increase on
-\pctr{\rqGraphGptCsViolRise}\% of LoCoBench edits that remove a conflict. Crediting support also
-rewards support-only edits on LoCoBench, but reduces stability: LCS preserves 
-\pctr{\rqGraphGptLcsKept}\% of invariant edits, compared with \pctr{\rqGraphGptCsKept}\% for CS and at most
+\pctr{\rqGraphGptCsViolRise}\% of LoCoBench edits that remove a conflict. LCS and CES,
+which credit support, also rise on \pctr{\rqGraphGptLcsSuppRise}--\pctr{\rqGraphGptClSuppRise}\% of edits
+that only add an inference, but are less stable: LCS is unchanged on only \pctr{\rqGraphGptLcsKept}\% of
+rewordings and reorderings, against \pctr{\rqGraphGptCsKept}\% for CS and at most
 \pctr{\rqFairAbsKept}\% for GPT-6 judges. On natural text, all three scores detect contradictions and
-false derivations, and LCS and clause evidence also track essay quality. Human annotators penalize violations but do not reward support -- 
+false derivations, and LCS and CES also track essay quality. Human annotators penalize violations but do not reward support -- 
 CS agrees with their majority judgments in \rtHsMeanHypLinfStrict\% of cases, versus \rtHsMeanHypLcsStrict\% for LCS.
 \end{itemize}
+
+%The appendix and supplementary material include additional details and experimental results.

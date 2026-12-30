@@ -123,8 +123,8 @@ def figure(scat, path):
     ax.axhline(0, color=GRID, lw=0.8, zorder=1)
     ax.axvline(0, color=GRID, lw=0.8, zorder=1)
     ax.set_xlabel(r"$\Sigma_{\pm}$ (sum of $\pm p_r$)")
-    ax.set_ylabel(r"$\Lambda^{\mathrm{cl}}$ (nats)")
-    ax.set_title(r"(b) the asymmetry: $\Lambda^{\mathrm{cl}}$ against $\Sigma_{\pm}$", fontsize=7.5,
+    ax.set_ylabel(r"$\Lambda_0$ (nats)")
+    ax.set_title(r"(b) the asymmetry: $\Lambda_0$ against $\Sigma_{\pm}$", fontsize=7.5,
                  color=INK, loc="left")
     ax.legend(fontsize=5.8, frameon=False, loc="lower right", markerscale=2.2, handletextpad=0.3)
     fig.savefig(path)

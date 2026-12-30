@@ -4,7 +4,7 @@ Detection; the Contradictions paragraph of the main text's Sec. 4.2).
 Offline: reads the saved, scored graphs of results/incompatibility_v2_figure3a_20261212 and scores
 CS = exp(Lambda_inf) at the all-true world exactly as scripts/arr_review9_natural.py does for the
 main-text natural-text tests; LCS and clause evidence are the deltas scripts/figure3a_analysis.py
-saved (tau = 0.01 on each score's own scale, nats for clause evidence). Pairs, arms, weights,
+saved (tau = 0.01 on each score's (0, 1) scale; clause evidence as CES = sigma(Lambda_0)). Pairs, arms, weights,
 designs, common populations and the cluster bootstrap follow scripts/figure3a_analysis.py; its
 LCS counts (numbers_incompatibility.tex) are reproduced as a check.
 
@@ -70,13 +70,23 @@ def main() -> int:
     def cs(uid, rels):
         return N.cs(members[uid]["n"], list(rels))
 
-    def cs_delta(p, weight, arm, design):
+    def member_delta(p, weight, arm, design, f):
         ga, gb = graph(p["a"], weight, arm), graph(p["b"], weight, arm)
         if design == "fixed_background":
             mapping = {int(k): v for k, v in p["mapping"].items()}
             gb = [tuple(r) for r in fixed_background([list(r) for r in ga], [list(r) for r in gb],
                                                        mapping, p["inserted"])]
-        return cs(p["b"], gb) - cs(p["a"], ga)
+        return f(members[p["b"]]["n"], list(gb)) - f(members[p["a"]]["n"], list(ga))
+
+    def cs_delta(p, weight, arm, design):
+        return member_delta(p, weight, arm, design, N.cs)
+
+    def ces_delta(p, weight, arm, design):
+        """CES = sigma(Lambda_0) (Def. def:ces): tau on (0, 1), as for CS and LCS."""
+        return member_delta(p, weight, arm, design, N.cl)
+
+    def l0_delta(p, weight, arm, design):
+        return member_delta(p, weight, arm, design, N.lambda0)
 
     macros, out = {}, {}
     for weight in ("0.72", "0.5", "0.9"):
@@ -92,7 +102,11 @@ def main() -> int:
                 for arm in MAIN:
                     d = {"cs": [cs_delta(manifest[i], weight, arm, design) for i in common],
                          "lcs": [by_arm[arm][i]["delta"]["lcs"] for i in common],
-                         "cl": [by_arm[arm][i]["delta"]["clause"] for i in common]}
+                         "cl": [ces_delta(manifest[i], weight, arm, design) for i in common]}
+                    # the stored nats delta must match the graphs these CES deltas come from
+                    for i in common[:25]:
+                        assert abs(l0_delta(manifest[i], weight, arm, design)
+                                   - by_arm[arm][i]["delta"]["clause"]) < 1e-6, (i, weight, arm, design)
                     found = [by_arm[arm][i]["found"] for i in common]
                     falls[arm] = [v < -TAU for v in d["cs"]]
                     r = {m: {"fall": sum(v < -TAU for v in vals), "rise": sum(v > TAU for v in vals)}

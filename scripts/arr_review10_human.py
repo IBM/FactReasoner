@@ -4,9 +4,9 @@ No model calls; only aggregates are written (no item-level answer).
 
 * ``gold``   Agreement with the item majorities on the gold graphs (Block A confirmatory types
              and Block A0), strict rule, for LCS, clause evidence, Lambda_inf (CS), precision and
-             the pairwise judge: all annotators of the registered view, and without annotators 3
-             and 4 (the two whose Block A answers are mostly "about equal", in a fraction of the
-             others' median time). Uses ``arr_review8_stats.human`` with ``drop``.
+             the pairwise judge: all annotators of the registered view, and without the registered
+             annotators whose Block A answers are mostly "about equal" (annotators 3 and 4 once all
+             five exports are in). Uses ``arr_review8_stats.human`` with ``drop``.
 * ``mined``  Agreement on the GPT-6 graph mines (the registered analysis scores LCS, clause
              evidence and the signed sum there): adds Lambda_inf, and checks LCS against the
              registered values.
@@ -153,12 +153,13 @@ def predictions(key):
 
 def main():
     key, E, Ep, who = view()
-    # Annotators 3 and 4 in the order of the QC table (tab_supp_human_qc.tex: Ann. 1-4).
-    # The QC table numbers only annotators with exports (one registered annotator took no part).
+    # The QC table (tab_supp_human_qc.tex) numbers the annotators with exports in folder order.
     order = [a for a in sorted(a for a in E if any(E[a][b] for b in A.BLOCKS)) if a in who]
-    drop = tuple(order[2:4])
     ties = {f"R{i + 1}": tie_share(key, Ep, a) for i, a in enumerate(order)}
-    data = {"block_a_about_equal_pct": ties, "dropped": ["R3", "R4"],
+    # Left out of every majority: registered annotators answering "about equal" on most Block A pairs.
+    drop = tuple(a for i, a in enumerate(order) if a in key["registered"] and ties[f"R{i + 1}"] > 50)
+    assert len(drop) == 2, drop  # the macros below are named NoThreeFour
+    data = {"block_a_about_equal_pct": ties, "dropped": [f"R{order.index(a) + 1}" for a in drop],
             "gold": gold(drop), "mined": mined(key, Ep, who), "cs_predicts": predictions(key)}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "human.json").write_text(json.dumps(data, indent=1, default=float) + "\n")

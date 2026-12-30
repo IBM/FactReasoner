@@ -192,6 +192,11 @@ class FactualityRunner:
         service_type: Retrieval service (``google``/``wikipedia``/``chromadb``/``ntrs``).
         cache_dir: Optional retriever cache directory.
         top_k: Top-k contexts retrieved per atom.
+        passage_mode: What a ``google`` context holds — ``"head"`` (default,
+            the page's first 4000 characters) or ``"ranked"`` (the
+            ``passages_per_page`` chunks of the whole page closest to the
+            search query; see :class:`~fact_reasoner.core.retriever.SourceRetriever`).
+        passages_per_page: Chunks kept per page when ``passage_mode="ranked"``.
         num_workers: Threads fetching each search's result pages in parallel.
             Items (atoms and the query) are always retrieved concurrently, one
             worker each.
@@ -265,6 +270,8 @@ class FactualityRunner:
         service_type: str = "google",
         cache_dir: str | None = None,
         top_k: int = 3,
+        passage_mode: str = "head",
+        passages_per_page: int = 2,
         num_workers: int = 4,
         use_priors: bool = False,
         use_summarizer: bool = False,
@@ -338,6 +345,8 @@ class FactualityRunner:
         self.service_type = service_type
         self.cache_dir = cache_dir
         self.top_k = top_k
+        self.passage_mode = passage_mode
+        self.passages_per_page = passages_per_page
         self.num_workers = num_workers
         self.use_priors = use_priors
         self.use_summarizer = use_summarizer
@@ -427,6 +436,8 @@ class FactualityRunner:
             fetch_text=self.pipeline != "factverify",
             query_builder=query_builder,
             num_workers=self.num_workers,
+            passage_mode=self.passage_mode,
+            passages_per_page=self.passages_per_page,
         )
         return ContextRetriever(
             retriever=retriever,

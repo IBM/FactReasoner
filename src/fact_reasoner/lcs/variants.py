@@ -25,6 +25,8 @@ Scores (all strictly monotone in the coherence order, 0 on the empty graph):
 
 * :func:`clause_evidence` -- Lambda^cl = sum_r w_r (v_r - 1[x*_e in V]) = Lambda + KL(pi || P_R),
   the recommended default: closed form, presentation-invariant (A2), additive over relations;
+* :func:`ces_from_l0` -- CES = sigma(Lambda^cl), the clause evidence score, its reported (0, 1)
+  reading (not additive; decisions on Lambda^cl via :func:`ces_decide`);
 * :func:`soft_clause_evidence` -- its expectation when the verdicts are uncertain,
   E_rho[Lambda^cl] = sum_r w_r (v_r - rho(x_e in V)), with rho the posteriors (soft verdicts);
 * :func:`independent_evidence` -- Lambda^perp = sum_r Lambda({r});
@@ -87,6 +89,37 @@ def clause_evidence(relations: Iterable[Relation], x_star: Mapping[str, int],
         v, w = forbidden_mass(r, priors), clause_weight(r[3])
         out += w * v if is_support(r, x_star) else -w * (1.0 - v)
     return out
+
+
+def ces_from_l0(l0: float) -> float:
+    """CES = sigma(Lambda^cl), the clause evidence score on (0, 1); 1/2 on the empty graph.
+
+    Equivalently Phi(x*) / (Phi(x*) + exp(E_pi log Phi)): the posterior of x* against a single
+    competitor of potential equal to the prior geometric mean of Phi. Saturates to 0 or 1 in
+    float64 beyond |Lambda^cl| ~ 37 nats, so decisions on signs and ties are taken on Lambda^cl
+    (see :func:`ces_decide`)."""
+    l0 = float(l0)
+    if l0 >= 0:
+        return 1.0 / (1.0 + math.exp(-l0))
+    e = math.exp(l0)
+    return e / (1.0 + e)
+
+
+def ces_decide(l0_a: float, l0_b: float, tau: float | None = None,
+               rel_tie: float = 1e-10) -> int:
+    """Compare two graphs by CES: +1 if b scores higher, -1 if lower, 0 if tied.
+
+    With ``tau=None`` the comparison is the sign of Lambda^cl_b - Lambda^cl_a with the relative
+    tie |d| <= rel_tie * max(|a|, |b|); it equals the CES sign wherever CES does not saturate
+    and never turns a decision into a tie when it does. With ``tau`` set, a step counts only
+    when |CES_b - CES_a| > tau on the (0, 1) scale (the tau shared with CS and LCS)."""
+    if tau is None:
+        d = float(l0_b) - float(l0_a)
+        if abs(d) <= rel_tie * max(abs(float(l0_a)), abs(float(l0_b))):
+            return 0
+        return 1 if d > 0 else -1
+    d = ces_from_l0(l0_b) - ces_from_l0(l0_a)
+    return 0 if abs(d) <= tau else (1 if d > 0 else -1)
 
 
 def soft_clause_evidence(relations: Iterable[Relation], rho: Mapping[str, float],

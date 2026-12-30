@@ -120,7 +120,7 @@ def render_report(report, out):
                 sensitivity.append(r"\midrule")
             sensitivity.append(r"\multirow{3}{*}{" + label + r"} & $\CS$ & " + " & ".join(frow(fam["cs"])) + r" \\")
             sensitivity.append(r" & $\LCS$ & " + " & ".join(fmt + flips) + r" \\")
-            sensitivity.append(r" & $\Llin$ & " + " & ".join(frow(fam["lin"])) + r" \\")
+            sensitivity.append(r" & $\CES$ & " + " & ".join(frow(fam["lin"])) + r" \\")
         # CS columns first (member order CS, LCS, clause evidence) once --time-cs has added them.
         timed = (["cs_ms"] if all("cs_ms" in report["arms"][a] for a in ARMS) else []) + ["exact_ms", "clause_ms"]
         costs.append(label + " & " + str(result["width"]["max"]) + " & " +

@@ -36,7 +36,7 @@ def extract(paper):
     scores = [
         {"score": label, "relation_count": values[f"Count{key}Nrel"],
          "word_count": values[f"Count{key}Words"]}
-        for label, key in (("Clause evidence", "Lin"), ("LCS", "Lcs"))
+        for label, key in (("CES", "Lin"), ("LCS", "Lcs"))
     ]
     conventions = [
         {"convention": label, "n": int(values[f"Count{key}N"]),

@@ -172,7 +172,7 @@ def sensitivity_plot(data, paper, plt, results=DEFAULT_RESULTS):
     members = json.loads((results / "member_scores.json").read_text())
     groups = (("Cp", "ChatProtect: contradictions"), ("Cd", "ContraDoc: insertions"),
               ("Ctl", "ChatProtect: consistent additions"))
-    scores = (("cs", "CS"), ("lcs", "LCS"), ("cl", r"Clause evidence $\Lambda^{\mathrm{cl}}$"))
+    scores = (("cs", "CS"), ("lcs", "LCS"), ("cl", r"CES ($\alpha=0$)"))
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.75), sharey=True,
                              gridspec_kw={"wspace": 0.42})
     fig.subplots_adjust(left=0.215, right=0.985, top=0.83, bottom=0.2)

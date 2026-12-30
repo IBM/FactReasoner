@@ -10,7 +10,7 @@ recomputed beside CS and must reproduce the published number (a check on the pai
 * SummEval: Spearman rho of CS with the expert coherence rating, family bootstrap.
 * ASAP 2.0 (120 essays): partial Spearman rho with the human score after word count.
 
-Clause evidence Lambda_0 (``cl``, nats; tau = 0.01 on its own scale, as App. K) is reported beside
+The clause evidence score CES = sigma(Lambda_0) (``cl``; tau = 0.01 on (0, 1), as CS) is reported beside
 CS and LCS for the side-by-side table of Sec. 3.4.
 
     .venv/bin/python scripts/arr_review9_natural.py
@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.join(REPO, "src"))
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 
 import arr_review8_family as F  # noqa: E402
+from fact_reasoner.lcs.variants import ces_from_l0  # noqa: E402
 import ext_eval as X  # noqa: E402
 
 A = F.A
@@ -64,9 +65,15 @@ def cs(n, rels, x=None):
     return math.exp(linf(n, rels, x)[0])
 
 
-def cl(n, rels, x=None):
+def lambda0(n, rels, x=None):
     """Clause evidence Lambda_0 (nats), flat priors, at x (default: the all-true world)."""
     return X.lin_sum(n, rels, x) if rels else 0.0
+
+
+def cl(n, rels, x=None):
+    """The clause evidence score CES = sigma(Lambda_0) on (0, 1) (Def. def:ces); tau applies on it,
+    as for CS and LCS."""
+    return ces_from_l0(lambda0(n, rels, x))
 
 
 def outcome(a, b):

@@ -21,12 +21,11 @@ from io import BytesIO
 from itertools import islice
 from typing import Any
 
+import numpy as np
 import requests
 import wikipedia
 from bs4 import BeautifulSoup
 from langchain_community.retrievers import WikipediaRetriever
-from langchain_community.vectorstores import InMemoryVectorStore
-from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pymilvus import MilvusClient
@@ -67,6 +66,14 @@ CHARACTER_SPLITTER = RecursiveCharacterTextSplitter(
     chunk_size=1000,
     chunk_overlap=0,
 )
+
+# Ranked passages (SourceRetriever(passage_mode="ranked")): the HTML blocks kept, in
+# document order, and the containers dropped as boilerplate before they are read.
+RANKED_BLOCKS = ("p", "li")
+BOILERPLATE_TAGS = ("nav", "header", "footer", "aside", "form")
+RANKED_PDF_PAGES = 20  # PDF pages read in ranked mode (the default mode reads only page 1)
+PASSAGE_MODES = ("head", "ranked")
+DOT_LEADER_RE = re.compile(r"(?:\s*\.){5,}")
 
 MAX_RESPONSE_BYTES = 5 * 1024 * 1024  # 5 MB cap on fetched body size
 DEFAULT_PER_URL_TIMEOUT = 60  # seconds, wall-clock cap per link fetch
@@ -130,6 +137,35 @@ def _extract_html_paragraphs(soup: BeautifulSoup) -> str:
     return _clean_text(text)
 
 
+def _extract_html_blocks(soup: BeautifulSoup, blocks: tuple[str, ...]) -> str:
+    """
+    Extract the text of the ``blocks`` elements (e.g. ``<p>`` and ``<li>``) in
+    document order, one cleaned block per line.
+
+    Unlike :func:`_extract_html_paragraphs`, lists are kept, boilerplate
+    containers (navigation, header, footer, aside, forms) are dropped first, and
+    the blocks stay on separate lines so a text splitter can cut between them. A
+    block nested in another selected block (a ``<p>`` inside an ``<li>``) is read
+    once, as part of the outer one.
+    """
+    for tag_name in ("script", "style", "noscript", *BOILERPLATE_TAGS):
+        for tag in soup.find_all(tag_name):
+            tag.decompose()
+    for el in soup.find_all(["sup", "span"], class_=lambda c: c and "reference" in c):
+        el.decompose()
+    for el in soup.select(".citation, .footnote, .ref, .references"):
+        el.decompose()
+
+    lines = []
+    for el in soup.find_all(list(blocks)):
+        if el.find_parent(list(blocks)) is not None:
+            continue
+        text = _clean_text(el.get_text(separator=" ", strip=True))
+        if text:
+            lines.append(text)
+    return "\n".join(lines)
+
+
 def _extract_pdf_paragraphs(pdf_bytes: bytes, max_pages: int = 1) -> str:
     """
     Extract text from a PDF and return a single-line string.
@@ -176,11 +212,15 @@ def _read_capped(response: requests.Response, max_bytes: int) -> bytes | None:
     return bytes(buf)
 
 
-def extract_text_from_url(url: str, max_pages: int = 1) -> str:
+def extract_text_from_url(
+    url: str, max_pages: int = 1, blocks: tuple[str, ...] | None = None
+) -> str:
     """
     Extract text from a given URL.
 
     - HTML: returns ONLY the text inside <p> tags; removes citations; single-line output.
+      With ``blocks`` (e.g. ``("p", "li")``), returns the text of those elements
+      instead, one block per line, boilerplate removed (:func:`_extract_html_blocks`).
     - PDF: uses a simple paragraph heuristic; single-line output.
     - Streams the body with a MAX_RESPONSE_BYTES cap; oversized payloads are rejected.
     - Uses a split connect/read timeout to bound connection and socket-read phases.
@@ -214,6 +254,8 @@ def extract_text_from_url(url: str, max_pages: int = 1) -> str:
 
         # HTML branch
         soup = BeautifulSoup(body, "html.parser")
+        if blocks is not None:
+            return _extract_html_blocks(soup, blocks)
         return _extract_html_paragraphs(soup)
 
     except Exception as e:  # noqa: BLE001
@@ -225,9 +267,11 @@ def extract_text_from_url(url: str, max_pages: int = 1) -> str:
             response.close()
 
 
-def fetch_text_from_link(link: str, max_size=None) -> str:
+def fetch_text_from_link(
+    link: str, max_size=None, blocks: tuple[str, ...] | None = None, max_pages: int = 1
+) -> str:
     logger.info(f"Fetching text from link: {link}")
-    url_text = extract_text_from_url(url=link)
+    url_text = extract_text_from_url(url=link, max_pages=max_pages, blocks=blocks)
     if max_size is not None and len(url_text) > max_size:
         url_text = url_text[:max_size]
     return url_text
@@ -581,6 +625,11 @@ class SourceRetriever:
         num_workers: int = 4,
         per_url_timeout: int = DEFAULT_PER_URL_TIMEOUT,
         embedding_model: str | None = None,
+        passage_mode: str = "head",
+        passages_per_page: int = 2,
+        passage_chunk_size: int = 1000,
+        passage_chunk_overlap: int = 200,
+        passage_embedding_model: str = EMBEDDING_MODEL,
     ):
         """
         Initialize the source retriever component.
@@ -599,10 +648,10 @@ class SourceRetriever:
             fetch_text: bool
                 Flag to retrieve content from a link.
             use_in_memory_vectorstore: bool
-                Flag to use an in memory vectorstore over chunks of retrieved texts when using Google retriever.
-                Use in cases where the search results contain long documents so that they can be broken up
-                into smaller chunks, which will be retrieved using the query text. When disbaled (default)
-                the input will be truncated to a `max_size`.
+                Deprecated alias for ``passage_mode="ranked"`` (Google retriever).
+                It used to rank chunks in one vector store shared by every page
+                and query, whose chunk ids restarted at 0 on each page, so a
+                context could carry chunks of other pages.
             query_builder: QueryBuilder
                 An instance of QueryBuilder to generate search queries.
             num_workers: int
@@ -615,6 +664,21 @@ class SourceRetriever:
                 service_type in {chromadb, milvus}. Must match whatever
                 indexed the target collection. Defaults to the reader's own
                 default (EMBEDDING_MODEL) when None.
+            passage_mode: str
+                What a Google context holds. ``"head"`` (default): the page's
+                ``<p>`` text cut to ``max_size`` characters (4000 by default).
+                ``"ranked"``: the whole page (``<p>`` and ``<li>`` blocks,
+                boilerplate removed; PDFs up to RANKED_PDF_PAGES pages) is split
+                into overlapping chunks, the chunks are ranked by embedding
+                similarity to the query, and the ``passages_per_page`` best ones
+                are kept, overlaps merged, in page order (joined by " [...] ").
+                Ranking is per page: a context only holds text from its own page.
+            passages_per_page: int
+                Chunks kept per page in ranked mode (default 2).
+            passage_chunk_size, passage_chunk_overlap: int
+                Chunk length and overlap in characters, ranked mode (1000, 200).
+            passage_embedding_model: str
+                Sentence Transformers model that ranks the chunks (ranked mode).
         """
 
         self.top_k = top_k
@@ -624,7 +688,28 @@ class SourceRetriever:
         self.cache_dir = cache_dir
         self.persist_dir = persist_dir
         self.fetch_text = fetch_text
+        if passage_mode not in PASSAGE_MODES:
+            raise ValueError(
+                f"Unknown passage_mode: {passage_mode!r} (expected one of {list(PASSAGE_MODES)})."
+            )
+        if use_in_memory_vectorstore:
+            passage_mode = "ranked"
+        if passages_per_page < 1:
+            raise ValueError(f"passages_per_page must be at least 1, got {passages_per_page}.")
         self.use_in_memory_vectorstore = use_in_memory_vectorstore
+        self.passage_mode = passage_mode
+        self.passages_per_page = passages_per_page
+        self.passage_embedding_model = passage_embedding_model
+        self._passage_splitter = RecursiveCharacterTextSplitter(
+            separators=["\n", ". ", " ", ""],
+            chunk_size=passage_chunk_size,
+            chunk_overlap=passage_chunk_overlap,
+            add_start_index=True,
+        )
+        self._embedder = None
+        self._embedder_lock = threading.Lock()
+        # Chunk spans and embeddings by link: a page is retrieved for many atoms.
+        self._chunk_cache: dict[str, tuple[list[tuple[int, int]], Any]] = {}
         self.query_builder = query_builder
         self.collection_name = collection_name
 
@@ -632,7 +717,6 @@ class SourceRetriever:
         self.langchain_retriever = None
         self.google_retriever = None
         self.ntrs_retriever = None
-        self.in_memory_vectorstore = None
 
         # Page text by (link, max_size). Searches for different atoms of one
         # response return many of the same pages, so without this most fetches
@@ -677,10 +761,6 @@ class SourceRetriever:
             object.__setattr__(self.langchain_retriever, "wiki_client", _ResilientWikipedia())
         elif self.service_type == "google":
             self.google_retriever = SearchAPI(cache_dir=self.cache_dir)
-            if self.use_in_memory_vectorstore:
-                self.in_memory_vectorstore = InMemoryVectorStore(
-                    HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
-                )
         elif self.service_type == "ntrs":
             # NTRS is a public API and does not require an API key or cache_dir.
             self.ntrs_retriever = NTRSAPI()
@@ -696,7 +776,7 @@ class SourceRetriever:
         A failed fetch is cached as its exception and re-raised to each caller,
         so a dead link costs one timeout per retriever rather than one per atom.
         """
-        key = (link, max_size)
+        key = (link, max_size, self.passage_mode)
         with self._page_cache_lock:
             future = self._page_cache.get(key)
             owner = future is None
@@ -705,7 +785,13 @@ class SourceRetriever:
                 self._page_cache[key] = future
         if owner:
             try:
-                future.set_result(fetch_text_from_link(link, max_size))
+                if self.passage_mode == "ranked":
+                    text = fetch_text_from_link(
+                        link, max_size, blocks=RANKED_BLOCKS, max_pages=RANKED_PDF_PAGES
+                    )
+                else:
+                    text = fetch_text_from_link(link, max_size)
+                future.set_result(text)
             except BaseException as e:  # noqa: BLE001  hand it to every waiter
                 future.set_exception(e)
         return future.result()
@@ -722,9 +808,64 @@ class SourceRetriever:
         if not is_content_valid(link, page_text):
             return False
         doc = make_uniform(page_text)
-        return bool(doc) and not any(
-            kw in doc.lower() for kw in ("chatgpt", "factscore", "dataset viewer")
+        # Hugging Face dataset pages are dropped (they can hold benchmark labels).
+        # Pages that merely mention ChatGPT or FActScore are kept: that filter
+        # rejected ordinary pages, more so once ranked mode reads whole pages.
+        return bool(doc) and "dataset viewer" not in doc.lower()
+
+    def _embed(self, texts: list[str]) -> Any:
+        """Unit-norm embeddings of ``texts`` (rows), with the passage model."""
+        with self._embedder_lock:
+            if self._embedder is None:
+                self._embedder = HuggingFaceEmbeddings(
+                    model_name=self.passage_embedding_model,
+                    encode_kwargs={"normalize_embeddings": True},
+                )
+            return np.asarray(self._embedder.embed_documents(texts), dtype=float)
+
+    def _page_chunks(self, link: str, page_text: str) -> tuple[list[tuple[int, int]], Any]:
+        """The chunk spans of a page and their embeddings, computed once per link."""
+        cached = self._chunk_cache.get(link)
+        if cached is not None:
+            return cached
+        docs = self._passage_splitter.create_documents([page_text])
+        spans = []
+        for d in docs:
+            start = d.metadata.get("start_index", -1)
+            if start < 0:  # the splitter could not place it; find it ourselves
+                start = max(page_text.find(d.page_content), 0)
+            spans.append((start, start + len(d.page_content)))
+        embs = (
+            self._embed([page_text[a:b].replace("\n", " ") for a, b in spans])
+            if spans
+            else np.zeros((0, 0))
         )
+        self._chunk_cache[link] = (spans, embs)
+        return spans, embs
+
+    def ranked_passages(self, link: str, page_text: str, query: str) -> str:
+        """
+        The ``passages_per_page`` chunks of ``page_text`` closest to ``query``.
+
+        Chunks are ranked by cosine similarity of their embeddings to the
+        query's; the chosen spans are merged where they overlap or touch, and
+        returned in page order, cleaned, joined by " [...] ".
+        """
+        spans, embs = self._page_chunks(link, page_text)
+        if not spans:
+            return ""
+        scores = embs @ self._embed([query])[0]
+        best = sorted(np.argsort(-scores, kind="stable")[: self.passages_per_page].tolist())
+        merged: list[list[int]] = []
+        for i in best:
+            a, b = spans[i]
+            if merged and a <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        # Dot leaders (PDF tables of contents) carry no content.
+        parts = (_clean_text(DOT_LEADER_RE.sub(" ", page_text[a:b])) for a, b in merged)
+        return " [...] ".join(p for p in parts if p)
 
     def _fetch_wave(self, search_hits, indices, max_sz, fetched_texts) -> None:
         """Fetch the pages of ``indices`` in parallel into ``fetched_texts``.
@@ -904,7 +1045,7 @@ class SourceRetriever:
             # would; only hits past the last one needed are never fetched.
             fetched_texts: list[str | None] = [None] * n
             if self.fetch_text:
-                max_sz = None if self.use_in_memory_vectorstore else max_size
+                max_sz = None if self.passage_mode == "ranked" else max_size
                 next_hit = 0
                 while next_hit < n:
                     valid = sum(
@@ -939,26 +1080,10 @@ class SourceRetriever:
                     if not self._page_usable(link, raw_page_text):
                         index_available.append(i)
                         continue
-                    doc_content = make_uniform(raw_page_text)
-
-                    if self.use_in_memory_vectorstore:
-                        split_doc_content = CHARACTER_SPLITTER.split_text(doc_content)
-                        documents = [
-                            Document(
-                                id=f"{doc_id}",
-                                page_content=chunk,
-                                metadata={"source": link},
-                            )
-                            for doc_id, chunk in enumerate(split_doc_content)
-                        ]
-                        self.in_memory_vectorstore.add_documents(documents=documents)
-                        retriever = self.in_memory_vectorstore.as_retriever(
-                            search_kwargs={"k": 3}
-                        )
-                        retrieved_docs = retriever.invoke(query_text)
-                        doc_content = "\n\n".join(
-                            [doc.page_content for doc in retrieved_docs]
-                        )
+                    if self.passage_mode == "ranked":
+                        doc_content = self.ranked_passages(link, raw_page_text, query_text)
+                    else:
+                        doc_content = make_uniform(raw_page_text)
 
                     count_content += 1
                 else:

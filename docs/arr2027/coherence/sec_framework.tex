@@ -30,7 +30,7 @@ claims are thus evaluated against the same committed world. In our Voyager examp
 $\xs=(1,1,1,0,0)$ for both responses. 
 
 Furthermore, we assign each claim an independent prior probability $\pi_i\in(0,1)$ of being true, yielding the product prior 
-$\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$. Throughout, we use uniform or flat priors, $\pi_i=1/2$, and therefore $\pi(x)=2^{-n}$.
+$\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$. Throughout, we use flat (i.e., uniform) priors, $\pi_i=1/2$, and therefore $\pi(x)=2^{-n}$.
 
 
 \subsection{Relations and Their Sign}
@@ -51,6 +51,7 @@ A \emph{relation} $r=(e_r,\kappa_r,p_r)$ consists of an ordered pair of distinct
 claims $e_r=(s_r,t_r)$ (source and target) called its scope, a coupling $\kappa_r$, and a weight $p_r\in[0,1)$. 
 A \emph{relation graph} $\R$ is a finite multiset of relations. A world $x$ \emph{satisfies} $r$ 
 if $(x_{s_r},x_{t_r})\notin V(\kappa_r)$ and \emph{violates} it otherwise.
+$\R$ is \emph{jointly satisfiable} if some world satisfies all its relations of positive weight.
 \end{definition}
 
 
@@ -89,23 +90,23 @@ and a \emph{conflict} otherwise. Let $\Rsup$ and $\Rcon$ denote the correspondin
 Relations with coupling \emph{none} impose no constraints and are excluded, yielding $\R=\Rsup\uplus\Rcon$.
 \end{definition}
 
-Therefore, whether a relation is a support or a conflict depends on the coupling and the verdicts of its claims; we call this the \emph{sign rule}.
-For example, 
-Response~B in Figure~\ref{fig:voyager} has $\Rsup=\{a_1\mathrel{\ent}a_2,\
-a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3,\ a_1\mathrel{\ent}a_4\}$, while all of
-Response~A's relations are supports.
+A relation's support or conflict status depends on its coupling and claim verdicts (\emph{sign rule}).
+In Figure~\ref{fig:voyager}, 
+Response~B has $\Rsup=\{a_1\mathrel{\ent}a_2, a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3, a_1\mathrel{\ent}a_4\}$, whereas all 
+relations in Response~A are supports.
 
 \subsection{Estimating Relations}
 \label{sec:mining}
 
-A response's relations are not given, so we estimate them, and their weights, from its text.
-An LLM \emph{miner} extracts the relations the response itself draws, each with a sense. A relation's
-weight combines a \emph{confidence} $c_r$ that the response draws it and the \emph{strength} $g_r$ with
-which it does, $p_r=c_r g_r$ with $c_r,g_r\in[0,1]$. The \emph{graph-level} miner returns every related 
-pair of the numbered claims with sense, direction and strength band in one call and keeps pairs found 
-in a majority of five samples ($c_r$: vote share; $g_r$: midpoint of the modal band). Alternatively, the 
-\emph{pairwise} miner labels each pair of nearby claims, reading $c_r$ and $g_r$ from label-token probabilities \citep{kadavath}. 
-App.~\ref{app:estimation} provides additional details about the relation miners.
+A response's relations and weights are not given, so we estimate them from its text.
+An LLM-based \emph{miner} extracts the relations expressed in the response, each with a discourse sense. 
+Each relation's weight $p_r=c_rg_r$ combines the \emph{confidence} $c_r\in [0,1]$ that the response expresses it 
+and the \emph{strength} $g_r\in [0,1]$ with which it does, clipped below $1$. We develop two miners. 
+The \emph{graph-level} miner identifies related pairs of numbered claims, their senses, directions and 
+strength bands in a single call. Across five samples, it retains relations found in a majority of samples, setting $c_r$ to their
+vote share and $g_r$ to the midpoint of their modal (most common) strength band. The \emph{pairwise} miner instead labels pairs of 
+claims within a fixed-size window, deriving $c_r$ and $g_r$ from label-token probabilities \citep{kadavath}. 
+Further details appear in App.~\ref{app:estimation}.
 
 \subsection{The Coherence Markov Random Field}
 \label{sec:mrf}
@@ -130,9 +131,9 @@ The resulting MRF distribution is:
 \PR(x)=\frac{\pi(x)\Phi_\R(x)}{Z_\R},
 \label{eq:mrf}
 \end{equation}
-where $\Phi_\R(x)=\prod_{r\in\R}\psi_r(x_{e_r})$ is the compbined penalty factor, $\pi(x)$ is the prior, 
-and $Z_\R=\sum_x\pi(x)\Phi_\R(x)$ is the normalizing constant. Equivalently, the \emph{weighted violation cost} of $x$ is 
-$C_\R(x) = -\log\Phi_\R(x)=\sum_{r\text{ violated by }x}w_r$, where $w_r=-\log(1-p_r)$.
+where $\Phi_\R(x)=\prod_{r\in\R}\psi_r(x_{e_r})$ is the combined penalty factor, $\pi(x)$ is the prior, 
+and $Z_\R=\sum_x\pi(x)\Phi_\R(x)$ is the normalizing constant (partition function). Equivalently, the \emph{weighted violation cost} of $x$ is 
+$C_\R(x) = -\log\Phi_\R(x)=\sum_{r\text{ violated by }x}w_r$, where $w_r=-\log(1-p_r)$ is the \emph{clause weight} of $r$.
 
 \subsection{The Coherence Order}
 \label{sec:order}
@@ -148,7 +149,7 @@ $\R\coh\R'$, and \emph{incomparable} otherwise.
 \end{definition}
 
 
-\emph{Elementary improvements} include adding or strengthening a support and 
+\emph{Elementary improvements} are adding or strengthening a support and 
 removing or weakening a conflict. Each yields $\R'\scoh\R$ when a weight 
 changes (Lemma~\ref{lem:order}, App.~\ref{app:order}). Removing B's two conflicts 
 and adding A's supports gives $A\scoh B$. In contrast, adding a support and a 
@@ -178,7 +179,7 @@ By R2, a score depends only on $\rho_\R$, while R1 requires it to be nonincreasi
 A value $\rho_\R(x)<1$ means the relations favor $\xs$ over $x$, and $\rho_\R(x)>1$ the reverse.
 We therefore define the score as the negative log of a power mean of $\rho_\R$ under the prior. 
 The order $\alpha$ controls how competing worlds contribute, from the geometric mean ($\alpha\to0$) 
-to the maximum ( $\alpha\to\infty$).
+to the maximum ($\alpha\to\infty$).
 
 
 % The relative penalty compares each world with the committed one: $\rho_\R(x)<1$ is evidence for
@@ -204,12 +205,13 @@ $\Lambda_\infty=-\log\max_x\rho_\R(x)$ meets R1 and R2 and rises strictly when a
 conflict of a jointly satisfiable graph is deleted or lowered.
 \end{theorem}
 
-Intuitively, $\alpha$ sets how much support counts. A support penalizes only the worlds that violate
-it, so it always raises $\Lambda_0$, which averages over all worlds. As $\alpha$ grows, the score
-attends more to the competing world that best fits the relations, and a support that leaves this
-world untouched adds little; $\Lambda_\infty$ credits no support at all (App.~\ref{app:family}).
+% Intuitively, $\alpha$ sets how much support counts. A support penalizes only the worlds that violate
+% it, so it always raises $\Lambda_0$, which averages over all worlds. As $\alpha$ grows, the score
+% attends more to the competing world that best fits the relations, and a support that leaves this
+% world untouched adds little; $\Lambda_\infty$ credits no support at all (App.~\ref{app:family}).
 
-Every member of the score family decomposes the same way into a violation term and a support term, which we now describe:
+Every member of the score family $\Lambda_\alpha(\R)$ decomposes the same way into a 
+violation term and a support term, which we describe next:
 
 \begin{proposition}[Anatomy]
 \label{prop:anatomy}
@@ -224,9 +226,9 @@ Truth values enter every member only through the \emph{violation cost} $C_\R(\xs
 verdict moves all members alike; the \emph{support} term $K_\alpha$ measures how strongly the relations
 constrain a world drawn from the prior, and $\alpha$ sets its weight.
 
-\textbf{$\alpha\to\infty$: the Consistency Score.} $\Lambda_\infty=U(\R)-C_\R(\xs)\le0$ credits no support;
-$U(\R)$, the relation set's \emph{intrinsic inconsistency}, is zero exactly when some world satisfies
-every positive-weight relation. On $(0,1]$:
+\textbf{$\alpha\to\infty$: the Consistency Score.} $\Lambda_\infty=U(\R)-C_\R(\xs)\le0$ credits no support while $\R$ stays jointly satisfiable;
+$U(\R)$, the graph's \emph{intrinsic inconsistency}, is zero exactly when some world satisfies
+every positive-weight relation. We report it on $(0,1]$ as:
 
 \begin{definition}[Consistency score]
 \label{def:cs}
@@ -246,7 +248,7 @@ supports, priors and unlinked claims.
 \Lambda_1=\log\frac{\PR(\xs)}{\pi(\xs)}=\sum_{r\in\Rcon}\log(1-p_r)-\log Z_\R.
 \label{eq:lambda}
 \end{equation}
-We report it on $[0,1]$:
+We report it on $(0,1)$ as:
 
 \begin{definition}[Logical coherence score]
 \label{def:score}
@@ -255,9 +257,10 @@ $\operatorname{logit}(p)=\log\frac{p}{1-p}$ and $\sigma(t)=1/(1+e^{-t})$ is its 
 function.
 \end{definition}
 
-The argument of $\sigma$ is Good's \emph{weight of evidence} \citep{good1950} for $\xs$ against all
-other worlds, so $\LCS$ is the posterior of $\xs$ from even odds: $\frac12$ for $\R=\emptyset$, strictly
-increasing in $\Lambda_1$ (App.~\ref{app:lcs-lambda}); $\Lambda_1$ gives diminishing gains to repeated support
+Since $\PR(\xs)=\pi(\xs)e^{\Lambda_1}$, $\LCS$ is a function of $\Lambda_1$, as $\CS$ is of
+$\Lambda_\infty$. The argument of $\sigma$ is Good's \emph{weight of evidence} \citep{good1950} for $\xs$ against all
+other worlds, so $\LCS$ is the posterior of $\xs$ from even odds: $\frac12$ for $\R=\varnothing$, strictly
+increasing in $\Lambda_1$ (App.~\ref{app:lcs-lambda}); $\Lambda_1$ gives diminishing gains to repeated support (App.~\ref{app:repeated})
 and discounts an inference whose premise another relation makes doubtful (Lemma~\ref{lem:contested}).
 
 \textbf{$\alpha=0$: clause evidence.} The closed form
@@ -265,6 +268,18 @@ and discounts an inference whose premise another relation makes doubtful (Lemma~
 \Llin(\R)=\sum_{r\in\Rsup}w_rv_r-\sum_{r\in\Rcon}w_r(1-v_r),
 \label{eq:llin}
 \end{equation}
-with $v_r$ equal to $\frac14$ for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{} under uniform priors,
+with $v_r$ equal to $\frac14$ for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{} under flat priors,
 takes linear time, but every restated support earns full credit; $\Lambda_1=\Llin-\KL(\pi\,\|\,\PR)$.
+We report it on $(0,1)$ as:
+
+\begin{definition}[Clause evidence score]
+\label{def:ces}
+$\CES(\R)=\sigma\bigl(\Llin(\R)\bigr)=\Phi_\R(\xs)/\bigl(\Phi_\R(\xs)+e^{\E_\pi[\log\Phi_\R]}\bigr)$.
+\end{definition}
+
+$\CES$ is the posterior of $\xs$ against a single competitor whose potential is the prior geometric
+mean of $\Phi_\R$, as $\sigma(\Lambda_1)$ is against the arithmetic mean $Z_\R$ and $\CS$ against
+the maximum (Lemma~\ref{lem:powermean}): $\frac12$ for $\R=\varnothing$, strictly increasing in $\Llin$,
+and at least $\sigma(\Lambda_1)$. Because $\Llin$ is unbounded, $\CES$ saturates near $1$ on dense graphs, where
+steps fall within the tolerance $\tau$ (App.~\ref{app:ces}).
 Simpler linear-time sums meet neither R1 in general nor R2 (App.~\ref{app:alternatives}).

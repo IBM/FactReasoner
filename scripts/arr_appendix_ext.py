@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.join(REPO, "src"))
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 
 import arr_review7 as R7  # noqa: E402
+from fact_reasoner.lcs.variants import ces_from_l0  # noqa: E402
 import arr_review9_natural as N  # noqa: E402  (CS = exp(Lambda_inf), as Sec. 3.2)
 import asap_lcs as AS  # noqa: E402
 import ext_eval as X  # noqa: E402
@@ -70,8 +71,14 @@ def thousands(n):
 
 
 def scores(n, R):
-    return {"lcs": X.lcs_at(n, R)[0], "indep": X.indep_sum(n, R), "lin": X.lin_sum(n, R),
+    lin = X.lin_sum(n, R)
+    return {"lcs": X.lcs_at(n, R)[0], "indep": X.indep_sum(n, R), "lin": lin, "ces": ces_from_l0(lin),
             "wsum": X.signed_sum(n, R), "cs": N.cs(n, R)}
+
+
+def tau_key(k, tt):
+    """Clause evidence: exact ties on Lambda_0, tau on CES = sigma(Lambda_0) (Def. def:ces)."""
+    return "ces" if (k == "lin" and tt == "Tau") else k
 
 
 def split(rows, k, tie):
@@ -154,7 +161,7 @@ def contradiction_tables(M, J):
                 M[f"ae{ds}{g}N{at}"] = len(R)
                 for k, kt in SCORES.items():
                     for tie, tt in ((TIE, "Ex"), (TAU, "Tau")):
-                        d, i, p = split(R, k, tie)
+                        d, i, p = split(R, tau_key(k, tt), tie)
                         base = f"ae{ds}{g}{kt}{tt}"
                         M[f"{base}Dec{at}"], M[f"{base}Inc{at}"] = d, i
                         M[f"{base}P{at}"] = pval(p)
@@ -163,7 +170,7 @@ def contradiction_tables(M, J):
             for g in [g for g in ("All", "Ctl") if g in G]:
                 for k, kt in SCORES.items():
                     for tie, tt in ((TIE, "Ex"), (TAU, "Tau")):
-                        d, i, p, n = cluster(G[g], k, tie, "cl")
+                        d, i, p, n = cluster(G[g], tau_key(k, tt), tie, "cl")
                         base = f"ae{ds}Cl{g}{kt}{tt}"
                         M[f"{base}Dec{at}"], M[f"{base}Inc{at}"] = d, i
                         M[f"{base}P{at}"] = pval(p)

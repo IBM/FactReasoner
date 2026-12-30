@@ -48,7 +48,7 @@ GOLD, GRAY_INK = "#3f3e3a", "#8f8d86"
 PALE = {BLUE: LIGHT_BLUE, GREEN: LIGHT_GREEN, GOLD: "#bab8b0"}
 KEY = {"cs": lambda a: f"cs:{a}", "arm": lambda a: f"arm:{a}:lambda", "cl": lambda a: f"cl:{a}"}
 MEMBER_BLOCKS = [("cs", r"CS ($\alpha\to\infty$)"), ("arm", r"LCS ($\alpha=1$)"),
-                 ("cl", r"Clause evidence $\Lambda^{\mathrm{cl}}$ ($\alpha=0$)")]
+                 ("cl", r"CES ($\alpha=0$)")]
 PINK = "#f5b0cc"  # the pairwise control, as in Figure 2 (arr_slot3_figures.PINK)
 INK, GRID = "#252525", "#e3e3df"
 PROTOCOLS = [("geval", "G-Eval", "#45443f"),

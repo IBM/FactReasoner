@@ -242,9 +242,9 @@ WEBIS_ROWS = [("Words", "words", "base"), ("Relations", "relations", "base"),
               ("Judge, Webis definition", DEFJ, "judge"),
               (r"$\CS$, all-true world", "cs_asserted", "ours"),
               (r"$\LCS$, all-true world", "lcs_asserted", "ours"),
-              (r"\quad $\Llin$", "lin_asserted", "var"),
+              (r"\quad $\CES$", "lin_asserted", "var"),
               (r"$\CS$, verdict world", "cs_verdict", "ours"),
-              (r"$\LCS$, verdict world", "lcs_verdict", "ours"), (r"\quad $\Llin$", "lin_verdict", "var")]
+              (r"$\LCS$, verdict world", "lcs_verdict", "ours"), (r"\quad $\CES$", "lin_verdict", "var")]
 
 
 def write_webis_table(W):
@@ -277,9 +277,9 @@ TOUCHE_ROWS = [("Words", "words", "base"), ("Relations", "relations", "base"),
                ("Factual precision", "precision", "base"), ("G-Eval", GEVAL, "judge"),
                ("Fallacy judge (reference)", FALJ, "judge"),
                (r"$\CS$, all-true world", "cs_asserted", "ours"),
-               (r"$\LCS$, all-true world", "lcs_asserted", "ours"), (r"\quad $\Llin$", "lin_asserted", "var"),
+               (r"$\LCS$, all-true world", "lcs_asserted", "ours"), (r"\quad $\CES$", "lin_asserted", "var"),
                (r"$\CS$, verdict world", "cs_verdict", "ours"),
-               (r"$\LCS$, verdict world", "lcs_verdict", "ours"), (r"\quad $\Llin$", "lin_verdict", "var"),
+               (r"$\LCS$, verdict world", "lcs_verdict", "ours"), (r"\quad $\CES$", "lin_verdict", "var"),
                (r"$\LCS$ $-$ precision, verdict", "diff", "diff")]
 
 
@@ -385,7 +385,7 @@ def figure(W, T, path):
             ("LCS", Wg.get("lcs_asserted", {}), "partial", "var"),
             ("LCS, judges also removed", Wg.get("lcs_asserted", {}), "partial_wboth", "var"),
             ("LCS, verdict", Wg.get("lcs_verdict", {}), "partial", "var"),
-            ("clause evidence", Wg.get("lin_asserted", {}), "partial", "var"),
+            ("CES", Wg.get("lin_asserted", {}), "partial", "var"),
             ("relations", Wg.get("relations", {}), "partial", "base"),
             ("precision", Wg.get("precision", {}), "partial", "base"),
             ("G-Eval", Wg.get(GEVAL, {}), "partial", "judge"),
