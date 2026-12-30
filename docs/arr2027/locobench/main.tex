@@ -92,44 +92,46 @@ We make four contributions:
 \section{Related Work}
 \label{sec:related}
 \paragraph{Coherence and consistency.}
-Beyond shuffle tests, coherence is modeled with neural networks and with
-entities and discourse relations \citep{li,liustrube}, scored and compared by
-automatic metrics \citep{discoscore,steenmarkert}, and annotated or rated in generated
-texts and summaries \citep{cohesentia,snac,summeval}. These works target
-organization and flow, which LoCoBench changes only through relation-preserving
-edits that should leave scores unchanged. Consistency work detects contradictions
-within a response \citep{mundler2024}, across sampled responses \citep{selfcheckgpt} or against a
-source \citep{summac,frank}, and
-among a model's beliefs \citep{beliefbank,elazar2021,concord}. It flags
-violated relations but does not test whether a score orders responses that share
-their claims and truth labels. Weighted logical constraints over truth values are also the basis
-of Markov logic, probabilistic soft logic and consistency-based reasoning
-\citep{mln,psl,maieutic}, from which LCS borrows its factor form; formal epistemology defines
+Beyond shuffle tests, discourse coherence is modeled with neural networks, 
+entities and discourse relations \citep{li,liustrube}, evaluated by
+automatic metrics \citep{discoscore,steenmarkert}, and assessed through human annotations of generated
+texts and summaries \citep{cohesentia,snac,summeval}. These approaches target
+organization and flow, which LoCoBench varies only through 
+edits designed to preserve logical coherence. Consistency methods detect contradictions
+within responses \citep{mundler2024}, across samples \citep{selfcheckgpt}, against 
+source documents \citep{summac,frank}, or
+among a model's beliefs \citep{beliefbank,elazar2021,concord}. Unlike LoCoBench, they do not 
+evaluate whether a score correctly ranks responses with identical claims and truth labels
+but different relations. LCS also draws on weighted logical constraints over truth values,
+as used in Markov logic, probabilistic soft logic and consistency-based reasoning
+\citep{mln,psl,maieutic}, while formal epistemology defines
 related probabilistic coherence measures \citep{shogenji1999,fitelson2003,bovens2003,olsson2002}.
 
 \paragraph{Reasoning and argumentation.}
-Reasoning benchmarks test whether models derive conclusions from stated premises
-\citep{ruletaker,proofwriter,entailmentbank,folio,logicnli,prontoqa,logicbench}, and reasoning-chain
-metrics and verifier benchmarks score the validity of individual steps
+Reasoning benchmarks assess conclusions follow from premises
+\citep{ruletaker,proofwriter,entailmentbank,folio,logicnli,prontoqa,logicbench}, while reasoning-chain
+metrics and verifier benchmarks evaluate individual reasoning steps
 \citep{roscoe,receval,reveal,lightman2024,processbench}. Argument mining and quality
 assessment analyze argument structure, relevance and sufficiency
-\citep{stab2017,wachsmuth2017}, and fallacy detection classifies flawed reasoning
-\citep{jin2022}. Logical coherence judges neither validity nor argument quality, only whether
-stated relations agree with the truth labels; its relation inventory draws on discourse
-annotation \citep{pdtb}, keeping only relations with a truth-functional reading.
+\citep{stab2017,wachsmuth2017}, and fallacy detection identifies flawed reasoning
+\citep{jin2022}. In contrast, logical coherence assesses neither inference validity nor argument quality, but whether
+expressed relations agree with claim truth labels. Its relation inventory draws on discourse
+annotation \citep{pdtb}, restricted to relations with a truth-functional interpretation.
 
 \paragraph{Testing evaluators.}
-Minimal-edit tests probe models with minimal pairs \citep{blimp}, contrast sets and
-counterfactual revisions \citep{contrastsets,kaushik2020}, and edited summaries test factual-consistency judgments
+Minimal-edit evaluations use minimal pairs \citep{blimp}, contrast sets and
+counterfactual revisions \citep{contrastsets,kaushik2020}, while edited summaries test factual-consistency judgments
 \citep{summedits}. Meta-evaluation benchmarks for LLM judges and reward models compare
-preference pairs \citep{llmbar,judgebench,rewardbench}, interpretable checklists expose blind
+preference pairs \citep{llmbar,judgebench,rewardbench}, interpretable checklists reveal blind
 spots of evaluator LLMs \citep{fbi}, and judges are biased by position, length and
 self-preference and confuse quality criteria
-\citep{wang2024fair,dubois2024,panickssery2024,hu2024criteria,stureborg2024}. LLM annotators are compared with human ones
-\citep{chiang2023,gilardi2023,altannotator}; annotation artifacts and heuristics show that surface cues can solve a benchmark
-\citep{gururangan2018,mccoy2019}, which motivates our surface baselines. LoCoBench differs in fixing an exact expected order for every edit from
-its relation graph and in pairing each improvement with edits under which the score should
-not change, so sensitivity and stability are measured on the same responses.
+\citep{wang2024fair,dubois2024,panickssery2024,hu2024criteria,stureborg2024}. 
+Studies of LLM annotation assess agreement with human annotators \citep{chiang2023,gilardi2023,altannotator},
+while annotation artifacts and heuristics reveal reliance on superficial 
+\citep{gururangan2018,mccoy2019}, motivating our surface baselines. Unlike these evaluations,
+LoCoBench derives an exact expected ordering from each relation graph and pairs
+coherence-changing edits with coherence-preserving controls,
+testing both sentitivity and stability on the same response.
 
 \input{sec_background}
 \input{sec_benchmark}

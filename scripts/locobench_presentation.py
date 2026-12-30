@@ -152,11 +152,12 @@ def main_comparison():
               + ["LCS / gold graphs", "GPT-6 pair control"] + [name for _, name in SURFACE_NAMES])
     data = []
     fig, axes = plt.subplots(1, 4, figsize=(7.1, 5.25), layout="constrained")
-    # Validated categorical slots (dataviz palette, all-pairs CVD-safe) for the three prompts that
-    # sit side by side; LCS a darker blue in its own block; controls and baselines neutral context.
-    lcs_fill, control_fill, surface_fill = "#0f4a96", "#8c8c8c", "#cfcfcf"
-    protocols = [("geval", "#f47230", -.25), ("direct", "#00b894", 0),
-                 ("absverd", "#257de0", .25)]
+    # The palette of the appendix version (main_comparison_full), validated with the dataviz
+    # script: lighter prompt tints (all-pairs CVD-safe), LCS a muted navy in its own block, pink
+    # controls in their own block, light-gray surface baselines.
+    lcs_fill, control_fill, surface_fill = "#4a74b0", "#e36fa6", "#d9d9d9"
+    protocols = [("geval", "#f79c6e", -.25), ("direct", "#4ccdb4", 0),
+                 ("absverd", "#66a4e9", .25)]
     halo = [pe.Stroke(linewidth=2.0, foreground="white"), pe.Normal()]
 
     def bar(ax, estimate, y, color, height=.21):
@@ -203,6 +204,80 @@ def main_comparison():
     AUDIT["sources"][str(SURFACE_DATA.relative_to(ROOT))] = hashlib.sha256(SURFACE_DATA.read_bytes()).hexdigest()
     save(fig, "fig_benchmark_evaluators",
          [rows["lcsgpt"], rows["lcsoss"], *data, rows["lcsgold"], rows["pairverd"], *surface_rows])
+
+
+def main_comparison_full():
+    """Appendix version of Figure 3: the same rows and saved estimates, thicker bars, lighter
+    fills and the value printed past each interval; the two controls in pink."""
+    rows = {r["key"]: r for r in REF["figure"] if "key" in r}
+    rows.update({r["key"]: r for r in REF["compact_figure"] if "key" in r})
+    models = list(SWEEP_NAMES.items())
+    surface_rows = json.loads(SURFACE_DATA.read_text())["rows"]
+    assert [row["key"] for row in surface_rows] == [key for key, _ in SURFACE_NAMES]
+    # One bar thickness for every row: single-bar rows are spaced like the bars of a judge's
+    # three prompts (STEP), and judges keep one unit per model.
+    STEP, H, GAP = .3, .26, .55
+    lcs_y = [0, STEP]
+    judge_y = [lcs_y[-1] + GAP + STEP + k for k in range(len(models))]
+    gold_y = judge_y[-1] + STEP + GAP
+    pair_y = gold_y + STEP
+    surface_y = [pair_y + GAP + i*STEP for i in range(len(surface_rows))]
+    positions = lcs_y + judge_y + [gold_y, pair_y] + surface_y
+    labels = (["LCS / GPT-6", "LCS / gpt-oss"] + [n for _, n in models]
+              + ["LCS / gold graphs", "GPT-6 pair control"] + [name for _, name in SURFACE_NAMES])
+    # Lighter steps of Figure 3's hues (30% toward white), validated with the dataviz script:
+    # the three prompts pass all-pairs (CVD dE >= 10.5, normal >= 15.9); the pink controls sit in
+    # their own labeled block (CVD 7.0 against Direct, legal with the row labels and values).
+    lcs_fill, control_fill, surface_fill = "#4a74b0", "#e36fa6", "#d9d9d9"
+    protocols = [("geval", "#f79c6e", -.3), ("direct", "#4ccdb4", 0), ("absverd", "#66a4e9", .3)]
+    assert protocols[2][2] == .3  # equals STEP below, so every bar sits on the same pitch
+    ink = "#191919"
+    fig, axes = plt.subplots(1, 4, figsize=(7.1, 7.4), layout="constrained")
+
+    def bar(ax, estimate, y, color, height):
+        value, lo, hi = estimate
+        assert 0 <= lo <= value <= hi <= 100
+        ax.barh(y, value, left=0, height=height, color=color, edgecolor="white",
+                linewidth=.6, zorder=2)
+        ax.hlines(y, lo, hi, color=ink, linewidth=.7, zorder=4)
+        ax.vlines([lo, hi], y-.06, y+.06, color=ink, linewidth=.7, zorder=4)
+        ax.text(hi + 1.8, y, f"{value:.0f}", va="center", ha="left", fontsize=5.8,
+                color=ink, zorder=5)
+
+    for a, metric, title in zip(axes, ["joint", "inc", "inv", "sep"],
+                               ["Joint pass (%)", "Rise (%)", "Kept (%)", "Separation (%)"]):
+        a.set_title(title, loc="left", pad=6)
+        a.set_yticks(positions, labels if a is axes[0] else [""]*len(labels))
+        a.set_ylim(surface_y[-1] + .35, -.35)
+        a.grid(axis="x", color="#e7e7e7", linewidth=.6)
+        a.set_axisbelow(True)
+        a.set_xlim(0, 119)
+        a.set_xticks([0, 25, 50, 75, 100])
+        a.spines["bottom"].set_bounds(0, 100)
+        for y, key in zip(lcs_y, ["lcsgpt", "lcsoss"]):
+            bar(a, rows[key][metric], y, lcs_fill, H)
+        for y, (model, _) in zip(judge_y, models):
+            for protocol, color, offset in protocols:
+                bar(a, rows[f"sw:{protocol}:{model}"][metric], y + offset, color, H)
+        bar(a, rows["lcsgold"][metric], gold_y, control_fill, H)
+        bar(a, rows["pairverd"][metric], pair_y, control_fill, H)
+        for y, row in zip(surface_y, surface_rows):
+            bar(a, row[metric], y, surface_fill, H)
+        for boundary in [lcs_y[-1] + GAP/2 + STEP/2, gold_y - GAP/2 - STEP/2,
+                         pair_y + GAP/2]:
+            a.axhline(boundary, color="#c2c2c2", linewidth=.7)
+        if metric == "sep":
+            a.axvline(50, color=GRAY, linewidth=.7, linestyle=":", zorder=3)
+    swatches = [("LCS", lcs_fill), ("G-Eval", protocols[0][1]), ("Direct", protocols[1][1]),
+                ("Truth-aware", protocols[2][1]), ("Controls", control_fill),
+                ("Surface baselines", surface_fill)]
+    fig.legend([Patch(facecolor=c, edgecolor="white", linewidth=.5) for _, c in swatches],
+               [label for label, _ in swatches], loc="upper center", ncol=6, frameon=False,
+               bbox_to_anchor=(.5, 1.035), handlelength=1.3, columnspacing=1.0)
+    save(fig, "fig_benchmark_evaluators_full",
+         [rows["lcsgpt"], rows["lcsoss"],
+          *[rows[f"sw:{p}:{m}"] for m, _ in models for p, _c, _o in protocols],
+          rows["lcsgold"], rows["pairverd"], *surface_rows])
 
 
 def surface():
@@ -412,6 +487,7 @@ def main():
         return
     if args.figure3_only:
         main_comparison()
+        main_comparison_full()
         path = PAPER / "presentation_data.json"
         saved = json.loads(path.read_text())
         saved["sources"].update(AUDIT["sources"])
@@ -419,7 +495,7 @@ def main():
         path.write_text(json.dumps(saved, indent=2) + "\n")
         print("Updated Figure 3 with five surface baselines; other presentation assets preserved.")
         return
-    main_comparison();surface();repeats();resolution();resolution_main();information();tables();model_key()
+    main_comparison();main_comparison_full();surface();repeats();resolution();resolution_main();information();tables();model_key()
     (PAPER/"presentation_data.json").write_text(json.dumps(AUDIT,indent=2)+"\n")
     print("Rendered five figures, four result tables and the model-name key from saved results.")
 
