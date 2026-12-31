@@ -24,7 +24,7 @@ claim priors define $\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$, assigning
 positive probability to every truth assignment $x=(x_1,\ldots,x_n)$. Each 
 relation $r$ in the response's relation set $\mathcal R$ has strength $p_r\in(0,1)$ and a factor $\psi_r(x)$ equal 
 to $1$ if satisfied and $1-p_r$ otherwise. Multiplying the prior by 
-these factors and normalizing yields:
+these factors and normalizing yields the distribution:
 \begin{equation}
 \PR(x)=\frac{\pi(x)\prod_{r\in\mathcal R}\psi_r(x)}
  {\sum_{x'}\pi(x')\prod_{r\in\mathcal R}\psi_r(x')}.
@@ -32,18 +32,26 @@ these factors and normalizing yields:
 \end{equation}
 
 \paragraph{The score.}
-LCS measures the change in log-odds of the verdict world $\xs$ induced by the relations,
-mapped to $(0,1)$ by the logistic function $\sigma(z)$:
+The relations move the probability of the verdict world from $\pi(\xs)$ to $\PR(\xs)$. On a log
+scale, this change is ($\Lambda_1$ in \citealp{anoncoherence})
+\begin{equation}
+\Lambda=\log\frac{\PR(\xs)}{\pi(\xs)}
+       =\sum_{r\in\mathcal R^-}\log(1-p_r)-\log Z_{\mathcal R},
+\label{eq:lambda}
+\end{equation}
+where $\mathcal R^-$ is the set of conflicts and $Z_{\mathcal R}$ is the denominator of
+Eq.~\eqref{eq:model}. LCS reports $\Lambda$ on $(0,1)$ through the logistic function
+$\sigma(t)=1/(1+e^{-t})$, applied to the change in log-odds:
 \begin{equation}
 \LCS=\sigma\!\left(\operatorname{logit}\PR(\xs)
                   -\operatorname{logit}\pi(\xs)\right),
 \label{eq:lcs}
 \end{equation}
-where $\operatorname{logit}(u)=\log(u/(1-u))$.
-A score of $0.5$ is neutral, indicating no change in the probability of $\xs$.
-Higher or lower scores indicate that the relations increase or decrease this 
-probability, respectively. LCS is a bounded measure of evidence \citep{good1950}, 
-not a calibrated probability that the response is logically coherent.
+where $\operatorname{logit}(u)=\log(u/(1-u))$. Since $\PR(\xs)=\pi(\xs)e^{\Lambda}$, LCS is a
+strictly increasing function of $\Lambda$, and $\LCS=0.5$ exactly when $\Lambda=0$: the relations
+leave the probability of $\xs$ unchanged. Higher or lower scores indicate that the relations
+increase or decrease this probability, respectively. LCS is a bounded measure of evidence
+\citep{good1950}, not a calibrated probability that the response is logically coherent.
 
 
 % The companion paper also defines three simpler variants: \emph{clause

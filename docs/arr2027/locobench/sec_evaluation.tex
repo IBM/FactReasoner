@@ -116,14 +116,16 @@ does not imply sensitivity to coherence (App.~\ref{app:cues}).
 
 \subsection{Diagnostic Experiments}
 \label{sec:targeted}
-Three diagnostics locate the gap (Table~\ref{tab:panels}; App.~\ref{app:panels}).
+Three diagnostics ask why graphs order more ladders than ratings and why evaluators move on
+relation-preserving edits (Table~\ref{tab:panels}; App.~\ref{app:panels}): equal budgets test
+whether LCS wins by making more calls, reruns separate sampling noise from sensitivity to the edit,
+and varying the scale and the text shown locates where judges lose the edits.
 
 \paragraph{Equal calls and tokens.}
 On the \nIncLadders{} increasing ladders, GPT-6, gpt-oss and Muse make \dzFreshCallsWord{} new
 calls per response, either extracting graphs for LCS or giving truth-aware
 \dzFineScaleMin{}--\dzFineScaleMax{} ratings, which are averaged (Table~\ref{tab:next-main}). LCS
-orders \nxOssGap{}--\nxMuseGap{} points more ladders for every model, with all paired intervals
-above zero, most on \cp{chain} (App.~\ref{app:next-full}). The gap survives matched tokens: one LCS
+orders \nxOssGap{}--\nxMuseGap{} points more ladders for every model, most on \cp{chain} (App.~\ref{app:next-full}). The gap survives matched tokens: one LCS
 call per response (at most \buLcsOneTokMax{}M tokens over the release) beats five ratings (at
 least \buRatingFiveTokMin{}M) for every model (App.~\ref{app:budgets}).
 
@@ -148,46 +150,37 @@ truth-aware ratings order \nxGptLocalPassagesRating\% of ladders against
 
 \subsection{Human Validation}
 \label{sec:study}
-A pre-registered study asks whether each filler draws its intended link, whether people agree
-with the declared orders, and whether they agree with the committee. It covers \srFillers{}
-fillers (\srAdmitted{} admitted, \srRejected{} rejected) and \srPairs{} version pairs from
-\srFamilies{} families (App.~\ref{app:study}), each item read by three of \srReaders{}
-registered annotators (readers A--D); a fifth, addendum annotator (reader E) enters only the
-secondary analysis. Task 2 shows two versions side by side with the edits
-highlighted and the false claims listed, so it tests the direction of the declared orders, not
-how hard they are to detect in a single response.
-
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_study.pdf}
-\caption{\textbf{Human study (\srReadersAll{} readers).} (a) Fillers read as intended by
-a majority of readers, unweighted, with \sdCiLevel{}\% Wilson intervals (H1 tests the reweighted
-bound in the text). (b) Each reader's judgments by ladder type (reader E's are fourth
-readings); $n$ counts pairs.}
+\caption{\textbf{Human study.} (a) Fillers read as intended by a reader majority
+(\sdCiLevel{}\% Wilson intervals). (b) Pairs (bars) and readers (dots) giving the declared answer.}
 \label{fig:study}
 \end{figure}
 
-\paragraph{Fillers.}
+A human study (App.~\ref{app:study}) has two tasks. In Task 1, annotators read a highlighted filler
+and say what connection it draws between the slot's two claims and which claims it asserts; in
+Task 2, they see two versions side by side, with the edits highlighted and the false claims listed,
+and say which is more coherent or that they are about equal. The study tests whether admitted
+fillers are read as intended (H1), whether readers prefer the declared-higher version of increasing
+pairs (H2) and judge \cp{control} pairs equal (H3), and whether people agree with the committee's
+filler verdicts (H4). It covers \srFillers{} fillers (\srAdmitted{} admitted, \srRejected{} rejected)
+and \srPairs{} version pairs from \srFamilies{} families. All \srReadersAll{} annotators (readers
+A--E) took part, three or four per item.
+Task 2 shows the edits, so it tests the direction of the orders, not their detectability.
+\emph{People confirm the edits and the declared orders, and the committee errs on the strict side.}
 Readers pass \srHOnePass{} of the \srAdmitted{} admitted fillers (\srHOneRate\%, Wilson
-\srHOneLo--\srHOneHi\%), so even the unweighted bound clears the pre-registered \sdHOneNull{}
-(H1); reweighted to the release, the rate is \srHOneWeighted\% with a stratified-bootstrap bound
-of \srHOneLB. Most individual misses come from
-reader \srReaderMostMiss{} (\the\numexpr\srReaderASeen-\srReaderAOk\relax{} of \srReaderASeen{} fillers, against at most
-\srReaderOthersMissMax{} for each other reader). Rerun without the failed filler's \srDropFamiliesNoun{}, as
-pre-registered, no evaluator's rate moves by more than \srDropMaxAny{} points. Readers also pass
-\srRejPass{} of the \srRejected{} fillers the committee rejected, so people and committee agree on
-only \srHFourAgree\% of fillers (Cohen's $\kappa=\srHFourKappa$): the committee rejects many
-fillers that people read as intended.
-
-\paragraph{Orders.}
-Summed over readers, \srTwoAgree{} of the \srIncPairs{} increasing pairs favor the declared
-order, \srTwoTie{} tie and \srTwoDisagree{} oppose it (ladder-clustered permutation test,
-\srTwoPerm{}; H2). Judgment by judgment, \srJudgeIncHigher{} of \srJudgeIncN{} favor it and
-\srJudgeIncLower{} oppose it, \srJudgeConflictLower{} of them on \cp{conflict}, where reader A
-prefers the version that states the incompatibility on \srConflictALower{} of
-\the\numexpr\srConflictAHigher+\srConflictAEqual+\srConflictALower\relax{} pairs and the others
-mostly prefer the version without it. A stated incompatibility can read as careful reasoning,
-so \cp{conflict}'s order is the least secure. Reader C judges all \srChainCEqual{} of their
-\cp{chain} pairs equal, so agreement on preferences is low (Krippendorff's $\alpha=\srAlphaPref$).
-A majority judges \srThreeEqual\% of \cp{control} pairs equal (H3), with no reliable side
-preference among the rest (\srThreeEarlier{} against \srThreeLater, \srThreeSideP; App.~\ref{app:study}).
+\srHOneLo--\srHOneHi\%, against a threshold of \sdHOneNull{}; H1) and agree well on the connection
+a filler draws (Krippendorff's $\alpha=\srAlphaLink$). Summed over
+readers, \srTwoAgree{} of the \srIncPairs{} increasing pairs favor the declared order and none
+opposes it (\srTwoPerm; H2), and a majority judges \srThreeEqual\% of \cp{control} pairs equal (H3).
+Readers also pass \srRejPass{} of the \srRejected{} fillers the committee rejected, so the two agree
+on \srHFourAgree\% of fillers ($\kappa=\srHFourKappa$; H4). In Figure~\ref{fig:study}b, which
+counts the declared order (``about equal'' on \cp{control}) as the declared answer, the majority
+bars are nearly full on every type, and the misses come from single readers: reader A prefers
+the version that states the incompatibility on \srConflictALower{} of
+\the\numexpr\srConflictAHigher+\srConflictAEqual+\srConflictALower\relax{} \cp{conflict} pairs,
+which makes this order the least secure; reader C judges every \cp{chain} pair equal; and reader E
+gives \srControlELower{} of the \srThreeEarlier{} \cp{control} judgments that favor the earlier
+wording. These readers lower Task 2 agreement ($\alpha=\srAlphaPref$), but no majority
+opposes a declared order.

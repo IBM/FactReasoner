@@ -468,3 +468,38 @@ before annotation; results go to `docs/arr2027/locobench/study/locobench-study/r
   - **Code.** `scripts/locobench_study_results.py`: per-reader macros for every reader, and
     wording macros (`ReadersAll`, `ReaderMostMiss`, `ReaderOthersMissMax`, `JudgeIncLowerPct`,
     `DropFamiliesWord`, `DropFamiliesNoun`).
+- **D16 (2026-12-31, after the D15 results were seen): every reading in the headline analysis.**
+  - **What changes.** At the authors' request, the paper's headline analysis (Sec. 5.5, App. D,
+    supplement SD, Figure 4) now uses every non-excluded annotator's readings, annotator 5
+    included, instead of D8's registered rater set. This is the D8 secondary all-rater analysis,
+    computed by the registered code (`analyze(..., registered=None)`), promoted to the headline.
+    The decision was taken after the D15 results were known, so it is a post-hoc deviation; the
+    registered analysis of D8 is still computed and reported in App. D as the robustness check
+    the pre-registration names primary.
+  - **Rules.** Nothing else changes: the same exclusions, §7 drops, tests, intervals and
+    thresholds. With three or four readers per item (75 fillers and 108 pairs have four), a
+    majority for H1 and H3 still means more than half of an item's readers, so a 2-2 split
+    fails; H2 still uses the summed vote. The descriptive analyses (judgment counts, pairwise
+    agreement, AC1, Bradley-Terry strengths) and the §8 failed-filler rerun use the same
+    all-reader set.
+  - **Results (all readers).** H1 69/70 (reweighted lower bound unchanged) PASS; H2 71/72 agree,
+    1 tie, 0 disagree, p < 0.001 PASS; H3 99% of CONTROL pairs equal by majority PASS, but the
+    non-equal judgments now lean to the earlier rung, 17 against 2 (p < 0.001), 10 of them from
+    annotator 5 (registered set: 7 against 2, p = 0.18); H4 agreement 77%, kappa 0.32; alpha
+    link 0.77 (coupling 0.86), preference 0.48. The failed-filler rerun is unchanged (one
+    family, at most 0.4 points).
+  - **Reporting.** The paper states that the results use every reading and depart from the
+    registered rater set, and gives the registered results beside them (App. D). The H3 lean is
+    reported, with annotator 5's share and the registered contrast. Figure 4 panel (a) now uses
+    all readers; panel (b) no longer marks reader E as fourth readings.
+  - **Code.** `scripts/locobench_study_results.py`: `PRIMARY_ALL = True` selects the rater set
+    (False restores D8); `headline_view` applies it to the descriptive analyses and the §8
+    rerun; the registered results are written as `\srReg...` macros, replacing `\srAll...`.
+    `scripts/locobench_study_analyze.py` is unchanged and still reports the D8 primary analysis.
+  - **Paper framing (2026-12-31, user's request).** The paper no longer presents the study as
+    pre-registered: App. D, Sec. 5.5, the Conclusion and supplement SD describe the protocol and
+    the all-reader analysis only, without the registered/addendum split, the registered results or
+    any reference to this document. The fifth annotator is described as having the same load as
+    the others, so 75 fillers and 108 pairs receive a fourth reading. App. D keeps the without-
+    annotator-5 contrast for the H3 lean (7 against 2, p = 0.18) and the note that the key file was
+    opened once before annotation (D2).

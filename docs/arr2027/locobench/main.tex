@@ -139,13 +139,15 @@ testing both sentitivity and stability on the same response.
 
 \section{Conclusion}
 \label{sec:conclusion}
-LoCoBench tests whether evaluators of long-form answers reward better relations among fixed
-claims and ignore edits that preserve them. Single-response judges on a coarse scale order few
-ladders, mostly through ties; finer ratings, pairwise comparison and explicit relation graphs
-order far more, and with strong extractors a weighted sum of the graphs matches LCS. Every
-model-based evaluator moves on relation-preserving edits, mostly through rerun noise. A
-pre-registered human study supports the edited links and orders, least securely for conflict
-removal. Joint pass, kept and separation should be reported together.
+LoCoBench asks whether an evaluator rewards better relations among fixed claims and ignores edits
+that preserve them. Single-response evaluators trade one ability for the other. LLM judges rank at
+most \rfSweepSingleJointMax\% of increasing ladders, because their ratings tie on small edits; explicit relation graphs order them (\rfLcsGptJoint\% for LCS with GPT-6) but keep only
+\rfLcsGptInv\% of relation-preserving pairs invariant, mostly through rerun noise. Human readers
+confirm the edits and the declared orders, so the gap lies in the evaluators, not in the benchmark.
+Since a constant score keeps every invariant pair yet ranks none, joint pass, kept and
+separation should be reported together. Future work should build evaluators that
+are both sensitive and stable, such as relation extractors robust to reruns and rewordings, and
+test them on natural responses.
 
 \section*{Limitations}
 \label{sec:limitations}
@@ -215,11 +217,11 @@ stance-preserving decoy pairs, all from \txDecoyGeneratorsWord{} generator
 uncontrolled, so the benchmark is not shown to be free of shortcuts.
 
 \paragraph{Human validation.}
-The human study covers \srFamilies{} families for Task 2 with three registered readers per item. It
+The human study covers \srFamilies{} families for Task 2 with three or four readers per item. It
 checks the edited links and the direction of the declared orders in a side-by-side task with the
 edits highlighted; it does not check truth labels, \cp{order} ladders or how hard the edits are
-to detect in a single response. One reader systematically opposes the \cp{conflict} order and
-another judges every \cp{chain} pair equal.
+to detect in a single response. One reader systematically opposes the \cp{conflict} order,
+another judges every \cp{chain} pair equal, and a third leans toward the earlier \cp{control} wording.
 
 \paragraph{What the measures can show.}
 Headroom for strong graph-based evaluators is limited: LCS with GPT-6 relation

@@ -7,6 +7,10 @@ analyzer expects) and writes, for Sec. 5.5, App. D and supplement SD of the pape
 * ``docs/arr2027/locobench/numbers_study_results.tex``: macros with prefix ``\\sr``;
 * ``docs/arr2027/locobench/figures/fig_study.pdf`` (and a PNG preview in /tmp).
 
+Deviation D16 (pre-registration): the headline analysis uses every annotator's readings, the
+addendum annotator included (``PRIMARY_ALL``); the registered analysis of D8, on annotators 1-4 with
+annotator 5 only as a substitute, is reported alongside as a robustness check (``\\srReg...``).
+
 Only aggregate counts are written; no item-level answer is printed. Readers are named A, B, C, ...
 in the order of their annotator numbers.
 
@@ -39,11 +43,12 @@ STUDY = PAPER / "study/locobench-study"
 EXPORTS = STUDY / "exports"
 PREVIEW = Path("/tmp/locobench-figures")
 TYPES = ("CONFLICT", "CHAIN", "SIGN", "CONTROL")
-# Diverging scale: declared-higher (blue) / about equal (neutral gray) / declared-lower (red).
-HIGH, EQUAL, LOW = "#257de0", "#c4c4c4", "#ec4647"
+HIGH = "#257de0"  # panel (a) bars; panel (b) uses a lighter tint so the reader dots stand out
 INK, INK2 = "#1a1a1a", "#666666"
 WORDS = "zero one two three four five six seven eight nine ten".split()
 NAMES = "ABCDE"
+# D16: the headline analysis uses every reader; False restores the registered D8 rater set.
+PRIMARY_ALL = True
 
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False,
                      "pdf.fonttype": 42})
@@ -89,15 +94,14 @@ def per_reader(key, ex):
 
 
 def figure(R, readers, pref, n):
-    # Panel (b) grows with the number of readers so the bars stay readable.
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.35, 1.6 + .52 * len(readers)),
-                                 layout="constrained",
-                                 gridspec_kw={"height_ratios": [1, 1.2 * len(readers)]})
-    # (a) Task 1: share of fillers that pass with people, by committee verdict.
+    """Figure 4: (a) Task 1 fillers read as intended, by committee verdict; (b) one row per ladder type, a bar for the share of
+    pairs whose majority gives the declared answer and a dot per reader for the share of their own
+    judgments that do (declared order on increasing types, "about equal" on CONTROL)."""
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.35, 2.9), layout="constrained",
+                                 gridspec_kw={"height_ratios": [1, 2.35]})
     h1, h4 = R["H1"], R["H4"]
-    adm = (h1["pass"], h1["n"])
     rej_pass = R["_rejected_pass"]
-    rows = [("Admitted", adm[0], adm[1], h4["human_pass_of_admitted"]),
+    rows = [("Admitted", h1["pass"], h1["n"], h4["human_pass_of_admitted"]),
             ("Rejected", rej_pass[0], rej_pass[1], Z.wilson(*rej_pass))]
     for i, (lab, k, m, ci) in enumerate(rows):
         y = len(rows) - 1 - i
@@ -113,48 +117,51 @@ def figure(R, readers, pref, n):
     a1.set_xticks([0, 25, 50, 75, 100])
     a1.set_ylim(-.5, 1.85)
     a1.tick_params(axis="y", length=0)
-    a1.set_xlabel("Fillers read as intended by a majority of readers (%)", fontsize=7)
+    a1.set_xlabel("Fillers read as intended by a reader majority (%)", fontsize=7)
     a1.set_title("(a) Task 1: filler readings, by committee verdict", fontsize=7.5, loc="left")
-    # (b) Task 2: each reader's preferences per ladder type.
-    labels, y = [], 0
-    ys = []
-    for ty in TYPES:
+    # (b) Task 2
+    h2, h3 = R["H2"], R["H3"]
+    major = {ty: (h2[ty]["agree"], h2[ty]["n"]) for ty in ("CONFLICT", "CHAIN", "SIGN")}
+    major["CONTROL"] = (round(h3["equal_majority_ci"][0] * h3["n"]), h3["n"])
+    BAR = "#a9cbf2"
+    for i, ty in enumerate(TYPES):
+        y = len(TYPES) - 1 - i
+        k, m = major[ty]
+        a2.barh(y, 100 * k / m, height=.74, color=BAR, zorder=1)
+        a2.text(105, y, f"{k}/{m}", va="center", fontsize=7, color=INK)
+        want = 0 if ty == "CONTROL" else 1
+        vals = []
         for a in readers:
-            cnt = [pref[(ty, a, s)] for s in (1, 0, -1)]
-            tot = sum(cnt)
-            left = 0.0
-            for c, col, txt in zip(cnt, (HIGH, EQUAL, LOW), ("white", INK, "white")):
-                w = 100 * c / tot if tot else 0
-                if w:
-                    a2.barh(-y, w, left=left, height=.72, color=col, edgecolor="white",
-                            linewidth=1)
-                    if w >= 9:
-                        a2.text(left + w / 2, -y, str(c), ha="center", va="center",
-                                fontsize=6.5, color=txt)
-                left += w
-            ys.append(-y)
-            labels.append(NAMES[readers.index(a)])
-            y += 1
-        y += .45
-    a2.set_yticks(ys, labels)
-    a2.tick_params(axis="y", length=0, labelsize=6.5)
-    a2.set_xlim(0, 100)
+            tot = sum(pref[(ty, a, s_)] for s_ in (1, 0, -1))
+            if tot:
+                vals.append((100 * pref[(ty, a, want)] / tot, NAMES[readers.index(a)]))
+        vals.sort()
+        # Readers within one dot width of each other are spread vertically so no dot hides another.
+        offs, prev, run = [], None, 0
+        for v, _nm in vals:
+            run = run + 1 if prev is not None and v - prev < 4.5 else 0
+            offs.append((0, .34, -.34)[run % 3])
+            prev = v
+        for (v, nm), dy in zip(vals, offs):
+            a2.scatter(v, y + dy, s=36, color=INK, edgecolor="white", linewidth=.7, zorder=3,
+                       clip_on=False)
+            a2.text(v, y + dy, nm, ha="center", va="center_baseline", fontsize=5, color="white",
+                    fontweight="bold", zorder=4)
+    a2.set_yticks(range(len(TYPES)), list(reversed(TYPES)), fontsize=7)
+    a2.tick_params(axis="y", length=0)
+    a2.set_xlim(-2, 115)
     a2.set_xticks([0, 25, 50, 75, 100])
-    a2.set_xlabel("Share of each reader's pair judgments (%)", fontsize=7)
-    a2.set_title("(b) Task 2: which version is more coherent?", fontsize=7.5, loc="left",
-                 pad=13)
-    for ty, yy in zip(TYPES, ys[::len(readers)]):
-        mid = yy - (len(readers) - 1) / 2
-        a2.text(-.075, mid, ty, transform=a2.get_yaxis_transform(), ha="right", va="center",
-                fontsize=7, color=INK)
-        a2.text(100.8, mid, f"n={n[ty]}", va="center", fontsize=6.5, color=INK2,
-                clip_on=False)
+    a2.spines["bottom"].set_bounds(0, 100)
+    a2.set_ylim(-.6, len(TYPES) - .4)
+    a2.set_xlabel("Judgments giving the declared answer (%)", fontsize=7)
+    a2.set_title("(b) Task 2: which version is more coherent?", fontsize=7.5, loc="left", pad=11)
+    from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
-    a2.legend(handles=[Patch(color=HIGH, label="higher / later"),
-                       Patch(color=EQUAL, label="about equal"),
-                       Patch(color=LOW, label="lower / earlier")],
-              fontsize=6.5, ncol=3, frameon=False, loc="lower left",
-              bbox_to_anchor=(-.02, .995), handlelength=1, columnspacing=1, borderaxespad=0)
+    a2.legend(handles=[Patch(color=BAR, label="pairs, majority vote"),
+                       Line2D([], [], marker="o", linestyle="", markersize=4.5, color=INK,
+                              markeredgecolor="white", label="each reader (A–E)")],
+              fontsize=6.5, ncol=2, frameon=False, loc="lower left",
+              bbox_to_anchor=(-.02, .99), handlelength=1, columnspacing=1.2, borderaxespad=0)
     PREVIEW.mkdir(parents=True, exist_ok=True)
     fig.savefig(PAPER / "figures/fig_study.pdf", metadata={"CreationDate": None})
     fig.savefig(PREVIEW / "fig_study.png", dpi=200)
@@ -214,12 +221,15 @@ def macros(R, M, readers, seen, ok, other, pref, n, sizes, A, primary_readers, e
         "AlphaLink": f"{R['alpha_link']:.2f}", "AlphaCoupling": f"{R['alpha_link_coupling']:.2f}",
         "AlphaPref": f"{R['alpha_pref']:.2f}",
     }
-    # Secondary analysis on all raters (D8).
+    # The other rater set: the registered analysis (D8) when the headline uses every reader (D16).
     out.update({
-        "AllHOnePass": A["H1"]["pass"], "AllTwoAgree": A["H2"]["all"]["agree"],
-        "AllThreeEqual": round(100 * A["H3"]["equal_majority_ci"][0]),
-        "AllKappa": f"{A['H4']['kappa']:.2f}",
-        "AllAlphaLink": f"{A['alpha_link']:.2f}", "AllAlphaPref": f"{A['alpha_pref']:.2f}",
+        "RegHOnePass": A["H1"]["pass"], "RegHOneLB": f"{A['H1']['weighted_lb']:.2f}",
+        "RegTwoAgree": A["H2"]["all"]["agree"], "RegTwoPerm": fmt_p(A["H2"]["all"]["p_perm"]),
+        "RegThreeEqual": round(100 * A["H3"]["equal_majority_ci"][0]),
+        "RegThreeEarlier": A["H3"]["earlier_rung"], "RegThreeLater": A["H3"]["later_rung"],
+        "RegThreeSideP": fmt_p(A["H3"]["p_side"]),
+        "RegKappa": f"{A['H4']['kappa']:.2f}",
+        "RegAlphaLink": f"{A['alpha_link']:.2f}", "RegAlphaPref": f"{A['alpha_pref']:.2f}",
     })
     for i, a in enumerate(readers):
         name = NAMES[i]
@@ -255,7 +265,7 @@ def macros(R, M, readers, seen, ok, other, pref, n, sizes, A, primary_readers, e
         out["MetricPairs"] = M[metric]["n"]
     out.update(extra or {})
     lines = ["% Generated by scripts/locobench_study_results.py -- do not edit.",
-             "% The human study: the registered analysis on every annotator's exports."]
+             "% The human study: every annotator's readings (D16); \\srReg... is the registered analysis."]
     for k, v in out.items():
         assert not any(ch.isdigit() for ch in k), k
         lines.append(f"\\newcommand{{\\sr{k}}}{{{v}}}")
@@ -301,11 +311,18 @@ def kendall_declared(th):
     return (c - d) / (len(th) * (len(th) - 1) / 2)
 
 
+def headline_view(key, ex, excluded=()):
+    """The rater set of the headline analysis: every reader (D16), or the D8 registered view."""
+    if PRIMARY_ALL:
+        return {task: [r for r in rows if r[0] not in excluded] for task, rows in ex.items()}
+    return Z.registered_view(key, ex, set(excluded), set(B.ANNOTATORS))
+
+
 def extras(key, ex):
-    """Descriptive and secondary analyses on the primary rater set (D8): judgment-level
+    """Descriptive and secondary analyses on the headline rater set (D16): judgment-level
     agreement and pairwise reader agreement per type, Bradley-Terry strengths per ladder (pre-registered
     secondary), and the truth-aware and pairwise judges rescored against the reader majority."""
-    ex = Z.registered_view(key, ex, set(), set(B.ANNOTATORS))
+    ex = headline_view(key, ex)
     per_type = collections.Counter()
     units = collections.defaultdict(list)
     wins = collections.defaultdict(lambda: collections.defaultdict(float))
@@ -409,7 +426,7 @@ def prereg_rerun(key, ex, excluded):
     admitted filler that fails with people. The families are found here and never printed; only
     counts and rates leave this function."""
     import locobench_reference as REF
-    view = Z.registered_view(key, ex, set(excluded), set(B.ANNOTATORS))
+    view = headline_view(key, ex, excluded)
     per = collections.defaultdict(list)
     for a, t, ans, _ in view["task1"]:
         k = key["task1"].get(t)
@@ -449,19 +466,15 @@ def prereg_rerun(key, ex, excluded):
 def main() -> int:
     key = Z.load_key(str(STUDY / "key/key.json"))
     ex = Z.load_exports(str(EXPORTS))
-    R = Z.analyze(key, ex, [], registered=B.ANNOTATORS)
+    R = Z.analyze(key, ex, [], registered=None if PRIMARY_ALL else B.ANNOTATORS)
     R["_rejected_pass"] = rejected_pass(R)
     M = Z.rescore_metrics(R, str(ROOT / Z.EVAL))
-    # Figure 4b and the per-reader macros cover every reader (D15): a registered reader's readings
-    # are the same in the primary and all-reader sets, and the addendum reader's count only in the
-    # secondary analysis. The reader sizes report both sets.
-    primary_readers, _s, _o, _x, pref, n, _ = per_reader(
-        key, Z.registered_view(key, ex, set(), set(B.ANNOTATORS)))
-    readers, seen, ok, other, pref_all, _n, sizes = per_reader(key, ex)
-    for (ty, a, s_), v in pref_all.items():
-        if a not in primary_readers:
-            pref[(ty, a, s_)] = v
-    A = Z.analyze(key, ex, [], registered=None)
+    # Figure 4b and the per-reader macros cover every reader (D15, D16).
+    primary_readers, *_ = per_reader(key, headline_view(key, ex))
+    readers, seen, ok, other, pref, n, sizes = per_reader(key, ex)
+    if PRIMARY_ALL:  # D16: readings per item are those of every reader
+        sizes["task1"], sizes["task2"] = sizes["task1_all"], sizes["task2_all"]
+    A = Z.analyze(key, ex, [], registered=B.ANNOTATORS if PRIMARY_ALL else None)
     extra = extras(key, ex)
     extra.update(rescore_reference(R))
     extra.update({k: v for k, v in prereg_rerun(key, ex, R.get("excluded", [])).items() if v is not None})
