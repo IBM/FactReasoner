@@ -1,8 +1,8 @@
 \section{Experimental Evaluation}
 \label{sec:use}
-We describe the task and measures (\S\ref{sec:task}) and the evaluators (\S\ref{sec:evaluators}),
-then report results on the release (\S\ref{sec:reference}), diagnostics (\S\ref{sec:targeted})
-and a human study (\S\ref{sec:study}).
+In this section, we evaluate LCS alongside LLM judges with different prompting 
+strategies and text-based baselines. We also report the results of a human study validating the benchmark.
+
 
 \begin{figure*}[t]
 \centering
@@ -14,8 +14,9 @@ implementation, and the pairwise judge sees both versions.}
 \label{fig:ref-main}
 \end{figure*}
 
-\subsection{Task and Measures}
-\label{sec:task}
+% \subsection{Task and Measures}
+% \label{sec:task}
+\paragraph{Task and Measures}\label{sec:task}
 We score each response independently, without access to other versions, and
 compare scores within each ladder. The \nIncLadders{} increasing ladders
 yield \nIncPairs{} increasing pairs, and the \cp{order} and \cp{control} ladders
@@ -25,128 +26,138 @@ strictly ordered; \emph{rise}, the percentage of increasing pairs on which the s
 \emph{kept}, the percentage of invariance pairs whose scores are equal; and \emph{separation}, how
 often an increasing pair's increase exceeds an invariance pair's absolute change, counting equal
 changes as half.
-Scores within a relative difference of $\dzRelTie{}$ count as equal, so a tie
-is a miss on an increasing pair and a pass on an invariance pair. Separation
-combines ordering and stability; a
-constant score obtains 50\%, and the measure depends on the score scale. Intervals
-resample question clusters (families that share a question form one cluster)
-from the saved outputs, so they exclude variation across new evaluator runs.
-Full-release rates pool pairs; diagnostic rates weight families equally.
-
-\subsection{Evaluators}
-\label{sec:evaluators}
-We compare LLM judges, the Logical Coherence Score $\LCS$
-\citep{anoncoherence} on mined graphs, and surface baselines, with two
-controls: LCS on the gold graphs and a pairwise judge.
+Scores within a relative difference of $\dzRelTie{}$ are treating as equal, counting as failure
+for rise and success for kept. Separation captures both ordering and stability,
+asigns 50\% to constant scores, and is scale-dependant. Confidence intervals
+resample question clusters (families sharing a question)
+from saved outputs, excluding variation across evaluator runs.
+%Full-release rates pool pairs; diagnostic rates weight families equally.
 
 \paragraph{LLM judges.}
-Each of the \dzSweepModelsWord{} models (Table~\ref{tab:model-ids}) rates every
-response from \dzCoarseScaleMin{} to \dzCoarseScaleMax{} with
-\dzSweepPromptsWord{} prompts. \emph{G-Eval}, a G-Eval-style prompt \citep{geval} without probability
-weighting, rates discourse coherence (structure and organization) as an integer, and \emph{direct rating} rates
-whether the response hangs together as an argument without contradicting
-itself; both see only the text. \emph{Truth-aware rating} also receives the
-claims, marked TRUE or FALSE, and rates whether the relations the response draws
-fit those labels, the construct closest to ours. Open-weight judges average
-\dzSweepOpenRunsWord{} ratings per prompt; frontier judges make
-\dzSweepFrontierRunsWord{} call (Table~\ref{tab:model-ids} marks which; App.~\ref{app:sweep}).
-The models of the validation committee are not used as judges. The \emph{pairwise
-control} shows GPT-6 two versions with the labeled claims, in both orders, and
-asks which is more coherent or whether they are equal. The supplementary
-material gives all four prompts verbatim.
-
+We consider \dzSweepModelsWord{} models (Table~\ref{tab:model-ids}) using \dzSweepPromptsWord{} prompts,
+each rating responses on a scale from \dzCoarseScaleMin{} to \dzCoarseScaleMax{}. 
+\emph{G-Eval}, a G-Eval-style prompt \citep{geval} rates discourse 
+coherence (structure and organization), while \emph{direct rating} assesses
+whether a response forms a coherent, non-contradictory argument. Both see only the response text. 
+\emph{Truth-aware rating} additionally receives claims labeled TRUE or FALSE, and assesses 
+whether the expressed relations agree with these labels. Open-weight judges average
+\dzSweepOpenRunsWord{} ratings per prompt, while frontier judges use
+\dzSweepFrontierRunsWord{} call. As a control, GPT-6 compares two response versions with labeled claims,
+presented in both orders, and selects the more coherent version or a tie. All prompts are
+provided in the supplement.  
+ 
 \paragraph{LCS.}
-Graphs come from the graph-level relation miner of \citet{anoncoherence}:
-given the response and its numbered claims, GPT-6 or gpt-oss lists the
-relations the response draws, each with a sense, direction and strength band.
-Relations returned by a majority of \dzRefGraphSamplesWord{} samples form the
-graph, weighted by their vote share and band, which LCS scores at the verdict world (App.~\ref{app:miners}).
-With the claims supplied, LCS tests relation extraction and
+We extact relation graphs using the graph-level miner of \citet{anoncoherence}. 
+Given a response and its numbered claims, GPT-6 or gpt-oss identifies the
+expressed relations, each with a sense, direction and strength band.
+Relations supported by a majority of \dzRefGraphSamplesWord{} samples form the
+graph, with weights determined by their vote shares and strength bands. LCS scores 
+the resulting relation graph at the verdict world (App.~\ref{app:miners}).
+Since claims are provided, this evaluates relation extraction and
 scoring, not claim extraction or factual verification. As a control, LCS also
-scores the gold graphs, which satisfy the expected order by construction
-(App.~\ref{app:score}): this checks the implementation, not an evaluator.
+scores the gold graphs, whose expected ordering holds by construction
+(App.~\ref{app:score}), verifying the implementation rather than evaluator performance.
 
 \paragraph{Surface baselines.}
-We consider \dzSurfaceBaselinesWord{} deterministic baselines that require
+We consider \dzSurfaceBaselinesWord{} deterministic baselines requiring
 no LLM calls: response length, discourse-marker count, a lexical-repetition (RC) proxy
-after \citet{wongkit2012}, an entity-cohesion proxy after the entity graph \citep{guinaudeau2013},
+\citep{wongkit2012}, an entity-cohesion proxy following the entity graph \citep{guinaudeau2013},
 and factual precision (the proportion of asserted claims that are true).
 
 \subsection{Main Results}
 \label{sec:reference}
-Figure~\ref{fig:ref-main} reports all four measures for each evaluator on the
-released benchmark (Table~\ref{tab:rv-fig3} gives the values). The gold-graph control passes every ladder and preserves
-every invariance pair, confirming that the implementation reproduces the intended orders.
+Figure~\ref{fig:ref-main} reports the four measures for every evaluator (values in
+Table~\ref{tab:rv-fig3}). The controls behave as expected: LCS on gold graphs passes every ladder and
+keeps every invariance pair, confirming the implementation, and the pairwise GPT-6 judge, which sees
+both versions, passes \rfPairVerdJoint\% of ladders.
 
-\paragraph{Ordering.}
-Single-response judges rating on the \dzCoarseScaleMin{}--\dzCoarseScaleMax{} scale order all
-three versions of only \rfSweepSingleJointMin--\rfSweepSingleJointMax\% of increasing ladders,
-and of at most \rvOneCallJointMax\% when every judge makes one call (App.~\ref{app:sweep}).
-Most of their misses are ties rather than reversals: \rvJudgeTieMin--\rvJudgeTieMax\% of
-increasing pairs receive equal ratings, and \rvNoRevJudgeMin--\rvNoRevJudgeMax\% of ladders
-have no falling pair (\rvNoRevLcsGpt\% for GPT-6 LCS; Table~\ref{tab:rv-ties}). Truth-aware ratings generally
-perform best, although they change both the rubric and the information available to the judge.
-LCS with GPT-6 relation extraction passes \rfLcsGptJoint\% of ladders and rises on
-\rfLcsGptInc\% of increasing pairs; with Muse, whose vendor is not on the committee, it passes
-\rvLcsMuseJoint\%, and with gpt-oss \rfLcsOssJoint\%. The gain comes from making the weighted
-relations explicit rather than from LCS's aggregation: on the same graphs, the signed sum of
-relation weights passes \rvSignedGptJoint\% with GPT-6 and \rvSignedOssJoint\% with gpt-oss,
-slightly more than LCS, and even an unweighted count of supports minus conflicts passes
-\rvCountGptJoint\% with GPT-6 (App.~\ref{app:score}; Table~\ref{tab:rv-variants}). The pairwise GPT-6
-control passes \rfPairVerdJoint\% of ladders and orders \rfPairVerdInc\% of increasing pairs, so
-the order is more readily recovered when both versions are available.
-
-\paragraph{Stability and separation.}
-LCS keeps \rfLcsGptInv\% of invariance pairs with GPT-6 (the signed sum on the same graphs,
-\rvSignedGptKept\%) and \rfLcsOssInv\% with gpt-oss, against up to \rfSweepDirectInvMax\% for direct ratings, which tie
-through coarse integer scores. Separation is \rfSweepSingleSepMin--\rfSweepSingleSepMax\% for
-judges, near a constant score's 50\%, and \rfLcsGptSep\% for GPT-6 LCS.
+\paragraph{LCS and LLM judges.}
+With GPT-6 relation extraction, LCS passes \rfLcsGptJoint\% of ladders, rises on \rfLcsGptInc\% of
+increasing pairs and achieves \rfLcsGptSep\% separation, but preserves only \rfLcsGptInv\% of invariance
+pairs. With gpt-oss, a much smaller model, it passes \rfLcsOssJoint\% of ladders and keeps \rfLcsOssInv\% of invariance pairs.
+Single-response judges perform substantially worse on ordering: across \dzSweepModelsWord{} models and
+\dzSweepPromptsWord{} prompts, joint pass rates range from  \rfSweepSingleJointMin--\rfSweepSingleJointMax\%, with
+truth-aware ratings performing best (up to \rfSweepAbsVerdJointMax\%) and direct ratings worst (up to 
+\rfSweepDirectJointMax\%). Their coarse integer scores produce more ties, improving invariance (up to \rfSweepDirectInvMax\% for direct
+ratings) but leaving separation \rfSweepSingleSepMin--\rfSweepSingleSepMax\%, near the 50\% baseline of a constant score.
 
 \paragraph{Surface baselines.}
-Surface cues recover many orders, unevenly by type. The discourse-marker count passes
-\rfMarkFullJoint{}\% of ladders, more than any single-response judge, and rises on
-\rvMarkConflictRise\% of \cp{conflict} pairs; length rises on \rvLenChainRise\% of \cp{chain} pairs; and a
-post-hoc composite of precision, markers and length passes \rvCompPlusJoint\%
-(Table~\ref{tab:rv-cues}). The marker lexicon was written after inspecting the fillers, and the
-generation prompt suggests connectives for each relation sense, so these results describe the
-release rather than a general shortcut; a cue-free miner prompt does not
-reliably lower LCS (App.~\ref{app:cues}). Factual precision and the entity proxy pass no complete
-ladder, despite preserving over \txSurfaceFloorKept{}\% of invariance pairs: stability alone
-does not imply sensitivity to coherence (App.~\ref{app:cues}).
+The discourse-marker count passes \rfMarkFullJoint\% of ladders, outperforming all single-response judges,
+while length passes \rfLenJoint\%. Factual precision and the entity-cohesion proxy pass none, despite preserving over
+\txSurfaceFloorKept\% of invariance pairs, showing that stability alone does not imply sensitivity to
+coherence. Markers rise on \rvMarkConflictRise\% of \cp{conflict} pairs and length on
+\rvLenChainRise\% of \cp{chain} pairs. However, the marker lexicon was developed after inspecting the
+fillers, and the generation prompt suggests connectives for each relation sense. These cues therefore
+reflect properties of this benchmark release rather than generalizable shortcuts.
+
+\paragraph{Supporting analyses.}
+Additional results in the appendix support three observations. First, judges fail primarily through ties rather
+than reversals: \rvJudgeTieMin--\rvJudgeTieMax\% of increasing pairs receive equal ratings, while
+\rvNoRevJudgeMin--\rvNoRevJudgeMax\% of ladders contain no decreasing pair (Table~\ref{tab:rv-ties}).
+Second, LCS's advantage stems largely from making the relations explicit rather than its aggregation rule: on the
+same GPT-6 graphs, a signed sum of relation weights passes \rvSignedGptJoint\% of ladders and preserves
+\rvSignedGptKept\% of invariance pairs, while even an unweighted support-minus-conflict count passes
+\rvCountGptJoint\% (Table~\ref{tab:rv-variants}). Third, the LCS results are robust to alternative mining setups: 
+ LCS passes \rvLcsMuseJoint\% with Muse, while removing cue phrases from the miner prompt 
+ changes GPT-6 LCS's joint pass rate only from \cfGptJointCue\% to
+\cfGptJointFree\% (App.~\ref{app:cues}).
 
 \subsection{Diagnostic Experiments}
 \label{sec:targeted}
-Three diagnostics ask why graphs order more ladders than ratings and why evaluators move on
-relation-preserving edits (Table~\ref{tab:panels}; App.~\ref{app:panels}): equal budgets test
-whether LCS wins by making more calls, reruns separate sampling noise from sensitivity to the edit,
-and varying the scale and the text shown locates where judges lose the edits.
+Section~\ref{sec:reference} leaves three questions: whether LCS benefits from additional calls
+compared with the LLM judges,
+why evaluators move on relation-preserving edits, and what limits single-response judges. We address these
+through diagnostics on fixed subsets of the release (Table~\ref{tab:panels}; App.~\ref{app:panels}).
 
-\paragraph{Equal calls and tokens.}
+\paragraph{Equal calls.}
 On the \nIncLadders{} increasing ladders, GPT-6, gpt-oss and Muse make \dzFreshCallsWord{} new
-calls per response, either extracting graphs for LCS or giving truth-aware
-\dzFineScaleMin{}--\dzFineScaleMax{} ratings, which are averaged (Table~\ref{tab:next-main}). LCS
-orders \nxOssGap{}--\nxMuseGap{} points more ladders for every model, most on \cp{chain} (App.~\ref{app:next-full}). The gap survives matched tokens: one LCS
-call per response (at most \buLcsOneTokMax{}M tokens over the release) beats five ratings (at
-least \buRatingFiveTokMin{}M) for every model (App.~\ref{app:budgets}).
+calls per response, either extracting graphs for LCS or producing averaged truth-aware ratings on a
+\dzFineScaleMin{}--\dzFineScaleMax{} scale (Table~\ref{tab:next-main}). At equal call budgets, LCS
+correctly orders \nxOssGap{}--\nxMuseGap{} percentage points more ladders across models. The lead is 
+largest on \cp{chain}: ratings order
+\coOssChainRatingJoint--\coGptChainRatingJoint\% of ladders, versus
+\coOssChainLcsJoint--\coGptChainLcsJoint\% for LCS. Ratings increase roughly on half of adjacent pairs 
+but rarely on all three within a ladder (Table~\ref{tab:next-types}). LCS also achieves higher separation,
+\coOssLcsSeparation--\coGptLcsSeparation\% versus \coOssRatingSeparation--\coGptRatingSeparation\%
+(Table~\ref{tab:stability-summary}).
 
 \input{tab_next_main}
 
-\paragraph{Rerun noise.}
-On \txRepeatControlFamilies{} \cp{control} families with \dzRepeatAggregatesWord{} independent
-evaluations per response, rerunning an evaluator on the same text moves its score
-\coRepeatSameShareMin--\coRepeatSameShareMax\% as much as rewording the entailment, so most
-instability is sampling noise (App.~\ref{app:five-repeats}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_consolidated_repeats_main.pdf}
+\caption{\textbf{Score movement: rerun vs.\ rewording.}}
+\label{fig:repeats-main}
+\end{figure}
 
-\paragraph{Scale and localization.}
-A finer scale trades stability for ordering: moving truth-aware ratings from
-\dzCoarseScaleMin{}--\dzCoarseScaleMax{} to \dzFineScaleMin{}--\dzFineScaleMax{} raises rise by
-\exResolutionGainMin--\exResolutionGainMax{} points and lowers \cp{control} kept by
-\exResolutionControlLossMin--\exResolutionControlLossMax{} (App.~\ref{app:resolution}), and probability-weighted digits
-drop kept to \lpGevalGlmKept\% (App.~\ref{app:logprob}). Judges
-mostly miss edits that are diluted in a long text: given only the edited passages, GPT-6
-truth-aware ratings order \nxGptLocalPassagesRating\% of ladders against
-\nxGptLocalFullRating\% on full responses, while BM25 excerpts lower GPT-6 LCS from
-\coGptSelectionOracle\% to \coGptSelectionAuto\% (App.~\ref{app:selection},~\ref{app:judge-design}).
+\paragraph{Rerun noise.}
+A \cp{control} ladder only rewords one entailment, so its scores should not move. To see why they
+do, every response of \txRepeatControlFamilies{} \cp{control} ladders is evaluated
+\dzRepeatAggregatesWord{} times independently, each time with \dzSelectionCallsWord{} new graph
+calls for LCS or \dzRepeatRatingCallsWord{} new truth-aware ratings. Figure~\ref{fig:repeats-main}
+shows the mean absolute score difference between two evaluations of the \emph{same} response
+(blue), which is pure rerun noise, and between evaluations of two \emph{reworded} versions (orange),
+which adds any effect of the wording. Blue is \coRepeatSameShareMin--\coRepeatSameShareMax\% of
+orange (labels): rerunning alone moves a score nearly as much as rewording. The wording's own effect
+is small, and nonzero only for Muse LCS and for GPT-6 and Muse ratings (App.~\ref{app:five-repeats}).
+Noise varies more between models than texts (gpt-oss LCS moves several times more than GPT-6 or Muse
+LCS, matching its low kept in Figure~\ref{fig:ref-main}), so low kept reflects noisy evaluators,
+not sensitivity to wording.
+
+\paragraph{Judge inputs.}
+On a \txExModelCountWord{}-model subset, a finer scale trades stability for ordering: moving
+truth-aware ratings from \dzCoarseScaleMin{}--\dzCoarseScaleMax{} to
+\dzFineScaleMin{}--\dzFineScaleMax{} raises rise by \exResolutionGainMin--\exResolutionGainMax{}
+points but lowers \cp{control} kept by \exResolutionControlLossMin--\exResolutionControlLossMax{},
+and weighting digits by their token probabilities breaks ties without ordering better, dropping kept
+to \lpGevalGlmKept\% (App.~\ref{app:resolution},~\ref{app:logprob}). Truth labels do not help
+beyond the claims themselves: on the fine scale, all \txExTruthFineIncludeZeroWord{} intervals of
+the change include zero. What helps is localization. Given only the edited passages, GPT-6
+truth-aware ratings order \nxGptLocalPassagesRating\% of ladders against \nxGptLocalFullRating\% on
+full responses, while BM25 excerpts, which keep only \txSelectionAutoCoverage\% of the edited
+sentences, lower GPT-6 LCS from \coGptSelectionOracle\% to \coGptSelectionAuto\%
+(App.~\ref{app:selection}). Judges thus miss edits diluted in a long text, not the relations
+themselves.
 
 \subsection{Human Validation}
 \label{sec:study}
@@ -158,29 +169,17 @@ truth-aware ratings order \nxGptLocalPassagesRating\% of ladders against
 \label{fig:study}
 \end{figure}
 
-A human study (App.~\ref{app:study}) has two tasks. In Task 1, annotators read a highlighted filler
-and say what connection it draws between the slot's two claims and which claims it asserts; in
-Task 2, they see two versions side by side, with the edits highlighted and the false claims listed,
-and say which is more coherent or that they are about equal. The study tests whether admitted
-fillers are read as intended (H1), whether readers prefer the declared-higher version of increasing
-pairs (H2) and judge \cp{control} pairs equal (H3), and whether people agree with the committee's
-filler verdicts (H4). It covers \srFillers{} fillers (\srAdmitted{} admitted, \srRejected{} rejected)
-and \srPairs{} version pairs from \srFamilies{} families. All \srReadersAll{} annotators (readers
-A--E) took part, three or four per item.
-Task 2 shows the edits, so it tests the direction of the orders, not their detectability.
-\emph{People confirm the edits and the declared orders, and the committee errs on the strict side.}
-Readers pass \srHOnePass{} of the \srAdmitted{} admitted fillers (\srHOneRate\%, Wilson
-\srHOneLo--\srHOneHi\%, against a threshold of \sdHOneNull{}; H1) and agree well on the connection
-a filler draws (Krippendorff's $\alpha=\srAlphaLink$). Summed over
-readers, \srTwoAgree{} of the \srIncPairs{} increasing pairs favor the declared order and none
-opposes it (\srTwoPerm; H2), and a majority judges \srThreeEqual\% of \cp{control} pairs equal (H3).
-Readers also pass \srRejPass{} of the \srRejected{} fillers the committee rejected, so the two agree
-on \srHFourAgree\% of fillers ($\kappa=\srHFourKappa$; H4). In Figure~\ref{fig:study}b, which
-counts the declared order (``about equal'' on \cp{control}) as the declared answer, the majority
-bars are nearly full on every type, and the misses come from single readers: reader A prefers
-the version that states the incompatibility on \srConflictALower{} of
-\the\numexpr\srConflictAHigher+\srConflictAEqual+\srConflictALower\relax{} \cp{conflict} pairs,
-which makes this order the least secure; reader C judges every \cp{chain} pair equal; and reader E
-gives \srControlELower{} of the \srThreeEarlier{} \cp{control} judgments that favor the earlier
-wording. These readers lower Task 2 agreement ($\alpha=\srAlphaPref$), but no majority
-opposes a declared order.
+In a human study (App.~\ref{app:study}), \srReadersAll{} annotators, three or four per item, do two
+tasks: Task 1 asks what connection a highlighted filler draws between two claims, and Task 2 shows
+two versions side by side, with the edits highlighted and the false claims listed, and asks which
+is more coherent. Readers pass \srHOnePass{} of \srAdmitted{} admitted fillers (\srHOneRate\%,
+$\alpha=\srAlphaLink$; H1), favor the declared order on \srTwoAgree{} of \srIncPairs{} increasing
+pairs with none opposed (\srTwoPerm; H2), and judge \srThreeEqual\% of \cp{control} pairs equal
+(H3). They also pass \srRejPass{} of the \srRejected{} fillers the committee rejected
+($\kappa=\srHFourKappa$; H4), so the committee errs on the strict side. Misses come from single
+readers (Figure~\ref{fig:study}b): reader A prefers stating the incompatibility on
+\srConflictALower{} of \the\numexpr\srConflictAHigher+\srConflictAEqual+\srConflictALower\relax{}
+\cp{conflict} pairs, the least secure order; reader C judges every \cp{chain} pair equal; and reader
+E gives \srControlELower{} of the \srThreeEarlier{} \cp{control} judgments that favor the earlier
+wording. Task 2 agreement is thus limited ($\alpha=\srAlphaPref$), but no majority opposes a
+declared order.
