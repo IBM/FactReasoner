@@ -8,7 +8,7 @@ those of \S\ref{sec:construction}; admission and the final labels follow them. C
 writes every text, deterministic checks test structure and the gold graphs exactly, and a
 committee of GPT-6.1, Gemini~3.1 Pro and Claude Opus~5.5 reads the text without seeing the
 plan. Each step's alias (P1, S3, SV5, \ldots) is the stage name of its prompt in the
-supplementary material and of the gates in Figure~\ref{fig:gates}. A step that fails is
+supplementary material, which also plots the pass rate of every gate. A step that fails is
 retried with the reason for the failure; when its retries run out, its ladder or family
 fails.
 
@@ -46,7 +46,7 @@ Before any prose exists, a deterministic gate rejects a plan if any of the follo
 \end{itemize}
 A rejected plan is regenerated with the specific failure as feedback. In the release, the
 smallest increasing step raises gold LCS by \lbGoldStepMin{} and the median step by
-\lbGoldStepMedian{}. The margin is set on $\Lambda$, but it does not select for LCS: all
+\lbGoldStepMedian{}. Setting the margin on $\Lambda$ does not tailor the ladders to LCS: all
 \lgIncSteps{} increasing steps also raise the companion's signed sum $\sum_r p_r(1-2b_r)$ on the
 gold graphs, by at least \lgSignedStepMin{} (median \lgSignedStepMedian{}), with no margin
 applied to it. The ladder check is run again whenever gold changes later
@@ -106,19 +106,11 @@ base response. Each candidate order is read again with SV1, and an order that lo
 confirmed relation is replaced by the next, up to \dzOrderCandidatesWord{} candidates.
 
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_gates.pdf}
-\caption{\textbf{How selective validation is.} (a) Pass rate of every gate of
-Figure~\ref{fig:pipeline} over all its evaluations, retries included. (b) The committee's
-\emph{first} reading of each filler kind, before any rewrite: the refuting filler of
-\cp{sign} (orange bar) is the hardest to write so that blind readers read a denial and nothing more
-(\lbReadSigntfSupport{} on the first try); rewriting repaired almost all of them.}
-\label{fig:gates}
-\end{figure*}
-
-\paragraph{Pass rates and agreement.} Figure~\ref{fig:gates} gives the pass rate of every gate
-and the committee's first reading of each filler kind. \lbFillersAdmitted{} fillers were
+\paragraph{Pass rates and agreement.} The supplementary material plots the pass rate of every
+gate and the committee's first reading of each filler kind; the refuting filler of \cp{sign} is
+the hardest to write so that blind readers read a denial and nothing more
+(\lbReadSigntfSupport{} on the first try), and rewriting repaired almost all of them.
+\lbFillersAdmitted{} fillers were
 admitted; on its first reading, the committee admitted \lbFirstReadPct\% of fillers, and
 \lbGateSVFivePct\% of all readings, retries included, were passes. The two counts differ in scope: the
 admitted fillers include spare-slot fillers that no released item uses, and the \lbFirstReadN{}

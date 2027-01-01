@@ -74,9 +74,9 @@ We make four contributions:
   \item \textbf{An empirical study} (\S\ref{sec:reference}--\ref{sec:targeted}) comparing a \dzSweepModelsWord{}-model 
   judge sweep, LCS, and \dzSurfaceBaselinesWord{} surface baselines. Single-response judges
   order at most \rfSweepSingleJointMax\% of increasing ladders, mostly through ties, and fewer
-  than a post-hoc marker count. With strong relation extractors order, both LCS and a signed 
+  than a post-hoc marker count. With strong relation extractors, both LCS and a signed 
   sum order most ladders. All model-based evaluators vary on relation-preserving edits,
-  largely rue to rerun noise. Diagnostics also examine equal call budgets, rating scale and
+  largely due to rerun noise. Diagnostics also examine equal call counts, rating scale and
   localization. 
   \item \textbf{A human study} (\S\ref{sec:study}) with \srReadersAll{} annotators, who read
   \srHOneRate\% of the admitted edits as intended and, by majority, favor the declared order on
@@ -139,15 +139,15 @@ testing both sentitivity and stability on the same response.
 
 \section{Conclusion}
 \label{sec:conclusion}
-LoCoBench asks whether an evaluator rewards better relations among fixed claims and ignores edits
-that preserve them. Single-response evaluators trade one ability for the other. LLM judges rank at
-most \rfSweepSingleJointMax\% of increasing ladders, because their ratings tie on small edits; explicit relation graphs order them (\rfLcsGptJoint\% for LCS with GPT-6) but keep only
-\rfLcsGptInv\% of relation-preserving pairs invariant, mostly through rerun noise. Human readers
-confirm the edits and the declared orders, so the gap lies in the evaluators, not in the benchmark.
-Since a constant score keeps every invariant pair yet ranks none, joint pass, kept and
-separation should be reported together. Future work should build evaluators that
-are both sensitive and stable, such as relation extractors robust to reruns and rewordings, and
-test them on natural responses.
+LoCoBench tests whether evaluators reward improved relations among fixed claims while 
+ignoring relation-preserving edits. Current single-response evaluators struggle to do both. 
+LLM judges often miss subtle improvements with tied ratings, whereas explicit 
+relation graphs detect them but remain unstable under reruns. Human judgments 
+confirm the edited links and the declared orders, locating the failure in the evaluators rather
+than the benchmark. Because a constant score achieves perfect 
+invariance without detecting any improvement, \emph{joint pass}, \emph{kept}, and \emph{separation} 
+must be reported together. The challenge ahead is to combine sensitivity with stability, 
+through more robust relation extraction and evaluation on natural responses.
 
 \section*{Limitations}
 \label{sec:limitations}
@@ -157,118 +157,101 @@ natural error rates. Its answers are English, academic-style texts from
 \lbTopics{} topics in \lbDomains{} domains, with \lbClaimsMin--\lbClaimsMax{}
 claims and \lbWordsMin--\lbWordsMax{} words each, so the results need not transfer to
 other languages, genres or lengths. One model, Claude Opus~5, writes every text,
-so the release reflects one model's style; the responses of a family also share a
-template, and \lbDupFamilies{} families form \lbDupGroups{} repeated-question groups.
-Every claim pool includes alternatives and claims in which an authority settles a dispute, so the
-answers share one genre, and ladder types are not balanced across domains (App.~\ref{app:release}).
-The labels are model-derived. The validating committee includes a later model
-from the generator's vendor, and the GPT-6 relation extractor shares a vendor
-with a committee member. Admission keeps fillers whose links a majority of model readers
-recover, which favors explicit relations that an LLM extractor finds easily; people pass most of
-the fillers the committee rejected. The gold graphs and labels also include deterministic
-and manual repairs: \lbGoldCorr{} gold relations follow the committee's reading
-rather than the plan, \lbAltManual{} pairs of alternatives were decided by hand,
-and some labels are inferred from the response's own text (App.~\ref{app:checks}).
-Truth values are stipulated by a hypothetical question for \lbStipClaimPct\% of distinct
-claims; results on world-verifiable claims are in the supplementary material.
+the responses of a family share a template, \lbDupFamilies{} families form
+\lbDupGroups{} repeated-question groups, and ladder types are not balanced across domains
+(App.~\ref{app:release}). The labels are model-derived. The committee includes a later model from
+the generator's vendor, the GPT-6 extractor shares a vendor with a committee member, and one
+judge (Haiku~5.5) shares the generator's vendor; LCS with graphs from the open-weight Muse, which
+is not on the committee, still passes \rvLcsMuseJoint\% of ladders (App.~\ref{app:reference}).
+Admission keeps fillers whose links a majority of model readers recover, which favors explicit
+relations. The gold graphs and labels include repairs: \lbGoldCorr{} gold relations follow the
+committee's reading rather than the plan, \lbAltManual{} pairs of alternatives were decided by
+hand, and some labels are inferred from the response's own text (App.~\ref{app:checks}). Truth
+values are stipulated by a hypothetical question for \lbStipClaimPct\% of distinct claims
+(App.~\ref{app:world-subset}).
 
 \paragraph{Scope of the construct.}
 Logical coherence is truth-functional here: a satisfied entailment between two
 true claims receives credit even when the premise is irrelevant, an implication from a false
 premise is satisfied vacuously, and premise relevance and inferential validity are not tested.
-\cp{sign} is ordered only through the truth label of its false claim (at the asserted world its
-first and last rungs tie; App.~\ref{app:score}), so it tests how relations treat falsehoods,
-which is closer to soundness than to internal consistency. Each ladder type probes one
-narrow edit. \cp{conflict} removes incompatibilities that the response states between
-true claims, not incompatibilities inherent in the claims; \cp{sign} changes only links from a
-true claim to a false one; \cp{order} rearranges self-contained paragraphs and
-never moves a premise away from its conclusion; \cp{control} varies
-\dzControlWordingsWord{} wordings of one entailment, not arbitrary paraphrases.
-The ordering guarantee holds for the gold graphs, not for graphs re-extracted
-from the edited text. Because the claims are supplied, the evaluation tests
-relation extraction and scoring, not claim extraction or factual verification. Graph scoring has
-a home advantage here: it receives the claim list, its miner shares the generator's taxonomy of
-senses, admission keeps fillers that models read as intended, and the admission margin is
-computed on LCS (App.~\ref{app:gold-check}).
-The edits are local, so the length of the responses alone does not show that
-the benchmark requires long-range reasoning.
+\cp{sign} is ordered only through the truth label of its false claim, so it is closer to
+soundness than to internal consistency. Each ladder type probes one narrow edit: \cp{conflict}
+removes stated, not inherent, incompatibilities; \cp{sign} changes only links from a true claim
+to a false one; \cp{order} never moves a premise away from its conclusion; \cp{control} varies
+\dzControlWordingsWord{} wordings of one entailment, not arbitrary paraphrases. The ordering
+guarantee holds for the gold graphs, not for re-extracted graphs, and with supplied claims the
+evaluation tests relation extraction and scoring, not claim extraction or factual verification. Graph scoring has a home advantage: its miner shares the
+generator's taxonomy of senses, admission keeps fillers that models read as intended, and the
+admission margin is set on $\Lambda$ (Eq.~\eqref{eq:lambda}), of which LCS is a monotone
+transform, although every admitted step also raises the signed sum (App.~\ref{app:gold-check}). The edits are local, so the length of the responses alone
+does not show that the benchmark requires long-range reasoning.
 
 \paragraph{Surface cues.}
-The edits are not free of surface cues. They change length, discourse markers
-and, for \cp{sign}, factual precision; on \cp{conflict}, every increasing step
-shortens the response and drops a marker, so reliance on these cues cannot be
-tested there (App.~\ref{app:cue-results}). The discourse-marker count passes
-\rfMarkFullJoint\% of ladders, more than any single-response judge, although
-its lexicon was written after reading the fillers. The generation prompt suggests connectives
-for each relation sense, and the graph miner's prompt lists similar cues. Removing the cues from the miner's prompt
-changes LCS joint pass by $\cfGptJointDiff$ (GPT-6) and $\cfOssJointDiff$ points (gpt-oss) on
-the \nIncLadders{} increasing ladders, within resampling noise (App.~\ref{app:cues}), but the
-fillers still contain the connectives, a drop of up to about \cfOssJointDropMax{} points is not
-ruled out for gpt-oss, and the cue-free prompt lowers GPT-6's \cp{control} kept by
-\cfGptKeptDrop{} points. Some linked fillers discuss
-the claims explicitly rather than connecting their subject matter:
-\lbMetaConflict{} of \lbMetaConflictN{} linked \cp{conflict} fillers do so. The
-surface controls are sparse. The matched-surface extension admits only
-\exAdmitted/\exCandidates{} responses and no family with all its cells, so its
-paired comparisons are small (App.~\ref{app:ex-surface}); a second attempt
-admits no complete matched ladder and only \txDecoyPairsWord{}
-stance-preserving decoy pairs, all from \txDecoyGeneratorsWord{} generator
-(App.~\ref{app:next-surface}). Other lexical and stylistic cues are
+The edits change length, discourse markers and, for \cp{sign}, factual precision; on
+\cp{conflict}, every increasing step shortens the response and drops a marker, so reliance on
+these cues cannot be tested there (App.~\ref{app:cue-results}). The discourse-marker count passes
+\rfMarkFullJoint\% of ladders, more than any single-response judge, although its lexicon was
+written after reading the fillers. The generation and miner prompts both suggest connectives for
+each sense. Removing them from the miner's prompt leaves LCS joint pass within resampling noise
+but lowers GPT-6's \cp{control} kept by \cfGptKeptDrop{} points, and the fillers still contain the
+connectives (App.~\ref{app:cue-free}).
+Most linked fillers discuss the claims explicitly (\lbMetaConflict{} of \lbMetaConflictN{} linked
+\cp{conflict} fillers) rather than connecting their subject matter. The surface controls are
+sparse and small (App.~\ref{app:controls}), and other lexical and stylistic cues are
 uncontrolled, so the benchmark is not shown to be free of shortcuts.
 
 \paragraph{Human validation.}
-The human study covers \srFamilies{} families for Task 2 with three or four readers per item. It
-checks the edited links and the direction of the declared orders in a side-by-side task with the
-edits highlighted; it does not check truth labels, \cp{order} ladders or how hard the edits are
-to detect in a single response. One reader systematically opposes the \cp{conflict} order,
-another judges every \cp{chain} pair equal, and a third leans toward the earlier \cp{control} wording.
+The study is small: \srReadersAll{} annotators read \srFillers{} fillers (Task 1) and the pairs of
+\srFamilies{} of the \lbFamilies{} families (Task 2), with three or four readers per item. It
+checks the edited links and the direction of the declared orders side by side with the edits
+highlighted; it does not check truth labels, \cp{order} ladders or how hard the edits are to
+detect in a single response. Task 2 agreement is limited ($\alpha=\srAlphaPref$, below chance on
+\cp{conflict}), and the majorities partly rest on two or three readers where one dissents: reader
+A opposes the \cp{conflict} order, reader C judges every \cp{chain} pair equal, and reader E
+accounts for most of the lean toward the earlier \cp{control} wording, which suggests the
+rewordings are not perfectly equivalent for every reader. People and the committee agree on
+fillers only partly ($\kappa=\srHFourKappa$), mostly because people accept fillers the committee
+rejected.
 
 \paragraph{What the measures can show.}
-Headroom for strong graph-based evaluators is limited: LCS with GPT-6 relation
-extraction passes \rfLcsGptJoint\% of increasing ladders, and
-\coGptSelectionOracle\% with oracle excerpts on the \txSelectionFamilies{}-ladder
-selection subset. Each ladder has only \dzRungsWord{} versions, and its steps are not
-graded by difficulty, so LoCoBench separates single-response judges from
-graph-based evaluators more clearly than it ranks strong graph-based evaluators
-against each other; ranking them would need a harder release (longer responses, more claims,
-subtler edits, several generators). The intervals condition on one run of each evaluator: two independent five-sample graph draws
-on the full release give GPT-6 LCS \rfLcsGptJoint\% and \nxGptLcsJoint\% joint pass, Muse
-\rvLcsMuseJoint\% and \nxMuseLcsJoint\%, and gpt-oss \rfLcsOssJoint\% and \nxOssLcsJoint\%, so
-differences of a few points between evaluators are within rerun noise. The invariance measures
-have limits of their own. Kept requires exact
-equality: coarse integer ratings pass it through ties, while any movement of a
-continuous score fails it. On \cp{control} families, rerunning an evaluator on
-the same text moves its score
-\coRepeatSameShareMin--\coRepeatSameShareMax\% as much as rewording, so a low
-kept rate mostly reflects sampling noise rather than a response to the edit
-(App.~\ref{app:five-repeats}). Separation compares the sizes of changes within one
-evaluator's scale, and LCS and rating units are not calibrated against each
-other (App.~\ref{app:stability}).
+Headroom for strong graph-based evaluators is limited (GPT-6 LCS passes \rfLcsGptJoint\% of
+increasing ladders). Each ladder has only \dzRungsWord{} versions, and its steps
+are not graded by difficulty, so LoCoBench separates single-response judges from graph-based
+evaluators more clearly than it ranks strong graph-based evaluators against each other. Two
+independent five-sample graph draws on the full release give GPT-6 LCS \rfLcsGptJoint\% and
+\rnd{\nxGptLcsJoint}\% joint pass, Muse \rvLcsMuseJoint\% and \rnd{\nxMuseLcsJoint}\%, and gpt-oss
+\rfLcsOssJoint\% and \rnd{\nxOssLcsJoint}\%, so differences of several points between evaluators
+can be rerun noise. Kept requires exact equality: coarse integer ratings pass it through ties,
+while any movement of a continuous score fails it. On \cp{control}, rerun noise accounts for at
+least \coRepeatSameShareMin\% of the score change between rewordings and the rewording for at most
+\coRepeatAddedShareMax\%, with an interval excluding zero for three evaluators; the \cp{order}
+repeats are descriptive only (App.~\ref{app:five-repeats}). Separation compares changes within one
+evaluator's scale; LCS and rating units are not calibrated against each other.
 
 \paragraph{Evaluation settings and statistics.}
-The judge sweep uses different run counts for open-weight and frontier judges
-and related but different rubrics, and provider defaults are not always
-recorded completely. The evaluated API models may change or be retired, so
-exact reruns may not be possible. The equal-call comparison matches calls, but
-extraction uses more tokens than rating (App.~\ref{app:budgets}). The
-diagnostic subsets are small (\txSelectionFamilies--\txSevenFamilies{}
-families), reuse released families and sometimes questions, and are not
-held-out data (App.~\ref{app:panels}). The passage-selection result concerns
-one lexical selector, and the oracle views are built from knowledge of where the edits are
-(App.~\ref{app:selection}). Bootstrap intervals condition on saved outputs,
-the repeats do not measure provider drift, and averaging opposite permutation
-effects can conceal sensitivity to claim order (App.~\ref{app:claim-order}).
-Small or nonsignificant differences do not establish equivalence, and other
-prompts, selectors and sampling settings may change the results.
+The judge sweep uses different run counts for open-weight and frontier judges, provider defaults
+are not always recorded completely, and API models may change or be retired. The equal-call comparison matches calls, not tokens (App.~\ref{app:budgets}). The
+diagnostic subsets are small (\txSelectionFamilies--\txSevenFamilies{} families), reuse released
+families and sometimes questions, and are not held-out data (App.~\ref{app:panels}); the
+passage-selection result concerns one lexical selector on \txSelectionFamilies{} families.
+Bootstrap intervals condition on saved outputs, the repeats do not measure provider drift, and
+averaging opposite permutation effects can conceal sensitivity to claim order
+(App.~\ref{app:claim-order}). Nonsignificant differences do not establish equivalence.
 
 \section*{Ethics Statement}
 
 The data are synthetic expert-style answers on academic topics and contain no personal
-information. Every response states false claims by design; each is labeled, and the responses
-should not be used as sources of fact or for training without those labels. Generation and
-validation used commercial model APIs under their terms of service, which users of the data should
-also respect. The code will be released under Apache-2.0 and the data under CC-BY-4.0. The
-annotators took part in the human study voluntarily and received no payment for the task.
+information. Every response states false claims by design; each is labeled. LoCoBench is intended
+for evaluating evaluators (App.~\ref{app:release}): its responses should not be used as sources of
+fact, for training without their labels, or as evidence of how evaluators behave on natural
+responses. Generation and validation used commercial model APIs under their terms of service, and
+the open-weight evaluators run under their licences; the released texts are model outputs, whose
+use remains subject to the providers' terms. The code is released under Apache-2.0 and the data
+under CC-BY-4.0. The \srReadersAll{} annotators took part voluntarily and received no payment.
+They worked from a written brief with practice items and attention checks, read only synthetic
+texts, and appear in the released judgments only as readers A--E; no personal data were
+collected, so no ethics review was required. We release these pseudonymized judgments and the
+analysis script, not the annotation bundles or the gold key (App.~\ref{app:study}).
 
 \bibliography{ref}
 

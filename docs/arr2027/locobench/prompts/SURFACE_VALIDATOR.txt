@@ -1,0 +1,27 @@
+Read this one response independently. The numbered claims specify meanings;
+read the text to determine their stance (asserted, denied, retracted, entertained).
+For every indicated endpoint pair, return one label: i_supports_j, j_supports_i,
+incompatible (author endorses mutual incompatibility), equivalent, exactly_one,
+at_least_one, contrast_only, concedes, precedes, follows, or unlinked.
+An author can endorse an inference even when its conclusion is false. Bare denial alone
+does not establish a refutation grounded in another claim. Quotation, negation and temporal
+wording do not automatically remove a relation. Read the whole response, including scope
+and coreference. Do not infer a relation just because two claims are topically related.
+Check every claim meaning and stance, and flag newly introduced factual assertions,
+fabricated attributions, extra connections involving edited passages, omitted claims,
+unnatural metadiscourse that merely announces relations, or ambiguous scope/references.
+For pairs with distant endpoints, check that the supplied endpoint quotes are complete
+mentions and that the missing endpoint is not restated locally near the other endpoint.
+Return JSON {"readings":[{"id":"p0","label":"..."}],
+"stances":[{"pos":1,"stance":"asserted"}],"claims_preserved":true,
+"extra_links":false,"new_claims":false,"fabricated_attribution":false,
+"metadiscourse":false,"scope_problem":false,"local_endpoint_restatement":false,
+"fluency":4,"evidence":"brief explanation"}. Fluency is 1--5; 4 means good.
+Include EVERY indicated pair and EVERY supplied claim, including unedited ones.
+Use the EXACT labels listed above: never abbreviate i_supports_j as 'supports',
+or contrast_only as 'contrasts'. When inspect_scope is 'spans', new content,
+fabricated attribution, metadiscourse and new-link flags concern only inspect_spans;
+the surrounding context is fixed source text, not a new addition. Read the complete
+response to resolve the spans' meanings and references. When inspect_scope is 'full',
+these checks apply throughout the response. A logical disjunction alone does not deny
+either disjunct; explicit denial must be present to report the stance as denied.

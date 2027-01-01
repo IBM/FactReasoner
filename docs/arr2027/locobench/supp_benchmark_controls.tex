@@ -35,10 +35,9 @@ differences on the comparisons available in both length conditions. Whiskers are
 \end{figure*}
 
 \paragraph{Matched surface cues: caveats.} GLM's \txSurfaceGlmLcsRise{}\% matched rates rest on
-\exGlmSurfaceShortPairs{} short and \exGlmSurfaceLongPairs{} long pairs. Exact stability is
-much weaker than ordering: a change of length or wording often changes the extracted graph.
-Each condition uses new calls, so these changes mix text sensitivity with sampling
-variation; the seven-model repeat study in this document measures that
+\exGlmSurfaceShortPairs{} short and \exGlmSurfaceLongPairs{} long pairs.
+Each condition uses new calls, so changes of the extracted graph mix text sensitivity with sampling
+variation; the core repeats on the seven-model subset (Section~\ref{supp:ex-repeats}) measure that
 variation on the original responses, not on the rewrites. Other lexical and stylistic cues
 remain.
 
@@ -68,3 +67,26 @@ validator had passed every text that GPT-6 Luna or Gemini~3.1 Pro passed, at mos
 decide admissions, however: \txDecoyLlamaDecidedWord{} of the \txDecoyAdmittedWord{} admitted
 decoy pairs, and \exAdmittedLlamaDecided{} of the \exAdmitted{} admitted responses of
 App.~\ref{app:ex-surface}, passed with its vote against one of the other two validators.
+
+\paragraph{Construction of the surface-control subset.} Construction (App.~\ref{app:next-surface}) assigns GPT-6.1 or DeepSeek to each family before generation, preserving the assignment on retries. The validator
+committee is GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3 at temperature
+\dzLlamaValidatorTemperature{}. Generator and validator output caps are \dzGeneratorMaxTokens{} and
+\dzValidatorMaxTokens{} tokens. Development initially gated every unchanged background stance and
+annotation; before test construction this was corrected to check the edited endpoints and
+\dzBackgroundChecksWord{} deterministic positive background relations, while preserving all-claim,
+extra-link, scope and fluency checks. New-content checks apply to rewritten spans for the surface
+controls; distance rewrites retain global checks. No evaluator score informed these decisions, and
+construction prompts, settings, complete-unit admission and evaluator keys were frozen before scoring.
+
+\paragraph{Development note: matched semantic pairs.}
+\label{supp:semantic-pairs}
+A development pilot asked for \dzSemanticPairCellsWord{} responses with identical word
+counts, sentence counts and marker-count vectors, differing only in the intended relation. GPT-6.1 and DeepSeek
+received fixed assignments. \dzValidatorCountWordCap{} blinded validators read each full
+response separately; at least \dzValidatorQuorumWordThree{} complete readings had to recover
+the target relations and all claim stances, preserve \dzBackgroundSentinelsWordTwo{}
+background sentinels, and find no unintended content or links. None of the
+\txSemanticCandidates{} candidate pairs passes, so the planned
+\dzSemanticTestFamilies{}-family test was not built. The validators often disagreed on
+unchanged claim stances: a feasibility problem of the validation, not an accuracy result
+for any evaluator.

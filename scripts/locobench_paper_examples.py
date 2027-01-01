@@ -608,6 +608,16 @@ def main() -> int:
     for _t, fid in FAMILIES.items():
         open(os.path.join(args.out, f"family_{fid}.tex"), "w").write(
             family_block(fid, fams, items, state, compact=fid != TEASER))
+    # The teaser family split for the paper: the appendix keeps the question, claims and rung
+    # scores (core); the supplement gives the template, fillers and gold relations (detail).
+    full = family_block(TEASER, fams, items, state)
+    t0, f0 = full.index("\\paragraph{Template.}"), full.index("\\paragraph{Rungs.}")
+    g0 = full.index("\\paragraph{Gold relations of response ")
+    open(os.path.join(args.out, f"family_{TEASER}_core.tex"), "w").write(
+        full[:t0] + full[f0:g0])
+    head = full[:full.index("\n") + 1]
+    open(os.path.join(args.out, f"family_{TEASER}_detail.tex"), "w").write(
+        head + full[t0:f0] + full[g0:])
     spec = json.load(open(os.path.join(OUT, f"gold_graphs_{GOLD}.json")))
     open(os.path.join(args.out, f"graphs_{GOLD}.tex"), "w").write(
         gold_graphs(GOLD, fams, items, state, spec))

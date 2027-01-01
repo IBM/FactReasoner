@@ -48,11 +48,19 @@ indices. Table~\ref{tab:ex-coverage} includes unsuccessful provider calls. In th
 comparison, \dzFreshCallsWord{} fixed sample indices per task are collected independently,
 and nonempty returned model/response identifiers contain no duplicates.
 
+\paragraph{Single-call judges.} Averaging matters for these coarse ratings. Table~\ref{tab:rv-onecall} rescores every judge
+and prompt from its first saved call only: joint pass then ranges from \rvOneCallJointMin{} to
+\rvOneCallJointMax\% (best: \rvOneCallBestJudge), against up to \rfSweepSingleJointMax\% in
+Figure~\ref{fig:ref-main}, so part of the open-weight judges' lead comes from their three-call
+means.
+\input{tab_review_onecall}
+
 \subsubsection{Additional Evaluators}
 \label{supp:extra-evaluators}
-Table~\ref{tab:ref-types} and the analyses below include evaluators that the paper does not
-report: a claim-pair relation miner on gpt-oss and Llama~3.3, a graph-level Llama~3.3 miner,
-a post-hoc lexicographic composite and a response-sentence NLI baseline.
+Table~\ref{tab:ref-types} and the analyses below include evaluators outside
+Figure~\ref{fig:ref-main}: a claim-pair relation miner on gpt-oss and Llama~3.3, the graph-level
+Llama~3.3 miner, the post-hoc lexicographic composite and the response-sentence NLI baseline.
+App.~\ref{app:reference} summarizes the last three; this section gives their details.
 
 \paragraph{Claim-pair miner.}
 The claim-pair miner starts from forward pairs within \dzPairWindowWord{} claim positions. It keeps a pair if
@@ -85,7 +93,7 @@ unchanged by paragraph permutations. The composite has decisions but no scalar c
 
 \subsection{Main Results}
 \label{supp:ordering}
-\noindent Extends App.~\ref{app:cues} and Section~\ref{sec:reference}.
+\noindent Extends App.~\ref{app:reference}.
 
 \subsubsection{Results by Ladder Type}
 \label{supp:types}
@@ -130,7 +138,18 @@ The remaining \txSignNoPrecRiseSecondWord{} falsehoods were already retracted el
 
 \subsubsection{Why the Evaluators Follow the Cues}
 \label{supp:cue-reasons}
-This extends the cue analysis of App.~\ref{app:cues} (Figure~\ref{fig:cues}).
+This extends the cue analysis of App.~\ref{app:cue-results} (Figure~\ref{fig:cues}).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cues.pdf}
+\caption{\textbf{Do evaluators follow the cues?} Difference in rise rate (points) between
+increasing pairs on which the cue moves as the panel title states and pairs on which it does not,
+within one ladder type, pooled over strata of the same rung step and the same direction of the
+other cue. Positive values mean the evaluator rises more often when the cue moves. Rows follow
+Figure~\ref{fig:ref-main}; whiskers are \dzCiLevel{}\% question-cluster intervals (exploratory,
+unadjusted), and filled points have intervals that exclude zero. \cp{conflict} has no contrast.}
+\label{fig:cues}
+\end{figure*}
 The analysis cannot establish why these patterns arise, but the construction suggests reasons.
 Going up a \cp{sign} ladder almost always removes the derivation's inference marker or adds the
 refutation's incompatibility marker, and a refutation often spells out its reason. The more
@@ -162,8 +181,8 @@ All three can order the benchmark's elementary improvements. Their treatment
 of other graph changes differs; the companion paper gives the theory and
 comparisons, including competitive clause-evidence results.
 
-Table~\ref{tab:variants-brief} gives a limited comparison on the same saved
-GPT-6 graphs. An unweighted count, $\sum_r(1-2b_r)$, is an additional
+Table~\ref{tab:rv-variants} compares LCS with the signed sum and an unweighted count on the same
+saved graphs. The unweighted count, $\sum_r(1-2b_r)$, is an additional
 baseline, not one of the companion paper's three variants.
 The signed sum's rise advantage over LCS is \txVariantSignedRiseGain{} points [\txVariantSignedRiseGainLo{}, \txVariantSignedRiseGainHi{}].
 On the \txExModelCountWord{}-model subset, LCS minus signed-sum rise ranges from
@@ -171,9 +190,17 @@ On the \txExModelCountWord{}-model subset, LCS minus signed-sum rise ranges from
 every paired interval includes zero. These results do not establish a
 consistent LCS advantage. The equal-call comparison gives
 the same conclusion for joint pass (Table~\ref{tab:next-variants}). Clause and
-independent evidence were not added to the three-model diagnostic runs.
-\input{tab_presentation_variants}
+independent evidence were not computed on the GPT-6, gpt-oss and Muse diagnostic subsets.
 \input{tab_next_variants}
+
+\subsubsection{Step Size}
+\label{supp:step-size}
+Gold steps differ widely in size. Table~\ref{tab:rv-steps} splits the
+increasing pairs into tertiles of the gold LCS change (boundaries \rvStepLowMax{} and
+\rvStepHighMin). Every evaluator rises more often on large steps: GPT-6 LCS from
+\rvLcsGptRiseLowStep\% to \rvLcsGptRiseHighStep\%, and the best judge from
+\rvJudgeRiseLowStep\% to \rvJudgeRiseHighStep\%.
+\input{tab_review_steps}
 
 \subsubsection{Which Extraction Differences Accompany Failures?}
 \label{supp:extraction-audit}
@@ -249,16 +276,6 @@ graph interactions can introduce failures on increasing ladders.
 \label{supp:diagnostics}
 \noindent Extends App.~\ref{app:panels}.
 
-\paragraph{Control construction.} Construction assigns GPT-6.1-Sol or DeepSeek to each family before generation, preserving the assignment on retries. The validator
-committee is GPT-6 Luna, Gemini~3.1 Pro and Llama~3.3 at temperature
-\dzLlamaValidatorTemperature{}. Generator and validator output caps are \dzGeneratorMaxTokens{} and
-\dzValidatorMaxTokens{} tokens. Development initially gated every unchanged background stance and
-annotation; before test construction this was corrected to check the edited endpoints and
-\dzBackgroundChecksWord{} deterministic positive background relations, while preserving all-claim,
-extra-link, scope and fluency checks. New-content checks apply to rewritten spans for the surface
-controls; distance rewrites retain global checks. No evaluator score informed these decisions, and
-construction prompts, settings, complete-unit admission and evaluator keys were frozen before scoring.
-
 \paragraph{Verification and corrections.} Offline checks verified all \txNextSuccessKeys{} keys,
 \txNextPromptFiles{} unique prompt files and \txNextCompleteGroupsTwo{} graph scores of \dzFreshCallsWord{} calls against
 the independent reference to within $\txNextReferenceDiscrepancy{}$. The initial automatically
@@ -267,22 +284,13 @@ stratification, and formal tests were aligned with the reported family-balanced 
 full-release point estimates and intervals are unchanged by this correction, and no
 correction changed the collected outputs, selected families or admission decisions.
 
-\paragraph{Matched semantic pairs.}
-\label{supp:semantic-pairs}
-A development pilot asked for \dzSemanticPairCellsWord{} responses with identical word
-counts, sentence counts and marker-count vectors, differing only in the intended relation. GPT-6.1 and DeepSeek
-received fixed assignments. \dzValidatorCountWordCap{} blinded validators read each full
-response separately; at least \dzValidatorQuorumWordThree{} complete readings had to recover
-the target relations and all claim stances, preserve \dzBackgroundSentinelsWordTwo{}
-background sentinels, and find no unintended content or links. None of the
-\txSemanticCandidates{} candidate pairs passes, so the planned
-\dzSemanticTestFamilies{}-family test was not built. The validators often disagreed on
-unchanged claim stances: a feasibility problem of the validation, not an accuracy result
-for any evaluator.
-
-\subsubsection{Equal Call Counts}
+\subsubsection{Equal Calls}
 \label{supp:eval-equal-calls}
 \noindent Extends App.~\ref{app:next-full}.
+
+\paragraph{By ladder type.} Table~\ref{tab:next-types} gives the per-type comparison of
+App.~\ref{app:next-full}.
+\input{tab_next_types}
 
 \paragraph{Token use.} Table~\ref{tab:next-resources} gives the tokens behind the token-use
 statement of App.~\ref{app:budgets}.
@@ -328,7 +336,7 @@ have separate scales.}
 \label{fig:score-movement}
 \end{figure*}
 
-\subsubsection{Sources of Instability}
+\subsubsection{Rerun Noise}
 \label{supp:eval-instability}
 \noindent Extends App.~\ref{app:five-repeats}.
 
@@ -340,7 +348,7 @@ evaluations per response, drawn anew in each resample; it shows how much the exc
 which evaluations are used, and is a sensitivity range, not a confidence interval.
 \input{tab_consolidated_repeats}
 
-\paragraph{Repeat study on the seven-model subset.}
+\paragraph{Core repeats on the seven-model subset.}
 \label{supp:ex-repeats}
 Each original response receives \dzExRepeatGraphCallsTotalWord{} graph-extraction calls, divided into
 \dzSevenAggregatesWord{} disjoint groups of \dzSevenGraphSamplesWord{}. Each group is aggregated and scored independently.
@@ -370,7 +378,7 @@ but \dzSevenAggregatesWord{} aggregates cannot give precise population variance 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_controls_repeats.pdf}
-\caption{\textbf{Repeat study on the seven-model subset.}
+\caption{\textbf{Core repeats on the seven-model subset.}
 Left: mean absolute change for identical text (open circles) and edited text
 (filled squares). Right: their difference with nested question/run sensitivity
 intervals; zero means equal average changes. Each panel has a legend:
@@ -381,9 +389,12 @@ not provider drift or an equivalence test.}
 \label{fig:ex-repeats}
 \end{figure*}
 
-\paragraph{Earlier study: result.}
+\paragraph{Core repeats: result.}
 All \txExModelCountWordTwo{} configurations' nested intervals include zero for both LCS and
-ratings on \cp{order} and \cp{control} (Figure~\ref{fig:ex-repeats}).
+ratings on \cp{order} and \cp{control} (Figure~\ref{fig:ex-repeats}). With only
+\dzSevenAggregatesWord{} aggregates and coarse \dzCoarseScaleMin{}--\dzCoarseScaleMax{} ratings, these
+intervals are wider than those of the repeat subset, so they do not contradict the small excess
+found there for Muse LCS and for GPT-6 and Muse ratings (App.~\ref{app:five-repeats}).
 Same-text variation is therefore an essential baseline for interpreting
 exact-kept failures. This finding does not prove that the edits have no effect:
 Nemotron's LCS \cp{order} excess is \exNemotronLcsOrderExcess{}, with interval
@@ -399,9 +410,10 @@ resolution and sampling variation together. Individual-call agreement among
 those ratings was not a repeatability estimate for a complete \dzFreshCallsWord{}-call graph
 evaluator. The present disjoint repeats address that distinction.
 
-\subsubsection{Evaluator Inputs}
+\subsubsection{Judge Inputs}
 \label{supp:eval-inputs}
 \noindent Extends App.~\ref{app:ex-factorial}.
+
 
 \paragraph{The seven-model subset.}
 Before any output was collected, a SHA-256 ordering with seed \dzSevenSeed{} selected
@@ -410,8 +422,7 @@ questions: \txSevenFamilies{} families and \txSevenResponses{} responses, with
 \txSevenIncLadders{} increasing, \txSevenOrderLadders{} \cp{order} and \txSevenControlLadders{}
 \cp{control} ladders (\txSevenImprovingPairs{} increasing, \txSevenOrderPairs{} \cp{order} and
 \txSevenControlPairs{} \cp{control} pairs). The \txExModelCountWord{} models are GPT-6, gpt-oss,
-DeepSeek, GLM, Nemotron, Inkling and Muse. A rating is the mean of \dzExRatingsPerAggregateWord{} calls and a graph the vote
-of \dzSevenGraphSamplesWord{} calls. Intervals use \dzSevenBootDraws{} paired
+DeepSeek, GLM, Nemotron, Inkling and Muse. Intervals use \dzSevenBootDraws{} paired
 question-cluster resamples (seed \dzSevenSeed{}) and are unadjusted. Collection finished
 with \exValidCalls/\exPlannedCalls{} valid requests. GLM misses \exGlmGraphMissing{} graph
 calls, so its graph results cover only \exGlmCoreRisePairs/\txSevenImprovingPairs{}
@@ -420,7 +431,7 @@ pairs both conditions share.
 
 \paragraph{Collection.} The original evaluators were GPT-6 and gpt-oss. DeepSeek and GLM, and
 then Nemotron, Inkling and Muse, were added by protocol amendments on the same cells, before
-extension admission or inspection of evaluator decisions. Model choices used provider behavior
+the matched-surface-cue admission (App.~\ref{app:ex-surface}) or inspection of evaluator decisions. Model choices used provider behavior
 and completion telemetry, not benchmark scores. Table~\ref{tab:ex-coverage} gives the coverage of
 every condition of the subset.
 \input{tab_presentation_coverage}
@@ -440,9 +451,60 @@ contrasts use \txExInformationPairs{} shared pairs except Inkling at
 \label{fig:ex-information}
 \end{figure*}
 
-\subsubsection{Relevant Context}
+\paragraph{Rating instructions.}
+\label{supp:rating-prompts}
+On the \txPromptFamilies{} increasing families of the selection subset and their \cp{control}
+versions (\txPromptResponses{} responses), we compare \dzRatingPromptsWord{} fixed
+truth-aware \dzFineScaleMinFour{}--\dzFineScaleMaxFour{} prompts: the baseline prompt, a
+structured relation-checking rubric and a paraphrase. Each condition averages
+\dzRepeatRatingCallsWord{} new ratings, and a new \dzSelectionCallsWord{}-call LCS anchor and
+baseline rating are collected alongside. The alternatives change neither the supplied
+information nor the bracketed integer output. The templates were checked on development
+data and frozen before test evaluation, and no prompt was selected afterwards. Each
+alternative is tested against the baseline collected with it, by question-cluster sign
+flips; Holm correction covers the \txFinalHolmPromptWord{} model/prompt contrasts.
+
+\paragraph{Absolute rates.} Table~\ref{tab:panel-results} gives the absolute rates of the
+seven-model subset behind the paired changes of App.~\ref{app:ex-factorial}.
+\input{tab_presentation_panel}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.93\textwidth]{figures/fig_consolidated_prompts.pdf}
+\caption{\textbf{Sensitivity to rating instructions.} Joint pass on the
+\txPromptFamilies{} increasing families of the selection subset, with
+\dzRepeatRatingCallsWord{} calls per condition, for the LCS anchor and all
+\dzRatingPromptsWord{} rating prompts. Whiskers are \dzCiLevelTen{}\% stratified
+question-cluster intervals.}
+\label{fig:rating-prompts}
+\end{figure*}
+
+gpt-oss improves by \txPromptOssStructuredGain{} points with the structured rubric and
+\txPromptOssParaphrasedGain{} with the paraphrase; the other models' changes are zero or
+negative (Figure~\ref{fig:rating-prompts}). No contrast passes Holm correction. The
+paraphrased gpt-oss interval, [\txPromptOssParaphrasedLo{}, \txPromptOssParaphrasedHi{}]
+points, excludes zero, but its paired test gives $p=\txPromptOssParaphrasedP{}$ (adjusted
+$p=\txPromptOssParaphrasedPHolm{}$); on a subset this small the bootstrap and the sign-flip
+test need not agree. The results show that the rating procedures depend on their
+instructions; they identify neither an equivalent nor a better prompt.
+
+\paragraph{Claim-list order and tests.} Figure~\ref{fig:claim-order} shows joint pass under each
+claim order of App.~\ref{app:claim-order}, and Table~\ref{tab:ablation-tests} lists the paired tests
+of the claim-order, selection and rating-instruction comparisons.
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_consolidated_claim_order.pdf}
+\caption{\textbf{Changing the supplied claim order.} Joint pass on the
+\txClaimOrderIncFamilies{} increasing families of the claim-order subset under the
+canonical order and each fixed permutation. Whiskers are \dzCiLevelTen{}\% stratified
+question-cluster intervals. The response text is unchanged.}
+\label{fig:claim-order}
+\end{figure*}
+\input{tab_consolidated_tests}
+
+\paragraph{Localization.}
 \label{supp:eval-context}
-\noindent Extends App.~\ref{app:selection}.
+The remaining paragraphs extend the localization results of App.~\ref{app:selection}.
 
 \paragraph{Selector details.}
 Sentences split at sentence-ending punctuation followed by whitespace and a capital letter
@@ -467,17 +529,8 @@ decomposition of the errors.
 
 \paragraph{Full responses and construction-guided local views.}
 \label{supp:local-views}
-All \txLocalFamiliesTwo{} families of the surface-control subset align exactly with their
-templates. We compare their original \dzLocalRungsWord{} versions in \dzLocalViewsWord{}
-views: the full response, the concatenated edited passages, and local windows that hold
-each passage's sentences plus \dzLocalWindowNeighboursWord{} sentence on either side, with
-overlapping windows merged in original order. Every view keeps the question, the full claim
-list and the claim order, and the rating prompt keeps the truth labels. Local views
-canonicalize whitespace, whereas full views keep the released formatting. This is an
-oracle localization diagnostic: the passages come from the construction. Full-view scores
-reuse the equal-call comparison. Holm correction covers the \dzLocalPrimaryTestsWord{} LCS
-model/view tests of full against local views.
-\input{tab_next_local}
+The design and joint-pass rates of this diagnostic are in Appendix~\ref{app:context}
+(Table~\ref{tab:next-local}); Figure~\ref{fig:next-context} gives the paired differences.
 
 \begin{figure*}[!t]
 \centering
@@ -490,11 +543,6 @@ selection is supplied by construction, and the full claim list remains visible.}
 \label{fig:next-context}
 \end{figure*}
 
-Both shorter views raise joint pass for all \dzNextModelsWord{} models and both methods
-(Table~\ref{tab:next-local}, Figure~\ref{fig:next-context}); every family loses words in
-each local view. The largest change is GPT-6's fine rating on edited passages; the LCS
-changes are smaller, and none of the LCS tests passes Holm correction at \dzHolmAlpha{},
-although several pointwise intervals exclude zero. The result does not show that context
-is unnecessary: the supplied claims keep content that the shorter text omits, the
-localization uses the known construction, and shorter views also drop background
-relations. We therefore compare ordering within each view, not raw LCS values across views.
+Every family loses words in each local view. None of the LCS tests passes Holm correction
+at \dzHolmAlpha{}, although several pointwise intervals in Figure~\ref{fig:next-context} exclude
+zero. Local views canonicalize whitespace, whereas full views keep the released formatting.

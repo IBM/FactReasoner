@@ -1,5 +1,4 @@
-% C.4.4 Relevant context (Sec. 5.4).
-\subsubsection{Relevant Context}
+% C.4.3 Judge inputs, continued: localization (Sec. 5.2); C.4.4 claim-list order (Limitations).
 \label{app:context}
 \label{app:selection}
 \paragraph{Passage selection.}
@@ -28,22 +27,60 @@ views of the \txSelectionFamiliesThree{} increasing families of the selection su
 \dzSelectionMaxWordsTwo{}-word maximum and \dzSelectionCallsWord{} calls per procedure.
 Whiskers are \dzCiLevelTen{}\% question-cluster intervals. GPT-6's oracle LCS interval
 collapses at \txSelectionGptOracleLcs{}\%; its Wilson interval is
-[\txSelectionGptOracleWilsonLo{}, \txSelectionGptOracleWilsonHi{}]. Paired differences and
-tests are in Table~\ref{tab:ablation-tests}.}
+[\txSelectionGptOracleWilsonLo{}, \txSelectionGptOracleWilsonHi{}].}
 \label{fig:selection}
 \end{figure*}
 
 Automatic selection lowers LCS joint pass by \coGptSelectionGap{} points for GPT-6 and
 \coOssSelectionGap{} points for both gpt-oss and Muse, and all \dzSevenTwelveModelsWord{}
-differences pass Holm correction (Figure~\ref{fig:selection},
-Table~\ref{tab:ablation-tests}); ratings decline as well. The automatic views are longer
+differences pass Holm correction (Figure~\ref{fig:selection};
+the supplementary material lists the tests); ratings decline as well. The automatic views are longer
 on average (\txSelectionAutoWords{} versus \txSelectionOracleWords{} words) but keep only
 \txSelectionAutoCoverage{}\% of the edited sentences, against \txSelectionOracleCoverage{}\%
 for the oracle; the supplementary material gives the coverage by selector and the
 tokenization of the selectors. The result concerns one lexical selector
 with supplied claims; it does not bound other retrieval methods or test claim extraction.
-On the \txNextPanelFamilies{} families of the surface-control subset
-(App.~\ref{app:next-surface}), a separate local-view run shows that judges gain most from
-localization: given only the edited passages, GPT-6 truth-aware
-\dzFineScaleMin{}--\dzFineScaleMax{} ratings order \nxGptLocalPassagesRating\% of ladders against
-\nxGptLocalFullRating\% on full responses (supplementary material).
+
+\paragraph{Local views.}
+A separate run asks how much judges gain when the edits are localized for them. All
+\txLocalFamiliesTwo{} families of the surface-control subset (App.~\ref{app:next-surface}) align
+exactly with their templates. We score their original \dzLocalRungsWord{} versions in
+\dzLocalViewsWord{} views: the full response, the concatenated edited passages, and local windows
+that hold each passage's sentences plus \dzLocalWindowNeighboursWord{} sentence on either side,
+with overlapping windows merged in original order. Every view keeps the question, the full claim
+list and the claim order, and the rating prompt keeps the truth labels. This is an oracle
+diagnostic, since the passages come from the construction; full-view scores reuse the equal-call
+comparison, and Holm correction covers the \dzLocalPrimaryTestsWord{} LCS model/view tests of full
+against local views. Both shorter views raise joint pass for all \dzNextModelsWord{} models and both
+methods (Table~\ref{tab:next-local}). The largest change is GPT-6's truth-aware
+\dzFineScaleMin{}--\dzFineScaleMax{} rating, which orders \nxGptLocalPassagesRating\% of ladders on
+the edited passages against \nxGptLocalFullRating\% on full responses; the LCS changes are smaller,
+and none of the LCS tests passes Holm correction at \dzHolmAlpha{}. The result does not show that
+context is unnecessary: the supplied claims keep content that the shorter text omits, and shorter
+views also drop background relations, so we compare ordering within each view, not raw LCS values
+across views.
+\input{tab_next_local}
+
+\subsubsection{Claim-List Order}
+\label{app:claim-order}
+The claim-order subset has \txClaimOrderFamilies{} families (\txFinalClaimOrderInc{} with an
+increasing primary ladder and \txFinalClaimOrderOrder{} with an \cp{order} ladder, each with its
+\cp{control} ladder); it shares \txFinalClaimOrderSharedWord{} questions with earlier subsets.
+The response and question stay fixed while the supplied claim list appears in canonical
+order or in one of \dzClaimOrderPermutationsWord{} fixed nonidentity permutations. Truth
+labels move with their claims for ratings; graph extractors receive claims without labels.
+Visible positions are renumbered, and predicted endpoints are mapped back to canonical IDs
+before voting and scoring, so gold scores are unchanged. Each order uses
+\dzSelectionCallsWord{} new calls per method. The primary test, one per model, compares
+mean permuted LCS joint pass with canonical joint pass by randomly relabelling which view is
+canonical; Holm correction covers the \txFinalHolmClaimOrderWord{} models. Intervals use
+\dzFinalBootDraws{} stratified question-cluster resamples (seed \dzFinalSeed{}).
+
+The mean LCS differences are \txClaimOrderGptLcsDiff{}, $\txClaimOrderOssLcsDiff{}$ and
+\txClaimOrderMuseLcsDiff{} points for GPT-6, gpt-oss and Muse,
+and none passes Holm correction (the supplementary material plots every
+order and lists the tests). This does not show that LCS is robust to claim order:
+gpt-oss joint pass is \coOssCanonical\% in canonical order but \coOssPermutationOne\% and
+\coOssPermutationTwo\% under the two permutations, and these opposite changes almost cancel
+in the mean. Muse's pointwise interval excludes zero, but its adjusted test does not reach
+\dzHolmAlpha{}.

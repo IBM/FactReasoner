@@ -84,6 +84,10 @@ deterministic check, together with the reason:
 \paragraph{Graph-level miner.}
 \promptfile{prompts/EVAL_GRAPH_MINER.txt}
 
+\paragraph{Cue-free graph-level miner (App.~\ref{app:cue-free}).} The miner prompt above with its
+example connectives removed and nothing else changed.
+\promptfile{prompts/EVAL_GRAPH_MINER_CUEFREE.txt}
+
 \paragraph{Claim-pair relation extractor, Prompt A (sense and coupling).}
 \promptfile{prompts/EVAL_PAIR_A.txt}
 
@@ -99,34 +103,52 @@ deterministic check, together with the reason:
 \paragraph{\dzCoarseScaleMinFour{}--\dzCoarseScaleMaxFour{} rating given the truth values.}
 \promptfile{prompts/EVAL_JUDGE_ABS_TRUTH.txt}
 
-\paragraph{Selected GPT-6 pairwise control, given truth values.}
+\paragraph{Pairwise GPT-6 control (truth-labeled claims).}
 \promptfile{prompts/EVAL_JUDGE_PAIR_TRUTH.txt}
 
 \subsection{Equal-Call Comparison and Diagnostic Subsets}
 The graph prompt above is reused unchanged. The following shared rubric is identical for
 every information condition and both rating scales; the question and response are identical.
 The claims block is absent, unlabeled, or marked TRUE/FALSE. Rating outputs use anchors
-\dzCoarseAnchors{} or \dzFineAnchors{}; pairwise outputs are A, B, or equality. Every call record identifies
+\dzCoarseAnchors{} or \dzFineAnchors{}. Every call record identifies
 its instantiated prompt by a SHA-256 hash.
 
-\paragraph{Shared rating/pairwise rubric.}
+\paragraph{Shared rating rubric.}
 \promptfile{prompts/EXPERIMENT_RUBRIC.txt}
 
-\paragraph{Surface-control generator.}
+\paragraph{Matched-surface-cue rewriter (App.~\ref{app:ex-surface}).}
 The request appends the frozen forbidden lexicon, full response context, original passage,
 \dzSurfaceClaimsWord{} claims, intended relation/local stances, and version-specific word targets. Later
 attempts append only previous structural failures, never evaluator scores.
 \promptfile{prompts/EXPERIMENT_GENERATION.txt}
 
-\paragraph{Blind edited-span validator.}
+\paragraph{Blind edited-span validator (App.~\ref{app:ex-surface}).}
 The request appends numbered claims, the full candidate response and edited spans with
 source/target positions. Intended labels and rung order are withheld.
 \promptfile{prompts/EXPERIMENT_VALIDATION.txt}
 
+\paragraph{Surface-control generator (App.~\ref{app:next-surface}).} The header below is followed by
+the task instructions for matched ladders or for stance-preserving decoys, then by a JSON payload
+with the question, the claims, the original rungs, the required cells, the forbidden markers and
+any feedback from earlier attempts.
+\promptfile{prompts/SURFACE_GENERATOR.txt}
+
+\paragraph{Surface-control task: matched ladders.}
+\promptfile{prompts/SURFACE_TASK_MATCHED.txt}
+
+\paragraph{Surface-control task: stance-preserving decoys.}
+\promptfile{prompts/SURFACE_TASK_DECOY.txt}
+
+\paragraph{Surface-control validator.} The header below is followed by a JSON payload with the
+question, the response, the numbered claims, the pairs to read and the spans to inspect; no unit
+identifier, type, rung, intended label or generator appears.
+\promptfile{prompts/SURFACE_VALIDATOR.txt}
+
 \subsection{Alternative Rating Instructions}
-The following \dzAltPromptTemplatesWord{} templates are frozen before the rating-prompt comparison.
-They preserve the same truth-aware inputs, integer \dzRatingScaleMinTwo{}--\dzRatingScaleMaxTwo{} output and \dzFinalRatingSamplesWord{}-call
-mean as its contemporaneous baseline. Template names identify instructions,
+The following \dzAltPromptTemplatesWord{} templates were frozen before the rating-instructions
+comparison (Section~\ref{supp:rating-prompts}). They keep the truth-aware inputs, the integer
+\dzRatingScaleMinTwo{}--\dzRatingScaleMaxTwo{} output and the \dzFinalRatingSamplesWord{}-call mean of
+the baseline collected alongside them. Template names identify instructions,
 not a performance-based selection.
 
 \paragraph{Structured relation checking.}

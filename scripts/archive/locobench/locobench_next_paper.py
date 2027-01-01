@@ -84,7 +84,7 @@ def main():
             st=values[model]['local'][view]['methods'];rr.append(f(st['lcs']['joint']['value'])+' / '+f(st['rating']['joint']['value']))
         localrows.append(rr)
     table('tab_next_local.tex','lrrrr',r'Text view & Mean words & GPT-6 & gpt-oss & Muse',localrows,
-          r'Full-response and local-view joint pass (\%): each model cell shows LCS / fine rating on the same 48 families, with five calls per method. Word counts cover 144 responses per view. Figure~\ref{fig:next-context} shows paired differences and uncertainty. These families form the surface-control subset; their full-view rates need not equal those of the full release.',
+          r'Full-response and local-view joint pass (\%): each model cell shows LCS / fine rating on the same 48 families, with five calls per method. Word counts cover 144 responses per view. The supplementary material gives paired differences and uncertainty. These families form the surface-control subset; their full-view rates need not equal those of the full release.',
           'tab:next-local',wide=True)
     table('tab_next_resources.tex','llrrr',r'Model & Procedure & Input (M) & Output (M) & Accounted (M)',resource,
           r'Token use of the equal-call comparison: all \dzNextGraphSamplesWord{} samples over the \lbItems{} responses, including failed attempts at those indices. Input and output columns sum returned token usage; accounted tokens also include conservative allowances for unavailable usage. Construction, validation and probes are additional.',

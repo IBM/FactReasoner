@@ -117,15 +117,6 @@ the provider returns them (gpt-oss), which nearly removes ties, and use the inte
 \dzSweepOpenRunsWord{} integer ratings and frontier judges make \dzSweepFrontierRunsWord{}
 call; GPT-6 reuses the first call of its earlier ratings (Table~\ref{tab:config}). 
 
-Averaging matters for these coarse ratings. Table~\ref{tab:rv-onecall} rescores every judge
-and prompt from its first saved call only: joint pass then ranges from \rvOneCallJointMin{} to
-\rvOneCallJointMax\% (best: \rvOneCallBestJudge), against up to \rfSweepSingleJointMax\% in
-Figure~\ref{fig:ref-main}, so part of the open-weight judges' lead comes from their three-call
-means. Table~\ref{tab:rv-ties} splits every judge's increasing pairs into rises, ties and falls:
-ties take \rvJudgeTieMin--\rvJudgeTieMax\% of the pairs and falls at most \rvJudgeFallMax\%,
-so judges mostly fail to separate the versions rather than order them backwards.
-\input{tab_review_onecall}
-\input{tab_review_ties}
 
 Every displayed judge and prompt covers \rfIncN{} increasing pairs, \rfInvN{} invariance pairs
 and \nIncLadders{} increasing ladders, except Haiku~5.5; its coverage and how answers are parsed are in the supplementary
@@ -144,4 +135,27 @@ vote share ($3/5$, $4/5$ or $1$) and the strength $g_r$ the band midpoint; this 
 possible weights, all at most $\dzBandStrongMid{}$. Gold graphs use the band midpoint
 alone. GPT-6 runs at the provider's default temperature and gpt-oss at
 $\dzMinerTemperature{}$. The claims are supplied, so the experiments test relation
-extraction and scoring, not claim extraction. 
+extraction and scoring, not claim extraction.
+
+\paragraph{Surface baselines.}
+\label{app:cues}
+The \dzCueBaselineCountWord{} baselines of Figure~\ref{fig:ref-main} come from the companion
+paper \citep{anoncoherence}. Each assigns a deterministic score to one response, with no evaluator calls.
+Response length counts words. Discourse-marker count uses the full lexicon and counts
+inference phrases minus incompatibility phrases; the lexicons were written after reading the
+fillers. Factual precision is the share of asserted claims that are true; denied,
+retracted and entertained claims are excluded. It uses the supplied truth labels and
+stances, so it does not test factual verification. The RC proxy \citep{wongkit2012} counts the sentence
+appearances of words that occur in several sentences, divided by the number of distinct
+content words. The entity proxy, a simplified entity graph \citep{guinaudeau2013}, sums $1/(j-i)$ for each content word shared by sentences
+$i<j$ and divides by the number of sentences. Both proxies drop stop words, use words of at
+least \dzNounProxyMinLettersWord{} letters as noun proxies, fold plurals and split sentences at
+final punctuation; scores are clipped to $\dzScoreClipRange{}$. They approximate lexical
+cohesion and are not implementations of a learned discourse metric.
+Table~\ref{tab:rv-cues} adds further baselines. Claim count, NLI contradiction between the
+supplied claims (one minus the share of claim pairs that the companion's NLI extractor labels
+contradictory) and ROSCOE
+self-consistency \citep{roscoe} read only the claims, which are fixed across rungs, so they tie on
+every pair. The short marker count uses a smaller lexicon, also written after reading the fillers.
+Response-sentence NLI averages entailment minus contradiction probability over ordered sentence
+pairs, using a DeBERTa NLI cross-encoder.

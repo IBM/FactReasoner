@@ -85,6 +85,17 @@ def main(argv: list[str] | None = None) -> int:
     files["EXPERIMENT_RUBRIC"] = EX.RUBRIC.strip()
     files["EXPERIMENT_GENERATION"] = EX.GENERATION.strip()
     files["EXPERIMENT_VALIDATION"] = EX.VALIDATION.strip()
+    # Surface-control subset (App. B.3.2): generator header, the matched-ladder and decoy task
+    # instructions appended to it, and the blind validator (scripts/locobench_next_construction.py).
+    import locobench_next_construction as NC
+    files["SURFACE_GENERATOR"] = NC.GEN_HEADER.strip()
+    files["SURFACE_TASK_MATCHED"] = NC.TASK_MATCHED
+    files["SURFACE_TASK_DECOY"] = NC.TASK_DECOY
+    files["SURFACE_VALIDATOR"] = NC.VALIDATOR.strip()
+    # Cue-free graph miner (App. C.3): the reference miner prompt without its example connectives
+    # (scripts/locobench_cuefree.py).
+    import locobench_cuefree as CF
+    files["EVAL_GRAPH_MINER_CUEFREE"] = CF.PROMPT_CUEFREE
     if args.check:
         stale = [stem for stem, text in files.items()
                  if not os.path.exists(os.path.join(args.out, stem + ".txt"))

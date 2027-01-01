@@ -1,5 +1,6 @@
-% C.4.3 Evaluator inputs (Sec. 5.4).
-\subsubsection{Evaluator Inputs}
+% C.4.3 Judge inputs (Sec. 5.2): scale, probability weighting, supplied information; localization
+% continues in appendix_context.tex.
+\subsubsection{Judge Inputs}
 \label{app:judge-design}
 \label{app:ex-factorial}
 \label{app:resolution}
@@ -21,10 +22,8 @@ says to use labels when given and to infer them otherwise. Each input is crossed
 integer \dzCoarseScaleMin{}--\dzCoarseScaleMax{} and
 \dzFineScaleMinSix{}--\dzFineScaleMaxSix{} ratings with the same verbal anchors. This
 separates access to the claims from their truth labels, and both from the output scale.
-Table~\ref{tab:panel-results} gives absolute rates and Figure~\ref{fig:ex-resolution} the paired
-changes of the rating scale, and the supplementary material shows the paired changes of the
-supplied information.
-\input{tab_presentation_panel}
+Figure~\ref{fig:ex-resolution} gives the paired changes of the rating scale; the supplementary
+material gives the absolute rates and the paired changes of the supplied information.
 
 \begin{figure*}[!tp]
 \centering
@@ -83,70 +82,3 @@ interval excludes zero, and its change is negative (\exMuseTruthRatingGain{} poi
 \dzFineScaleMinSix{}--\dzFineScaleMaxSix{}, all \txExTruthFineIncludeZeroWord{} intervals
 include zero. Having the labels is thus not enough for a judge to score the relations.
 
-\paragraph{Claim-list order.}
-\label{app:claim-order}
-The claim-order subset has \txClaimOrderFamilies{} families (\txFinalClaimOrderInc{} with an
-increasing primary ladder and \txFinalClaimOrderOrder{} with an \cp{order} ladder, each with its
-\cp{control} ladder); it shares \txFinalClaimOrderSharedWord{} questions with earlier subsets.
-The response and question stay fixed while the supplied claim list appears in canonical
-order or in one of \dzClaimOrderPermutationsWord{} fixed nonidentity permutations. Truth
-labels move with their claims for ratings; graph extractors receive claims without labels.
-Visible positions are renumbered, and predicted endpoints are mapped back to canonical IDs
-before voting and scoring, so gold scores are unchanged. Each order uses
-\dzSelectionCallsWord{} new calls per method. The primary test, one per model, compares
-mean permuted LCS joint pass with canonical joint pass by randomly relabelling which view is
-canonical; Holm correction covers the \txFinalHolmClaimOrderWord{} models. Intervals use
-\dzFinalBootDraws{} stratified question-cluster resamples (seed \dzFinalSeed{}).
-
-\begin{figure*}[!tp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_consolidated_claim_order.pdf}
-\caption{\textbf{Changing the supplied claim order.} Joint pass on the
-\txClaimOrderIncFamilies{} increasing families of the claim-order subset under the
-canonical order and each fixed permutation. Whiskers are \dzCiLevelTen{}\% stratified
-question-cluster intervals. The response text is unchanged.}
-\label{fig:claim-order}
-\end{figure*}
-
-The mean LCS differences are \txClaimOrderGptLcsDiff{}, $\txClaimOrderOssLcsDiff{}$ and
-\txClaimOrderMuseLcsDiff{} points for GPT-6, gpt-oss and Muse
-(Figure~\ref{fig:claim-order}), and none passes Holm correction
-(Table~\ref{tab:ablation-tests}). This does not show that LCS is robust to claim order:
-gpt-oss joint pass is \coOssCanonical\% in canonical order but \coOssPermutationOne\% and
-\coOssPermutationTwo\% under the two permutations, and these opposite changes almost cancel
-in the mean. Muse's pointwise interval excludes zero, but its adjusted test does not reach
-\dzHolmAlpha{}.
-
-\paragraph{Rating instructions.}
-\label{app:rating-prompts}
-On the \txPromptFamilies{} increasing families of the selection subset and their \cp{control}
-versions (\txPromptResponses{} responses), we compare \dzRatingPromptsWord{} fixed
-truth-aware \dzFineScaleMinFour{}--\dzFineScaleMaxFour{} prompts: the baseline prompt, a
-structured relation-checking rubric and a paraphrase. Each condition averages
-\dzRepeatRatingCallsWord{} new ratings, and a new \dzSelectionCallsWord{}-call LCS anchor and
-baseline rating are collected alongside. The alternatives change neither the supplied
-information nor the bracketed integer output. The templates were checked on development
-data and frozen before test evaluation, and no prompt was selected afterwards. Each
-alternative is tested against the baseline collected with it, by question-cluster sign
-flips; Holm correction covers the \txFinalHolmPromptWord{} model/prompt contrasts.
-
-\begin{figure*}[!tp]
-\centering
-\includegraphics[width=0.93\textwidth]{figures/fig_consolidated_prompts.pdf}
-\caption{\textbf{Sensitivity to rating instructions.} Joint pass on the
-\txPromptFamilies{} increasing families of the selection subset, with
-\dzRepeatRatingCallsWord{} calls per condition, for the LCS anchor and all
-\dzRatingPromptsWord{} rating prompts. Whiskers are \dzCiLevelTen{}\% stratified
-question-cluster intervals.}
-\label{fig:rating-prompts}
-\end{figure*}
-\input{tab_consolidated_tests}
-
-gpt-oss improves by \txPromptOssStructuredGain{} points with the structured rubric and
-\txPromptOssParaphrasedGain{} with the paraphrase; the other models' changes are zero or
-negative (Figure~\ref{fig:rating-prompts}). No contrast passes Holm correction. The
-paraphrased gpt-oss interval, [\txPromptOssParaphrasedLo{}, \txPromptOssParaphrasedHi{}]
-points, excludes zero, but its paired test gives $p=\txPromptOssParaphrasedP{}$ (adjusted
-$p=\txPromptOssParaphrasedPHolm{}$); on a subset this small the bootstrap and the sign-flip
-test need not agree. The results show that the rating procedures depend on their
-instructions; they identify neither an equivalent nor a better prompt.

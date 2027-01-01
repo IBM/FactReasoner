@@ -116,40 +116,22 @@ def requirements(u):
     return req
 
 
+# Per-kind task instructions of the surface-control generator (exported to the supplement by
+# scripts/locobench_export_prompts.py): matched ladders, stance-preserving decoys, distance layouts.
+TASK_MATCHED='Return {"cells":[{"id":"r0-short","fillers":{"S1":"..."}} , ...]}.\nOnly rewrite the listed slots. Exactly six cells. Preserve each rung\'s original stance.\nAcross all three rungs of a regime, each slot has its listed exact word count, and every\nforbidden marker count is zero. Preserve references to earlier slots rather than\nreintroducing claims already owned by them. Short and long differ by 12 words per slot.'
+TASK_DECOY='Return {"cells":[{"id":"d0","fillers":{"S1":"..."}}, {"id":"d1","fillers":{"S1":"..."}}]}.\nUse the provided actual slot ID. Exactly two cells, replacing only that slot of original\nrung 1. Match words and all marker counts. Keep surface phrasing misleadingly similar.\nThe pair must differ in the requested semantic relation. For SIGN, explicitly DENY the\nsame false endpoint in BOTH cells: bare denial without a link from the true claim versus\nrefutation grounded in that true claim. Other claim stances must remain unchanged.\nFor CHAIN/CONFLICT, preserve the original stance and all factual precision.'
+TASK_DISTANCE='Create three new responses expressing exactly the corresponding original\nrung\'s supplied claims, stances and graph. Organize each into self-contained movable\nblocks. Return {"cells":[{"id":"r0","blocks":[{"id":"b0","text":"..."},...],\n"near":["b0",...],"far":["b0",...],"source_quote":"exact full endpoint mention",\n"target_quote":"exact full endpoint mention"},...]}.\nEach layout must contain every identical block exactly once; no wording changes between\nnear and far. The designated source and target quotes must be unique, complete endpoint\nmentions in different blocks. Near has 0--30 whitespace words BETWEEN the quotes; far has\n120--180. Move existing subject-matter blocks as the intervening material. Do not pad with\nnew facts or relation metadiscourse. Do not restate the distant endpoint locally. A\nrelation-bearing target clause may refer clearly to the earlier source via an anaphor;\nits full wording stays identical between layouts. Keep every other intended relation and\nstance. Make both layouts fluent with unambiguous scope/references. Early placement means\nthe earlier quote begins before the text midpoint in both layouts; late means after the\nmidpoint in the near layout (far may start earlier to fit the gap). The far and near\norders must differ. Exactly three entries, from which the six texts will be rendered.'
+
+
 def generation_prompt(u,feedback):
     req=requirements(u);a=u['artifacts'];kind=u['kind']
     payload=dict(question=u['rungs'][0]['meta']['framing'],claims=u['rungs'][0]['atoms'],original_rungs=[dict(response=i['response'],stances={a['pos']:a['stance'] for a in i['atoms']},relations=i['relations']) for i in u['rungs']],required_cells=req,forbidden_markers=C.OLD.marker_phrases(),feedback=feedback)
     if kind=='matched':
-        task='''Return {"cells":[{"id":"r0-short","fillers":{"S1":"..."}} , ...]}.
-Only rewrite the listed slots. Exactly six cells. Preserve each rung's original stance.
-Across all three rungs of a regime, each slot has its listed exact word count, and every
-forbidden marker count is zero. Preserve references to earlier slots rather than
-reintroducing claims already owned by them. Short and long differ by 12 words per slot.'''
+        task=TASK_MATCHED
     elif kind=='decoy':
-        task='''Return {"cells":[{"id":"d0","fillers":{"S1":"..."}}, {"id":"d1","fillers":{"S1":"..."}}]}.
-Use the provided actual slot ID. Exactly two cells, replacing only that slot of original
-rung 1. Match words and all marker counts. Keep surface phrasing misleadingly similar.
-The pair must differ in the requested semantic relation. For SIGN, explicitly DENY the
-same false endpoint in BOTH cells: bare denial without a link from the true claim versus
-refutation grounded in that true claim. Other claim stances must remain unchanged.
-For CHAIN/CONFLICT, preserve the original stance and all factual precision.'''
+        task=TASK_DECOY
     else:
-        task='''Create three new responses expressing exactly the corresponding original
-rung's supplied claims, stances and graph. Organize each into self-contained movable
-blocks. Return {"cells":[{"id":"r0","blocks":[{"id":"b0","text":"..."},...],
-"near":["b0",...],"far":["b0",...],"source_quote":"exact full endpoint mention",
-"target_quote":"exact full endpoint mention"},...]}.
-Each layout must contain every identical block exactly once; no wording changes between
-near and far. The designated source and target quotes must be unique, complete endpoint
-mentions in different blocks. Near has 0--30 whitespace words BETWEEN the quotes; far has
-120--180. Move existing subject-matter blocks as the intervening material. Do not pad with
-new facts or relation metadiscourse. Do not restate the distant endpoint locally. A
-relation-bearing target clause may refer clearly to the earlier source via an anaphor;
-its full wording stays identical between layouts. Keep every other intended relation and
-stance. Make both layouts fluent with unambiguous scope/references. Early placement means
-the earlier quote begins before the text midpoint in both layouts; late means after the
-midpoint in the near layout (far may start earlier to fit the gap). The far and near
-orders must differ. Exactly three entries, from which the six texts will be rendered.'''
+        task=TASK_DISTANCE
     return GEN_HEADER+'\n'+task+'\n'+json.dumps(payload,ensure_ascii=False)
 
 

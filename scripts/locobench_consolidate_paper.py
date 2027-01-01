@@ -25,6 +25,10 @@ PREVIEW = Path("/private/tmp/locobench-consolidation/previews")
 MODELS = [("gpt6", "GPT-6", "Gpt"), ("gptoss", "gpt-oss", "Oss"), ("muse_none", "Muse", "Muse")]
 BLUE, ORANGE, GREEN, PURPLE = "#b9d5e8", "#f2c9b4", "#c7dfc2", "#d8c9e7"
 ORACLE_BLUE = "#5b9bd0"  # darker step of BLUE: oracle vs automatic selection (Figure 4)
+# Rerun-noise colours shared by the main figure (Sec. 5.2) and the appendix figure (App. C.4.2):
+# light blue = same-text movement B (rerun noise), orange = D - B (what the rewording adds),
+# neutral gray = total cross-text movement D. Blue/orange pass the CVD and normal-vision checks.
+NOISE, ADDED, TOTAL = "#a9cbf2", "#f79c6e", "#c4c4c4"
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False,
                      "axes.spines.right": False, "pdf.fonttype": 42})
 
@@ -213,7 +217,7 @@ def main() -> None:
           local_meta, r"Descriptive passage-selection coverage over the 72 response views per selector. Both have a 150-word maximum and retain the full supplied claim list. "
           r"Target coverage is the mean proportion of edited-passage sentences retained; it uses construction information only for evaluation.", "tab:local-coverage")
     table("tab_consolidated_extraction.tex", "llrrrr", r"Model & Selector & Families & Target recovery & Background recovery & Negative-pair errors",
-          extraction_rows, r"Descriptive agreement with assessed annotations on the automatic/oracle subset (\%). "
+          extraction_rows, r"Descriptive agreement with assessed annotations on the selection subset, automatic and oracle views (\%). "
           r"Positive recovery requires the correct relation and direction; negative-pair errors are predicted links on explicitly assessed negatives. "
           r"Rates average eligible responses within families, then families; no inferential intervals are added. "
           r"Predictions on unassessed pairs are excluded. This measures annotation agreement and selection loss, not human accuracy.", "tab:local-extraction")
@@ -246,10 +250,10 @@ def main() -> None:
     for c, (method, title, unit) in enumerate([("lcs", "LCS", "LCS units"), ("rating", "Fine rating", "0–100 rating points")]):
         for i, (model, name, _) in enumerate(MODELS):
             v = record("analysis/repeats", f"{model}/{method}/CONTROL", a["repeats"][f"{model}/{method}/CONTROL"])
-            for j, (kind, label, color) in enumerate([("same_text", "Same text", BLUE), ("cross_text", "Different texts", ORANGE)]):
+            for j, (kind, label, color) in enumerate([("same_text", "Same text", NOISE), ("cross_text", "Different texts", TOTAL)]):
                 bar(axs[0,c], i+(j-.5)*.32, v[kind], .30, color, label if i == 0 else None)
             share_label(axs[0,c], i, v)
-            bar(axs[1,c], i, v["excess"], .55, GREEN, "Cross-text minus same-text" if i == 0 else None)
+            bar(axs[1,c], i, v["excess"], .55, ADDED, "Cross-text minus same-text" if i == 0 else None)
             for typ in ("CONTROL", "ORDER"):
                 v = record("analysis/repeats", f"{model}/{method}/{typ}", a["repeats"][f"{model}/{method}/{typ}"])
                 fmt = lambda x: f"{x['value']:.5f} [{x['lo']:.5f}, {x['hi']:.5f}]" if method == "lcs" else f"{x['value']:.3f} [{x['lo']:.3f}, {x['hi']:.3f}]"
@@ -264,30 +268,53 @@ def main() -> None:
         axs[1,c].axhline(0, color="#666666", linewidth=.8)
     save(fig, "fig_consolidated_repeats")
 
-    # Main-text figure (Section 5.4): the top row of fig_consolidated_repeats only, same-text
-    # versus cross-text movement on CONTROL, one panel per method with its own units.
-    fig, axs = plt.subplots(1, 2, figsize=(3.35, 1.95), layout="constrained")
-    shares = []
-    for c, (method, title, unit) in enumerate([("lcs", "LCS", "LCS units"), ("rating", "Fine rating", "0–100 points")]):
-        ax = axs[c]
-        for i, (model, name, _) in enumerate(MODELS):
+    # Main-text figure (Sec. 5.2): for each evaluator, the movement between reworded versions of a
+    # CONTROL ladder (D, the full bar = 100%) split into the part that rerunning the same response
+    # already produces (B/D, blue) and the part the rewording adds ((D-B)/D, green). Asterisks mark
+    # rows whose added movement D-B has an interval excluding zero.
+    rows, shares, added = [], [], []
+    for method, mname in (("lcs", "LCS"), ("rating", "rating")):
+        for model, name, _ in MODELS:
             v = a["repeats"][f"{model}/{method}/CONTROL"]
-            shares.append(100 * v["same_text"]["value"] / v["cross_text"]["value"])
-            for j, (kind, label, color) in enumerate([("same_text", "Same text, rerun", BLUE),
-                                                      ("cross_text", "Reworded text", ORANGE)]):
-                bar(ax, i + (j - .5) * .36, v[kind], .34, color, label if i == 0 and c == 0 else None)
-            share_label(ax, i, v, fontsize=6.5)
-        ax.set(xticks=range(3), xticklabels=[name for _, name, _ in MODELS])
-        ax.set_title(title, fontsize=8.5)
-        ax.set_ylabel("Movement (" + unit + ")", fontsize=7.5)
-        ax.tick_params(labelsize=7)
-        ax.grid(axis="y", alpha=.17)
-        ax.set_axisbelow(True)
-    fig.legend(fontsize=7.5, loc="outside upper center", ncol=2, frameon=False,
-               handlelength=1.2, columnspacing=1.0)
+            b, d = v["same_text"]["value"], v["cross_text"]["value"]
+            sig = v["excess"]["lo"] > 0 or v["excess"]["hi"] < 0
+            rows.append((f"{name} {mname}", 100 * b / d, 100 * (d - b) / d, sig))
+            shares.append(100 * b / d)
+            added.append(100 * (d - b) / d)
+    fig, ax = plt.subplots(figsize=(3.35, 1.9), layout="constrained")
+    for r, (label, noise, add, sig) in enumerate(rows):
+        y = len(rows) - 1 - r + (.35 if r < 3 else 0)
+        ax.barh(y, min(noise, 100), height=.62, color=NOISE, edgecolor="white", linewidth=.8)
+        if add > 0:
+            ax.barh(y, add, left=noise, height=.62, color=ADDED, edgecolor="white", linewidth=.8)
+        ax.text(2, y, f"{noise:.0f}%", va="center", ha="left", fontsize=6.5, color="#1a1a1a")
+        ax.text(101.5, y, (f"+{add:.0f}%" if add > 0 else "none") + ("*" if sig else ""),
+                va="center", ha="left", fontsize=6.5, color="#1a1a1a")
+        rows[r] = (label, y)
+    ax.set_yticks([y for _, y in rows], [l for l, _ in rows], fontsize=7)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0, 116)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.spines["bottom"].set_bounds(0, 100)
+    ax.tick_params(axis="x", labelsize=7)
+    ax.set_xlabel("Score change between reworded versions (%)", fontsize=7)
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color=NOISE, label="rerun noise (same response scored twice)"),
+                       Patch(color=ADDED, label="extra change caused by the rewording"),
+                       Patch(color="none", label="* extra change reliably above zero")],
+              fontsize=6.5, ncol=1, frameon=False, loc="lower left", bbox_to_anchor=(-.02, 1.0),
+              handlelength=1, borderaxespad=0)
     save(fig, "fig_consolidated_repeats_main")
     macros["coRepeatSameShareMin"] = f"{min(shares):.0f}"
     macros["coRepeatSameShareMax"] = f"{max(shares):.0f}"
+    macros["coRepeatAddedShareMax"] = f"{max(added):.0f}"
+    # Worked example for the text (GPT-6 LCS): the two averages and their split.
+    v = a["repeats"]["gpt6/lcs/CONTROL"]
+    b_ex, d_ex = v["same_text"]["value"], v["cross_text"]["value"]
+    macros["coRepeatGptLcsSame"] = f"{b_ex:.4f}"
+    macros["coRepeatGptLcsCross"] = f"{d_ex:.4f}"
+    macros["coRepeatGptLcsShare"] = f"{100 * b_ex / d_ex:.0f}"
+    macros["coRepeatGptLcsAdded"] = f"{100 * (d_ex - b_ex) / d_ex:.0f}"
     table("tab_consolidated_repeats.tex", "lllrrrrrr", r"Model & Method & Edit & Fam. & $B$ & $D$ & $B/D$ (\%) & $D-B$ [95\% CI] & Run sens.",
           repeat_rows, r"Same-text movement $B$ (reruns of identical text), cross-text movement $D$ (reworded versions), their ratio, and the excess $D-B$, using five disjoint complete aggregates. "
           r"LCS is in its raw scale; ratings use 0--100 points. Intervals resample questions conditional on the five observed aggregates. "
