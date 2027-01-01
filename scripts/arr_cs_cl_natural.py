@@ -2,9 +2,9 @@
 
 The order tables of the supplement (tab:ext-order-matched, tab:ext-order) report LCS only. This
 script adds the other two members of the family, CS = exp(Lambda_inf) (on [0, 1], tau = 0.01) and
-the clause evidence Lambda_0 (nats, flat priors; tau = 0.01 on its own scale, as App. K), on exactly
-the comparisons of scripts/ext_eval.py check1, from the saved graphs at the all-true world, with the
-scorers of scripts/arr_review9_natural.py. LCS is recomputed beside them and must reproduce
+the clause evidence score CES = sigma(Lambda_0) (Lambda_0 with flat priors; tau = 0.01 on its (0, 1)
+scale, as for CS and LCS), on exactly the comparisons of scripts/ext_eval.py check1, from the saved
+graphs at the all-true world, with the scorers of scripts/arr_review9_natural.py. LCS is recomputed beside them and must reproduce
 results/ext/eval.json (a check on the pairing); no model calls.
 
 * 1a  LoCoBench paragraph permutations, sentence shuffles and re-mining (original design);
@@ -13,7 +13,10 @@ results/ext/eval.json (a check on the pairing); no model calls.
 * 1g  LoCoBench paragraph permutations, matched design.
 
 Per member: share kept within tau (%), mean absolute change, and (matched designs) ICC(A,1) of the
-two mines of each text. No resampling, so no random stream.
+two mines of each text, the 90% paired family-bootstrap interval of mean |change| under permutation
+minus under re-mining, and the by-document sign test of the permutation changes. The last two use
+ext_eval.order_equivalence and ext_eval.cluster_sign (its seed and draws), and their LCS values must
+reproduce eval.json.
 
     .venv/bin/python scripts/arr_cs_cl_natural.py   # writes docs/arr2027/coherence/numbers_cs_natural.tex
 """
@@ -126,18 +129,24 @@ def matched_designs():
                 if iid in recs:
                     L[x["expected"]["family_id"]][(x["expected"]["variant"], x["expected"]["repeat"])] = \
                         sc(x["num_atoms"], X.rels_of(recs[iid]))
-            noise, perm, pairs = [], [], []
-            for V in L.values():
+            gnoise, gperm = [], []  # (family, first, second)
+            for fam, V in L.items():
                 for v in ("orig", "p1", "p2"):
                     if (v, "r1") in V and (v, "r2") in V:
-                        noise.append((V[(v, "r1")], V[(v, "r2")]))
+                        gnoise.append((fam, V[(v, "r1")], V[(v, "r2")]))
                 for v in ("p1", "p2"):
                     for rp, ro in (("r1", "r2"), ("r2", "r1")):
                         if (v, rp) in V and ("orig", ro) in V:
-                            perm.append((V[("orig", ro)], V[(v, rp)]))
-            out = {"perm": block(perm), "noise_floor": block(noise), "icc": {}}
+                            gperm.append((fam, V[("orig", ro)], V[(v, rp)]))
+            noise, perm = [(a, b) for _, a, b in gnoise], [(a, b) for _, a, b in gperm]
+            out = {"perm": block(perm), "noise_floor": block(noise), "icc": {}, "equivalence": {},
+                   "cluster_perm": {}}
             for k in MEMBERS:
                 out["icc"][k] = X.icc_a1([a[k] for a, _ in noise], [b[k] for _, b in noise])
+                rows = lambda P, k=k: [{"group": f, "lcs": b[k], "lcs_orig": a[k]} for f, a, b in P]  # noqa: E731
+                out["equivalence"][k] = X.order_equivalence(rows(gperm, k), rows(gnoise, k))
+                out["cluster_perm"][k] = X.cluster_sign(rows(gperm, k), lambda r: r["group"],
+                                                        lambda r: r["lcs"] - r["lcs_orig"])
             res[f"{key}:{arm}"] = out
     return res
 
@@ -160,6 +169,16 @@ def check_lcs(res):
             theirs = ev[key]["reliability"]["lcs"]["all"]
             if abs(r["icc"]["lcs"] - theirs) > 1e-12:
                 bad.append((key, "icc", r["icc"]["lcs"], theirs))
+        if "equivalence" in r:
+            mine, theirs = r["equivalence"]["lcs"], ev[key]["equivalence"]
+            got = [mine["diff"], *mine["ci90"]]
+            want = [theirs["diff"], *theirs["ci90"]]
+            if max(abs(x - y) for x, y in zip(got, want)) > 1e-12:
+                bad.append((key, "equivalence", got, want))
+            mine, theirs = r["cluster_perm"]["lcs"], ev[key]["cluster_perm"]
+            for f in ("clusters", "decrease", "increase", "p_sign"):
+                if abs(mine[f] - theirs[f]) > 1e-12:
+                    bad.append((key, "cluster_perm", f, mine[f], theirs[f]))
     assert not bad, bad
     return len(res)
 
@@ -181,6 +200,14 @@ def main() -> int:
     def num(x):
         return "--" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x:.3f}"
 
+    def f3(v):  # as ext_eval.py (extLmEqLoGpt, ...)
+        return f"\\ensuremath{{{v:+.3f}}}"
+
+    def pval(p):  # as ext_eval.py
+        if p < 1e-3:
+            return f"\\ensuremath{{10^{{{int(math.floor(math.log10(p))) + 1}}}}}"
+        return f"{p:.2f}" if p >= 0.01 else f"{p:.3f}"
+
     for key, kt in (("1a", "Loco"), ("1c", "Cd"), ("1f", "Sec"), ("1g", "Lm")):
         for arm, at in ARMS.items():
             r = res.get(f"{key}:{arm}")
@@ -198,6 +225,14 @@ def main() -> int:
                     v = r["icc"][k]
                     m(f"{kt}Icc{t}{at}", "--" if math.isnan(v) else f"{v:.2f}",
                       f"{key}:{arm} {k}: ICC(A,1) of the two mines")
+                if "equivalence" in r:
+                    e, c = r["equivalence"][k], r["cluster_perm"][k]
+                    m(f"{kt}EqDiff{t}{at}", f3(e["diff"]), f"{key}:{arm} {k}: mean |change|, perm minus re-mining")
+                    m(f"{kt}EqLo{t}{at}", f3(e["ci90"][0]), f"{key}:{arm} {k}: its 90% paired bootstrap, low")
+                    m(f"{kt}EqHi{t}{at}", f3(e["ci90"][1]), f"{key}:{arm} {k}: its 90% paired bootstrap, high")
+                    m(f"{kt}DocPermDec{t}{at}", c["decrease"], f"{key}:{arm} {k}: documents whose mean perm change falls")
+                    m(f"{kt}DocPermInc{t}{at}", c["increase"], f"{key}:{arm} {k}: documents whose mean perm change rises")
+                    m(f"{kt}DocPermP{t}{at}", pval(c["p_sign"]), f"{key}:{arm} {k}: their two-sided sign test")
     names = [l.split("}")[0].split("{\\")[1] for l in L if l.startswith("\\newcommand")]
     assert len(names) == len(set(names))
     others = set()

@@ -956,6 +956,7 @@ def write_macros(path, R):
             m(f"vaConf{nm}Cl{w}", f"{row[nm]['clause']:+.3f}")
             m(f"vaConf{nm}Ind{w}", f"{row[nm]['indep']:+.3f}")
             m(f"vaConf{nm}CS{w}", f"{row[nm]['cs']:.3f}")
+            m(f"vaConf{nm}Ces{w}", f"{ces_from_l0(row[nm]['clause']):.3f}")  # CES = sigma(Lambda^cl)
     # verification (App. E)
     a1 = R["a1"]
     for k, v in a1["falls"].items():

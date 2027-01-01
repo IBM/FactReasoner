@@ -7,6 +7,10 @@ SEED exactly as arg_lcs.py builds them, so every scorer is resampled alike; no e
 recomputed or changed). As a check on the pairing, LCS and clause evidence are recomputed beside CS
 and must reproduce eval.json exactly.
 
+On Touché it also writes, for CS and clause evidence (whose AUC is that of CES = sigma(Lambda_0)),
+the verdict-world AUC difference from factual precision that arg_lcs.py writes for LCS
+(diff_lcs_precision, recomputed here as a check).
+
 Writes results/ext/webis_w4/eval_cs.json and results/ext/touche_tall/eval_cs.json, shaped like
 eval.json; scripts/arg_paper.py merges them into its tables and macros.
 
@@ -35,6 +39,7 @@ ARMS = ("graph_gpt6", "graph_deepseek")
 RUNS = (("webis", "w4"), ("touche", "tall"))
 CHECK = ("lcs_asserted", "lcs_verdict", "lin_asserted", "lin_verdict")
 NEW = ("cs_asserted", "cs_verdict")
+NEW_DIFF = ("diff_cs_precision", "diff_lin_precision")  # Touché: CS and CES (Lambda_0 ranks) - precision
 
 
 def rows_with_cs(ds, tag, arm):
@@ -113,6 +118,12 @@ def touche(rows):
         out[g] = {name: {"auc": G.strat_auc(R, f, key),
                          "auc_ci": G._pct([G.strat_auc(R, f, key, [d[k] for k in idx]) for d in draws])}
                   for name, f in scorers().items()}
+        # Each member at the verdict world against claim truth alone, as arg_lcs's diff_lcs_precision.
+        prec = lambda r: r["precision"]  # noqa: E731
+        for m in ("lcs", "lin", "cs"):
+            f = scorers()[f"{m}_verdict"]
+            dif = lambda w=None, f=f: G.strat_auc(R, f, key, w) - G.strat_auc(R, prec, key, w)  # noqa: E731
+            out[g][f"diff_{m}_precision"] = {"value": dif(), "ci": G._pct([dif([d[k] for k in idx]) for d in draws])}
     return {"groups": out}
 
 
@@ -139,7 +150,9 @@ def main() -> int:
                         assert S[name]["auc"] == e["auc"], (arm, g, name)
                         if "auc_ci" in e:
                             assert list(S[name]["auc_ci"]) == list(e["auc_ci"]), (arm, g, name)
-                res[arm] = {"groups": {g: {k: S[k] for k in NEW} for g, S in R["groups"].items()}}
+                    e, d = ref[arm]["groups"][g]["diff_lcs_precision"], S["diff_lcs_precision"]
+                    assert d["value"] == e["value"] and list(d["ci"]) == list(e["ci"]), (arm, g, "diff")
+                res[arm] = {"groups": {g: {k: S[k] for k in NEW + NEW_DIFF} for g, S in R["groups"].items()}}
             ties = sum(r["asserted"]["cs"] == 1.0 for r in rows)
             print(f"{ds} {arm}: {len(rows)} items, CS = 1 at the all-true world on {ties}; LCS/Lcl reproduced")
         path = os.path.join(root, "eval_cs.json")

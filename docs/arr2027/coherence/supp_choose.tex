@@ -1,9 +1,16 @@
+% SE: Choosing a Logical Coherence Score (main text: Sec. 4.4). Moved from the appendix (App. E) on
+% 2027-01-01; the usage guidance was SA.6.19.
 %% ============================================================================
-\section{What Crediting Support Buys and Costs}
-\label{app:choose}
+\section{Choosing a Logical Coherence Score}
+\label{supp:choose}
 %% ============================================================================
 
-Table~\ref{tab:choose} collects, for the three members side by side, the results of
+\noindent Extends \S\ref{sec:choose}.
+
+\subsection{What Crediting Support Buys and Costs}
+\label{supp:buys-costs}
+
+Table~\ref{supp:tab-choose} collects, for the three scores side by side, the results of
 \S\ref{sec:eval} that the choice among them (\S\ref{sec:choose}) rests on: the shared violation term,
 what crediting support buys, and what it costs.
 
@@ -36,5 +43,38 @@ falls) on GPT-6 graph-level mines, at gold (LoCoBench) or expert (ExpertQA) verd
 every claim true; natural-text rates at $\tau$ on each score's $(0,1)$ scale, where $\CES$ is lower on
 ContraDoc because it saturates near $1$ (App.~\ref{app:ces-sat}); annotator rows on gold graphs, exploratory but for H4. A relation count reaches
 \asapParRelations{} on ASAP.}
-\label{tab:choose}
+\label{supp:tab-choose}
+\end{table}
+
+\subsection{Usage Guidance}
+\label{supp:choice}
+
+Table~\ref{tab:score-choice} details the guidance of \S\ref{sec:choose} and \S\ref{supp:which}
+score by score.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Reading & Use and boundary \\
+\midrule
+$\CES$ ($\alpha=0$) & Where support should count, in linear time and with exact per-relation
+attribution through $\Llin$. Every copy of a support earns full credit, so restated support accumulates without
+bound, and doubtful premises are credited in full. Ignores unlinked claims. Saturates near $1$ on
+dense graphs, where steps fall within $\tau$. \\
+$\Lambda_1$ & Nats, to inspect graph interactions and edit gains; support credit is
+bounded and saturates. Requires exact or approximate inference; ignores unlinked claims. \\
+$\LCS$ ($\alpha=1$) & Where support among claims should count, as for essays; report $K_1$ with it. $\Lambda$
+on $[0,1]$ with $\frac12$ as the uninformative point. Increments and thresholds depend on the
+transform and the claim set. \\
+$\CS$ ($\alpha\to\infty$) & Consistency checking with verified claims. Violation cost relative to the cheapest world, on
+$(0,1]$; gives support no credit, so it ties when support is added, and rises strictly when
+a conflict of positive weight is deleted or lowered, provided $U(\R)=0$. Report $U(\R)$ with it. \\
+\bottomrule
+\end{tabularx}
+\caption{\textbf{Choosing a score} (\S\ref{sec:choose}, \S\ref{supp:which}). All meet R1 and R2; $\CS$ is
+strictly monotone only in its conflicts. Whichever is reported, report factual precision and the
+violation cost $C_\R(\xs)$ beside it, and $U(\R)$ where it is positive. None establishes inference validity, calibrated real-world correctness, or an ordering
+guarantee across different claim sets. Weight sensitivity is in App.~\ref{app:weight-sensitivity}.}
+\label{tab:score-choice}
 \end{table}

@@ -11,7 +11,10 @@ Subcommands::
     subset   choose the families (seeded, stratified by primary ladder type) -> subset.json
     sample   draw samples into results/arr2027_review8/stability/samples_<cfg>/ (cache layout of
              graph_miner.SampleCache; the arms' own caches are copied, never written)
-    eval     K = 5 / 10 / 20 metrics, test-retest, temperature comparison -> eval.json, macros
+    eval     K = 5 / 10 / 20 metrics, test-retest, temperature comparison -> eval.json, macros;
+             also the three members CS, LCS and CES side by side (``members*`` keys, macros
+             ``\rsm...``): CS and LCS decided on themselves, CES on Lambda_0 (same relative tie),
+             tau on every score's (0, 1) scale; the LCS columns must reproduce the LCS-only ones
 
 Sample configurations (``--cfg``):
 
@@ -530,6 +533,10 @@ def cmd_eval(args):
 
     res["full"] = eval_full(items, ladders)
     res["cd"] = eval_cd()
+    res["members"] = eval_members(items, lads, samples, all_ids)
+    res["members_full"] = eval_members_full(items, ladders)
+    res["members_cd"] = eval_members_cd()
+    _check_members(res)
 
     os.makedirs(os.path.dirname(args.json), exist_ok=True)
     json.dump(res, open(args.json, "w"), indent=1)
@@ -615,6 +622,180 @@ def eval_cd():
         print("cd", k, "noise kept", round(nb["invariant"], 3), "perm kept", round(pb["invariant"], 3),
               "moved", round(rt["moved_share"], 3), flush=True)
     return out
+
+
+# ---------------------------------------------------------------------------
+# The three members side by side (CS, LCS, CES).
+# ---------------------------------------------------------------------------
+
+#: member tag -> (decision readout, tau readout): CES is decided on Lambda_0 ("lin"), its tau on
+#: CES = sigma(Lambda_0) on (0, 1), as in arr_cs_locobench_supp (tab:ladders).
+MEMBERS = {"Cs": ("cs", "cs"), "Lcs": ("lcs", "lcs"), "Ces": ("lin", "ces")}
+
+
+def _members_of(item, rels):
+    import arr_cs_locobench_supp as C
+    from fact_reasoner.lcs.variants import ces_from_l0
+    s = C.item_scores(item, rels)
+    return {"cs": s["cs_v"], "lcs": s["lcs_v"], "lin": s["lin_v"], "ces": ces_from_l0(s["lin_v"])}
+
+
+def _member_metrics(ladders, sc):
+    out = {}
+    for tag, (dec, tol) in MEMBERS.items():
+        c = E.assess(ladders, lambda i, dec=dec: sc[i][dec] if i in sc else None, E.REL_TIE,
+                     rel=True, tol_value=lambda i, tol=tol: sc[i][tol] if i in sc else None)
+        out[tag] = {k: list(c.get(k, (0, 0))) for k in ("inv", "inv_tol", "inc", "inc_tol")}
+    return out
+
+
+def _member_moved(a, b):
+    ids = sorted(set(a) & set(b))
+    return {tag: [int(sum(abs(a[i][tol] - b[i][tol]) > E.TOL for i in ids)), len(ids)]
+            for tag, (_dec, tol) in MEMBERS.items()}
+
+
+def eval_members(items, lads, samples, all_ids):
+    """By K (first K samples) and test-retest (disjoint halves), for every member."""
+    cache = {}
+
+    def sc_of(cfg, lo, hi):
+        out = {}
+        for i in all_ids:
+            ss = samples[cfg][i][lo:hi]
+            if len(ss) < hi - lo:
+                continue
+            key = (cfg, i, lo, hi)
+            if key not in cache:
+                cache[key] = _members_of(items[i], aggregate(items[i], ss))
+            out[i] = cache[key]
+        return out
+
+    res = {"by_k": {}, "retest": {}}
+    for cfg in samples:
+        res["by_k"][cfg], res["retest"][cfg] = {}, {}
+        for k in (5, 10, 20):
+            sc = sc_of(cfg, 0, k)
+            if sc:
+                res["by_k"][cfg][str(k)] = _member_metrics(lads, sc)
+        for k in (5, 10):
+            a, b = sc_of(cfg, 0, k), sc_of(cfg, k, 2 * k)
+            if len(set(a) & set(b)) >= 10:
+                res["retest"][cfg][str(k)] = _member_moved(a, b)
+        print("members", cfg, {k: {t: v["inv_tol"] for t, v in m.items()}
+                               for k, m in res["by_k"][cfg].items()}, flush=True)
+    return res
+
+
+def eval_members_full(items, ladders):
+    """GPT-6 on every Invariance ladder of the test split, as ``eval_full``, for every member."""
+    ids = _full_inv_items(ladders)
+    lads = [l for l in ladders if l["type"] in E.INVARIANCE]
+    ss = {i: _samples("gpt6", items[i]) for i in ids}
+    out = {}
+    sc = {}
+    for lo, hi in ((0, 5), (0, 10), (5, 10), (0, 20), (10, 20)):
+        if all(len(ss[i]) >= hi for i in ids):
+            sc[(lo, hi)] = {i: _members_of(items[i], aggregate(items[i], ss[i][lo:hi])) for i in ids}
+    for k in (5, 10, 20):
+        if (0, k) in sc:
+            out[str(k)] = _member_metrics(lads, sc[(0, k)])
+    if (5, 10) in sc:
+        out["retest5"] = _member_moved(sc[(0, 5)], sc[(5, 10)])
+    if (10, 20) in sc:
+        out["retest10"] = _member_moved(sc[(0, 10)], sc[(10, 20)])
+    return out
+
+
+def eval_members_cd():
+    """ContraDoc section order as ``eval_cd``, for every member (all-true world; CS and CES from
+    ``arr_review9_natural``, the scorers of the supplement's order tables)."""
+    if not os.path.isdir(_cache_root("cd")):
+        return None
+    import arr_review9_natural as N
+    import ext_eval as X
+
+    its = _cd_items()
+    ss = {i: _samples("cd", it) for i, it in its.items()}
+    n_with = {str(k): sum(len(v) >= 2 * k for v in ss.values()) for k in (5, 10, 20)}
+
+    def members(it, smp):
+        rels = [(int(r["source"][1:]), int(r["target"][1:]), r["type"], float(r["probability"]))
+                for r in aggregate(it, smp)]
+        n = it["num_atoms"]
+        return {"lcs": X.lcs_at(n, rels)[0], "cs": N.cs(n, rels), "ces": N.cl(n, rels)}
+
+    out = {}
+    names = {"Cs": "cs", "Lcs": "lcs", "Ces": "ces"}
+    for k in (5, 10, 20):
+        if n_with[str(k)] < len(its):
+            continue
+        V = {}
+        for i, it in its.items():
+            fam, v = it["expected"]["family_id"], it["expected"]["variant"]
+            V[(fam, v, "a")] = members(it, ss[i][:k])
+            V[(fam, v, "b")] = members(it, ss[i][k:2 * k])
+        fams = sorted({f for f, _, _ in V})
+        noise, perm = [], []
+
+        def row(f, x, y):
+            r = {"group": f}
+            for m in names.values():
+                r[m], r[m + "_orig"] = x[m], y[m]
+            return r
+
+        for f in fams:
+            for v in ("orig", "p1", "p2"):
+                if (f, v, "a") in V:
+                    noise.append(row(f, V[(f, v, "b")], V[(f, v, "a")]))
+            for v in ("p1", "p2"):
+                for hp, ho in (("a", "b"), ("b", "a")):
+                    if (f, v, hp) in V and (f, "orig", ho) in V:
+                        perm.append(row(f, V[(f, v, hp)], V[(f, "orig", ho)]))
+        nb = X.invariance_block(noise, list(names.values()))
+        pb = X.invariance_block(perm, list(names.values()))
+        out[str(k)] = {}
+        for tag, m in names.items():
+            moved = sum(abs(r[m] - r[m + "_orig"]) > E.TOL for r in noise)
+            out[str(k)][tag] = {"noise": [nb[m]["invariant"], nb[m]["n"]],
+                                "perm": [pb[m]["invariant"], pb[m]["n"]],
+                                "moved": [int(moved), len(noise)]}
+    return out
+
+
+def _check_members(res):
+    """The LCS member columns must reproduce the LCS-only results they extend."""
+    bad = []
+    for cfg, byk in res["members"]["by_k"].items():
+        for k, m in byk.items():
+            for key in ("inv", "inv_tol", "inc", "inc_tol"):
+                if m["Lcs"][key] != res["by_k"][cfg][k][key]:
+                    bad.append(("by_k", cfg, k, key))
+    for cfg, byk in res["members"]["retest"].items():
+        for k, m in byk.items():
+            r = res["retest"][cfg][k]
+            if m["Lcs"] != [r["moved"], r["n"]]:
+                bad.append(("retest", cfg, k))
+    full = res.get("full") or {}
+    for k, m in res["members_full"].items():
+        if k.startswith("retest"):
+            r = full[k]
+            if m["Lcs"] != [r["moved"], r["n"]]:
+                bad.append(("full", k))
+        else:
+            for key in ("inv", "inv_tol"):
+                if m["Lcs"][key] != full[k][key]:
+                    bad.append(("full", k, key))
+    cd = res.get("cd") or {}
+    for k, m in (res.get("members_cd") or {}).items():
+        for blk in ("noise", "perm"):
+            if (m["Lcs"][blk][0], m["Lcs"][blk][1]) != (cd[k][blk]["invariant"], cd[k][blk]["n"]):
+                bad.append(("cd", k, blk))
+        if m["Lcs"]["moved"] != [cd[k]["retest"]["moved"], cd[k]["retest"]["n"]]:
+            bad.append(("cd", k, "moved"))
+    if bad:
+        raise SystemExit(f"member LCS columns do not reproduce the LCS-only results: {bad}")
+    print("members: LCS columns reproduce the LCS-only results", flush=True)
 
 
 # ---------------------------------------------------------------------------
@@ -752,9 +933,55 @@ def write_macros(res, path):
         m(f"{t}RtIcc", f"{r['icc21']:.2f}", f"{d}: ICC(2,1) of LCS between the two aggregates")
         m(f"{t}RtSpearman", f"{r['spearman']:.2f}", f"{d}: Spearman rho of LCS between the two aggregates")
         m(f"{t}RtMovedPct", _pct(r["moved"], r["n"]), f"{d}: texts whose LCS moves beyond tau, percent")
+    _member_macros(res, m)
     with open(path, "w") as f:
         f.write("\n".join(L) + "\n")
     print(f"wrote {path} ({sum(l.startswith(chr(92)) for l in L)} macros)")
+
+
+def _member_macros(res, m):
+    """The three members side by side (prefix rsm: rsm<Cfg>K<k><Member><Metric>Pct and
+    rsm<Cfg>Rt<k><Member>MovedPct; Full... for the full split; Cd... for ContraDoc)."""
+    txt = {"Cs": "CS", "Lcs": "LCS", "Ces": "CES (decided on Lambda_0, tau on CES)"}
+    what = (("inv", "InvPct", "Invariance pairs kept exactly"),
+            ("inv_tol", "InvTolPct", "Invariance pairs kept within tau"),
+            ("inc", "IncPct", "Increase pairs with a strict rise"),
+            ("inc_tol", "IncTolPct", "Increase pairs with a resolved rise (> tau)"))
+    mem = res.get("members") or {}
+    for cfg, byk in mem.get("by_k", {}).items():
+        for k, per in byk.items():
+            for tag, v in per.items():
+                d = f"{_CFG_TXT[cfg]}, K={k}, {txt[tag]}"
+                for key, suf, t in what:
+                    a, b = v[key]
+                    if b:
+                        m(f"m{_CFG[cfg]}K{_NUM[int(k)]}{tag}{suf}", _pct(a, b), f"{d}: {t}, percent")
+    for cfg, byk in mem.get("retest", {}).items():
+        for k, per in byk.items():
+            for tag, (a, b) in per.items():
+                m(f"m{_CFG[cfg]}Rt{_NUM[int(k)]}{tag}MovedPct", _pct(a, b),
+                  f"{_CFG_TXT[cfg]}, two disjoint K={k} aggregates: responses whose {txt[tag]} moves beyond tau, percent")
+    for k, per in (res.get("members_full") or {}).items():
+        if k.startswith("retest"):
+            kk = int(k[len("retest"):])
+            for tag, (a, b) in per.items():
+                m(f"mFullRt{_NUM[kk]}{tag}MovedPct", _pct(a, b),
+                  f"gpt-6-sol graph miner, full-split Invariance responses, two disjoint K={kk} aggregates: {txt[tag]} moves beyond tau, percent")
+            continue
+        for tag, v in per.items():
+            for key, suf, t in what[:2]:
+                a, b = v[key]
+                m(f"mFullK{_NUM[int(k)]}{tag}{suf}", _pct(a, b),
+                  f"gpt-6-sol graph miner, full test split, K={k}, {txt[tag]}: {t}, percent")
+    for k, per in (res.get("members_cd") or {}).items():
+        for tag, v in per.items():
+            d = f"ContraDoc sections, gpt-6-sol graph miner, two disjoint K={k} aggregates per text, {txt[tag]}"
+            m(f"mCdK{_NUM[int(k)]}{tag}NoiseInvPct", round(100 * v["noise"][0]),
+              f"{d}: unchanged texts re-mined, kept within tau, percent")
+            m(f"mCdK{_NUM[int(k)]}{tag}PermInvPct", round(100 * v["perm"][0]),
+              f"{d}: section permutation against the original, kept within tau, percent")
+            m(f"mCdK{_NUM[int(k)]}{tag}RtMovedPct", _pct(*v["moved"]),
+              f"{d}: texts whose score moves beyond tau, percent")
 
 
 def main():

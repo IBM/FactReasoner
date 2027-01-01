@@ -15,7 +15,9 @@ no interaction), and Lambda / LCS (exact weights and interaction). This script r
                    which of the two parts (weights or interaction) each disagreement comes from;
 * ``examples``     one disagreement each way, chosen by a fixed rule (below);
 * ``counts``       Spearman correlation of each score with the number of relations and with
-                   length, on the ExpertQA pool of the human study (expert verdicts, GPT-6 graphs).
+                   length, on the ExpertQA pool of the human study (expert verdicts, GPT-6 graphs);
+                   the three family members CS, LCS and CES (Lambda_0, same ranks) also with the
+                   number of violated relations and under each verdict convention.
 
 The ladder rates with verdict noise and their paired intervals are in scripts/arr_phaseb.py.
 
@@ -40,6 +42,7 @@ sys.path.insert(0, os.path.join(REPO, "src"))
 import arr_coherence_eval as A  # noqa: E402
 import arr_slot3_eval as E  # noqa: E402
 import asap_lcs as S  # noqa: E402
+import arr_review9_natural as N  # noqa: E402  (CS = exp(Lambda_inf), as the main text)
 
 SEED = 20261128
 P = 0.925  # the strong band's midpoint, the weight of most gold relations
@@ -63,7 +66,7 @@ def _style():
 
 def figure_shape(path):
     """One relation's term under each variant, against its weight (App. C): lambda_r (Lambda for
-    one relation, and the term of Lambda^perp), the clause-evidence term w_r v_r / -w_r (1 - v_r),
+    one relation, and the term of Lambda^perp), the Lambda_0 term w_r v_r / -w_r (1 - v_r),
     and the signed sum's +-p_r/2. All three share the tangent at p = 0, the first-order term."""
     plt = _style()
     fig, ax = plt.subplots(figsize=(3.3, 2.5), constrained_layout=True)
@@ -75,7 +78,7 @@ def figure_shape(path):
         ax.plot(p, np.log(1 - p) - np.log(1 - p * v), color=col, lw=1.6, ls=(0, (3, 2)), zorder=3)
         ax.plot(p, w * v, color=col, lw=0.9, ls="-.", zorder=2)
         ax.plot(p, -w * (1 - v), color=col, lw=0.9, ls="-.", zorder=2)
-    ax.plot([], [], color=INK, lw=0.9, ls="-.", label=r"clause evidence: $w_rv_r$, $-w_r(1-v_r)$")
+    ax.plot([], [], color=INK, lw=0.9, ls="-.", label=r"$\Lambda_0$: $w_rv_r$, $-w_r(1-v_r)$")
     ax.plot(p, p / 2, color=MUTED, lw=1.0, ls=":", zorder=2, label=r"$\pm p_r/2$ ($\Sigma_{\pm}/2$)")
     ax.plot(p, -p / 2, color=MUTED, lw=1.0, ls=":", zorder=2)
     ax.axhline(0, color=GRID, lw=0.8, zorder=1)
@@ -348,7 +351,8 @@ def main() -> int:
                 x = np.array([0 if l in AD.EQA_FALSE else (1 if (l in AD.EQA_TRUE or mode == "unsure_true")
                                                              else 0) for l in labs])
             v = three(n, g, x)
-            v.update(nrel=len(g), words=it["expected"]["words"], viol=sum(not A.is_support(r, x) for r in g))
+            v.update(nrel=len(g), words=it["expected"]["words"], viol=sum(not A.is_support(r, x) for r in g),
+                     cs=N.cs(n, g, [int(b) for b in x]))  # CS = exp(Lambda_inf), as the main text
             out.append(v)
         return out
 
@@ -358,6 +362,11 @@ def main() -> int:
         M[f"Count{k.title()}Nrel"] = f"{S.spearman([r[k] for r in R], [r['nrel'] for r in R]):.2f}"
         M[f"Count{k.title()}Words"] = f"{S.spearman([r[k] for r in R], [r['words'] for r in R]):.2f}"
     M["CountLcsViol"] = f"{S.spearman([r['lcs'] for r in R], [r['viol'] for r in R]):.2f}"
+    # The other two family members, CS and CES = sigma(Lambda_0) (Spearman: Lambda_0 ranks as CES).
+    M["CountCsNrel"] = f"{S.spearman([r['cs'] for r in R], [r['nrel'] for r in R]):.2f}"
+    M["CountCsWords"] = f"{S.spearman([r['cs'] for r in R], [r['words'] for r in R]):.2f}"
+    for k in ("cs", "lin"):
+        M[f"Count{k.title()}Viol"] = f"{S.spearman([r[k] for r in R], [r['viol'] for r in R]):.2f}"
     rng = random.Random(SEED)
     dd = []
     for _ in range(2000):
@@ -369,7 +378,10 @@ def main() -> int:
     for mode, tag in (("unsure_true", "UnsureTrue"), ("drop", "Drop"), ("asserted", "Asserted")):
         Rm = eqa_rows(mode)
         M[f"Count{tag}N"] = len(Rm)
-        for k in ("lcs", "wsum"):
+        for k in ("lcs", "wsum", "cs", "lin"):
+            if k == "cs" and len({r["cs"] for r in Rm}) == 1:  # no violated relation: CS = 1 throughout
+                M[f"Count{tag}CsOne"] = sum(r["cs"] == 1.0 for r in Rm)
+                continue
             M[f"Count{tag}{k.title()}Nrel"] = f"{S.spearman([r[k] for r in Rm], [r['nrel'] for r in Rm]):.2f}"
     print("counts", {k: v for k, v in M.items() if k.startswith("Count")})
     if args.figure:

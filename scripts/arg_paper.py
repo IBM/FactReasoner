@@ -5,12 +5,14 @@ docs/arr2027/coherence:
 
     numbers_argq.tex        macros, prefix \\aq (\\aqW... Webis, \\aqT... Touché)
     tab_argq_webis.tex      Webis: pair accuracy, length-matched accuracy, partial rho; both miners
-    tab_argq_touche.tex     Touché: AUC by fallacy group; both miners on atomized comments
+    tab_argq_touche.tex     Touché: AUC by fallacy group; both miners on atomized comments; CS, LCS, CES
+                            at both worlds and each member minus factual precision (verdict world)
     tab_argq_mech.tex       Touché per type: false-claim shares, relations, violated supports
 
 The Touché diagnosis macros (where supports end, the cross-validated ceiling, parent comments)
 come from ``scripts/arg_lcs.py touche tall diagnose`` (results/ext/touche_tall/diagnosis.json).
-    figures/fig_argq.pdf    (a) Webis partial rho, (b) Webis pair accuracy, (c) Touché AUC
+    figures/fig_argq.pdf    (a) Webis partial rho, (b) Webis pair accuracy, (c) Touché AUC;
+                            CS, LCS and CES (= sigma(Lambda_0); rank measures read from Lambda_0)
 
 CS = exp(Lambda_inf), the third family member, comes from ``scripts/arr_cs_argq.py`` (eval_cs.json
 beside each eval.json, same worlds, measures and bootstrap draws), merged in before writing.
@@ -133,7 +135,8 @@ def webis_macros(M, W):
         M.add(f"aqWAccVerdict{suf}", pl(V.get("acc", NAN)))
         M.est(f"aqWParRel{suf}", g("relations").get("partial", NAN), g("relations").get("partial_ci"))
         M.est(f"aqWParLin{suf}", g("lin_asserted").get("partial", NAN), None)
-        for k, tag in (("cs_asserted", "Cs"), ("cs_verdict", "CsVerdict")):  # CS (arr_cs_argq.py)
+        for k, tag in (("cs_asserted", "Cs"), ("cs_verdict", "CsVerdict"),  # CS (arr_cs_argq.py)
+                       ("lin_asserted", "Ces"), ("lin_verdict", "CesVerdict")):  # CES: Lambda_0 ranks
             C = g(k)
             M.est(f"aqWAcc{tag}{suf}", C.get("acc", NAN), C.get("acc_ci"), pl)
             M.est(f"aqWMatched{tag}{suf}", C.get("acc_matched", NAN), C.get("acc_matched_ci"), pl)
@@ -168,12 +171,16 @@ def touche_macros(M, T, S):
             for k, tag in (("lcs_asserted", "LcsA"), ("lcs_verdict", "LcsV"), ("precision", "Prec"),
                            ("relations", "Rel"), ("words", "Words")):
                 M.est(f"aqTAuc{tag}{G}{suf}", R.get(k, {}).get("auc", NAN), R.get(k, {}).get("auc_ci"), pl)
-            for k, tag in (("cs_asserted", "CsA"), ("cs_verdict", "CsV")):  # CS (arr_cs_argq.py)
+            for k, tag in (("cs_asserted", "CsA"), ("cs_verdict", "CsV"),  # CS (arr_cs_argq.py)
+                           ("lin_asserted", "CesA"), ("lin_verdict", "CesV")):  # CES: Lambda_0 ranks
                 M.est(f"aqTAuc{tag}{G}{suf}", R.get(k, {}).get("auc", NAN), R.get(k, {}).get("auc_ci"), pl)
             M.est(f"aqTAucLcsVLen{G}{suf}", R.get("lcs_verdict", {}).get("auc_len", NAN),
                   R.get("lcs_verdict", {}).get("auc_len_ci"), pl)
             d = R.get("diff_lcs_precision", {})
             M.est(f"aqTDiff{G}{suf}", d.get("value", NAN), d.get("ci"))
+            for m, tag in (("cs", "Cs"), ("lin", "Ces")):  # the other members (arr_cs_argq.py)
+                d = R.get(f"diff_{m}_precision", {})
+                M.est(f"aqTDiff{tag}{G}{suf}", d.get("value", NAN), d.get("ci"))
             if suf == "Gpt":
                 for k, tag in ((FALJ, "Judge"), (GEVAL, "Geval")):
                     M.est(f"aqTAuc{tag}{G}", R.get(k, {}).get("auc", NAN), R.get(k, {}).get("auc_ci"), pl)
@@ -280,7 +287,9 @@ TOUCHE_ROWS = [("Words", "words", "base"), ("Relations", "relations", "base"),
                (r"$\LCS$, all-true world", "lcs_asserted", "ours"), (r"\quad $\CES$", "lin_asserted", "var"),
                (r"$\CS$, verdict world", "cs_verdict", "ours"),
                (r"$\LCS$, verdict world", "lcs_verdict", "ours"), (r"\quad $\CES$", "lin_verdict", "var"),
-               (r"$\LCS$ $-$ precision, verdict", "diff", "diff")]
+               (r"$\CS$ $-$ precision, verdict", "diff_cs_precision", "diff"),
+               (r"$\LCS$ $-$ precision, verdict", "diff_lcs_precision", "diff"),
+               (r"$\CES$ $-$ precision, verdict", "diff_lin_precision", "diff")]
 
 
 def write_touche_table(T, S):
@@ -295,11 +304,11 @@ def write_touche_table(T, S):
             for g in GROUPS:
                 R = src.get(arm, {}).get("groups", {}).get(g, {})
                 if kind == "diff":
-                    d = R.get("diff_lcs_precision", {})
+                    d = R.get(key, {})
                     vals.append(cell(d.get("value", NAN), d.get("ci"), sg))
                 else:
                     s = R.get(key, {})
-                    vals.append(cell(s.get("auc", NAN), s.get("auc_ci") if kind in ("ours", "base", "judge") else None))
+                    vals.append(cell(s.get("auc", NAN), s.get("auc_ci")))
             out.append(" & ".join([label] + vals) + r" \\")
         return out
 
@@ -307,7 +316,7 @@ def write_touche_table(T, S):
     L += rows_for(T, "graph_gpt6", gpt[:5])
     L += [r"\midrule", r"\multicolumn{6}{@{}l}{\textit{GPT-6 miner}} \\"]
     L += rows_for(T, "graph_gpt6", gpt[5:])
-    L += rows_for(T, "graph_deepseek", [gpt[5], gpt[6], gpt[8], gpt[9], gpt[11]], "DeepSeek miner")
+    L += rows_for(T, "graph_deepseek", gpt[5:], "DeepSeek miner")
     # The structured-input branch is preserved in saved results and the audit archive;
     # the appendix reports the original-comment evaluation supporting the main limitation.
     L += [r"\bottomrule", r"\end{tabular}"]
@@ -343,7 +352,7 @@ def write_mech_table(T):
 
 # ---------------------------------------------------------------------------- figure
 
-BLUE, GREEN = "#2a78d6", "#1baf7a"
+BLUE, GREEN, DGREEN = "#2a78d6", "#1baf7a", "#0e7c55"  # DGREEN: CES beside LCS in panel (c)
 GRAY, DGRAY = "#898781", "#52514e"
 LBLUE, LGRAY, LGREEN = "#a9cdf5", "#cfcec7", "#a6dfc8"
 INK, INK2, GRID, AXIS = "#0b0b0b", "#52514e", "#e1e0d9", "#c3c2b7"
@@ -363,7 +372,7 @@ def figure(W, T, path):
         "xtick.major.size": 2.5, "ytick.major.size": 0, "xtick.labelsize": 7.5, "pdf.fonttype": 42,
         "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False})
     FS = 7.5
-    fig, axes = plt.subplots(1, 3, figsize=(6.9, 2.55), gridspec_kw={"width_ratios": [1.05, 1.0, 1.15], "wspace": 0.95})
+    fig, axes = plt.subplots(1, 3, figsize=(6.9, 2.95), gridspec_kw={"width_ratios": [1.05, 1.0, 1.15], "wspace": 0.95})
     Wg = W.get("graph_gpt6", {}).get("all", {}).get("scorers", {})
 
     def style_rows(ax, labels, kinds):
@@ -412,6 +421,7 @@ def figure(W, T, path):
     ax = axes[1]
     rows = [("CS", Wg.get("cs_asserted", {}), "cs"),
             ("LCS", Wg.get("lcs_asserted", {}), "var"), ("LCS, verdict", Wg.get("lcs_verdict", {}), "var"),
+            ("CES", Wg.get("lin_asserted", {}), "var"), ("CES, verdict", Wg.get("lin_verdict", {}), "var"),
             ("words", Wg.get("words", {}), "base"), ("relations", Wg.get("relations", {}), "base"),
             ("G-Eval", Wg.get(GEVAL, {}), "judge"), ("definition judge", Wg.get(DEFJ, {}), "judge")]
     for i, (lab, s, kind) in enumerate(rows):
@@ -443,8 +453,9 @@ def figure(W, T, path):
               ("relevance", "relevance (5)")]
     series = [("cs_verdict", "CS, verdict", BLUE, "o", BLUE),
               ("lcs_asserted", "LCS, all-true", GREEN, "o", GREEN), ("lcs_verdict", "LCS, verdict", GREEN, "D", "white"),
+              ("lin_asserted", "CES, all-true", DGREEN, "s", DGREEN), ("lin_verdict", "CES, verdict", DGREEN, "s", "white"),
               ("precision", "precision", GRAY, "s", GRAY), (FALJ, "fallacy judge", DGRAY, "^", DGRAY)]
-    off = [-0.3, -0.15, 0.0, 0.15, 0.3]
+    off = [-0.36, -0.24, -0.12, 0.0, 0.12, 0.24, 0.36]
     for gi, (g, _) in enumerate(groups):
         R = Tg.get(g, {})
         for (k, _, c, mk, fc), o in zip(series, off):
@@ -453,7 +464,7 @@ def figure(W, T, path):
             if isnum(cc[0]):
                 ax.plot(cc, [gi + o, gi + o], color=c, lw=1.0, alpha=0.55, zorder=2)
             if isnum(v):
-                ax.plot(v, gi + o, mk, ms=4.6 if mk != "^" else 5.0, color=c, mfc=fc, mec=c if fc == "white" else "white",
+                ax.plot(v, gi + o, mk, ms={"^": 5.0, "s": 4.0}.get(mk, 4.6), color=c, mfc=fc, mec=c if fc == "white" else "white",
                         mew=1.0 if fc == "white" else 0.6, zorder=3)
         if gi:
             ax.axhline(gi - 0.5, color=GRID, lw=0.6)

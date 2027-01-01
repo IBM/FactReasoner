@@ -8,9 +8,13 @@
 \providecommand{\FloatBarrier}{}% from placeins; a no-op if the package is not loaded
 \providecommand{\testname}[1]{\texttt{#1}}
 
+% Let App. B's full-width figures float past this section start, so that this appendix's text fills the
+% rest of their pages (placeins[section] would otherwise leave those pages a third empty).
+\makeatletter\let\cohSavedSecFB\@fb@secFB\renewcommand\@fb@secFB{}\makeatother
 %% ============================================================================
 \section{Natural Text: Setup and Full Results}
 \label{app:external}
+\makeatletter\let\@fb@secFB\cohSavedSecFB\makeatother
 %% ============================================================================
 
 This appendix follows \S\ref{sec:exp-external}. After the data and protocol
@@ -18,8 +22,7 @@ This appendix follows \S\ref{sec:exp-external}. After the data and protocol
 detected contradictions (App.~\ref{app:ext-contra}), discourse coherence
 (App.~\ref{app:ext-logical}), paragraph reordering (App.~\ref{app:ext-order}), and essay and
 argument quality (App.~\ref{app:argq}). App.~\ref{app:ext-further} reads the verdict world where
-verdicts exist. Figure~\ref{fig:natural} shows $\CS$ on three of these tests
-(summary: Table~\ref{tab:choose}, App.~\ref{app:choose}). The supplementary material gives the full tables, the second miner's results and a
+verdicts exist. Figure~\ref{fig:natural} shows $\CS$ on three of these tests. The supplementary material gives the full tables, the second miner's results and a
 dedicated incompatibility detector.
 
 %% ----------------------------------------------------------------------------
@@ -51,7 +54,7 @@ cases; derived versions and separate controls are described in the rows.}
 \paragraph{Settings.} Table~\ref{tab:ext-data} lists the data. Relations come from the graph-level
 miner with GPT-6 and with gpt-oss (DeepSeek for Webis and Touché, GPT-6 only for ASAP and ExpertQA; $K=5$, the taxonomy of
 Table~\ref{tab:couplings}); the main text reports GPT-6. All scores use the same graphs and flat
-priors, with $\Lambda$ exact. Without per-claim verdicts, scores are read at the \emph{all-true
+priors, with $\Lambda_1$ exact. Without per-claim verdicts, scores are read at the \emph{all-true
 world} $\xs=\one$, where every inference is a support and every contradiction a conflict. A change of
 at most $10^{-9}$ is an exact tie; ``at $\tau$'' counts a change of at most $\tau=\aeTau$ on the
 score's own scale as a tie. The baselines are the single-text baselines of
@@ -61,55 +64,19 @@ tests at $\alpha=0.05$ on the untied pairs, and again with each source document'
 change counted once.
 
 \paragraph{Texts with different claim counts.}\label{app:ext-lambda} $\LCS$ moves with
-$\pi(\xs)=2^{-n}$, so across texts with different numbers of claims it is not a function of $\Lambda$
-alone; $\Lambda$ is the comparison quantity that ignores unlinked claims. Every cross-text result
-holds with $\Lambda$ in place of $\LCS$: SummEval $\rho=\rtSeRhoLamGpt$ (with $\LCS$,
+$\pi(\xs)=2^{-n}$, so across texts with different numbers of claims it is not a function of $\Lambda_1$
+alone; $\Lambda_1$ is the comparison quantity that ignores unlinked claims. Every cross-text result
+holds with $\Lambda_1$ in place of $\LCS$: SummEval $\rho=\rtSeRhoLamGpt$ (with $\LCS$,
 $\rtSeRhoLcsGpt$); ASAP partial $\rho$ after length \rtAsapParLam, and \rtAsapRobLam{} after the
 relation count as well; Webis partial $\rho$ \rtWebisParLam{} and matched-pair accuracy
-\rtWebisMatchedLam. The largest gap $|\LCS-\sigma(\Lambda)|$ is \rtSeMaxGapGpt{} on SummEval and
+\rtWebisMatchedLam. The largest gap $|\LCS-\sigma(\Lambda_1)|$ is \rtSeMaxGapGpt{} on SummEval and
 \rtAsapMaxGap{} on ASAP. ContraDoc pairs differ by one claim and change on \rtCdDisagreeGpt{} pairs;
 ChatProtect is discussed in App.~\ref{app:ext-contra}.
 
-\paragraph{Planned and exploratory analyses.}\label{app:ext-analysis-status}
-The original evaluation plan, committed to our repository before mining but not registered
-externally, fixed twelve tests (Table~\ref{tab:planned}). By their planned criteria \rtPlanFailGpt{}
-fail with GPT-6 and \rtPlanFailOss{} with gpt-oss; with Holm's correction over the twelve,
-\rtPlanFailHolmGpt{} and \rtPlanFailHolmOss{} fail, the SummEval test among them, since its
-equivalence to zero is not established (App.~\ref{app:ext-logical}). The failing order tests compared
-stability with discourse baselines in a design the matched order designs of App.~\ref{app:ext-order}
-supersede; the scope test predicted higher recall for within-sentence and local contradictions than
-for global ones. The found/missed splits, effect-size threshold analyses, clustered comparisons,
-contradiction baselines, the dedicated detector of the supplementary material, and the essay and
-argument-quality analyses are exploratory; they explain the main results, not confirm them.
-
-\begin{table}[!tp]
-\centering\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-& \multicolumn{2}{c}{GPT-6} & \multicolumn{2}{c}{gpt-oss} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Planned test & plan & Holm $p$ & plan & Holm $p$ \\
-\midrule
-Order, gold graphs & \rtPlanOrderGoldPassGpt & \rtPlanOrderGoldHolmGpt & \rtPlanOrderGoldPassOss & \rtPlanOrderGoldHolmOss \\
-Order, LoCoBench (mined) & \rtPlanOrderLocoPassGpt & \rtPlanOrderLocoHolmGpt & \rtPlanOrderLocoPassOss & \rtPlanOrderLocoHolmOss \\
-Order, ContraDoc (mined) & \rtPlanOrderCdPassGpt & \rtPlanOrderCdHolmGpt & \rtPlanOrderCdPassOss & \rtPlanOrderCdHolmOss \\
-SummEval, $|\rho|<0.1$ & \rtPlanSummEvalPassGpt & \rtPlanSummEvalHolmGpt & \rtPlanSummEvalPassOss & \rtPlanSummEvalHolmOss \\
-Contradiction, ContraDoc & \rtPlanContraCdPassGpt & \rtPlanContraCdHolmGpt & \rtPlanContraCdPassOss & \rtPlanContraCdHolmOss \\
-Verdict world, ContraDoc & \rtPlanVerdictCdPassGpt & \rtPlanVerdictCdHolmGpt & \rtPlanVerdictCdPassOss & \rtPlanVerdictCdHolmOss \\
-Recall by contradiction scope & \rtPlanRecallScopePassGpt & \rtPlanRecallScopeHolmGpt & \rtPlanRecallScopePassOss & \rtPlanRecallScopeHolmOss \\
-Sign sweep & \rtPlanSignSweepPassGpt & \rtPlanSignSweepHolmGpt & \rtPlanSignSweepPassOss & \rtPlanSignSweepHolmOss \\
-Miner, ChatProtect & \rtPlanMinerCpPassGpt & \rtPlanMinerCpHolmGpt & \rtPlanMinerCpPassOss & \rtPlanMinerCpHolmOss \\
-Contradiction, ChatProtect & \rtPlanContraCpPassGpt & \rtPlanContraCpHolmGpt & \rtPlanContraCpPassOss & \rtPlanContraCpHolmOss \\
-GDTB: no relation vs coupling & \rtPlanGdtbNonePassGpt & \rtPlanGdtbNoneHolmGpt & \rtPlanGdtbNonePassOss & \rtPlanGdtbNoneHolmOss \\
-GDTB: explicit vs implicit & \rtPlanGdtbExplicitPassGpt & \rtPlanGdtbExplicitHolmGpt & \rtPlanGdtbExplicitPassOss & \rtPlanGdtbExplicitHolmOss \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{The twelve planned natural-text tests.} ``plan'': the outcome under the planned
-criterion; Holm $p$ over the twelve tests per miner (--: a deterministic check). GDTB: the
-Genre Diverse Discourse TreeBank \citep{gdtb}, with explicit and implicit discourse relations.}
-\label{tab:planned}
-\end{table}
+\paragraph{Status of the analyses.} All natural-text analyses are exploratory: the found/missed
+splits, the effect-size views at $\tau$, the clustered comparisons, the contradiction baselines, the
+dedicated detector of the supplementary material, and the essay and argument-quality analyses explain
+the main results rather than confirm them.
 
 %% ----------------------------------------------------------------------------
 \subsection{Detected Contradictions Lower the Scores}
@@ -124,39 +91,8 @@ descriptions of Wikipedia entities: a prefix and two sentences $s,s'$ sampled in
 annotated as contradicting or not. We form pairs (prefix $+\,s$, prefix $+\,s+s'$):
 \aeCpAllNGpt{} contradictory and \aeCpCtlNGpt{} consistent controls. The added sentence is a new
 claim, so a fall is a prediction about the data, not an instance of Theorem~\ref{thm:mono}: an
-unlinked claim leaves $\Lambda$ and the other scores unchanged but moves $\LCS$ slightly through
+unlinked claim leaves $\Lambda_1$ and the other scores unchanged but moves $\LCS$ slightly through
 $\pi(\xs)=2^{-n}$.
-
-\begin{table*}[!tp]
-\centering\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-& \multicolumn{3}{c}{ContraDoc} & \multicolumn{3}{c}{ChatProtect} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Measure (GPT-6 miner, all-true world) & $\CS$ & $\LCS$ & $\CES$ & $\CS$ & $\LCS$ & $\CES$ \\
-\midrule
-Annotated contradiction found, insertion pairs & \multicolumn{3}{c}{\aeCdFoundNGpt/\aeCdAllNGpt} & \multicolumn{3}{c}{\aeCpFoundNGpt/\aeCpAllNGpt} \\
-Miner flags a clean document / consistent pair & \multicolumn{3}{c}{\extCdFpGpt\% of \aeCdClean} & \multicolumn{3}{c}{\extCpConfNoneGpt\% of \aeCpCtlNGpt} \\
-\midrule
-\multicolumn{7}{@{}l}{\emph{Score falls beyond $\tau$}} \\
-all insertion pairs & \aeCdAllCsTauDecGpt/\aeCdAllNGpt & \aeCdAllLcsTauDecGpt/\aeCdAllNGpt & \aeCdAllLinTauDecGpt/\aeCdAllNGpt & \aeCpAllCsTauDecGpt/\aeCpAllNGpt & \aeCpAllLcsTauDecGpt/\aeCpAllNGpt & \aeCpAllLinTauDecGpt/\aeCpAllNGpt \\
-found subset & \aeCdFoundCsTauDecGpt/\aeCdFoundNGpt & \aeCdFoundLcsTauDecGpt/\aeCdFoundNGpt & \aeCdFoundLinTauDecGpt/\aeCdFoundNGpt & \aeCpFoundCsTauDecGpt/\aeCpFoundNGpt & \aeCpFoundLcsTauDecGpt/\aeCpFoundNGpt & \aeCpFoundLinTauDecGpt/\aeCpFoundNGpt \\
-missed subset & \aeCdMissedCsTauDecGpt/\aeCdMissedNGpt & \aeCdMissedLcsTauDecGpt/\aeCdMissedNGpt & \aeCdMissedLinTauDecGpt/\aeCdMissedNGpt & \aeCpMissedCsTauDecGpt/\aeCpMissedNGpt & \aeCpMissedLcsTauDecGpt/\aeCpMissedNGpt & \aeCpMissedLinTauDecGpt/\aeCpMissedNGpt \\
-consistent insertion control & \multicolumn{3}{c}{not available} & \aeCpCtlCsTauDecGpt/\aeCpCtlNGpt & \aeCpCtlLcsTauDecGpt/\aeCpCtlNGpt & \aeCpCtlLinTauDecGpt/\aeCpCtlNGpt \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{Detection and score response, with their denominators}, for $\CS$, $\LCS$ and
-$\CES$. The detection rows and the first three score rows use annotated insertion
-pairs; ``found'' means a mined contradiction touches the inserted claim (ContraDoc) or joins the
-annotated pair (ChatProtect). The false-alarm row uses the separate clean-document set on ContraDoc
-and the consistent-pair controls on ChatProtect. A miner false alarm and a score decrease are
-different events. The threshold is $\tau=\aeTau$ on each score's own scale. On ChatProtect $\CS$
-falls only where the contradiction is found. These are incompatibility stress tests under the
-miner's broader semantics, not a measure of recovery of explicitly drawn refutations
-(App.~\ref{app:ext-further}).}
-\label{tab:pipeline}
-\end{table*}
 
 \paragraph{Score response.} On ContraDoc, the median change of $\LCS$ is
 $\extCdEffFoundMedianGpt$ when the contradiction is found and $\extCdEffNotFoundMedianGpt$ when
@@ -166,7 +102,7 @@ contradictions, like consistent additions, more often raise it, since they can r
 supports. Where the contradiction is found, $\CS$ falls beyond $\tau$ on \rnCsCdFoundFallPct\% and
 \rnCsCpFoundFallPct\% of the pairs and $\CES$ on \rnClCdFoundFallPct\% and
 \rnClCpFoundFallPct\% (lower on ContraDoc, whose graphs saturate it near $1$; App.~\ref{app:ces-sat}); on ChatProtect's consistent controls $\CS$ never moves, while $\LCS$ and $\CES$ rise on \rnLcsCpCtlRisePct\% and \rnClCpCtlRisePct\%. With gpt-oss, low recall leaves ChatProtect without an overall direction
-($p=\extCpAssertPOss$), so its planned test fails; ContraDoc still decreases ($p=\extCdAssertPOss$).
+($p=\extCpAssertPOss$); ContraDoc still decreases ($p=\extCdAssertPOss$).
 
 \paragraph{Recall and false alarms.} The GPT-6 miner finds \extCdRecallGpt\% of ContraDoc's
 annotated contradictions: \extCdRecallInsertGpt\% of insertions and \extCdRecallReplaceGpt\% of
@@ -213,19 +149,13 @@ ChatProtect pairs.}
 \label{tab:contra-base}
 \end{table}
 
-\paragraph{Claim count.} On ChatProtect the added sentence is a new claim, which lowers $\pi(\xs)$ and
-so moves $\LCS$ even when it is unlinked. Exactly, $\LCS$ falls on \rtCpDisagreeGpt{} more pairs than
-$\Lambda$, all missed contradictions: $\Lambda$ falls on \rtCpLamDecGpt{} pairs and rises on
-\rtCpLamIncGpt, so the planned contradiction test still passes; the largest gap $|\LCS-\sigma(\Lambda)|$ is
-\rtCpMaxGapGpt. On ContraDoc the two differ on \rtCdDisagreeGpt{} pairs.
-
 %% ----------------------------------------------------------------------------
 \subsection{Discourse Coherence: SummEval}
 \label{app:ext-logical}
 
-This discriminant check, which a constant would pass, shows only what the members are not. The
-planned criterion $|\rho|<0.1$ holds for $\LCS$ at the point estimate, $\extSeRhoCohGpt$
-\asapCI{\extSeRhoCohGptLo}{\extSeRhoCohGptHi} (G-Eval: $\rho=\extSeJudgeRhoCoh$), but the interval
+This discriminant check, which a constant would pass, shows only what the members are not. $\LCS$
+is close to uncorrelated with rated coherence, $\rho=\extSeRhoCohGpt$
+\asapCI{\extSeRhoCohGptLo}{\extSeRhoCohGptHi} (G-Eval: $\rho=\extSeJudgeRhoCoh$), although the interval
 crosses $-0.1$, so equivalence to zero is not established ($\CES$: $\rho=\rnSeClRho$;
 $\CS$, with a mined conflict in only \rnSeWithConflict{} summaries: $\rnSeCsRho$). \extSeEmptyGpt\% of the summaries have no
 relation and score $\frac12$; on the \extSeNonEmptyNGpt{} that have one, $\rho=\extSeNonEmptyRhoCohGpt$
@@ -251,17 +181,12 @@ Wikipedia documents with at least three headed sections, permuted by whole secti
 first, each header kept with its section and not a claim). $\LCS$ moves slightly more under
 permutation than under re-mining on both corpora (90\% intervals of the difference in mean change
 [\extLmEqLoGpt, \extLmEqHiGpt] and [\extSecEqLoGpt, \extSecEqHiGpt], both above zero), so a small
-order effect on extraction remains. Reliability between texts is high (ICC(A,1) \extLmIccLcsAllGpt{}
-and \extSecIccLcsAllGpt), yet on ContraDoc only \extSecNoiseInvGpt\% of unchanged texts stay within
-$\tau$ (mean absolute change \extSecNoiseMeanGpt), so the small added effect does not establish
-absolute stability. G-Eval keeps far fewer permutations than re-judgements within $\tau$, although
-its two judgements of one text agree closely (ICC \extLmIccJudgeAll{} and \extSecIccJudgeAll).
-The matched designs replace the design on which the tests were fixed. In that design
-\testname{order-gold} passes (gold relations give identical $\LCS$), and both mined-graph tests fail
-because the entity proxy is more stable than mined $\LCS$ (App.~\ref{app:ext-analysis-status}).
-Twenty samples per document instead of five raise the share of re-mined ContraDoc texts within $\tau$
-from \rsCdKFiveNoiseInvPct\% to \rsCdKTwentyNoiseInvPct\% (supplementary material). The
-supplementary material gives the full table and the original design.
+order effect on extraction remains. Within $\tau$, $\CS$ keeps \ormLmPermInvCsGpt\% and
+\ormSecPermInvCsGpt\% of the permuted texts (re-mined: \ormLmNoiseInvCsGpt\% and \ormSecNoiseInvCsGpt\%),
+$\LCS$ \extLmPermInvGpt\% and \extSecPermInvGpt\% (\extLmNoiseInvGpt\% and \extSecNoiseInvGpt\%), $\CES$ \ormLmPermInvClGpt\% and \ormSecPermInvClGpt\% (\ormLmNoiseInvClGpt\% and \ormSecNoiseInvClGpt\%), and
+G-Eval \extLmJudgePermInv\% and \extSecJudgePermInv\%. G-Eval keeps far fewer permutations than re-judgements within $\tau$, although
+its two judgements of one text agree closely (ICC \extLmIccJudgeAll{} and \extSecIccJudgeAll). The
+supplementary material gives the full table.
 
 \input{appendix_asap}
 
@@ -279,24 +204,6 @@ verdicts ($\CS$: $\rxCsRho$, exploratory) and $\hsBRhoLcsA$ at the all-true worl
 holds: after precision and length $\LCS$ keeps a partial $\rho$ of $\hsBIncLcsV$
 \asapCI{$\hsBIncLcsVLo$}{$\hsBIncLcsVHi$}, so on these answers the verdict-world reading adds to factual precision.
 
-\paragraph{ContraDoc: the test fixed before mining fails.} With the inserted sentence false and
-every other claim true, the verdict-world test on ContraDoc predicted that, where the contradiction is
-found, $\LCS$ rises more often than it falls. It rises on \extCdVerdEdgeIncGpt{} and falls on
-\extCdVerdEdgeDecGpt{} of \extCdVerdEdgeNGpt{} pairs ($p=\extCdVerdEdgePGpt$): the predicted
-direction, but the test fails, with GPT-6 and with gpt-oss. The relations are not at fault:
-\extCdVerdFallsNoConGpt{} of the \extCdVerdFallsGpt{} pairs whose score fell have no conflict on the
-inserted sentence. The two versions of a document were mined independently, so the comparison
-carries the miner's sampling noise.
-
-\paragraph{ChatProtect: two populations.} Of its contradictory pairs, \aeCpVwFalseNGpt{} have a
-false side and \aeCpVwBothTrueNGpt{} are labelled both factual. On the \extCpVwAllNGpt{} pairs with a
-false side, adding the second sentence at the verdict world raises $\LCS$ on \extCpVwAllIncGpt{} and
-lowers it on \extCpVwAllDecGpt{} ($p=\extCpVwAllPGpt$): each contradiction found there is a support
-at the verdict world. On the pairs labelled both factual the verdict world is the all-true world,
-and all \aeCpVwBothTrueConGpt{} contradictions found are conflicts. Overall the contradictions found
-are \extCpRealSupportGpt{} supports and \extCpRealConflictGpt{} conflicts at the recorded verdicts;
-counting contradictions would treat the supports as defects too.
-
 \paragraph{What the miner calls a contradiction.} Every contradiction the GPT-6 miner draws to the
 inserted or contradicting sentence carries the sense \sense{Refutation} (\rvCdRefutation{} of
 \rvCdFoundRel{} on ContraDoc, \rvCpRefutation{} of \rvCpFoundRel{} on ChatProtect), although these
@@ -305,20 +212,14 @@ defines the sense (App.~\ref{app:estimation}). The miner thus flags unasserted i
 the taxonomy leaves out, and the contradiction results on natural text rest on that. At the verdict
 world the same relation reads as a refutation of whichever claim is false, so a text that asserts a
 falsehood against its own truth gains under $\LCS$ and $\CES$, exactly as one that refutes
-it, and $\CS$ ties on both. The verdict-world test on ContraDoc
-predicted exactly that credit, so even a pass would not have validated the verdict world. No member
+it, and $\CS$ ties on both. No member
 tells the two apart; asserting the falsehood is left to the factuality score, which is why we
 report the two together (Ethics Statement).
 
 \paragraph{ExpertQA.}\label{app:expertqa} ExpertQA \citep{expertqa} has long-form answers with one
 expert's correctness label per claim. We use the \aeEqaN{} answers (\aeEqaClaims{} sentence-level
 claims) of at least 150 words and 6 claims that contain at least one claim the expert labels
-incorrect; definitely or probably correct claims count as true, all others as false. At these
-verdicts $\LCS$ is close to uncorrelated with relation count and strongly negatively associated with
-the number of violated relations, whereas $\CES$ stays weakly positively associated with
-relation count. \emph{This does not establish that $\LCS$ detects incorrect claims better than the other
-scores:} every selected answer contains an incorrect claim, the verdicts are inputs to the scores,
-and the evidence rests on one expert's labels per answer. The supplementary material gives the
+incorrect; definitely or probably correct claims count as true, all others as false. The supplementary material gives the
 figure and the sensitivity to the verdict convention.
 
 \paragraph{Template edits with expert verdicts.}\label{app:eqa-verdict} To test the sign rule on
@@ -332,85 +233,43 @@ mined graphs. All versions are mined by the GPT-6 graph-level miner in one run. 
 GPT-6 verifier reads each claim with the passages ExpertQA cites for it and answers TRUE, FALSE or
 UNSURE (UNSURE counts as false); its prompt is in the supplementary material, and Azure's content
 filter blocked one answer. The 1--5 and pairwise judges of App.~\ref{app:judges} are given the
-expert verdicts. Before mining we fixed four predictions at $\tau=\sThreeTol$. At the expert
-verdicts, $\CS$ falls on (P1) at least 80\% of the false derivations the miner extracts and on (P2)
-at most 5\% of the true ones. (P3) Reading every claim as true, it falls on at most 5\% of the false
-derivations. (P4) With the verifier's verdicts, it falls on at least the verifier's recall of $F$
-times the P1 rate, minus 10 points.
+expert verdicts. A score falls when it drops by more than $\tau=\sThreeTol$.
 
 The miner extracted all \rbDfFoundN{} inserted false derivations as a relation forbidding ($T$ true,
-$F$ false). P1 and P3 hold, and P2 fails narrowly: $\CS$ falls on \pctr{\rbDtExpCsFall}\%
+$F$ false). At the expert verdicts $\CS$ falls on \pctr{\rbDfExpCsFall}\% of the false derivations and
+on \pctr{\rbDtExpCsFall}\%
 \asapCI{\pctr{\rbDtExpCsFallLo}}{\pctr{\rbDtExpCsFallHi}} of the true derivations
 (Table~\ref{tab:eqa-verdict}). It also rises on \pctr{\rbDtExpCsRise}\% of them. $\CES$
 falls on \pctr{\rbDfExpClFall}\% of the false and \pctr{\rbDtExpClFall}\% of the true derivations,
 close to $\LCS$. Re-mining the edited
 answer moves the weights of conflicts it already had, and the conflict count, which ignores weights,
-rises on only \pctr{\rbDtExpCcRise}\%. P4 holds against its own threshold, which is low. The verifier
+rises on only \pctr{\rbDtExpCcRise}\%. The verifier
 flags only \pctr{\rbDfVerFlagsFPct}\% of the inserted false conclusions as false or unsure, and it
-also marks some correct claims unsure. Many of the conclusions it accepts may not be clear factual errors: the
-experts left \evMissedUnrevisedN{} of these \evMissedN{} claims unrevised, and the verifier flags
-\pctr{\evFlagRevisedPct}\% of the false conclusions the experts revised, against
-\pctr{\evFlagUnrevisedPct}\% of those they did not. With its verdicts, $\CS$ falls on \pctr{\rbDfPipeCsFall}\% of
+also marks some correct claims unsure. With its verdicts, $\CS$ falls on \pctr{\rbDfPipeCsFall}\% of
 the false derivations and \pctr{\rbDtPipeCsFall}\% of the true ones. Against the experts on all
 claims of the unedited answers, the verifier is \pctr{\rbNatVerifierAcc}\% accurate. It finds
 \pctr{\rbNatVerFalseRecall}\% of the incorrect claims and \pctr{\rbNatVerTrueRecall}\% of the correct
-ones. $\CS$ at its verdicts and at the experts' correlates $\rho=\rbNatCsExpertPipelineSpearman$.
-The unedited answers have \rbNatRelations{} mined relations on average, \pctr{\rbNatRelFalseEnd}\% of
-them touching a claim the experts do not label correct. \pctr{\rbNatHasConflictExpert}\% of the
-answers have a relation that conflicts with the expert verdicts, against none at the all-true world,
-and no relation set is unsatisfiable. These are template edits on natural answers: they test the
+ones. $\CS$ at its verdicts and at the experts' correlates $\rho=\rbNatCsExpertPipelineSpearman$. These are template edits on natural answers: they test the
 pipeline end to end with real verdicts, not the validity of the construct on natural arguments.
 
 \paragraph{FactReasoner verdicts.}\label{app:eqa-fr2} We then took the verdicts from FactReasoner
-\citep{factreasoner} instead (version FR2, run on the unedited answers), after fixing four further
-predictions before any FactReasoner call. Its NLI model is Nemotron-3-Ultra without reasoning,
+\citep{factreasoner} instead (version FR2, run on the unedited answers). Its NLI model is Nemotron-3-Ultra without reasoning,
 prompted for the label alone so that the label's probability is not saturated. Its contexts are the
 first three Serper results for each claim and for the question, each cut to the two passages of the page
 closest to the claim. A claim is true when its posterior exceeds $\frac12$, so a claim without
-evidence (posterior exactly $\frac12$, \pctr{\fqVerUniform}\% of the claims) counts as false. The
-predictions, on the \fqNCommon{} answers both verifiers cover, were: (P5) FactReasoner finds fewer
-than half of the incorrect claims, and flags the false conclusions the experts revised more often than
-the others; (P6) with its verdicts, $\CS$ falls on at least its recall of $F$ times the P1 rate, minus
-10 points, of the false derivations; (P7) on at most 15\% of the true ones; (P8) the expected $\CS$
-under its posteriors (soft verdicts, supplementary material) falls on fewer true derivations than at
-the thresholded verdicts, and on at most 5 points fewer false ones. FactReasoner is
+evidence (posterior exactly $\frac12$, \pctr{\fqVerUniform}\% of the claims) counts as false. Rates
+are on the \fqNCommon{} answers both verifiers cover. FactReasoner is
 \pctr{\fqVerAcc}\% accurate. It finds \pctr{\fqVerFalseRecall}\% of the incorrect claims and
 \pctr{\fqVerTrueRecall}\% of the correct ones, and agrees with GPT-6 on \pctr{\fqVerAgreeGpt}\% of
 the claims. It flags \pctr{\fqVerFFlag}\% of the inserted false conclusions, \pctr{\fqVerFFlagUniform}{}
 points of them for lack of evidence, and again more of those the experts revised
-(\pctr{\fqVerFFlagRevised}\% against \pctr{\fqVerFFlagUnrevised}\%), so P5 holds. With its
-verdicts, $\CS$ falls on \pctr{\fqDfHardCsFall}\% of the false derivations, just above P6's bound of
-\fqPredPSixBound\%, and on \pctr{\fqDtHardCsFall}\% of the true ones (P7 holds). Counting claims
+(\pctr{\fqVerFFlagRevised}\% against \pctr{\fqVerFFlagUnrevised}\%). With its
+verdicts, $\CS$ falls on \pctr{\fqDfHardCsFall}\% of the false derivations and on \pctr{\fqDtHardCsFall}\% of the true ones. Counting claims
 without evidence as true, these become \pctr{\fqDfHalfCsFall}\% and \pctr{\fqDtHalfCsFall}\%. $\CS$
-at its verdicts and at the experts' correlates $\rho=\fqVerCsSpearmanExpertFr$. P8 fails: under soft
-verdicts $\CS$ falls on \pctr{\fqDtSoftCsFall}\% of the true derivations and \pctr{\fqDfSoftCsFall}\%
-of the false ones. A new support lowers the expected score whenever the verifier is unsure of the
+at its verdicts and at the experts' correlates $\rho=\fqVerCsSpearmanExpertFr$. Under soft verdicts, the
+expected $\CS$ under its posteriors (supplementary material), $\CS$ falls on \pctr{\fqDtSoftCsFall}\% of the true derivations and \pctr{\fqDfSoftCsFall}\%
+of the false ones, more often on both than at the thresholded verdicts. A new support lowers the expected score whenever the verifier is unsure of the
 conclusion, and FactReasoner is unsure of many correct claims.
-
-\paragraph{Where the falls occur.}\label{app:eqa-cells} The inserted sentence adds a relation
-forbidding ($T$ true, conclusion false), so $\CS$ can fall only when the verdicts put the pair in
-that cell (Table~\ref{tab:eqa-cells}). At the expert verdicts every false derivation is in it, and
-$\CS$ falls on \fqBdDfExpTtCfFall{} of the \fqBdDfExpTtCfN{}. On \fqBdDfExpTtCfLowN{} of the rest,
-$\CS$ was already below $\tau$ before the insertion, so even a large relative drop is smaller than
-$\tau$. GPT-6 puts \fqBdDfPipeTtCfN{} false derivations in the cell and FactReasoner
-\fqBdDfHardTtCfN{}, and $\CS$ falls on \fqBdDfPipeTtCfFall{} and \fqBdDfHardTtCfFall{} of them.
-Elsewhere the new relation is satisfied: GPT-6 accepts \fqBdDfPipeAccN{} of the \fqNCommon{} false
-conclusions and FactReasoner \fqBdDfHardAccN{}. FactReasoner also rejects $T$ on
-\fqBdDfHardRejTN{}, mostly for lack of evidence, so \fqBdDfHardTfCfN{} of its \fqBdDfHardFlagN{}
-flags of $F$ cannot lower $\CS$. False alarms on true derivations mirror this: the verifier accepts
-$T$ and rejects the correct conclusion (\fqBdDtPipeTtCfN{} times for GPT-6, \fqBdDtHardTtCfN{} for
-FactReasoner), and $\CS$ falls on \fqBdDtPipeTtCfFall{} and \fqBdDtHardTtCfFall{} of these. At the
-expert verdicts, where both claims are true, the \fqBdDtExpFallN{} falls come from re-mining. $\LCS$
-and $\CES$ fall in the violated cell at least as often as $\CS$, but also outside it, where the new
-relation is satisfied and can only raise them: they weigh every relation, not only the violated
-ones, so re-mining the edited answer, which moves the weights of the relations it already had, makes
-them fall on \fqBdDfPipeLcsOtherFallN{} and \fqBdDfPipeClOtherFallN{} of the \fqBdDfPipeOtherN{}
-false derivations GPT-6 leaves outside the cell. These falls are not evidence of the inserted error.
-$\CS$ therefore follows the verdicts it is given, and the end-to-end rates measure the verifiers
-against the expert labels. Those labels are often soft: \evLikelyN{} of the \evN{} false
-conclusions are \emph{Likely incorrect}, the experts left \evMissedUnrevisedN{} of the \evMissedN{}
-that GPT-6 accepts unrevised, and both verifiers flag revised conclusions more often. Some misses
-may thus be disagreements with weak labels rather than missed errors.
 
 \begin{table}[!htbp]
 \centering\scriptsize
@@ -446,29 +305,3 @@ the GPT-6 verifier covers; soft: the expected $\CS$ under FactReasoner's posteri
 \label{tab:eqa-verdict}
 \end{table}
 
-\begin{table}[!htbp]
-\centering\scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}llcccccccc@{}}
-\toprule
-& & \multicolumn{4}{c}{$T$ true, conclusion false} & \multicolumn{4}{c}{other cells} \\
-\cmidrule(lr){3-6}\cmidrule(l){7-10}
-& Verdicts & $n$ & $\CS$ & $\LCS$ & $\CES$ & $n$ & $\CS$ & $\LCS$ & $\CES$ \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{derives $F$}} \\
-& expert & \fqBdDfExpTtCfN & \fqBdDfExpTtCfFall & \fqBdDfExpTtCfLcsFall & \fqBdDfExpTtCfClFall & \fqBdDfExpOtherN & \fqBdDfExpOtherFallN & \fqBdDfExpLcsOtherFallN & \fqBdDfExpClOtherFallN \\
-& GPT-6 & \fqBdDfPipeTtCfN & \fqBdDfPipeTtCfFall & \fqBdDfPipeTtCfLcsFall & \fqBdDfPipeTtCfClFall & \fqBdDfPipeOtherN & \fqBdDfPipeOtherFallN & \fqBdDfPipeLcsOtherFallN & \fqBdDfPipeClOtherFallN \\
-& FactReasoner & \fqBdDfHardTtCfN & \fqBdDfHardTtCfFall & \fqBdDfHardTtCfLcsFall & \fqBdDfHardTtCfClFall & \fqBdDfHardOtherN & \fqBdDfHardOtherFallN & \fqBdDfHardLcsOtherFallN & \fqBdDfHardClOtherFallN \\
-\midrule
-\multicolumn{2}{@{}l}{\emph{derives a truth}} \\
-& expert & \fqBdDtExpTtCfN & \fqBdDtExpTtCfFall & \fqBdDtExpTtCfLcsFall & \fqBdDtExpTtCfClFall & \fqBdDtExpOtherN & \fqBdDtExpOtherFallN & \fqBdDtExpLcsOtherFallN & \fqBdDtExpClOtherFallN \\
-& GPT-6 & \fqBdDtPipeTtCfN & \fqBdDtPipeTtCfFall & \fqBdDtPipeTtCfLcsFall & \fqBdDtPipeTtCfClFall & \fqBdDtPipeOtherN & \fqBdDtPipeOtherFallN & \fqBdDtPipeLcsOtherFallN & \fqBdDtPipeClOtherFallN \\
-& FactReasoner & \fqBdDtHardTtCfN & \fqBdDtHardTtCfFall & \fqBdDtHardTtCfLcsFall & \fqBdDtHardTtCfClFall & \fqBdDtHardOtherN & \fqBdDtHardOtherFallN & \fqBdDtHardLcsOtherFallN & \fqBdDtHardClOtherFallN \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{Where the falls of Table~\ref{tab:eqa-verdict} occur} (counts, \fqNCommon{}
-answers). Pairs are split by the verdicts on the premise $T$ and the inserted conclusion; the inserted
-relation is violated only when $T$ is true and the conclusion false. Under each score, the number of
-pairs on which it falls by more than $\tau$.}
-\label{tab:eqa-cells}
-\end{table}

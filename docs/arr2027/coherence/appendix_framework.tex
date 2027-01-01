@@ -26,37 +26,13 @@ a support and every contradiction a conflict. The verdict world, the default, cr
 a falsehood, does not penalize reasoning from falsehoods, and inherits the verdicts' errors; the
 supplementary material discusses these consequences.
 
-\paragraph{Relation to other notions of coherence.}
-\label{sec:notions}
-Logical coherence here concerns the agreement of a response's drawn relations with a committed
-truth assignment. Discourse coherence concerns organization and cohesion
-\citep{hallidayhasan1976,grosz1995,barzilay}; consistency asks whether claims can hold together;
-Bayesian coherence measures compare sets of propositions under a probability model
-\citep{shogenji1999,olsson2002}. LCS and CES also credit satisfied relations, but no
-member establishes premise relevance or inferential validity. Holding the graph, priors and world
-fixed makes every member invariant to wording and order; extraction from reordered text need not preserve the graph.
-These are choices of construct, to be assessed beside factuality and discourse coherence.
-
 \subsection{Relations and Their Sign (\S\ref{sec:taxonomy})}
 \label{app:couplings}
 
-The compile map and the signs are in Table~\ref{tab:couplings} (\S\ref{sec:taxonomy}).
+The compile map and the signs are in Table~\ref{tab:couplings} (\S\ref{sec:taxonomy}). The
+supplementary material explains the map's commitments with examples and shows that the couplings are
+closed under negating an endpoint.
 
-\paragraph{Closure under negation.}\label{app:negation} The set
-of couplings is closed under negating an endpoint: negating the target of \ent{} gives \con{},
-negating its source gives \cnc{}, negating both reverses it, and negating one end of \eqv{} gives
-\exc{}. Conversely, negating one end of \con{} or \cnc{} gives an \ent{}, negating both turns each
-into the other, negating one end of \exc{} gives \eqv{}, and negating both ends of \eqv{} or \exc{}
-leaves it unchanged.
-
-\paragraph{The compile map.} It makes three deliberate commitments. Five senses collapse onto \ent{},
-because a pairwise potential over truth values cannot tell causation from evidence; the sense is kept
-for interpretation only, and every entailment is oriented from the supporting claim to the supported
-one. Only \sense{Refutation}, where the response asserts that two claims cannot both hold, compiles
-to \con{}; \sense{Contrast} and \sense{Concession} do not, because both of their arguments are
-typically true and what they deny is an expectation, not the conjunction. Temporal senses produce
-no factor, since ordering two events says nothing about either one's truth. The supplementary
-material gives examples.
 
 \subsubsection{The Voyager Responses in Full}
 \label{app:voyager}
@@ -67,7 +43,7 @@ reject $a_4$ and $a_5$, so they share claims, stance and verdicts. In A, $a_1\Ri
 \sense{Cause-Effect}, $a_2\Rightarrow a_3$ is \sense{Evidence}, and $a_2\mathrel{\con}a_4$ and
 $a_3\mathrel{\con}a_5$ are \sense{Refutation}. In B, $a_1\Rightarrow a_2$ is \sense{Cause-Effect},
 $a_1\Rightarrow a_4$ is \sense{Condition}, and $a_2\mathrel{\con}a_3$ and $a_3\mathrel{\con}a_5$ are
-\sense{Refutation}. The asserted world is therefore the verdict world. The supplementary material gives $\Lambda_1$, the clause evidence and both linear-time alternatives for the pair, relation by relation.
+\sense{Refutation}. The asserted world is therefore the verdict world. The supplementary material gives $\Lambda_1$, $\Llin$ and both linear-time alternatives for the pair, relation by relation, with all three scores.
 
 \smallskip\noindent\textbf{Response A.}
 Voyager~1 crossed the heliopause in August 2012,\,\claimref{1} and \emph{in consequence}, in the
@@ -93,10 +69,6 @@ rules that out}, since interstellar space begins where the heliosphere ends.
 \input{appendix_estimation}
 \subsection{The Coherence MRF (\S\ref{sec:mrf})}
 \label{app:framework-mrf}
-
-Read directly, Eq.~\ref{eq:mrf} keeps each world's prior weight and multiplies it by $1-p_r$ for
-every relation the world violates. A world that violates no relation keeps its prior weight, one
-that violates an entailment of weight $0.9$ keeps a tenth of it, and with no relations $\PR=\pi$.
 
 \paragraph{Sign-definiteness.}
 \label{app:signdef}
@@ -139,19 +111,7 @@ by $\frac{1-p}{1-p'}<1$ off $E_r$. In each case $\rho_{\R'}\le\rho_\R$, strictly
 weight changes. With $p'=p=0$ nothing changes.
 \end{proof}
 
-The order is strictly larger than what edit sequences reach, even up to equivalence. Every
-elementary improvement multiplies $\rho_\R$ by a factor at most $1$ that depends on one pair of claims
-and equals $1$ at $\xs$, and equivalence leaves $\rho_\R$ unchanged, so a graph $\R'$ is reachable
-from $\R$ only if $\log\rho_{\R'}-\log\rho_\R$ is a sum of such nonpositive pairwise terms. Take
-three claims true at $\xs$ and equal weights $p$: the chain $\R'=\{b\Rightarrow c,\ c\Rightarrow a\}$
-and the direct link $\R=\{b\Rightarrow a\}$. Every world with $b$ true and $a$ false violates a link of
-the chain, so $\rho_{\R'}\le\rho_\R$, with strict inequality where the chain alone is violated; thus
-$\R'\scoh\R$. Yet $\log\rho_{\R'}-\log\rho_\R$ is not such a sum (a linear-programming check over the
-pairwise terms, for $p=0.5$ and $0.9$, and also with the three claims false): reaching the chain
-requires deleting the direct support, which is not an improvement. Simpler pairs are reachable up to
-equivalence: an \eqv{} is above an \ent{} of the same weight, but adding the reverse \ent{} gives an
-equivalent graph, and one support of weight $0.8$ is above two parallel copies of weight $0.5$, but
-raising one copy to $0.6$ gives the same penalty. Comparability is decided exactly by comparing $\rho$ on every world, which factorizes over
+Comparability is decided exactly by comparing $\rho$ on every world, which factorizes over
 connected components; the evaluated graphs have at most $14$ claims. Because supports can only be
 added or raised and conflicts only deleted or lowered, a coordinatewise increase of support weights
 and decrease of conflict weights is a sufficient, linear-time test.
@@ -160,9 +120,5 @@ and decrease of conflict weights is a sufficient, linear-time test.
 $\rho_\R$; $\Lambda_\alpha$ is one for every $\alpha$ (App.~\ref{app:variants}), and the independent
 evidence and the signed sum are not (App.~\ref{app:alternatives}). The supplementary material discusses what R2 does and does not
 require.
-
-\paragraph{Normalization.}\label{app:normalized} We call a score \emph{normalized} if the empty graph
-scores the same for every $\pi$. This is a choice of scale, not a third requirement:
-$\Lambda_\alpha(\varnothing)=0$ and $\LCS(\varnothing)=\frac12$.
 
 \input{appendix_family}

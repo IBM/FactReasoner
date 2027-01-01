@@ -152,6 +152,37 @@ def score_sources(items, ladders):
     return src
 
 
+def cs_sources(items):
+    """CS = exp(Lambda_inf) on gold graphs and the four mined arms (tags <Arm>Cs), from
+    ``arr_cs_locobench_supp.item_scores`` (the scorer of tab:ladders), verdict world, on [0, 1]
+    (tau on that scale). Kept out of ``score_sources``, which arr_review9_consistency reuses; the
+    rows must equal arr_review9_consistency's ``Linf`` rows (checked in ``check_cs``)."""
+    import arr_cs_locobench_supp as C
+    src = {}
+    for arm, (atag, alab) in ARMS.items():
+        rels = ({iid: E.gold_relations(it) for iid, it in items.items()} if arm == "gold"
+                else E.mined_relations(arm))
+        v = {iid: C.item_scores(items[iid], r)["cs_v"] for iid, r in rels.items()}
+        src[f"cs:{arm}"] = dict(tag=atag + "Cs", label=f"CS, {alab}", group="ours", value=v,
+                                unit=v, n_items=len(v))
+    return src
+
+
+def check_cs(all_rows):
+    """The CS rows against arr_review9_consistency's saved Linf rows (pair by pair)."""
+    r9 = json.load(open(os.path.join(REPO, "results", "arr2027_review9", "consistency",
+                                     "pair_rows.json")))
+    bad = []
+    for arm in ARMS:
+        a = [(r["ladder"], tuple(r["pair"]), r["ok"], r["ok_tol"], r["tie"])
+             for r in all_rows[f"cs:{arm}"]]
+        b = [(r["ladder"], tuple(r["pair"]), r["ok"], r["ok_tol"], r["tie"])
+             for r in r9[f"arm:{arm}:Linf"]]
+        if a != b:
+            bad.append((f"cs:{arm}", sum(x != y for x, y in zip(a, b)) + abs(len(a) - len(b))))
+    return bad
+
+
 def rows_of(s, ladders):
     """Every rung pair's outcome under arr_slot3_eval's decision rule (relative REL_TIE)."""
     val, unit = s["value"], s["unit"]
@@ -533,6 +564,7 @@ def main() -> int:
     items, fams, ladders = E.load()
     src = score_sources(items, ladders)
     src.update(new_judge_sources(items))
+    src.update(cs_sources(items))
     all_rows = {name: rows_of(s, ladders) for name, s in src.items()}
     res = {}
     for name, s in src.items():
@@ -544,7 +576,7 @@ def main() -> int:
         all_rows[name] = s["rows"]
         res[name] = dict(tag=s["tag"], label=s["label"], group=s["group"],
                          n_items=None, metrics=metrics(s["rows"], False))
-    bad = check_against_published(src, ladders, all_rows)
+    bad = check_against_published(src, ladders, all_rows) + check_cs(all_rows)
     n_inc = sum(r["type"] in E.INCREASE for r in all_rows["arm:gold:lambda"])
     n_inv = len(all_rows["arm:gold:lambda"]) - n_inc
     meta = dict(n_inc=n_inc, n_inv=n_inv, n_items=len(items), n_boot=NBOOT, seed=SEED,

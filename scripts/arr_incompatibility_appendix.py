@@ -172,7 +172,7 @@ def sensitivity_plot(data, paper, plt, results=DEFAULT_RESULTS):
     members = json.loads((results / "member_scores.json").read_text())
     groups = (("Cp", "ChatProtect: contradictions"), ("Cd", "ContraDoc: insertions"),
               ("Ctl", "ChatProtect: consistent additions"))
-    scores = (("cs", "CS"), ("lcs", "LCS"), ("cl", r"CES ($\alpha=0$)"))
+    scores = (("cs", "CS"), ("lcs", "LCS"), ("cl", "CES"))
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.75), sharey=True,
                              gridspec_kw={"wspace": 0.42})
     fig.subplots_adjust(left=0.215, right=0.985, top=0.83, bottom=0.2)
@@ -257,7 +257,8 @@ def repair_plot(data, paper, plt):
 
 
 def graph_examples(results, paper, plt):
-    """Two saved full graphs; source text and factors are exported for audit."""
+    """Two saved full graphs; source text and factors are exported for audit. Each state is
+    labelled with the three members of its displayed graph: CS, LCS and CES = sigma(Lambda_0)."""
     from matplotlib.patches import Circle
     members = json.loads((results / "inputs/members.json").read_text())
     selections = (
@@ -314,10 +315,11 @@ def graph_examples(results, paper, plt):
             for i, (xnode, ynode) in positions.items():
                 ax.add_patch(Circle((xnode, ynode), 0.12, facecolor="white", edgecolor="#52514e", zorder=2))
                 ax.text(xnode, ynode, f"$a_{i}$", ha="center", va="center", fontsize=9, zorder=3)
-            cs = N.cs(member["n"], [tuple(r) for r in scored[arm]["graph"]])
-            fig.text(x + 0.09, top - 0.355,
-                     f"CS = {cs:.2f}   LCS = {scored[arm]['scores']['lcs']:.3f}",
-                     ha="center", fontsize=8)
+            rels = [tuple(r) for r in scored[arm]["graph"]]
+            cs, ces = N.cs(member["n"], rels), N.cl(member["n"], rels)  # CES = sigma(Lambda_0)
+            fig.text(x + 0.09, top - 0.335,
+                     f"CS = {cs:.2f}   LCS = {scored[arm]['scores']['lcs']:.3f}\nCES = {ces:.3f}",
+                     ha="center", va="top", fontsize=8, linespacing=1.35)
         records.append({"id": uid, "atoms": member["atoms"], "prefix": member["evaluation"]["context"],
                         "finding": finding, "display_summary": excerpt, "display_note": note,
                         "arms": {a: scored[a] for a in MAIN_ARMS},

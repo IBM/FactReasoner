@@ -709,51 +709,61 @@ def write_macros(path, tag, report, data):
 # ---------------------------------------------------------------------------- figure
 
 def cmd_figure(args) -> int:
-    """Three strips over the six score levels, one dot per essay and a median bar:
-    (a) LCS with every claim true, (b) LCS at the strict source-checked world, (c) the LCS of (a)
-    with length removed (rank residual on word count), i.e. what the partial correlation sees."""
+    """A 3 x 3 grid over the six score levels, one dot per essay and a median bar; one row per
+    family member (CS = exp(Lambda_inf), LCS, CES = sigma(Lambda_0)), one column per reading:
+    (a) every claim true, (b) the strict source-checked world, (c) the score of (a) with length
+    removed (rank residual on word count), i.e. what the partial correlation sees."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import numpy as np
+    from fact_reasoner.lcs.variants import ces_from_l0
 
     _, root = paths(args.tag)
     rows = json.load(open(os.path.join(root, "eval.json")))["arms"]["graph_gpt6"]["rows"]
     ink, muted, grid = "#52514E", "#898781", "#E4E2DD"
-    blue = "#2A78D6"
+    # CS blue, the members that credit support green (LCS) and dark green (CES), as in fig_argq.
+    members = (("CS", lambda r, w: r[w]["cs"], "#2A78D6"),
+               ("LCS", lambda r, w: r[w]["lcs"], "#1BAF7A"),
+               ("CES", lambda r, w: ces_from_l0(r[w]["lin"]), "#0E7C55"))
     plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.edgecolor": muted,
                          "axes.labelcolor": ink, "xtick.color": ink, "ytick.color": ink,
                          "axes.spines.top": False, "axes.spines.right": False,
                          "axes.linewidth": 0.6})
     ranks = lambda v: np.array(_rank(list(v)), float)  # noqa: E731
     w = ranks(r["words"] for r in rows)
-    y = ranks(r["asserted"]["lcs"] for r in rows)
     A = np.vstack([w, np.ones_like(w)]).T
-    resid = y - A @ np.linalg.lstsq(A, y, rcond=None)[0]
-    resid = resid / len(rows)  # rank units -> share of the sample
-    panels = (("(a) LCS, every claim true", [r["asserted"]["lcs"] for r in rows], blue, (-0.02, 1.02)),
-              ("(b) LCS, source-checked (strict)", [r["strict"]["lcs"] for r in rows], muted, (-0.02, 1.02)),
-              ("(c) LCS of (a), length removed", list(resid), blue, None))
-    fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.15), constrained_layout=True)
+
+    def residual(vals):
+        y = ranks(vals)
+        return list((y - A @ np.linalg.lstsq(A, y, rcond=None)[0]) / len(rows))  # share of sample
+
+    fig, axes = plt.subplots(3, 3, figsize=(7.0, 5.6), constrained_layout=True, sharex=True)
     rng = random.Random(SEED)
-    for ax, (title, vals, color, ylim) in zip(axes, panels):
-        for s in range(1, 7):
-            v = [x for x, r in zip(vals, rows) if r["score"] == s]
-            ax.scatter([s + rng.uniform(-0.2, 0.2) for _ in v], v, s=9, color=color, alpha=0.7,
-                       lw=0, zorder=2)
-            ax.plot([s - 0.32, s + 0.32], [st.median(v)] * 2, color=ink, lw=1.6, zorder=3,
-                    solid_capstyle="round")
-        ax.set_xticks(range(1, 7))
-        ax.set_xlabel("human score")
-        ax.yaxis.grid(True, color=grid, lw=0.5, zorder=0)
-        ax.set_axisbelow(True)
-        if ylim:
+    titles = ("(a) {}, every claim true", "(b) {}, source-checked (strict)", "(c) {} of (a), length removed")
+    for i, (name, get, color) in enumerate(members):
+        asserted = [get(r, "asserted") for r in rows]
+        panels = ((asserted, (-0.02, 1.02)), ([get(r, "strict") for r in rows], (-0.02, 1.02)),
+                  (residual(asserted), (-0.62, 0.62)))
+        for j, (vals, ylim) in enumerate(panels):
+            ax = axes[i, j]
+            for s in range(1, 7):
+                v = [x for x, r in zip(vals, rows) if r["score"] == s]
+                ax.scatter([s + rng.uniform(-0.2, 0.2) for _ in v], v, s=9, color=color, alpha=0.7,
+                           lw=0, zorder=2)
+                ax.plot([s - 0.32, s + 0.32], [st.median(v)] * 2, color=ink, lw=1.6, zorder=3,
+                        solid_capstyle="round")
+            ax.set_xticks(range(1, 7))
+            ax.yaxis.grid(True, color=grid, lw=0.5, zorder=0)
+            ax.set_axisbelow(True)
             ax.set_ylim(*ylim)
-        else:
-            ax.axhline(0, color=muted, lw=0.6, zorder=1)
-        ax.set_title(title, fontsize=8, color=ink, loc="left")
-    axes[0].set_ylabel("LCS")
-    axes[2].set_ylabel("rank residual")
+            if j == 2:
+                ax.axhline(0, color=muted, lw=0.6, zorder=1)
+            ax.set_title(titles[j].format(name), fontsize=8, color=ink, loc="left")
+            if i == 2:
+                ax.set_xlabel("human score")
+        axes[i, 0].set_ylabel(name)
+        axes[i, 2].set_ylabel("rank residual")
     fig.savefig(args.out)
     print(f"wrote {args.out}")
     return 0

@@ -12,7 +12,9 @@ methods (gray); LCS and clause evidence are reported in the text and App. C.
     prompt read as a yes/no flag and G-Eval; on ChatProtect's consistent second sentences a fall is a
     false alarm (numbers_r8_contra.tex, numbers_r9_natural.tex).
 (b) Order: share of texts on which a score stays within tau when the paragraphs are permuted, against
-    re-mining the same text (numbers_cs_natural.tex, numbers_ext.tex).
+    re-mining the same text, in the matched designs of App. C.4: paragraph permutations of LoCoBench
+    bottom rungs and whole-section permutations of clean ContraDoc Wikipedia documents
+    (numbers_cs_natural.tex, numbers_ext.tex).
 (c) Rated quality: Spearman rho with SummEval's expert coherence ratings and partial rho with the
     ASAP 2.0 essay score after removing length, with 95% bootstrap intervals.
 """
@@ -136,13 +138,13 @@ def main() -> int:
     # (b) order ----------------------------------------------------------------------------
     bars(ax_b, [
         ("LoCoBench texts", [
-            ("CS, permuted", M["ormLocoPermInvCsGpt"], True),
-            ("CS, re-mined", M["ormLocoNoiseInvCsGpt"], True),
-            ("G-Eval, permuted", M["extLocoPermInvJudge"], False)]),
+            ("CS, permuted", M["ormLmPermInvCsGpt"], True),
+            ("CS, re-mined", M["ormLmNoiseInvCsGpt"], True),
+            ("G-Eval, permuted", M["extLmJudgePermInv"], False)]),
         ("ContraDoc texts", [
-            ("CS, permuted", M["ormCdPermInvCsGpt"], True),
-            ("CS, re-mined", M["ormCdNoiseInvCsGpt"], True),
-            ("G-Eval, permuted", M["extCdPermInvJudge"], False)]),
+            ("CS, permuted", M["ormSecPermInvCsGpt"], True),
+            ("CS, re-mined", M["ormSecNoiseInvCsGpt"], True),
+            ("G-Eval, permuted", M["extSecJudgePermInv"], False)]),
     ], r"share of texts kept within $\tau$", h=0.66)
 
     # (c) rated quality: dots with 95% intervals ---------------------------------------------

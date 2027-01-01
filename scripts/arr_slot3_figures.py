@@ -15,8 +15,9 @@ tie tolerance of ``arr_slot3_eval.REL_TIE``; ``rows["dlcs"]`` is the LCS step an
   Use ``--json results/arr2027_slot3_test/eval_open.json`` for this figure.
 * ``fig_dominance.pdf`` -- the five graph-level and five pairwise miners of Figure 5,
   split by how the extracted graphs compare in the coherence order. Use ``eval_open.json``.
-* ``fig_sign.pdf``     -- the SIGN ladder rung by rung on gold graphs, under the two
-  polarities: only the verdict-polarity score rises from "derives the falsehood" to "refutes it".
+* ``fig_sign.pdf``     -- the SIGN ladder rung by rung on gold graphs, CS, LCS and CES (columns)
+  at the verdict and the asserted world (rows): only at the verdict world does the derivation
+  lower a score (CS ties on the support-only refute step, by design).
 
 Palette: the dataviz skill's reference palette (validated: blue/aqua/orange pass every gate;
 aqua sits below 3:1 contrast, so its segments carry direct labels).
@@ -399,41 +400,79 @@ def fig_dominance(d, out, source=None):
     Path(out, "dominance_figure_data.json").write_text(json.dumps(ledger, indent=2) + "\n")
 
 
+def sign_member_rungs(d):
+    """CS, LCS and CES on the gold SIGN ladders, rung by rung, at both worlds.
+
+    From ``arr_cs_locobench_supp.item_scores`` (the scorer of tab:ladders; saved gold graphs, no
+    model calls); its LCS must reproduce ``d["sign_rungs"]`` (the eval json) ladder by ladder."""
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+    import arr_cs_locobench_supp as C
+    import arr_slot3_eval as E
+    from fact_reasoner.lcs.variants import ces_from_l0
+    repo = Path(__file__).resolve().parents[1]
+    E.DATA, E.ROOT = str(repo / "data/locobench-slot3-test"), str(repo / "results/arr2027_slot3_test")
+    items, _fams, ladders = E.load()
+    out = {k: [] for k in ("cs", "lcs", "ces", "cs_assert", "lcs_assert", "ces_assert")}
+    for lad in ladders:
+        if lad["type"] != "SIGN":
+            continue
+        sc = [C.item_scores(items[i], E.gold_relations(items[i])) for i in lad["item_ids"]]
+        for w, suf in (("v", ""), ("a", "_assert")):
+            out["cs" + suf].append([x[f"cs_{w}"] for x in sc])
+            out["lcs" + suf].append([x[f"lcs_{w}"] for x in sc])
+            out["ces" + suf].append([ces_from_l0(x[f"lin_{w}"]) for x in sc])
+    for ro in ("lcs", "lcs_assert"):
+        assert out[ro] == d["sign_rungs"][ro], f"{ro}: recomputed SIGN rungs differ from the json"
+    return out
+
+
+def _sign_step(name, lad, k):
+    """How rung k compares with the unlinked rung 1 across the ladders, in words."""
+    n = len(lad)
+    up, down = sum(l[k] > l[1] for l in lad), sum(l[k] < l[1] for l in lad)
+    c = {"raises it": up, "lowers it": down, "ties": n - up - down}
+    word, top = max(c.items(), key=lambda kv: kv[1])
+    return f"{name} {word}" if top == n else f"{name} {word} on {top}/{n}"
+
+
 def fig_sign(d, out):
-    """Each SIGN ladder's change from its unlinked rung, averaged, with 95% intervals."""
-    panels = [("lcs", "Our score: LCS at the verdict world", BLUE),
-              ("lcs_assert", "LCS at the asserted world", GRAY)]
+    """Each SIGN ladder's change from its unlinked rung, averaged, with 95% intervals: the three
+    members (columns) at the verdict world (top row) and the asserted world (bottom row)."""
+    rungs = sign_member_rungs(d)
+    members = [("cs", "CS"), ("lcs", "LCS"), ("ces", "CES")]
+    worlds = [("", "verdict world", BLUE), ("_assert", "asserted world", GRAY)]
     xs = [0, 1, 2]
     names = ["derives\nthe falsehood", "no link", "refutes\nthe falsehood"]
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.6), gridspec_kw={"wspace": 0.35})
-    for ax, (ro, title, col) in zip(axes, panels):
-        lad = d["sign_rungs"][ro]
-        stats = [boot_mean([l[k] - l[1] for l in lad], seed=k) for k in xs]
-        m = [s[0] for s in stats]
-        ax.axhline(0, color=AXIS, lw=0.8, zorder=1)
-        for x, (mean, lo, hi) in zip(xs, stats):
-            if x != 1:
-                ax.plot([x, x], [lo, hi], color=col, lw=1.4, solid_capstyle="round", zorder=2)
-        ax.plot(xs, m, color=col, lw=2, solid_capstyle="round", zorder=2)
-        ax.scatter(xs, m, s=30, color=col, edgecolor="white", linewidth=1.0, zorder=3)
-        if m[0] < 0 < m[2]:
-            verdict = "derivation lowers it, refutation raises it"
-        elif m[0] > 0 > m[2]:
-            verdict = "the reverse of the declared order"
-        else:
-            verdict = "derivation does not lower it" if m[0] >= 0 else "not as declared"
-        ax.set_title(f"{title}\n{verdict}", fontsize=7.0, color=INK, loc="left", pad=3)
-        ax.set_xticks(xs)
-        ax.set_xticklabels(names, fontsize=6.3, color=INK2)
-        ax.set_xlim(-0.3, 2.3)
-        lim = max(abs(v) for st in stats for v in st) * 1.15 or 1
-        ax.set_ylim(-lim, lim)
-        ax.grid(axis="y", color=GRID, lw=0.6)
-        ax.set_axisbelow(True)
-        ax.tick_params(axis="y", labelsize=6.3, colors=INK2)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-    axes[0].set_ylabel("change from the\nunlinked rung", fontsize=6.5)
+    fig, axes = plt.subplots(2, 3, figsize=(7.0, 4.0),
+                             gridspec_kw={"wspace": 0.4, "hspace": 1.05})
+    for r, (suf, wname, col) in enumerate(worlds):
+        for c, (key, mname) in enumerate(members):
+            ax = axes[r][c]
+            lad = rungs[key + suf]
+            stats = [boot_mean([l[k] - l[1] for l in lad], seed=k) for k in xs]
+            m = [s[0] for s in stats]
+            ax.axhline(0, color=AXIS, lw=0.8, zorder=1)
+            for x, (mean, lo, hi) in zip(xs, stats):
+                if x != 1:
+                    ax.plot([x, x], [lo, hi], color=col, lw=1.4, solid_capstyle="round", zorder=2)
+            ax.plot(xs, m, color=col, lw=2, solid_capstyle="round", zorder=2)
+            ax.scatter(xs, m, s=30, color=col, edgecolor="white", linewidth=1.0, zorder=3)
+            verdict = f"{_sign_step('derivation', lad, 0)},\n{_sign_step('refutation', lad, 2)}"
+            ax.set_title(f"{mname} at the {wname}\n{verdict}", fontsize=7.0, color=INK,
+                         loc="left", pad=3)
+            ax.set_xticks(xs)
+            ax.set_xticklabels(names, fontsize=6.3, color=INK2)
+            ax.set_xlim(-0.3, 2.3)
+            lim = max(abs(v) for st in stats for v in st) * 1.15 or 1
+            ax.set_ylim(-lim, lim)
+            ax.grid(axis="y", color=GRID, lw=0.6)
+            ax.set_axisbelow(True)
+            ax.tick_params(axis="y", labelsize=6.3, colors=INK2)
+            for side in ("top", "right"):
+                ax.spines[side].set_visible(False)
+        axes[r][0].set_ylabel("change from the\nunlinked rung", fontsize=6.5)
     fig.savefig(os.path.join(out, "fig_sign.pdf"))
     plt.close(fig)
 
