@@ -69,8 +69,10 @@ def isnum(x):
     return isinstance(x, (int, float)) and not math.isnan(x)
 
 
-def sg(x):  # signed, two decimals, as asap_numbers.tex
-    return "--" if not isnum(x) else ("$+$" if x >= 0 else "$-$") + f"{abs(x):.2f}"
+def sg(x):  # signed, two decimals, as asap_numbers.tex; a value that rounds to zero is $+$0.00
+    if not isnum(x):
+        return "--"
+    return ("$+$" if x >= 0 or f"{abs(x):.2f}" == "0.00" else "$-$") + f"{abs(x):.2f}"
 
 
 def pl(x):  # plain, two decimals

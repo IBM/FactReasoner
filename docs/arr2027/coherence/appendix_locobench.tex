@@ -47,7 +47,7 @@ world. A score passes an Increase pair if it rises and an Invariance pair if it 
 a tolerance for the floating-point noise of exact inference: two values tie when
 $|a-b|\le\sThreeRelTie\cdot\max(|a|,|b|)$. The tolerance is relative, because near-certain mined
 weights pin $\LCS$ near $0$, where real steps are tiny in absolute terms (supplementary material).
-With $\tau=\sThreeTol$ on a $[0,1]$ scale ($\CS$ or $\LCS$), an increase is \emph{resolved} when the
+With $\tau=\sThreeTol$ on a $[0,1]$ scale ($\CS$, $\LCS$ or $\CES$), an increase is \emph{resolved} when the
 score rises by more than $\tau$, and an invariance is kept \emph{within $\tau$} when it moves by at
 most $\tau$; these effect-size views
 (the dark bar segments of Figure~\ref{fig:ladders}a) decide nothing. A tie on an Increase pair is a
@@ -129,7 +129,6 @@ Muse & \pctr{\rqPairMuseCsViolRise} & \pctr{\rqPairMuseCsViolFall} & \pctr{\rqPa
 GLM & \pctr{\rqPairGlmCsViolRise} & \pctr{\rqPairGlmCsViolFall} & \pctr{\rqPairGlmCsKept} & \pctr{\rqPairGlmCsKeptTol} & \pctr{\rqPairGlmLcsSuppRise} & \pctr{\rqPairGlmLcsKept} & \pctr{\rqPairGlmLcsKeptTol} & \pctr{\rqPairGlmClSuppRise} & \pctr{\rqPairGlmClKept} & \pctr{\rqPairGlmClKeptTol} & \pctr{\rqPairGlmCcountKept} \\
 gpt-oss & \pctr{\rqPairOssCsViolRise} & \pctr{\rqPairOssCsViolFall} & \pctr{\rqPairOssCsKept} & \pctr{\rqPairOssCsKeptTol} & \pctr{\rqPairOssLcsSuppRise} & \pctr{\rqPairOssLcsKept} & \pctr{\rqPairOssLcsKeptTol} & \pctr{\rqPairOssClSuppRise} & \pctr{\rqPairOssClKept} & \pctr{\rqPairOssClKeptTol} & \pctr{\rqPairOssCcountKept} \\
 Llama 3.3 & \pctr{\rqPairLlamaCsViolRise} & \pctr{\rqPairLlamaCsViolFall} & \pctr{\rqPairLlamaCsKept} & \pctr{\rqPairLlamaCsKeptTol} & \pctr{\rqPairLlamaLcsSuppRise} & \pctr{\rqPairLlamaLcsKept} & \pctr{\rqPairLlamaLcsKeptTol} & \pctr{\rqPairLlamaClSuppRise} & \pctr{\rqPairLlamaClKept} & \pctr{\rqPairLlamaClKeptTol} & \pctr{\rqPairLlamaCcountKept} \\
-Nemotron & \pctr{\rqPairNemotronCsViolRise} & \pctr{\rqPairNemotronCsViolFall} & \pctr{\rqPairNemotronCsKept} & \pctr{\rqPairNemotronCsKeptTol} & \pctr{\rqPairNemotronLcsSuppRise} & \pctr{\rqPairNemotronLcsKept} & \pctr{\rqPairNemotronLcsKeptTol} & \pctr{\rqPairNemotronClSuppRise} & \pctr{\rqPairNemotronClKept} & \pctr{\rqPairNemotronClKeptTol} & \pctr{\rqPairNemotronCcountKept} \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{$\CS$, $\LCS$ and $\CES$ on every arm} (\%). ``rise'', ``fall'': $\CS$ on the \rqNViol{} conflict-removing
@@ -226,7 +225,7 @@ re-mining changes a conflict. It keeps more invariances than $\LCS$ on every min
 re-extraction moves supports more than conflicts. On the pairwise arms, whose weights are continuous
 token probabilities, $\LCS$ almost never ties exactly; within $\tau$ it keeps
 \pctr{\rqPairDeepseekLcsKeptTol}--\pctr{\rqPairGlmLcsKeptTol}\% there, and $\CS$
-\pctr{\rqPairNemotronCsKeptTol}--\pctr{\rqPairGlmCsKeptTol}\%. The unweighted conflict count keeps more invariances
+\pctr{\rqPairDeepseekCsKeptTol}--\pctr{\rqPairGlmCsKeptTol}\%. The unweighted conflict count keeps more invariances
 than $\CS$ on every mined arm, a few points more on the strong miners and far more on the weak ones,
 since it ignores weight drift. $\CES$
 keeps about as many invariances as $\LCS$ on every arm, and more within $\tau$ on every mined arm: it
@@ -256,7 +255,8 @@ satisfied, and on GPT-6 graphs $\LCS$'s rate stays within \rfGptSensIncMin--\rfG
 
 \paragraph{Text baselines and judges.}\label{app:loco-baselines} The claim-only baselines tie on
 every pair; length and the cohesion proxies fall about as often as they rise. The discourse-marker count rises on
-\pctr{\rqBCtlMarkersViolRise}\% of the conflict-removing increases, the most of any text baseline.
+\pctr{\rqBCtlMarkersFullViolRise}\% of the conflict-removing increases with the full lexicon of Figure~\ref{fig:ladders}
+(\pctr{\rqBCtlMarkersViolRise}\% with the short one), the most of any text baseline.
 The marker counts solve most \cp{conflict} and \cp{chain} pairs by surface cues, but the full lexicon falls on
 \sThreeBCtlMarkersFullSignFalls{} \cp{sign} pairs, where the derivation's inference marker and the
 refutation's incompatibility marker both push it the wrong way. In the ten-model sweep, verdict-aware
@@ -299,7 +299,7 @@ benchmark's design. Under the benchmark's own definition, where every declared i
 rise, $\CS$ ties on the support-only increases by design: the mean of its rise rate over all
 increases and its invariance rate is \rqGraphGptCsJointAll, level with $\LCS$
 (\rqGraphGptLcsJointAll) and $\CES$ (\rqGraphGptClJointAll) and below the signed count (\rqGraphGptCountJointAll) and the pairwise
-control (\rqFairPairVJointAll). $\CS$ leads only when the support-only increases are left out. These means are pair-level; the
+control (\rqFairPairVJointAll). $\CS$ and the conflict count lead (\rqGraphGptCsJointViol{} and \rqGraphGptCcountJointViol{}, with the pairwise control at \rqFairPairVJointViol) only when the support-only increases are left out. These means are pair-level; the
 companion paper's \emph{joint pass}, the share of increasing ladders whose three rungs are strictly
 ordered, is ladder-level and lower.
 

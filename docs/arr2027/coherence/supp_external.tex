@@ -18,7 +18,7 @@ appendix subsections they extend.
 \paragraph{Settings beyond App.~\ref{app:ext-protocol}.} Claims are sentences for ContraDoc,
 ChatProtect and SummEval, LoCoBench's given claims for its permuted responses, ExpertQA's
 sentence-level claims, and atomized claims for the essays, Webis arguments and Touché comments.
-Mining disables response caching, and $\Lambda$ is computed exactly by variable elimination on each
+Mining disables response caching, and $\Lambda_1$ is computed exactly by variable elimination on each
 connected component. The single-text baselines are the RC and LC proxies and the entity proxy
 (App.~\ref{app:baselines-def}). The matched designs of App.~\ref{app:ext-order} mine every text
 twice in one run, which gives the noise floor of the order paragraph of \S\ref{sec:exp-external}.
@@ -70,8 +70,8 @@ miner's broader semantics, not a measure of recovery of explicitly drawn refutat
 
 \paragraph{Claim count.} On ChatProtect the added sentence is a new claim, which lowers $\pi(\xs)$ and
 so moves $\LCS$ even when it is unlinked. Exactly, $\LCS$ falls on \rtCpDisagreeGpt{} more pairs than
-$\Lambda$, all missed contradictions: $\Lambda$ falls on \rtCpLamDecGpt{} pairs and rises on
-\rtCpLamIncGpt; the largest gap $|\LCS-\sigma(\Lambda)|$ is
+$\Lambda_1$, all missed contradictions: $\Lambda_1$ falls on \rtCpLamDecGpt{} pairs and rises on
+\rtCpLamIncGpt; the largest gap $|\LCS-\sigma(\Lambda_1)|$ is
 \rtCpMaxGapGpt. On ContraDoc the two differ on \rtCdDisagreeGpt{} pairs.
 
 \paragraph{Datasets beyond App.~\ref{app:ext-contra}.} ContraDoc's documents run from a few hundred to
@@ -79,7 +79,7 @@ about 1{,}700 words, and each contradiction is annotated with its type (e.g., co
 negation) and scope (global, local or within one sentence). ChatProtect's sentences were generated
 by ChatGPT, GPT-4, Llama~2 and Vicuna; its pairs come from \aeCpPairs{} unique annotated items, and a
 subset marks which sentence is false. At the all-true world an added contradiction is violated, so it
-lowers $\Lambda$ (Lemma~\ref{lem:edit}).
+lowers $\Lambda_1$ (Lemma~\ref{lem:edit}).
 
 \begin{table*}[!tp]
 \centering\scriptsize
@@ -157,9 +157,9 @@ conditional response and controls.
 \paragraph{Score and baseline comparisons.}
 $\CES$ also falls on nearly every found ChatProtect pair.
 An unlinked new claim can move non-neutral $\LCS$ through $\pi(\xs)$,
-while leaving $\Lambda$, $\CS$ and $\CES$ unchanged. Differences on
+while leaving $\Lambda_1$, $\CS$ and $\CES$ unchanged. Differences on
 missed pairs therefore do not establish contradiction sensitivity; for changing-claim
-comparisons, $\Lambda$ ignores unlinked claims (App.~\ref{app:ext-lambda}). On ContraDoc, the cohesion proxies usually rise
+comparisons, $\Lambda_1$ ignores unlinked claims (App.~\ref{app:ext-lambda}). On ContraDoc, the cohesion proxies usually rise
 after insertion, while G-Eval falls on \extCdJudgeDec{} pairs and never rises:
 contradiction sensitivity alone does not distinguish logical from discourse coherence.
 
@@ -342,12 +342,6 @@ agree less often. Twenty samples per document reduce this variability only partl
 \subsubsection{Essays}
 \label{supp:asap}
 
-\paragraph{Reweighting.} Weighting the essays to the prompt's score distribution lowers the partial
-correlation of $\LCS$ to \rvAsapIpwLcs{} \asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} and leaves the
-mined scores and G-Eval as close to one another as before.
-
-\paragraph{Pilot.} A held-out pilot of \asapPilotN{} essays, excluded from every reported
-result, informed the design.
 \paragraph{Data.} ASAP~2.0 \citep{crossley2025asap} has source-based persuasive essays by students
 in grades 6--10, each scored holistically from 1 (little mastery) to 6 (clear and consistent
 mastery) on a rubric that covers critical thinking, the use of evidence from the source,
@@ -358,6 +352,9 @@ emotions in class is valuable. We drew \asapPerLevel{} essays per score level, \
 all, from the released training and test files, stratified within each level by length quartile
 so that each level keeps its natural spread of lengths. The essays have \asapWordsMin--\asapWordsMax{}
 words.
+
+\paragraph{Pilot.} A held-out pilot of \asapPilotN{} essays, excluded from every reported
+result, informed the design.
 
 \begin{figure*}[t]
 \centering
@@ -382,7 +379,7 @@ except on the \rnAsWithConflict{} essays with a mined conflict.}
 \item \textbf{Relations.} The graph-level miner (GPT-6, $k=5$, the taxonomy of
   Table~\ref{tab:couplings}) finds \asapRelations{} relations, \asapRelationsMean{} per essay:
   \asapSenseEvidence\% \sense{Evidence}, \asapSenseCauseEffect\% \sense{Cause-Effect} and
-  \asapSenseRestatement\% \sense{Restatement}, with almost no \sense{Refutation}. $\Lambda$ is
+  \asapSenseRestatement\% \sense{Restatement}, with almost no \sense{Refutation}. $\Lambda_1$ is
   computed exactly by variable elimination on each connected component (the largest has
   \asapLargestComp{} claims; induced width at most \asapMaxWidth), with flat priors.
 \end{itemize}
@@ -403,7 +400,7 @@ claims & \asapRhoClaims\asapCI{\asapRhoClaimsLo}{\asapRhoClaimsHi} & \asapParCla
 relations & \asapRhoRelations\asapCI{\asapRhoRelationsLo}{\asapRhoRelationsHi} & \asapParRelations\asapCI{\asapParRelationsLo}{\asapParRelationsHi} & \asapPwjRelations\asapCI{\asapPwjRelationsLo}{\asapPwjRelationsHi} & \aeAsapIpwRelations \\
 \midrule
 $\CS$, all true & \asapRhoCsAsserted\asapCI{\asapRhoCsAssertedLo}{\asapRhoCsAssertedHi} & \asapParCsAsserted\asapCI{\asapParCsAssertedLo}{\asapParCsAssertedHi} & \asapPwjCsAsserted\asapCI{\asapPwjCsAssertedLo}{\asapPwjCsAssertedHi} & \asapIpwCsAsserted\asapCI{\aiAsapIpwCsLo}{\aiAsapIpwCsHi} \\
-$\LCS$, all true & \asapRhoLcsAsserted\asapCI{\asapRhoLcsAssertedLo}{\asapRhoLcsAssertedHi} & \asapParLcsAsserted\asapCI{\asapParLcsAssertedLo}{\asapParLcsAssertedHi} & \asapPwjLcsAsserted\asapCI{\asapPwjLcsAssertedLo}{\asapPwjLcsAssertedHi} & \aeAsapIpwLcsAsserted\asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} \\
+$\LCS$, all true & \asapRhoLcsAsserted\asapCI{\asapRhoLcsAssertedLo}{\asapRhoLcsAssertedHi} & \asapParLcsAsserted\asapCI{\asapParLcsAssertedLo}{\asapParLcsAssertedHi} & \asapPwjLcsAsserted\asapCI{\asapPwjLcsAssertedLo}{\asapPwjLcsAssertedHi} & \aeAsapIpwLcsAsserted\asapCI{\aiAsapIpwLcsLo}{\aiAsapIpwLcsHi} \\
 $\CES$, all true & \asapRhoLinAsserted\asapCI{\asapRhoLinAssertedLo}{\asapRhoLinAssertedHi} & \asapParLinAsserted\asapCI{\asapParLinAssertedLo}{\asapParLinAssertedHi} & \aeAsapPwjLinAsserted\asapCI{\aeAsapPwjLinAssertedLo}{\aeAsapPwjLinAssertedHi} & \aeAsapIpwLinAsserted\asapCI{\aiAsapIpwCesLo}{\aiAsapIpwCesHi} \\
 \midrule
 RC proxy & \asapRhoDiscourseRc\asapCI{\asapRhoDiscourseRcLo}{\asapRhoDiscourseRcHi} & \asapParDiscourseRc\asapCI{\asapParDiscourseRcLo}{\asapParDiscourseRcHi} & & \aeAsapIpwDiscourseRc \\
@@ -452,11 +449,11 @@ levels: the prompt has \aeAsapPop{} essays in the release, with
 \aeAsapPopOne, \aeAsapPopTwo, \aeAsapPopThree, \aeAsapPopFour,
 \aeAsapPopFive{} and \aeAsapPopSix{} at levels 1--6, respectively. Weighting each essay by its level's share of the
 release over its share of the sample, with weighted ranks and weighted least squares, the partial
-correlation after length is \rvAsapIpwLcs{} \asapCI{\rvAsapIpwLcsLo}{\rvAsapIpwLcsHi} for $\LCS$
-(1{,}000 resamples within level), \rvAsapIpwRel{} for the relation count
-and \rvAsapIpwGeval{} for G-Eval; the last column of Table~\ref{tab:asap-corr} gives every
+correlation after length is \aeAsapIpwLcsAsserted{} \asapCI{\aiAsapIpwLcsLo}{\aiAsapIpwLcsHi} for $\LCS$
+(1{,}000 resamples within level), \aeAsapIpwRelations{} for the relation count
+and \aeAsapIpwGeval{} for G-Eval; the last column of Table~\ref{tab:asap-corr} gives every
 row. Reweighting lowers the partial correlations of the mined scores and of G-Eval ($\LCS$ from
-\asapParLcsAsserted{} to \rvAsapIpwLcs) and leaves them as close to one another as before; those of
+\asapParLcsAsserted{} to \aeAsapIpwLcsAsserted) and leaves them as close to one another as before; those of
 the cohesion proxies change little.
 
 \paragraph{The other scores.} Beyond App.~\ref{app:asap} (where the residual after the relation
@@ -487,8 +484,8 @@ correlates with the score at \asapRhoWords. $\LCS$ grows with length too, for me
   \asapRhoClaims), so the miner has more pairs to link and finds more relations;
 \item with every claim true, every relation it finds is a support unless it is a conflict, and
   conflicts are rare (\asapConfAsserted{} in all \asapEssays{} essays);
-\item each support adds a positive term to $\Lambda$ (Lemma~\ref{lem:edit}), so more relations push
-  $\Lambda$, and with it $\LCS$, upwards.
+\item each support adds a positive term to $\Lambda_1$ (Lemma~\ref{lem:edit}), so more relations push
+  $\Lambda_1$, and with it $\LCS$, upwards.
 \end{itemize}
 A long but mediocre essay can therefore outscore a short, tight one simply because it contains more
 linked claims, and a raw correlation between $\LCS$ and the score cannot tell whether $\LCS$ tracks
@@ -496,7 +493,7 @@ quality or only the amount of text. We ask a narrower question instead: among es
 length, do the higher-scored ones have higher $\LCS$?
 
 \paragraph{Source verification.} A separate
-exploratory committee check (GPT-6.1, Gemini~3.1 Pro and Claude Opus~5.5;
+committee check (GPT-6.1, Gemini~3.1 Pro and Claude Opus~5.5;
 majority of three, source article only) labels factual claims against the
 article. Setting contradicted claims false leaves the partial
 correlation nearly unchanged (\asapParLcsSource); also setting factual claims
@@ -506,7 +503,7 @@ true by scoring convention in both settings. Only \asapLabContradicted{} of
 establish a benefit from factual verification for this essay comparison.
 
 \paragraph{The ceiling on good essays.} From level 4 up the median $\LCS$ is at
-least $\asapLvlFourLcsAsserted$, and the ordering there rests on small differences. $\Lambda$,
+least $\asapLvlFourLcsAsserted$, and the ordering there rests on small differences. $\Lambda_1$,
 the log probability ratio, far from its bound, gives the same correlations
 ($\rho=\asapRhoLambdaAsserted$ and $\asapParLambdaAsserted$ after length, against
 $\asapRhoLcsAsserted$ and $\asapParLcsAsserted$); the essays have different claim sets, so this is
@@ -532,7 +529,7 @@ only to resolve references. The graph-level miner then mines relations, with GPT
 miner, DeepSeek with its reasoning on. The three-model committee labels every claim, with
 general knowledge and the full text in view, as \emph{true}, \emph{false}, \emph{unverifiable} or
 \emph{opinion}; the majority label decides. The \emph{all-true world} sets every claim to 1, and the
-\emph{verdict world} sets the claims labelled false to 0; opinions and unverifiable claims stay 1 in both. This exploratory convention differs from
+\emph{verdict world} sets the claims labelled false to 0; opinions and unverifiable claims stay 1 in both. This convention differs from
 the binary-verifier convention in \S\ref{sec:setup}; it is not evidence that those claims are true. The committee prompt was fixed after the pilot; factual generalizations are
 treated as factual claims even when expressed in loaded language. The baselines
 are word count, the number of mined relations, factual precision (the share of factual claims not
@@ -815,8 +812,8 @@ Supplying expert verdicts weakens $\LCS$'s association with relation count;
 at those verdicts, it is strongly negatively associated with violated-relation
 count. \emph{This experiment does not establish that $\LCS$ detects incorrect
 claims better than the other scores.} Every selected answer already contains
-an incorrect claim, the expert verdicts are inputs to the scores, and all three
-scores track the violation count by construction. Moreover, an incorrect
+an incorrect claim, the expert verdicts (one expert's labels per answer) are inputs to the scores,
+and all three scores track the violation count by construction. Moreover, an incorrect
 claim need not participate in a violated relation. The evidence therefore
 describes how $\LCS$ responds to supplied verdicts, without measuring
 comparative factual-error detection; agreement with human coherence ratings on \hsBAnswers{} answers
@@ -847,13 +844,6 @@ experts left \evMissedUnrevisedN{} of these \evMissedN{} claims unrevised, and t
 them touching a claim the experts do not label correct. \pctr{\rbNatHasConflictExpert}\% of the
 answers have a relation that conflicts with the expert verdicts, against none at the all-true world,
 and no relation set is unsatisfiable.
-
-\paragraph{Associations at the expert verdicts.} At these
-verdicts $\LCS$ is close to uncorrelated with relation count, $\CES$ stays weakly positively
-associated with it and $\CS$ is negatively associated, and all three are strongly negatively
-associated with the number of violated relations. \emph{This does not establish that $\LCS$ detects incorrect claims better than the other
-scores:} every selected answer contains an incorrect claim, the verdicts are inputs to the scores,
-and the evidence rests on one expert's labels per answer.
 
 \paragraph{Where the falls occur.}\label{supp:eqa-cells} The inserted sentence adds a relation
 forbidding ($T$ true, conclusion false), so $\CS$ can fall only when the verdicts put the pair in

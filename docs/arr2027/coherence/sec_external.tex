@@ -3,11 +3,11 @@
 
 We evaluate on ContraDoc \citep{contradoc}, ChatProtect \citep{mundler2024}, 
 SummEval \citep{summeval}, ASAP~2.0 \citep{crossley2025asap}, Webis \citep{gienapp2020}, 
-and ExpertQA \citep{expertqa}. We treat sentences as claims (atomic claims for essays 
-and arguments). Only ExpertQA provides claim-level verdicts; elsewhere, we assume all 
+and ExpertQA \citep{expertqa}, treating sentences as claims (atomic claims for essays 
+and arguments). Only ExpertQA provides expert claim-level verdicts; elsewhere, we assume all 
 claims are true, making entailments supports and contradictions conflicts. These datasets lack 
 responses differing solely in their relations, and their human labels target other properties. 
-Consequently, Theorem~\ref{thm:mono} does not apply: sentence insertion changes the 
+So Theorem~\ref{thm:mono} does not apply: sentence insertion changes the 
 claim set, correlations compare distinct texts, and reordering may alter the mined graph.
 Figure~\ref{fig:natural} summarizes the results.
 
@@ -25,30 +25,30 @@ Figure~\ref{fig:natural} summarizes the results.
 \centering
 \includegraphics[width=\textwidth]{figures/fig_natural.pdf}
 \caption{\textbf{CS reacts to contradictions and to nothing else} (GPT-6 graph-level miner,
-every claim true, $\tau=\aeTau$). (a) Falls when a sentence is added; (b) texts kept within $\tau$
-when paragraphs (ContraDoc: sections) are permuted or re-mined; (c) Spearman $\rho$ with rated quality (ASAP: partial,
-beyond length), 95\% bootstrap intervals. Gray: references.}
+every claim true, $\tau=\aeTau$; gray: references). (a) Falls when a sentence is added; (b) texts kept within $\tau$
+when paragraphs (ContraDoc: sections) are permuted (bars) or re-mined (ticks; G-Eval: re-judged); (c) Spearman $\rho$ with rated quality (ASAP: partial,
+beyond length), 95\% bootstrap intervals.}
 \label{fig:natural}
 \end{figure*}
 
 % Percent of #1 out of #2, rounded to the nearest integer as in Fig. 3a.
 \providecommand{\aePct}[2]{\the\numexpr#1*100/#2\relax}
-\paragraph{Contradictions.} $\CS$ penalizes almost every contradiction the miner finds, so the
-miner's recall limits it. When the miner detects an incompatibility involving the inserted sentence,
+\paragraph{Contradictions.} $\CS$ penalizes almost every contradiction the miner finds, so recall
+limits it. When the miner detects an incompatibility involving the inserted sentence,
 $\CS$ falls by more than $\tau$ on \rnCsCdFoundFallPct\% of ContraDoc pairs and
 \rnCsCpFoundFallPct\% of ChatProtect pairs (Figure~\ref{fig:natural}a), and it never moves on a
 consistent insertion, where the other members mostly rise because the sentence adds support. The
-miner, however, finds only \extCdRecallInsertGpt\% and \extCpConfStrongGpt\% of the insertions, so
+miner, however, finds only \extCdRecallInsertGpt\% and \extCpConfStrongGpt\% of the insertions, and
 over all pairs $\CS$ falls on \rnCsCdAllFallPct\% and \rnCsCpAllFallPct\% ($\LCS$:
 \pctr{\rcCdAllLcsFallPct}\% and \pctr{\rcCpAllLcsFallPct}\%), below a direct GPT-6 contradiction
 prompt (\pctr{\rcCdAllDetFlagFallPct}\% and \pctr{\rcCpAllDetFlagFallPct}\%, with
 \pctr{\rcCpCtlDetFlagFallPct}\% false alarms on consistent controls); G-Eval also falls on
 \pctr{\rcCpCtlGevalFallPct}\% of the controls (App.~\ref{app:ext-contra}). A dedicated incompatibility
-detector that adds the missing conflicts raises $\CS$'s rates to \pctr{\imCsCdCombinedPct}\% and
-\pctr{\imCsCpCombinedPct}\% (supplement).
+detector adding the missing conflicts raises $\CS$ to \pctr{\imCsCdCombinedPct}\% and
+\pctr{\imCsCpCombinedPct}\% (supplementary material).
 
 \paragraph{Discourse coherence and order.} Our scores measure logical rather than discourse coherence. On
-SummEval, neither $\CS$ ($\rho=\rnSeCsRho$), nor $\LCS$ ($\rho=\extSeRhoCohGpt$) tracks expert discourse coherence
+SummEval, none of $\CS$, $\LCS$ and $\CES$ ($\rho=\rnSeCsRho$, $\extSeRhoCohGpt$, $\rnSeClRho$) tracks expert discourse coherence
 ratings, unlike G-Eval ($\rho=\extSeJudgeRhoCoh$). Only \rnSeWithConflict{} of
 \rnSeN{} summaries contain a mined conflict, leaving $\CS$ nearly constant. Experts also penalize redundancy
 ($\rho=\extSeCountRestateRhoCohGpt$ for the number of restatements), whereas $\LCS$ and $\CES$
@@ -62,21 +62,21 @@ re-extraction changes their support terms. G-Eval preserves \extLmJudgePermInv\%
 
 
 \paragraph{Essay and argument quality.} $\LCS$ tracks essay quality beyond length. On \asapEssays{} ASAP~2.0
-essays, where word count alone correlates with scores at $\rho=\asapRhoWords$, $\LCS$ achieves a partial 
-correlation of \asapParLcsAsserted{} after controlling for length (Figure~\ref{fig:natural}c), comparable
-with relation count (\asapParRelations) and G-Eval (\asapParJudgeGevalGptSixSol). This signal largely reflects
+essays, where word count alone correlates with scores at $\rho=\asapRhoWords$, $\LCS$ and $\CES$ achieve partial 
+correlations of \asapParLcsAsserted{} and \rnAsClPar{} after controlling for length (Figure~\ref{fig:natural}c), comparable
+with relation count (\asapParRelations) and G-Eval (\asapParJudgeGevalGptSixSol). This largely reflects
 mined support density, a known quality predictor \citep{ghosh2016,wachsmuth2016,nguyen2018}, but 
-$\LCS$ retains \asapRobWordsRelations{} after also controlling for relation count (Apps.~\ref{app:argq}). 
-In contrast, $\CS$ provides no signal beyond length (partial $\rho=\rnAsCsPar$), as only \rnAsWithConflict{} essays 
-contain a mined conflict.
+$\LCS$ retains \asapRobWordsRelations{} after also removing relation count (App.~\ref{app:argq}). 
+$\CS$ adds nothing beyond length (partial $\rho=\rnAsCsPar$): only \rnAsWithConflict{} essays 
+have a mined conflict.
 
 \paragraph{Verdicts on natural text.} With correct verdicts, $\CS$ separates false derivations from
-valid ones in natural text, but end to end it is only as good as the verifier. In \rbNAnswers{} ExpertQA
+valid ones, but end to end it is only as good as the verifier. In \rbNAnswers{} ExpertQA
 answers with expert labels, we insert ``That $F$ follows from the fact that $T$.'' for an
 incorrect $F$ and a correct $T$, or a correct conclusion; the miner extracts every insertion.
 At the expert verdicts $\CS$ falls on \pctr{\rbDfExpCsFall}\% of false and
-\pctr{\rbDtExpCsFall}\% of true derivations, more selectively than the 1--5 judge with verdicts
-(\pctr{\rbJudgeAbsDfFall}\% and \pctr{\rbJudgeAbsDtFall}\%),
+\pctr{\rbDtExpCsFall}\% of true derivations (judges with verdicts: 1--5,
+\pctr{\rbJudgeAbsDfFall}\% and \pctr{\rbJudgeAbsDtFall}\%; pairwise, \pctr{\rbJudgePairDfFall}\% and \pctr{\rbJudgePairDtFall}\%),
 but never when every claim is read as true. With GPT-6 or FactReasoner verdicts, which flag
 \pctr{\rbDfVerFlagsFPct}\% and \pctr{\fqVerFFlag}\% of false conclusions, $\CS$ falls on
 \pctr{\rbDfPipeCsFall}\% and \pctr{\fqDfHardCsFall}\% of false and \pctr{\rbDtPipeCsFall}\% and
@@ -93,14 +93,17 @@ judgments; right: each score's agreement with item majorities.}
 \label{fig:human}
 \end{figure}
 
-\hxReadersWordCap{} annotators compared \hxItemsA{} pairs of responses with the same claims, each
-marked true or false, that differ in one edit (\hxItemsNaive{} more without our definition of logical
-coherence), choosing the better version or ``about equal''. They penalize conflicts but do not credit
-support (Figure~\ref{fig:human}): deriving a false claim from a true one is judged worse in
-\hxSignDeriveLcs\% of judgments (\hxNaiveSignDeriveLcs\% without the definition), added support is
-mostly ``about equal'' (\hxPaddingTie--\hxRepetitionTie\%), and non-sequiturs and inferences between
-false claims, which every score counts as satisfied, are rejected more often than accepted. Scored
-against the item majorities (1 for a match, $\frac12$ if one side ties), all coherence scores match
-them on the sign-rule items (deriving $F$ from $T$), but only $\CS$ matches the ties on the five edits that add support to one version
-(\rhMeanSuppLinf\%, against \rhMeanSuppLcs\% for $\LCS$ and \rhMeanSuppLin\% for $\CES$; over the five pre-specified edit types, \rtHsMeanHypLinfStrict, \rtHsMeanHypLcsStrict{} and \rtHsMeanHypLinStrict\%; App.~\ref{app:human}). Agreement among annotators is low
-($\alpha_K=\hsAlphaA$), so only strong preferences are detectable.
+\hxReadersWordCap{} annotators, three or four per pair, compared \hxItemsA{} pairs of responses with the same
+claims, each marked true or false, that differ in one edit (\hxItemsNaive{} more without our
+definition), choosing the better version or ``about equal''. They penalize
+conflicts but do not credit support (Figure~\ref{fig:human}): deriving a false claim from a true one
+is judged worse in \hxSignDeriveLcs\% of judgments (\hxNaiveSignDeriveLcs\% without the definition),
+added or restated support is ``about equal'' in most judgments (\hxPaddingTie--\hxRepetitionTie\%),
+and non-sequiturs and inferences between false claims, which every score counts as satisfied, are
+rejected more often than accepted. Scored against the item majorities (1 for a match, $\frac12$ if
+one side ties), all three scores match them when $F$ is derived from $T$, but
+only $\CS$ matches the ties on the five edits that add support to one version
+(\rhMeanSuppLinf\%, against \rhMeanSuppLcs\% for $\LCS$ and \rhMeanSuppLin\% for $\CES$; over the
+five hypothesized edit types, \rtHsMeanHypLinfStrict, \rtHsMeanHypLcsStrict{} and
+\rtHsMeanHypLinStrict\%; App.~\ref{app:human}). Agreement among
+annotators is low ($\alpha_K=\hsAlphaA$), so only strong preferences are detectable.

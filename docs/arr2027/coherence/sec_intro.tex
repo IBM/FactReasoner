@@ -29,25 +29,25 @@ evaluated at the \emph{committed world} supplied by a factuality pipeline. We de
 ordering over relation graphs and derive a family of scores based on power means that respects 
 this ordering. Controlled by a single parameter, these scores penalize violated relations but 
 differ in how they reward supported ones: the \emph{Clause Evidence Score} (CES) grants full credit, 
-the \emph{Logical Coherence Score} (LCS) grants diminishing credit based on the weight of 
-evidence \citep{good1950}, and the \emph{Consistency Score} (CS) grants none.
+the \emph{Logical Coherence Score} (LCS) grants diminishing credit by the weight of 
+evidence \citep{good1950}, and the \emph{Consistency Score} (CS) none while relations are satisfiable.
 
 Our contributions are:
 \begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
 \item \textbf{A framework} (\S\ref{sec:framework}) for measuring the logical coherence of long-form responses
 using a probabilistic representation of relation graphs.
 We prove that the proposed scores are monotone under the coherence order for any relation graph and claim prior, 
-invariant to equivalent encodings of relations, and additive over independent parts of the response.
+invariant to equivalent encodings of relations, and (in log form) additive over independent parts.
 \item \textbf{An empirical evaluation} (\S\ref{sec:eval}) on the synthetic LoCoBench, natural text and a human study.
 Given gold claims and verdicts and GPT-6 relations, all three scores increase on
 \pctr{\rqGraphGptCsViolRise}\% of LoCoBench edits that remove a conflict. LCS and CES,
 which credit support, also rise on \pctr{\rqGraphGptLcsSuppRise}--\pctr{\rqGraphGptClSuppRise}\% of edits
 that only add an inference, but are less stable: both are unchanged on only \pctr{\rqGraphGptLcsKept}\% of
 rewordings and reorderings, against \pctr{\rqGraphGptCsKept}\% for CS and at most
-\pctr{\rqFairAbsKept}\% for GPT-6 judges given the verdicts. On natural text, all three scores penalize the
+\pctr{\rqFairAbsKept}\% for single-response GPT-6 judges with verdicts. On natural text, all three scores penalize the
 contradictions the miner finds and, at expert verdicts, false derivations; LCS and CES also track essay quality.
-Annotators penalize violations but do not reward support; on the five pre-specified edit types, CS
-agrees with their majorities in \rtHsMeanHypLinfStrict\% of cases, LCS in \rtHsMeanHypLcsStrict\%.
+Annotators penalize violations and ignore support; averaged over five edit types, CS
+matches their majority \rtHsMeanHypLinfStrict\% of the time, CES \rtHsMeanHypLinStrict\%, LCS \rtHsMeanHypLcsStrict\%.
 \end{itemize}
 
 %The appendix and supplementary material include additional details and experimental results.

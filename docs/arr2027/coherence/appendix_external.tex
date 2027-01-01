@@ -22,7 +22,7 @@ This appendix follows \S\ref{sec:exp-external}. After the data and protocol
 detected contradictions (App.~\ref{app:ext-contra}), discourse coherence
 (App.~\ref{app:ext-logical}), paragraph reordering (App.~\ref{app:ext-order}), and essay and
 argument quality (App.~\ref{app:argq}). App.~\ref{app:ext-further} reads the verdict world where
-verdicts exist. Figure~\ref{fig:natural} shows $\CS$ on three of these tests. The supplementary material gives the full tables, the second miner's results and a
+verdicts exist. Figure~\ref{fig:natural} shows the three members on three of these tests. The supplementary material gives the full tables, the second miner's results and a
 dedicated incompatibility detector.
 
 %% ----------------------------------------------------------------------------
@@ -73,11 +73,6 @@ relation count as well; Webis partial $\rho$ \rtWebisParLam{} and matched-pair a
 \rtAsapMaxGap{} on ASAP. ContraDoc pairs differ by one claim and change on \rtCdDisagreeGpt{} pairs;
 ChatProtect is discussed in App.~\ref{app:ext-contra}.
 
-\paragraph{Status of the analyses.} All natural-text analyses are exploratory: the found/missed
-splits, the effect-size views at $\tau$, the clustered comparisons, the contradiction baselines, the
-dedicated detector of the supplementary material, and the essay and argument-quality analyses explain
-the main results rather than confirm them.
-
 %% ----------------------------------------------------------------------------
 \subsection{Detected Contradictions Lower the Scores}
 \label{app:ext-contra}
@@ -101,7 +96,9 @@ found contradiction lowers $\LCS$ beyond $\tau$ (median $\extCpEffFoundMedianGpt
 contradictions, like consistent additions, more often raise it, since they can receive mined
 supports. Where the contradiction is found, $\CS$ falls beyond $\tau$ on \rnCsCdFoundFallPct\% and
 \rnCsCpFoundFallPct\% of the pairs and $\CES$ on \rnClCdFoundFallPct\% and
-\rnClCpFoundFallPct\% (lower on ContraDoc, whose graphs saturate it near $1$; App.~\ref{app:ces-sat}); on ChatProtect's consistent controls $\CS$ never moves, while $\LCS$ and $\CES$ rise on \rnLcsCpCtlRisePct\% and \rnClCpCtlRisePct\%. With gpt-oss, low recall leaves ChatProtect without an overall direction
+\rnClCpFoundFallPct\% (lower on ContraDoc, whose graphs saturate it near $1$: \rnClCdOrigSat{} of
+the \rnClCdAllN{} originals have $\CES>\rnClSatHi$, as do \rnClCdFoundTieOrigSat{} of the
+\rnClCdFoundTie{} found pairs on which it ties); on ChatProtect's consistent controls $\CS$ never moves, while $\LCS$ and $\CES$ rise on \rnLcsCpCtlRisePct\% and \rnClCpCtlRisePct\%. With gpt-oss, low recall leaves ChatProtect without an overall direction
 ($p=\extCpAssertPOss$); ContraDoc still decreases ($p=\extCdAssertPOss$).
 
 \paragraph{Recall and false alarms.} The GPT-6 miner finds \extCdRecallGpt\% of ContraDoc's
@@ -113,7 +110,8 @@ represent. \extCdFpGpt\% of the clean documents receive a graph alarm. ChatProte
 are benchmark alarms, not independent precision judgments.
 
 \paragraph{Contradiction baselines.} Table~\ref{tab:contra-base} compares $\CS$, $\LCS$ and
-$\CES$ with three detectors on the same pairs (G-Eval: one run, on a sample of ChatProtect): a direct GPT-6 prompt for the
+$\CES$ with three detectors on the same pairs (G-Eval: one run, on a sample of ChatProtect;
+denominators in the caption): a direct GPT-6 prompt for the
 probability that the text contradicts itself (one run; prompt in the supplementary material), read
 as a flag at 50 or as a probability; G-Eval; and an NLI detector (\rcNliModel), the maximum
 contradiction probability over sentence pairs. The direct prompt is the strongest detector; read as
@@ -145,7 +143,8 @@ NLI maximum & \pctr{\rcCdAllNliFallPct} & \pctr{\rcCpAllNliFallPct} & \pctr{\rcC
 \caption{\textbf{Contradiction detectors against the members} $\CS$, $\LCS$ and $\CES$ (falls
 beyond $\tau=\rcTau$ on each score's own scale; ``Controls'': ChatProtect's consistent insertions,
 where a fall is a false alarm). G-Eval: \rcCpAllGevalN{} of \rcCpAllGevalPop{}
-ChatProtect pairs.}
+ChatProtect pairs, a seeded random sample; direct prompt: \rcCdAllDetN{} of \rcCdAllDetPop{}
+ContraDoc pairs (the provider's content filter blocked the rest); every other cell uses all pairs.}
 \label{tab:contra-base}
 \end{table}
 
@@ -155,7 +154,8 @@ ChatProtect pairs.}
 
 This discriminant check, which a constant would pass, shows only what the members are not. $\LCS$
 is close to uncorrelated with rated coherence, $\rho=\extSeRhoCohGpt$
-\asapCI{\extSeRhoCohGptLo}{\extSeRhoCohGptHi} (G-Eval: $\rho=\extSeJudgeRhoCoh$), although the interval
+\asapCI{\extSeRhoCohGptLo}{\extSeRhoCohGptHi} (G-Eval, on the \rnSeJudgeN{} summaries it scored:
+$\rho=\extSeJudgeRhoCoh$ \asapCI{\rnSeJudgeRhoLo}{\rnSeJudgeRhoHi}), although the interval
 crosses $-0.1$, so equivalence to zero is not established ($\CES$: $\rho=\rnSeClRho$;
 $\CS$, with a mined conflict in only \rnSeWithConflict{} summaries: $\rnSeCsRho$). \extSeEmptyGpt\% of the summaries have no
 relation and score $\frac12$; on the \extSeNonEmptyNGpt{} that have one, $\rho=\extSeNonEmptyRhoCohGpt$
@@ -181,10 +181,13 @@ Wikipedia documents with at least three headed sections, permuted by whole secti
 first, each header kept with its section and not a claim). $\LCS$ moves slightly more under
 permutation than under re-mining on both corpora (90\% intervals of the difference in mean change
 [\extLmEqLoGpt, \extLmEqHiGpt] and [\extSecEqLoGpt, \extSecEqHiGpt], both above zero), so a small
-order effect on extraction remains. Within $\tau$, $\CS$ keeps \ormLmPermInvCsGpt\% and
+order effect on extraction remains. On LoCoBench the same holds for $\CS$
+([\ormLmEqLoCsGpt, \ormLmEqHiCsGpt]) and $\CES$ ([\ormLmEqLoClGpt, \ormLmEqHiClGpt]); on ContraDoc
+both intervals include zero ([\ormSecEqLoCsGpt, \ormSecEqHiCsGpt] and [\ormSecEqLoClGpt, \ormSecEqHiClGpt]). Within $\tau$, $\CS$ keeps \ormLmPermInvCsGpt\% and
 \ormSecPermInvCsGpt\% of the permuted texts (re-mined: \ormLmNoiseInvCsGpt\% and \ormSecNoiseInvCsGpt\%),
 $\LCS$ \extLmPermInvGpt\% and \extSecPermInvGpt\% (\extLmNoiseInvGpt\% and \extSecNoiseInvGpt\%), $\CES$ \ormLmPermInvClGpt\% and \ormSecPermInvClGpt\% (\ormLmNoiseInvClGpt\% and \ormSecNoiseInvClGpt\%), and
-G-Eval \extLmJudgePermInv\% and \extSecJudgePermInv\%. G-Eval keeps far fewer permutations than re-judgements within $\tau$, although
+G-Eval \extLmJudgePermInv\% and \extSecJudgePermInv\% (re-judged: \extLmJudgeNoiseInv\% and
+\extSecJudgeNoiseInv\%; Figure~\ref{fig:natural}b). G-Eval keeps far fewer permutations than re-judgements within $\tau$, although
 its two judgements of one text agree closely (ICC \extLmIccJudgeAll{} and \extSecIccJudgeAll). The
 supplementary material gives the full table.
 
@@ -199,9 +202,9 @@ supplementary material gives the full table.
 ContraDoc identifies its inserted false sentence, ChatProtect labels a subset of pairs, and ExpertQA
 supplies expert claim labels. None of them supplies human logical-coherence ratings. Block~B of the
 human study does, for \hsBAnswers{} ExpertQA answers selected with the same criteria
-(App.~\ref{app:human-results}): $\LCS$ correlates $\hsBRhoLcsV$ with the mean rating at the expert
-verdicts ($\CS$: $\rxCsRho$, exploratory) and $\hsBRhoLcsA$ at the all-true world, and the registered incremental test
-holds: after precision and length $\LCS$ keeps a partial $\rho$ of $\hsBIncLcsV$
+(App.~\ref{app:human-design}): at the expert verdicts, $\CS$ correlates $\rxCsRho$ with the mean
+rating, $\LCS$ $\hsBRhoLcsV$ and $\CES$ $\hsBRhoLinV$ ($\LCS$ at the all-true world: $\hsBRhoLcsA$),
+and the incremental test holds: after precision and length $\LCS$ keeps a partial $\rho$ of $\hsBIncLcsV$
 \asapCI{$\hsBIncLcsVLo$}{$\hsBIncLcsVHi$}, so on these answers the verdict-world reading adds to factual precision.
 
 \paragraph{What the miner calls a contradiction.} Every contradiction the GPT-6 miner draws to the

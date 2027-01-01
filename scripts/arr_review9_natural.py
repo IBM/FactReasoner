@@ -40,6 +40,7 @@ ARM = "graph_gpt6"
 CONF = {"contradiction", "exclusive"}
 TAU = 0.01
 BOOT, SEED = 2000, 20261226
+SAT = 0.01  # CES saturated: outside [SAT, 1 - SAT], as in scripts/arr_ces_saturation_locobench.py
 OUT = os.path.join(REPO, "results", "arr2027_review9", "natural")
 MACROS = os.path.join(REPO, "docs", "arr2027", "coherence", "numbers_r9_natural.tex")
 PREFIX = "rn"
@@ -140,12 +141,21 @@ def contradictions():
             for sc in ("lcs", "cs", "cl"):
                 out[f"{sc}:{ds}:{g}"] = summarize([outcome(*p[sc]) for p in P], rng_cl if sc == "cl" else rng)
             out[f"upos:{ds}:{g}"] = sum(p["u"][1] > 1e-12 for p in P)
+    # CES saturation on ContraDoc (the "saturate" remark of App. C.2): originals whose CES is above
+    # 1 - 0.01, the bound of App. ces-sat, and found pairs whose CES ties at tau from such an original.
+    Cd = [p for p in pairs if p["ds"] == "Cd"]
+    CdF = [p for p in Cd if p["group"] == "Found"]
+    out["clsat:Cd"] = {"orig_sat": sum(p["cl"][0] > 1 - SAT for p in Cd), "n": len(Cd),
+                       "found_tie": sum(outcome(*p["cl"]) == 0 for p in CdF),
+                       "found_tie_sat": sum(outcome(*p["cl"]) == 0 and p["cl"][0] > 1 - SAT for p in CdF),
+                       "found_n": len(CdF)}
     return out
 
 
 def summeval():
     it = X.items("summeval")
     recs, _ = X.records("summeval", ARM)
+    judge = X.baselines("summeval").get("judge_geval@gpt-6-sol", {})
     rows = []
     for iid, x in it.items():
         if iid not in recs:
@@ -153,13 +163,18 @@ def summeval():
         r = X.rels_of(recs[iid])
         rows.append({"group": x["expected"]["family_id"], "lcs": X.lcs_at(x["num_atoms"], r)[0],
                      "cs": cs(x["num_atoms"], r), "cl": cl(x["num_atoms"], r), "coherence": x["expected"]["expert"]["coherence"],
-                     "nconf": sum(q[2] in CONF for q in r), "U": linf(x["num_atoms"], r)[1]})
+                     "nconf": sum(q[2] in CONF for q in r), "U": linf(x["num_atoms"], r)[1],
+                     "judge": judge.get(iid)})
     out = {"n": len(rows), "with_conflict": sum(r["nconf"] > 0 for r in rows),
            "U_pos": sum(r["U"] > 1e-12 for r in rows)}
     G = X.grouped(rows, "group")
     for k in ("lcs", "cs", "cl"):
         f = lambda S, k=k: X.spearman([r[k] for r in S], [r["coherence"] for r in S])  # noqa: E731
         out[f"rho_{k}"], out[f"rho_{k}_ci"] = f(rows), X.boot(f, G)
+    # G-Eval (GPT-6) as in scripts/ext_eval.py (extSeJudgeRhoCoh), with the same family bootstrap.
+    J = [r for r in rows if r["judge"] is not None]
+    fj = lambda S: X.spearman([r["judge"] for r in S], [r["coherence"] for r in S])  # noqa: E731
+    out["judge_n"], out["rho_judge"], out["rho_judge_ci"] = len(J), fj(J), X.boot(fj, X.grouped(J, "group"))
     WC = [r for r in rows if r["nconf"] > 0]
     out["mean_coh_conflict"] = float(np.mean([r["coherence"] for r in WC])) if WC else float("nan")
     out["mean_coh_noconflict"] = float(np.mean([r["coherence"] for r in rows if r["nconf"] == 0]))
@@ -210,6 +225,14 @@ def main() -> int:
         L.append(f"\\newcommand{{\\{PREFIX}{name}}}{{{val}}}")
 
     for key, r in res["contra"].items():
+        if key == "clsat:Cd":
+            m("ClSatHi", f"{1 - SAT:.2f}", "CES saturation bound (upper)")
+            m("ClCdOrigSat", r["orig_sat"], "ContraDoc pairs whose original has CES > 1 - 0.01")
+            # the found ties themselves are rnClCdFoundTie (the Found group above)
+            assert r["found_tie"] == res["contra"]["cl:Cd:Found"]["tie"], r
+            m("ClCdFoundTieOrigSat", r["found_tie_sat"],
+              "ContraDoc found pairs on which CES ties at tau and the original has CES > 1 - 0.01")
+            continue
         if key.startswith("upos:"):
             _, ds, g = key.split(":")
             m(f"{ds}{g}UPos", r, f"{ds} {g}: modified texts with U > 0")
@@ -227,6 +250,10 @@ def main() -> int:
         m(f"Se{t}Rho", fmt(se[f"rho_{k}"]), f"SummEval rho({k}, expert coherence)")
         m(f"Se{t}RhoLo", fmt(se[f"rho_{k}_ci"][0]), "  lower")
         m(f"Se{t}RhoHi", fmt(se[f"rho_{k}_ci"][1]), "  upper")
+    m("SeJudgeN", se["judge_n"], "SummEval summaries with a G-Eval (GPT-6) score")
+    m("SeJudgeRho", fmt(se["rho_judge"]), "SummEval rho(G-Eval, expert coherence)")
+    m("SeJudgeRhoLo", fmt(se["rho_judge_ci"][0]), "  lower")
+    m("SeJudgeRhoHi", fmt(se["rho_judge_ci"][1]), "  upper")
     a = res["asap"]
     m("AsN", a["n"], "ASAP essays")
     m("AsWithConflict", a["with_conflict"], "ASAP essays with a mined conflict")

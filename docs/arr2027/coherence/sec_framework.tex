@@ -25,8 +25,7 @@ claim as true without requiring verdicts (App.~\ref{app:committed}).}
 
 
 Claim verdicts can come from any decompose-then-verify factuality pipeline \citep{factscore,safe,veriscore}, 
-or from FactReasoner's posteriors \citep{factreasoner} thresholded at $\frac12$. Responses sharing the same 
-claims are thus evaluated against the same committed world. In our Voyager example (Figure~\ref{fig:voyager}), 
+or from FactReasoner's posteriors \citep{factreasoner} thresholded at $\frac12$. In our Voyager example (Figure~\ref{fig:voyager}), 
 $\xs=(1,1,1,0,0)$ for both responses. 
 
 Furthermore, we assign each claim an independent prior probability $\pi_i\in(0,1)$ of being true, yielding the product prior 
@@ -105,8 +104,7 @@ and the \emph{strength} $g_r\in [0,1]$ with which it does, clipped below $1$. We
 The \emph{graph-level} miner identifies related pairs of numbered claims, their senses, directions and 
 strength bands in a single call. Across five samples, it retains relations found in a majority of samples, setting $c_r$ to their
 vote share and $g_r$ to the midpoint of their modal (most common) strength band. The \emph{pairwise} miner instead labels pairs of 
-claims within a fixed-size window, deriving $c_r$ and $g_r$ from label-token probabilities \citep{kadavath}. 
-Further details appear in App.~\ref{app:estimation}.
+claims within a fixed-size window, deriving $c_r$ and $g_r$ from label-token probabilities (\citealp{kadavath}; App.~\ref{app:estimation}).
 
 \subsection{The Coherence Markov Random Field}
 \label{sec:mrf}
@@ -149,8 +147,8 @@ $\R\coh\R'$, and \emph{incomparable} otherwise.
 \end{definition}
 
 
-\emph{Elementary improvements} are adding or strengthening a support and 
-removing or weakening a conflict. Each yields $\R'\scoh\R$ when a weight 
+\emph{Elementary improvements} add or strengthen a support or 
+remove or weaken a conflict. Each yields $\R'\scoh\R$ when a weight 
 changes (Lemma~\ref{lem:order}, App.~\ref{app:order}). Removing B's two conflicts 
 and adding A's supports gives $A\scoh B$. In contrast, adding a support and a 
 conflict on disjoint claim pairs can yield incomparable graphs, requiring a scalar score to balance their effects.
@@ -210,8 +208,7 @@ conflict of a jointly satisfiable graph is deleted or lowered.
 % attends more to the competing world that best fits the relations, and a support that leaves this
 % world untouched adds little; $\Lambda_\infty$ credits no support at all (App.~\ref{app:family}).
 
-Every member of the score family $\Lambda_\alpha(\R)$ decomposes the same way into a 
-violation term and a support term, which we describe next:
+Every member splits into a violation term and a support term:
 
 \begin{proposition}[Anatomy]
 \label{prop:anatomy}
@@ -222,8 +219,8 @@ $v_r=\pi(x_{e_r}\in V(\kappa_r))$, through $K_1(\R)=-\log Z_\R$, to
 $K_\infty(\R)=U(\R)=\min_x C_\R(x)$.
 \end{proposition}
 
-Truth values enter every member only through the \emph{violation cost} $C_\R(\xs)$, so changing a
-verdict moves all members alike; the \emph{support} term $K_\alpha$ measures how strongly the relations
+Truth values enter every member only through the \emph{violation cost} $C_\R(\xs)$, so a verdict change
+moves every $\Lambda_\alpha$ equally; the \emph{support} term $K_\alpha$ measures how strongly the relations
 constrain a world drawn from the prior, and $\alpha$ sets its weight.
 
 \textbf{$\alpha\to\infty$: the Consistency Score.} $\Lambda_\infty=U(\R)-C_\R(\xs)\le0$ credits no support while $\R$ stays jointly satisfiable;
@@ -236,7 +233,7 @@ $\CS(\R)=e^{\Lambda_\infty(\R)}=\Phi_\R(\xs)/\max_x\Phi_\R(x)$.
 \end{definition}
 
 When $U(\R)=0$, $\CS=\prod_{r\in\Rcon}(1-p_r)$, the probability that no violated relation holds if
-each holds independently: $1$ when $\xs$ violates nothing, falling with every conflict, blind to
+each holds independently: $1$ when $\xs$ violates nothing, falling with every conflict that keeps $U=0$, blind to
 supports, priors and unlinked claims. 
 
 % No score meeting R1 and R2 can fall when a satisfied relation
@@ -260,16 +257,16 @@ function.
 Since $\PR(\xs)=\pi(\xs)e^{\Lambda_1}$, $\LCS$ is a function of $\Lambda_1$, as $\CS$ is of
 $\Lambda_\infty$. The argument of $\sigma$ is Good's \emph{weight of evidence} \citep{good1950} for $\xs$ against all
 other worlds, so $\LCS$ is the posterior of $\xs$ from even odds: $\frac12$ for $\R=\varnothing$, strictly
-increasing in $\Lambda_1$ (App.~\ref{app:lcs-lambda}); $\Lambda_1$ gives diminishing gains to repeated support (App.~\ref{app:repeated})
-and discounts an inference whose premise another relation makes doubtful (Lemma~\ref{lem:contested}).
+increasing in $\Lambda_1$ (App.~\ref{app:lcs-lambda}); $\Lambda_1$ gains less with each repeated support (App.~\ref{app:repeated})
+and discounts an inference to an otherwise unlinked conclusion whose premise another relation makes doubtful (Lemma~\ref{lem:contested}).
 
 \textbf{$\alpha=0$: the Clause Evidence Score.} We have
 \begin{equation}
 \Llin(\R)=\sum_{r\in\Rsup}w_rv_r-\sum_{r\in\Rcon}w_r(1-v_r),
 \label{eq:llin}
 \end{equation}
-with $v_r$ equal to $\frac14$ for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{} under flat priors,
-takes linear time, but every restated support earns full credit; $\Lambda_1=\Llin-\KL(\pi\,\|\,\PR)$.
+with $v_r$ equal to $\frac14$ for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{} under flat priors.
+It takes linear time, but every restated support earns full credit; $\Lambda_1=\Llin-\KL(\pi\,\|\,\PR)$.
 We report it on $(0,1)$ as:
 
 \begin{definition}[Clause evidence score]
@@ -281,6 +278,5 @@ $\CES(\R)=\sigma\bigl(\Llin(\R)\bigr)=\Phi_\R(\xs)/\bigl(\Phi_\R(\xs)+e^{\E_\pi[
 % mean of $\Phi_\R$, as $\sigma(\Lambda_1)$ is against the arithmetic mean $Z_\R$ and $\CS$ against
 % the maximum (Lemma~\ref{lem:powermean}): $\frac12$ for $\R=\varnothing$, strictly increasing in $\Llin$,
 % and at least $\sigma(\Lambda_1)$. 
-Because $\Llin$ is unbounded, $\CES$ saturates near $1$ on dense graphs, where
-steps fall within the tolerance $\tau$ (App.~\ref{app:ces}).
+Because $\Llin$ is unbounded, $\CES$ saturates near $1$ on dense graphs (App.~\ref{app:ces-sat}).
 Simpler linear-time sums meet neither R1 in general nor R2 (App.~\ref{app:alternatives}).

@@ -66,28 +66,28 @@ only \pctr{\rqGraphGptLcsKept}\% and \pctr{\rqGraphGptClKept}\% of the invarianc
 reordered or reworded response mostly changes its supports, which $\CS$ ignores. At $\tau$, $\CES$
 resolves fewer support-only steps than $\LCS$ (\pctr{\rqGraphGptClSuppRiseTol}\% vs
 \pctr{\rqGraphGptLcsSuppRiseTol}\%) but keeps more invariances (\pctr{\rqGraphGptClKeptTol}\% vs
-\pctr{\rqGraphGptLcsKeptTol}\%), because it saturates near $1$ on dense graphs (App.~\ref{app:ces}).
+\pctr{\rqGraphGptLcsKeptTol}\%), because it saturates near $1$ on dense graphs (App.~\ref{app:ces-sat}).
 
 \paragraph{The family and counts.} Every finite $\alpha$ behaves alike: on GPT-6 graphs
 $\Lambda_\alpha$ rises on \pctr{\rfFmGraphGptTwoIncPct}--\pctr{\rfFmGraphGptQuarterIncPct}\% of all
 increases for $\alpha\in\{0,\frac14,\dots,4\}$ and keeps \pctr{\rfFmGraphGptOneInvPct}\% of the
 invariances (App.~\ref{app:equiv}). Two counts in Figure~\ref{fig:ladders} (shown in orange) are ablations that keep the mined relations
-but drop the score. The unweighted \emph{conflict count}, $\CS$ with all weights equal, matches $\CS$
+but drop the score. The unweighted \emph{conflict count}, $\CS$ with all weights equal, is close to $\CS$
 here (\pctr{\rqGraphGptCcountViolRise}\% and \pctr{\rqGraphGptCcountKept}\%; App.~\ref{app:cs-arms}),
 since LoCoBench's edits add or delete whole relations, but it ignores weights: on ExpertQA
 (\S\ref{sec:exp-external}), where re-mining shifts conflict weights, it falls on
 \pctr{\rbDfExpCcFall}\% of the inserted false derivations against \pctr{\rbDfExpCsFall}\% for $\CS$
 (App.~\ref{app:eqa-verdict}). The \emph{signed count}, supports minus conflicts, keeps
 \pctr{\rqGraphGptCountKept}\% of the invariances; averaged with its rise rate on all declared
-increases, this gives \rqGraphGptCountJointAll{} (App.~\ref{app:split}), more than any of the three
-members. It violates R2, however: rewriting an equivalence as two entailments changes
+increases, this gives \rqGraphGptCountJointAll{}, against \rqGraphGptLcsJointAll--\rqGraphGptClJointAll{} for the three
+members (App.~\ref{app:split}). It violates R2, however: equivalent re-encodings of the relations change
 \rzChangedCountMin--\rzChangedCountMax\% of its decisions and none of $\CS$'s (App.~\ref{app:reencode}). 
 Most of the gain over text baselines and judges thus comes from extracting relations. Our coherence
 scores also use the relation weights, so weakening a conflict raises each of them, while a count moves only
 when a relation appears or disappears.
 
-\paragraph{Baselines and judges.} No text baseline rises on more than
-\pctr{\rqBCtlMarkersViolRise}\% of conflict-removing increases, while factual precision ties on
+\paragraph{Baselines and judges.} No text baseline in Figure~\ref{fig:ladders} rises on more than
+\pctr{\rqBCtlMarkersFullViolRise}\% of conflict-removing increases, while factual precision ties on
 most steps. GPT-6 judges given the verdicts rise on
 \pctr{\rqFairAbsViolRise}--\pctr{\rqFineGptFiveViolRise}\% of these steps and fall
 on \pctr{\rqFineGptFiveViolFall}--\pctr{\rqFairAbsViolFall}\%, but preserve only

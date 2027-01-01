@@ -87,14 +87,23 @@ def load_key():
     return key
 
 
+# The headline analysis uses every annotator's readings, all five treated alike (as in the
+# LoCoBench study, D16); False restores the rater set of deviation 16 (annotators 1-4, annotator 5
+# only as a substitute).
+PRIMARY_ALL = True
+
+
 def registered_view(key, E, excluded):
-    """Deviation 16: the primary rater set. Registered raters' readings are kept; an extra
+    """The headline rater set: every annotator (``PRIMARY_ALL``), or, with ``PRIMARY_ALL`` off,
+    deviation 16's primary rater set. Registered raters' readings are kept; an extra
     rater's reading of an item is kept only where the item has fewer valid readings from its
     registered, non-excluded raters than it was assigned (``annotators`` of the item, or
     ``b2_annotators`` for relation checks)."""
     reg = set(key["registered"])
     out = {a: {blk: dict(v) for blk, v in E[a].items()} for a in E}
     n_sub = Counter()
+    if PRIMARY_ALL:
+        return out, {}
     for x in E:
         if x in reg:
             continue

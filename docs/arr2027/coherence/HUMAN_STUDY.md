@@ -516,6 +516,33 @@ partial ρ 0.31 [0.09, 0.50] (**now holds**; 0.36 [0.11, 0.56] after organizatio
 discriminant 0.42 [0.12, 0.71] (holds, p = 0.004); α 0.59. B2: 92% of mined relations asserted at
 least partly, distractors 31%.
 
+**Update (2027-01-01): all five annotators treated alike; supersedes deviations 16 and 22 for the headline analysis.**
+
+23. *Every reading enters the headline analysis* (user decision, following the LoCoBench study's
+    D16). `PRIMARY_ALL = True` in `scripts/coherence_study_analyze.py` makes `registered_view` return
+    every annotator's readings; every generator (analyze → arr_review9_expertqa → arr_review8_stats
+    → arr_review10_human → coherence_study_results) inherits it. Block A items now have three or four
+    readings (32 and 96 items), B1 answers 12 and 36. The paper no longer separates annotator 5, drops
+    the "all readers" column of `tab_supp_human_b` and the annotator-5-only macros, and the tie-heavy
+    check now drops every annotator with "about equal" on most Block A pairs (3, 4 and 5: 90%, 89%,
+    71%), which leaves annotators 1 and 2 as before. The paper no longer calls the study registered.
+
+Headline analysis with all five annotators (2027-01-01):
+
+| H | Type | Outcome | Holm p |
+|---|---|---|---|
+| H1 | repetition | fails: 19/20 items "about equal", no majority for either version (untestable) | -- |
+| H2 | premise | fails: 15/16 "about equal", untestable | -- |
+| H3 | padding | holds (no item majority for padded: 10 equal, 0 against; 2/12 no majority) | 0.002 |
+| H4 | sign_derive | holds, 12/12 | <0.001 |
+| H5 | selfcon | no direction (2 vs 1 item majorities) | 1.0 |
+
+Mean agreement over H1–H5 (strict): CS 97, CES 81, LCS 61, precision 87. Block B: ρ(LCS, coherence)
+0.38 [0.11, 0.62]; precision 0.76; verdict judge 0.82; incremental partial ρ 0.35 [0.14, 0.53]
+(holds); discriminant 0.46 [0.16, 0.76] (holds, p < 0.001); α 0.32 (coherence), 0.21
+(organization). Non-sequiturs: no item majority for the base text with the definition (0/10; 5
+"about equal"), 6/6 without it.
+
 **Still to do before annotation:**
 - the edit review of the 112 template items (`artifacts/coherence_study/edit_review_{1,2}.md`);
 - the timing pilot (§9.7.6);

@@ -78,7 +78,7 @@ graphs the converse holds, so a higher score there means a strictly more coheren
 (supplementary material). On incomparable graphs no score can be read back as the order.
 
 
-\begin{proposition}[No score reflects the order]
+\begin{proposition}[No strictly monotone score reflects the order]
 \label{prop:noreflect}
 On two or more claims, no score $S$ with $\R\scoh\R'\Rightarrow S(\R)>S(\R')$ also satisfies
 $S(\R)>S(\R')\Rightarrow\R\scoh\R'$ for all relation graphs $\R,\R'$.
@@ -128,8 +128,8 @@ misses $a_i$ contributes $0$, and every other one at most $w_r$ in absolute valu
 
 \paragraph{Supports and conflicts are not symmetric.}\label{app:asym} A conflict's cost is unbounded in
 its weight, while a support's credit under $\alpha>0$ is bounded. For a single \ent{} $a\Rightarrow b$ of weight $p$ with a
-flat prior, $\Lambda_1$ credits at most $\log\frac43=\rgSupMax$ nats when the relation is satisfied, but
-charges $\log(1-p)-\log(1-\frac p4)$ when it is violated, \rgConMin{} nats at the clip
+flat prior, $\Lambda_1$ credits less than $\log\frac43=\rgSupMax$ nats when the relation is satisfied, but
+changes by $\log(1-p)-\log(1-\frac p4)$ when it is violated, \rgConMin{} nats at the clip
 $p=1-10^{-6}$ (clause weight \rgClipW). $\Llin$ ($\alpha=0$) is unbounded on both sides, crediting
 $w/4=\rgClSup$ nats for the same support. The clip therefore sets the largest penalty a single
 confident conflict can carry, and with it how far one conflict can outweigh many supports; lowering
@@ -142,8 +142,8 @@ for $\beta\in\{0.5,1.5\}$.
 \label{app:lcs-lambda}
 
 This subsection maps results for $\Lambda_1$ (Eq.~\ref{eq:lambda}) to $\LCS$ (Def.~\ref{def:score}),
-proves the edit identity behind every single-edit result, splits $\Lambda_1$ into per-relation terms and
-an interaction, and proves the contested-premise discount. Write $u_0=\pi(\xs)$ and $u=\PR(\xs)$, so that $u=u_0e^{\Lambda_1}$ by
+proves the edit identity behind every single-edit result and the contested-premise discount; the
+supplementary material splits $\Lambda_1$ into per-relation terms and an interaction. Write $u_0=\pi(\xs)$ and $u=\PR(\xs)$, so that $u=u_0e^{\Lambda_1}$ by
 Eq.~\ref{eq:lambda}; with flat priors, $u_0=2^{-n}$.
 
 \begin{proposition}[$\LCS$ as a function of $\Lambda_1$]
@@ -249,8 +249,11 @@ because the prior is a product, and each component's factor is a sum over its wo
 elimination computes exactly in time exponential in the component's induced width; in general the
 problem is \#P-hard over product priors, even for a single fixed contradiction weight (supplementary material).
 Weighted mini-bucket elimination \citep{wmb}, for graphs beyond exact inference, preserves the
-guarantees only up to the approximation. $\CES$ and the linear-time alternatives need no $Z_\R$ and take time $O(|\R|)$;
-$\Lambda_\infty$ needs $U(\R)$ instead (App.~\ref{app:consistency}).
+guarantees only up to the approximation. $\CES$ and the linear-time alternatives need no $Z_\R$ and take time $O(|\R|)$.
+$\Lambda_\infty$ needs $U(\R)=\min_xC_\R(x)$ instead (App.~\ref{app:consistency}), the MAP value of the relation MRF
+without the prior (under flat priors, of $\PR$ itself): a weighted MAX-2-SAT problem, NP-hard in general, since
+\exc{} relations alone encode weighted MAX-CUT. Every coupling forbids cells that two-literal clauses express, so
+deciding $U(\R)=0$ is 2-SAT, in linear time, and then $\CS=\prod_{r\in\Rcon}(1-p_r)$ needs no optimization.
 
 \subsubsection{Why These Tables and This Readout World}
 \label{app:why}
@@ -321,8 +324,8 @@ $\Llin$ has no upper bound over relation graphs. As the member $\alpha=0$ of the
 R2, strictly (Theorem~\ref{thm:mono}).
 
 \paragraph{The clause evidence score.}\label{app:ces} Every member is a log-ratio of $\Phi_\R(\xs)$ to a
-power mean of $\Phi_\R$ under the prior, which gives $\CES$ (Def.~\ref{def:ces}), $\sigma(\Lambda_1)$ and
-$\CS$ one reading.
+power mean of $\Phi_\R$ under the prior, which gives $\CES=\sigma(\Lambda_0)$ (Def.~\ref{def:ces}), $\sigma(\Lambda_1)$ and
+$\CS=e^{\Lambda_\infty}$ one reading.
 
 \begin{lemma}[Power means]
 \label{lem:powermean}
@@ -345,7 +348,7 @@ $M_1=\sum_x\pi(x)\Phi_\R(x)=Z_\R$.
 
 Since $\sigma$ is strictly increasing from $\mathbb{R}$ onto $(0,1)$ with $\sigma(0)=\frac12$, $\CES$ meets
 R1 and R2, is strictly monotone, is $\frac12$ on the empty graph, and orders any two graphs exactly as
-$\Llin$ does; $m$ copies of a support drive it to $1$ with shrinking gains. The supplementary
+$\Llin$ does; $m$ copies of a support drive it to $1$, with shrinking gains once $\Llin\ge0$. The supplementary
 material gives its further properties and shows that $\CES$ and $\LCS$ are not ordered.
 
 \paragraph{Saturation.}\label{app:ces-sat} Because $\Llin$ is unbounded, $\CES$ saturates more often than $\LCS$. On LoCoBench, $\CES$

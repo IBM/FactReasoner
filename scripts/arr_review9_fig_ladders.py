@@ -48,7 +48,7 @@ ROWS += [
     ("base:judge_direct@gpt-6-sol", "LLM judge, 1–5 rating, GPT-6", "other"),
     ("fair:absolute__gpt-6-sol", "LLM judge, 1–5 rating with verdicts, GPT-6", "other"),
     ("e6:gpt6:5", "LLM judge, 0–100 rating with verdicts, GPT-6", "other"),
-    ("base:discourse_rc", "discourse cohesion proxy (DiscoScore RC)", "other"),
+    ("base:discourse_rc", "RC cohesion proxy", "other"),
     ("base:control_markers_full", "discourse-marker count", "other"),
     ("base:control_precision", "factual precision (stance-aware)", "other"),
     ("base:control_length", "response length", "other"),

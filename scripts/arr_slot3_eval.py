@@ -105,6 +105,9 @@ MINED = {
     "pair_nemotron": ("PairNemotron", "Nemotron-3-Ultra", "pairwise", "nemotron-3-ultra"),
     "pair_muse": ("PairMuse", "Muse-Spark-Open", "pairwise", "muse-spark-open"),
 }
+#: Arms recorded (and still scored per arm) but not in the paper: the pairwise Nemotron arm was
+#: dropped on 2027-01-01, so the across-arm tie-rule check below leaves it out.
+NOT_IN_PAPER = {"pair_nemotron"}
 #: Baselines: name in the jsonl -> (macro tag, display name).
 BASELINES = {
     "control_claim_count": ("CtlClaims", "claim count"),
@@ -551,6 +554,8 @@ def main() -> int:
     rule = {"pairs": 0, "dis_lambda": 0, "dis_alt": {str(a): 0 for a in alts},
             "dis_abs": {}}
     for arm, sc in scores.items():
+        if arm in NOT_IN_PAPER:
+            continue
         n_abs = 0
         for ro, lo in (("lambda", "lcs"), ("lambda_assert", "lcs_assert")):
             for lad in ladders:

@@ -50,8 +50,8 @@ families have \sThreeNConflict{} \cp{conflict}, \sThreeNChain{} \cp{chain}, \sTh
 \cp{control} ladder, so the \alIncFamilies{} increasing ladders give
 $\alIncFamilies\times3=\sThreeNIncPairs$ Increase pairs and the \cp{order} and \cp{control} ladders
 $\sThreeNOrder\times3+\sThreeNControl\times3=\sThreeNInvPairs$ Invariance pairs. Figure~\ref{fig:ladders}
-shows the graph-level GPT-6 and pairwise gpt-oss miners; the four mined arms of the main-text
-analysis add graph-level gpt-oss and pairwise Llama 3.3, and Figure~\ref{fig:ladders-miners} shows
+shows the graph-level GPT-6 and pairwise gpt-oss miners; the four mined arms of
+Tables~\ref{tab:ladders}, \ref{tab:bytype} and~\ref{tab:dominance} add graph-level gpt-oss and pairwise Llama 3.3, and Figure~\ref{fig:ladders-miners} shows
 all five graph-level and five pairwise miners.
 
 \paragraph{Labels and stances.} Every claim carries a factuality label and the response's stance
@@ -79,13 +79,13 @@ not how often such differences arise in practice.
 
 \paragraph{Robustness of the tie rule.}\label{supp:tie-rule} The rungs of a ladder share their
 claims and flat priors, so $\pi(\xs)=2^{-n}$ on every rung, for the verdict world and the asserted
-world alike, and $\LCS$ is a strictly increasing function of $\Lambda=\log\PR(\xs)/\pi(\xs)$
+world alike, and $\LCS$ is a strictly increasing function of $\Lambda_1=\log\PR(\xs)/\pi(\xs)$
 (Eq.~\ref{eq:lambda}; App.~\ref{app:lcs-lambda} plots the two side by side), which does not
-compress near $0$ or $1$. Deciding on $\Lambda$ with an absolute tolerance of $10^{-9}$ instead
-changes \sThreeLcsRuleLamDis{} of the \sThreeLcsRulePairs{} rung pairs (all twelve arms we ran, both worlds), and
+compress near $0$ or $1$. Deciding on $\Lambda_1$ with an absolute tolerance of $10^{-9}$ instead
+changes \sThreeLcsRuleLamDis{} of the \sThreeLcsRulePairs{} rung pairs (gold and the ten mined arms, both worlds), and
 relative tolerances from $10^{-11}$ to $10^{-13}$ change at most \sThreeLcsRuleAltMaxDis. We fixed
 the relative tolerance after this comparison on the test split, at the value where the two rules
-coincide. Step sizes quoted in nats are steps in $\Lambda$: a step of $\Delta$ nats multiplies the
+coincide. Step sizes quoted in nats are steps in $\Lambda_1$: a step of $\Delta$ nats multiplies the
 probability of the committed world by $e^{\Delta}$, so $0.5$ nats is a factor of $1.65$.
 
 \paragraph{Why the tolerance is relative.} An absolute tolerance would not do. Near-certain mined
@@ -408,8 +408,9 @@ verdict world (top) and the asserted world (bottom): each score's change from th
 no link, averaged over ladders, with 95\% bootstrap intervals; panel titles count the ladders on
 which each step lowers, raises or ties the score. The declared order is $\ell_0<\ell_1<\ell_2$, a
 line rising left to right. $\CS$ credits no support, so it ties on the refute step at both worlds;
-at the asserted world it falls on the derive step only on the \sThreeGoldLamASignABRise{} retracting
-ladders (\S\ref{supp:asserted-sign}). Each panel has its own vertical scale.}
+at the asserted world it does not fall on the derive step: $\ell_0\to\ell_1$ raises it on
+\sThreeGoldLamASignABRise{} ladders (those that retract $F$, where the derivation lowers $\CS$) and ties on the rest
+(\S\ref{supp:asserted-sign}). Each panel has its own vertical scale.}
 \label{fig:sign}
 \end{figure*}
 
@@ -441,11 +442,11 @@ label and \texttt{Yes} token probabilities, which for a confident model are near
 \sThreePairOssWHard{} of gpt-oss's relations and \sThreePairLlamaWHard{} of Llama 3.3's carry a
 weight of at least $0.99$. A conflict of that weight at the committed world all but rules that world
 out, so $\LCS<0.01$ on \sThreePairOssSat{} and \sThreePairLlamaSat{} of their responses
-(\sThreeGoldSat{} on gold). $\LCS$ still orders their rungs, by a median step in $\Lambda$ of
+(\sThreeGoldSat{} on gold). $\LCS$ still orders their rungs, by a median step in $\Lambda_1$ of
 \sThreePairOssStep{} and \sThreePairLlamaStep{} nats, but this close to $0$ the $[0,1]$ scale
 compresses these steps below $\tau$: only \sThreePairOssLamIncTol{} and \sThreePairLlamaLamIncTol{}
 of their increases are resolved. The weights of Eq.~\ref{eq:decomp} are not calibrated, and
-near-certain ones turn soft checks into hard constraints that pin $\LCS$ near $0$; $\Lambda$ and
+near-certain ones turn soft checks into hard constraints that pin $\LCS$ near $0$; $\Lambda_1$ and
 $\Llin$, read in nats, are not compressed; $\CES=\sigma(\Llin)$ is, near $1$, on most pairwise rungs
 (App.~\ref{app:ces-sat}; Section~\ref{supp:ces-tau}).
 
@@ -653,7 +654,7 @@ incomparable. Comparing weights to $10^{-3}$ instead, gpt-oss-120b has \sThreePa
 pairs ranked as declared (against \sThreePairOssDomForward{} exactly) and Llama
 \sThreePairLlamaDomTForward{} (against \sThreePairLlamaDomForward). Within that tolerance a pair
 ranked as declared may still differ by sub-tolerance weight changes, and near $p_r=1$ these move
-$\Lambda$ a lot: $\LCS$ falls on \sThreePairLlamaDomTForwardFalls{} such Llama pairs.
+$\Lambda_1$ a lot: $\LCS$ falls on \sThreePairLlamaDomTForwardFalls{} such Llama pairs.
 
 %% ----------------------------------------------------------------------------
 \setcounter{subsection}{4}
@@ -755,7 +756,6 @@ pairwise, Muse & \rzPairMuseChangedCcount & \rzPairMuseChangedCount & \rzPairMus
 pairwise, GLM & \rzPairGlmChangedCcount & \rzPairGlmChangedCount & \rzPairGlmChangedSupcount \\
 pairwise, gpt-oss & \rzPairOssChangedCcount & \rzPairOssChangedCount & \rzPairOssChangedSupcount \\
 pairwise, Llama 3.3 & \rzPairLlamaChangedCcount & \rzPairLlamaChangedCount & \rzPairLlamaChangedSupcount \\
-pairwise, Nemotron & \rzPairNemotronChangedCcount & \rzPairNemotronChangedCount & \rzPairNemotronChangedSupcount \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{Pair decisions changed by equivalent encodings} (\%, mean over 20 seeds; all \sThreeNIncPairs{} Increase
@@ -821,11 +821,11 @@ distinct mathematical properties.
 \label{supp:decomp}
 \label{app:decomp} The interaction $I_\R$ of
 Proposition~\ref{supp:prop-decomp} is small: a median $|I_\R|$ of \dcIGoldAbsMedian{} nats on gold
-graphs against a median $|\Lambda|$ of \dcLamGoldAbsMedian{} (GPT-6: \dcIGptAbsMedian{} and
+graphs against a median $|\Lambda_1|$ of \dcLamGoldAbsMedian{} (GPT-6: \dcIGptAbsMedian{} and
 \dcLamGptAbsMedian). It does not depend on $\xs$. A refutation $a\con b$ of a falsehood $b$ by a true
 claim $a$ is satisfied at the verdict world, yet it forbids $a=b=1$ and so lowers $\PR(a=1)$, as a
 relation contesting $a$ would; an inference drawn from $a$ to an otherwise isolated claim then gains
-less in $\Lambda$ (Lemma~\ref{lem:contested}). Most pairs that $\Ssum$ gets right and $\LCS$ does not
+less in $\Lambda_1$ (Lemma~\ref{lem:contested}). Most pairs that $\Ssum$ gets right and $\LCS$ does not
 on GPT-6 graphs turn at the interaction (\dcAttrSumWinsInter{} of \dcAttrSumWins).
 
 Figure~\ref{fig:decomp} illustrates it. At the verdict world,
@@ -837,10 +837,10 @@ GPT-6's), and $I_\R$ is positive on \dcIGoldPos\% of the gold graphs and negativ
 \includegraphics[width=\textwidth]{figures/fig_decomp.pdf}
 \caption{\textbf{$\Lambda_1$, $\Llin$ and the linear-time alternatives on LoCoBench, in nats} (Prop.~\ref{supp:prop-decomp}).
 One relation's term under each score is Figure~\ref{fig:terms}.
-(a)~The interaction $I_\R=\Lambda^{\perp}-\Lambda$ for every LoCoBench test response at the verdict
-world. It is small next to $\Lambda$ (median $|I_\R|$ \dcIGoldAbsMedian{} nats on gold graphs and
+(a)~The interaction $I_\R=\Lambda^{\perp}-\Lambda_1$ for every LoCoBench test response at the verdict
+world. It is small next to $\Lambda_1$ (median $|I_\R|$ \dcIGoldAbsMedian{} nats on gold graphs and
 \dcIGptAbsMedian{} on GPT-6's) and of either sign, and $\Lambda^{\perp}$ ranks the responses as
-$\Lambda$ does (Spearman \dcRhoGoldIndepLam{} and \dcRhoGptIndepLam).
+$\Lambda_1$ does (Spearman \dcRhoGoldIndepLam{} and \dcRhoGptIndepLam).
 (b)~$\Llin$ against $\Ssum$ for the same responses (Spearman \dcRhoGoldWsumLin{} and
 \dcRhoGptWsumLin). The parallel bands are the number of violated relations: at the same $\Ssum$,
 violations lower $\Llin$, monotonically up to three on gold graphs (mean residual of a linear fit \dcBandGoldZero,
@@ -864,25 +864,25 @@ graphs; \dcBandGptZero{} to \dcBandGptThree{} on GPT-6's).}
   must be calculated.
 \item \textbf{Examples.} The rule is symmetric: for each score that wins and each step at which a
   win turns, the disagreement whose two graphs differ in the fewest relations. Each is described by
-  the change in $\Lambda$ along the sequence: $\Delta\Llin$, then the per-relation information
+  the change in $\Lambda_1$ along the sequence: $\Delta\Llin$, then the per-relation information
   $\Delta\Lambda^{\perp}-\Delta\Llin$, then the interaction $-\Delta I_\R$.
   \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
   \item \dcExSumAsymLadder{} (rung \dcExSumAsymRungA{} to \dcExSumAsymRungB; $\Ssum$ right). The
     graph drops \dcExSumAsymRemoved{} relations and adds \dcExSumAsymAdded.
     $\Delta\Ssum=\dcExSumAsymDWsum$, $\Delta\Llin=\dcExSumAsymDLin$, per-relation information
-    $\dcExSumAsymDCurv$, interaction $\dcExSumAsymDInter$, $\Delta\Lambda=\dcExSumAsymDLam$.
+    $\dcExSumAsymDCurv$, interaction $\dcExSumAsymDInter$, $\Delta\Lambda_1=\dcExSumAsymDLam$.
   \item \dcExSumCurvLadder{} (rung \dcExSumCurvRungA{} to \dcExSumCurvRungB; $\Ssum$ right).
     $\Delta\Ssum=\dcExSumCurvDWsum$, $\Delta\Llin=\dcExSumCurvDLin$, per-relation information
-    $\dcExSumCurvDCurv$, interaction $\dcExSumCurvDInter$, $\Delta\Lambda=\dcExSumCurvDLam$.
+    $\dcExSumCurvDCurv$, interaction $\dcExSumCurvDInter$, $\Delta\Lambda_1=\dcExSumCurvDLam$.
   \item \dcExSumInterLadder{} (rung \dcExSumInterRungA{} to \dcExSumInterRungB; $\Ssum$ right).
     The added refutation earns $\dcExSumInterDiscCtx$ nats in context against
     $\dcExSumInterDiscAlone$ alone. $\Delta\Ssum=\dcExSumInterDWsum$, $\Delta\Llin=\dcExSumInterDLin$,
     per-relation information $\dcExSumInterDCurv$, interaction $\dcExSumInterDInter$,
-    $\Delta\Lambda=\dcExSumInterDLam$.
+    $\Delta\Lambda_1=\dcExSumInterDLam$.
   \item \dcExLcsAsymLadder{} (rung \dcExLcsAsymRungA{} to \dcExLcsAsymRungB; $\LCS$ right). The graph
     drops \dcExLcsAsymRemoved{} supports and adds \dcExLcsAsymAdded.
     $\Delta\Ssum=\dcExLcsAsymDWsum$, $\Delta\Llin=\dcExLcsAsymDLin$, per-relation information
-    $\dcExLcsAsymDCurv$, interaction $\dcExLcsAsymDInter$, $\Delta\Lambda=\dcExLcsAsymDLam$.
+    $\dcExLcsAsymDCurv$, interaction $\dcExLcsAsymDInter$, $\Delta\Lambda_1=\dcExLcsAsymDLam$.
   \end{itemize}
 \end{itemize}
 
@@ -893,7 +893,7 @@ graphs; \dcBandGptZero{} to \dcBandGptThree{} on GPT-6's).}
 $\LCS$ and $\CES$ agree in direction on every pair the coherence order ranks, and
 $\Lambda^{\perp}$ and $\Ssum$ on every pair related by elementary improvements, so they can differ only
 on other edits. Three diagnostics, built on the gold graphs at the verdict world with weight
-\zsP{} and flat priors, compare the scores. All gains below are measured in $\Lambda$, in nats.
+\zsP{} and flat priors, compare the scores. All gains below are measured in $\Lambda_1$, in nats.
 For the first two diagnostics, the final-score ordering transfers to $\LCS$ because the claims,
 world and priors are fixed. The premise-doubt diagnostic compares increments from different
 background graphs; that comparison does not transfer through a nonlinear transform.
@@ -910,7 +910,7 @@ background graphs; that comparison does not transfer through a nonlinear transfo
   graphs (a median gain of \zsRepGainNew{} against \zsRepGainRep{} nats), and $\CES$, $\Lambda^{\perp}$ and $\Ssum$ tie
   them on every graph (\zsRepLin\%, \zsRepIndep\% and \zsRepSum\% prefer the distinct ones).
 \item \textbf{Premise doubt.} The same new inference from a true claim, without and with a conflict
-  that sets the premise against another true claim: the inference gains less in $\Lambda$ when the premise is
+  that sets the premise against another true claim: the inference gains less in $\Lambda_1$ when the premise is
   contested on \zsDoubtLcs\% of the \zsDoubtN{} graphs (\zsDoubtGainDoubt{} against
   \zsDoubtGainPlain{} nats), and $\Llin$, $\Lambda^{\perp}$ and $\Ssum$ credit it equally. The edit needs a true premise
   and two further true claims, no two of the three joined by a gold relation; the other
@@ -922,7 +922,7 @@ background graphs; that comparison does not transfer through a nonlinear transfo
 R2 guarantees equality in the first diagnostic. The repetition preference and premise-doubt
 rate are observed outcomes on these constructed graphs, not universal consequences of the
 selection rule. They differ from the additive scores through the interaction term; the
-theorems establish diminishing repeated-support gains in $\Lambda$ and the premise effect
+theorems establish diminishing repeated-support gains in $\Lambda_1$ and the premise effect
 only under their stated conditions. These calculations do not measure preference accuracy.
 On the original ladders, repetition and splitting never occur; premise interactions occur only
 incidentally, including the refutation discount (\S\ref{app:decomp}).
@@ -935,8 +935,9 @@ by the logistic (they are taken on $\Llin$, App.~\ref{app:ces-sat}), and $\tau=\
 $(0,1)$. Because $\Llin$ is unbounded, $\CES$ saturates near $1$ far more often than $\LCS$ saturates
 near $0$ (Table~\ref{tab:ces-tau}, ``saturated'': outside $[0.01,0.99]$), most of all on the
 pairwise miners, whose near-certain weights drive $\Llin$ far above $0$. Near saturation a real step
-moves $\CES$ by less than $\tau$: it then resolves fewer conflict-removing and support-only
-increases than $\LCS$ but keeps more invariances within $\tau$. Reading $\tau$ in nats on $\Llin$
+moves $\CES$ by less than $\tau$: it then resolves fewer support-only increases than $\LCS$ on every
+arm, and fewer conflict-removing ones on every arm but graph-level DeepSeek, but keeps more
+invariances within $\tau$ on every mined arm. Reading $\tau$ in nats on $\Llin$
 instead (the $\Llin$ columns) removes the compression; we report it only as this robustness check,
 since $\tau$ in nats is not comparable to $\tau$ on $(0,1)$.
 
@@ -1151,11 +1152,12 @@ that agree with the labels, simulated calibrated posteriors, and a closed-book G
 (\vfGptAcc\% accurate). With correct verdicts every prior satisfies every gold increase; with the
 verifier's or simulated erroneous verdicts, posterior priors are no better than flat ones. Treating
 the posteriors as soft verdicts improves $\CES$ by one to two points and
-lowers $\sigma(\E_\eta\Lambda)$ (\S\ref{supp:priors}). End to end, with
+lowers $\sigma(\E_\eta\Lambda_1)$ (\S\ref{supp:priors}). End to end, with
 verdicts drawn with simulated calibrated errors (each claim's confidence $c\sim U(0.5,0.99)$, its
 verdict wrong with probability $1-c$; 20 draws per ladder) and flat priors, $\LCS$ satisfies
 \prGoldCalFlatLcsHalf\% of the increases on gold graphs and \prGptCalFlatLcsHalf\% on GPT-6 graphs
-(ties as half), against \vfGptMinedLcsInc\% with the GPT-6 verifier's verdicts (ties as failures).
+(ties as half, as in Table~\ref{tab:priors}), against \prGoldVerFlatLcsHalf\% and \prGptVerFlatLcsHalf\% with the GPT-6
+verifier's verdicts.
 
 \paragraph{Expected scores under uncertain verdicts.}\label{app:soft-cs} Averaging over uncertain
 verdicts is where computing over worlds matters even for $\CS$: with independent posteriors $\eta$,
@@ -1166,7 +1168,7 @@ increases with GPT-6 graphs, hard $\CS$ falls on \rzGptCalCsHardFall\% and $\E_\
 \rzGptCalCsSoftFall\% (gold: \rzGoldCalCsHardFall\% and \rzGoldCalCsSoftFall\%). The expectation also
 keeps fewer invariances, \rzGptCalCsSoftKept\% against \rzGptCalCsHardKept\%, because every relation
 that touches an uncertain claim now moves it. The conflict count behaves alike (\rzGptCalCcHardFall\%
-and \rzGptCalCcSoftFall\%). Only $\LCS$ gains: $\E_\eta[\Lambda]$ falls on \rzGptCalLamSoftFall\%,
+and \rzGptCalCcSoftFall\%). Only $\LCS$ gains: $\E_\eta[\Lambda_1]$ falls on \rzGptCalLamSoftFall\%,
 against \rzGptCalLcsHardFall\% for hard $\LCS$. With the verifier's answers, hard and expected
 $\CS$ both fall on at most \rzGptVerCsHardFall\%. We found no setting in which inference over worlds
 makes $\CS$ more accurate. What the model buys over a count is the invariance of
@@ -1216,7 +1218,7 @@ verdict world; details in Section~\ref{supp:verdict-errors}), mapped to priors o
   ($\prFlatGain$ under flat priors); an entailment from a confident truth to a confident falsehood
   costs $\prAgreeCost$ ($\prFlatCost$); relations against the prior weigh more ($\prAgainstGain$ and
   $\prAgainstCost$). Over the responses of the \alIncFamilies{} increase ladders on gold graphs,
-  confident priors cut the median $|\Lambda|$ to about a third ($\prGoldAgreeMedLam$ against
+  confident priors cut the median $|\Lambda_1|$ to about a third ($\prGoldAgreeMedLam$ against
   $\prGoldFlatMedLam$ nats).
 \item \textbf{What priors measure.} With posteriors as priors, a score measures what the argument's
   relations add to the pipeline's beliefs, a different construct from accordance with the verdicts,
@@ -1232,9 +1234,9 @@ verdict world; details in Section~\ref{supp:verdict-errors}), mapped to priors o
   uncertainty about $\xs$, scoring each score's exact expectation over $\xs\sim\eta$
   (\S\ref{app:twostage}). The soft expectation improves $\CES$ (read as $\sigma(\E_\eta\Llin)$) by one to two points, with the
   verifier's answers and under the simulated calibrated errors (untested for significance). It
-  lowers the observed success rate for $\sigma(\E_\eta\Lambda)$: the expected log-cost of a possible violation makes a support between uncertain
+  lowers the observed success rate for $\sigma(\E_\eta\Lambda_1)$: the expected log-cost of a possible violation makes a support between uncertain
   claims negative ($\prSoftLamHalf$ nats at $\eta=\frac12$, $\prSoftLamEight$ at $0.8$ and
-  $\prSoftLamNinetyFive$ at $0.95$ for a single relation, where $\Lambda=\Lambda^{\perp}$, against
+  $\prSoftLamNinetyFive$ at $0.95$ for a single relation, where $\Lambda_1=\Lambda^{\perp}$, against
   $\prSoftLinHalf$, $\prSoftLinEight$ and $\prSoftLinNinetyFive$ for $\Llin$), so a likely support
   can lower the soft score.
 \end{itemize}
@@ -1266,7 +1268,7 @@ LoCoBench's test ladders. ``Agreeing'': 0.9 for true and 0.1 for false claims; `
 GPT-6 closed-book verifier's answers as verdicts and, in the next rows, as posteriors $\eta$;
 ``calibrated'': simulated calibrated verdict errors (20 draws per ladder). Soft rows keep flat priors
 and take expectations over verdicts $\xs\sim\eta$. In the soft rows the $\CS$, $\LCS$ and $\CES$
-columns report the surrogates $e^{\E_\eta\Lambda_\infty}$, $\sigma(\E_\eta\Lambda)$ and
+columns report the surrogates $e^{\E_\eta\Lambda_\infty}$, $\sigma(\E_\eta\Lambda_1)$ and
 $\sigma(\E_\eta\Llin)$, not the expected scores. $\CS$ reads no prior, so it is fixed across the flat and prior
 rows of each verdict source; it moves only with the verdicts.}
 \label{tab:priors}
@@ -1321,7 +1323,7 @@ ladder); these scores are read on the gold graphs at the noisy world, and the de
 the original one (Table~\ref{supp:noise}). A wrong verdict flips the sign of the relations at that
 claim, so an edit that removes two conflicts may remove one conflict and one support at the noisy
 world. The order then leaves the pair unranked, and the scores net the edit differently. $\Lambda_1$, $\Llin$ and
-$\Lambda^{\perp}$ charge a violated one-cell relation up to three times what a satisfied one earns under $\Llin$, and more under $\Lambda^{\perp}$ and $\Lambda$
+$\Lambda^{\perp}$ charge a violated one-cell relation up to three times what a satisfied one earns under $\Llin$, and more under $\Lambda^{\perp}$ and $\Lambda_1$
 (Prop.~\ref{supp:prop-decomp}); $\Ssum$ charges them equally. $\CES$ and $\Lambda^{\perp}$ satisfy
 exactly the share $\LCS$ does at every $\epsilon$, so the whole difference lies in the asymmetry
 step. The asymmetry trades \cp{conflict} against \cp{chain}: at $\epsilon=0.2$ it keeps more

@@ -13,9 +13,8 @@ On ContraDoc and ChatProtect, $\CS$ falls on almost every inserted contradiction
 finds, but the miner finds only part of them (\S\ref{sec:exp-external}). Its prompt asks for
 relations the response itself draws, and a juxtaposed contradiction is not one. We therefore ask
 whether a dedicated incompatibility detector, which adds the missing conflicts to the saved graphs,
-closes this gap, and score the three members on the same pairs. The study is exploratory: its
-protocol was fixed before the run, but the datasets include development examples, and the detector
-is not cost-matched with the miner. Its prompts are in Section~\ref{supp:prompts}.
+closes this gap, and score the three members on the same pairs. The datasets include development
+examples, and the detector is not cost-matched with the miner. Its prompts are in Section~\ref{supp:prompts}.
 
 \paragraph{Detector.} The detector (implementation \emph{v2}) uses GPT-6 in separate proposal and
 verification calls; the verifier does not see the proposer's reasoning. ChatProtect's two target
@@ -50,10 +49,13 @@ variants. Each keeps the saved five-sample GPT-6 graph unchanged, with its nodes
 conflicts, flat priors and the all-true world; the augmented variants share the detector's outputs
 and differ only in which findings they accept. ChatProtect gives \imCpN{} contradictory and
 \imCtlN{} consistent additions (one demonstration pair removed from the original
-\aeCpAllNGpt{} positives); ContraDoc gives \imCdN{} insertion pairs with every variant available
-(of \icCdInsPlanned{}). Both members of a pair are re-scored, and a pair falls if its score drops by
-more than $\tau=\aeTau$ on the score's $(0,1)$ scale. ContraDoc's
-\icCdRepPlanned{} replacements and \icCdCleanPlanned{} clean documents test detection only.
+\aeCpAllNGpt{} positives); ContraDoc gives \imCdN{} of its \icCdInsPlanned{} insertion pairs, those
+with every variant available. Both members of a pair are re-scored, and a pair falls if its score drops by
+more than $\tau=\aeTau$ on the score's $(0,1)$ scale. ContraDoc's replacements and clean documents
+test detection only, on \icCdRepN{} of \icCdRepPlanned{} and \icCdCleanN{} of \icCdCleanPlanned{}
+(\icCdAllN{} of the \icCdAllPlanned{} positives are covered). The documents left out are those on
+which the provider's content filter blocked a detector call; they count as unavailable, not as
+misses.
 A ChatProtect pair is \emph{found} if a conflict joins the two target sentences, a ContraDoc pair if
 a conflict touches the edited sentence.
 
@@ -83,7 +85,8 @@ true, each change judged against $\tau=\aeTau$ on the score's $(0,1)$ scale.
 Original uses the saved graph; the augmented variants add the detector's strict, or strict and
 contextual, findings (Table~\ref{supp:incompatibility-arms}). Labels: falls over pairs. On
 consistent additions $\LCS$ and $\CES$ mostly rise because the added sentence brings
-support. The original-miner rates are those of Figure~\ref{fig:natural}a.}
+support. The original-miner rates are nearly those of Figure~\ref{fig:natural}a, which uses all
+\aeCdInsert{} ContraDoc and \aeCpAllNGpt{} ChatProtect pairs.}
 \label{supp:incompatibility-scores}
 \end{figure*}
 
@@ -110,8 +113,10 @@ $\LCS$ already falls on more pairs than are found under Original
 (\imLcsCdOriginalFalls{} against \icCdInsOriginal{} found): re-mining the
 document after the insertion also drops supports, which it credits and $\CS$ does not, so its higher
 Original rate does not reflect detection. $\CES$ falls on fewer (\imClCdOriginalFalls), because it
-saturates near $1$ on these long documents, where a fall moves it by less than $\tau$
-(App.~\ref{app:ces-sat}).
+saturates near $1$ on these long documents, where a fall moves it by less than $\tau$: in the
+pairs of Figure~\ref{fig:natural}a, \rnClCdOrigSat{} of the \rnClCdAllN{} ContraDoc originals
+have $\CES>\rnClSatHi$, as do \rnClCdFoundTieOrigSat{} of the \rnClCdFoundTie{} found pairs on which
+$\CES$ ties.
 
 \paragraph{Control costs and robustness.} On ChatProtect's \imCtlN{} consistent additions the
 detector raises one alarm, and $\CS$ falls on \imCsCtlOriginalFalls{} pairs under Original and

@@ -4,19 +4,20 @@
         --tex docs/arr2027/coherence --out docs/arr2027/coherence/figures/fig_natural.pdf
 
 Every number is read from the paper's own macro files, so the figure and the text cannot disagree.
-GPT-6 graph-level miner, every claim read as true. One score, CS (blue), against the reference
-methods (gray); LCS and clause evidence are reported in the text and App. C.
+GPT-6 graph-level miner, every claim read as true. The three members, CS (blue), LCS (green) and
+CES (open green), against the reference methods (gray).
 
-(a) Contradictions: share of pairs on which a score falls when a sentence is added (CS by more than
-    tau), for CS split by whether the miner found the contradiction, a direct GPT-6 contradiction
+(a) Contradictions: share of pairs on which a score falls by more than tau when a sentence is added,
+    for CS also on the pairs where the miner found the contradiction, a direct GPT-6 contradiction
     prompt read as a yes/no flag and G-Eval; on ChatProtect's consistent second sentences a fall is a
     false alarm (numbers_r8_contra.tex, numbers_r9_natural.tex).
-(b) Order: share of texts on which a score stays within tau when the paragraphs are permuted, against
-    re-mining the same text, in the matched designs of App. C.4: paragraph permutations of LoCoBench
-    bottom rungs and whole-section permutations of clean ContraDoc Wikipedia documents
+(b) Order: share of texts on which a score stays within tau when the paragraphs are permuted (bars),
+    against re-mining the same text (ticks; G-Eval: re-judging), in the matched designs of App. C.4:
+    paragraph permutations of LoCoBench bottom rungs and whole-section permutations of clean ContraDoc Wikipedia documents
     (numbers_cs_natural.tex, numbers_ext.tex).
 (c) Rated quality: Spearman rho with SummEval's expert coherence ratings and partial rho with the
-    ASAP 2.0 essay score after removing length, with 95% bootstrap intervals.
+    ASAP 2.0 essay score after removing length, with 95% bootstrap intervals (SummEval G-Eval:
+    rnSeJudgeRho, the value of extSeJudgeRhoCoh with the family bootstrap of the other rows).
 """
 
 from __future__ import annotations
@@ -69,8 +70,8 @@ def main() -> int:
     fig = plt.figure(figsize=(6.3, 3.3))
     # (a) on the left; (b) and (c) stacked on the right. [left, bottom, width, height]
     ax_a = fig.add_axes([0.205, 0.09, 0.245, 0.765])
-    ax_b = fig.add_axes([0.715, 0.6, 0.235, 0.255])
-    ax_c = fig.add_axes([0.715, 0.09, 0.235, 0.27])
+    ax_b = fig.add_axes([0.715, 0.57, 0.235, 0.285])
+    ax_c = fig.add_axes([0.715, 0.09, 0.235, 0.285])
     LBLUE, LGRAY, LGREEN = "#a9cdf5", "#cfcec7", "#a6dfc8"
 
     def title(x, y, head, finding):
@@ -80,29 +81,43 @@ def main() -> int:
     title(0.0, 0.962, "(a) Adding a contradicting sentence",
           "CS falls when the miner finds it, never on consistent text")
     title(0.52, 0.962, "(b) Permuting the paragraphs",
-          "CS moves no more than when the same text is re-mined")
-    title(0.52, 0.465, "(c) Rated quality",
-          "CS ignores it; support credit lets LCS track essay scores")
+          "CS stays within $\\tau$ about as often as when re-mined")
+    title(0.52, 0.462, "(c) Rated quality",
+          "CS ignores it; support credit tracks essay scores")
 
     def frame(ax):
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         ax.tick_params(axis="y", length=0, pad=3)
 
+    # Member styles: CS blue, LCS green, CES open green (the palette of the other figures).
+    STYLE = {"CS": dict(color=BLUE, lw=0), "LCS": dict(color=GREEN, lw=0),
+             "CES": dict(color="white", edgecolor=GREEN, lw=0.8), None: dict(color=LGRAY, lw=0)}
+    LABEL = {"CS": BLUE, "LCS": GREEN, "CES": GREEN, "head": INK, None: INK2}
+
     def bars(ax, groups, xlabel, value_fmt="{:.0f}%", h=0.72):
-        """Grouped horizontal bars: CS rows blue, reference rows gray; group heads in bold."""
+        """Grouped horizontal bars: member rows colored, reference rows gray; group heads in bold.
+        A row may carry a fourth value, drawn as a tick (the re-mined reference in panel b)."""
         ys, labels, kinds, y = [], [], [], 0.0
         for head, rows in groups:
             ys.append(y); labels.append(head); kinds.append("head"); y += 1
-            for lab, v, ours in rows:
-                ax.barh(y, v, height=h, color=BLUE if ours else LGRAY, linewidth=0)
-                ax.text(v + 2, y, value_fmt.format(v), va="center", ha="left", fontsize=FS,
-                        color=INK if ours else INK2, fontweight="bold" if ours else "normal")
-                ys.append(y); labels.append(lab); kinds.append("ours" if ours else "row"); y += 1
+            for lab, v, member, *tick in rows:
+                st = STYLE[member]
+                ax.barh(y, v, height=h, color=st["color"], edgecolor=st.get("edgecolor", "none"),
+                        linewidth=st["lw"])
+                right = v
+                if tick:
+                    ax.plot([tick[0]] * 2, [y - 0.42, y + 0.42], color=INK, lw=0.9, zorder=4,
+                            solid_capstyle="butt")
+                    # the value sits after the bar, or after the tick when the tick is too close
+                    right = tick[0] if v <= tick[0] < v + 22 else v
+                ax.text(right + 2, y, value_fmt.format(v), va="center", ha="left", fontsize=FS,
+                        color=INK if member else INK2, fontweight="bold" if member else "normal")
+                ys.append(y); labels.append(lab); kinds.append(member); y += 1
             y += 0.25
         ax.set_yticks(ys, labels, fontsize=FS)
         for t, k in zip(ax.get_yticklabels(), kinds):
-            t.set_color(BLUE if k == "ours" else INK if k == "head" else INK2)
+            t.set_color(LABEL[k])
             if k == "head":
                 t.set_fontweight("bold")
         ax.set_ylim(y - 0.6, -0.6)
@@ -120,39 +135,47 @@ def main() -> int:
     # (a) contradictions -------------------------------------------------------------------
     bars(ax_a, [
         ("ContraDoc insertions", [
-            ("CS, miner found it", fall("rnCsCdFound"), True),
-            ("CS, all pairs", fall("rnCsCdAll"), True),
-            ("contradiction prompt", fall("rcCdAllDetFlag"), False),
-            ("G-Eval judge", fall("rcCdAllGeval"), False)]),
+            ("CS, miner found it", fall("rnCsCdFound"), "CS"),
+            ("CS, all pairs", fall("rnCsCdAll"), "CS"),
+            ("LCS, all pairs", fall("rnLcsCdAll"), "LCS"),
+            ("CES, all pairs", fall("rnClCdAll"), "CES"),
+            ("contradiction prompt", fall("rcCdAllDetFlag"), None),
+            ("G-Eval judge", fall("rcCdAllGeval"), None)]),
         ("ChatProtect insertions", [
-            ("CS, miner found it", fall("rnCsCpFound"), True),
-            ("CS, all pairs", fall("rnCsCpAll"), True),
-            ("contradiction prompt", fall("rcCpAllDetFlag"), False),
-            ("G-Eval judge", fall("rcCpAllGeval"), False)]),
+            ("CS, miner found it", fall("rnCsCpFound"), "CS"),
+            ("CS, all pairs", fall("rnCsCpAll"), "CS"),
+            ("LCS, all pairs", fall("rnLcsCpAll"), "LCS"),
+            ("CES, all pairs", fall("rnClCpAll"), "CES"),
+            ("contradiction prompt", fall("rcCpAllDetFlag"), None),
+            ("G-Eval judge", fall("rcCpAllGeval"), None)]),
         ("Consistent sentence: false alarms", [
-            ("CS", fall("rnCsCpCtl"), True),
-            ("contradiction prompt", fall("rcCpCtlDetFlag"), False),
-            ("G-Eval judge", fall("rcCpCtlGeval"), False)]),
+            ("CS", fall("rnCsCpCtl"), "CS"),
+            ("LCS", fall("rnLcsCpCtl"), "LCS"),
+            ("CES", fall("rnClCpCtl"), "CES"),
+            ("contradiction prompt", fall("rcCpCtlDetFlag"), None),
+            ("G-Eval judge", fall("rcCpCtlGeval"), None)]),
     ], "share of pairs on which the score falls")
 
-    # (b) order ----------------------------------------------------------------------------
+    # (b) order: bar = permuted, tick = re-mined (G-Eval: re-judged) ----------------------------
     bars(ax_b, [
         ("LoCoBench texts", [
-            ("CS, permuted", M["ormLmPermInvCsGpt"], True),
-            ("CS, re-mined", M["ormLmNoiseInvCsGpt"], True),
-            ("G-Eval, permuted", M["extLmJudgePermInv"], False)]),
+            ("CS", M["ormLmPermInvCsGpt"], "CS", M["ormLmNoiseInvCsGpt"]),
+            ("LCS", M["extLmPermInvGpt"], "LCS", M["extLmNoiseInvGpt"]),
+            ("CES", M["ormLmPermInvClGpt"], "CES", M["ormLmNoiseInvClGpt"]),
+            ("G-Eval", M["extLmJudgePermInv"], None, M["extLmJudgeNoiseInv"])]),
         ("ContraDoc texts", [
-            ("CS, permuted", M["ormSecPermInvCsGpt"], True),
-            ("CS, re-mined", M["ormSecNoiseInvCsGpt"], True),
-            ("G-Eval, permuted", M["extSecJudgePermInv"], False)]),
-    ], r"share of texts kept within $\tau$", h=0.66)
+            ("CS", M["ormSecPermInvCsGpt"], "CS", M["ormSecNoiseInvCsGpt"]),
+            ("LCS", M["extSecPermInvGpt"], "LCS", M["extSecNoiseInvGpt"]),
+            ("CES", M["ormSecPermInvClGpt"], "CES", M["ormSecNoiseInvClGpt"]),
+            ("G-Eval", M["extSecJudgePermInv"], None, M["extSecJudgeNoiseInv"])]),
+    ], r"kept within $\tau$ (bar: permuted; tick: re-mined)", h=0.62)
 
     # (c) rated quality: dots with 95% intervals ---------------------------------------------
     # LCS (green) added for the one natural-text result where support credit pays off (ASAP).
     rows = [("SummEval coherence", None), ("CS", "rnSeCsRho"), ("LCS", "extSeRhoCohGpt"),
-            ("G-Eval judge", "extSeJudgeRhoCoh"),
+            ("CES", "rnSeClRho"), ("G-Eval judge", "rnSeJudgeRho"),
             ("ASAP essays", None), ("CS", "rnAsCsPar"), ("LCS", "asapParLcsAsserted"),
-            ("G-Eval judge", "asapParJudgeGevalGptSixSol")]
+            ("CES", "rnAsClPar"), ("G-Eval judge", "asapParJudgeGevalGptSixSol")]
     ys, labels, kinds, y = [], [], [], 0.0
     for lab, key in rows:
         if key is None:
@@ -160,19 +183,22 @@ def main() -> int:
                 y += 0.25
             ys.append(y); labels.append(lab); kinds.append("head"); y += 1
             continue
-        ours = lab in ("CS", "LCS")
+        ours = lab in ("CS", "LCS", "CES")
         v, lo, hi = M[key], M.get(key + "Lo"), M.get(key + "Hi")
-        c, lc = {"CS": (BLUE, LBLUE), "LCS": (GREEN, LGREEN)}.get(lab, (GRAY, LGRAY))
+        c, lc = {"CS": (BLUE, LBLUE), "LCS": (GREEN, LGREEN), "CES": (GREEN, LGREEN)}.get(lab, (GRAY, LGRAY))
         if lo is not None:
             ax_c.plot([lo, hi], [y, y], color=lc, lw=3.0, solid_capstyle="round", zorder=2)
-        ax_c.plot(v, y, "o", ms=5.2, color=c, mec="white", mew=0.7, zorder=3)
+        if lab == "CES":
+            ax_c.plot(v, y, "o", ms=4.6, color="white", mec=GREEN, mew=1.1, zorder=3)
+        else:
+            ax_c.plot(v, y, "o", ms=5.2, color=c, mec="white", mew=0.7, zorder=3)
         ax_c.text(max(v, hi if hi is not None else v) + 0.05, y, f"{(0.0 if abs(v) < 0.005 else v):+.2f}",
                   va="center", ha="left", fontsize=FS, color=INK if ours else INK2,
                   fontweight="bold" if ours else "normal")
         ys.append(y); labels.append(lab); kinds.append(lab if ours else "row"); y += 1
     ax_c.set_yticks(ys, labels, fontsize=FS)
     for t, k in zip(ax_c.get_yticklabels(), kinds):
-        t.set_color(BLUE if k == "CS" else GREEN if k == "LCS" else INK if k == "head" else INK2)
+        t.set_color(BLUE if k == "CS" else GREEN if k in ("LCS", "CES") else INK if k == "head" else INK2)
         if k == "head":
             t.set_fontweight("bold")
     ax_c.set_ylim(y - 0.6, -0.6)

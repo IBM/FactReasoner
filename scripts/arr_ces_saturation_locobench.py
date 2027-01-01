@@ -30,7 +30,10 @@ MACROS = os.path.join(REPO, "docs", "arr2027", "coherence", "numbers_ces.tex")
 TABLE = os.path.join(REPO, "docs", "arr2027", "coherence", "tab_supp_ces_tau.tex")
 NAMES = {"gold": "Gold graphs", "graph_gpt6": "GPT-6", "graph_gptoss": "gpt-oss", "graph_llama": "Llama 3.3",
          "graph_deepseek": "DeepSeek", "graph_muse": "Muse", "pair_gptoss": "gpt-oss", "pair_llama": "Llama 3.3",
-         "pair_glm": "GLM", "pair_deepseek": "DeepSeek", "pair_nemotron": "Nemotron", "pair_muse": "Muse"}
+         "pair_glm": "GLM", "pair_deepseek": "DeepSeek", "pair_muse": "Muse"}
+#: Arms recorded but not in the paper (pairwise Nemotron dropped 2027-01-01): the paper's ten mined
+#: arms are the ones in NAMES.
+DROPPED = {"pair_nemotron"}
 
 
 def pct(x: float) -> float:
@@ -42,6 +45,8 @@ def main() -> int:
     items, _fams, ladders = E.load()
     arms = {"gold": {iid: E.gold_relations(it) for iid, it in items.items()}}
     for arm in E.MINED:
+        if arm in DROPPED:
+            continue
         m = E.mined_relations(arm)
         if m:
             arms[arm] = m

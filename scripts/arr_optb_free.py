@@ -277,6 +277,8 @@ def write_macros(path):
     m = lambda k, v: L.append(f"\\newcommand{{\\rz{k}}}{{{v}}}")  # noqa: E731
     f1 = lambda x: f"{x:.1f}"  # noqa: E731
     R = json.load(open(os.path.join(OUT, "reencode.json")))
+    # Pairwise Nemotron is recorded but not in the paper (dropped 2027-01-01): no macros, not in ranges.
+    R = {a: r for a, r in R.items() if a not in ("pair_nemotron",)}
     tag = {"gold": "Gold", **{a: v[0] for a, v in E.MINED.items()}}
     KT = {"ccount": "Ccount", "count": "Count", "supcount": "Supcount", "wsum": "Wsum",
           "indep": "Indep", "cs": "Cs", "lcs": "Lcs", "L0": "Cl"}
