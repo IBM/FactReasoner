@@ -1,4 +1,4 @@
-\subsection{The LoCoBench Release: Data Format}
+\subsection{The LoCoBench Release: Data Format and Graph Statistics}
 \label{supp:release}
 \noindent Extends App.~\ref{app:release}.
 
@@ -12,6 +12,35 @@ except \lbMissingControl.}
 \label{tab:topics}
 \end{table}
 
+
+\subsubsection{Gold Relation Graphs by Ladder Type}
+\label{supp:graph-stats}
+Tables~\ref{tab:graph-structure}--\ref{tab:graph-steps} describe the \gsGraphs{} gold relation
+graphs of the release, one for each rung of every ladder; a response in both a primary and a
+\cp{control} ladder counts once in each. A graph has \gsClaimsMean{} claims and \gsRelsMean{}
+relations on average, \gsFactorsMean{} of them with a coupling, so about \gsDensity\% of claim
+pairs are related. The graphs are sparse and fragmented: \gsIsolated\% of the claims are unlinked,
+the largest connected component holds \gsLargest\% of them, and the two claims of a relation are on
+average \gsDistance{} positions apart in the claim list. Size, density and shape barely differ
+across ladder types (Table~\ref{tab:graph-structure}), so no type is easier because its graphs are
+smaller.
+
+Entailment is the most common coupling (\gsEntailShare\% of the edges), and \gsNoneShare\% of the
+edges have a sense without a coupling (Table~\ref{tab:graph-couplings}). The types differ where
+their edits act: contradiction makes up \gsContradictionConflict\% of the \cp{conflict} edges,
+against \gsContradictionChain\% and \gsContradictionSign\% for \cp{chain} and \cp{sign}, and a
+\cp{conflict} graph has \gsViolatedConflict{} violated edges at the verdict world on average,
+against \gsViolatedChain{} for \cp{chain} and \gsViolatedSign{} for \cp{sign}.
+
+The gold edits are minimal (Table~\ref{tab:graph-steps}): each of the \gsIncSteps{} increasing
+steps changes exactly one edge. A \cp{conflict} step removes a violated contradiction and a
+\cp{chain} step adds a satisfied entailment; the first \cp{sign} step removes the violated
+entailment that derives the false claim, and the second adds the contradiction that refutes it.
+None of the \gsInvSteps{} \cp{order} and \cp{control} steps changes the graph. Every increasing
+step is thus a single elementary edit in the sense of App.~\ref{app:score}.
+\input{tab_graph_structure}
+\input{tab_graph_couplings}
+\input{tab_graph_steps}
 
 \subsubsection{Data Format and Indexing}
 \label{supp:schema}
