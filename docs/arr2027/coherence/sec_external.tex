@@ -24,10 +24,9 @@ Figure~\ref{fig:natural} summarizes the results.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_natural.pdf}
-\caption{\textbf{CS reacts to contradictions and to nothing else} (GPT-6 graph-level miner,
-every claim true, $\tau=\aeTau$; gray: references). (a) Falls when a sentence is added; (b) texts kept within $\tau$
-when paragraphs (ContraDoc: sections) are permuted (bars) or re-mined (ticks; G-Eval: re-judged); (c) Spearman $\rho$ with rated quality (ASAP: partial,
-beyond length), 95\% bootstrap intervals.}
+\caption{\textbf{Every score falls on mined contradictions; crediting support tracks essay quality but costs stability}
+(GPT-6 graph-level miner, all claims true, $\tau=\aeTau$). (a) Falls when a sentence is added; (b) texts kept within $\tau$
+when permuted or re-mined; (c) Spearman $\rho$ with rated quality (ASAP: partial, beyond length), 95\% intervals.}
 \label{fig:natural}
 \end{figure*}
 
@@ -61,14 +60,16 @@ re-extraction changes their support terms. G-Eval preserves \extLmJudgePermInv\%
 \extSecJudgePermInv\%, reflecting sensitivity to the order (App.~\ref{app:ext-order}).
 
 
-\paragraph{Essay and argument quality.} $\LCS$ tracks essay quality beyond length. On \asapEssays{} ASAP~2.0
+\paragraph{Essay and argument quality.} $\LCS$ and $\CES$ track expert essay scores beyond length. On \asapEssays{} ASAP~2.0
 essays, where word count alone correlates with scores at $\rho=\asapRhoWords$, $\LCS$ and $\CES$ achieve partial 
 correlations of \asapParLcsAsserted{} and \rnAsClPar{} after controlling for length (Figure~\ref{fig:natural}c), comparable
 with relation count (\asapParRelations) and G-Eval (\asapParJudgeGevalGptSixSol). This largely reflects
-mined support density, a known quality predictor \citep{ghosh2016,wachsmuth2016,nguyen2018}, but 
-$\LCS$ retains \asapRobWordsRelations{} after also removing relation count (App.~\ref{app:argq}). 
-$\CS$ adds nothing beyond length (partial $\rho=\rnAsCsPar$): only \rnAsWithConflict{} essays 
-have a mined conflict.
+mined support density, a known quality predictor \citep{ghosh2016,wachsmuth2016,nguyen2018}; 
+$\LCS$ retains \asapRobWordsRelations{} beyond relation count too (App.~\ref{app:argq}). 
+$\CS$ adds nothing ($\rnAsCsPar$): only \rnAsWithConflict{} essays 
+have a mined conflict. On \aqWArgs{} Webis arguments crowd-rated for logical quality,
+$\LCS$ and $\CES$ reach \aqWParLcsGpt{} and \aqWParLinGpt{} beyond length ($\CS$ \aqWParCsGpt,
+relation count \aqWParRelGpt; App.~\ref{app:webis}).
 
 \paragraph{Verdicts on natural text.} With correct verdicts, $\CS$ separates false derivations from
 valid ones, but end to end it is only as good as the verifier. In \rbNAnswers{} ExpertQA
@@ -88,8 +89,8 @@ but never when every claim is read as true. With GPT-6 or FactReasoner verdicts,
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_human_main.pdf}
-\caption{\textbf{Annotators penalize conflicts but do not credit added support.} Bars: shares of
-judgments; right: each score's agreement with item majorities.}
+\caption{\textbf{Annotators penalize conflicts and ignore added support.} Bars: judgments;
+right: agreement.}
 \label{fig:human}
 \end{figure}
 
