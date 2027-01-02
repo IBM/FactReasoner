@@ -1,0 +1,42 @@
+\subsection{Essay and Argument Quality}
+\label{app:argq}
+
+These analyses support the ASAP result of \S\ref{sec:exp-external} (Figure~\ref{fig:natural}c),
+extend it to argument quality (Webis) and support the fallacy limitation (Touché). They ask what the members track when
+human labels concern the quality of an essay or an argument rather than its logical coherence. Each
+text has its own claims, so the comparisons are correlational and lie outside the fixed-claim
+guarantee. Held-out pilots, whose items are excluded below, informed the designs. The supplementary
+material gives the pipelines in full, further robustness checks, and every Webis and Touché value
+for both miners.
+
+\subsubsection{Essays: ASAP~2.0}
+\label{app:asap}
+
+ASAP~2.0 \citep{crossley2025asap} has source-based persuasive essays by students in grades 6--10,
+scored holistically from 1 to 6 on a rubric covering critical thinking, use of evidence from the
+source, organization and language. We use one prompt, so that every essay argues from the same
+article, and draw \asapPerLevel{} essays per score level (\asapEssays{} in all, stratified by length
+quartile within level). The atomizer (GPT-6) splits each essay into a median of \asapClaimsMedian{}
+claims, and the GPT-6 graph-level miner finds \asapRelationsMean{} relations per essay, almost all
+supports. Every claim is read as true. Because longer essays score higher ($\rho=\asapRhoWords$ for
+word count), we report \emph{partial} rank correlations: the ranks of a metric and of the human score
+are each regressed on the rank of the word count, and the residuals are correlated (Pearson). This
+removes the rank-linear dependence on length; it is not a comparison at equal lengths. 95\% intervals
+are percentile bootstraps over 2{,}000 resamples of essays within score level.
+
+\paragraph{Results.} After length, $\LCS$ reaches
+\asapParLcsAsserted{} \asapCI{\asapParLcsAssertedLo}{\asapParLcsAssertedHi} and $\CES$
+\asapParLinAsserted{} \asapCI{\asapParLinAssertedLo}{\asapParLinAssertedHi}, close to the relation
+count \asapParRelations{} \asapCI{\asapParRelationsLo}{\asapParRelationsHi} and G-Eval
+\asapParJudgeGevalGptSixSol{} \asapCI{\asapParJudgeGevalGptSixSolLo}{\asapParJudgeGevalGptSixSolHi};
+the claim count (\asapParClaims) and $\CS$ (\rnAsCsPar), which credits no support, are near $0$.
+Conflicts are rare (\asapConfAsserted{} in \asapConfEssaysAsserted{} of the \asapEssays{} essays)
+and $\LCS$ correlates with the relation count at \rvAsapRhoLcsRel, so here it mostly reflects how
+much support is mined, in line with the known value of argument-structure features in essay
+scoring \citep{ghosh2016,wachsmuth2016,nguyen2018}. It exceeds the relation count by
+\asapRobDiffRelations{} \asapCI{\asapRobDiffRelationsLo}{\asapRobDiffRelationsHi} and G-Eval by
+\asapRobDiffGeval{} \asapCI{\asapRobDiffGevalLo}{\asapRobDiffGevalHi} (paired bootstrap), so
+neither difference is resolved, and essay scores also reward language, organization and use of the
+source, which no member reads. Yet $\LCS$ is more than a count: after length and the relation count
+it keeps \asapRobWordsRelations{} \asapCI{\asapRobWordsRelationsLo}{\asapRobWordsRelationsHi}, and a
+score built from explicit, inspectable relations matches an LLM judge on this prompt's expert ratings.

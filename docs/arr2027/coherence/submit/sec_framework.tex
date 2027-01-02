@@ -1,0 +1,258 @@
+\section{Probabilistic Logical Coherence}
+\label{sec:framework}
+
+We define logical coherence for fixed claims, encode their relations probabilistically, 
+establish a coherence ordering over relation graphs, and derive a family of scores that respects this ordering.
+
+
+\subsection{Claims and the Committed World}
+\label{sec:setup}
+
+We assume a response is decomposed into a set of atomic claims $\A=(a_1,\dots,a_n)$, $n\ge1$, each representing 
+a proposition mentioned in the response, whether asserted or denied. A \emph{world} $x\in\{0,1\}^n$ 
+assigns a truth value to each claim, with $x_i=1$ indicating that $a_i$ is true.
+
+
+\begin{definition}[Committed world]
+\label{def:committed}
+The \emph{committed world} $\xs\in\{0,1\}^n$ specifies the truth assignment against which a 
+response's logical relations are evaluated. By default, it is the \emph{verdict world}, 
+where $\xs_i=1$ if a factuality verifier supports claim $a_i$, and $\xs_i=0$ 
+otherwise.\footnote{Alternative assignments include the \emph{asserted world}, which follows 
+the response's stance toward each claim, and the \emph{all-true world}, which treats every 
+claim as true without requiring verdicts (App.~\ref{app:committed}).}
+\end{definition}
+
+
+Claim verdicts can come from any decompose-then-verify factuality pipeline \citep{factscore,safe,veriscore}, 
+or from FactReasoner's posteriors \citep{factreasoner} thresholded at $\frac12$. In our Voyager example (Figure~\ref{fig:voyager}), 
+$\xs=(1,1,1,0,0)$ for both responses. 
+
+Furthermore, we assign each claim an independent prior probability $\pi_i\in(0,1)$ of being true, yielding the product prior 
+$\pi(x)=\prod_i\pi_i^{x_i}(1-\pi_i)^{1-x_i}$. Throughout, we use flat (i.e., uniform) priors, $\pi_i=1/2$, and therefore $\pi(x)=2^{-n}$.
+
+
+\subsection{Relations and Their Sign}
+\label{sec:taxonomy}
+
+A response connects its claims through relations such as evidence, cause or refutation. We restrict attention to 
+binary relations between two claims and capture their logical content by the joint truth assignments of their 
+endpoints that they rule out.
+
+\begin{definition}[Coupling and relation]
+\label{def:coupling}
+\label{def:relation}
+A \emph{coupling} $\kappa$ is a set $V(\kappa)\subseteq\{0,1\}^2$ of forbidden joint truth 
+assignments. We consider six couplings (Table~\ref{tab:couplings}): entailment \ent{}, 
+equivalence \eqv{}, co-necessity \cnc{}, contradiction \con{}, 
+exclusion \exc{}, and \emph{none} ($\varnothing$).
+A \emph{relation} $r=(e_r,\kappa_r,p_r)$ consists of an ordered pair of distinct 
+claims $e_r=(s_r,t_r)$ (source and target) called its scope, a coupling $\kappa_r$, and a weight $p_r\in[0,1)$. 
+A \emph{relation graph} $\R$ is a finite multiset of relations. A world $x$ \emph{satisfies} $r$ 
+if $(x_{s_r},x_{t_r})\notin V(\kappa_r)$ and \emph{violates} it otherwise.
+$\R$ is \emph{jointly satisfiable} if some world satisfies all its relations of positive weight.
+\end{definition}
+
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{62mm}llcccc@{}}
+\toprule
+& & & \multicolumn{4}{c}{Sign at $(\xs_s,\xs_t)$} \\
+\cmidrule(l){4-7}
+Discourse senses & Coupling & $V(\kappa)$ & $(0,0)$ & $(0,1)$ & $(1,0)$ & $(1,1)$ \\
+\midrule
+\sense{Cause-Effect}, \sense{Effect-Cause}, \sense{Evidence}, \sense{Condition}, \sense{Instantiation}
+  & \ent{} ($a_s\Rightarrow a_t$) & $\{(1,0)\}$ & $+$ & $+$ & $-$ & $+$ \\
+\sense{Restatement} & \eqv{} ($a_s\Leftrightarrow a_t$) & $\{(0,1),(1,0)\}$ & $+$ & $-$ & $-$ & $+$ \\
+\sense{Disjunction} & \cnc{} (at least one) & $\{(0,0)\}$ & $-$ & $+$ & $+$ & $+$ \\
+\sense{Refutation} & \con{} (not both) & $\{(1,1)\}$ & $+$ & $+$ & $+$ & $-$ \\
+\sense{Alternative} (exhaustive) & \exc{} (exactly one) & $\{(0,0),(1,1)\}$ & $-$ & $+$ & $+$ & $-$ \\
+\sense{Contrast}, \sense{Concession}, \sense{Precedence}, \sense{Succession} & none & $\varnothing$ & \multicolumn{4}{c}{no factor} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The two-level relation taxonomy.} Discourse senses compile to couplings, each ruling
+out the assignments $V(\kappa)$; a relation's sign follows from its endpoints' committed values (Def.~\ref{def:sign}).}
+\label{tab:couplings}
+\end{table*}
+
+Relations are labeled with discourse \emph{senses} from PDTB 3.0 and RST \citep{pdtb,mann}, 
+which a deterministic \emph{compile map} (Table~\ref{tab:couplings}) converts into couplings. 
+Senses such as \sense{Contrast} and \sense{Concession} impose no truth-value constraints, since both 
+arguments may be true (e.g., ``sales rose, but profits fell'').
+
+\begin{definition}[Support and conflict]
+\label{def:sign}
+Relative to the committed world $\xs$, a relation is a \emph{support} if $\xs$ satisfies it 
+and a \emph{conflict} otherwise. Let $\Rsup$ and $\Rcon$ denote the corresponding multisets. 
+Relations with coupling \emph{none} impose no constraints and are excluded, yielding $\R=\Rsup\uplus\Rcon$.
+\end{definition}
+
+A relation's support or conflict status depends on its coupling and claim verdicts (\emph{sign rule}).
+In Figure~\ref{fig:voyager}, 
+Response~B has $\Rsup=\{a_1\mathrel{\ent}a_2, a_3\mathrel{\con}a_5\}$ and $\Rcon=\{a_2\mathrel{\con}a_3, a_1\mathrel{\ent}a_4\}$, whereas all 
+relations in Response~A are supports.
+
+\subsection{Estimating Relations}
+\label{sec:mining}
+
+A response's relations and weights are not given, so we estimate them from its text.
+An LLM-based \emph{miner} extracts the relations expressed in the response, each with a discourse sense. 
+Each relation's weight $p_r=c_rg_r$ combines the \emph{confidence} $c_r\in [0,1]$ that the response expresses it 
+and the \emph{strength} $g_r\in [0,1]$ with which it does, clipped below $1$. We develop two miners. 
+The \emph{graph-level} miner identifies related pairs of numbered claims, their senses, directions and 
+strength bands in a single call. Across five samples, it retains relations found in a majority of samples, setting $c_r$ to their
+vote share and $g_r$ to the midpoint of their modal (most common) strength band. The \emph{pairwise} miner instead labels pairs of 
+claims within a fixed-size window, deriving $c_r$ and $g_r$ from label-token probabilities (\citealp{kadavath}; App.~\ref{app:estimation}).
+
+\subsection{The Coherence Markov Random Field}
+\label{sec:mrf}
+
+We now combine the claim priors and the weighted relations into a single distribution over worlds.
+Since relations that share a claim interact, we use a Markov random field (MRF)
+\citep{koller2009probabilistic} in which each relation acts as a soft constraint on its two claims. 
+Therefore, the \emph{coherence MRF} has one binary variable per claim and,
+for each relation $r$, a factor that penalizes exactly the assignments it forbids:
+\begin{equation}
+\psi_r(x_{e_r})=
+\begin{cases}
+1-p_r & \text{if } x_{e_r}\in V(\kappa_r),\\
+1 & \text{otherwise.}
+\end{cases}
+\label{eq:psi}
+\end{equation}
+
+A violated relation multiplies a world's weight by $1-p_r$, while a satisfied one leaves it unchanged.
+The resulting MRF distribution is:
+\begin{equation}
+\PR(x)=\frac{\pi(x)\Phi_\R(x)}{Z_\R},
+\label{eq:mrf}
+\end{equation}
+where $\Phi_\R(x)=\prod_{r\in\R}\psi_r(x_{e_r})$ is the combined penalty factor, $\pi(x)$ is the prior, 
+and $Z_\R=\sum_x\pi(x)\Phi_\R(x)$ is the normalizing constant (partition function). Equivalently, the \emph{weighted violation cost} of $x$ is 
+$C_\R(x) = -\log\Phi_\R(x)=\sum_{r\text{ violated by }x}w_r$, where $w_r=-\log(1-p_r)$ is the \emph{clause weight} of $r$.
+
+\subsection{The Coherence Order}
+\label{sec:order}
+
+For fixed claims and $\xs$, we compare relation graphs by how strongly they favor the committed world $\xs$ over
+other worlds, using the \emph{relative penalty} $\rho_\R(x)=\Phi_\R(x)/\Phi_\R(\xs)$.
+
+\begin{definition}[Coherence order]
+\label{def:order}
+$\R'\coh\R$ if $\rho_{\R'}(x)\le\rho_\R(x)$ for every world $x$, and $\R'\scoh\R$ if
+the inequality is strict for at least one world. Two relation graphs are \emph{comparable} if $\R'\coh\R$ or
+$\R\coh\R'$, and \emph{incomparable} otherwise.
+\end{definition}
+
+
+\emph{Elementary improvements} add or strengthen a support or 
+remove or weaken a conflict. Each yields $\R'\scoh\R$ when a weight 
+changes (Lemma~\ref{lem:order}, App.~\ref{app:order}). Removing B's two conflicts 
+and adding A's supports gives $A\scoh B$. In contrast, adding a support and a 
+conflict on disjoint claim pairs can yield incomparable graphs, requiring a scalar score to balance their effects.
+
+For fixed $\xs$, a coherence score $S(\R;\pi)$ should satisfy two requirements:
+\textbf{(R1) Monotonicity:} $\R'\coh\R\Rightarrow S(\R';\pi)\ge S(\R;\pi)$ for every $\pi$.
+\textbf{(R2) Presentation invariance:} graphs whose total penalties agree on every world up to a
+positive factor, such as one \eqv{} relation and the two \ent{} relations it entails, score the same.
+
+
+
+
+\subsection{A Family of Monotone Scores}
+\label{sec:score}
+\label{sec:decomp}
+
+By R2, a score depends only on $\rho_\R$, while R1 requires it to be nonincreasing in $\rho_\R$. 
+A value $\rho_\R(x)<1$ means the relations favor $\xs$ over $x$, and $\rho_\R(x)>1$ the reverse.
+We therefore define the score as the negative log of a power mean of $\rho_\R$ under the prior. 
+The order $\alpha$ controls how competing worlds contribute, from the geometric mean ($\alpha\to0$) 
+to the maximum ($\alpha\to\infty$).
+
+
+
+\begin{definition}[Score family]
+\label{def:family}
+For $\alpha>0$, $\Lambda_\alpha(\R)=-\frac1\alpha\log\E_\pi\bigl[\rho_\R^{\,\alpha}\bigr]$, and
+$\Lambda_0(\R)=-\E_\pi[\log\rho_\R]$, where $\E_\pi[f]=\sum_{x\in\{0,1\}^n}\pi(x)f(x)$ is the
+expectation under the prior.
+\end{definition}
+
+\begin{theorem}[Monotone family]
+\label{thm:mono}
+Fix the claims and $\xs$. For every $\alpha\in[0,\infty)$ and product prior $\pi\in(0,1)^n$,
+$\Lambda_\alpha$ meets R2, is $0$ on the empty graph, adds over graphs on disjoint claim sets, and is
+strictly monotone ($\R'\scoh\R\Rightarrow\Lambda_\alpha(\R')>\Lambda_\alpha(\R)$), so it meets R1. It
+is nonincreasing in $\alpha$. Its limit
+$\Lambda_\infty=-\log\max_x\rho_\R(x)$ meets R1 and R2 and rises strictly when a positive-weight
+conflict of a jointly satisfiable graph is deleted or lowered.
+\end{theorem}
+
+
+Each score in the family decomposes into a violation term and a support term:
+
+\begin{proposition}[Anatomy]
+\label{prop:anatomy}
+$\Lambda_\alpha(\R)=K_\alpha(\R)-C_\R(\xs)$, where
+$K_\alpha(\R)=-\frac1\alpha\log\E_\pi\bigl[e^{-\alpha C_\R}\bigr]$ (for $\alpha=0$, $\E_\pi[C_\R]$)
+does not depend on $\xs$ and is nonincreasing in $\alpha$, from $K_0(\R)=\sum_r w_rv_r$, with
+$v_r=\pi(x_{e_r}\in V(\kappa_r))$, through $K_1(\R)=-\log Z_\R$, to
+$K_\infty(\R)=U(\R)=\min_x C_\R(x)$.
+\end{proposition}
+
+Truth values enter every member only through the \emph{violation cost} $C_\R(\xs)$, so a verdict change
+moves every $\Lambda_\alpha$ equally. The \emph{support} term $K_\alpha$ measures how strongly the relations
+constrain a world drawn from the prior, and $\alpha$ sets its weight.
+
+\textbf{$\alpha\to\infty$: the Consistency Score.} $\Lambda_\infty=U(\R)-C_\R(\xs)\le0$ grants no credit for support 
+when $\R$ is jointly satisfiable. Here, $U(\R)$ is the graph's \emph{intrinsic inconsistency}, which vanishes 
+exactly when some world satisfies every positive-weight relation. We report it on $(0,1]$ as:
+
+\begin{definition}[Consistency score]
+\label{def:cs}
+$\CS(\R)=e^{\Lambda_\infty(\R)}=\Phi_\R(\xs)/\max_x\Phi_\R(x)$.
+\end{definition}
+
+When $U(\R)=0$, $\CS=\prod_{r\in\Rcon}(1-p_r)$ is the probability that no violated relation holds, assuming
+independence. $\CS$ is $1$ when $\xs$ violates no relation, falls with each conflict and is insensitive to supports,
+priors and unlinked claims.
+
+
+\textbf{$\alpha=1$: the Logical Coherence Score.} Since $\PR(\xs)/\pi(\xs)=\Phi_\R(\xs)/Z_\R$, we have:
+\begin{equation}
+\Lambda_1=\log\frac{\PR(\xs)}{\pi(\xs)}=\sum_{r\in\Rcon}\log(1-p_r)-\log Z_\R.
+\label{eq:lambda}
+\end{equation}
+We report it on $(0,1)$ as:
+
+\begin{definition}[Logical coherence score]
+\label{def:score}
+$\LCS(\R)=\sigma\bigl(\operatorname{logit}\PR(\xs)-\operatorname{logit}\pi(\xs)\bigr)$, where
+$\operatorname{logit}(p)=\log\frac{p}{1-p}$ and $\sigma(t)=1/(1+e^{-t})$ is its inverse, the logistic
+function.
+\end{definition}
+
+Since $\PR(\xs)=\pi(\xs)e^{\Lambda_1}$, $\LCS$ is a function of $\Lambda_1$, as $\CS$ is of
+$\Lambda_\infty$. The argument of $\sigma$ is Good's \emph{weight of evidence} \citep{good1950} for $\xs$ against all
+other worlds, so $\LCS$ is the posterior of $\xs$ from even odds: $\frac12$ for $\R=\varnothing$, strictly
+increasing in $\Lambda_1$ (App.~\ref{app:lcs-lambda}). $\Lambda_1$ gains less with each repeated support (App.~\ref{app:repeated})
+and discounts an inference to an otherwise unlinked conclusion whose premise another relation makes doubtful (Lemma~\ref{lem:contested}).
+
+\textbf{$\alpha=0$: the Clause Evidence Score.} We have:
+\begin{equation}
+\Llin(\R)=\sum_{r\in\Rsup}w_rv_r-\sum_{r\in\Rcon}w_r(1-v_r),
+\label{eq:llin}
+\end{equation}
+where $v_r$, the prior probability of violating $r$, is $\frac14$ for \ent, \con, \cnc{} and
+$\frac12$ for \eqv, \exc{} under flat priors. $\Llin$ takes linear time but credits restated support
+in full. We report it on $(0,1)$ as:
+
+\begin{definition}[Clause evidence score]
+\label{def:ces}
+$\CES(\R)=\sigma\bigl(\Llin(\R)\bigr)=\Phi_\R(\xs)/\bigl(\Phi_\R(\xs)+e^{\E_\pi[\log\Phi_\R]}\bigr)$.
+\end{definition}
+
+Because $\Llin$ is unbounded, $\CES$ saturates near $1$ on dense graphs (App.~\ref{app:ces-sat}).
+Simpler linear-time sums meet neither R1 in general nor R2. More details are included in App.~\ref{app:alternatives}.

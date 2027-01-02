@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+
+\usepackage[review]{acl}
+\input{preamble}
+
+\title{Beyond Individual Claims: Probabilistic Logical Coherence\\ for Long-Form LLM Evaluation}
+
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  Claim-level factuality metrics cannot distinguish responses with identical claims and truth values 
+  but different logical relations. We formalize \emph{logical coherence} as agreement between these 
+  relations and claim truth values. Representing relations as weighted constraints in a Markov 
+  random field, we derive a family of scores that penalize violations but reward support 
+  differently: fully (Clause Evidence Score, CES), with diminishing returns (Logical Coherence Score, LCS), 
+  or not at all (Consistency Score, CS). On LoCoBench, with gold claims, truth values 
+  and GPT-6-extracted relations, all three scores detect \pctr{\rqGraphGptCsViolRise}\% of conflict 
+  removals, while LCS and CES reward \pctr{\rqGraphGptLcsSuppRise}--\pctr{\rqGraphGptClSuppRise}\% of 
+  support additions. Rewarding support, however, reduces robustness to re-extraction: 
+  they keep about half of the invariances, compared with \pctr{\rqGraphGptCsKept}\% for CS 
+  and at most \pctr{\rqFairAbsKept}\% for single-response GPT-6 judges. On natural text, all scores
+  penalize mined contradictions and, at expert verdicts, false derivations. LCS and CES also track essay 
+  quality. Annotators penalize violations without rewarding support. Across five edit types, CS, CES and LCS 
+  agree with their majorities \rtHsMeanHypLinfStrict\%, \rtHsMeanHypLinStrict\%, and \rtHsMeanHypLcsStrict\%
+  of the time.
+\end{abstract}
+
+\input{sec_intro}
+\input{sec_related}
+\input{sec_framework}
+\input{sec_eval}
+\input{sec_end}
+
+\bibliography{ref}
+
+\appendix
+
+\input{appendix_framework}
+\input{appendix_locobench}
+\input{appendix_external}
+\FloatBarrier
+\input{appendix_human}
+
+\end{document}

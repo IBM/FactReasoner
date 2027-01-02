@@ -1,0 +1,50 @@
+\section{Introduction}
+\label{sec:intro}
+\label{sec:voyager}
+
+Factuality pipelines evaluate long-form LLM responses by decomposing them into atomic claims, 
+verifying each claim against evidence to assign a truth value (verdict), and aggregating the 
+resulting verdicts into a factuality score \citep{factscore,safe,veriscore,factreasoner}. Because they 
+do not assess logical relations among claims, responses with identical claims and verdicts 
+receive the same score regardless of the relations they express.
+
+
+
+The responses in Figure~\ref{fig:voyager}, for example, assert the same three true claims and reject
+the same two misconceptions, but only Response A uses its evidence to reach its conclusion and refute the
+misconceptions. Response B however treats two true claims as incompatible and derives from a true premise a false
+conclusion it rejects elsewhere.
+
+We define \emph{logical coherence} as agreement between the logical relations expressed among a
+response's claims and their truth values. Relations satisfied by the truth values may contribute positively
+to the response's coherence, while violated ones contribute negatively. Unlike discourse coherence
+\citep{grosz1995,barzilay}, logical coherence is truth-functional (e.g., an implication is 
+violated only by a true premise and a false conclusion) and invariant to reorderings that 
+preserve the relations and truth values.
+
+\input{figures/voyager-pair}
+
+We encode logical relations as weighted constraints in a Markov random field over claim truth values, 
+evaluated at the \emph{committed world} supplied by a factuality pipeline. We define a coherence 
+ordering over relation graphs and derive a family of power means scores that respects 
+it. Controlled by a single parameter, all scores penalize violated relations but 
+differ in how they reward supported ones: the \emph{Clause Evidence Score} (CES) grants full credit, 
+the \emph{Logical Coherence Score} (LCS) grants diminishing credit based on the weight of 
+evidence \citep{good1950}, and the \emph{Consistency Score} (CS) grants none as long as relations remain satisfiable.
+Our contributions are:
+\begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
+\item \textbf{A framework} (\S\ref{sec:framework}) for measuring the logical coherence of long-form responses
+using a probabilistic representation of relation graphs.
+We prove that the proposed scores are monotone under the coherence order for any relation graph and claim prior, 
+invariant to equivalent encodings of relations, and (in log form) additive over independent parts.
+\item \textbf{An empirical evaluation} (\S\ref{sec:eval}) on the synthetic LoCoBench, natural text and a human study.
+Given gold claims and verdicts and GPT-6 relations, all three scores increase on
+\pctr{\rqGraphGptCsViolRise}\% of LoCoBench edits that remove a conflict. LCS and CES,
+which credit support, also rise on \pctr{\rqGraphGptLcsSuppRise}--\pctr{\rqGraphGptClSuppRise}\% of edits
+that only add an inference, but are less stable: both are unchanged on only \pctr{\rqGraphGptLcsKept}\% of
+rewordings and reorderings, against \pctr{\rqGraphGptCsKept}\% for CS and at most
+\pctr{\rqFairAbsKept}\% for single-response GPT-6 judges with verdicts. On natural text, all three scores penalize the
+contradictions the miner finds and, at expert verdicts, false derivations. LCS and CES also track essay quality.
+Annotators penalize violations and ignore support. Across five edit types, CS
+matches their majority \rtHsMeanHypLinfStrict\% of the time, CES \rtHsMeanHypLinStrict\%, LCS \rtHsMeanHypLcsStrict\%.
+\end{itemize}

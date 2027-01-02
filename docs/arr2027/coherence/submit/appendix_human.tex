@@ -1,0 +1,128 @@
+\section{Human Study: Design and Results}
+\label{app:human}
+
+This appendix extends \S\ref{sec:exp-human}. The supplementary material gives the brief, the
+assignment of pairs to annotators and the full tables.
+
+\subsection{Design}
+\label{app:human-design}
+
+\paragraph{Annotators.} \hxReadersWordCap{} annotators took part
+(Ethics Statement). Each reads the same
+number of screens, each pair and answer is read by three or four of them, and every reading enters
+the analysis. Annotators were
+asked not to read the paper, the scores or the hypotheses before submitting. The brief gave our definition of logical coherence without examples
+of the sign rule, and Block~A0 came before it.
+
+\paragraph{Blocks A0 and A.} Each screen shows two LoCoBench responses with the same claims,
+each claim marked true or false, that differ in one edit. Block~A asks which version is more
+logically coherent (or ``about equal''); Block~A0 asks, without the
+definition, which version ``reasons better: do the connections it draws between its claims hold
+up?''. Block~A has \hxItemsA{} pairs of thirteen edit types, each read by three or four
+annotators (\hxFourReadingsA{} by four; \rtHsJudgmentsA{} judgments); Block~A0 has \hxItemsNaive{} pairs of four types, read by everyone, from other families.
+Five types carry the hypotheses, tested over item majorities with Holm's correction:
+\begin{itemize}[leftmargin=1.1em,itemsep=0pt,topsep=2pt]
+\item[H1] \emph{repetition}: a new inference is preferred to a restated one (saturation);
+\item[H2] \emph{premise doubt}: a conflict on an idle claim is preferred to the same conflict on a
+  premise (Lemma~\ref{lem:contested});
+\item[H3] \emph{padding}: on at least half of the items with a majority, it is not for the
+  response that states an inference twice;
+\item[H4] \emph{deriving a falsehood}: leaving a false claim unlinked is preferred to deriving it
+  from a true one (the verdict-aware sign);
+\item[H5] \emph{self-contradiction}: asserting a truth and a falsehood and declaring them
+  incompatible, against no link (two-sided).
+\end{itemize}
+The hypotheses are stated for $\LCS$, which predicts H1, H2 and H4; $\CES$ predicts
+ties on H1 and H2, and $\CS$ on every type but H4. The
+tests detect only strong shared preferences, of about three in four items.
+
+\paragraph{Block B.} \hsBAnswers{} ExpertQA answers from the pool of App.~\ref{app:expertqa}, stratified by $\LCS$ quartile, length,
+expert factual precision and the presence of a violated relation, are shown with the experts'
+claim labels (unsure claims as ``unverified''). Each is rated by three or four annotators (\hxFourReadingsBOne{} by four) for logical
+coherence (with our definition) and then for organization and clarity, on a scale of
+1--\hxScaleMax. The scores use GPT-6 graphs at the expert
+verdicts, unsure claims false.
+
+\subsection{Results}
+\label{app:human-results}
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\input{tab_human}
+\caption{\textbf{Annotators' judgments and the agreement of the scores, per hypothesis and
+in Block~A0.} \emph{Items:} all items of the type, and those whose annotators have a majority
+answer (the others enter no agreement). \emph{Annotators' judgments:} share of all judgments for
+the version $\LCS$ prefers, ``about equal'', or the other version. \emph{Agreement:} for each item
+with a majority, a method scores~1 if its preference on the gold graph matches the majority,
+$\frac12$ if exactly one of the two is a tie, and~0 if they pick opposite versions, averaged over
+items. \emph{References:} stance-aware factual precision, which ties whenever both versions have
+the same claims and truth values, and the GPT-6 pairwise verdict judge.}
+\label{tab:human}
+\end{table*}
+
+\paragraph{Data checks.} Every annotator completed every screen, and none failed an attention check,
+so no one is excluded. Annotators differ in how often they choose ``about equal''; none of this meets
+the study's exclusion rule, which rests on attention checks, and leaving out the three annotators who answer ``about equal'' on most pairs changes no conclusion
+(supplementary material).
+
+\paragraph{Hypotheses.} Table~\ref{tab:human} gives the five hypothesis types and Block~A0 with the agreement of each score. H1 and H2 fail: \hsRepetitionMajTie{} of \hsRepetitionItems{}
+repetition items and \hsPremiseMajTie{} of \hsPremiseItems{} premise items have an ``about equal''
+majority, and no item of either type has a majority for either version, so neither sign test can
+be run. H3 holds (Holm
+$p=\hsHThreePHolm$): no item majority is for the padded version (\hsPaddingMajTie{} are ``about
+equal'' and \hsPaddingMajOther{} against it), but \hxPaddingMajNone{} of \hsPaddingItems{} items have
+no majority. H4 holds on every item (Holm
+$p\hsHFourPHolm$). H5 has no clear direction (\hxSelfconMajLcs{} item majorities for the declared
+incompatibility, \hxSelfconMajOther{} for no link), so it does not call for a stance-aware reading
+of conflicts between asserted claims.
+
+\paragraph{The other types.} Where annotators discriminate, they do not credit relations among
+claims of the same truth value. They prefer leaving two falsehoods unlinked to inferring one from
+the other (\hxFfDeriveOther\% of judgments against \hxFfDeriveLcs\%), and no item majority prefers an
+added valid inference between true claims (\hxValidMajTie{} of \hsValidItems{} are ``about equal''), while $\LCS$ and
+$\CES$ credit both and $\CS$ neither. Non-sequiturs are rejected more often than accepted (\hxNonseqOther\% against \hxNonseqLcs\% of judgments; supplementary material).
+Krippendorff's $\alpha_K$ (written $\alpha_K$ to keep it apart from the family's $\alpha$) is \hsAlphaA{} over Block~A and
+\hsAlphaNaive{} over Block~A0.
+
+\paragraph{The family and the tie rule.} Table~\ref{tab:human-family} scores members of the family
+against the item majorities. $\LCS$ predicts a strict preference on every item, so on types where
+annotators answer ``about equal'' it earns half credit at best; counting changes of at most $\tau$
+as ties raises its mean from \rtHsMeanHypLcsStrict\% to \rtHsMeanHypLcsTau\%. $\CES$, which
+lacks $\LCS$'s diminishing returns and premise discount, ties the new and the restated inference and
+the premise items, and $\CS$ ties every edit that
+only adds support, so it matches the majorities best (\rtHsMeanHypLinfStrict\%; precision, which ties on every
+item with the same claims and truth values, \rtHsMeanHypPrecStrict\%). The premise-gated $\LCS$ agrees as $\LCS$ does on H1--H5.
+
+\begin{table}[!tp]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& $\CS$ & \multicolumn{2}{c}{$\LCS$} & $\CES$ & gated & prec. & judge \\
+\cmidrule(lr){3-4}
+Type & & strict & $\tau$ & & $\LCS$ & & \\
+\midrule
+H1 repetition & \rtHsRepetitionLinfStrict & \rtHsRepetitionLcsStrict & \rtHsRepetitionLcsTau & \rtHsRepetitionLinStrict & \rtHsRepetitionGatedStrict & \rtHsRepetitionPrecStrict & \rtHsRepetitionJudgeStrict \\
+H2 premise & \rtHsPremiseLinfStrict & \rtHsPremiseLcsStrict & \rtHsPremiseLcsTau & \rtHsPremiseLinStrict & \rtHsPremiseGatedStrict & \rtHsPremisePrecStrict & \rtHsPremiseJudgeStrict \\
+H3 padding & \rtHsPaddingLinfStrict & \rtHsPaddingLcsStrict & \rtHsPaddingLcsTau & \rtHsPaddingLinStrict & \rtHsPaddingGatedStrict & \rtHsPaddingPrecStrict & \rtHsPaddingJudgeStrict \\
+H4 derive $T\to F$ & \rtHsSignDeriveLinfStrict & \rtHsSignDeriveLcsStrict & \rtHsSignDeriveLcsTau & \rtHsSignDeriveLinStrict & \rtHsSignDeriveGatedStrict & \rtHsSignDerivePrecStrict & \rtHsSignDeriveJudgeStrict \\
+H5 self-conflict & \rtHsSelfconLinfStrict & \rtHsSelfconLcsStrict & \rtHsSelfconLcsTau & \rtHsSelfconLinStrict & \rtHsSelfconGatedStrict & \rtHsSelfconPrecStrict & \rtHsSelfconJudgeStrict \\
+Support-adding$^\dagger$ & \rhMeanSuppLinf & \rhMeanSuppLcs & -- & \rhMeanSuppLin & -- & \rhMeanSuppPrec & \rhMeanSuppJudge \\
+Mean, H1--H5 & \rtHsMeanHypLinfStrict & \rtHsMeanHypLcsStrict & \rtHsMeanHypLcsTau & \rtHsMeanHypLinStrict & \rtHsMeanHypGatedStrict & \rtHsMeanHypPrecStrict & \rtHsMeanHypJudgeStrict \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Agreement (\%) with the item majorities} on the gold graphs, Block~A, scored as in
+Table~\ref{tab:human}. $\tau$: changes of at most $\tau=\sThreeTol$ count as ties (other columns: strict); gated $\LCS$: the premise-gated $\sigma(\Lambda^{\mathrm g}_1)$, which drops the supports whose source is false at $\xs$; judge: the GPT-6
+pairwise verdict judge. $^\dagger$Mean over the five types whose edit only adds or restates a support
+(padding, chain, valid inference, non-sequitur, inference between falsehoods; strict rule).}
+\label{tab:human-family}
+\end{table}
+
+\paragraph{Natural answers.} The mean logical-coherence rating of Block~B follows expert factual
+precision ($\rho=\hsBRhoPrecision$) and the GPT-6 judge given the verdicts ($\hsBRhoJudge$), and the
+scores at the expert verdicts more weakly ($\CS$ $\rxCsRho$ \asapCI{$\rxCsRhoLo$}{$\rxCsRhoHi$}, $\LCS$
+$\hsBRhoLcsV$ \asapCI{$\hsBRhoLcsVLo$}{$\hsBRhoLcsVHi$}, $\CES$ $\hsBRhoLinV$
+\asapCI{$\hsBRhoLinVLo$}{$\hsBRhoLinVHi$}). The incremental test holds: after precision and length, $\LCS$ keeps a partial $\rho$ of
+$\hsBIncLcsV$ \asapCI{$\hsBIncLcsVLo$}{$\hsBIncLcsVHi$}, and the discriminant test holds: $\LCS$
+tracks logical coherence more than organization (difference $\hsBDiscLcsV$, one-sided
+$p\hsBDiscLcsVP$). Agreement is fair for coherence ($\alpha_K=\hsBAlphaCoherence$). The supplementary material gives the figure and
+every correlation.

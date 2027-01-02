@@ -1,0 +1,47 @@
+\subsubsection{Argument Quality: Webis-ArgQuality-20}
+\label{app:webis}
+
+As for the essays, GPT-6 atomizes each text, and the graph-level miner mines relations with GPT-6
+and, as a second miner, DeepSeek; a three-model committee labels every claim \emph{true},
+\emph{false}, \emph{unverifiable} or \emph{opinion}, and the verdict world sets the claims labelled
+false to 0. Webis-ArgQuality-20 \citep{gienapp2020} has debate-portal arguments with crowd judgments
+of which of two arguments on a topic has the better \emph{logical} quality, and Bradley--Terry scores
+fitted to them. On \aqWArgs{} arguments of \aqWTopics{} topics, the partial Spearman correlation of
+$\LCS$ with the fitted scores, word count removed within topic, is \aqWParLcsGpt{}
+\asapCI{\aqWParLcsGptLo}{\aqWParLcsGptHi} with GPT-6 and \aqWParLcsDs{}
+\asapCI{\aqWParLcsDsLo}{\aqWParLcsDsHi} with DeepSeek, at the all-true world ($\CES$:
+\aqWParLinGpt{} and \aqWParLinDs; $\CS$, which credits no support, \aqWParCsGpt{} and \aqWParCsDs). The relation count alone reaches \aqWParRelGpt, and the two LLM judges
+\aqWParGeval{} and \aqWParDef. On the
+\aqWMatched{} preferences between arguments whose lengths differ by less than 20\%, $\LCS$ orders
+\aqWMatchedLcsGpt{} \asapCI{\aqWMatchedLcsGptLo}{\aqWMatchedLcsGptHi} the same way as the worker
+(DeepSeek: \aqWMatchedLcsDs), an interval that includes chance. Still, with both miners $\LCS$ tracks the crowd's logical-quality
+scores beyond length, extending the essay result to a second genre, and with GPT-6 it keeps
+\aqWParLcsGevalGpt{} \asapCI{\aqWParLcsGevalGptLo}{\aqWParLcsGevalGptHi} after G-Eval is also removed
+(supplementary material).
+
+\subsubsection{Fallacies: Touché 2026}
+\label{app:touche}
+
+The fallacy task of Touché~2026 \citep{touche2026} has Reddit comments labelled by \citet{sahai2021}
+as fallacious, of one of eight types, or as accused of a type but not committing it, which gives each
+type matched negatives. On \aqTComments{} comments we measure the AUC with which a score places the
+fallacious comments below the negatives of the same type (0.5: no separation). A \emph{hasty
+generalization} supports a false general claim with a true instance, a violated support at the
+verdict world, so $\LCS$ should be lower there; in the five \emph{relevance} fallacies the premise is
+usually true and only the inference irrelevant, so $\LCS$ should not separate them.
+
+\paragraph{Results.} $\LCS$ does not detect these fallacies. At the verdict world its AUC is
+\aqTAucLcsVHastyGpt{} \asapCI{\aqTAucLcsVHastyGptLo}{\aqTAucLcsVHastyGptHi} on hasty
+generalizations and \aqTAucLcsVRelevanceGpt{}
+\asapCI{\aqTAucLcsVRelevanceGptLo}{\aqTAucLcsVRelevanceGptHi} on the relevance fallacies, at or below
+factual precision (\aqTAucPrecHastyGpt{} and \aqTAucPrecRelevanceGpt), with the same pattern for
+DeepSeek; $\CS$ stays near chance (\aqTAucCsVHastyGpt{} and \aqTAucCsVRelevanceGpt). At the all-true world $\LCS$ is slightly \emph{higher} on the relevance fallacies
+(\aqTAucLcsARelevanceGpt), while the fallacy judge separates every group (\aqTAucJudgeAll{} overall).
+Two obstacles go deeper than which relations are mined. \emph{(i)~Relations record what an argument
+asserts, not whether it is warranted:} the supports drawn on fallacious comments and on their
+negatives have the same mean strength (\aqTStrFalGpt{} and \aqTStrNegGpt). \emph{(ii)~The definition
+leaves no room for the signal:} a support is violated only when its premise is true and its
+conclusion false, yet \aqTSupOpinionGpt\% of the supports end in a claim labelled an opinion, which
+the committed world sets true, and only \aqTSupFalseGpt\% in a claim labelled false; every other
+drawn support raises $\LCS$, valid or not. The supplementary material gives the
+results by type, both miners' values and a third obstacle.

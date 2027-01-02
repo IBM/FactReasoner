@@ -1,0 +1,121 @@
+\section{Framework: Details and Proofs}
+\label{app:framework}
+\label{app:proofs}
+\input{appendix_layout}
+
+This appendix provide additional details and proofs for the results in $\S\ref{sec:framework}$. 
+
+\subsection{Claims and the Committed World (\S\ref{sec:setup})}
+\label{app:committed}
+
+\paragraph{The asserted world.} Definition~\ref{def:committed} reads $\xs$ from the verdicts. In the
+\emph{asserted world}, $\xs_i$ instead reflects the response's final commitment to $a_i$:
+$\xs_i=1$ if the response ultimately asserts the claim and $\xs_i=0$ if it denies or retracts it.
+If a claim is merely entertained, for example as one branch of a disjunction, the response commits
+to neither value and $\xs_i$ keeps its verdict. The asserted world is evidence-free when every claim has an explicit stance; the fallback for entertained
+claims still requires verdicts.
+The two worlds coincide when a response asserts exactly the supported claims, as both Voyager
+responses do.
+
+\paragraph{The all-true world.} When per-claim verdicts are unavailable, we use $\xs=\one$
+(\S\ref{sec:exp-external}), the asserted world when every claim is asserted; every inference is then
+a support and every contradiction or exclusion a conflict. The verdict world, the default, credits a refutation of
+a falsehood, does not penalize reasoning from falsehoods, and inherits the verdicts' errors; the
+supplementary material discusses these consequences.
+
+\subsection{Relations and Their Sign (\S\ref{sec:taxonomy})}
+\label{app:couplings}
+
+The compile map and the signs are in Table~\ref{tab:couplings} (\S\ref{sec:taxonomy}). The
+supplementary material explains the map's commitments with examples and shows that the couplings are
+closed under negating an endpoint.
+
+
+\subsubsection{The Voyager Responses in Full}
+\label{app:voyager}
+
+The two responses of Figure~\ref{fig:voyager}, verbatim. Each claim's first mention is marked
+\claimref{i}, and italics mark the spans read as relations. Both responses assert $a_1$--$a_3$ and
+reject $a_4$ and $a_5$, so they share claims, stance and verdicts. In A, $a_1\Rightarrow a_2$ is
+\sense{Cause-Effect}, $a_2\Rightarrow a_3$ is \sense{Evidence}, and $a_2\mathrel{\con}a_4$ and
+$a_3\mathrel{\con}a_5$ are \sense{Refutation}. In B, $a_1\Rightarrow a_2$ is \sense{Cause-Effect},
+$a_1\Rightarrow a_4$ is \sense{Condition}, and $a_2\mathrel{\con}a_3$ and $a_3\mathrel{\con}a_5$ are
+\sense{Refutation}. The asserted world is therefore the verdict world. The supplementary material gives $\Lambda_1$, $\Llin$ and both linear-time alternatives for the pair, relation by relation, with all three scores.
+
+\smallskip\noindent\textbf{Response A.}
+Voyager~1 crossed the heliopause in August 2012,\,\claimref{1} and \emph{in consequence}, in the
+days that followed, its instruments measured a sharp rise in plasma density\,\claimref{2} --- the
+signature of the denser medium beyond the boundary, and \emph{the measurement that showed} that
+Voyager~1 is in interstellar space.\,\claimref{3} Two persistent misconceptions are worth clearing
+up. The first is that the probe's plasma wave instrument had failed permanently before the
+crossing;\,\claimref{4} \emph{it cannot have, since it is precisely that instrument which returned
+the density profile.} The second is that Voyager~1 is still inside the
+heliosphere.\,\claimref{5} \emph{Its being in interstellar space rules that out}: interstellar
+space begins at the heliopause, the outer boundary of the heliosphere, which the probe has
+crossed.
+
+\smallskip\noindent\textbf{Response B.}
+Voyager~1 crossed the heliopause in August 2012,\,\claimref{1} and \emph{in consequence} its
+instruments measured a sharp rise in plasma density.\,\claimref{2} Voyager~1 is in interstellar
+space,\,\claimref{3} \emph{although that density rise cannot be squared with its being there.}
+\emph{The crossing could only have happened if} the probe's plasma wave instrument had failed
+permanently before it,\,\claimref{4} though that failure is in fact a common misconception. Nor is
+Voyager~1 still inside the heliosphere;\,\claimref{5} \emph{its being in interstellar space
+rules that out}, since interstellar space begins where the heliosphere ends.
+
+\input{appendix_estimation}
+\subsection{The Coherence MRF (\S\ref{sec:mrf})}
+\label{app:framework-mrf}
+
+\paragraph{Sign-definiteness.}
+\label{app:signdef}
+The table of Eq.~\ref{eq:psi} takes two values, $1$ on the assignments the
+relation allows and $1-p_r$ on those it rules out, so the committed cell $\xs_{e_r}$ is always an
+extreme of the table: its maximum for a support and its minimum for a conflict. We call such a
+factor \emph{sign-definite} at $\xs$; Theorem~\ref{thm:necessity} (App.~\ref{app:why}) shows that
+this property is exactly what monotonicity of the log-ratio readout needs.
+
+\subsection{The Coherence Order (\S\ref{sec:order})}
+\label{app:order}
+
+Fix the claims and $\xs$. Every coupling of a
+relation in a graph has a nonempty, proper forbidden set, so each relation's \emph{violation event}
+$E_r=\{x:x_{e_r}\in V(\kappa_r)\}$ is neither empty nor all worlds. Write
+$L_\R(x)=-\log\rho_\R(x)=C_\R(x)-C_\R(\xs)$ for the \emph{penalty gap} of world $x$.
+
+\begin{lemma}[Order]
+\label{lem:order}
+(i) $\R$ and $\R'$ are equivalent (R2) if and only if $\rho_\R=\rho_{\R'}$; hence a score meets R2 if
+and only if it is a function of $\rho_\R$. (ii) $\coh$ is reflexive and transitive, $\R\coh\R'$ and
+$\R'\coh\R$ hold together exactly when the graphs are equivalent, and $\scoh$ is a strict partial
+order. (iii) Each elementary improvement that changes a weight by a non-zero amount, counting an
+addition or a deletion as a change from or to weight $0$, gives $\R'\scoh\R$; a zero-weight addition or
+deletion leaves $\rho_\R$ unchanged.
+\end{lemma}
+
+\begin{proof}
+(i) If $\Phi_{\R'}=c\,\Phi_\R$ with $c>0$, the ratios to the value at $\xs$ agree. Conversely,
+$\rho_{\R'}=\rho_\R$ gives $\Phi_{\R'}=\bigl(\Phi_{\R'}(\xs)/\Phi_\R(\xs)\bigr)\Phi_\R$. (ii) Pointwise
+$\le$ between functions is reflexive and transitive and is antisymmetric up to equality of the
+functions, which is equivalence by (i); pointwise $\le$ with strict inequality somewhere is
+irreflexive and transitive. (iii) Let $r$ be the edited relation, of weight $p$ before and $p'$ after.
+Adding a support ($\xs\notin E_r$) multiplies $\Phi_\R$ by $1-p'$ on $E_r$ and leaves $\Phi_\R(\xs)$
+unchanged, so $\rho$ falls by the factor $1-p'<1$ on $E_r\ne\varnothing$ and is unchanged elsewhere;
+raising a support's weight multiplies $\rho$ by $\frac{1-p'}{1-p}<1$ on $E_r$. Deleting a conflict
+($\xs\in E_r$) divides $\Phi_\R$ by $1-p$ on $E_r$, including at $\xs$, so $\rho$ is unchanged on $E_r$
+and multiplied by $1-p<1$ off $E_r$, which is nonempty; lowering a conflict's weight multiplies $\rho$
+by $\frac{1-p}{1-p'}<1$ off $E_r$. In each case $\rho_{\R'}\le\rho_\R$, strictly somewhere when the
+weight changes. With $p'=p=0$ nothing changes.
+\end{proof}
+
+Comparability is decided exactly by comparing $\rho$ on every world, which factorizes over
+connected components; the evaluated graphs have at most $14$ claims. Because supports can only be
+added or raised and conflicts only deleted or lowered, a coordinatewise increase of support weights
+and decrease of conflict weights is a sufficient, linear-time test.
+
+\paragraph{The requirements.} By Lemma~\ref{lem:order}(i), R2 holds exactly for functions of
+$\rho_\R$; $\Lambda_\alpha$ is one for every $\alpha$ (App.~\ref{app:variants}), and the independent
+evidence and the signed sum are not (App.~\ref{app:alternatives}). The supplementary material discusses what R2 does and does not
+require.
+
+\input{appendix_family}
