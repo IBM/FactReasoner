@@ -7,7 +7,7 @@ and ExpertQA \citep{expertqa}, treating sentences as claims (atomic claims for e
 and arguments). Only ExpertQA provides expert claim-level verdicts; elsewhere, we assume all 
 claims are true, making entailments supports and contradictions conflicts. These datasets lack 
 responses differing solely in their relations, and their human labels target other properties. 
-So Theorem~\ref{thm:mono} does not apply: sentence insertion changes the 
+Thus Theorem~\ref{thm:mono} does not apply: sentence insertion changes the 
 claim set, correlations compare distinct texts, and reordering may alter the mined graph.
 Figure~\ref{fig:natural} summarizes the results.
 
@@ -32,19 +32,19 @@ when permuted or re-mined; (c) Spearman $\rho$ with rated quality (ASAP: partial
 
 % Percent of #1 out of #2, rounded to the nearest integer as in Fig. 3a.
 \providecommand{\aePct}[2]{\the\numexpr#1*100/#2\relax}
-\paragraph{Contradictions.} $\CS$ penalizes almost every contradiction the miner finds, so recall
-limits it. When the miner detects an incompatibility involving the inserted sentence,
+\paragraph{Contradictions.} $\CS$ penalizes almost every contradiction the miner finds. Specifically, when the miner detects an 
+incompatibility involving the inserted sentence,
 $\CS$ falls by more than $\tau$ on \rnCsCdFoundFallPct\% of ContraDoc pairs and
 \rnCsCpFoundFallPct\% of ChatProtect pairs (Figure~\ref{fig:natural}a), and it never moves on a
-consistent insertion, where the other members mostly rise because the sentence adds support. The
+consistent insertion, where the other coherence scores mostly rise because the sentence adds support. The
 miner, however, finds only \extCdRecallInsertGpt\% and \extCpConfStrongGpt\% of the insertions, and
 over all pairs $\CS$ falls on \rnCsCdAllFallPct\% and \rnCsCpAllFallPct\% ($\LCS$:
 \pctr{\rcCdAllLcsFallPct}\% and \pctr{\rcCpAllLcsFallPct}\%), below a direct GPT-6 contradiction
 prompt (\pctr{\rcCdAllDetFlagFallPct}\% and \pctr{\rcCpAllDetFlagFallPct}\%, with
-\pctr{\rcCpCtlDetFlagFallPct}\% false alarms on consistent controls); G-Eval also falls on
+\pctr{\rcCpCtlDetFlagFallPct}\% false alarms on consistent controls). G-Eval also falls on
 \pctr{\rcCpCtlGevalFallPct}\% of the controls (App.~\ref{app:ext-contra}). A dedicated incompatibility
 detector adding the missing conflicts raises $\CS$ to \pctr{\imCsCdCombinedPct}\% and
-\pctr{\imCsCpCombinedPct}\% (supplementary material).
+\pctr{\imCsCpCombinedPct}\%, respectively (see Supplement).
 
 \paragraph{Discourse coherence and order.} Our scores measure logical rather than discourse coherence. On
 SummEval, none of $\CS$, $\LCS$ and $\CES$ ($\rho=\rnSeCsRho$, $\extSeRhoCohGpt$, $\rnSeClRho$) tracks expert discourse coherence
@@ -60,11 +60,11 @@ re-extraction changes their support terms. G-Eval preserves \extLmJudgePermInv\%
 \extSecJudgePermInv\%, reflecting sensitivity to the order (App.~\ref{app:ext-order}).
 
 
-\paragraph{Essay and argument quality.} $\LCS$ and $\CES$ track expert essay scores beyond length. On \asapEssays{} ASAP~2.0
-essays, where word count alone correlates with scores at $\rho=\asapRhoWords$, $\LCS$ and $\CES$ achieve partial 
+\paragraph{Essay and argument quality.} $\LCS$ and $\CES$ track expert essay ratings beyond length. On \asapEssays{} ASAP~2.0
+essays, where word count alone correlates with the ratings at $\rho=\asapRhoWords$, $\LCS$ and $\CES$ achieve partial 
 correlations of \asapParLcsAsserted{} and \rnAsClPar{} after controlling for length (Figure~\ref{fig:natural}c), comparable
 with relation count (\asapParRelations) and G-Eval (\asapParJudgeGevalGptSixSol). This largely reflects
-mined support density, a known quality predictor \citep{ghosh2016,wachsmuth2016,nguyen2018}; 
+mined support density, a known quality predictor \citep{ghosh2016,wachsmuth2016,nguyen2018}. 
 $\LCS$ retains \asapRobWordsRelations{} beyond relation count too (App.~\ref{app:argq}). 
 $\CS$ adds nothing ($\rnAsCsPar$): only \rnAsWithConflict{} essays 
 have a mined conflict. On \aqWArgs{} Webis arguments crowd-rated for logical quality,
@@ -105,6 +105,6 @@ rejected more often than accepted. Scored against the item majorities (1 for a m
 one side ties), all three scores match them when $F$ is derived from $T$, but
 only $\CS$ matches the ties on the five edits that add support to one version
 (\rhMeanSuppLinf\%, against \rhMeanSuppLcs\% for $\LCS$ and \rhMeanSuppLin\% for $\CES$; over the
-five hypothesized edit types, \rtHsMeanHypLinfStrict, \rtHsMeanHypLcsStrict{} and
+edit types, \rtHsMeanHypLinfStrict, \rtHsMeanHypLcsStrict{} and
 \rtHsMeanHypLinStrict\%; App.~\ref{app:human}). Agreement among
 annotators is low ($\alpha_K=\hsAlphaA$), so only strong preferences are detectable.

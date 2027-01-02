@@ -4,12 +4,16 @@
 %% ============================================================================
 
 We formalized logical coherence as agreement between a response's claim relations and 
-its verified truth values, and derived a family of monotone scores that differ in how they credit support. All scores penalize 
-conflicts, consistent with human judgments. Crediting support lets $\LCS$ and $\CES$ 
-capture more inferences at the cost of stability, making $\CS$ a natural complement to 
-factual precision. The bottleneck is extracting relations and 
-verdicts, not scoring them. Future work should improve relation and incompatibility 
-extraction and propagate relation and verdict uncertainty.
+verified truth values, and derived a family of monotone scores that differ in how they reward 
+support. All scores penalize 
+conflicts, consistent with human judgments. Rewarding support lets $\LCS$ and $\CES$ 
+capture more inferences but reduces stability, making $\CS$ a natural complement to 
+factual precision. The bottleneck lies in  extracting relations, not scoring them. 
+Future work should improve relation extraction, model their inferential validity
+and account for uncertainty in both relations and verdicts.
+
+% Future work should improve relation and incompatibility 
+% extraction while accounting for uncertainty in both relations and verdicts.
 
 
 \section*{Limitations}\label{sec:limitations}
@@ -34,9 +38,7 @@ incomparable, the score nets the changes, and no ordering is guaranteed; on such
 monotone score can reflect the coherence order (App.~\ref{app:converse}). For responses with
 different claim sets, as in every natural-text analysis, the scores are readings on a common scale
 rather than a guaranteed order; $\LCS$ also moves with $\pi(\xs)$, so unlinked claims change it,
-while $\Lambda_1$ ignores them and gives the same conclusions (App.~\ref{app:ext-lambda}). The
-necessity results (App.~\ref{app:why}) fix the form of the relation tables and the world at which the model is
-read, but not the functional form of the score.
+while $\Lambda_1$ ignores them and gives the same conclusions (App.~\ref{app:ext-lambda}). 
 
 \paragraph{Modeling choices.} Truth values and relations are binary, so graded truth, relations among
 three or more claims and a contradiction within one claim cannot be represented. The sense taxonomy,
@@ -52,10 +54,12 @@ can discount an inference drawn from that claim (Lemma~\ref{lem:contested}); we 
 this is desirable. For $0<\alpha<\infty$ repeated support gains less, while $\Llin$ counts each copy
 in full (App.~\ref{app:repeated}), and near saturation the logistic compresses real steps:
 $\LCS$ near $0$ or $1$ (Apps.~\ref{app:loco-bytype} and~\ref{app:loco-mined}) and $\CES$ near $1$ on dense graphs, where most
-support-only steps fall within $\tau$ (App.~\ref{app:ces-sat}). A score meeting R2 sees only cost differences between worlds, not a relation set's intrinsic inconsistency as such,
+support-only steps fall within $\tau$ (App.~\ref{app:ces-sat}). A score meeting R2 sees only 
+cost differences between worlds, not a relation set's intrinsic inconsistency as such,
 and R1 forces every score not to fall, $\CS$ included, when a satisfied relation makes the set
 unsatisfiable (Proposition~\ref{prop:blind}), so $U(\R)$ must be reported separately. $\LCS$ needs the partition function
-$Z_\R$, which is \#P-hard in general, and $\CS$ on an unsatisfiable graph needs the MAP value $U(\R)$, which is NP-hard; both are exact here only because the graphs are small, and
+$Z_\R$, which is \#P-hard in general, and $\CS$ on an unsatisfiable graph needs the MAP value $U(\R)$, 
+which is NP-hard; both are exact here only because the graphs are small, and
 approximate inference preserves the guarantees only up to the approximation (App.~\ref{app:zcost}).
 
 \paragraph{Dependence on extracted relations.} The guarantee concerns the graph, not the text, so the
@@ -71,10 +75,15 @@ so the verdict world can credit a text that sets a falsehood against a truth as 
 \paragraph{Dependence on verdicts.} At the verdict world, the score inherits the factuality
 pipeline's errors: a wrong verdict can flip the sign of the relations at that claim, changing the score by
 up to the total weight at the claim (Corollary~\ref{cor:flip}; supplementary material). Verdicts are
-binary, so a claim the evidence neither supports nor refutes is treated as false. The main
-evaluations take the committed world as given, with flat priors (supplementary material). Most natural-text analyses read the all-true world. With expert verdicts the sign rule separates
-inserted false derivations from true ones, but an evidence-aware GPT-6 verifier finds too few of the
-incorrect claims to preserve that separation end to end (App.~\ref{app:eqa-verdict}). The score is
+binary, so a claim the evidence neither supports nor refutes is treated as false, as were the
+\pctr{\fqVerUniform}\% of claims for which FactReasoner found no evidence. The main
+evaluations take the committed world as given, with flat priors (supplementary material). Most 
+natural-text analyses read the all-true world. With expert verdicts the sign rule separates
+inserted false derivations from true ones, but neither verifier we tried preserves that separation
+end to end: an evidence-aware GPT-6 verifier and FactReasoner find only \pctr{\rbNatVerFalseRecall}\%
+and \pctr{\fqVerFalseRecall}\% of the incorrect claims, and with FactReasoner's soft verdicts $\CS$
+falls more often than with thresholded ones, on true and false derivations alike (Apps.~\ref{app:eqa-verdict}
+and~\ref{app:eqa-fr2}). The score is
 only as good as the pipeline that supplies the verdicts: on \hsBAnswers{} human-rated answers the
 verdict-world $\LCS$ tracks the ratings beyond factual precision and length, tested only at expert
 verdicts (App.~\ref{app:ext-further}).
@@ -87,29 +96,29 @@ given rather than extracted. The gold-graph results check the implementation, no
 committee shares a vendor with the miner and with the generator, and explicit markers favor any
 extractor that reads connectives, so the mined-graph results are optimistic and do not establish
 extraction accuracy on natural text, although miners from other vendors match GPT-6
-(App.~\ref{app:loco-mined}). No external natural-text dataset here rates logical coherence. The tolerance $\tau$ was fixed
-on a pilot split that overlaps the test split slightly, and the relative tie tolerance was set on the test
-split (App.~\ref{app:loco-data}).
-The ExpertQA analysis relies on one expert's labels per answer (App.~\ref{app:expertqa}); the essay
+(App.~\ref{app:loco-mined}). No external natural-text dataset here rates logical coherence. The tolerance $\tau$ 
+and the relative tie tolerance were fixed based on a preliminary experiment.
+The ExpertQA analysis relies on one expert's labels per answer (App.~\ref{app:expertqa}). The essay
 analysis uses one prompt and one miner and is correlational (App.~\ref{app:asap}). Most models are
 served through APIs, and GPT-6 and the committee are proprietary, so their outputs may not be reproducible
 over time.
 
 \section*{Ethics Statement}
 
-The score is intended for evaluating and diagnosing generated text, not for grading student
-writing. A high coherence score is not evidence of truth and should not be used on its own to
-certify content; we report it beside factual precision for that reason. LoCoBench consists of
+The proposed logical coherence scoring framework is intended for evaluating and diagnosing 
+generated text. A high logical coherence score is not evidence of truth and should not be used 
+on its own to certify content. We report it beside factual precision for that reason. LoCoBench consists of
 synthetic expert-style answers on academic topics and contains no personal information. Every
-response states false claims by design; each is labelled, and the responses should not be used as
-sources of fact or for training without those labels. The external evaluation uses public datasets
-under their licenses (Table~\ref{tab:ext-data}); the licenses cover the datasets as released, and the
-underlying texts (news, Wikipedia, Reddit comments, debate-portal arguments, model outputs) keep their own terms. The ASAP~2.0 essays were
-written by school students in grades 6--10 and are released under CC BY 4.0, which permits this use;
-we use their text and scores only, without demographic metadata. The source article the students
-wrote about is copyrighted; it was transcribed only for the source check and is not redistributed.
+response states false claims by design, each is labelled, and the responses should not be used as
+sources of fact or for training without those labels. The natural text evaluation uses public datasets
+under their licenses (Table~\ref{tab:ext-data}). The licenses cover the datasets as released, and the
+underlying texts (news, Wikipedia, Reddit comments, debate-portal arguments, model outputs) keep their 
+own terms. The ASAP~2.0 essays were written by school students in grades 6--10 and are released 
+under CC BY 4.0, which permits this use. We use their text and ratings only, without demographic 
+metadata. The source article the students wrote about is copyrighted. It was transcribed only for the 
+source check and is not redistributed.
 Generation, validation, claim extraction, relation mining and judging used commercial model APIs
-under their terms of service, which users of the data should also respect; these calls included the
-essays, written by minors, the transcribed source article and the texts of every external dataset.
+under their terms of service, which users of the data should also respect.
 Code will be released under Apache-2.0. The human annotators took part voluntarily in our human
-study and received no payment for the task.
+study and received no payment for the task. We used a generative AI tool to help with the 
+implementation and fix grammar, spelling and language issues in our manuscript.

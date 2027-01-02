@@ -11,8 +11,8 @@ receive the same score regardless of the relations they express.
 
 
 The responses in Figure~\ref{fig:voyager}, for example, assert the same three true claims and reject
-the same two misconceptions, but only A uses its evidence to reach its conclusion and refute the
-misconceptions. On the other hand, B treats two true claims as incompatible and derives from a true premise a false
+the same two misconceptions, but only Response A uses its evidence to reach its conclusion and refute the
+misconceptions. Response B however treats two true claims as incompatible and derives from a true premise a false
 conclusion it rejects elsewhere.
 
 We define \emph{logical coherence} as agreement between the logical relations expressed among a
@@ -24,14 +24,13 @@ preserve the relations and truth values.
 
 \input{figures/voyager-pair}
 
-We model logical relations as weighted constraints in a Markov random field over claim truth values, 
+We encode logical relations as weighted constraints in a Markov random field over claim truth values, 
 evaluated at the \emph{committed world} supplied by a factuality pipeline. We define a coherence 
-ordering over relation graphs and derive a family of scores based on power means that respects 
-this ordering. Controlled by a single parameter, these scores penalize violated relations but 
+ordering over relation graphs and derive a family of power means scores that respects 
+it. Controlled by a single parameter, all scores penalize violated relations but 
 differ in how they reward supported ones: the \emph{Clause Evidence Score} (CES) grants full credit, 
-the \emph{Logical Coherence Score} (LCS) grants diminishing credit by the weight of 
-evidence \citep{good1950}, and the \emph{Consistency Score} (CS) none while relations are satisfiable.
-
+the \emph{Logical Coherence Score} (LCS) grants diminishing credit based on the weight of 
+evidence \citep{good1950}, and the \emph{Consistency Score} (CS) grants none as long as relations remain satisfiable.
 Our contributions are:
 \begin{itemize}[leftmargin=0pt,itemindent=0.9em,labelsep=0.35em,itemsep=1pt,parsep=0pt,topsep=2pt]
 \item \textbf{A framework} (\S\ref{sec:framework}) for measuring the logical coherence of long-form responses
@@ -45,8 +44,8 @@ which credit support, also rise on \pctr{\rqGraphGptLcsSuppRise}--\pctr{\rqGraph
 that only add an inference, but are less stable: both are unchanged on only \pctr{\rqGraphGptLcsKept}\% of
 rewordings and reorderings, against \pctr{\rqGraphGptCsKept}\% for CS and at most
 \pctr{\rqFairAbsKept}\% for single-response GPT-6 judges with verdicts. On natural text, all three scores penalize the
-contradictions the miner finds and, at expert verdicts, false derivations; LCS and CES also track essay quality.
-Annotators penalize violations and ignore support; averaged over five edit types, CS
+contradictions the miner finds and, at expert verdicts, false derivations. LCS and CES also track essay quality.
+Annotators penalize violations and ignore support. Across five edit types, CS
 matches their majority \rtHsMeanHypLinfStrict\% of the time, CES \rtHsMeanHypLinStrict\%, LCS \rtHsMeanHypLcsStrict\%.
 \end{itemize}
 

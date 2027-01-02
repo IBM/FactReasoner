@@ -1,7 +1,7 @@
 \section{Probabilistic Logical Coherence}
 \label{sec:framework}
 
-We define logical coherence for fixed claims, model their relations probabilistically, 
+We define logical coherence for fixed claims, encode their relations probabilistically, 
 establish a coherence ordering over relation graphs, and derive a family of scores that respects this ordering.
 
 
@@ -208,7 +208,7 @@ conflict of a jointly satisfiable graph is deleted or lowered.
 % attends more to the competing world that best fits the relations, and a support that leaves this
 % world untouched adds little; $\Lambda_\infty$ credits no support at all (App.~\ref{app:family}).
 
-Every member splits into a violation term and a support term:
+Each score in the family decomposes into a violation term and a support term:
 
 \begin{proposition}[Anatomy]
 \label{prop:anatomy}
@@ -220,27 +220,29 @@ $K_\infty(\R)=U(\R)=\min_x C_\R(x)$.
 \end{proposition}
 
 Truth values enter every member only through the \emph{violation cost} $C_\R(\xs)$, so a verdict change
-moves every $\Lambda_\alpha$ equally; the \emph{support} term $K_\alpha$ measures how strongly the relations
+moves every $\Lambda_\alpha$ equally. The \emph{support} term $K_\alpha$ measures how strongly the relations
 constrain a world drawn from the prior, and $\alpha$ sets its weight.
 
-\textbf{$\alpha\to\infty$: the Consistency Score.} $\Lambda_\infty=U(\R)-C_\R(\xs)\le0$ credits no support while $\R$ stays jointly satisfiable;
-$U(\R)$, the graph's \emph{intrinsic inconsistency}, is zero exactly when some world satisfies
-every positive-weight relation. We report it on $(0,1]$ as:
+\textbf{$\alpha\to\infty$: the Consistency Score.} $\Lambda_\infty=U(\R)-C_\R(\xs)\le0$ grants no credit for support 
+when $\R$ is jointly satisfiable. Here, $U(\R)$ is the graph's \emph{intrinsic inconsistency}, which vanishes 
+exactly when some world satisfies every positive-weight relation. We report it on $(0,1]$ as:
 
 \begin{definition}[Consistency score]
 \label{def:cs}
 $\CS(\R)=e^{\Lambda_\infty(\R)}=\Phi_\R(\xs)/\max_x\Phi_\R(x)$.
 \end{definition}
 
-When $U(\R)=0$, $\CS=\prod_{r\in\Rcon}(1-p_r)$, the probability that no violated relation holds if
-each holds independently: $1$ when $\xs$ violates nothing, falling with every conflict that keeps $U=0$, blind to
-supports, priors and unlinked claims. 
+When $U(\R)=0$, $\CS=\prod_{r\in\Rcon}(1-p_r)$ is the probability that no violated relation holds, assuming
+independence. $\CS$ is $1$ when $\xs$ violates no relation, falls with each conflict and is insensitive to supports,
+priors and unlinked claims.
+% each holds independently: $1$ when $\xs$ violates nothing, falling with every conflict that keeps $U=0$, blind to
+% supports, priors and unlinked claims. 
 
 % No score meeting R1 and R2 can fall when a satisfied relation
 % closes an unsatisfiable cycle (Prop.~\ref{prop:blind}), so we also report $U(\R)$
 % ($0$ on every gold and graph-level mined graph).
 
-\textbf{$\alpha=1$: the Logical Coherence Score.} Since $\PR(\xs)/\pi(\xs)=\Phi_\R(\xs)/Z_\R$,
+\textbf{$\alpha=1$: the Logical Coherence Score.} Since $\PR(\xs)/\pi(\xs)=\Phi_\R(\xs)/Z_\R$, we have:
 \begin{equation}
 \Lambda_1=\log\frac{\PR(\xs)}{\pi(\xs)}=\sum_{r\in\Rcon}\log(1-p_r)-\log Z_\R.
 \label{eq:lambda}
@@ -257,17 +259,17 @@ function.
 Since $\PR(\xs)=\pi(\xs)e^{\Lambda_1}$, $\LCS$ is a function of $\Lambda_1$, as $\CS$ is of
 $\Lambda_\infty$. The argument of $\sigma$ is Good's \emph{weight of evidence} \citep{good1950} for $\xs$ against all
 other worlds, so $\LCS$ is the posterior of $\xs$ from even odds: $\frac12$ for $\R=\varnothing$, strictly
-increasing in $\Lambda_1$ (App.~\ref{app:lcs-lambda}); $\Lambda_1$ gains less with each repeated support (App.~\ref{app:repeated})
+increasing in $\Lambda_1$ (App.~\ref{app:lcs-lambda}). $\Lambda_1$ gains less with each repeated support (App.~\ref{app:repeated})
 and discounts an inference to an otherwise unlinked conclusion whose premise another relation makes doubtful (Lemma~\ref{lem:contested}).
 
-\textbf{$\alpha=0$: the Clause Evidence Score.} We have
+\textbf{$\alpha=0$: the Clause Evidence Score.} We have:
 \begin{equation}
 \Llin(\R)=\sum_{r\in\Rsup}w_rv_r-\sum_{r\in\Rcon}w_r(1-v_r),
 \label{eq:llin}
 \end{equation}
-with $v_r$ equal to $\frac14$ for \ent, \con, \cnc{} and $\frac12$ for \eqv, \exc{} under flat priors.
-It takes linear time, but every restated support earns full credit; $\Lambda_1=\Llin-\KL(\pi\,\|\,\PR)$.
-We report it on $(0,1)$ as:
+where $v_r$, the prior probability of violating $r$, is $\frac14$ for \ent, \con, \cnc{} and
+$\frac12$ for \eqv, \exc{} under flat priors. $\Llin$ takes linear time but credits restated support
+in full. We report it on $(0,1)$ as:
 
 \begin{definition}[Clause evidence score]
 \label{def:ces}
@@ -279,4 +281,4 @@ $\CES(\R)=\sigma\bigl(\Llin(\R)\bigr)=\Phi_\R(\xs)/\bigl(\Phi_\R(\xs)+e^{\E_\pi[
 % the maximum (Lemma~\ref{lem:powermean}): $\frac12$ for $\R=\varnothing$, strictly increasing in $\Llin$,
 % and at least $\sigma(\Lambda_1)$. 
 Because $\Llin$ is unbounded, $\CES$ saturates near $1$ on dense graphs (App.~\ref{app:ces-sat}).
-Simpler linear-time sums meet neither R1 in general nor R2 (App.~\ref{app:alternatives}).
+Simpler linear-time sums meet neither R1 in general nor R2. More details are included in App.~\ref{app:alternatives}.
