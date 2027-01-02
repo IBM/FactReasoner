@@ -46,16 +46,21 @@ weights, at most $0.925$, so the clip never binds for this miner.
 \subsubsection{The Pairwise Miner}
 \label{app:miner-pair}
 
-Beyond \S\ref{sec:mining}: Prompt~A gives its reasoning \emph{before} the label, so that the
-label's token log-probabilities measure a decision already made, and Prompt~B's answer must begin
-with \texttt{Yes} or \texttt{No}. For a confident model both probabilities are close to $1$, so the
-clip at $1-10^{-6}$ can bind for this miner, whose weights are mostly near $1$
-(App.~\ref{app:loco-mined}).
+The pairwise miner gives each candidate pair of claims $(a_i,a_j)$, in order and with the full
+response, to \emph{Prompt~A}, which asks whether the response itself draws a dependence from
+$a_i$ to $a_j$ (by default, \emph{none}); if so, the model names the sense and its coupling
+(Table~\ref{tab:couplings}) and quotes the words that draw the link. It reasons \emph{before}
+writing these labels, so that their token probabilities measure a decision already made; $c_r$ is
+the geometric-mean probability of the coupling label's tokens. \emph{Prompt~B}, asked for every
+relation Prompt~A returns, asks whether, given $a_i$ true, the relation's implication for $a_j$ is at
+least plausible in the context of the response; the answer must begin with \texttt{Yes} or
+\texttt{No}, and $g_r$ is $P(\texttt{Yes})$ renormalized over the two. For a confident model both
+probabilities are close to $1$, so the clip at $1-10^{-6}$ can bind for this miner, whose weights
+are mostly near $1$ (App.~\ref{app:loco-mined}).
 
 \paragraph{Configuration.} In every experiment the pairwise miner uses the response-grounded
-Prompt~A with two precision mechanisms: an \emph{evidence-span requirement}, under which the
-relation is dropped unless the model quotes, verbatim from the response, the words that draw the
-link; and an \emph{admissibility filter}, which restricts answers to the (sense, coupling)
+Prompt~A with two precision mechanisms: an \emph{evidence-span requirement}, which drops a relation whose
+quote is not verbatim in the response; and an \emph{admissibility filter}, which restricts answers to the (sense, coupling)
 combinations of Table~\ref{tab:couplings} that LoCoBench uses, the same ten senses as the graph-level miner. Candidate pairs follow the
 \textsc{windowed} policy with $w=4$, and reasoning is disabled where available; the supplementary
 material gives both mechanisms and the candidate policy in full.

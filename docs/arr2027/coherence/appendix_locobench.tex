@@ -18,8 +18,9 @@ control, are in the supplementary material.
 \label{app:loco-data}
 \label{app:setup-details}
 
-\paragraph{The data.} \citet{anonlocobench} describe how LoCoBench is built and validated. A
-generator (Claude Opus~5) writes, per family, a question, a pool of claims with factuality labels (a
+\paragraph{The data.} \citet{anonlocobench} describe how LoCoBench is built and validated. 
+An anonymized copy is provided as supplementary material.
+A generator (Claude Opus~5) writes, per family, a question, a pool of claims with factuality labels (a
 few plausible but false), a relation plan and a template with the fillers of every slot
 (the five ladder types are tabulated in the supplementary material). A deterministic gate admits a ladder only if its gold graphs are
 ordered as declared in the coherence order at the verdicts, by at least $0.05$ nats in $\Lambda_1$
@@ -41,22 +42,22 @@ texts, but no response, with the \sThreeFamilies{} test families. The relative t
 set on the test split, where it takes the same decision on every rung pair as deciding on $\Lambda_1$
 (supplementary material).
 
-\paragraph{Arms and decision rule.} Gold weights and worlds follow App.~\ref{app:gold-weights}
-and the miners Apps.~\ref{app:miner-pair} and~\ref{app:miner-graph}; every arm reads the verdict
-world. A score passes an Increase pair if it rises and an Invariance pair if it stays equal, up to
-a tolerance for the floating-point noise of exact inference: two values tie when
-$|a-b|\le\sThreeRelTie\cdot\max(|a|,|b|)$. The tolerance is relative, because near-certain mined
-weights pin $\LCS$ near $0$, where real steps are tiny in absolute terms (supplementary material).
-With $\tau=\sThreeTol$ on a $[0,1]$ scale ($\CS$, $\LCS$ or $\CES$), an increase is \emph{resolved} when the
-score rises by more than $\tau$, and an invariance is kept \emph{within $\tau$} when it moves by at
-most $\tau$; these effect-size views
-(the dark bar segments of Figure~\ref{fig:ladders}a) decide nothing. A tie on an Increase pair is a
-failure unless counted ``as half'' (rise $1$, tie $\frac12$, fall $0$). Intervals are 95\% family
-bootstrap intervals (2{,}000 resamples), paired when two scores are compared; \rtLocoSharedFamilies{}
-families share a question with another, and resampling the \rtLocoClusters{} questions instead moves
-no interval of Figure~\ref{fig:ladders} by more than one point; the equivalence tests
-of App.~\ref{app:equiv} use 90\% intervals (4{,}000 resamples), ties as half, and a margin of
-$\pm\rvEqMargin$ points (TOST at 5\%).
+\paragraph{Arms and decision rule.} \emph{Arms:} gold weights and worlds follow
+App.~\ref{app:gold-weights}, mined graphs Apps.~\ref{app:miner-graph} and~\ref{app:miner-pair}; every
+arm reads the verdict world. \emph{Pass:} a score passes an Increase pair if it rises and an
+Invariance pair if it stays equal. Two values are equal when $|a-b|\le\sThreeRelTie\cdot\max(|a|,|b|)$,
+which absorbs only the floating-point noise of exact inference; the tie is relative because
+near-certain mined weights pin $\LCS$ near $0$, where real steps are tiny (supplementary material). A
+tie on an Increase pair fails, unless counted \emph{as half} (rise $1$, tie $\frac12$, fall $0$).
+\emph{Effect size:} with $\tau=\sThreeTol$ on each score's $(0,1)$ scale, an increase is
+\emph{resolved} if the score rises by more than $\tau$, and an invariance is kept \emph{within $\tau$}
+if it moves by at most $\tau$. These views (dark bar segments in Figure~\ref{fig:ladders}a) show
+sizes and decide nothing. \emph{Intervals:} 95\% bootstrap intervals over families (2{,}000
+resamples), paired when two scores are compared. \rtLocoSharedFamilies{} families share a question
+with another; resampling the \rtLocoClusters{} questions instead moves no interval of
+Figure~\ref{fig:ladders} by more than one point. The equivalence tests of App.~\ref{app:equiv} use
+90\% intervals (4{,}000 resamples), ties as half, and a margin of $\pm\rvEqMargin$ points (TOST at
+5\%).
 
 \input{appendix_setup}
 

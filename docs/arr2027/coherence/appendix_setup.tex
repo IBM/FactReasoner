@@ -8,17 +8,19 @@ Table~\ref{tab:model-ids} gives the model-name mapping of \citet{anonlocobench},
 throughout.
 \input{tab_model_names}
 
-\paragraph{Judges.}\label{app:judges} G-Eval \citep{geval}, with the SummEval coherence rubric, and
-a direct 1--5 rating of logical coherence see the response only. Each response is rated five times
-(response caching disabled); GPT-6 samples an integer rating, while gpt-oss reports its expectation
-under the rating token's probabilities, so it almost never ties. The verdict-aware GPT-6 judge also
-sees the claims marked TRUE or FALSE and our definition (three runs averaged); a 0--100 judge with
-the same inputs has its own prompt (five calls; also run with gpt-oss and Muse). For a tie-robust comparison (supplementary material), the 1--5 verdict
-judge was rerun with five calls, and its prompt with only the scale changed to 0--100. The pairwise judge, a
-control, gets the same inputs and picks the more coherent of two rungs once in each order; a pair is
-a rise when the net preference favors the declared rung and a tie when it is zero. The ten-model
-sweep of Figure~\ref{fig:ladders-sweep} is a separate configuration, described in the
-supplementary material.
+\paragraph{Judges.}\label{app:judges} Response caching is disabled, so repeated calls are
+independent samples. \emph{Text-only:} G-Eval \citep{geval} adapted to a single response (SummEval coherence rubric)
+and a direct 1--5 rating see only the response and rate it five times, averaged. GPT-6 samples an
+integer; gpt-oss reports the expected rating under its rating-token probabilities, so it almost
+never ties. \emph{Verdict-aware:} a 1--5 rating (three runs) and a 0--100 rating with its own prompt
+(five calls; also run with gpt-oss and Muse) also see the claims, marked TRUE or FALSE, and a
+definition of logical coherence. For a single-response judge, the two rungs' means are compared with the
+tie rule of App.~\ref{app:setup-details}. \emph{Pairwise:} a control for task difficulty, with the same
+inputs and both rungs; it names the more coherent rung, or says they are equal, once in each order,
+and the net preference decides (zero is a tie). For the tie-robustness check, the 1--5
+verdict-aware judge was rerun with five calls and with only its scale changed to 0--100. The
+ten-model sweep of Figure~\ref{fig:ladders-sweep} has its own configuration. The prompts, the
+check and the sweep are in the supplementary material.
 
 \paragraph{Baselines.}\label{app:baselines-def} Each gives one number per response, decided with
 the tie rule of App.~\ref{app:setup-details}. \emph{Length} (word tokens) and \emph{claim count};
